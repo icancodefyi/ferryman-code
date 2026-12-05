@@ -45,17 +45,28 @@ const MIN_SPAN_MS = 4 * 60_000;
 export const SOON_MS = 15 * 60_000;
 
 /** Every window of every engine (and of each login on an engine with several), most-used first. */
-export function limitRows(engines: ReadonlyArray<EngineDescriptor>): LimitRow[] {
+/**
+ * A window whose reset time has passed has started again: the agent's last report is from the window before it, so it
+ * reads 0% until the agent reports the new one. Without this, a limit that reset stays at 100% until the next report.
+ */
+export function afterReset(window: Window, now: number): Window {
+  const resetsAt = window.resets_at ? Date.parse(window.resets_at) : Number.NaN;
+  if (!Number.isFinite(resetsAt) || resetsAt > now || window.used_percent === 0) return window;
+  const { resets_at: _past, ...fresh } = window;
+  return { ...fresh, used_percent: 0 };
+}
+
+export function limitRows(engines: ReadonlyArray<EngineDescriptor>, now: number = Date.now()): LimitRow[] {
   const rows: LimitRow[] = [];
   for (const engine of engines) {
     const logins = (engine.auth?.accounts ?? []).filter((a) => (a.usage_limits?.length ?? 0) > 0);
     if (logins.length > 1) {
       for (const login of logins)
         for (const window of login.usage_limits ?? [])
-          rows.push({ key: `${engine.id}#${login.id}:${window.id}`, engineId: engine.id, engineLabel: engine.label, account: login.label, window });
+          rows.push({ key: `${engine.id}#${login.id}:${window.id}`, engineId: engine.id, engineLabel: engine.label, account: login.label, window: afterReset(window, now) });
     } else {
       for (const window of engine.usage_limits ?? [])
-        rows.push({ key: `${engine.id}:${window.id}`, engineId: engine.id, engineLabel: engine.label, account: undefined, window });
+        rows.push({ key: `${engine.id}:${window.id}`, engineId: engine.id, engineLabel: engine.label, account: undefined, window: afterReset(window, now) });
     }
   }
   return rows.filter((r) => r.window.kind !== "monthly" || r.window.used_percent > 0);

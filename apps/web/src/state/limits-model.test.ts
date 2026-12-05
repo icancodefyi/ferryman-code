@@ -91,3 +91,13 @@ test("back again: the agent left for its limit is offered once its window resets
   expect(backAgain(left, fresh, "codex", T0 + 40 * MIN)?.engineId).toBe("claude-agent");
   expect(backAgain(left, fresh, "claude-agent", T0 + 40 * MIN)).toBeUndefined();
 });
+
+test("a window past its reset time reads 0% until the agent reports the new one", () => {
+  const past = { ...win(100), resets_at: new Date(T0 - 5 * MIN).toISOString() };
+  const later = { ...win(100), resets_at: new Date(T0 + 5 * MIN).toISOString() };
+  const engines = [engine("claude-agent", "Claude Agent", [past, later])];
+  const rows = limitRows(engines, T0);
+  expect(rows.map((r) => r.window.used_percent)).toEqual([0, 100]);
+  expect(rows[0]!.window.resets_at).toBeUndefined();
+  expect(limitRows(engines, T0 - 10 * MIN).map((r) => r.window.used_percent)).toEqual([100, 100]);
+});

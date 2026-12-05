@@ -37,9 +37,10 @@ function write(key: string, value: unknown): void {
 export function useLimits(): { rows: LimitRow[]; history: History; now: number; ready: Set<string> } {
   const engines = useRuntimeSelector((v) => v.engines);
   const navigate = useNavigate();
-  const rows = useMemo(() => limitRows(engines), [engines]);
-  const ready = useMemo(() => new Set(engines.filter(engineReady).map((e) => e.id)), [engines]);
   const [now, setNow] = useState(() => Date.now());
+  // Rebuilt each minute too, so a window that reset while the app is open reads 0% without waiting for a report.
+  const rows = useMemo(() => limitRows(engines, now), [engines, now]);
+  const ready = useMemo(() => new Set(engines.filter(engineReady).map((e) => e.id)), [engines]);
   const [history, setHistory] = useState<History>(() => read(HISTORY_KEY, {}));
   const shown = useRef(new Map<string, Notification>());
 
