@@ -13,8 +13,8 @@ export interface StoredCard {
   readonly card: ChatCard;
 }
 
-/** A stable digest of the messages: FNV-1a over their roles, texts and times. Changes whenever the record does. */
-export function digestOf(messages: ReadonlyArray<CardMessage>): string {
+/** A stable digest of the messages and the changed files: FNV-1a over their roles, texts, times and paths. Changes whenever the record does. */
+export function digestOf(messages: ReadonlyArray<CardMessage>, files: ReadonlyArray<string> = []): string {
   let hash = 0x811c9dc5;
   const feed = (text: string) => {
     for (let i = 0; i < text.length; i += 1) {
@@ -29,6 +29,8 @@ export function digestOf(messages: ReadonlyArray<CardMessage>): string {
     feed(m.at);
     feed(m.text);
   }
+  hash ^= 0x7f;
+  for (const file of files) feed(file);
   return hash.toString(16).padStart(8, "0");
 }
 
@@ -64,11 +66,11 @@ export function writeAtomic(file: string, text: string): void {
  * The card for a chat, as its messages say it should be. A stored card that matches the messages is reused; any other
  * (missing, unreadable, another version, or built from older messages) is rebuilt, saved, and returned.
  */
-export function cardFor(base: string, chatId: string, messages: ReadonlyArray<CardMessage>): ChatCard {
-  const digest = digestOf(messages);
+export function cardFor(base: string, chatId: string, messages: ReadonlyArray<CardMessage>, files: ReadonlyArray<string> = []): ChatCard {
+  const digest = digestOf(messages, files);
   const stored = readStored(base, chatId);
   if (stored !== undefined && stored.digest === digest) return stored.card;
-  const card = buildChatCard(messages);
+  const card = buildChatCard(messages, files);
   writeAtomic(fileFor(base, chatId), JSON.stringify({ version: CARD_VERSION, digest, card } satisfies StoredCard));
   return card;
 }

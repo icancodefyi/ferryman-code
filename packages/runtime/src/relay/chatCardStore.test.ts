@@ -106,6 +106,21 @@ test("the stored chats are the cards on disk, and nothing else", () => {
   expect(storedChats(base).sort()).toEqual(["chat-a", "chat-b"]);
 });
 
+test("the card follows the changed files too: the same messages with other files rebuild it", () => {
+  const first = cardFor(base, "chat-1", chat, ["a.ts"]);
+  expect(first.changedFiles).toEqual(["a.ts"]);
+  const second = cardFor(base, "chat-1", chat, ["a.ts", "b.ts"]);
+  expect(second.changedFiles).toEqual(["a.ts", "b.ts"]);
+  expect(readStored(base, "chat-1")?.digest).toBe(digestOf(chat, ["a.ts", "b.ts"]));
+  expect(digestOf(chat, ["a.ts"])).not.toBe(digestOf(chat));
+});
+
+test("a version 1 card is rebuilt as the current version", () => {
+  writeFileSync(fileFor(base, "chat-1"), JSON.stringify({ version: 1, digest: digestOf(chat), card: { goal: "old", latestAsk: "old" } }));
+  expect(readStored(base, "chat-1")).toBeUndefined();
+  expect(cardFor(base, "chat-1", chat).version).toBe(2);
+});
+
 test("a card for a chat with no messages is empty and still saved", () => {
   const card = cardFor(base, "empty", []);
   expect(card).toMatchObject({ goal: null, asks: 0 });

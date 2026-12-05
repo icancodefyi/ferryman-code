@@ -124,6 +124,7 @@ import { autoLogo, fileLogoId, logoCandidates, pickedLogo } from "../project/Pro
 import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
+import { filesFromStatus } from "../relay/chatCard.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -9508,7 +9509,14 @@ export const makeHandlers = Effect.gen(function* () {
       if (record === undefined) return;
       const events = yield* store.readEvents(sessionId, 0, cursor);
       const messages = transcriptMessages(events).map((m) => ({ role: m.role, text: m.text, at: m.at }));
-      yield* Effect.try(() => cardFor(chatCardsDir, record.workspace.id, messages));
+      // The files git says changed in the chat's folder: the real state, whoever changed them. A folder that is not a
+      // git repository, or a failed git call, simply has none listed.
+      const worktree = record.internal.worktreePath;
+      const files =
+        worktree && fs.existsSync(worktree)
+          ? filesFromStatus((yield* git(driver, worktree, ["status", "--porcelain", "--untracked-files=all"]).pipe(Effect.map((out) => out.stdout), Effect.orElseSucceed(() => ""))))
+          : [];
+      yield* Effect.try(() => cardFor(chatCardsDir, record.workspace.id, messages, files));
     });
 
   /**
