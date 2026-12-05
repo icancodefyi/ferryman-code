@@ -13479,13 +13479,21 @@ export const makeHandlers = Effect.gen(function* () {
       if (ctx.native !== undefined) return ctx.native;
       if (Option.isNone(sessionScanner)) ctx.native = { problem: "This runtime cannot read Claude Code or Codex sessions." };
       else {
-        const scanned = yield* Effect.result(Stream.runCollect(sessionScanner.value.recentThreads(root, [], { fresh: true })));
+        const startedAt = Date.now();
+        // A slow read must never hold the list back: after NATIVE_SCAN_LIMIT the source answers with a problem instead.
+        const scanned = yield* Effect.result(Stream.runCollect(sessionScanner.value.recentThreads(root, [], { fresh: true })).pipe(Effect.timeoutOption(NATIVE_SCAN_LIMIT)));
+        yield* Effect.logInfo(`import scan: Claude Code and Codex sessions read in ${Date.now() - startedAt} ms`);
         ctx.native = Outcome.isFailure(scanned)
           ? { problem: `Claude Code and Codex sessions could not be read: ${scanned.failure.message}` }
-          : { outcomes: [...scanned.success] };
+          : Option.isNone(scanned.success)
+            ? { problem: "Reading Claude Code and Codex sessions is taking too long. Try Rescan in a moment." }
+            : { outcomes: [...scanned.success.value] };
       }
       return ctx.native;
     });
+
+  /** The longest a Claude Code and Codex read may take before the list moves on without them. */
+  const NATIVE_SCAN_LIMIT = "25 seconds";
 
   /** Claude Code's and Codex's adapter: their session files, read through the scanner. */
   const nativeAdapter = (source: "claudeAgent" | "codex", ctx: ScanContext) => ({
@@ -13508,12 +13516,14 @@ export const makeHandlers = Effect.gen(function* () {
       }),
     load: (root: string, sessionId: string) =>
       Effect.gen(function* () {
+        const match = (outcomes: ReadonlyArray<AgentSessionScanner.AgentSessionRecentThread>) =>
+          outcomes.find(
+            (outcome): outcome is Extract<AgentSessionScanner.AgentSessionRecentThread, { _tag: "Importable" }> =>
+              outcome._tag === "Importable" && outcome.thread.providerSessionId === sessionId && outcome.thread.source === source,
+          );
         const scanned = yield* nativeScan(ctx, root);
         if ("problem" in scanned) return yield* fail("unsupported", scanned.problem);
-        const found = scanned.outcomes.find(
-          (outcome): outcome is Extract<AgentSessionScanner.AgentSessionRecentThread, { _tag: "Importable" }> =>
-            outcome._tag === "Importable" && outcome.thread.providerSessionId === sessionId && outcome.thread.source === source,
-        );
+        const found = match(scanned.outcomes);
         if (found === undefined) return yield* fail("not_found", `No ${source === "claudeAgent" ? "Claude Code" : "Codex"} session ${sessionId} in this project's folder`);
         const engine = IMPORT_ENGINE[source];
         return {
@@ -13632,12 +13642,17 @@ export const makeHandlers = Effect.gen(function* () {
         return { sources: CHAT_SOURCES.map((source) => chatImportEntry(source, [], problem)) };
       }
       // Chats Relay already holds: imported from Claude Code or Codex by their session id, or owned by a provider thread.
+      yield* Effect.logInfo(`import scan: started for ${root}`);
       const records = yield* store.listWorkspaces();
+      yield* Effect.logInfo(`import scan: ${records.length} chats held`);
       const known = new Set(records.flatMap((r) => (r.internal.imported ? [`${r.internal.imported.engine}\0${r.internal.imported.nativeId}`] : [])));
       const adapters = chatAdapters({});
       const sources: ChatImportSource[] = [];
       for (const source of CHAT_SOURCES) {
+        const startedAt = Date.now();
+        yield* Effect.logDebug(`import scan: asking ${source} about ${root}`);
         const listing = yield* adapters[source].list(root);
+        yield* Effect.logInfo(`import scan: ${source} answered in ${Date.now() - startedAt} ms (${listing.available ? `${listing.sessions.length} sessions` : listing.problem})`);
         if (!listing.available) {
           sources.push(chatImportEntry(source, [], listing.problem));
           continue;
