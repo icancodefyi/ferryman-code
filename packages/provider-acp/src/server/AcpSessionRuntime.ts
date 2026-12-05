@@ -2920,7 +2920,16 @@ export const make = (
             yield* updateCurrentModeId(modeId);
             return {} satisfies EffectAcpSchema.SetSessionModeResponse;
           }
-          const response = yield* setConfigOption(modeConfigOption?.id ?? "mode", modeId);
+          // Relay: an agent that advertises no modes at all (Antigravity's `agy acp` lists only model and
+          // thought_level) refuses the blind "mode" option. It has no mode to set, so the turn goes on without one.
+          const response = yield* setConfigOption(modeConfigOption?.id ?? "mode", modeId).pipe(
+            Effect.catch((cause) =>
+              modeConfigOption === undefined && /unknown config option/iu.test(String((cause as { message?: unknown })?.message ?? cause))
+                ? Effect.succeed(undefined)
+                : Effect.fail(cause),
+            ),
+          );
+          if (response === undefined) return {} satisfies EffectAcpSchema.SetSessionModeResponse;
           // The agent answers with its config options, so the mode it reports
           // is the mode it runs in, even when it kept another one.
           const reported = parseSessionModeState({ configOptions: response.configOptions });
