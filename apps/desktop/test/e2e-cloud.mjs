@@ -22,7 +22,7 @@ export async function startE2eCloud() {
   const otherMac = { runtime_id: randomUUID(), computer_id: randomUUID(), kind: "laptop", name: "Ada's other Mac", online: false, last_seen_at: null, seq: 0 };
   const desktopTokens = new Set();
   const streams = new Set();
-  // The page reads Cloud from its own origin (caveman-code://app), as it reads the hosted Cloud.
+  // The page reads Cloud from its own origin (relay-code://app), as it reads the hosted Cloud.
   const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, accept, x-cave-csrf", "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS" };
   const json = (res, status, body) => {
     res.writeHead(status, { "content-type": "application/json", date: new Date().toUTCString(), ...cors });

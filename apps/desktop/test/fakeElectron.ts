@@ -296,7 +296,7 @@ export const fake = {
     const listener = ipcListeners.get(channel) ?? ipcHandlers.get(channel);
     if (!listener) throw new Error(`main.ts has no IPC on ${channel}`);
     const event: { senderFrame: { url: string }; sender: unknown; returnValue?: unknown } = {
-      senderFrame: { url: "caveman-code://app/" },
+      senderFrame: { url: "relay-code://app/" },
       sender: windows[0]?.webContents,
     };
     const result = listener(event, ...args);

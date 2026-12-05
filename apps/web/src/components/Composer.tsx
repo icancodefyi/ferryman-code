@@ -20,6 +20,7 @@ import type { CaptureMode } from "../state/chief-model.ts";
 import type { WorkspaceView } from "../state/model.ts";
 import { turnMode, type SessionMode } from "../state/grill.ts";
 import { chatEngine, engineReady } from "../state/engines.ts";
+import { LimitHint } from "./LimitHint.tsx";
 import { chord, runShortcut, SHORTCUTS } from "../state/keybindings.ts";
 import { pickableLogins } from "../state/accounts.ts";
 import { loginEngines, sectionOf } from "../state/runner.ts";
@@ -1661,6 +1662,8 @@ export const Composer = memo(function Composer({
           onDismiss={clearDictationError}
         />
       ) : null}
+      {/* Relay: the chat's agent is nearly out and another has room: offer to continue there. */}
+      <LimitHint engine={engine} engines={engines} onSwitch={pickModel} />
       <ComposerTray queue={queue} strip={strip} />
       <div
         ref={box}

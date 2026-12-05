@@ -74,6 +74,7 @@ import { useLongPress } from "../lib/long-press.ts";
 import { GettingStarted } from "./GettingStarted.tsx";
 import { opensForChild, foldOpen, manyLine, manyLive } from "./builder-fold.ts";
 import { GetAPlanRow, PlanRing, usePlanMeter } from "./PlanMeter.tsx";
+import { LimitsPanel } from "./LimitsPanel.tsx";
 import { SidebarPeek } from "./SidebarPeek.tsx";
 import { TidyItem, TidyNotice, useTidy, useTidyGone, useTidyMark } from "./Tidy.tsx";
 import { focusSidebarToggle, SidebarToggle } from "./SidebarToggle.tsx";
@@ -755,6 +756,8 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
       <TidyNotice />
       {/* Focus mode leaves the chats alone: no checklist or plan meter under them (a live call stays: it is going on). */}
       {focus ? null : <GettingStarted />}
+      {/* Relay: every subscription's limits, with when each runs out at the current pace. */}
+      {focus ? null : <LimitsPanel />}
       {/* A call goes on while you work elsewhere: back to it, mute or hang up from here. At the foot, so the nav
           above never moves when you leave the Chief's page. */}
       {RELAY_SHOW_CHIEFS ? <ChiefCallPill /> : null}
