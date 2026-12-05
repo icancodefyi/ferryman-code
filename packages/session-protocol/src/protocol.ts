@@ -6636,6 +6636,18 @@ export const Methods = {
    * next message (its transcript comes along where the agent offers one). A session that is already a chat here
    * answers that chat with `imported: false`.
    */
+  /**
+   * Relay: brings a chat up to date with the agent session it continues (docs/chat-system.md). A chat that runs in its
+   * folder on Claude Code, Codex, OpenCode or Antigravity is read again from the agent's own session, and the messages
+   * the chat does not hold yet (a turn taken in that agent's CLI or app) are added after the last one it does. Read-only
+   * on the agent's side. `synced`: up to date (`added` says how many came in); `not_linked`: the chat has no source
+   * session to read; `diverged`: the session shares no message with the chat, so nothing was added; `unavailable`: the
+   * agent could not be read (`problem` says why).
+   */
+  "workspace.sync_source": m(
+    { ...req, ...ws },
+    S({ added: Count, status: Schema.Literals(["synced", "not_linked", "diverged", "unavailable"]), problem: optionalKey(Schema.String) }),
+  ),
   "project.chat_import": m(
     { ...req, project_id: Id, source: ChatImportSourceId, session_id: Schema.String },
     S({ workspace_id: Id, imported: Schema.Boolean }),

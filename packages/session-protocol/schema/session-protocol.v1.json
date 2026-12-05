@@ -10348,11 +10348,11 @@
           "project_id": {
             "type": "string",
             "minLength": 1
+          },
+          "path": {
+            "type": "string"
           }
         },
-        "required": [
-          "project_id"
-        ],
         "additionalProperties": true
       },
       "result": {
@@ -10367,6 +10367,52 @@
         },
         "required": [
           "sources"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "workspace.sync_source": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "request_id",
+          "workspace_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "synced",
+              "not_linked",
+              "diverged",
+              "unavailable"
+            ]
+          },
+          "problem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "added",
+          "status"
         ],
         "additionalProperties": true
       }

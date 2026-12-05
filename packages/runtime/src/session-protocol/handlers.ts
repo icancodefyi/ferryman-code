@@ -125,6 +125,7 @@ import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
 import { filesFromStatus } from "../relay/chatCard.ts";
+import { newMessages } from "../relay/chatIngest.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -13658,8 +13659,59 @@ export const makeHandlers = Effect.gen(function* () {
       return { sources };
     });
 
+  /** One session through its agent's adapter, typed as the chat it becomes (the adapters' own result shapes differ in optional fields). */
+  const loadChat = (source: ChatImportSourceId, root: string, sessionId: string): Effect.Effect<ChatToImport, { readonly message: string }> =>
+    chatAdapters({})[source].load(root, sessionId) as Effect.Effect<ChatToImport, { readonly message: string }>;
+
   /** The session project.chat_import names, as the chat it becomes; a failure says why it cannot be brought in. */
   const chatToImport = (from: ChatImportSourceId, sessionId: string, root: string) => chatAdapters({})[from].load(root, sessionId);
+
+  /** Which agent adapter a chat's engine reads through. */
+  const SOURCE_OF_ENGINE: Record<string, ChatImportSourceId> = { "claude-agent": "claudeAgent", codex: "codex", opencode: "opencode", antigravity: "antigravity" };
+
+  /** The agent's own session id a chat continues: its provider thread's native id (every agent, imported or started here). */
+  const nativeSessionOf = (threadId: string) =>
+    store.sql<{ id: string | null }>`SELECT json_extract(payload_json, '$.nativeThreadRef.nativeId') AS id FROM orchestration_v2_projection_provider_threads
+      WHERE thread_id = ${threadId} AND json_extract(payload_json, '$.nativeThreadRef.nativeId') IS NOT NULL ORDER BY updated_at DESC LIMIT 1`.pipe(
+      Effect.map((rows) => rows[0]?.id ?? undefined),
+      Effect.orDie,
+    );
+
+  /**
+   * workspace.sync_source: a chat that works in its folder is read again from the agent session it continues, and the
+   * messages it does not hold yet are added after the last it does (relay/chatIngest.ts). Read-only on the agent's side;
+   * the same session read twice adds nothing the second time.
+   */
+  const syncSource = (workspaceId: string) =>
+    importLane.withPermits(1)(
+      Effect.gen(function* () {
+        type Synced = { readonly added: number; readonly status: "synced" | "not_linked" | "diverged" | "unavailable"; readonly problem?: string };
+        if (cloud) return { added: 0, status: "unavailable", problem: "A Cloud computer has none of your own coding agents' sessions." } satisfies Synced;
+        const record = yield* store.getWorkspace(workspaceId);
+        if (record === undefined) return yield* fail("not_found", `no workspace ${workspaceId}`);
+        const source = SOURCE_OF_ENGINE[record.workspace.engine];
+        const root = record.internal.worktreePath ?? record.internal.repoPath;
+        // Only a chat that runs in its folder has a session an adapter can find there.
+        if (source === undefined || !record.internal.inFolder || !root) return { added: 0, status: "not_linked" } satisfies Synced;
+        const nativeId = record.internal.imported?.nativeId ?? (yield* nativeSessionOf(record.internal.threadId));
+        if (nativeId === undefined) return { added: 0, status: "not_linked" } satisfies Synced;
+        const loaded = yield* Effect.result(loadChat(source, root, nativeId));
+        if (Outcome.isFailure(loaded)) return { added: 0, status: "unavailable", problem: loaded.failure.message } satisfies Synced;
+        const held = transcriptMessages(yield* store.readEvents(record.session.id, 0, record.session.head));
+        const { fresh, diverged } = newMessages(held, loaded.success.messages);
+        if (diverged) return { added: 0, status: "diverged" } satisfies Synced;
+        if (fresh.length === 0) return { added: 0, status: "synced" } satisfies Synced;
+        const batch = randomUUID();
+        const drafts = fresh.map((message, n) => ({ at: message.at, type: "message.done", item_id: `sync:${batch}:${n}`, payload: { role: message.role, text: message.text } }) as DraftEvent);
+        yield* store.transact(
+          Effect.gen(function* () {
+            const { events, record: next } = yield* store.appendInTx(record, drafts);
+            return { value: undefined, published: events, changed: [next.workspace] };
+          }),
+        );
+        return { added: fresh.length, status: "synced" } satisfies Synced;
+      }),
+    );
 
   /**
    * project.chat_import: one session from project.chat_import_scan as a chat in the project's folder, continuing its
@@ -15713,6 +15765,7 @@ export const makeHandlers = Effect.gen(function* () {
     "project.import_chats": (p) => importChats(p.project_id),
     "project.chat_import_scan": (p) => chatImportScan(p),
     "project.chat_import": (p) => chatImport(p),
+    "workspace.sync_source": (p) => syncSource(p.workspace_id),
     "project.update": (p) =>
       projectLane.withPermits(1)(
         Effect.gen(function* () {

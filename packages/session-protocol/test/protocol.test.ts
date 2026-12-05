@@ -789,6 +789,7 @@ test("exactly the state-changing methods carry request_id", () => {
       "project.list",
       "project.branches",
       "project.discover",
+      "project.chat_import_scan",
       "project.logo.candidates",
       "project.logo.read",
       "github.status",

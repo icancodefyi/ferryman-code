@@ -62,6 +62,7 @@ import { WaitingOn } from "./WaitingOn.tsx";
 import { queuedSender } from "./queue-sender.ts";
 import { dropHandOff, handedOff } from "../../state/started-chat.ts";
 import { settleShown } from "@caveman-app/ui/motion";
+import { useSyncSource } from "../../state/sync-source.ts";
 
 const STATUS: Record<Workspace["status"], { label: string; dot: string }> = {
   starting: { label: "Starting", dot: "bg-chart-1" },
@@ -130,6 +131,8 @@ const ChatFrame = memo(function ChatFrame({ pane, focused, canSplit }: PaneFrame
     return chatWorkspace(chat, whereOf(chat, list.runtimes, hub?.homeRuntimeId() ?? null), local, lead);
   };
   const workspace = current ? (elsewhere(current, picked[0]) ?? picked[0] ?? found) : undefined;
+  // Relay: an open chat follows the agent session it continues (state/sync-source.ts).
+  useSyncSource(workspace?.id);
   const clientOf = (w: Workspace | undefined) => (hub && w && hub.throughHub(w.session_id) ? chatClientFor(hub, w.session_id) : null);
   const currentClient = clientOf(workspace) ?? client;
   const sessionId = workspace?.session_id ?? null;
