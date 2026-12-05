@@ -35,17 +35,16 @@ Done when: a fresh install on a clean machine works with no manual steps.
 
 ## Phase 4: Launch prep
 
-- [ ] 13a. Windows and Linux pass (before step 17): every place Relay finds an agent, a session file or a login must work on all three systems (for example `agy` is `agy.exe` or `agy.cmd` on Windows, session folders and home folders differ), with tests that run on Windows and Linux CI, not only on this Mac.
 - [ ] 13. Final name and assets.
-- [ ] 14. Builds for macOS, Windows and Linux (all three are in scope for launch, decided 6 December 2026): add a Linux target (the packager has macOS and Windows x64 only), point the update feed and release workflows away from the Caveman servers, sign each platform, auto-update on all three.
+- [ ] 14. Signed and notarized macOS build with auto-update; point the update feed and release workflows away from the Caveman servers. macOS only at launch (decided 6 December 2026); Windows and Linux are out of scope until after launch.
 - [ ] 15. Apache-2.0 notices for the fork; a pass on vendor-terms wording.
 - [ ] 16. README, install steps, short demo.
-- [ ] 17. Try it on two or three other machines.
+- [ ] 17. Try it on two or three other Macs.
 - [ ] 18. Make the repo public.
 
 ## After launch
 
-Relay Auto (the recommender), using the benchmark data from step 7.
+Windows and Linux builds (the packager has Windows x64 only; every place Relay finds an agent, session file or login needs a portability pass first), and Relay Auto (the recommender), using the benchmark data from step 7.
 
 ## Already built
 
