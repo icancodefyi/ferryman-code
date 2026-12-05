@@ -6621,7 +6621,15 @@ export const Methods = {
    * this computer does not have answers `available: false` with a `problem`. A session that is already a chat here
    * (imported before, or run by a chat on this computer) has `imported: true`.
    */
-  "project.chat_import_scan": m({ project_id: Id }, S({ sources: Schema.Array(ChatImportSource) })),
+  "project.chat_import_scan": m(
+    {
+      /** The project whose folder is scanned. */
+      project_id: optionalKey(Id),
+      /** Or any folder on this computer (absolute, or ~/...): its sessions are listed before it is a project. */
+      path: optionalKey(Schema.String),
+    },
+    S({ sources: Schema.Array(ChatImportSource) }),
+  ),
   /**
    * Starts a chat from one session project.chat_import_scan listed: it runs in the project's folder itself (no
    * worktree or branch), keeps the session's title and times, and continues the agent's own session natively on the

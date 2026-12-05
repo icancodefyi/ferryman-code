@@ -13437,11 +13437,18 @@ export const makeHandlers = Effect.gen(function* () {
    * import page. Read-only: the sessions are offered exactly as their agents keep them. A session that is already a
    * chat here (imported before, or run by a chat on this computer) says so, so the page never offers it twice.
    */
-  const chatImportScan = (projectId: string) =>
+  const chatImportScan = (input: { readonly project_id?: string | undefined; readonly path?: string | undefined }) =>
     Effect.gen(function* () {
-      const row = yield* ownProject(projectId);
-      if (row.deletedAt !== null) return yield* fail("not_found", `no project ${projectId}`);
-      const root = row.workspaceRoot;
+      // A project's folder, or any folder on this computer (the page lists those before they are projects).
+      let root: string;
+      if (input.project_id !== undefined) {
+        const row = yield* ownProject(input.project_id);
+        if (row.deletedAt !== null) return yield* fail("not_found", `no project ${input.project_id}`);
+        root = row.workspaceRoot;
+      } else if (input.path !== undefined) {
+        root = path.resolve(expandHomePath(input.path.trim(), os.homedir()));
+        if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return yield* fail("invalid_params", `${input.path} is not a folder on this computer`);
+      } else return yield* fail("invalid_params", "Name a project or a folder to look in");
       if (cloud) {
         const problem = "A Cloud computer has none of your own coding agents' sessions.";
         return { sources: (["claudeAgent", "codex", "opencode", "antigravity"] as const).map((source) => chatImportEntry(source, [], problem)) };
@@ -15642,7 +15649,7 @@ export const makeHandlers = Effect.gen(function* () {
         return yield* projectView(row);
       }),
     "project.import_chats": (p) => importChats(p.project_id),
-    "project.chat_import_scan": (p) => chatImportScan(p.project_id),
+    "project.chat_import_scan": (p) => chatImportScan(p),
     "project.chat_import": (p) => chatImport(p),
     "project.update": (p) =>
       projectLane.withPermits(1)(
