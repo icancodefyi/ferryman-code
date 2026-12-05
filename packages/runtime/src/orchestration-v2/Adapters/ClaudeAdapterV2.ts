@@ -237,6 +237,7 @@ import {
   subagentThreadTitle,
 } from "@caveman-app/engine-core/server/subagentProjection";
 import { isLocalCommandEcho } from "./claudeLocalCommandEcho.ts";
+import { claudeSessionFile, headIsResumable } from "./claudeResumeHead.ts";
 
 export const CLAUDE_PROVIDER = ProviderDriverKind.make("claudeAgent");
 export const CLAUDE_AGENT_SDK_QUERY_PROTOCOL = "claude-agent-sdk.query" as const;
@@ -2276,6 +2277,21 @@ const getNativeConversationHeadId = Effect.fnUntraced(function* (
     });
   }
   return nativeHeadRef.nativeId;
+});
+
+/**
+ * Relay: the message to resume the session at, or undefined for its latest state. A saved head from before the session
+ * was compacted (in the Claude CLI or Desktop) cannot be resumed at and would fail the turn.
+ */
+const resumableConversationHeadId = Effect.fnUntraced(function* (
+  providerThread: OrchestrationV2ProviderThread,
+  nativeThreadId: string,
+  cwd: string | null | undefined,
+) {
+  const saved = yield* getNativeConversationHeadId(providerThread);
+  if (saved === undefined) return undefined;
+  const ok = yield* Effect.promise(() => headIsResumable(claudeSessionFile(cwd ?? ".", nativeThreadId), saved));
+  return ok ? saved : undefined;
 });
 
 const resolveClaudeForkUpToMessageId = Effect.fn("ClaudeAdapterV2.resolveForkUpToMessageId")(
@@ -5657,12 +5673,13 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     Effect.gen(function* () {
       // Already warm: that CLI holds the same credential (the thread has one at a time), and its release covers it.
       if (warmQueries.has(input.threadId)) return;
+      const resumedNativeId = input.providerThread === undefined ? undefined : yield* getNativeThreadId(input.providerThread);
       const resumed =
-        input.providerThread === undefined
+        input.providerThread === undefined || resumedNativeId === undefined
           ? undefined
           : {
-              nativeThreadId: yield* getNativeThreadId(input.providerThread),
-              resumeSessionAt: yield* getNativeConversationHeadId(input.providerThread),
+              nativeThreadId: resumedNativeId,
+              resumeSessionAt: yield* resumableConversationHeadId(input.providerThread, resumedNativeId, input.runtimePolicy.cwd),
             };
       const nativeThreadId = resumed?.nativeThreadId ?? (yield* queryRunner.allocateSessionId);
       const warm: WarmClaudeQuery = {
@@ -12035,7 +12052,11 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           const mcpSession = prepared.chief !== undefined ? undefined : yield* mcpSessions.read(turnInput.threadId);
           const plan = claudeQueryPlan(turnInput, prepared, mcpSession, yield* bypassAvailabilityForTurn(turnInput));
           const { queryPolicy, queryPolicyKey, grill, liveMcpServers, compiledSelection } = plan;
-          const resumeSessionAt = yield* getNativeConversationHeadId(turnInput.providerThread);
+          const resumeSessionAt = yield* resumableConversationHeadId(
+            turnInput.providerThread,
+            nativeThreadId,
+            turnInput.runtimePolicy.cwd,
+          );
           const existing = yield* Ref.get(queryContext);
           // A continuation prompts nothing: it drains output the live process
           // already produced, so it keeps that process whatever its selection.
