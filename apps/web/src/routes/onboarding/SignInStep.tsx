@@ -123,11 +123,11 @@ export function SignInStep({ onNext, onSkip }: { onNext: () => void; onSkip?: ((
       {/* The first run shows from the first paint; the ways in wait for this computer's runtime, which says so. */}
       {status || link.open ? null : (
         <p role="status" className="mt-3 text-[12.5px]">
-          <Working text={link.openedOnce ? "Reconnecting to Caveman Code…" : "Starting Caveman Code…"} />
+          <Working text={link.openedOnce ? "Reconnecting to Relay…" : "Starting Relay…"} />
         </p>
       )}
       <p className="mt-5 text-[13px] text-muted-foreground">
-        {signup ? "Already have an account? " : "New to Caveman Code? "}
+        {signup ? "Already have an account? " : "New to Relay? "}
         <button type="button" className={LINK} onClick={() => setIntent(signup ? "signin" : "signup")}>
           {signup ? "Sign in" : "Create an account"}
         </button>
@@ -161,7 +161,7 @@ function Split({ title, desc, children, foot }: { title: string; desc: string; c
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-6 md:max-w-[540px] lg:px-11">
           <div className="flex items-center gap-2.5 text-foreground">
             <FlameMark size={24} mono />
-            <span className="text-[20px] font-medium tracking-[-0.02em]">Caveman Code</span>
+            <span className="text-[20px] font-medium tracking-[-0.02em]">Relay</span>
           </div>
           <div key={title} className="mt-12 animate-in fade-in duration-200 ease-snap">
             <h1 tabIndex={-1} className="max-w-[440px] text-balance text-[44px] font-medium leading-[1.06] tracking-[-0.03em] outline-none">
@@ -277,8 +277,8 @@ function SignedIn({
       title={gift ? `${name ? `${name}, a` : "A"} month of ${plan ?? "Pro"} is yours` : name ? `${hello}, ${name}` : hello}
       desc={
         gift?.from
-          ? `${gift.from} gave it to you. Next, Caveman Code looks at what's already on this computer.`
-          : "Next, Caveman Code looks at what's already on this computer, so you start with the tools you have."
+          ? `${gift.from} gave it to you. Next, Relay looks at what's already on this computer.`
+          : "Next, Relay looks at what's already on this computer, so you start with the tools you have."
       }
       foot={
         <>
@@ -340,7 +340,7 @@ function Disclosure({ onSkip }: { onSkip?: (() => void) | undefined }) {
           {choice.envOff
             ? "Usage counts are off on this computer (DO_NOT_TRACK or CAVEMAN_TELEMETRY)."
             : on
-              ? "Caveman Code sends which first-run steps you reach, how each turn went (engine, model, timings, counts) and crash reports (the error and its stack, secrets and your home folder taken out), with an anonymous install id. Never code or prompts."
+              ? "Relay sends which first-run steps you reach, how each turn went (engine, model, timings, counts) and crash reports (the error and its stack, secrets and your home folder taken out), with an anonymous install id. Never code or prompts."
               : "Usage counts are off."}{" "}
           {choice.envOff ? null : (
             <button type="button" className="text-muted-foreground underline-offset-2 outline-none transition-colors duration-75 hover:text-foreground focus-visible:underline" onClick={() => void telemetry?.set(!on).then((next) => next && setChoice(next))}>

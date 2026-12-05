@@ -131,8 +131,8 @@ export function newProfile(checkout: string): Profile {
 export function packagedApp(override?: string): string {
   const app =
     override ??
-    path.join(repoRoot, "apps", "desktop", "release", `mac-${process.arch}`, "Caveman Code.app");
-  if (!fs.existsSync(path.join(app, "Contents", "MacOS", "Caveman Code")))
+    path.join(repoRoot, "apps", "desktop", "release", `mac-${process.arch}`, "Relay.app");
+  if (!fs.existsSync(path.join(app, "Contents", "MacOS", "Relay")))
     throw new Error(
       `${app} is not built: run \`node apps/desktop/scripts/package.mjs --local\` first, or pass --app`,
     );
@@ -298,7 +298,7 @@ export async function startRuntime(
   options: { claude?: string } = {},
 ): Promise<Runtime> {
   if (options.claude !== undefined) {
-    const state = path.join(env.HOME!, ".caveman-code", "userdata");
+    const state = path.join(env.HOME!, ".relay-code", "userdata");
     fs.mkdirSync(state, { recursive: true });
     fs.writeFileSync(
       path.join(state, "settings.json"),
@@ -337,7 +337,7 @@ export async function startRuntime(
     child.kill("SIGKILL");
     throw new Error(`the runtime did not start: ${String(error)}\n${output.slice(-2000)}`);
   });
-  const tokenFile = path.join(env.HOME!, ".caveman-code", "userdata", "session-protocol.token");
+  const tokenFile = path.join(env.HOME!, ".relay-code", "userdata", "session-protocol.token");
   const client = connect(`ws://127.0.0.1:${port}/session/v1`, () =>
     fs.readFileSync(tokenFile, "utf8"),
   );
@@ -403,7 +403,7 @@ const { chromium } = createRequire(path.join(repoRoot, "packages", "runtime", "p
 ) as typeof import("playwright-core");
 
 export function launchApp(app: string, profile: Profile, env: NodeJS.ProcessEnv): LaunchedApp {
-  const exe = path.join(app, "Contents", "MacOS", "Caveman Code");
+  const exe = path.join(app, "Contents", "MacOS", "Relay");
   // An app outside /Applications first offers to move there (moveToApplications.ts); this profile said Not Now.
   const plist = fs.readFileSync(path.join(app, "Contents", "Info.plist"), "utf8");
   const version = /<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/.exec(

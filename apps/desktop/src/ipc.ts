@@ -86,7 +86,7 @@ export const COMPUTER_GUIDE_OPEN_CHANNEL = "caveman:computer-guide-open";
 export const COMPUTER_GUIDE_STATE_CHANNEL = "caveman:computer-guide-state";
 /** The panel → main: I added it, Not now, Reopen, Open System Settings again. */
 export const COMPUTER_GUIDE_ACTION_CHANNEL = "caveman:computer-guide-action";
-/** The panel → main: the tile's drag began; main drags Caveman Code.app. */
+/** The panel → main: the tile's drag began; main drags Relay.app. */
 export const COMPUTER_GUIDE_DRAG_CHANNEL = "caveman:computer-guide-drag";
 /**
  * Problem reports (src/bugReport.ts). page -> main (invoke): a PNG of the window as it is now, taken before the report

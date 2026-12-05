@@ -827,7 +827,7 @@ function Deliveries({ automation: a }: { automation: Automation }) {
     <div>
       <p className="mb-3 text-[13px] text-muted-foreground">
         {list === undefined ? " " : list.length === 0 ? "Nothing has arrived yet." : `${list.length} ${list.length === 1 ? "event" : "events"} arrived; ${started} started a run.`}{" "}
-        {triggerKinds(a).includes("github") ? "Caveman Code polls GitHub about once a minute, so an event shows here within a minute of happening." : ""}
+        {triggerKinds(a).includes("github") ? "Relay polls GitHub about once a minute, so an event shows here within a minute of happening." : ""}
       </p>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {list === undefined ? (
@@ -926,7 +926,7 @@ function LegacyBody({ automation: a }: { automation: Automation }) {
           <span className="block text-muted-foreground">
             {legacyCanBeFile(a)
               ? "As a file it gets steps, checks, a budget and runs of its own. The app's copy turns off, and nothing is deleted."
-              : "Webhook files don't run in Caveman Code yet, so this one stays in the app for now."}
+              : "Webhook files don't run in Relay yet, so this one stays in the app for now."}
           </span>
         </span>
         {legacyCanBeFile(a) ? (

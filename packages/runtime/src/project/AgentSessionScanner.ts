@@ -623,7 +623,7 @@ function isT3ManagedWorktree(
   const normalized = normalizeForWorktreeMatch(candidatePath, caseFold);
   return (
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
-    normalized.includes("/.caveman-code/worktrees/")
+    normalized.includes("/.relay-code/worktrees/")
   );
 }
 

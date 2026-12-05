@@ -1,8 +1,8 @@
 // The `caveman-code` command: a launcher for the runtime bundled in this app
 // (`caveman-code` = `caveman code`, packages/runtime/src/cli/code.ts).
 // Ported in spirit .ts (MIT,
-// ab3a3cd1): the packaged app keeps the launcher current in the Caveman Code
-// home (~/.caveman-code/bin, never on PATH, so it shadows nothing), and on the
+// ab3a3cd1): the packaged app keeps the launcher current in the Relay
+// home (~/.relay-code/bin, never on PATH, so it shadows nothing), and on the
 // person's say-so links it into /usr/local/bin. On Windows the launcher is
 // `caveman-code.cmd` (T3's DesktopCliShim.ts form), and installing adds its
 // folder to the user's PATH (HKCU, no administrator; upstream
@@ -13,11 +13,11 @@ import { lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, unlinkSy
 import { dirname, join } from "node:path";
 import { writeFileStaged } from "./stagedWrite.ts";
 
-export const MARKER = "Written by Caveman Code: runs the desktop app's bundled runtime.";
+export const MARKER = "Written by Relay: runs the desktop app's bundled runtime.";
 export const COMMAND = "caveman-code";
 export const PATH_LINK = `/usr/local/bin/${COMMAND}`;
 
-const MOVED = "Caveman Code has moved or been removed. Open the app once to update this command.";
+const MOVED = "Relay has moved or been removed. Open the app once to update this command.";
 const shellWord = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
 /** cmd.exe expands `%` even inside quotes; Windows paths cannot hold `"`. */
 const cmdText = (value: string) => value.replaceAll("%", "%%");
@@ -104,7 +104,7 @@ export function writeLauncher(home: string, runtimeDir: string, log: (line: stri
 }
 
 export interface CliStatus {
-  /** The launcher in the Caveman Code home, if this app wrote it. */
+  /** The launcher in the Relay home, if this app wrote it. */
   readonly launcher: string | null;
   /** PATH_LINK points at the launcher; on Windows, the launcher's folder is on the user's PATH. */
   readonly onPath: boolean;

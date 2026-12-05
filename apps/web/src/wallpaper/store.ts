@@ -102,7 +102,7 @@ const LONGEST = 1920;
  */
 export async function setWallpaperImage(file: Blob): Promise<void> {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("That file isn't a picture Caveman Code can read.");
+    throw new Error("That file isn't a picture Relay can read.");
   });
   const scale = Math.min(1, LONGEST / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

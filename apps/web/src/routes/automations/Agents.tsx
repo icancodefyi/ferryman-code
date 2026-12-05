@@ -106,7 +106,7 @@ export function AgentsView({ files, error, cloud, byName, card }: AgentsViewProp
 
 /** Whether publishing works from here, in one quiet line under the cards. */
 function CloudLine({ cloud }: { cloud: CloudReach }) {
-  if (cloud.kind === "unavailable") return <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">This version of Caveman Code can't publish to Cloud yet. Update it to publish from here.</p>;
+  if (cloud.kind === "unavailable") return <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">This version of Relay can't publish to Cloud yet. Update it to publish from here.</p>;
   if (cloud.kind === "error")
     return (
       <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">

@@ -1,9 +1,9 @@
-// ADEMark (zqkra/ademark, the benchmark of agentic development environments) on Caveman Code: the tests it ranks, run
+// ADEMark (zqkra/ademark, the benchmark of agentic development environments) on Relay: the tests it ranks, run
 // on this Mac against the packaged app, compared with its published leaders and held to budgets.json.
 //
 //   node apps/desktop/scripts/ademark/run.ts                  every test, a fresh seeded profile
 //   --tests A1,A5,B1        some of them (A1 A3 A4 A5 A6 A7 A10 A11 B1 B3 B4; A6 comes with A5, B3 and B4 with B1)
-//   --app <Caveman Code.app>  another build (default: apps/desktop/release/mac-<arch>, package.mjs --local)
+//   --app <Relay.app>  another build (default: apps/desktop/release/mac-<arch>, package.mjs --local)
 //   --profile <dir>         reuse a seeded profile (a earlier run prints it) instead of seeding one
 //   --runs <n>              repetitions of the timed tests (default 6, ADEMark's minimum)
 //   --real                  Track B on the real API through Claude Code's own login (spends a little of it)

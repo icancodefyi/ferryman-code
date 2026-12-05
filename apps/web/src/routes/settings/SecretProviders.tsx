@@ -32,7 +32,7 @@ type Client = NonNullable<ReturnType<typeof useRuntimeClient>["client"]>;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 const KEPT_HERE =
-  "Keep keys and tokens in 1Password instead of pasting them here. Caveman Code keeps only the reference and reads the value on this computer each time it is needed. Values are never stored, logged or shown, and are hidden from what agents send to models.";
+  "Keep keys and tokens in 1Password instead of pasting them here. Relay keeps only the reference and reads the value on this computer each time it is needed. Values are never stored, logged or shown, and are hidden from what agents send to models.";
 /**
  * In a window on a Cloud computer that keeps nothing of its person's (state/engines.ts credentialsOutside): the
  * runtime there connects no secret manager and points no setting at one (secret_provider.save and secret_slot.set

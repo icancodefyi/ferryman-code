@@ -145,7 +145,12 @@ export function routingConfigured(engine: string, env: NodeJS.ProcessEnv = proce
 }
 
 /** Whether Auto is offered for `engine`: routing is configured and the engine's proxy is up. */
+/** Relay: no Caveman Cloud routing. */
+export const RELAY_NO_CLOUD_ROUTER = true;
+
 export function routerOffered(engine: string): Promise<boolean> {
+  // Relay: Caveman Cloud's Auto is never offered; Relay's own Auto recommends stages locally instead.
+  if (RELAY_NO_CLOUD_ROUTER) return Promise.resolve(false);
   return Promise.resolve(routingConfigured(engine) && (engine === "codex" ? codexProxyUrl() : appProxyUrl()) !== undefined);
 }
 

@@ -160,7 +160,7 @@ export function ReportDialog({
           : {
               kind: "failed",
               message:
-                "Caveman Code's runtime isn't reachable, so its logs can't be gathered. Try again once it's back.",
+                "Relay's runtime isn't reachable, so its logs can't be gathered. Try again once it's back.",
             },
       );
       return;
@@ -246,7 +246,7 @@ export function ReportDialog({
           <p role="status" className="py-6 text-[13px] text-muted-foreground">
             {backend
               ? "Gathering the last few hours of logs and checking them for secrets…"
-              : "Waiting for Caveman Code's runtime to gather the logs…"}
+              : "Waiting for Relay's runtime to gather the logs…"}
           </p>
         ) : phase.kind === "sent" ? (
           <SentView
@@ -505,7 +505,7 @@ function Preview({
         </div>
         {shown ? shown.body() : null}
         <p className="text-[12px] text-muted-foreground">
-          {removed ? `${removed} ` : ""}Caveman Code {prepared.meta.app_version} (
+          {removed ? `${removed} ` : ""}Relay {prepared.meta.app_version} (
           {prepared.meta.build_channel}) on {prepared.meta.platform} {prepared.meta.arch}. Sent over
           HTTPS; only the Caveman team can read it, and you can delete it any time.
         </p>
@@ -587,7 +587,7 @@ function SentView({
             ? "Sent. Others reported this too, so it's already on the team's list. Thank you."
             : "Sent. The team reads every report. Thank you."
           : queuedForRuntime
-            ? "Saved. It sends when Caveman Code's runtime runs again."
+            ? "Saved. It sends when Relay's runtime runs again."
             : record.last_error === BUG_REPORTS_UNAVAILABLE
               ? `${BUG_REPORTS_UNAVAILABLE} Your report is saved on this computer and sends once they are.`
               : record.state === "failed"

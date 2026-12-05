@@ -280,8 +280,8 @@ export function chiefNotices(
   return { notices, heard: { replies, waiting } };
 }
 
-/** The tab's (and window's) title: "(2) Caveman Code" while two wait on you, so a background tab says so. */
-export function titleFor(needsYou: number, base = "Caveman Code"): string {
+/** The tab's (and window's) title: "(2) Relay" while two wait on you, so a background tab says so. */
+export function titleFor(needsYou: number, base = "Relay"): string {
   return needsYou > 0 ? `(${needsYou}) ${base}` : base;
 }
 

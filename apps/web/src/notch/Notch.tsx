@@ -395,7 +395,7 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`${label}. Open Caveman Code`}
+          aria-label={`${label}. Open Relay`}
           className="notch-band"
           style={{ width: boxes.rest.width, height: band }}
           onClick={(e) => openChat(e)}

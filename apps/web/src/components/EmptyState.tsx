@@ -4,6 +4,10 @@ import { Mascot } from "@caveman-app/ui/mascot/Mascot";
 import type { MascotCharacter, MascotPose, SkinTone } from "@caveman-app/ui/mascot/poses";
 import { arriveMotion } from "@caveman-app/ui/motion";
 import { useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { RelayMark } from "@caveman-app/ui/mascot/RelayMark";
+
+/** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
+const RELAY_MARK = true;
 
 const BONKS = ["BONK!", "OOF!", "UGH!", "OOGA!", "BOOGA!"];
 const POP_MS = 720;
@@ -13,6 +17,8 @@ const POP_MS = 720;
  * Click him and he gets bonked: a whole-pixel squash and a retro word that pops up and blinks out.
  */
 export function MascotOnFloor({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
+  // Relay: no caveman to bonk or watch; the mark stands in at the same size.
+  if (RELAY_MARK) return <div className="flex flex-col items-center"><RelayMark size={24 * scale} /></div>;
   const body = useRef<HTMLSpanElement>(null);
   const next = useRef(0);
   const [pops, setPops] = useState<{ id: number; word: string; dx: number }[]>([]);

@@ -121,7 +121,7 @@ const router = createHashRouter([
 
 // Never run inside a frame: a page in the side panel's browser could navigate
 // its frame to the app's origin and then reach `parent` as the app.
-if (window.top !== window.self) throw new Error("Caveman Code does not run inside a frame.");
+if (window.top !== window.self) throw new Error("Relay does not run inside a frame.");
 
 // Desktop app: uncaught page errors count as crashes, by error name only; where the desktop sends crash reports they
 // go as reports too, with their stack (state/crashReports.ts).

@@ -15,7 +15,7 @@ const NOTICE = "pointer-events-auto flex items-center gap-3 rounded-xl border bo
  * client keeps retrying and the screen keeps what it last showed, so without it
  * a refused link or a stopped runtime looked like an empty app. Served by
  * Caveman Cloud, the relay's own errors say it instead (FirstRun.tsx). While the
- * link is up, it says when a runtime this window talks to runs a Caveman Code
+ * link is up, it says when a runtime this window talks to runs a Relay
  * this client doesn't work with (state/skew.ts), here and on the web alike.
  */
 export function RuntimeLinkNotice() {

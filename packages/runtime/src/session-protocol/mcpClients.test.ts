@@ -29,9 +29,9 @@ import {
 
 const win = process.platform === "win32";
 
-const COMMAND = ["/Users/Jane Doe/.caveman-code/bin/caveman-code", "mcp"];
+const COMMAND = ["/Users/Jane Doe/.relay-code/bin/caveman-code", "mcp"];
 const BLOCK = tomlServer(COMMAND);
-const OURS = `[mcp_servers.caveman-code]\ncommand = "/Users/Jane Doe/.caveman-code/bin/caveman-code"\nargs = ["mcp"]\n`;
+const OURS = `[mcp_servers.caveman-code]\ncommand = "/Users/Jane Doe/.relay-code/bin/caveman-code"\nargs = ["mcp"]\n`;
 
 describe("the TOML rewrite", () => {
   test("a missing or empty config gets the table alone", () => {
@@ -142,7 +142,7 @@ describe("the JSON rewrite", () => {
   const entry = { command: COMMAND[0], args: ["mcp"] };
 
   test("a missing or empty config starts as an object with the server", () => {
-    const expected = `{\n  "mcpServers": {\n    "caveman-code": {\n      "command": "/Users/Jane Doe/.caveman-code/bin/caveman-code",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}\n`;
+    const expected = `{\n  "mcpServers": {\n    "caveman-code": {\n      "command": "/Users/Jane Doe/.relay-code/bin/caveman-code",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}\n`;
     expect(upsertJsonServer(undefined, "mcpServers", "caveman-code", entry)).toBe(expected);
     expect(upsertJsonServer("  \n", "mcpServers", "caveman-code", entry)).toBe(expected);
   });
@@ -331,7 +331,7 @@ describe("on a temp home", () => {
     expect(await install("claude-code", COMMAND, host)).toEqual({ id: "claude-code", found: true, installed: true });
     expect(calls()).toEqual([
       ["mcp", "remove", "--scope", "user", "caveman-code"],
-      ["mcp", "add", "--scope", "user", "caveman-code", "--", "/Users/Jane Doe/.caveman-code/bin/caveman-code", "mcp"],
+      ["mcp", "add", "--scope", "user", "caveman-code", "--", "/Users/Jane Doe/.relay-code/bin/caveman-code", "mcp"],
     ]);
   });
 
@@ -396,7 +396,7 @@ describe("on a temp home", () => {
     fake("code", "", bundled);
     expect(await status("vscode", host)).toEqual({ id: "vscode", found: true, installed: false });
     await install("vscode", COMMAND, host);
-    expect(calls()).toEqual([["--add-mcp", '{"name":"caveman-code","type":"stdio","command":"/Users/Jane Doe/.caveman-code/bin/caveman-code","args":["mcp"]}']]);
+    expect(calls()).toEqual([["--add-mcp", '{"name":"caveman-code","type":"stdio","command":"/Users/Jane Doe/.relay-code/bin/caveman-code","args":["mcp"]}']]);
     // Installed: VS Code's user mcp.json holds it.
     const user = path.join(home, "Library", "Application Support", "Code", "User");
     fs.mkdirSync(user, { recursive: true });

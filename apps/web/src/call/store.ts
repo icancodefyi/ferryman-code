@@ -312,7 +312,7 @@ export async function startCall(client: Client, options: { readonly answer?: Rin
     set(s, {
       ...IDLE,
       elsewhere: s.state.elsewhere,
-      error: error instanceof MicBlocked ? { text: "Caveman Code can't hear you: the microphone is off for it.", fix: "mic" } : startError(error),
+      error: error instanceof MicBlocked ? { text: "Relay can't hear you: the microphone is off for it.", fix: "mic" } : startError(error),
     });
   }
 }

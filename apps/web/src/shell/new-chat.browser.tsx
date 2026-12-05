@@ -593,7 +593,7 @@ const CASES: Record<string, Case> = {
     kind: "new",
     web: { cloud: false },
     does: [">Model: Auto, Caveman"],
-    says: [CLOUD_OFF_LINE, MAC_HERE_LINE, "Download for Mac", "Get Caveman Code for Mac"],
+    says: [CLOUD_OFF_LINE, MAC_HERE_LINE, "Download for Mac", "Get Relay for Mac"],
     never: [...WEB_NEVER, "Caveman need"],
   },
 };

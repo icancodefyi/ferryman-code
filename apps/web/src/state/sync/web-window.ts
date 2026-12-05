@@ -102,7 +102,7 @@ export interface ChatPlaces {
 
 export const CLOUD_OFF_LINE = "Cloud is off. Ask your admin.";
 export const MAC_HERE_LINE =
-  "To use your Mac here, turn on Settings > Remote control in Caveman Code on it.";
+  "To use your Mac here, turn on Settings > Remote control in Relay on it.";
 
 /**
  * Where a new chat can run from this window: `cloud` is Cloud's own word on whether it runs computers for this
@@ -132,7 +132,7 @@ export function chatPlaces(list: Runtimes | null, cloud: boolean | null): ChatPl
 
 // ------------------------------------------------------------------ the person's Mac, from this browser
 
-/** Where Caveman Code for Mac is downloaded. */
+/** Where Relay for Mac is downloaded. */
 export const DOWNLOAD_URL = "https://caveman.so/download";
 
 /** What a browser on a computer that cannot run the desktop app is told, plainly. */
@@ -161,10 +161,10 @@ export function canGetMacApp(nav: HostNavigator | undefined): boolean {
 export const canGetMacHere = (): boolean =>
   canGetMacApp(typeof navigator === "undefined" ? undefined : (navigator as HostNavigator));
 
-/** The free way: run Caveman Code on the person's own computer, on their own subscriptions and keys (no plan, no Cloud). */
+/** The free way: run Relay on the person's own computer, on their own subscriptions and keys (no plan, no Cloud). */
 export const FREE_WAY_TITLE = "Run it free on your computer";
 /**
- * Caveman Code runs on the person's own subscriptions and keys with no plan (caveman.so/download says "Free on your own
+ * Relay runs on the person's own subscriptions and keys with no plan (caveman.so/download says "Free on your own
  * subscriptions and keys"; D1, 21 Nov). Where the download is for another OS the row says so and offers nothing to press.
  */
 export function freeWay(canMac: boolean = canGetMacHere()): {
@@ -175,7 +175,7 @@ export function freeWay(canMac: boolean = canGetMacHere()): {
   return canMac
     ? {
         title: FREE_WAY_TITLE,
-        line: "Caveman Code runs on your own subscriptions and keys. No plan needed.",
+        line: "Relay runs on your own subscriptions and keys. No plan needed.",
         action: { label: "Download for Mac", url: DOWNLOAD_URL },
       }
     : { title: FREE_WAY_TITLE, line: MAC_ONLY_LINE, action: null };
@@ -270,15 +270,15 @@ export function macNext(mac: MacHere, canMac: boolean = canGetMacHere()): MacNex
     case "none":
       return canMac
         ? {
-            title: "Get Caveman Code for Mac",
-            line: "Get Caveman Code for Mac, then sign in with this account and turn on sync.",
+            title: "Get Relay for Mac",
+            line: "Get Relay for Mac, then sign in with this account and turn on sync.",
             action: { kind: "download", label: "Download for Mac" },
           }
         : { title: "The desktop app is Mac only today", line: MAC_ONLY_LINE, action: null };
     case "asleep":
       return {
-        title: `Open Caveman Code on ${mac.name}`,
-        line: `${mac.name} isn't on line. Open Caveman Code there and keep sync on.`,
+        title: `Open Relay on ${mac.name}`,
+        line: `${mac.name} isn't on line. Open Relay there and keep sync on.`,
         action: null,
       };
     case "ask":
@@ -313,7 +313,7 @@ export function macSteps(
   const has = mac.kind !== "none";
   const on = has && mac.kind !== "asleep";
   return [
-    { id: "get", label: "Get Caveman Code for Mac", done: has },
+    { id: "get", label: "Get Relay for Mac", done: has },
     {
       id: "open",
       label: mac.kind === "asleep" ? `Open it on ${mac.name}` : "Open it and turn on sync",
@@ -432,8 +432,8 @@ export function startCard(
     mac.kind === "asleep"
       ? {
           id: "mac",
-          title: `Open Caveman Code on ${mac.name}`,
-          line: `${mac.name} isn't on line. Open Caveman Code there and keep sync on.`,
+          title: `Open Relay on ${mac.name}`,
+          line: `${mac.name} isn't on line. Open Relay there and keep sync on.`,
           action: null,
         }
       : {

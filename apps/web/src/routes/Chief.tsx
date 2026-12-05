@@ -692,7 +692,7 @@ function ChiefPane({
     body = (
       <Centered>
         <EmptyState pose="sleeping" title="No Chief on this runtime yet">
-          Update Caveman Code to turn it on. The board on the right already shows every chat.
+          Update Relay to turn it on. The board on the right already shows every chat.
         </EmptyState>
       </Centered>
     );
@@ -1619,7 +1619,7 @@ function ChiefElsewhere() {
       >
         {mac
           ? "This tab is talking to a Cloud computer, which has no Chief."
-          : "This tab is talking to a Cloud computer, which has no Chief. Open Caveman Code on your Mac to start it."}
+          : "This tab is talking to a Cloud computer, which has no Chief. Open Relay on your Mac to start it."}
       </EmptyState>
     </Centered>
   );

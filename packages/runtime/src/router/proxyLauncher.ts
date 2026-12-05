@@ -17,6 +17,8 @@ import { toolsSocket } from "../cloudLink/tools.ts";
 
 /** Pass-through recording preserves Auto routing without compressing requests. */
 export const APP_PROXY_MODE = "record";
+/** Relay: the app-owned proxy is never started. */
+export const RELAY_NO_PROXY = true;
 /** The one quiet line a Claude Agent or Codex chat shows while its proxy is missing or broken. */
 export const COMPRESSION_OFF = "Compression off: proxy unavailable";
 export const COMPRESSION_OFF_RETRIEVE = "Compression off: retrieve unavailable";
@@ -251,9 +253,15 @@ export class AppProxy {
 
   async #start(): Promise<AppProxyState> {
     const env = this.#options.env ?? process.env;
-    const bin = findProxyBinary(env);
+    // Relay never puts a proxy in front of a subscription's traffic: Anthropic's terms forbid routing requests through
+    // Free/Pro/Max/Ultra credentials on a user's behalf. Chats always run direct on the user's own unmodified CLI.
+    const bin = RELAY_NO_PROXY ? undefined : findProxyBinary(env);
     this.#why = undefined;
     if (bin === undefined) {
+      if (RELAY_NO_PROXY) {
+        this.#why = "Relay runs every chat direct on the user's own CLI (no proxy)";
+        return "no_binary";
+      }
       this.#why = "no caveman-proxy beside the runtime (bin/) and no CAVEMAN_PROXY_BIN";
       return "no_binary";
     }

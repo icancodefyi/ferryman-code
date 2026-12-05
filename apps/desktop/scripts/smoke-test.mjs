@@ -4,9 +4,9 @@
 // the page repeats the call through window.cavemanDesktop, then the app quits
 // and stops the runtime. --fixture runs the stand-in in test/ instead of
 // packages/runtime. --packaged launches the app scripts/package.mjs built
-// (release/mac-*/Caveman Code.app, release/win-unpacked/Caveman Code.exe)
+// (release/mac-*/Relay.app, release/win-unpacked/Relay.exe)
 // instead of the dev build; --app <executable> launches that one, for example
-// the installed %LOCALAPPDATA%\Programs\caveman-code\Caveman Code.exe. Every
+// the installed %LOCALAPPDATA%\Programs\caveman-code\Relay.exe. Every
 // config dir the runtime could touch is a temp dir.
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -50,8 +50,8 @@ const env = {
 delete env.ELECTRON_RUN_AS_NODE;
 
 const built = win
-  ? `release/${process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`}/Caveman Code.exe`
-  : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Caveman Code.app/Contents/MacOS/Caveman Code`;
+  ? `release/${process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`}/Relay.exe`
+  : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Relay.app/Contents/MacOS/Relay`;
 const app = appOverride === undefined ? join(desktopDir, built) : resolve(appOverride);
 if (packaged && !existsSync(app)) throw new Error(`${app} does not exist: run scripts/package.mjs first`);
 const [executable, ...appArgs] = packaged ? [app] : [createRequire(import.meta.url)("electron"), "."];

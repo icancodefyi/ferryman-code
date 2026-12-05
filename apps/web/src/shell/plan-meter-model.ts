@@ -1,4 +1,4 @@
-// The plan meter at the foot of the sidebar: how much of the person's Caveman Code plan's week is used, read from the
+// The plan meter at the foot of the sidebar: how much of the person's Relay plan's week is used, read from the
 // same account.get that Settings > Account shows (Cloud's GET /api/v1/code/credits, broker.CreditsView). Pure, so
 // the choices it makes (which limit shows, when it turns amber or red, how a reset reads) are tested here.
 // A plan's limits show as a percent, a ring or a bar and a reset, never as dollars, and no

@@ -1,5 +1,5 @@
 // How to start, in a browser window with nothing in it yet (state/sync/web-window.ts startCard): a signed-in account
-// with no chat and no Mac of its own on line. The free way first (Caveman Code on the person's computer, on their own
+// with no chat and no Mac of its own on line. The free way first (Relay on the person's computer, on their own
 // subscriptions and keys), then Cloud with a plan, then one quiet line about sync. No pop-up: it is a card on the page,
 // and it goes by itself once a chat or a Mac shows up. Mounted by New chat for a web window (routes/NewChat.tsx).
 import { Button } from "@caveman-app/ui/components/button";

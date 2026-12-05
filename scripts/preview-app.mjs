@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Preview this checkout of the app without touching the person's own Caveman Code. A runtime holds one server per
-// home (its lock, database, settings, secrets, worktrees all live under ~/.caveman-code/userdata), so a branch is
+// home (its lock, database, settings, secrets, worktrees all live under ~/.relay-code/userdata), so a branch is
 // never pointed at that folder: this starts a throwaway runtime on a scratch home of its own (--base-dir in the temp
 // folder, empty), and the web client from this checkout pointed at it, then prints the address that opens the one
 // on the other (CAVEMAN_PREVIEW_URL=, which the runtime's preview opens).
@@ -26,7 +26,7 @@ if (failure) {
   process.exit(1);
 }
 const port = Number(process.env.PORT ?? 5733);
-const live = path.join(os.homedir(), ".caveman-code");
+const live = path.join(os.homedir(), ".relay-code");
 
 const kept = process.env.CAVEMAN_PREVIEW_HOME;
 const home = kept ? path.resolve(kept) : fs.mkdtempSync(path.join(os.tmpdir(), "caveman-preview-"));

@@ -198,13 +198,13 @@ function GuideButton({ state, quiet }: { state: ComputerAccessState; quiet?: boo
       <span aria-live="polite" className={cn("min-h-[17px] text-center text-[12px] leading-[17px]", state.guideError ? "text-destructive" : "text-[hsl(var(--subtle-foreground))]")}>
         {state.guideError ??
           (state.awaitsReopen
-            ? "macOS turns on Screen Recording once Caveman Code reopens."
+            ? "macOS turns on Screen Recording once Relay reopens."
             : state.guided
-              ? "Allow Caveman Code there. This updates on its own."
+              ? "Allow Relay there. This updates on its own."
               : "")}
       </span>
       {state.awaitsReopen && state.reopen ? (
-        <QuietButton onClick={state.reopen}>Reopen Caveman Code</QuietButton>
+        <QuietButton onClick={state.reopen}>Reopen Relay</QuietButton>
       ) : state.guided && !state.awaitsReopen ? (
         <QuietButton onClick={state.added}>I added it</QuietButton>
       ) : null}

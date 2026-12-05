@@ -48,7 +48,7 @@ const once =
 /** The runtime's own tools, each by its done line: "sent to Fix login, read Fix checkout"; more than two by their count. */
 const own: Summary = (subjects) => {
   const lines = [...new Set(subjects.filter(Boolean))].map((s) => s.charAt(0).toLowerCase() + s.slice(1));
-  return lines.length > 2 ? `used ${subjects.length} Caveman Code tools` : lines.length === 0 ? "used a Caveman Code tool" : lines.join(", ");
+  return lines.length > 2 ? `used ${subjects.length} Relay tools` : lines.length === 0 ? "used a Relay tool" : lines.join(", ");
 };
 /** "used Safari", "used 2 apps": each app once. */
 const apps: Summary = (subjects) => {

@@ -137,7 +137,7 @@ export function SettingsForm({ text, onText, explanation, nextRunAt, scope, onSc
             <span className="text-[13px] text-muted-foreground">{scope === "me" ? "Just me" : "Everyone on the repo"}</span>
           )}
         </SettingRow>
-        <SettingRow label="Runs on" description={f.host === "cloud" ? "Cloud fires its triggers on its own computers, once you deploy it." : `Caveman Code on ${thisComputer} fires its triggers while it's open.`}>
+        <SettingRow label="Runs on" description={f.host === "cloud" ? "Cloud fires its triggers on its own computers, once you deploy it." : `Relay on ${thisComputer} fires its triggers while it's open.`}>
           <Segmented<Form["host"]>
             label="Runs on"
             value={f.host}

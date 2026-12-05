@@ -124,7 +124,7 @@ export function CloudPanelView({ view, unavailable, error, consoleHref }: CloudP
           {unavailable ? (
             <>
               <p className="text-[14px] font-medium text-foreground">Runs on Cloud</p>
-              <p className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">This version of Caveman Code can't deploy to Cloud yet. Update it to deploy from here.</p>
+              <p className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">This version of Relay can't deploy to Cloud yet. Update it to deploy from here.</p>
             </>
           ) : view === null ? (
             <div aria-busy aria-label="Reading Cloud's copy">

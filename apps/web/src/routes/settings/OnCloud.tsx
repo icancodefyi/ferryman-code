@@ -151,7 +151,7 @@ export function OnCloudSettings() {
         {status?.mode && status.state !== "paused" && status.state !== "off" ? <SharedRow status={status} /> : null}
         {problem ? <Line alert>{problem}</Line> : null}
         {old ? (
-          <SettingRow label="Not available" description="This runtime cannot list what Caveman holds yet. Update Caveman Code to see it here." />
+          <SettingRow label="Not available" description="This runtime cannot list what Caveman holds yet. Update Relay to see it here." />
         ) : signedOut ? (
           <SettingRow label="Not signed in" description={`${THIS_COMPUTER} is not signed in to Caveman, so Caveman holds nothing from it.`} />
         ) : (

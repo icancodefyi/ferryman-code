@@ -1,5 +1,8 @@
 import { useSidebarOrder, type SidebarOrder } from "./sidebar-order.ts";
 import { ChiefsSection } from "./ChiefList.tsx";
+
+/** Relay: Caveman's Chiefs (cloud coordinators) stay out of the sidebar. */
+const RELAY_SHOW_CHIEFS = false;
 import { iconButton } from "./sidebar-style.ts";
 import {
   DropdownMenu,
@@ -582,7 +585,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   // The computer it runs on is the name's tooltip; a browser window runs on none.
   const appName = (
     <span title={web ? undefined : identity.computerName} className="ml-2 min-w-0 truncate text-[13px] font-semibold tracking-[-0.01em] text-sidebar-accent-foreground">
-      Caveman <span className="font-normal text-muted-foreground">Code</span>
+      Relay
     </span>
   );
   return (
@@ -643,7 +646,8 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
           <NavRow to="/automations" icon="automations" label="Automations" />
         </nav>
         <div className="px-3 pb-2">
-          <ChiefsSection workspaces={workspaces} />
+          {/* Relay: Chiefs are a Caveman Cloud feature, hidden in this fork. */}
+          {RELAY_SHOW_CHIEFS ? <ChiefsSection workspaces={workspaces} /> : null}
         </div>
       </SidebarTop>
       {web?.window.kind === "app" ? <ListFailed failed={web.window.failed} /> : null}
@@ -753,7 +757,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
       {focus ? null : <GettingStarted />}
       {/* A call goes on while you work elsewhere: back to it, mute or hang up from here. At the foot, so the nav
           above never moves when you leave the Chief's page. */}
-      <ChiefCallPill />
+      {RELAY_SHOW_CHIEFS ? <ChiefCallPill /> : null}
       {/* Free leads to a plan over the account row; a plan's week is the ring in it. Nothing without a Caveman plan. */}
       {!focus && plan?.kind === "credits" ? <GetAPlanRow meter={plan} /> : null}
       <div className="flex h-[34px] items-center gap-1 pb-1 pl-3 pr-2">
@@ -4018,7 +4022,7 @@ function UpdatePill() {
   return (
     <button
       type="button"
-      title={`Caveman Code ${next} is ready. Restart to install it.`}
+      title={`Relay ${next} is ready. Restart to install it.`}
       onClick={() => window.cavemanDesktop?.updates?.install()}
       className="h-6 shrink-0 rounded-full bg-primary px-2.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90"
     >

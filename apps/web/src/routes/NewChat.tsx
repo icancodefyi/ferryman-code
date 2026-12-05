@@ -388,7 +388,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
       const there = webChat.macs.find((m) => `mac:${m.id}` === webChat.where);
       if (!client || chosenRuntime(localStorage)?.id !== there?.id) throw new Error(`Can't reach ${there?.name ?? "your Mac"} yet. Try again.`);
     }
-    if (!client) throw new Error("Can't reach Caveman Code. Try again.");
+    if (!client) throw new Error("Can't reach Relay. Try again.");
     if (!project) throw new Error("Add a project to start a chat in.");
     if (!engine) throw new Error(NO_ENGINE);
     if (runsOn === "cloud") {

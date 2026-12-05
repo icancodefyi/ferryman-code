@@ -24,7 +24,9 @@ export const STEP_KEY = "caveman.onboarding.step";
  * development build, the smoke test and E2E; none in the web client Caveman Cloud serves (its session is the account).
  */
 export function Onboarding({ onDone, signIn }: { onDone: (end: FirstRunEnd) => void; signIn: "required" | "optional" | "none" }) {
-  const steps: ReadonlyArray<Step> = signIn === "none" ? ["setup", "project"] : ["signin", "setup", "project"];
+  // Relay has no account: the first run is your subscriptions, then a project. `signIn` is kept for the shared props.
+  void signIn;
+  const steps: ReadonlyArray<Step> = ["setup", "project"];
   const [step, setStepState] = useState<Step>(() => resumeStep(localStorage.getItem(STEP_KEY), steps));
   const setStep = (next: Step) => {
     localStorage.setItem(STEP_KEY, next);

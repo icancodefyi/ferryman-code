@@ -367,7 +367,7 @@ export function ChatGptLoginSwitch({ engine, row = false }: { engine: EngineDesc
         <span className="text-[12.5px] leading-[18px]">
           <span className="block text-foreground">Use my ChatGPT sign-in</span>
           <span className="block text-muted-foreground">
-            Codex runs on your own <code className="font-mono">codex login</code> and your plan's limits. Caveman Code never stores or reads the token; it only passes through on the way to OpenAI. Caveman signs in to ChatGPT separately.
+            Codex runs on your own <code className="font-mono">codex login</code> and your plan's limits. Relay never stores or reads the token; it only passes through on the way to OpenAI. Caveman signs in to ChatGPT separately.
           </span>
         </span>
       </label>

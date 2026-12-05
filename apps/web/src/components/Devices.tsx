@@ -269,7 +269,7 @@ export function DeviceSettings() {
       title="Devices"
       description="Phones, browsers and Macs that may control this Mac."
     >
-      {empty ? <SettingRow label="No device has asked yet" description="Open Caveman Code on your phone or the web and this Mac asks you here." /> : null}
+      {empty ? <SettingRow label="No device has asked yet" description="Open Relay on your phone or the web and this Mac asks you here." /> : null}
       {own ? <SettingRow label="This Mac's code" description={ownCodeCopy(deviceCode(own.device_id))} /> : null}
       {own && list.family ? <AddMac client={client} pairing={list.pairing} /> : null}
       {own && list.family ? <JoinMac /> : null}
@@ -360,7 +360,7 @@ function RemoveDevice({ device, shared, onCancel, onRemove }: { device: DeviceLi
 
 /**
  * Add a Mac (decision 31), in the desktop app: a one-time code this Mac shows for ten minutes, which the person types
- * into Caveman Code on their other Mac (Join your other Mac). That Mac then asks here as one of their Macs. The code
+ * into Relay on their other Mac (Join your other Mac). That Mac then asks here as one of their Macs. The code
  * goes the moment a Mac tries it, right or wrong.
  */
 function AddMac({ client, pairing }: { client: Client; pairing: DeviceList["pairing"] }) {

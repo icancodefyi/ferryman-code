@@ -47,7 +47,7 @@ const GROK_BOT_WHERE = "In Grok Bot, under Plugins, choose Add a custom MCP, nam
 export const GROK_BOT_NAME = "Grok Bot";
 
 /**
- * The line per client that adds Caveman Code by hand, from outside_agent.list's `command` (argv: the launcher's full
+ * The line per client that adds Relay by hand, from outside_agent.list's `command` (argv: the launcher's full
  * path and `mcp`), in the install rows' order. Agents with an `mcp add` take a shell line; the others the config
  * entry to add. None while the runtime has not said the command.
  */
@@ -60,11 +60,11 @@ export function connectLines(command: ReadonlyArray<string>): ReadonlyArray<Conn
     // User scope: every project of the person's sees it, as the one-click install adds it.
     { id: "claude-code", client: "Claude Code", text: add("claude", "--scope user ") },
     // Codex asks before every MCP tool call, and `codex exec` can't ask at all (seen live: "requires approval, but
-    // approval policy is never"). The agent's level in Caveman Code is the boundary, so its block approves the tools.
+    // approval policy is never"). The agent's level in Relay is the boundary, so its block approves the tools.
     {
       id: "codex",
       client: "Codex",
-      where: "Add to ~/.codex/config.toml. Caveman Code's level for Codex decides what it may do, so Codex doesn't ask before each call.",
+      where: "Add to ~/.codex/config.toml. Relay's level for Codex decides what it may do, so Codex doesn't ask before each call.",
       text: [`[mcp_servers.caveman-code]`, `command = ${json(bin)}`, `args = [${args.map(json).join(", ")}]`, `default_tools_approval_mode = "approve"`].join("\n"),
     },
     { id: "cursor", client: "Cursor", where: "Add to ~/.cursor/mcp.json. Cursor and cursor-agent both read it.", text: `{"mcpServers": {"caveman-code": ${entry}}}` },

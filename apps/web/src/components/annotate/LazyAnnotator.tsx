@@ -45,7 +45,7 @@ export function LazyAnnotator(props: ComponentProps<typeof Annotator>) {
                 <DialogTitle>{stale ? "Marking up still didn't load" : "Marking up didn't open"}</DialogTitle>
                 <DialogDescription>
                   {stale
-                    ? "If Caveman Code was just updated, a reload brings the new version: what you typed is kept, files you attached need attaching again."
+                    ? "If Relay was just updated, a reload brings the new version: what you typed is kept, files you attached need attaching again."
                     : isStaleChunk(error)
                       ? "It couldn't be loaded. Check the connection, then try again."
                       : error.message || "Something went wrong in it."}

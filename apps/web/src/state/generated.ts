@@ -2,7 +2,7 @@
 // its builders' one result, the word to carry on after a plan's reset. A chat draws it as one quiet row, never as the
 // person's own bubble and never with the instructions the agent was given: `generated.shown`, or with
 // `builders_result` the result row ("28 of 30 merged · 2 left out · PR #128"). History written before that field has
-// the runtime's bracket lines instead ([Builder "…" finished its turn …], [Caveman Code] Your builders have
+// the runtime's bracket lines instead ([Builder "…" finished its turn …], [Relay] Your builders have
 // finished.), read here into the same rows so they are never shown to a person.
 import type { BuildersResult } from "@caveman-app/session-protocol";
 import { CONTINUED_LINE, isContinueNote } from "./sleep-stop.ts";
@@ -76,7 +76,7 @@ export function resultPrs(r: Pick<BuildersResultView, "pullRequests">): string {
 export const resultLine = (r: BuildersResultView): string => `${resultHead(r)} · ${resultPrs(r)}`;
 
 const BUILDER_LINE = /^\[Builder "([^"\n]+)" (finished its turn|was stopped|failed)\b/;
-const SUMMARY_LINE = /^\[Caveman Code\] Your builders have finished\./;
+const SUMMARY_LINE = /^\[Relay\] Your builders have finished\./;
 const VERB = {
   "finished its turn": "finished",
   "was stopped": "stopped",

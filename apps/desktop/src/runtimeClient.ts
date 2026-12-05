@@ -80,7 +80,7 @@ export function runtimeClient(
           client().call(method, params, { timeoutMs, unsentAfterMs: timeoutMs }),
           new Promise<never>((_, reject) => {
             timer = setTimeout(
-              () => reject(new Error(`Caveman Code's runtime did not answer ${method}`)),
+              () => reject(new Error(`Relay's runtime did not answer ${method}`)),
               timeoutMs,
             );
           }),

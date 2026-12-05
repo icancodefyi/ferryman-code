@@ -36,7 +36,7 @@ class SurfaceBoundary extends Component<{ children: ReactNode }, { error: Error 
     // The app was updated under this page: retrying the tab fails again, a reload brings the new build (drafts are kept).
     if (isStaleChunk(this.state.error))
       return (
-        <SurfaceEmpty title="Caveman Code was updated" action={<QuietButton onClick={() => location.reload()}>Reload</QuietButton>}>
+        <SurfaceEmpty title="Relay was updated" action={<QuietButton onClick={() => location.reload()}>Reload</QuietButton>}>
           This tab needs the new version.
         </SurfaceEmpty>
       );

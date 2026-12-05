@@ -26,7 +26,7 @@ const toolLine = (t: Extract<TranscriptItem, { kind: "tool" }>) => {
 };
 
 export function transcriptMarkdown(title: string, engine: string, items: ReadonlyArray<TranscriptItem>, exportedAt = new Date()): string {
-  const blocks: string[] = [`# ${title}`, `_Exported from Caveman Code on ${exportedAt.toISOString().slice(0, 10)}. Engine: ${engine}._`];
+  const blocks: string[] = [`# ${title}`, `_Exported from Relay on ${exportedAt.toISOString().slice(0, 10)}. Engine: ${engine}._`];
   let speaker: string | null = null;
   let tools: string[] = [];
   const say = (who: string) => {

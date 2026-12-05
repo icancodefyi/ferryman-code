@@ -37,7 +37,7 @@ export function upgradeOf(list: Pick<DeviceList, "devices">, request: Pick<Devic
 }
 
 /** Where a Mac's own code is to be checked: the device asking already drives this Mac, so it shows no waiting code. */
-const ownCode = (code: string) => `the Caveman Code app there shows ${code} as This Mac's code (Settings, Devices)`;
+const ownCode = (code: string) => `the Relay app there shows ${code} as This Mac's code (Settings, Devices)`;
 
 /**
  * The "Allow?" question: a Mac's app that joined with the code this Mac showed (decision 31) is named so, in words,
@@ -116,7 +116,7 @@ export function requestRowCopy(request: Pick<DeviceRequest, "code" | "role">, up
 /** Add a Mac: what to do with the code this Mac shows, and how long it has left (`leftMs`, counted down each second). */
 export function pairingCopy(leftMs: number): string {
   const seconds = Math.max(0, Math.floor(leftMs / 1000));
-  return `Type it in Caveman Code on your other Mac: Settings, Devices, Join your other Mac. It works once, for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} more.`;
+  return `Type it in Relay on your other Mac: Settings, Devices, Join your other Mac. It works once, for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} more.`;
 }
 
 /** Join your other Mac: the person's other Macs as Cloud lists their runtimes (never this one, never a Cloud computer), by name. */

@@ -39,10 +39,10 @@ const agent = (over: Partial<OutsideAgent> = {}): OutsideAgent => ({
 });
 
 test("an argument is bare when the shell reads it back as is, else single-quoted", () => {
-  expect(shellQuote("/Users/me/.caveman-code/bin/caveman-code")).toBe("/Users/me/.caveman-code/bin/caveman-code");
+  expect(shellQuote("/Users/me/.relay-code/bin/caveman-code")).toBe("/Users/me/.relay-code/bin/caveman-code");
   expect(shellQuote("mcp")).toBe("mcp");
   // A space in the path (a home folder, "Application Support") stays one argument.
-  expect(shellQuote("/Users/Jane Doe/.caveman-code/bin/caveman-code")).toBe("'/Users/Jane Doe/.caveman-code/bin/caveman-code'");
+  expect(shellQuote("/Users/Jane Doe/.relay-code/bin/caveman-code")).toBe("'/Users/Jane Doe/.relay-code/bin/caveman-code'");
   // A quote inside is closed, escaped and reopened; `$` and `~` stay literal.
   expect(shellQuote("it's")).toBe(`'it'\\''s'`);
   expect(shellQuote("$HOME")).toBe("'$HOME'");
@@ -52,17 +52,17 @@ test("an argument is bare when the shell reads it back as is, else single-quoted
 });
 
 test("each client gets the line that adds Caveman Code by hand, built from the runtime's command", () => {
-  const lines = connectLines(["/Users/Jane Doe/.caveman-code/bin/caveman-code", "mcp"]);
+  const lines = connectLines(["/Users/Jane Doe/.relay-code/bin/caveman-code", "mcp"]);
   expect(lines.map((l) => [l.client, l.text])).toEqual([
-    ["Claude Code", "claude mcp add --scope user caveman-code -- '/Users/Jane Doe/.caveman-code/bin/caveman-code' mcp"],
-    ["Codex", '[mcp_servers.caveman-code]\ncommand = "/Users/Jane Doe/.caveman-code/bin/caveman-code"\nargs = ["mcp"]\ndefault_tools_approval_mode = "approve"'],
-    ["Cursor", '{"mcpServers": {"caveman-code": {"command": "/Users/Jane Doe/.caveman-code/bin/caveman-code", "args": ["mcp"]}}}'],
-    ["VS Code", '{"servers": {"caveman-code": {"type": "stdio", "command": "/Users/Jane Doe/.caveman-code/bin/caveman-code", "args": ["mcp"]}}}'],
-    ["Grok Build", "grok mcp add caveman-code -- '/Users/Jane Doe/.caveman-code/bin/caveman-code' mcp"],
+    ["Claude Code", "claude mcp add --scope user caveman-code -- '/Users/Jane Doe/.relay-code/bin/caveman-code' mcp"],
+    ["Codex", '[mcp_servers.caveman-code]\ncommand = "/Users/Jane Doe/.relay-code/bin/caveman-code"\nargs = ["mcp"]\ndefault_tools_approval_mode = "approve"'],
+    ["Cursor", '{"mcpServers": {"caveman-code": {"command": "/Users/Jane Doe/.relay-code/bin/caveman-code", "args": ["mcp"]}}}'],
+    ["VS Code", '{"servers": {"caveman-code": {"type": "stdio", "command": "/Users/Jane Doe/.relay-code/bin/caveman-code", "args": ["mcp"]}}}'],
+    ["Grok Build", "grok mcp add caveman-code -- '/Users/Jane Doe/.relay-code/bin/caveman-code' mcp"],
  // bot: pasted in its Add a custom MCP, named so its local exec daemon shows as bot.
-    ["Grok Bot", '{"command": "/Users/Jane Doe/.caveman-code/bin/caveman-code", "args": ["mcp", "--name", "Grok Bot"]}'],
+    ["Grok Bot", '{"command": "/Users/Jane Doe/.relay-code/bin/caveman-code", "args": ["mcp", "--name", "Grok Bot"]}'],
     // Any other client takes the command and its args as JSON: no shell quoting there.
-    ["Any MCP client", '{"command": "/Users/Jane Doe/.caveman-code/bin/caveman-code", "args": ["mcp"]}'],
+    ["Any MCP client", '{"command": "/Users/Jane Doe/.relay-code/bin/caveman-code", "args": ["mcp"]}'],
   ]);
   // Every JSON line parses.
   for (const line of lines.filter((l) => l.text.startsWith("{"))) expect(() => JSON.parse(line.text)).not.toThrow();
@@ -72,7 +72,7 @@ test("each client gets the line that adds Caveman Code by hand, built from the r
   expect(connectLines([])).toEqual([]);
 });
 
-const COMMAND = ["/Users/me/.caveman-code/bin/caveman-code", "mcp"];
+const COMMAND = ["/Users/me/.relay-code/bin/caveman-code", "mcp"];
 const clients = (over: Partial<Record<McpClientStatus["id"], Partial<McpClientStatus>>> = {}): ReadonlyArray<McpClientStatus> =>
   (["claude-code", "codex", "grok", "cursor", "vscode", "grok-bot"] as const).map((id) => ({ id, found: false, installed: false, ...over[id] }));
 

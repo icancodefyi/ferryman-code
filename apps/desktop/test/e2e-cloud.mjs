@@ -1,5 +1,5 @@
 // A stand-in Caveman Cloud for scripts/first-run-e2e.mjs where no real one is reachable (a Windows runner): the device
-// sign-in Caveman Code uses (packages/runtime session-protocol/cloudSignin.ts), approved the way Cloud's activate page
+// sign-in Relay uses (packages/runtime session-protocol/cloudSignin.ts), approved the way Cloud's activate page
 // approves it (POST /api/v1/auth/device/approve, as packages/runtime cloudLink/realCloud.e2e.test.ts does against a
 // real stack), then who approved, the organization, and enrolling this computer. Signed in, the page reads the
 // person's chats and computers as Cloud's ListChats sends them (its desktop token, GET /api/v1/code/chats and the
@@ -124,7 +124,7 @@ export async function realCloud(origin, email, password) {
       const response = await api("POST", "/api/v1/auth/device/approve", {
         user_code: userCode,
         project_id: projects.data[0].id,
-        agent_connection: { name: "Caveman Code", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
+        agent_connection: { name: "Relay", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
       });
       if (!response.ok) throw new Error(`approve answered ${response.status}: ${await response.text()}`);
     },

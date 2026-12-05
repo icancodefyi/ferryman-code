@@ -524,7 +524,7 @@ export function MovedCard({ client, workspace, to }: { client: Client; workspace
   const otherMac = !CLOUD_HOSTED && to === "this_mac" && workspace.computer.label !== THIS_COMPUTER ? workspace.computer.label : "";
   const line =
     to === "this_mac"
-      ? `It continues in Caveman Code on ${otherMac || `your ${COMPUTER}`}.`
+      ? `It continues in Relay on ${otherMac || `your ${COMPUTER}`}.`
       : back.state === "pending"
         ? `Bringing it back to ${THIS_COMPUTER} once the Cloud computer finishes its turn.`
         : `It keeps going on a Cloud computer while ${thisComputer} is away.`;

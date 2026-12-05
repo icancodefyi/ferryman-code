@@ -1,6 +1,6 @@
 {
-  "name": "Caveman Code",
-  "short_name": "Caveman",
+  "name": "Relay",
+  "short_name": "Relay",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

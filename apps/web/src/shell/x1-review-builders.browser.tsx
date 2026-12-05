@@ -140,7 +140,7 @@ const ITEMS: TranscriptItem[] = [
   say("ack-2", 405, "The appearance page stopped before its tests ran; it is back in the queue."),
   end("end-3", 406),
   made("done", 900, {
-    text: "[Caveman Code] Your builders have finished. (the lead's instructions)",
+    text: "[Relay] Your builders have finished. (the lead's instructions)",
     generated: { shown: "Builders finished" },
     builders_result: RESULT,
   }),
@@ -330,7 +330,7 @@ const SAYS: Record<string, ReadonlyArray<string>> = {
   "changes-loaded": ["Keys.tsx", "rows.tsx"],
 };
 const NEVER: Record<string, ReadonlyArray<string>> = {
-  result: ["[Builder", "[Caveman Code]", "(what the lead is told", "the lead's instructions"],
+  result: ["[Builder", "[Relay]", "(what the lead is told", "the lead's instructions"],
   builders: ["Builders", "Subagents"],
   filtered: ["Port the account page", "Port the theme page", "builders"],
   "changes-waking": ["Couldn't load the changes", "Retry", "asleep"],

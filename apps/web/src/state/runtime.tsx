@@ -1,4 +1,4 @@
-// The one connection from this client to a Caveman Code runtime, speaking
+// The one connection from this client to a Relay runtime, speaking
 // Session Protocol v1. The desktop shell hands us the endpoint through its
 // preload bridge; in a browser it comes from the link `caveman code` prints
 // (?runtime=ws://...#token=...), then from localStorage. Served by Caveman
@@ -284,7 +284,7 @@ export function linkNotice(link: RuntimeLink, desktop = false): string | null {
   if (link.refused) return "This link was turned down: the runtime started again with a new one.";
   if (link.openedOnce) return "Lost the runtime on this computer. Reconnecting…";
   // The desktop app starts its own runtime beside the window: a cold start (migrations) is not an outage.
-  return desktop ? "Starting Caveman Code's runtime…" : "Can't reach the runtime on this computer. Reconnecting…";
+  return desktop ? "Starting Relay's runtime…" : "Can't reach the runtime on this computer. Reconnecting…";
 }
 
 /**
@@ -730,7 +730,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   const computerName = hostedName ?? thisComputerName(localViews);
   const computerWord = hostedName ?? thisComputer;
   const computerOnline = home?.online !== false;
-  const identity = useMemo<Identity>(() => ({ orgName: "Caveman Code", computerName, computerWord, computerOnline, userName: "You", plan: null }), [computerName, computerWord, computerOnline]);
+  const identity = useMemo<Identity>(() => ({ orgName: "Relay", computerName, computerWord, computerOnline, userName: "You", plan: null }), [computerName, computerWord, computerOnline]);
 
   const firstEndpoint = useRef(endpoint);
   useEffect(() => {
@@ -874,7 +874,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     clientRef.current = c;
     hubOf.set(c, hub);
     setClient(c);
-    // An agent's card asked to show where to allow Caveman Code: the desktop opens its guide over System Settings.
+    // An agent's card asked to show where to allow Relay: the desktop opens its guide over System Settings.
     c.on("computer.guide", (p) => window.cavemanDesktop?.computerGuide?.open(p.permission));
     setHello(undefined);
     const offHello = c.onHello(setHello);

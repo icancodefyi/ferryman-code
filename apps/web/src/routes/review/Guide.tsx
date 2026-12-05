@@ -617,7 +617,7 @@ function WriterLine({ guide, result, onGenerate, onPost }: { guide: PrGuide; res
           onClick={post}
           disabled={posting}
           className={cn(link, "disabled:opacity-50")}
-          title="Reviewers read it on the pull request, no Caveman Code needed"
+          title="Reviewers read it on the pull request, no Relay needed"
         >
           {posting ? (behind ? "Updating…" : "Posting…") : behind ? "Update on GitHub" : "Post to GitHub"}
         </button>

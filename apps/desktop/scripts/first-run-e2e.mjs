@@ -1,4 +1,4 @@
-// The first run on a computer that has never seen Caveman Code, through the real window, end to end: the packaged or
+// The first run on a computer that has never seen Relay, through the real window, end to end: the packaged or
 // installed app starts from empty profile, state and home folders; this script drives its page over the DevTools
 // protocol (playwright-core's CDP client, never the app's own code) and fails on the first step that does not hold.
 //
@@ -17,10 +17,10 @@
 //   6. A Chief turn that answers, runs three tool calls and signs off shows its answer as messages with its steps out
 //      of view (the Chief's conversation is a messenger: no Worked fold), and a reply a steer cuts off leaves no half
 //      line.
-//   7. Caveman Code updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
+//   7. Relay updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
 //
 //   node apps/desktop/scripts/first-run-e2e.mjs --packaged          the app scripts/package.mjs built
-//   node apps/desktop/scripts/first-run-e2e.mjs --app <executable>  another copy, e.g. the installed Caveman Code.exe
+//   node apps/desktop/scripts/first-run-e2e.mjs --app <executable>  another copy, e.g. the installed Relay.exe
 //   --out <dir>                                                     where the pictures and report.json go
 //   --without-git                                                   a Mac without Apple's Command Line Tools: Your setup
 //                                                                   and the project step say git is missing (steps 1-3)
@@ -41,7 +41,7 @@ const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i < 0 ? undefined : process.argv[i + 1];
 };
-const built = win ? "release/win-unpacked/Caveman Code.exe" : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Caveman Code.app/Contents/MacOS/Caveman Code`;
+const built = win ? "release/win-unpacked/Relay.exe" : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Relay.app/Contents/MacOS/Relay`;
 const app = arg("--app") ? resolve(arg("--app")) : join(desktopDir, built);
 if (!existsSync(app)) throw new Error(`${app} does not exist: run scripts/package.mjs first, or pass --app`);
 const out = resolve(arg("--out") ?? join(desktopDir, "dist-electron", "first-run-e2e"));
@@ -59,7 +59,7 @@ const fail = (why) => {
   throw new Error(why);
 };
 
-// --- A computer that has never seen Caveman Code: every folder the app, its runtime and the CLIs read is new.
+// --- A computer that has never seen Relay: every folder the app, its runtime and the CLIs read is new.
 const temp = mkdtempSync(join(tmpdir(), "caveman-first-run-"));
 const home = join(temp, "home");
 const userData = join(temp, "user-data");
@@ -142,7 +142,7 @@ const env = {
 delete env.ELECTRON_RUN_AS_NODE;
 
 // --use-mock-keychain: a test build is ad-hoc signed, so on a Mac that has the release app, Chromium's safe storage
-// key ("Caveman Code Safe Storage" in the login keychain) belongs to another signature and macOS asks for the login
+// key ("Relay Safe Storage" in the login keychain) belongs to another signature and macOS asks for the login
 // password before the window opens. The test keeps off the person's keychain.
 const child = spawn(app, [`--user-data-dir=${userData}`, "--remote-debugging-port=0", ...(mac ? ["--use-mock-keychain"] : [])], { env, stdio: ["ignore", "pipe", "pipe"] });
 let output = "";
@@ -186,7 +186,7 @@ const steps = async () => {
     page.evaluate(() => ({
       firstRun: document.querySelector('ol[aria-label="Setup steps"]') !== null,
       shell: document.querySelector("aside[data-sidebar]") !== null,
-      starting: /Starting Caveman Code/.test(document.body.innerText),
+      starting: /Starting Relay/.test(document.body.innerText),
       ready: [...document.querySelectorAll("button")].some((b) => /Continue with GitHub/.test(b.textContent ?? "") && !b.disabled),
     }));
   let firstFrame = null;
@@ -348,12 +348,12 @@ const steps = async () => {
   if (shape.folds > 0) fail("the Chief's conversation drew a Worked fold");
   if (shape.toolRowsVisible > 0) fail("the Chief's tool calls show in its conversation");
 
-  const partial = "I'm the Chief for your Caveman Code setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of";
+  const partial = "I'm the Chief for your Relay setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of";
   await box.fill(`steer-cut: ${partial}`);
   await box.press("Enter");
   // The half reply streams onto the screen (the stand-in holds it, unfinished) before the steer: what the Windows
-  // install left behind as "I'm the Chief for your Caveman Code setup. You type notes to".
-  const halfLineCount = () => page.evaluate(() => document.body.innerText.split("\n").filter((line) => line.startsWith("I'm the Chief for your Caveman Code setup. You type notes to")).length);
+  // install left behind as "I'm the Chief for your Relay setup. You type notes to".
+  const halfLineCount = () => page.evaluate(() => document.body.innerText.split("\n").filter((line) => line.startsWith("I'm the Chief for your Relay setup. You type notes to")).length);
   await until("the half reply on screen", async () => (await halfLineCount()) > 0, 60_000);
   await shot("13-chief-streaming-before-steer");
   await box.fill("s");
@@ -366,7 +366,7 @@ const steps = async () => {
   await shot("14-chief-after-steer");
   if (halfLines > 0) fail("a reply the steer cut off still shows");
 
-  // --- 7. Caveman Code brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
+  // --- 7. Relay brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
   await page.evaluate(() => (location.hash = "#/new"));
   await until("the model picker", () => picker.isVisible(), 30_000);
   const updated = await until(

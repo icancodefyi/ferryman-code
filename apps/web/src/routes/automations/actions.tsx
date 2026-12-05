@@ -83,7 +83,7 @@ export function useConsoleBase(): string {
 
 /** Why a Cloud action didn't happen, in one sentence that says what to do. */
 export function cloudProblem(e: unknown): string {
-  if (notServed(e)) return "This version of Caveman Code can't reach Cloud automations yet. Update it, then try again.";
+  if (notServed(e)) return "This version of Relay can't reach Cloud automations yet. Update it, then try again.";
   if (signedOut(e)) return "Caveman needs you to sign in again.";
   return message(e);
 }

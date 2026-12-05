@@ -69,7 +69,7 @@ export interface CrashReportsMode {
 /** A Cloud computer's spool when the environment names none: beside the runtime's own state, which outlives a restart. */
 const ownSpool = (env: NodeJS.ProcessEnv) =>
   path.join(
-    env.CAVEMAN_CODE_HOME?.trim() || path.join(os.homedir(), ".caveman-code"),
+    env.CAVEMAN_CODE_HOME?.trim() || path.join(os.homedir(), ".relay-code"),
     "crash-reports",
   );
 

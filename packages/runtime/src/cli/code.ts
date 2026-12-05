@@ -35,7 +35,7 @@ type Out = Pick<NodeJS.WriteStream, "write"> & { readonly isTTY?: boolean };
 /** The runtime's home, resolved as resolveBaseDir does: CAVEMAN_CODE_HOME, else ~/.caveman-code. */
 export function codeHome(env: NodeJS.ProcessEnv = process.env): string {
   const set = env.CAVEMAN_CODE_HOME?.trim();
-  if (!set) return path.join(os.homedir(), ".caveman-code");
+  if (!set) return path.join(os.homedir(), ".relay-code");
   return path.resolve(set === "~" ? os.homedir() : set.replace(/^~(?=[/\\])/, os.homedir()));
 }
 
@@ -92,7 +92,7 @@ const desktopFacts = (): DesktopFacts => ({
 
 /** The installed desktop app when it would show the runtime of `home`. */
 export function desktopApp(home: string, facts: DesktopFacts = desktopFacts()): string | undefined {
-  if (facts.platform !== "darwin" || home !== path.join(facts.userHome, ".caveman-code")) return undefined;
+  if (facts.platform !== "darwin" || home !== path.join(facts.userHome, ".relay-code")) return undefined;
   return facts.installed[0];
 }
 

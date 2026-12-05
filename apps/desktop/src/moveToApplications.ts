@@ -20,7 +20,7 @@ export interface MoveRecord {
 /** The question, as dialog.showMessageBox takes it (main adds the app's icon). */
 export const MOVE_QUESTION = {
   type: "none",
-  message: "Move Caveman Code to Applications?",
+  message: "Move Relay to Applications?",
   detail: "It's running from the installer, where it can't update itself. Moving it takes a second, then it reopens.",
   buttons: ["Move and Reopen", "Not Now"],
   defaultId: 0,
@@ -42,7 +42,7 @@ export function shouldOfferMove(input: {
 /** The .app bundle an executable runs from: <bundle>/Contents/MacOS/<name>. */
 export const bundleOf = (execPath: string): string => posix.resolve(execPath, "../../..");
 
-/** "/Volumes/Caveman Code" for anything on that volume; null off /Volumes. */
+/** "/Volumes/Relay" for anything on that volume; null off /Volumes. */
 export function volumeOf(path: string): string | null {
   const parts = posix.resolve(path).split(posix.sep);
   return parts[1] === "Volumes" && parts[2] ? posix.join(posix.sep, "Volumes", parts[2]) : null;
@@ -65,7 +65,7 @@ const unescapeXml = (text: string): string =>
 
 /**
  * The installer volume to eject on this launch, or null: this app now runs from Applications, the record says it
- * moved from a /Volumes path, that volume is still an attached disk image, and the app still on it is Caveman Code
+ * moved from a /Volumes path, that volume is still an attached disk image, and the app still on it is Relay
  * (`bundleIdOnVolume`: the recorded bundle's CFBundleIdentifier, or null when it is gone).
  */
 export function installerToEject(input: {
@@ -80,7 +80,7 @@ export function installerToEject(input: {
   return input.diskImageMounts.includes(volume) && input.bundleIdOnVolume === input.bundleId ? volume : null;
 }
 
-/** What to do when Applications already has a Caveman Code: replace it, unless it runs or is newer than this one. */
+/** What to do when Applications already has a Relay: replace it, unless it runs or is newer than this one. */
 export type Conflict = "replace" | "running" | "newer";
 
 export function conflictOf(type: "exists" | "existsAndRunning", existingVersion: string | null, version: string): Conflict {
@@ -92,14 +92,14 @@ export function conflictOf(type: "exists" | "existsAndRunning", existingVersion:
 export function conflictMessage(conflict: Conflict, existingVersion: string | null, version: string): { message: string; detail: string } | null {
   if (conflict === "running") {
     return {
-      message: "Caveman Code is already open from Applications.",
+      message: "Relay is already open from Applications.",
       detail: "Quit that one, then open this one again to replace it. This one keeps running from the installer for now.",
     };
   }
   if (conflict === "newer") {
     return {
-      message: "A newer Caveman Code is already in Applications.",
-      detail: `Applications has ${existingVersion}; this installer has ${version}. Open Caveman Code from Applications instead.`,
+      message: "A newer Relay is already in Applications.",
+      detail: `Applications has ${existingVersion}; this installer has ${version}. Open Relay from Applications instead.`,
     };
   }
   return null;

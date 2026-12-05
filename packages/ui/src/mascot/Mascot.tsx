@@ -4,6 +4,10 @@ import { cn } from "../lib/cn";
 import { DEFAULT_COMPANION, useBody, useCompanion } from "./cast";
 import { MASCOT_GRID, MASCOT_POSES, type MascotProps } from "./poses";
 import { MASCOT_SPRITES, type MascotPath } from "./sprites";
+import { RelayMark } from "./RelayMark";
+
+/** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
+const RELAY_MARK = true;
 
 // The idle blink: the shut-eye layer shows for the last 4% of a 4.3 s cycle,
 // a held step, never a fade. At rest (reduced motion, animate={false}) the
@@ -26,6 +30,8 @@ function Paths({ paths }: { paths: readonly MascotPath[] }) {
  * sheet loads, the strip keeps its size and stays empty.
  */
 export function Mascot({ pose = "idle", cut = "body", scale = 1, animate = true, label, className, character, tone }: MascotProps) {
+  // Relay: the caveman sprite is replaced by Relay's mark, at the same footprint.
+  if (RELAY_MARK) return <RelayMark size={MASCOT_GRID[cut].w * scale} label={label} className={className} />;
   const mine = useCompanion();
   const isBody = cut === "body";
   const who = isBody ? (character ?? mine.character) : "caveman";

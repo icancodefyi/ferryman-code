@@ -100,5 +100,5 @@ export const resolveWorktreeT3Home = (
       return undefined;
     }
     const path = yield* Path.Path;
-    return path.join(worktreePath, ".caveman-code");
+    return path.join(worktreePath, ".relay-code");
   });

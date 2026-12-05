@@ -30,7 +30,7 @@ describe("makeStateDirPrivate", () => {
     const run: Run = () => {
       throw new Error("ran");
     };
-    expect(makeStateDirPrivate("/home/me/.caveman-code/userdata", { platform: "linux", env, run })).toBe("not-windows");
+    expect(makeStateDirPrivate("/home/me/.relay-code/userdata", { platform: "linux", env, run })).toBe("not-windows");
     expect(makeStateDirPrivate("c:\\users\\ME\\.caveman-code\\userdata", { platform: "win32", env, run })).toBe("in-profile");
   });
 

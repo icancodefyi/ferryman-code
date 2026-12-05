@@ -32,16 +32,16 @@ const noApp: DesktopFacts = { platform: "darwin", userHome: "/Users/u", installe
 it("opens the desktop app only when it would show this home, and knows the app it was bundled in", () => {
   const facts: DesktopFacts = { platform: "darwin", userHome: "/Users/u", installed: ["/Applications/Caveman Code.app"] };
   // The home as codeHome makes it (with this host's separator, so the darwin facts hold on any host).
-  const userCodeHome = path.join("/Users/u", ".caveman-code");
+  const userCodeHome = path.join("/Users/u", ".relay-code");
   expect(desktopApp(userCodeHome, facts)).toBe("/Applications/Caveman Code.app");
-  expect(desktopApp(path.join("/tmp/h", ".caveman-code"), facts)).toBeUndefined(); // a HOME or CAVEMAN_CODE_HOME override
+  expect(desktopApp(path.join("/tmp/h", ".relay-code"), facts)).toBeUndefined(); // a HOME or CAVEMAN_CODE_HOME override
   expect(desktopApp(userCodeHome, { ...facts, platform: "linux" })).toBeUndefined();
   expect(desktopApp(userCodeHome, { ...facts, platform: "win32" })).toBeUndefined();
   expect(desktopApp(userCodeHome, noApp)).toBeUndefined();
   expect(bundledIn("/Applications/Caveman Code.app/Contents/Resources/runtime/bin.mjs")).toBe("/Applications/Caveman Code.app");
   expect(bundledIn("/x/packages/runtime/dist/bin.mjs")).toBeUndefined();
   expect(codeHome({ CAVEMAN_CODE_HOME: "~/cc" })).toBe(path.join(os.homedir(), "cc"));
-  expect(codeHome({})).toBe(path.join(os.homedir(), ".caveman-code"));
+  expect(codeHome({})).toBe(path.join(os.homedir(), ".relay-code"));
 });
 
 it("stops the runtime with Ctrl-C, SIGTERM and SIGHUP; on Windows with Ctrl-C, Ctrl-Break and the console closing", () => {
@@ -316,7 +316,7 @@ it.skipIf(process.platform === "win32")("runs a real runtime in the foreground u
   };
   fs.mkdirSync(path.join(root, "bin"));
   fs.symlinkSync(process.execPath, path.join(root, "bin", "node"));
-  const home = path.join(env.HOME!, ".caveman-code");
+  const home = path.join(env.HOME!, ".relay-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),
@@ -385,7 +385,7 @@ it.skipIf(process.platform === "win32")("reports a real runtime that dies after 
   };
   fs.mkdirSync(path.join(root, "bin"));
   fs.symlinkSync(process.execPath, path.join(root, "bin", "node"));
-  const home = path.join(env.HOME!, ".caveman-code");
+  const home = path.join(env.HOME!, ".relay-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),
@@ -450,7 +450,7 @@ it("watches its stdin for an end only when it is a pipe: never a terminal, NUL, 
 function startCode(prefix: string, stdin: "pipe" | "ignore") {
   const root = tempRoot(prefix);
   const userHome = path.join(root, "home");
-  const home = path.join(userHome, ".caveman-code");
+  const home = path.join(userHome, ".relay-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),

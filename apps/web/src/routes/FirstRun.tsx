@@ -198,7 +198,7 @@ function ConnectScreen() {
       <div className={`flex w-full max-w-[560px] flex-col items-center gap-6 ${frameMotion}`}>
         <Greeting line="Caveman need runtime. Start runtime. Paste link." />
         <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.012em]">
-          Connect to Caveman Code
+          Connect to Relay
         </h1>
         <div className="w-full rounded-xl border border-border bg-card p-4 text-[13px] leading-6 text-muted-foreground">
           In a terminal, run
@@ -206,7 +206,7 @@ function ConnectScreen() {
             caveman-code
           </pre>
           It starts the runtime on this computer and prints a link. Open it, or paste it here. The
-          Caveman Code app installs the command from Settings &gt; General.
+          Relay app installs the command from Settings &gt; General.
         </div>
         <form
           className="flex w-full gap-2"

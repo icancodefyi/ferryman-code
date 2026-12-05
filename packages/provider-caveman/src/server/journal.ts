@@ -19,7 +19,18 @@
 import { readdir, rm } from "node:fs/promises";
 import * as path from "node:path";
 
-import { DiskDurableStore, durableConversationCheckpoint, durableRunSummary } from "@caveman-ai/agent/durable";
+// Relay: the published @caveman-ai/agent has no `durable` entry, and Relay does not run Caveman's own engine, so its
+// classic-run journal is always empty here. These stand-ins keep the shapes the code below reads.
+class DiskDurableStore {
+  constructor(_root: string) {}
+  async load(_runId: string): Promise<string[]> {
+    return [];
+  }
+  async append(_runId: string, _text: string): Promise<void> {}
+  async close(_runId: string): Promise<void> {}
+}
+const durableRunSummary = (_lines: ReadonlyArray<string>): { status: string } => ({ status: "unknown" });
+const durableConversationCheckpoint = (_sessionId: string, messages: ReadonlyArray<unknown>) => ({ messages, messagesSha256: "" });
 
 import { messagesSha, readHarnessCheckpoint, writeHarnessCheckpoint, type HarnessCheckpoint } from "./harness.ts";
 

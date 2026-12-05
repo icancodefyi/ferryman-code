@@ -143,7 +143,7 @@ export function OpenSourceCredits() {
               Open-source credits
             </Dialog.Title>
             <Dialog.Description className="mt-1.5 text-[13px] leading-5 text-muted-foreground">
-              Caveman Code stands on the shoulders of generous open-source builders, researchers,
+              Relay stands on the shoulders of generous open-source builders, researchers,
               and artists. Thank you to everyone whose work made this app possible.
             </Dialog.Description>
           </div>

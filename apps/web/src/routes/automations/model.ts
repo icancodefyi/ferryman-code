@@ -52,7 +52,7 @@ export function draftWhy(a: Automation): string {
 export const isDraft = (a: Automation): boolean => a.worktree !== undefined;
 
 export const isLegacy = (a: Automation) => a.source === "app";
-/** An app-saved automation that a file can carry. Webhook files are not served in Caveman Code yet. */
+/** An app-saved automation that a file can carry. Webhook files are not served in Relay yet. */
 export const legacyCanBeFile = (a: Automation) => isLegacy(a) && a.trigger.type !== "webhook" && !onCloudSchedule(a);
 /** A schedule an agent set to run on a Cloud computer of its own (the runtime's cloud schedules). */
 export const onCloudSchedule = (a: Automation) => isLegacy(a) && (a as { host?: unknown }).host === "cloud";

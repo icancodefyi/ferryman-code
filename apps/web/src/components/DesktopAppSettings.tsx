@@ -73,7 +73,7 @@ function Updates() {
   return (
     <>
       <SettingRow
-        label={`Caveman Code ${state.version}`}
+        label={`Relay ${state.version}`}
         description={
           <>
             <span aria-live="polite">{updateLine(state)}</span>

@@ -265,7 +265,7 @@ const CASES: Record<string, Case> = {
       // The card's name, and its Hide button's.
       ["Connect your Mac", 2],
       // The page's line and the card's step.
-      ["Get Caveman Code for Mac", 2],
+      ["Get Relay for Mac", 2],
       ["Allow this browser", 1],
     ],
     never: DOOR,
@@ -279,7 +279,7 @@ const CASES: Record<string, Case> = {
     path: "/chief",
     says: [
       ["Your Chief is on your Mac", 1],
-      ["Studio isn't on line. Open Caveman Code there and keep sync on.", 1],
+      ["Studio isn't on line. Open Relay there and keep sync on.", 1],
       ["Open it on Studio", 1],
     ],
     never: [...DOOR, "Download for Mac"],
@@ -430,7 +430,7 @@ const value = {
   connection: picked.home ? 1 : 0,
   chiefHere: false,
   identity: {
-    orgName: "Caveman Code",
+    orgName: "Relay",
     computerName: "Cloud",
     computerWord: "Cloud",
     computerOnline: true,

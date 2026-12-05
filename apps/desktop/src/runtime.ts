@@ -400,7 +400,7 @@ export class RuntimeSupervisor {
       if (code === STATE_DIR_OWNED_EXIT_CODE) {
         this.stopping = true;
         // ponytail: looked up once; an owner still starting up gets the dialog.
-        const home = this.options.stateDir ?? join(homedir(), ".caveman-code");
+        const home = this.options.stateDir ?? join(homedir(), ".relay-code");
         const owner = discoverRuntime(home);
         if (owner !== undefined) {
           this.endpoint = { url: owner.url, token: owner.token };

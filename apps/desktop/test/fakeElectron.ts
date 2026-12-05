@@ -46,7 +46,7 @@ const ready = new Promise<void>((done) => (resolveReady = done));
 
 class FakeApp extends EventEmitter {
   readonly isPackaged = false;
-  readonly name = "Caveman Code";
+  readonly name = "Relay";
   readonly commandLine = { hasSwitch: () => true, appendSwitch: () => undefined };
   readonly dock = undefined;
   badge = 0;

@@ -218,7 +218,7 @@ export function continueNote(
     return `- ${title} (${how})`;
   };
   return [
-    "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now.",
+    "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
     tools.length > 0
       ? `These tools already ran before it stopped; their effects on files are here:\n${[...tools.slice(0, LISTED_TOOLS).map(line), ...(tools.length > LISTED_TOOLS ? [`- and ${tools.length - LISTED_TOOLS} more`] : [])].join("\n")}`
       : "No tool had run yet.",
@@ -232,5 +232,5 @@ export const isContinueNote = (text: string) =>
   text
     .trimStart()
     .startsWith(
-      "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
     );

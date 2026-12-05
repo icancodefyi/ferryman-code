@@ -168,7 +168,7 @@ function CreateCompanionRow() {
       label="Make your own"
       description={
         <>
-          {made ? "A chat draws it from any image, in the cast's style." : "Update Caveman Code to make your own."}
+          {made ? "A chat draws it from any image, in the cast's style." : "Update Relay to make your own."}
           {note ? <span className="block text-destructive">{note}</span> : null}
           {made?.problems.map((p) => (
             <span key={p.id} className="block text-destructive">

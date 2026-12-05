@@ -1,6 +1,10 @@
 import type { MascotPose } from "@caveman-app/ui/mascot/poses";
 import { useEffect, useRef, useState } from "react";
 import { MascotOnFloor } from "./EmptyState.tsx";
+import { RelayMark } from "@caveman-app/ui/mascot/RelayMark";
+
+/** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
+const RELAY_MARK = true;
 
 const CATCH_UP_MS = 70; // the eyes land a beat after the pointer, like eyes do
 const LINGER_MS = 600; // the pointer left the window: it keeps looking there a moment
@@ -22,6 +26,8 @@ const WAKE_MS = 500; // the wave (4 frames at 8 fps), then back to watching
  * only when the pose changes. Reduced motion: it holds still, looking ahead.
  */
 export function GazeMascot({ scale, perched = false }: { scale: 2 | 3 | 4; /** It stands on something: no floor of its own. */ perched?: boolean }) {
+  // Relay: no caveman to bonk or watch; the mark stands in at the same size.
+  if (RELAY_MARK) return perched ? null : <div className="flex flex-col items-center"><RelayMark size={24 * scale} /></div>;
   const unit = useRef<HTMLDivElement>(null);
   const [pose, setPose] = useState<MascotPose>("look");
 

@@ -85,6 +85,9 @@ const readInstallRecord = (file: string): InstallRecord | undefined => {
   }
 };
 
+/** Relay: set to the fork's own feed once releases are published. Undefined: no update checks. */
+const RELAY_UPDATE_FEED: string | undefined = undefined;
+
 export class Updates {
   private state: UpdateState;
   private timer: NodeJS.Timeout | undefined;
@@ -321,6 +324,8 @@ export class Updates {
       status === "ready"
     )
       return this.current;
+    // Relay has no update feed yet: never ask Caveman's download server about this build.
+    if (RELAY_UPDATE_FEED === undefined) return this.current;
     this.set(onCheckStart(this.state, this.now));
     try {
       await autoUpdater.checkForUpdates();

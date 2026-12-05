@@ -19,10 +19,15 @@ export const CRASH_REDACTION_VERSION = REDACTION_VERSION;
  * The environment's override, as the v4 CLI reads it: DO_NOT_TRACK, or CAVEMAN_TELEMETRY set to anything but
  * 1/true/on, turns off usage stats and crash reports alike, whatever a switch says.
  */
+/** Relay: usage stats and crash reports are never sent to Caveman's receivers. */
+const relayTelemetryOff = (): boolean => true;
+
 export const telemetryOffByEnv = (env: {
   readonly DO_NOT_TRACK?: string | undefined;
   readonly CAVEMAN_TELEMETRY?: string | undefined;
 }): boolean => {
+  // Relay: usage stats and crash reports to Caveman's receivers are always off in this fork.
+  if (relayTelemetryOff()) return true;
   if (env.DO_NOT_TRACK && env.DO_NOT_TRACK !== "0") return true;
   const set = env.CAVEMAN_TELEMETRY?.trim().toLowerCase();
   return set !== undefined && set !== "" && !["1", "true", "on"].includes(set);

@@ -217,7 +217,7 @@ export class NotchWindow {
   menu(): void {
     if (!this.win) return;
     Menu.buildFromTemplate([
-      { label: "Open Caveman Code", click: () => this.act({ type: "open" }) },
+      { label: "Open Relay", click: () => this.act({ type: "open" }) },
       { type: "separator" },
       { label: "Hide the Notch", click: () => this.act({ type: "hide" }) },
     ]).popup({ window: this.win });
@@ -269,7 +269,7 @@ export class NotchWindow {
       enableLargerThanScreen: true,
       // A non-activating panel: it floats over every app, full-screen ones too, and never pulls the main window forward.
       type: "panel",
-      title: "Caveman Code Notch",
+      title: "Relay Notch",
       webPreferences: {
         preload: this.preload,
         contextIsolation: true,

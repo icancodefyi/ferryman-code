@@ -1,7 +1,7 @@
-// Builds Caveman Code with electron-builder (T3's scripts/build-desktop-artifact.ts does the same with far
+// Builds Relay with electron-builder (T3's scripts/build-desktop-artifact.ts does the same with far
 // more targets), for the machine it runs on:
 //
-// macOS: Caveman Code.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
+// macOS: Relay.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
 // is in the environment: CSC_LINK + CSC_KEY_PASSWORD (a Developer ID .p12) or CSC_NAME (a keychain identity).
 // A signed build signs its .dmg too, and notarizes and staples the app, which the .dmg and the .zip carry, when
 // notarytool credentials are in the environment as well: APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER (an
@@ -381,15 +381,16 @@ const artifacts = await build({
     // feed in every build (Nightly is derived from it). None in a --local build, so its updater stays off, nor in an
     // ad-hoc signed Mac build: Squirrel.Mac installs only an update signed as the running app is, so one would
     // download the release every 6 h and fail each time.
-    publish: local || adHocMac ? null : { provider: "generic", url: `https://download.caveman.so/code/${win ? "win" : "mac"}` },
+    // Relay: no update feed yet (never Caveman's download server).
+    publish: null,
     // Each channel has its own feed with its own latest-mac.yml / latest.yml (src/updates/updateChannels.ts): a
     // nightly such as 0.4.3-nightly.20261109.12 must not write nightly-mac.yml, which nothing reads.
     detectUpdateChannel: false,
     // The notes the feed carries for Settings > General (src/updates/releaseNotes.ts): a nightly's commit subjects,
     // from desktop-nightly.yml. In latest-mac.yml / latest.yml as `releaseNotes`.
     ...(env.CAVEMAN_RELEASE_NOTES_FILE ? { releaseInfo: { releaseNotesFile: env.CAVEMAN_RELEASE_NOTES_FILE } } : {}),
-    appId: "so.caveman.code",
-    productName: "Caveman Code",
+    appId: "in.impiclabs.relay",
+    productName: "Relay",
     // No spaces: latest-mac.yml must name the files exactly as the release stores them.
     artifactName: "Caveman-Code-${version}-${arch}.${ext}",
     copyright: "Copyright © 2026 Caveman",
@@ -426,7 +427,7 @@ const artifacts = await build({
       // The app's own caveman-proxy, caveman-mcp and caveman-engine, never the person's install (src/router/proxyLauncher.ts).
       await installCavemanBinaries({ platform: process.platform, arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
       // Computer use on a Mac: Vercel's agent-desktop and its helper (src/session-protocol/macDesktop). A Developer ID
-      // build re-signs them with the app, so macOS grants them what it grants Caveman Code.
+      // build re-signs them with the app, so macOS grants them what it grants Relay.
       if (!win) await installAgentDesktop({ arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
       if (!win) {
         const needs = readdirSync(join(resources, "runtime"), { recursive: true, withFileTypes: true })
@@ -448,7 +449,7 @@ const artifacts = await build({
     },
     asar: true,
     npmRebuild: false,
-    protocols: [{ name: "Caveman Code", schemes: ["caveman-code"] }],
+    protocols: [{ name: "Relay", schemes: ["caveman-code"] }],
     electronFuses: {
       // The runtime runs on <resources>/runtime/node, so Electron never acts as Node.
       runAsNode: false,
@@ -468,10 +469,10 @@ const artifacts = await build({
       // macOS shows these when a call with the Chief first asks for the microphone, and when looking for projects to
       // offer (when someone picks a project, never at start: src/project/ProjectDiscovery.ts) first reads a folder it guards.
       extendInfo: {
-        NSMicrophoneUsageDescription: "Caveman Code uses the microphone when you call the Chief or talk to type.",
-        NSDocumentsFolderUsageDescription: "Caveman Code looks in Documents for code projects to offer you, and works in the ones you open.",
-        NSDesktopFolderUsageDescription: "Caveman Code looks on your Desktop for code projects to offer you, and works in the ones you open.",
-        NSDownloadsFolderUsageDescription: "Caveman Code works in projects you open from Downloads.",
+        NSMicrophoneUsageDescription: "Relay uses the microphone when you call the Chief or talk to type.",
+        NSDocumentsFolderUsageDescription: "Relay looks in Documents for code projects to offer you, and works in the ones you open.",
+        NSDesktopFolderUsageDescription: "Relay looks on your Desktop for code projects to offer you, and works in the ones you open.",
+        NSDownloadsFolderUsageDescription: "Relay works in projects you open from Downloads.",
       },
       // A Developer ID build re-signs every Mach-O inside (Node, node-pty,
       // ffi-rs, libfff) with the app's team, so library validation stays on.
@@ -491,10 +492,10 @@ const artifacts = await build({
     // The installer window: scripts/make-dmg-background.py draws its background (1x and 2x) around these spots.
     // The window takes the background's 1x size, 640 x 400 (dmg.window applies only without a background), with
     // no toolbar or sidebar; 128 px icons, the app at (180, 190) and Applications at (460, 190), centres in 1x
-    // points. The volume mounts as "Caveman Code" and shows the flame. A signed build signs the .dmg with the app's
+    // points. The volume mounts as "Relay" and shows the flame. A signed build signs the .dmg with the app's
     // identity; the app inside it is the notarized, stapled one (afterSign).
     dmg: {
-      title: "Caveman Code",
+      title: "Relay",
       background: "resources/dmg-background.tiff",
       icon: "resources/icon.icns",
       iconSize: 128,
@@ -550,9 +551,9 @@ if (adHocDmgs.length > 0)
       "",
       `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
       "release (.github/workflows/desktop-release.yml). If they must run this build, after dragging it to Applications:",
-      `  xattr -dr com.apple.quarantine "/Applications/Caveman Code.app"`,
-      "It never updates itself (no update feed), and on a Mac that has another Caveman Code, macOS asks once to let it",
-      "use the \"Caveman Code Safe Storage\" keychain item (Always Allow).",
+      `  xattr -dr com.apple.quarantine "/Applications/Relay.app"`,
+      "It never updates itself (no update feed), and on a Mac that has another Relay, macOS asks once to let it",
+      "use the \"Relay Safe Storage\" keychain item (Always Allow).",
       "",
     ].join("\n"),
   );
@@ -560,7 +561,7 @@ if (adHocDmgs.length > 0)
 // Read the fuses back from the built binary: runAsNode must be off.
 // electron-builder writes x64 builds to release/mac (release/win-unpacked), arm64 ones to release/mac-arm64.
 const appDir = join(desktopDir, "release", win ? (process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`) : process.arch === "x64" ? "mac" : `mac-${process.arch}`);
-const appPath = join(appDir, win ? "Caveman Code.exe" : "Caveman Code.app");
+const appPath = join(appDir, win ? "Relay.exe" : "Relay.app");
 const fuses = spawnSync(process.execPath, [join(desktopDir, "node_modules/@electron/fuses/dist/bin.js"), "read", "--app", appPath], { encoding: "utf8" });
 console.log(fuses.stdout.trim());
 if (!/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse is not off: ${fuses.stderr}`);
@@ -587,7 +588,7 @@ if (!win) {
       const mount = mkdtempSync(join(tmpdir(), "caveman-dmg-"));
       run("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mount, dmg]);
       try {
-        await judge(join(mount, "Caveman Code.app"));
+        await judge(join(mount, "Relay.app"));
       } finally {
         if (spawnSync("hdiutil", ["detach", mount], { stdio: "inherit" }).status === 0) rmSync(mount, { recursive: true, force: true });
       }

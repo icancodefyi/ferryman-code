@@ -21,7 +21,7 @@ export const workingHere = (chats: ReadonlyArray<ChatState>): number => chats.fi
 
 export const quitQuestion = (working: number) => ({
   message: working === 1 ? "A chat is still working" : `${working} chats are still working`,
-  detail: `Quitting Caveman Code stops ${working === 1 ? "it" : "them"} on this Mac. Chats on Cloud computers keep going.`,
+  detail: `Quitting Relay stops ${working === 1 ? "it" : "them"} on this Mac. Chats on Cloud computers keep going.`,
 });
 
 /** The person's "Don't ask again", in <userData>/quit.json. */

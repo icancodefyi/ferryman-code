@@ -23,7 +23,7 @@ text.addEventListener("keydown", async (e) => {
   e.preventDefault();
   const words = text.value.trim();
   if (!words || busy) return;
-  if (!bridge) return say("Open Caveman Code to capture", true);
+  if (!bridge) return say("Open Relay to capture", true);
   busy = true;
   say(e.altKey ? "Queueing…" : "Sending…");
   const result = await bridge.send(words, e.altKey ? "queue" : "decide").catch((err) => ({ error: String(err?.message ?? err) }));

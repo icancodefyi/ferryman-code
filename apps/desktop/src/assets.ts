@@ -6,7 +6,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 
-export const APP_SCHEME = "caveman-code";
+export const APP_SCHEME = "relay-code";
 export const APP_HOST = "app";
 export const APP_URL = `${APP_SCHEME}://${APP_HOST}/`;
 

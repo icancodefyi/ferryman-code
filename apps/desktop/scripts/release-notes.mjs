@@ -80,7 +80,7 @@ if (command === "draft") {
     `---
 version: ${version}
 date: ${new Date().toISOString().slice(0, 10)}
-title: Caveman Code ${version}
+title: Relay ${version}
 blog:
 x:
 draft: true

@@ -163,7 +163,7 @@ export function joinMac(
         if (status.role === "mac") finish();
         else if (status.status === "approved")
           answerTimer ??= setTimeout(
-            () => finish(new Error(`${mac} let this Mac in but never said it took it as one of your Macs: update Caveman Code there, then show a new code and join again.`)),
+            () => finish(new Error(`${mac} let this Mac in but never said it took it as one of your Macs: update Relay there, then show a new code and join again.`)),
             options.answerMs ?? JOIN_ANSWER_MS,
           );
         else if (status.status === "refused") finish(new Error(`${mac} did not take this Mac.`));
@@ -173,7 +173,7 @@ export function joinMac(
       try {
         const out = await handshake(link);
         // No challenge came: an older runtime, or not a Mac at all. Nothing was joined.
-        if (out === undefined) finish(new Error("That computer did not ask this Mac anything: open Caveman Code there, update it, and show a new code."));
+        if (out === undefined) finish(new Error("That computer did not ask this Mac anything: open Relay there, update it, and show a new code."));
         return out;
       } catch (error) {
         finish(error);

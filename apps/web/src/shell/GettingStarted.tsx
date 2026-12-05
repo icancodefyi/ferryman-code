@@ -167,7 +167,7 @@ function MacSteps() {
     );
   }
   // The download is for a Mac. A browser on another computer (macNext offers it no download) never sees the "Get
-  // Caveman Code for Mac" step while it is still to do: a row that says Mac with nothing to press still offers a Mac
+  // Relay for Mac" step while it is still to do: a row that says Mac with nothing to press still offers a Mac
   // download it cannot use, and the page says the desktop app is Mac only today. Once a Mac of theirs is signed in the
   // step is done and shows ticked, as it is true wherever they read it.
   const canDownload = macNext(mac)?.action?.kind === "download";
@@ -179,7 +179,7 @@ function MacSteps() {
         ? {}
         : s.id === "get"
           ? // Still to do and not filtered out above: this browser is on a Mac.
-            { go: () => void window.open(DOWNLOAD_URL, "_blank", "noopener"), goLabel: "Download Caveman Code for Mac" }
+            { go: () => void window.open(DOWNLOAD_URL, "_blank", "noopener"), goLabel: "Download Relay for Mac" }
           : s.id === "allow" && mac.kind === "ask"
             ? // oxlint-disable-next-line react/hooks -- usePlace is the window's own method, not a React hook.
               { go: () => web.usePlace(mac.place), goLabel: `Connect to ${mac.name}` }

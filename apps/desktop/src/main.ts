@@ -211,7 +211,7 @@ protocol.registerSchemesAsPrivileged([
 
 // Dev and packaged builds keep separate profiles (and single-instance locks).
 if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
-  app.setPath("userData", join(app.getPath("appData"), "Caveman Code (Dev)"));
+  app.setPath("userData", join(app.getPath("appData"), "Relay (Dev)"));
 }
 // Windows groups the taskbar button and attributes notifications by this id; the installer's shortcut carries the
 // same one (electron-builder's appId, scripts/package.mjs). Ported from T3's DesktopAppIdentity.
@@ -504,7 +504,7 @@ function createWindow(): BrowserWindow {
     minWidth: MIN_SIZE.width,
     minHeight: MIN_SIZE.height,
     show: false,
-    title: "Caveman Code",
+    title: "Relay",
     // No title bar: the page draws its own (apps/web shell/TitleBar.tsx) and the
     // traffic lights sit in it, centred on its 40px band.
     titleBarStyle: "hidden",
@@ -640,7 +640,7 @@ function createWindow(): BrowserWindow {
       void dialog
         .showMessageBox(win, {
           type: "error",
-          message: "Caveman Code's window keeps stopping",
+          message: "Relay's window keeps stopping",
           detail:
             "It stopped several times in a few minutes. Your chats are safe: they live in the runtime, which is still running.",
           buttons: ["Reload", "Report a Problem…", "Show Logs", "Close"],
@@ -783,7 +783,7 @@ function buildMenu(): void {
       : [
           { type: "separator" as const },
           checkForUpdates,
-          { role: "about" as const, label: "About Caveman Code" },
+          { role: "about" as const, label: "About Relay" },
         ]),
   ];
   const template: MenuItemConstructorOptions[] = [
@@ -816,9 +816,9 @@ function buildMenu(): void {
     { role: "help", submenu: helpItems },
   ];
   app.setAboutPanelOptions({
-    applicationName: "Caveman Code",
+    applicationName: "Relay",
     applicationVersion: app.getVersion(),
-    copyright: "Copyright © 2026 Caveman AI, Inc. (Apache-2.0)",
+    copyright: "Relay · based on Caveman Code, © 2026 Caveman AI, Inc. (Apache-2.0)",
     credits:
       "Built gratefully with open-source software including T3 Code (MIT), MonoCode (MIT), and Pi (MIT). See Help → Open-Source Credits or THIRD_PARTY_NOTICES.md.",
     website: "https://github.com/caveman-ai/caveman-code",
@@ -1163,8 +1163,8 @@ async function startRuntime(): Promise<{
         return;
       }
       dialog.showErrorBox(
-        "Caveman Code can't start its runtime",
-        "Another Caveman Code runtime, for example one the caveman code command started, is using this data directory. Quit it and reopen Caveman Code.",
+        "Relay can't start its runtime",
+        "Another Relay runtime, for example one the caveman code command started, is using this data directory. Quit it and reopen Relay.",
       );
       app.quit();
     },
@@ -1247,7 +1247,7 @@ async function askToMove(): Promise<boolean> {
       log(`move: failed: ${error instanceof Error ? error.message : String(error)}`);
       await dialog.showMessageBox({
         type: "warning",
-        message: "Caveman Code couldn't move itself to Applications.",
+        message: "Relay couldn't move itself to Applications.",
         detail: "Drag it from the installer window into Applications, then open it from there.",
         buttons: ["OK"],
       });
@@ -1451,12 +1451,12 @@ if (!app.requestSingleInstanceLock()) {
     app.on("child-process-gone", (_event, details) => {
       if (details.reason !== "clean-exit") telemetry.crash("child_gone", details.reason);
     });
-    // `caveman-code` (`caveman-code.cmd` on Windows): kept current in the Caveman Code home; on PATH only when the
+    // `caveman-code` (`caveman-code.cmd` on Windows): kept current in the Relay home; on PATH only when the
     // person asks, by a link on macOS and in the user's PATH on Windows.
     const launcher =
       app.isPackaged && !SMOKE
         ? writeLauncher(
-            join(homedir(), ".caveman-code"),
+            join(homedir(), ".relay-code"),
             join(process.resourcesPath, "runtime"),
             log,
           )
@@ -1586,11 +1586,11 @@ if (!app.requestSingleInstanceLock()) {
         : png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength);
     });
     ipcMain.handle(BUG_REPORT_PREPARE_CHANNEL, (event, input: unknown) => {
-      if (!own(event)) throw new Error("Not from Caveman Code");
+      if (!own(event)) throw new Error("Not from Relay");
       return desktopReports.prepare(input);
     });
     ipcMain.handle(BUG_REPORT_QUEUE_CHANNEL, (event, input: unknown) => {
-      if (!own(event)) throw new Error("Not from Caveman Code");
+      if (!own(event)) throw new Error("Not from Relay");
       const record = desktopReports.queue(input);
       log(`bug report ${record.report_id}: queued for the runtime's next start`);
       return record;
@@ -1645,7 +1645,7 @@ if (!app.requestSingleInstanceLock()) {
           type: "info" as const,
           message: blocked,
           detail:
-            "Caveman Code is using the runtime caveman-code started in a terminal, and Windows can't replace its files while it runs. The update stays ready: once caveman-code has stopped, restart to update or quit.",
+            "Relay is using the runtime caveman-code started in a terminal, and Windows can't replace its files while it runs. The update stays ready: once caveman-code has stopped, restart to update or quit.",
         };
         const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
         void (win ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options));
@@ -1742,7 +1742,7 @@ if (!app.requestSingleInstanceLock()) {
       return capture?.shortcut.bind(accelerator) ?? null;
     });
     ipcMain.handle(CAPTURE_SUBMIT_CHANNEL, async (event, text: unknown, mode: unknown) => {
-      if (!own(event)) return { error: "Not from Caveman Code" };
+      if (!own(event)) return { error: "Not from Relay" };
       if (typeof text !== "string" || !text.trim()) return { error: "Type a note first" };
       try {
         await captureNote(text.trim(), mode === "queue" ? "queue" : "decide");
@@ -1812,10 +1812,10 @@ if (!app.requestSingleInstanceLock()) {
       });
     }
     ipcMain.handle(MEDIA_OPEN_CHANNEL, (event, name: unknown, png: unknown) =>
-      own(event) ? openPicture(name, png) : "Not from Caveman Code",
+      own(event) ? openPicture(name, png) : "Not from Relay",
     );
     ipcMain.handle(MEDIA_SHARE_CHANNEL, (event, name: unknown, png: unknown) =>
-      own(event) ? sharePicture(event, name, png) : "Not from Caveman Code",
+      own(event) ? sharePicture(event, name, png) : "Not from Relay",
     );
     // Copy, Share and Save on a web image the page shows but may not fetch(): the app's own pages only, http(s) only.
     ipcMain.handle(MEDIA_READ_CHANNEL, (event, url: unknown) =>
@@ -1825,15 +1825,15 @@ if (!app.requestSingleInstanceLock()) {
     const deviceKey = new DesktopDeviceKey(
       join(app.getPath("userData"), "device-key.bin"),
       safeStorage,
-      `Caveman Code on ${macName()}`,
+      `Relay on ${macName()}`,
     );
     ipcMain.handle(DEVICE_DESCRIBE_CHANNEL, (event) => {
-      if (!own(event)) throw new Error("Not from Caveman Code");
+      if (!own(event)) throw new Error("Not from Relay");
       if (!deviceKey.available()) throw new Error("this Mac's keychain cannot keep a device key");
       return deviceKey.describe();
     });
     ipcMain.handle(DEVICE_SIGN_CHANNEL, (event, data: unknown) => {
-      if (!own(event) || !(data instanceof Uint8Array)) throw new Error("Not from Caveman Code");
+      if (!own(event) || !(data instanceof Uint8Array)) throw new Error("Not from Relay");
       return deviceKey.sign(data);
     });
     app.on("will-quit", () => globalShortcut.unregisterAll());

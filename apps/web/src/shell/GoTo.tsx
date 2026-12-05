@@ -547,7 +547,7 @@ export function GoTo({
         group: "pages",
         icon: <Glyph name="artifact-markdown" />,
         label: "Open-source credits",
-        description: "Projects, licenses, and notices Caveman Code builds on",
+        description: "Projects, licenses, and notices Relay builds on",
         run: close(showOpenSourceCredits),
       },
     ];

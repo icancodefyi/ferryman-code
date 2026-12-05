@@ -1,4 +1,4 @@
-// A scripted Caveman Code runtime for browser tests: it speaks Session Protocol v1 over the fake socket
+// A scripted Relay runtime for browser tests: it speaks Session Protocol v1 over the fake socket
 // (fake-socket.ts) from fixtures (fixtures.ts), and a test plays the engine's side by emitting session events.
 //
 // It holds the contract both ways, as the real runtime's server does (packages/runtime session-protocol/server.ts):

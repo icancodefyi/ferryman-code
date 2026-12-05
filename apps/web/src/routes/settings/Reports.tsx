@@ -67,7 +67,7 @@ export function ReportsSettings() {
         ) : null}
         {status !== "connected" ? (
           <SettingRow
-            label="Waiting for Caveman Code's runtime"
+            label="Waiting for Relay's runtime"
             description="Your reports show once it's running."
           />
         ) : reports === null ? (

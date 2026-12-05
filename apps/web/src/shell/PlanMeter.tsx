@@ -1,4 +1,4 @@
-// The plan meter in the sidebar's account row: a ring for how much of the person's Caveman Code plan's week is used,
+// The plan meter in the sidebar's account row: a ring for how much of the person's Relay plan's week is used,
 // and on a click the popover with the week, its reset and the way to Settings > Plan (which holds every limit, the
 // credits, Pay as you go and the plans). Free has no limits: a row over the account row leads to a plan instead. It
 // reads account.get, the same answer Settings > Account shows; signed out, or on a Caveman Cloud that sells no plans,

@@ -72,7 +72,7 @@ type Credits = NonNullable<AccountSummary["credits"]>;
 type Offer = NonNullable<AccountSummary["offer"]>;
 
 /**
- * Settings > Plan: the organization's Caveman Code plan, how much of each limit is used (a bar and a reset, never
+ * Settings > Plan: the organization's Relay plan, how much of each limit is used (a bar and a reset, never
  * dollars: docs/ section 9), the free months it earned to give friends, every plan Cloud sells side by side
  * as the website's pricing page draws them, and credits. Every
  * price and allowance is the offer Cloud serves (account.offer), never the app's own. Buying opens Stripe Checkout
@@ -256,7 +256,7 @@ export function PlanSettings() {
   if (account.credits === null) {
     return (
       <SettingsCard title="Plan">
-        <SettingsCardBody className="text-[13px] text-muted-foreground">This Caveman server does not sell Caveman Code plans or credits. Your engines run on your own keys and logins.</SettingsCardBody>
+        <SettingsCardBody className="text-[13px] text-muted-foreground">This Caveman server does not sell Relay plans or credits. Your engines run on your own keys and logins.</SettingsCardBody>
       </SettingsCard>
     );
   }

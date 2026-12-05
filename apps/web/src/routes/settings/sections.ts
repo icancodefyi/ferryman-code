@@ -140,7 +140,7 @@ export const SETTINGS_SECTIONS = [
         id: "caveman-mcp",
         label: "Caveman MCP",
         icon: "tool-mcp",
-        description: "Let other agents on this Mac run Caveman Code",
+        description: "Let other agents on this Mac run Relay",
         keywords:
           "outside agents mcp server install connect grok build claude code codex cursor vs code vscode opencode goose operate api external bot disconnect",
       },

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Caveman Code for macOS and Windows",
+  "description": "Relay for macOS and Windows",
   "author": "Caveman",
-  "productName": "Caveman Code",
+  "productName": "Relay",
   "main": "dist-electron/main.cjs",
   "exports": {
     "./bridge": {

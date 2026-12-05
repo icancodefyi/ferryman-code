@@ -73,7 +73,7 @@ export function remoteView(status: CloudStatus | null, wanted: boolean): RemoteV
     case "unauthorized":
       return { on: true, step: "sign_in_again", detail: `Caveman refused ${thisComputer}. Sign in again.` };
     case "replaced":
-      return { on: true, step: "replaced", detail: `Another copy of Caveman Code on ${thisComputer} holds the link` };
+      return { on: true, step: "replaced", detail: `Another copy of Relay on ${thisComputer} holds the link` };
   }
 }
 

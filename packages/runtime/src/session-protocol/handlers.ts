@@ -14728,6 +14728,8 @@ export const makeHandlers = Effect.gen(function* () {
         for (const id of ids) {
           if (accounts.folded(id)) continue;
           const engine = engineIdForInstance(id);
+          // Relay: Caveman's own engine runs on Caveman Cloud credits; Relay only lists the agents you already have.
+          if (engine === "caveman") continue;
           const caps = yield* capabilitiesOf(engine);
           // Codex: the active account's snapshot (state, version, models).
           const shown = yield* accounts.instanceOf(engine, id);
