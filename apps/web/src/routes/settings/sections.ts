@@ -237,9 +237,21 @@ export const holdsHere = (section: string, outside: boolean): string | null =>
   outside && (PERSONAL as ReadonlySet<string>).has(section) ? HOLDS_HERE : null;
 
 /** Sections whose name, line or keywords hold every word of the query; none for an empty query. */
+/**
+ * Relay: the desktop app's own settings only. Caveman's account, plans, Chiefs, its MCP server and Cloud's computers,
+ * devices and environments need Caveman's service, which Relay does not use, so they are not listed or searched.
+ */
+const RELAY_HIDDEN: ReadonlySet<string> = new Set(["account", "plan", "chief", "caveman-mcp", "computers", "devices", "environments"]);
+
+function relayGroups(): ReadonlyArray<{ readonly label: string; readonly sections: ReadonlyArray<SettingsSection> }> {
+  return SETTINGS_SECTIONS.map((g) => ({ label: g.label, sections: (g.sections as ReadonlyArray<SettingsSection>).filter((s) => !RELAY_HIDDEN.has(s.id)) })).filter(
+    (g) => g.sections.length > 0,
+  );
+}
+
 export function findSettings(query: string): ReadonlyArray<SettingsSection> {
   if (!query.trim()) return [];
-  return SETTINGS_SECTIONS.flatMap((g) => g.sections as ReadonlyArray<SettingsSection>).filter(
+  return SETTINGS_SECTIONS.flatMap((g) => g.sections as ReadonlyArray<SettingsSection>).filter((s) => !RELAY_HIDDEN.has(s.id)).filter(
     (s) => matches(query, `${s.label} ${s.description} ${s.keywords ?? ""}`),
   );
 }
@@ -266,7 +278,7 @@ export const homeLabel = (home: NonNullable<WebHome>) =>
 export function settingsGroups(
   home?: WebHome,
 ): ReadonlyArray<{ readonly label: string; readonly sections: ReadonlyArray<SettingsSection> }> {
-  if (home === undefined) return SETTINGS_SECTIONS;
+  if (home === undefined) return relayGroups();
   const all = SETTINGS_SECTIONS.flatMap((g) => g.sections as ReadonlyArray<SettingsSection>);
   const own = { label: "You", sections: all.filter((s) => CLOUDS_OWN.has(s.id)) };
   return home === null

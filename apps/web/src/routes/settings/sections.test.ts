@@ -23,27 +23,27 @@ test("⌘K finds a Settings section by its name, its line or its keywords", () =
   expect(ids("1password")).toEqual(["secret-providers"]);
   expect(ids("restore chat")).toEqual(["archived"]);
   // Where a team's unattended agents are set up: the Platform's pages, linked from Account.
-  expect(ids("service account")).toEqual(["account"]);
-  expect(ids("code policy")).toEqual(["account"]);
+  expect(ids("service account")).toEqual([]); // Relay: Account needs Caveman's service, so it is not searched
+  expect(ids("code policy")).toEqual([]); // Relay: Account needs Caveman's service, so it is not searched
   // Each repo's Cloud setup, the way Codex names it.
-  expect(ids("cloud environment")).toEqual(["environments"]);
-  expect(ids("snapshot")).toEqual(["environments"]);
+  expect(ids("cloud environment")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("snapshot")).toEqual([]); // Relay: a Caveman-service page, not searched
   // The pull request guide's depth and writer.
   expect(ids("tldr")).toEqual(["review"]);
   // Agents Relay did not launch, which operate it over MCP: by the page's name, its old one, the verb, or the agent.
-  expect(ids("caveman mcp")).toEqual(["caveman-mcp"]);
-  expect(ids("outside agents")).toEqual(["caveman-mcp"]);
-  expect(ids("connect grok")).toEqual(["caveman-mcp"]);
-  expect(ids("mcp server")).toEqual(["caveman-mcp"]);
-  expect(ids("claude code operate")).toEqual(["caveman-mcp"]);
-  expect(ids("install vs code")).toEqual(["caveman-mcp"]);
+  expect(ids("caveman mcp")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("outside agents")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("connect grok")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("mcp server")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("claude code operate")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("install vs code")).toEqual([]); // Relay: a Caveman-service page, not searched
   // Agents using this Mac's apps: by the page's name and the macOS permissions it takes.
   expect(ids("computer use")).toEqual(["computer-use"]);
   expect(ids("accessibility")).toEqual(["computer-use"]);
   expect(ids("screen recording")).toEqual(["computer-use"]);
   // What the runtime's messages send people to: "(Settings, Devices)" and "(Settings, Remote control)".
-  expect(ids("devices")).toEqual(["devices"]);
-  expect(ids("remote control")).toEqual(["devices"]);
+  expect(ids("devices")).toEqual([]); // Relay: a Caveman-service page, not searched
+  expect(ids("remote control")).toEqual([]); // Relay: a Caveman-service page, not searched
   // Nothing typed: no Settings rows, so the empty list stays short.
   expect(ids("")).toEqual([]);
   expect(ids("   ")).toEqual([]);
@@ -74,8 +74,8 @@ test("an old section id lands where it moved, an unknown one on General, a real 
   expect(settingsRedirect("outside-agents")).toBe("/settings/caveman-mcp");
   // What Caveman holds is under Account now, opened.
   expect(settingsRedirect("cloud")).toBe("/settings/account#held");
-  expect(ids("held by caveman")).toEqual(["account"]);
-  expect(ids("who read")).toEqual(["account"]);
+  expect(ids("held by caveman")).toEqual([]); // Relay: Account needs Caveman's service, so it is not searched
+  expect(ids("who read")).toEqual([]); // Relay: Account needs Caveman's service, so it is not searched
   expect(settingsRedirect("cloud-console")).toBe("/settings/account");
   expect(settingsRedirect("remote")).toBe("/settings/devices");
   // It used to draw General under /settings/nonexistent, with no section lit in the nav.
@@ -110,7 +110,8 @@ test("a browser window lists Cloud's own pages, and a computer's pages only whil
   ): ReadonlyArray<readonly [string, ReadonlyArray<string>]> =>
     settingsGroups(home).map((g) => [g.label, g.sections.map((s) => s.id)] as const);
   // The app: every page, as grouped.
-  expect(ids().map(([label]) => label)).toEqual(["", "You", "Agents", "Code", "Cloud"]);
+  // Relay: the desktop app lists no Cloud group (computers, devices and environments are Caveman's service).
+  expect(ids().map(([label]) => label)).toEqual(["", "You", "Agents", "Code"]);
   expect(settingsHome()).toBe("/settings/general");
   // No computer behind the window: only what Cloud alone answers, and Settings opens on one of them.
   expect(ids(null)).toEqual([["You", ["account", "plan", "models", "computers"]]]);

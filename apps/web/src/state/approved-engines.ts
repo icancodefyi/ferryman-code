@@ -1,7 +1,6 @@
 // Relay: agents are found on their own, but added to Relay only when the person approves them. What is approved is
 // kept on this device. Until a choice has been made (no list stored yet, as for an install from before this), every
 // agent counts as added, so nothing disappears from under an existing setup; onboarding starts the list empty.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
 import { useSyncExternalStore } from "react";
 
 const KEY = "relay.engines.approved";
@@ -45,7 +44,7 @@ export function isApproved(approved: ReadonlyArray<string> | null, engine: strin
 }
 
 /** The agents Relay uses: the approved ones (all of them while no choice was made). */
-export function filterApproved<E extends Pick<EngineDescriptor, "id">>(engines: ReadonlyArray<E>, approved: ReadonlyArray<string> | null): ReadonlyArray<E> {
+export function filterApproved<E extends { readonly id: string }>(engines: ReadonlyArray<E>, approved: ReadonlyArray<string> | null): ReadonlyArray<E> {
   return approved === null ? engines : engines.filter((e) => approved.includes(e.id));
 }
 

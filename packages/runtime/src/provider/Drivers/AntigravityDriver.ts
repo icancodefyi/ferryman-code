@@ -389,6 +389,10 @@ export const AntigravityDriver: ProviderDriver<
         usesBrowser: antigravityAuthUsesBrowser(auth.authMethod),
       });
 
+      /** Relay: the models of the user's own agy were asked for once in this driver's life. */
+      let agyModelsRequested = false;
+      /** Set below, once Refresh models exists (a slot breaks the probe -> provider -> probe type cycle). */
+      let loadAgyModels: Effect.Effect<void> = Effect.void;
       // The probe must not spawn. The agent is a PyInstaller one-file bundle
       // that unpacks about 1 GB per launch, and the health check runs every
       // minute.
@@ -420,6 +424,12 @@ export const AntigravityDriver: ProviderDriver<
           executable.source === "agy-cli"
             ? yield* Effect.promise(() => checkAgyLogin(executable.executablePath, processEnvironment ?? process.env))
             : undefined;
+        // Signed in but no models yet (upstream fills them on the first chat): load them once now, in the
+        // background, through the same disposable session Refresh models uses, so the picker lists them at once.
+        if (agyLogin === "signed_in" && !agyModelsRequested) {
+          agyModelsRequested = true;
+          yield* Effect.suspend(() => loadAgyModels).pipe(Effect.forkDetach);
+        }
         return {
           protocolVersion: 1,
           agentCapabilities: {
@@ -550,6 +560,7 @@ export const AntigravityDriver: ProviderDriver<
               }),
         ),
       );
+      loadAgyModels = Effect.ignore(refreshModels());
 
       return {
         instanceId,
