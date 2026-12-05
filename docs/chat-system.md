@@ -12,7 +12,7 @@ A person using Relay has chats in several places that do not know about each oth
 | `~/.claude/projects/<folder>/<session>.jsonl` | Claude Code sessions. This session, run from Claude Desktop's Code tab, is stored here too, so Desktop and the CLI share it | Claude Code |
 | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` | Codex sessions | Codex |
 | OpenCode's store, read through `opencode session list` and `export` | OpenCode sessions | OpenCode |
-| Antigravity sessions, listed by `agy acp` | **Unverified**: session listing | Antigravity |
+| Antigravity sessions, listed by `agy acp` (`session/list`, all folders, filtered by Relay) | Verified Dec 2026: listing works; `session/load` replays no history, so imports carry an empty transcript and continue in agy | Antigravity |
 | `<state dir>/chat-cards/<chat id>.json` | Relay's state card per chat | Relay |
 
 Today an import copies a session once. After that the two copies drift: a turn taken in the Claude CLI never reaches Relay,
@@ -92,7 +92,7 @@ Ingested messages change the card the same way new ones do: the card is rebuilt 
 2. **Ingestion by comparison with the journal.** Done: `relay/chatIngest.ts`, tested for idempotency, native echoes, repeats and gaps.
 3. **Sync of linked chats** on open and focus. Tested with a source file that grows between reads.
 4. **One list in the sidebar** with not-imported sessions inline.
-5. **Antigravity adapter**, once its session listing is verified.
+5. **Antigravity adapter.** Done: `relay/agySessions.ts` lists sessions read-only through `agy acp`.
 6. **Decisions and the repo map**, using the same chat id and project key.
 
 Each step is built, tested and checked on its own before the next starts.

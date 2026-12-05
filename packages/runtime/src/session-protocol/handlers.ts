@@ -124,6 +124,7 @@ import { autoLogo, fileLogoId, logoCandidates, pickedLogo } from "../project/Pro
 import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
+import { findAgy, inFolder, listAgySessions } from "../relay/agySessions.ts";
 import { filesFromStatus } from "../relay/chatCard.ts";
 import { newMessages } from "../relay/chatIngest.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
@@ -13452,16 +13453,14 @@ export const makeHandlers = Effect.gen(function* () {
   const antigravitySessions = (root: string) =>
     Effect.gen(function* () {
       if (cloud) return { available: false as const, problem: "A Cloud computer has none of your own Antigravity sessions." };
-      if (Option.isNone(providerInstances)) return { available: false as const, problem: "This runtime cannot read Antigravity sessions." };
-      const instanceId = ProviderInstanceId.make(yield* accounts.instanceOf("antigravity", instanceForEngine("antigravity")));
-      const instance = yield* providerInstances.value.getInstance(instanceId);
-      const manager = instance?.acpSessionManagement;
-      if (instance === undefined || manager === undefined) {
-        return { available: false as const, problem: "Antigravity isn't connected here. Add it in Settings > Models & keys." };
-      }
-      const listed = yield* Effect.result(manager.listSessions({ cwd: root }));
+      const agy = findAgy();
+      if (agy === undefined) return { available: false as const, problem: "Antigravity (agy) isn't installed here." };
+      const listed = yield* Effect.result(Effect.tryPromise(() => listAgySessions(agy)));
       if (Outcome.isFailure(listed)) return { available: false as const, problem: listed.failure.message };
-      return { available: true as const, sessions: listed.success.sessions };
+      return {
+        available: true as const,
+        sessions: inFolder(listed.success, root).map((session) => ({ sessionId: session.id, title: session.title, updatedAt: session.updatedAt, importedThreadId: null as string | null })),
+      };
     });
 
   /**
