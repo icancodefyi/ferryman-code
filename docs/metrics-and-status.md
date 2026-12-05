@@ -102,7 +102,7 @@ Counting honestly: 1 of 18 steps done, 3 part done, 14 not started.
 | 10 Reliability | Not started |
 | 11 Caveman cleanup | Part: Chief, call and cloud are gone from the screen, the code is not deleted |
 | 12 Privacy | Not started |
-| 13 to 18 Launch prep | Not started |
+| 13 to 18 Launch prep | Not started. New: 13a, the Windows and Linux pass. The packager has macOS and Windows x64 only, and its update feed and release workflows still point at Caveman |
 
 Built before the roadmap: unified chat system (adapters for Claude Code, Codex, OpenCode and Antigravity, idempotent
 ingestion, sync, past chats in the sidebar), per-chat state card, handoff note plus a text-sized window, import scan with a
@@ -118,4 +118,4 @@ Not pushed: local commits from 49bee33 onward.
 4. Step 5: decisions the user records, carried in every handoff.
 5. Steps 6 and 7: repo map, then the benchmark that decides whether it stays.
 
-Open questions for the user: whether to push the local commits; whether Windows and Linux are in scope for launch.
+Decided 6 December 2026: Windows and Linux are in scope for launch (roadmap steps 13a and 14); commits are pushed to origin/relay when the user asks.
