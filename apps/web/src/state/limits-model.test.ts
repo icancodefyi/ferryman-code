@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { EngineDescriptor } from "@caveman-app/session-protocol";
-import { forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LimitRow, type Window } from "./limits-model.ts";
+import { backAgain, forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LimitRow, type Window } from "./limits-model.ts";
 
 const MIN = 60_000;
 const T0 = Date.parse("2026-12-05T12:00:00Z");
@@ -81,4 +81,13 @@ test("roomiest: the ready engine whose tightest window has the most room, never 
   expect(roomiest(rows, "claude-agent", new Set(["codex", "antigravity"]))).toEqual({ engineId: "antigravity", label: "Antigravity", usedPct: 10 });
   expect(roomiest(rows, "claude-agent", new Set(["codex"]))).toEqual({ engineId: "codex", label: "Codex", usedPct: 60 });
   expect(roomiest([row(win(92), "codex", "Codex")], "claude-agent", new Set(["codex"]))).toBeUndefined();
+});
+
+test("back again: the agent left for its limit is offered once its window resets and it has room", () => {
+  const left = [{ engineId: "claude-agent", engineLabel: "Claude Agent", resetsAt: new Date(T0 + 30 * MIN).toISOString(), at: T0 }];
+  const busy = [row(win(100))];
+  const fresh = [row(win(3))];
+  expect(backAgain(left, busy, "codex", T0 + 10 * MIN)).toBeUndefined();
+  expect(backAgain(left, fresh, "codex", T0 + 40 * MIN)?.engineId).toBe("claude-agent");
+  expect(backAgain(left, fresh, "claude-agent", T0 + 40 * MIN)).toBeUndefined();
 });

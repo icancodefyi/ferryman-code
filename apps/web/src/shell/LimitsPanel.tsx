@@ -6,7 +6,8 @@ import { cn } from "@caveman-app/ui/lib/cn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { engineReady } from "../state/engines.ts";
-import { forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type Level, type LimitRow } from "../state/limits-model.ts";
+import { backAgain, forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LeftBehind, type Level, type LimitRow } from "../state/limits-model.ts";
+import { LEFT_KEY } from "../components/LimitHint.tsx";
 import { post } from "../state/notifications.ts";
 import { useRuntimeSelector } from "../state/runtime.tsx";
 
@@ -55,9 +56,13 @@ export function useLimits(): { rows: LimitRow[]; history: History; now: number; 
       write(HISTORY_KEY, next);
       const posted = new Set(read<string[]>(POSTED_KEY, []));
       const notices = noticesFor(rows, next, posted, at, (row) => roomiest(rows, row.engineId, ready)?.label);
-      if (notices.length > 0) {
-        post(notices.map((n) => ({ title: n.title, body: n.body, tag: n.tag, path: "/settings/usage" })), shown.current, navigate);
-        write(POSTED_KEY, [...posted, ...notices.map((n) => n.tag)].slice(-200));
+      // Relay: an agent left for its limit has room again; say so once (the chat's hint offers the switch).
+      const back = backAgain(read<LeftBehind[]>(LEFT_KEY, []), rows, undefined, at);
+      const backTag = back ? `relay-back:${back.engineId}:${back.at}` : undefined;
+      const backNotice = back && backTag && !posted.has(backTag) ? [{ title: `${back.engineLabel} is back`, body: "Its limit has reset. Open the chat to switch back.", tag: backTag, path: "/" }] : [];
+      if (notices.length > 0 || backNotice.length > 0) {
+        post([...notices.map((n) => ({ title: n.title, body: n.body, tag: n.tag, path: "/settings/usage" })), ...backNotice], shown.current, navigate);
+        write(POSTED_KEY, [...posted, ...notices.map((n) => n.tag), ...backNotice.map((n) => n.tag)].slice(-200));
       }
       return next;
     });

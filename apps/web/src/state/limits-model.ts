@@ -188,3 +188,23 @@ export function roomiest(rows: ReadonlyArray<LimitRow>, engineId: string, ready:
   for (const [id, w] of worst) if (w.used < 90 && (!best || w.used < best.usedPct)) best = { engineId: id, label: w.label, usedPct: w.used };
   return best;
 }
+
+/** Relay: an agent the person left because its limit ran out, kept until that limit resets and they come back. */
+export interface LeftBehind {
+  readonly engineId: string;
+  readonly engineLabel: string;
+  /** When its tightest window resets (ISO); undefined when it was not known. */
+  readonly resetsAt: string | undefined;
+  readonly at: number;
+}
+
+/** The agent to offer a return to: left behind, its window reset (or under 50% again), and not the chat's agent now. */
+export function backAgain(left: ReadonlyArray<LeftBehind>, rows: ReadonlyArray<LimitRow>, currentEngine: string | undefined, now: number): LeftBehind | undefined {
+  return left.find((l) => {
+    if (l.engineId === currentEngine) return false;
+    const mine = rows.filter((r) => r.engineId === l.engineId);
+    const tightest = Math.max(0, ...mine.map((r) => r.window.used_percent));
+    const reset = l.resetsAt !== undefined && Date.parse(l.resetsAt) <= now;
+    return (reset || (mine.length > 0 && tightest < 50)) && tightest < 80;
+  });
+}

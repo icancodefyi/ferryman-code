@@ -12,6 +12,7 @@ import {
   renderHistory,
   selectHistory,
 } from "@caveman-app/engine-core/server/handoffBudget";
+import { relayHandoffHeader } from "./relayHandoffHeader.ts";
 
 /**
  * Persist before/after injection: an ambiguous pending delivery requires a fresh native thread.
@@ -64,6 +65,10 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
         seen.add(message.itemId);
         return true;
       });
+    // Relay: the "where we are" note leads the handoff, ahead of the history it summarises. Only what this agent has
+    // not been given yet, like the history itself.
+    const note = relayHandoffHeader(messages);
+    if (note && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2)) coverage = `${note}\n\n${coverage}`;
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.
     const oldContext = pending
