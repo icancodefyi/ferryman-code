@@ -86,13 +86,13 @@ Each row names the number, how, and what it decides.
 
 ## 3. Where we are against the roadmap (docs/roadmap.md)
 
-Counting honestly: 1 of 18 steps done, 3 part done, 14 not started.
+Counting honestly: 2 of 18 steps done (one of them by decision), 3 built or part done and waiting on a look, 13 not started.
 
 | Step | State |
 |---|---|
 | 1 Time the switches | Done |
-| 2 Never interrupt a chat | Not started. Three bugs that interrupted switching are fixed; the limit prompt itself is not built |
-| 3 Prewarm the target session | Not started |
+| 2 Never interrupt a chat | Built, not yet seen on screen: a turn stopped by a usage limit offers "Send your message again on <agent>" for each other signed-in agent that is not used up, with its own limit used; nothing switches automatically. Three bugs that interrupted switching were fixed first |
+| 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
 | 5 Decisions | Not started |
 | 6 Repo map | Not started |
