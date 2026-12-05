@@ -4780,6 +4780,12 @@ export const Methods = {
        * checkout here: its clone is that source. Absent: `repo`'s own project.
        */
       project_id: optionalKey(Id),
+      /**
+       * Relay: work directly in `repo`'s own checkout, with no worktree or branch of its own (the person's "My folder"
+       * choice in New chat). The agent's edits land in the folder as it is; archiving the chat never removes it.
+       * Not with `branch`, `pull_request` or `sources`. Absent or false: a worktree on a branch of its own, as before.
+       */
+      in_folder: optionalKey(Schema.Boolean),
     },
     Workspace,
   ),

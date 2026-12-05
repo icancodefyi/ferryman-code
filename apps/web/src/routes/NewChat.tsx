@@ -222,6 +222,22 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
   const worksIn = sourcesFor(ticked, runsOn === "cloud");
   // The task as several chats (runs).
   const [count, setRuns] = useState(1);
+  // Relay: where the chat works, asked on every new chat: a separate copy on its own branch, or the project's folder.
+  const [inFolder, setInFolder] = useState(() => {
+    try {
+      return localStorage.getItem(IN_FOLDER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const pickInFolder = (next: boolean) => {
+    setInFolder(next);
+    try {
+      localStorage.setItem(IN_FOLDER_KEY, next ? "1" : "0");
+    } catch {
+      // Storage off: the pick holds for this page only.
+    }
+  };
   // What the pick still needs, said under the box before Send, one line at a time: Cloud for an agent that has no
   // plan or key there (or does not run there); another Mac that has yet to allow this device; a chat in several
   // repositories that will not keep going in Cloud although the person chose that.
@@ -426,7 +442,8 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
           await make({
             request_id: requestId(),
             repo: there ?? { path: project.path },
-            ...(base ? { base_ref: base } : {}),
+            ...(base && !(inFolder && !mac) ? { base_ref: base } : {}),
+            ...(inFolder && !mac ? { in_folder: true } : {}),
             engine: engine.id,
             task: { text, ...(attachments.length > 0 ? { attachments } : {}) },
             options,
@@ -434,7 +451,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
             ...(byTask?.on ? { by_task: true } : {}),
             // Only when more than the project's own is ticked: a chat in one repository is asked for as it always was.
             // Another Mac's project is its own to read: a chat there works in the project's own repository.
-            ...(mac ? {} : createSources(ticked)),
+            ...(mac || inFolder ? {} : createSources(ticked)),
           }),
         );
       }
@@ -606,6 +623,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
             the pick needs, with its button. Docked, the chat's box has none. */}
         {sent ? null : (
           <div data-wallpaper-reads className="flex min-h-[30px] flex-wrap items-center gap-x-3 gap-y-1 pl-4 pr-3 pt-1 text-[12.5px] leading-5 text-muted-foreground">
+            {project && !mac ? <WorkInPicker inFolder={inFolder} onChange={pickInFolder} /> : null}
             {notice ? (
               <span role="status" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 {/* One click opens the sign-in in the browser; the person stays here, with their words and their pick. */}
@@ -705,4 +723,37 @@ function macRepo(project: Project, theirs: ReadonlyArray<Project> | null): Param
   const same = (theirs ?? []).find((p) => (full !== undefined ? p.repository?.full_name.toLowerCase() === full : p.name === project.name));
   if (same) return { path: same.path };
   return project.repository ? { url: project.repository.clone_url } : null;
+}
+
+const IN_FOLDER_KEY = "relay.newchat.inFolder";
+
+/**
+ * Relay: where a new chat works. "Separate copy": a worktree on a branch of its own, so chats run side by side and
+ * the folder stays as it is until the work is merged. "My folder": the agent edits the project's folder directly.
+ */
+function WorkInPicker({ inFolder, onChange }: { inFolder: boolean; onChange: (inFolder: boolean) => void }) {
+  const option = (on: boolean, label: string, title: string) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={inFolder === on}
+      title={title}
+      onClick={() => onChange(on)}
+      className={cn(
+        "h-6 rounded-[5px] px-2 text-[12px] outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-ring",
+        inFolder === on ? "bg-foreground/[0.09] text-foreground" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <span role="radiogroup" aria-label="Where this chat works" className="flex items-center gap-1.5">
+      <span>Works in</span>
+      <span className="flex items-center rounded-md border border-border p-0.5">
+        {option(false, "Separate copy", "A copy of the project on its own branch: chats run side by side, and your folder changes only when you merge")}
+        {option(true, "My folder", "Edits your project folder directly, on its current branch: quickest, but run one chat at a time")}
+      </span>
+    </span>
+  );
 }

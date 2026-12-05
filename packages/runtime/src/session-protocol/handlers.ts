@@ -3500,8 +3500,9 @@ export const makeHandlers = Effect.gen(function* () {
       const folder = cloud ? { root: yield* cloudCheckout(cloud), git: true } : yield* resolveFolder(p.repo);
       const repoPath = folder.root;
       // A folder in no repository: the chat runs in the folder itself, with no worktree, branch or pull request.
-      const inFolder = !folder.git;
-      if (inFolder && (p.pull_request || p.branch !== undefined)) return yield* fail("invalid_params", `${path.basename(repoPath)} is not a git repository, so a chat there has no branch or pull request`);
+      // Relay: so does a repository's chat the person asked to run in their folder ("My folder", `in_folder`).
+      const inFolder = !folder.git || (p.in_folder === true && !cloud);
+      if (inFolder && (p.pull_request || p.branch !== undefined)) return yield* fail("invalid_params", folder.git ? "A chat in your folder works on the folder's own branch, so it takes no branch or pull request of its own" : `${path.basename(repoPath)} is not a git repository, so a chat there has no branch or pull request`);
       // A pull request is read from this computer's own repository: one asked for another repository's (a client that
       // picked the wrong computer) is refused before Cloud reads a pull request of that number here.
       // (An empty checkout is cloned from that very URL when the chat starts.)
