@@ -44,25 +44,19 @@ const router = createHashRouter([
     // The first screen's code is still loading (a few ms from disk): paint nothing rather than a flash.
     HydrateFallback: () => null,
     children: [
-      // A call on its own for a phone: the name and one button, no shell (routes/Call.tsx).
-      { path: "call", lazy: () => import("./routes/Call.tsx").then((m) => ({ Component: m.CallRoute })) },
       {
         element: <AppShell />,
         children: [
-          // A launch comes back on the tab in front (AppShell); the Chief is home otherwise. The Inbox folded into its board.
-          // A browser window Caveman Cloud serves opens on New chat: the Chief lives on a Mac, and a first visit has no chat.
-          { index: true, element: <Navigate to={windowTabs.launchPath() ?? (CLOUD_HOSTED ? "/new" : "/chief")} replace /> },
+          // Relay: a launch comes back on the tab in front (AppShell); otherwise New chat is home. Chiefs are Caveman's
+          // cloud coordinators and have no page here.
+          { index: true, element: <Navigate to={windowTabs.launchPath() ?? "/new"} replace /> },
           { path: "new", lazy: () => import("./routes/NewChat.tsx").then((m) => ({ Component: m.NewChatRoute })) },
           { path: "cloud/start", lazy: () => import("./routes/CloudStart.tsx").then((m) => ({ Component: m.CloudStartRoute })) },
-          { path: "chief", lazy: () => import("./routes/Chief.tsx").then((m) => ({ Component: m.ChiefRoute })) },
-          // Another of your Chiefs (chief.list): its id is its workspace's.
-          { path: "chief/:chiefId", lazy: () => import("./routes/Chief.tsx").then((m) => ({ Component: m.ChiefRoute })) },
-          { path: "chief/board", lazy: () => import("./routes/Board.tsx").then((m) => ({ Component: m.BoardRoute })) },
-          { path: "chief/:chiefId/board", lazy: () => import("./routes/Board.tsx").then((m) => ({ Component: m.BoardRoute })) },
-          { path: "inbox", element: <Navigate to="/chief" replace /> },
-          { path: "runs", element: <Navigate to="/chief" replace /> },
-          // Help > What's New: the Chief, with What's new open over it (whats-new/WhatsNew.tsx).
-          { path: "whats-new", element: <Navigate to="/chief" replace state={{ whatsNew: true }} /> },
+          // Relay: the Chief pages are gone; their old addresses land on New chat.
+          { path: "chief/*", element: <Navigate to="/new" replace /> },
+          { path: "inbox", element: <Navigate to="/new" replace /> },
+          { path: "runs", element: <Navigate to="/new" replace /> },
+          { path: "whats-new", element: <Navigate to="/new" replace /> },
           // Help > Show the Tour: the Chief, with the tour over it (shell/Tour.tsx).
           { path: "tour", lazy: () => import("./shell/Tour.tsx").then((m) => ({ Component: m.TourRoute })) },
           // One list with a switch per thing; a row opens its page (routes/Plugins.tsx).

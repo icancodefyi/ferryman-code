@@ -219,7 +219,7 @@ export function ImportChatsSettings() {
 
   const picker = (
     <Select {...(folder === undefined ? {} : { value: folder.path })} onValueChange={setPicked} disabled={folders.length === 0}>
-      <SelectTrigger aria-label="Folder" className="h-8 w-auto min-w-[260px] max-w-[420px] text-[13px]">
+      <SelectTrigger aria-label="Folder" className="w-[320px] max-w-full">
         <SelectValue placeholder="No folders with chats yet" />
       </SelectTrigger>
       <SelectContent>
@@ -248,7 +248,7 @@ export function ImportChatsSettings() {
         <div className="flex items-center gap-2">
           {picker}
           <Button
-            size="sm"
+           
             variant="secondary"
             disabled={current?.phase === "loading" || client === null}
             onClick={() => discover(true)}
@@ -301,7 +301,7 @@ export function ImportChatsSettings() {
               actions={
                 entry.available && waiting ? (
                   <Button
-                    size="sm"
+                   
                     variant="secondary"
                     disabled={busy !== null}
                     onClick={() => void bringAll(entry)}
@@ -332,7 +332,7 @@ export function ImportChatsSettings() {
                         </div>
                         {workspaceId !== undefined ? (
                           <Button
-                            size="sm"
+                           
                             variant="secondary"
                             onClick={() => navigate(`/w/${encodeURIComponent(workspaceId)}`)}
                           >
@@ -342,7 +342,7 @@ export function ImportChatsSettings() {
                           <span className="text-[12px] text-muted-foreground">Already here</span>
                         ) : (
                           <Button
-                            size="sm"
+                           
                             variant="secondary"
                             disabled={busy !== null}
                             onClick={() => void bring(entry.source, session)}

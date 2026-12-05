@@ -52,7 +52,8 @@ test("⌘K finds a Settings section by its name, its line or its keywords", () =
 test("section ids are unique, and every one is a page Settings draws", async () => {
   const all = SETTINGS_SECTIONS.flatMap((g) => g.sections.map((s) => s.id));
   expect(new Set(all).size).toBe(all.length);
-  expect(all).toHaveLength(21);
+  // Relay: 22 sections, with Import chats added under Code.
+  expect(all).toHaveLength(22);
 });
 
 test("the nav opens on the app's own basics with no heading, then one heading per group", () => {
