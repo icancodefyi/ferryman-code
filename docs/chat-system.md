@@ -33,8 +33,8 @@ A chat is what `WorkspaceRecord` already is, plus an explicit list of links:
 - `links`: zero or more `{ engine, nativeId, source }`. Today this is the single `internal.imported`; it becomes a list, so
   one chat can be continued in several agents (a handoff) and each is known.
 
-A link has a **cursor**: how far into the source session Relay has ingested (a byte offset for jsonl files, a message index
-for OpenCode). Ingestion starts at the cursor.
+A link needs no stored cursor: the journal itself says how far Relay has ingested (section 4). A byte or message cursor is
+an optimisation for very large sessions, added only if reading a whole session per check proves too slow.
 
 ## 4. Adapters
 
@@ -49,11 +49,14 @@ interface ChatSourceAdapter {
 }
 ```
 
-`SourceMessage` is `{ key, role, text, at }`, where `key` is the source's own message identity (Claude's message uuid,
-Codex's event id, OpenCode's message id). The key is the idempotency key.
+`SourceMessage` is `{ role, text, at }`. Sources do not give stable message ids across all agents, and a chat Relay
+continues natively in the agent's own session writes its own turns into the agent's file too, so ids would add those turns
+twice. Newness is decided against the chat's journal instead (`relay/chatIngest.ts`): the source's messages are matched to
+the journal's by role and whitespace-normalised text, counting repeats, and only unmatched messages after the last matched
+one are new. A source that shares no message with a non-empty chat has diverged and adds nothing.
 
 Rules:
-1. **Idempotent.** A message with a key already in the journal is skipped, so reading the same range twice adds nothing.
+1. **Idempotent.** Reading the same session twice adds nothing the second time; a turn already in the journal is never added again.
 2. **Append-only.** Ingested messages are never edited or removed. If a source later changes a message, Relay keeps the first.
 3. **Read-only on the source.** Adapters open files for reading and call only the agents' read commands.
 4. **Failure-isolated.** A broken or unreadable source returns a problem string for that source and never fails the others.
@@ -67,9 +70,8 @@ Settings page stays as the place to import in bulk.
 
 ## 6. Sync for linked chats
 
-For each linked chat Relay checks the source from the link's cursor, when the chat is opened, when the app regains focus,
-and on a timer while the chat is on screen (not a background watcher in v1). New messages are ingested and the cursor moves
-forward in the same transaction. If someone continues the chat in the Claude CLI, the next check shows those turns.
+For each linked chat Relay re-reads the source and appends what is new, when the chat is opened, when the app regains focus,
+and on a timer while the chat is on screen (not a background watcher in v1). New messages are appended to the journal in one transaction. If someone continues the chat in the Claude CLI, the next check shows those turns.
 
 Conflict rule: a chat continued in Relay and in the source at the same time keeps both sets of messages in time order,
 each marked with where it came from. Relay never tries to merge text.
@@ -87,7 +89,7 @@ Ingested messages change the card the same way new ones do: the card is rebuilt 
 ## 8. Build order
 
 1. **Adapter interface and a canonical link list**, with the Claude, Codex and OpenCode readers moved behind it. No behaviour change; tests pin the current import results.
-2. **Ingestion with cursors and keys.** Import becomes "ingest from cursor 0". Tested for idempotency and for resuming.
+2. **Ingestion by comparison with the journal.** Done: `relay/chatIngest.ts`, tested for idempotency, native echoes, repeats and gaps.
 3. **Sync of linked chats** on open and focus. Tested with a source file that grows between reads.
 4. **One list in the sidebar** with not-imported sessions inline.
 5. **Antigravity adapter**, once its session listing is verified.
@@ -98,7 +100,7 @@ Each step is built, tested and checked on its own before the next starts.
 ## 9. Tests
 
 - Adapters: fixture files per agent (redacted real samples), parse results compared to expected messages.
-- Idempotency: ingest the same range twice and from different cursors; the journal is identical.
+- Idempotency: ingest the same session twice; the journal is identical.
 - Append-only: a source that rewrites an earlier message leaves Relay's copy unchanged.
 - Failure isolation: one corrupt source does not change the others' results.
 - Sync: a fixture that grows between two reads adds only the new messages.
