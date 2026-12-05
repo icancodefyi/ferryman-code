@@ -126,6 +126,7 @@ import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
 import { filesFromStatus } from "../relay/chatCard.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
+import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
 import { checkGit, gitProblem } from "./gitInstalled.ts";
@@ -13463,124 +13464,60 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * project.chat_import_scan: the past sessions each coding agent has in the project's folder, newest first, for the
-   * import page. Read-only: the sessions are offered exactly as their agents keep them. A session that is already a
-   * chat here (imported before, or run by a chat on this computer) says so, so the page never offers it twice.
+   * Each agent's chats reach Relay through one adapter (relay/chatSources.ts, docs/chat-system.md): `list` says what
+   * sessions the agent has in a folder, `load` reads one as the chat it becomes. Adapters are read-only on the agent's
+   * side and answer their own failures (an unreadable source is `available: false`, never an error for the others).
    */
-  const chatImportScan = (input: { readonly project_id?: string | undefined; readonly path?: string | undefined }) =>
-    Effect.gen(function* () {
-      // A project's folder, or any folder on this computer (the page lists those before they are projects).
-      let root: string;
-      if (input.project_id !== undefined) {
-        const row = yield* ownProject(input.project_id);
-        if (row.deletedAt !== null) return yield* fail("not_found", `no project ${input.project_id}`);
-        root = row.workspaceRoot;
-      } else if (input.path !== undefined) {
-        root = path.resolve(expandHomePath(input.path.trim(), os.homedir()));
-        if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return yield* fail("invalid_params", `${input.path} is not a folder on this computer`);
-      } else return yield* fail("invalid_params", "Name a project or a folder to look in");
-      if (cloud) {
-        const problem = "A Cloud computer has none of your own coding agents' sessions.";
-        return { sources: (["claudeAgent", "codex", "opencode", "antigravity"] as const).map((source) => chatImportEntry(source, [], problem)) };
-      }
-      const sources: ChatImportSource[] = [];
+  interface ScanContext {
+    /** Claude Code and Codex come from one scanner pass: it runs once per request and both adapters read it. */
+    native?: { readonly outcomes: ReadonlyArray<AgentSessionScanner.AgentSessionRecentThread> } | { readonly problem: string };
+  }
 
-      // Claude Code and Codex keep one session file each, in their own home. Everything they scanned is offered;
-      // the known set and the provider threads tell which are chats here already.
-      let claude: ReadonlyArray<ChatImportSession> = [];
-      let codex: ReadonlyArray<ChatImportSession> = [];
-      let scannerProblem: string | undefined;
-      const records = yield* store.listWorkspaces();
-      const known = new Set(records.flatMap((r) => (r.internal.imported ? [`${r.internal.imported.engine}\0${r.internal.imported.nativeId}`] : [])));
-      if (Option.isNone(sessionScanner)) scannerProblem = "This runtime cannot read Claude Code or Codex sessions.";
+  const nativeScan = (ctx: ScanContext, root: string) =>
+    Effect.gen(function* () {
+      if (ctx.native !== undefined) return ctx.native;
+      if (Option.isNone(sessionScanner)) ctx.native = { problem: "This runtime cannot read Claude Code or Codex sessions." };
       else {
         const scanned = yield* Effect.result(Stream.runCollect(sessionScanner.value.recentThreads(root, [], { fresh: true })));
-        if (Outcome.isFailure(scanned)) scannerProblem = `Claude Code and Codex sessions could not be read: ${scanned.failure.message}`;
-        else {
-          const found: Record<"claudeAgent" | "codex", ChatImportSession[]> = { claudeAgent: [], codex: [] };
-          for (const outcome of scanned.success) {
-            if (outcome._tag !== "Importable") continue;
-            const nativeId = outcome.thread.providerSessionId;
-            if (found[outcome.thread.source].some((session) => session.id === nativeId)) continue;
-            const engine = IMPORT_ENGINE[outcome.thread.source];
-            const imported = known.has(`${engine}\0${nativeId}`) || (yield* nativeOwned(NATIVE_DRIVER[engine], nativeId));
-            found[outcome.thread.source].push({
-              id: nativeId,
-              title: outcome.thread.title,
-              created_at: outcome.thread.createdAt,
-              updated_at: outcome.thread.updatedAt,
-              imported,
-            });
-          }
-          claude = found.claudeAgent.slice(0, CHAT_IMPORT_MAX);
-          codex = found.codex.slice(0, CHAT_IMPORT_MAX);
-        }
+        ctx.native = Outcome.isFailure(scanned)
+          ? { problem: `Claude Code and Codex sessions could not be read: ${scanned.failure.message}` }
+          : { outcomes: [...scanned.success] };
       }
-      sources.push(scannerProblem === undefined ? chatImportEntry("claudeAgent", claude) : chatImportEntry("claudeAgent", [], scannerProblem));
-      sources.push(scannerProblem === undefined ? chatImportEntry("codex", codex) : chatImportEntry("codex", [], scannerProblem));
-
-      // OpenCode lists through its own CLI, which also filters to the folder (Relay's own chats run it in worktrees).
-      const opencode = yield* Effect.tryPromise(() => listOpenCodeSessions(root)).pipe(
-        Effect.orElseSucceed(() => ({ sessions: [], problem: "OpenCode's sessions could not be read." })),
-      );
-      const opencodeSessions = yield* Effect.forEach(
-        opencode.sessions,
-        (session) =>
-          Effect.map(nativeOwned("opencode", session.id), (imported) => ({
-            id: session.id,
-            title: session.title,
-            created_at: session.createdAt,
-            updated_at: session.updatedAt,
-            imported,
-          })),
-        { concurrency: 8 },
-      );
-      sources.push(chatImportEntry("opencode", opencodeSessions, opencode.problem));
-
-      // Antigravity's sessions live in its ACP agent, listed for the folder through the active instance.
-      const antigravity = yield* antigravitySessions(root);
-      if (!antigravity.available) sources.push(chatImportEntry("antigravity", [], antigravity.problem));
-      else {
-        const listed = yield* Effect.forEach(
-          antigravity.sessions,
-          (session) => {
-            const at = session.updatedAt ?? now();
-            return Effect.map(nativeOwned("antigravity", session.sessionId), (owned) => ({
-              id: session.sessionId,
-              title: session.title?.trim() || "Antigravity chat",
-              created_at: at,
-              updated_at: at,
-              imported: session.importedThreadId !== null || owned,
-            }));
-          },
-          { concurrency: 8 },
-        );
-        sources.push(chatImportEntry("antigravity", listed.slice(0, CHAT_IMPORT_MAX)));
-      }
-
-      return { sources };
+      return ctx.native;
     });
 
-  /** The session project.chat_import names, as the chat it becomes; a failure says why it cannot be brought in. */
-  const chatToImport = (from: ChatImportSourceId, sessionId: string, root: string) =>
-    Effect.gen(function* () {
-      if (from === "claudeAgent" || from === "codex") {
-        if (Option.isNone(sessionScanner)) return yield* fail("unsupported", "This runtime cannot read Claude Code or Codex sessions");
-        const scanned = yield* Stream.runCollect(sessionScanner.value.recentThreads(root, [], { fresh: true })).pipe(
-          Effect.mapError((error) => new ProtocolError({ reason: "internal", message: `Claude Code and Codex sessions could not be read: ${error.message}` })),
-        );
-        let found: Extract<AgentSessionScanner.AgentSessionRecentThread, { _tag: "Importable" }> | undefined;
-        for (const outcome of scanned) {
-          if (outcome._tag === "Importable" && outcome.thread.providerSessionId === sessionId && outcome.thread.source === from) {
-            found = outcome;
-            break;
-          }
+  /** Claude Code's and Codex's adapter: their session files, read through the scanner. */
+  const nativeAdapter = (source: "claudeAgent" | "codex", ctx: ScanContext) => ({
+    source,
+    list: (root: string) =>
+      Effect.gen(function* () {
+        const scanned = yield* nativeScan(ctx, root);
+        if ("problem" in scanned) return unavailable(scanned.problem);
+        const sessions: SourceSession[] = [];
+        for (const outcome of scanned.outcomes) {
+          if (outcome._tag !== "Importable" || outcome.thread.source !== source) continue;
+          sessions.push({
+            id: outcome.thread.providerSessionId,
+            title: outcome.thread.title,
+            createdAt: outcome.thread.createdAt,
+            updatedAt: outcome.thread.updatedAt,
+          });
         }
-        if (found === undefined) return yield* fail("not_found", `No ${from === "claudeAgent" ? "Claude Code" : "Codex"} session ${sessionId} in this project's folder`);
-        const engine = IMPORT_ENGINE[from];
+        return { available: true as const, sessions: uniqueById(sessions).slice(0, CHAT_IMPORT_MAX) } satisfies SourceListing;
+      }),
+    load: (root: string, sessionId: string) =>
+      Effect.gen(function* () {
+        const scanned = yield* nativeScan(ctx, root);
+        if ("problem" in scanned) return yield* fail("unsupported", scanned.problem);
+        const found = scanned.outcomes.find(
+          (outcome): outcome is Extract<AgentSessionScanner.AgentSessionRecentThread, { _tag: "Importable" }> =>
+            outcome._tag === "Importable" && outcome.thread.providerSessionId === sessionId && outcome.thread.source === source,
+        );
+        if (found === undefined) return yield* fail("not_found", `No ${source === "claudeAgent" ? "Claude Code" : "Codex"} session ${sessionId} in this project's folder`);
+        const engine = IMPORT_ENGINE[source];
         return {
           engine,
-          driver: ProviderDriverKind.make(NATIVE_DRIVER[engine]),
+          driver: CHAT_IMPORT_DRIVER[source],
           nativeId: sessionId,
           title: found.thread.title,
           createdAt: found.thread.createdAt,
@@ -13591,8 +13528,23 @@ export const makeHandlers = Effect.gen(function* () {
           source: found.source,
           headNativeId: engine === "claude-agent" ? yield* claudeHeadOf(found.source.filePath) : undefined,
         } satisfies ChatToImport;
-      }
-      if (from === "opencode") {
+      }),
+  });
+
+  /** OpenCode's adapter: its own CLI lists and exports (Relay's own chats run it in worktrees, so the folder filter leaves them out). */
+  const openCodeAdapter = {
+    source: "opencode" as const,
+    list: (root: string) =>
+      Effect.tryPromise(() => listOpenCodeSessions(root)).pipe(
+        Effect.orElseSucceed(() => ({ sessions: [], problem: "OpenCode's sessions could not be read." })),
+        Effect.map((listed): SourceListing =>
+          listed.problem !== undefined
+            ? unavailable(listed.problem)
+            : { available: true, sessions: listed.sessions.map((session) => ({ id: session.id, title: session.title, createdAt: session.createdAt, updatedAt: session.updatedAt })) },
+        ),
+      ),
+    load: (root: string, sessionId: string) =>
+      Effect.gen(function* () {
         const listed = yield* Effect.tryPromise(() => listOpenCodeSessions(root)).pipe(
           Effect.mapError((error) => new ProtocolError({ reason: "internal", message: `OpenCode's sessions could not be read: ${error.message}` })),
         );
@@ -13611,23 +13563,103 @@ export const makeHandlers = Effect.gen(function* () {
           messages: messages.map((message) => ({ role: message.role, text: message.text, at: message.at })),
           accountInstanceId: ProviderInstanceId.make(yield* accounts.instanceOf("opencode", instanceForEngine("opencode"))),
         } satisfies ChatToImport;
+      }),
+  };
+
+  /** Antigravity's adapter: its ACP agent lists its sessions for a folder; its own session continues natively, so no messages are copied. */
+  const antigravityAdapter = {
+    source: "antigravity" as const,
+    list: (root: string) =>
+      Effect.gen(function* () {
+        const found = yield* antigravitySessions(root);
+        if (!found.available) return unavailable(found.problem);
+        return {
+          available: true as const,
+          sessions: found.sessions.slice(0, CHAT_IMPORT_MAX).map((session) => {
+            const at = session.updatedAt ?? now();
+            return { id: session.sessionId, title: session.title?.trim() || "Antigravity chat", createdAt: at, updatedAt: at, importedHint: session.importedThreadId !== null };
+          }),
+        } satisfies SourceListing;
+      }),
+    load: (root: string, sessionId: string) =>
+      Effect.gen(function* () {
+        const found = yield* antigravitySessions(root);
+        if (!found.available) return yield* fail("unsupported", found.problem);
+        const summary = found.sessions.find((session) => session.sessionId === sessionId);
+        if (summary === undefined) return yield* fail("not_found", `No Antigravity session ${sessionId} in this project's folder`);
+        const at = summary.updatedAt ?? now();
+        return {
+          engine: "antigravity",
+          driver: CHAT_IMPORT_DRIVER.antigravity,
+          nativeId: sessionId,
+          title: summary.title?.trim() || "Antigravity chat",
+          createdAt: at,
+          updatedAt: at,
+          messages: [],
+          accountInstanceId: ProviderInstanceId.make(yield* accounts.instanceOf("antigravity", instanceForEngine("antigravity"))),
+        } satisfies ChatToImport;
+      }),
+  };
+
+  /** The four adapters for one request (one scanner pass shared by Claude Code and Codex). */
+  const chatAdapters = (ctx: ScanContext) => ({
+    claudeAgent: nativeAdapter("claudeAgent", ctx),
+    codex: nativeAdapter("codex", ctx),
+    opencode: openCodeAdapter,
+    antigravity: antigravityAdapter,
+  });
+
+  /**
+   * project.chat_import_scan: the past sessions each coding agent has in the project's folder, newest first, for the
+   * import page. Read-only: the sessions are offered exactly as their agents keep them. A session that is already a
+   * chat here (imported before, or run by a chat on this computer) says so, so the page never offers it twice.
+   */
+  const chatImportScan = (input: { readonly project_id?: string | undefined; readonly path?: string | undefined }) =>
+    Effect.gen(function* () {
+      // A project's folder, or any folder on this computer (the page lists those before they are projects).
+      let root: string;
+      if (input.project_id !== undefined) {
+        const row = yield* ownProject(input.project_id);
+        if (row.deletedAt !== null) return yield* fail("not_found", `no project ${input.project_id}`);
+        root = row.workspaceRoot;
+      } else if (input.path !== undefined) {
+        root = path.resolve(expandHomePath(input.path.trim(), os.homedir()));
+        if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return yield* fail("invalid_params", `${input.path} is not a folder on this computer`);
+      } else return yield* fail("invalid_params", "Name a project or a folder to look in");
+      if (cloud) {
+        const problem = "A Cloud computer has none of your own coding agents' sessions.";
+        return { sources: CHAT_SOURCES.map((source) => chatImportEntry(source, [], problem)) };
       }
-      const antigravity = yield* antigravitySessions(root);
-      if (!antigravity.available) return yield* fail("unsupported", antigravity.problem);
-      const summary = antigravity.sessions.find((session) => session.sessionId === sessionId);
-      if (summary === undefined) return yield* fail("not_found", `No Antigravity session ${sessionId} in this project's folder`);
-      const at = summary.updatedAt ?? now();
-      return {
-        engine: "antigravity",
-        driver: CHAT_IMPORT_DRIVER.antigravity,
-        nativeId: sessionId,
-        title: summary.title?.trim() || "Antigravity chat",
-        createdAt: at,
-        updatedAt: at,
-        messages: [],
-        accountInstanceId: ProviderInstanceId.make(yield* accounts.instanceOf("antigravity", instanceForEngine("antigravity"))),
-      } satisfies ChatToImport;
+      // Chats Relay already holds: imported from Claude Code or Codex by their session id, or owned by a provider thread.
+      const records = yield* store.listWorkspaces();
+      const known = new Set(records.flatMap((r) => (r.internal.imported ? [`${r.internal.imported.engine}\0${r.internal.imported.nativeId}`] : [])));
+      const adapters = chatAdapters({});
+      const sources: ChatImportSource[] = [];
+      for (const source of CHAT_SOURCES) {
+        const listing = yield* adapters[source].list(root);
+        if (!listing.available) {
+          sources.push(chatImportEntry(source, [], listing.problem));
+          continue;
+        }
+        const sessions = yield* Effect.forEach(
+          newestFirst(listing.sessions),
+          (session) =>
+            Effect.map(nativeOwned(CHAT_IMPORT_DRIVER[source], session.id), (owned): ChatImportSession => ({
+              id: session.id,
+              title: session.title,
+              created_at: session.createdAt,
+              updated_at: session.updatedAt,
+              imported: session.importedHint === true || owned || (source === "claudeAgent" || source === "codex" ? known.has(`${IMPORT_ENGINE[source]}\0${session.id}`) : false),
+            })),
+          { concurrency: 8 },
+        );
+        sources.push(chatImportEntry(source, sessions));
+      }
+      return { sources };
     });
+
+  /** The session project.chat_import names, as the chat it becomes; a failure says why it cannot be brought in. */
+  const chatToImport = (from: ChatImportSourceId, sessionId: string, root: string) => chatAdapters({})[from].load(root, sessionId);
 
   /**
    * project.chat_import: one session from project.chat_import_scan as a chat in the project's folder, continuing its
