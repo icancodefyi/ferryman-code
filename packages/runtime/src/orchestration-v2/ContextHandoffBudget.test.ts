@@ -474,14 +474,14 @@ describe("handoff delivery", () => {
   );
   it.effect("sends the note and only the latest messages of a long chat, and marks the older ones omitted", () =>
     Effect.gen(function* () {
-      const long = Array.from({ length: 10 }, (_, i) => message(`item:long-${i}`, i % 2 === 0 ? "user" : "assistant", `turn ${i}`));
+      const long = Array.from({ length: 10 }, (_, i) => message(`item:long-${i}`, i % 2 === 0 ? "user" : "assistant", `turn ${i} ${"x".repeat(3_500)}`));
       let durable: OrchestrationV2ContextHandoff = { ...handoff, history: { ...handoff.history!, messages: long, omittedItems: 0 } };
       let sent: ReadonlyArray<string> = [];
       let context = "";
       yield* deliverContextHandoffs({
         handoffs: [durable],
         providerThread,
-        budget: 16_000,
+        budget: 64_000,
         alreadyDeliveredItemIds: new Set(),
         inject: (value) => {
           sent = value.messages.map((item) => item.itemId);
