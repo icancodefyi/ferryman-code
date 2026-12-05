@@ -17,13 +17,13 @@ Keep every other trailer as it is, your own Co-Authored-By included. When you op
 
 const TRAILER = /^[A-Za-z0-9-]+: \S/;
 
-/** The setting from the stored Settings JSON: absent means on. */
+/** The setting from the stored Settings JSON. Relay: absent means off; your commits and PRs credit nobody unless asked. */
 export function coAuthorOn(settingsJson: string | undefined): boolean {
-  if (settingsJson === undefined) return true;
+  if (settingsJson === undefined) return false;
   try {
-    return (JSON.parse(settingsJson) as { git_co_author?: unknown }).git_co_author !== false;
+    return (JSON.parse(settingsJson) as { git_co_author?: unknown }).git_co_author === true;
   } catch {
-    return true;
+    return false;
   }
 }
 

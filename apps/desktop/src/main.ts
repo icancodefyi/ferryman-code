@@ -213,9 +213,12 @@ protocol.registerSchemesAsPrivileged([
 if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
   app.setPath("userData", join(app.getPath("appData"), "Relay (Dev)"));
 }
+// Relay: a dev build runs inside Electron's own bundle; its menus and dialogs say Relay. (macOS keeps the bundle's
+// name, Electron, as the menu bar's bold title until the app is packaged.)
+if (!app.isPackaged) app.setName("Relay");
 // Windows groups the taskbar button and attributes notifications by this id; the installer's shortcut carries the
 // same one (electron-builder's appId, scripts/package.mjs). Ported from T3's DesktopAppIdentity.
-if (WINDOWS) app.setAppUserModelId("so.caveman.code");
+if (WINDOWS) app.setAppUserModelId("in.impiclabs.relay");
 
 const logDir = join(app.getPath("userData"), "logs");
 mkdirSync(logDir, { recursive: true });

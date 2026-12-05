@@ -159,7 +159,7 @@ const agentBranch = (title: string, commandId: string) => {
       .replace(/^-+|-+$/g, "")
       .slice(0, 40)
       .replace(/-+$/g, "") || "agent";
-  return `caveman/${slug}-${createHash("sha256").update(commandId).digest("hex").slice(0, 6)}`;
+  return `relay/${slug}-${createHash("sha256").update(commandId).digest("hex").slice(0, 6)}`;
 };
 
 export const MAX_WAIT_TIMEOUT_MS = 60 * 60 * 1_000;

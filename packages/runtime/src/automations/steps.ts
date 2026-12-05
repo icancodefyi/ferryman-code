@@ -49,8 +49,8 @@ export function slugOf(subject: string): string {
  * never share a branch. An agent run (agent.run) is its own subject: caveman/agent-<name>/<run id, short>.
  */
 export function runBranch(input: { readonly automation: string; readonly subject: string; readonly scope?: "me" | "project" | "agent"; readonly runId?: string }): string {
-  if (input.scope === "agent") return `caveman/${input.automation}/${(input.runId ?? "").replace(/^r_/, "").slice(0, 12).toLowerCase() || slugOf(input.subject)}`;
-  return `caveman/${input.scope === "me" ? "local/" : ""}${input.automation}/${slugOf(input.subject)}`;
+  if (input.scope === "agent") return `relay/${input.automation}/${(input.runId ?? "").replace(/^r_/, "").slice(0, 12).toLowerCase() || slugOf(input.subject)}`;
+  return `relay/${input.scope === "me" ? "local/" : ""}${input.automation}/${slugOf(input.subject)}`;
 }
 
 // ------------------------------------------------------------------ the message

@@ -3,9 +3,11 @@ import { DEFAULT_SOURCE } from "./look.ts";
 import { PAINTINGS, findPainting } from "./paintings.ts";
 
 describe("the paintings that ship", () => {
-  it("include the one a new install wears, first", () => {
-    expect(PAINTINGS[0]?.id).toBe(DEFAULT_SOURCE);
-    expect(findPainting(DEFAULT_SOURCE)).toBeDefined();
+  // Relay: a new install wears the plain panel ("none"), which is no painting; the paintings stay pickable.
+  it("leave a new install on the plain panel, with the paintings still offered", () => {
+    expect(DEFAULT_SOURCE).toBe("none");
+    expect(findPainting(DEFAULT_SOURCE)).toBeUndefined();
+    expect(PAINTINGS.length).toBeGreaterThan(0);
   });
 
   it("each have their own id and name, and none takes a name the picker keeps for itself", () => {

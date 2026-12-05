@@ -29,9 +29,10 @@ describe("withPrFooter", () => {
 });
 
 describe("coAuthorOn", () => {
-  it("is on unless the setting says false", () => {
-    expect(coAuthorOn(undefined)).toBe(true);
-    expect(coAuthorOn("{}")).toBe(true);
+  // Relay: off unless the setting says true, so commits and PRs credit nobody by default.
+  it("is off unless the setting says true", () => {
+    expect(coAuthorOn(undefined)).toBe(false);
+    expect(coAuthorOn("{}")).toBe(false);
     expect(coAuthorOn('{"git_co_author":true}')).toBe(true);
     expect(coAuthorOn('{"git_co_author":false}')).toBe(false);
   });

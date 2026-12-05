@@ -266,7 +266,7 @@ export const planPullRequest = (
   },
 ) =>
   Effect.gen(function* () {
-    if (!branchAllowed(input.branch)) return yield* new OutputError({ message: `Automations push caveman/* branches only, not ${input.branch}.`, retryable: false });
+    if (!branchAllowed(input.branch)) return yield* new OutputError({ message: `Automations push relay/* branches only, not ${input.branch}.`, retryable: false });
     const named = issueOf(input.subject) ?? commitOf(input.subject);
     const remote = named ?? repoOfRemote(yield* gitOk(git, input.root, ["remote", "get-url", "origin"]).pipe(Effect.orElseSucceed(() => "")));
     if (remote === undefined) return yield* new OutputError({ message: NO_REMOTE, retryable: false, kind: "no_remote" });

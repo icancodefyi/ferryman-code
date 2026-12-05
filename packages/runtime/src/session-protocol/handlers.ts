@@ -485,7 +485,8 @@ const DEFAULT_SETTINGS: Settings = {
   engines: {},
   theme: "system",
   notifications: { needs_input: true, turn_done: true },
-  git_co_author: true,
+  // Relay: no credit line on your commits or PRs unless you turn it on (Settings > General > Git).
+  git_co_author: false,
   // A done chat is archived a week later (its uncommitted work kept, Restore brings it back); null turns it off.
   inbox_archive_done_after_days: 7,
 };
@@ -3561,7 +3562,7 @@ export const makeHandlers = Effect.gen(function* () {
       const taskText = p.task?.text === undefined ? undefined : replaceComposerContextReferences(p.task.text, (ref) => ref.label);
       const slug = slugify(p.title ?? taskText ?? path.basename(repoPath));
       // A pull request's head branch is known once the background start has asked its host (startWorkspace).
-      const branch = inFolder ? "" : p.pull_request ? `pr-${p.pull_request.number}` : (p.branch ?? `caveman/${slug}-${id.slice(0, 6)}`);
+      const branch = inFolder ? "" : p.pull_request ? `pr-${p.pull_request.number}` : (p.branch ?? `relay/${slug}-${id.slice(0, 6)}`);
       // On a Cloud computer: its checkout for the first chat, a worktree of it for a builder or a chat beside that
       // one; past the computer's limit it is refused before it opens. Held until the record below is written.
       // A chat in several sources gets a folder there instead, which holds a worktree of each (never the checkout itself).
@@ -5351,7 +5352,7 @@ export const makeHandlers = Effect.gen(function* () {
       return { branch, sha };
     });
   /** The pull request body as This Mac's would read (the co-author footer per Settings); Cloud adds who opened it. */
-  const prBody = (body: string | undefined) => getSettings.pipe(Effect.map((settings) => (settings.git_co_author === false ? (body ?? "") : withPrFooter(body))));
+  const prBody = (body: string | undefined) => getSettings.pipe(Effect.map((settings) => (settings.git_co_author !== true ? (body ?? "") : withPrFooter(body))));
   /**
    * After a push of a chat started on a pull request: Cloud moves the pull request's own branch to what was pushed
    * (a fast-forward from the commit the chat last saw there, by the App, on the person's verified push access).
@@ -5451,7 +5452,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.mapError((error) => new ProtocolError({ reason: "unsupported", message: error.message, capability: "pull_requests" })),
       );
       const bodyFile = path.join(config.stateDir, `pr-body-${randomUUID()}.md`);
-      fs.writeFileSync(bodyFile, (yield* getSettings).git_co_author === false ? (input.body ?? "") : withPrFooter(input.body), { mode: 0o600 });
+      fs.writeFileSync(bodyFile, (yield* getSettings).git_co_author !== true ? (input.body ?? "") : withPrFooter(input.body), { mode: 0o600 });
       yield* provider
         .createChangeRequest({ cwd: worktree, baseRefName: input.base, headSelector: input.branch, title: input.title, bodyFile })
         .pipe(
@@ -5626,7 +5627,7 @@ export const makeHandlers = Effect.gen(function* () {
             openPullRequestViaCloud(identity, cloudLink, { session_id: record.session.id, repo, head: at.branch, base: checkout.baseRef, sha: at.sha, title: p.title, body: withFooter(body), draft: false, idempotency_key: key }),
           );
         });
-      const withFooter = yield* getSettings.pipe(Effect.map((settings) => (body: string) => (settings.git_co_author === false ? body : withPrFooter(body))));
+      const withFooter = yield* getSettings.pipe(Effect.map((settings) => (body: string) => (settings.git_co_author !== true ? body : withPrFooter(body))));
       for (const checkout of changed) {
         const existing = identity === undefined ? kept(checkout) : undefined;
         const pr =
@@ -12096,7 +12097,7 @@ export const makeHandlers = Effect.gen(function* () {
         const checkpoint = projection?.checkpoints.find((c) => c.id === run?.checkpointId);
         const id = randomUUID();
         const slug = opts.slug;
-        const branch = `caveman/${slug}-${id.slice(0, 6)}`;
+        const branch = `relay/${slug}-${id.slice(0, 6)}`;
         // T3's thread.fork keeps the source thread's projectId, so the fork's record does too.
         const projectId = projectIdOf(source);
         yield* inProject(projectId, source.workspace.repo, source.internal.repoPath!, Effect.void);
@@ -13096,7 +13097,7 @@ export const makeHandlers = Effect.gen(function* () {
         const body = update
           ? "Caveman's setup chat changed how Cloud computers set up this repo, and a Cloud test build passed with it; it only changes `.caveman/computer.toml`."
           : "How Cloud computers set up this repo. Caveman drafted it and a Cloud build proved it; it only adds `.caveman/computer.toml`.";
-        fs.writeFileSync(bodyFile, (yield* getSettings).git_co_author === false ? body : withPrFooter(body), { mode: 0o600 });
+        fs.writeFileSync(bodyFile, (yield* getSettings).git_co_author !== true ? body : withPrFooter(body), { mode: 0o600 });
         yield* provider
           .createChangeRequest({ cwd: scratch, baseRefName: base, headSelector: branch, title: update ? "Update Cloud computer setup" : "Add Cloud computer setup", bodyFile })
           .pipe(
@@ -14503,7 +14504,7 @@ export const makeHandlers = Effect.gen(function* () {
         for (const file of p.paths ?? []) {
           if (containedPath(worktree, file) === undefined) return yield* fail("invalid_params", `${file} is outside the workspace`);
         }
-        const message = (yield* getSettings).git_co_author === false ? p.message : withCoAuthor(p.message);
+        const message = (yield* getSettings).git_co_author !== true ? p.message : withCoAuthor(p.message);
         if (severalSources(record)) return yield* commitSources(record, message, p.paths);
         const [subject, ...body] = message.split("\n");
         const result = yield* gitOrFail(
@@ -15807,7 +15808,7 @@ export const makeHandlers = Effect.gen(function* () {
             // instead: a name fixed per subject, so later runs push there and Cloud edits that pull request.
             push: ({ root, branch, sha }) =>
               Effect.gen(function* () {
-                if (!branch.startsWith("caveman/")) return yield* Effect.fail({ message: `Automations push caveman/* branches only, not ${branch}.` });
+                if (!branch.startsWith("relay/")) return yield* Effect.fail({ message: `Automations push relay/* branches only, not ${branch}.` });
                 const ref = `refs/heads/${branch}`;
                 const at = yield* git(driver, root, ["rev-parse", "--verify", "--quiet", ref], { allowNonZeroExit: true });
                 if (at.stdout.trim() !== sha) return yield* Effect.fail({ message: `${branch} is no longer at the checked commit ${sha.slice(0, 12)}, so it was not pushed.` });

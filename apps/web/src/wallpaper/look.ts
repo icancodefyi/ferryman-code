@@ -52,8 +52,8 @@ export const EFFECTS: Readonly<Record<EffectId, { name: string; line: string }>>
   dots: { name: "Dots", line: "A board of small lamps." },
 };
 
-/** The painting a new install wears: the page's own colour with a cave wall's paintings faint in it (paintings/mist.ts). */
-export const DEFAULT_SOURCE = "mist";
+/** Relay: a new install wears the plain panel; Caveman's cave-wall paintings stay available in Appearance. */
+export const DEFAULT_SOURCE = "none";
 
 /** Nothing over it: the painting's marks are its texture. */
 export const DEFAULT_WALLPAPER: WallpaperPick = {
