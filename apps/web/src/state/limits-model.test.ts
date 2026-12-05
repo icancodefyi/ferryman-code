@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { EngineDescriptor } from "@caveman-app/session-protocol";
-import { backAgain, forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LimitRow, type Window } from "./limits-model.ts";
+import { backAgain, continueChoices, forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LimitRow, type Window } from "./limits-model.ts";
 
 const MIN = 60_000;
 const T0 = Date.parse("2026-12-05T12:00:00Z");
@@ -100,4 +100,27 @@ test("a window past its reset time reads 0% until the agent reports the new one"
   expect(rows.map((r) => r.window.used_percent)).toEqual([0, 100]);
   expect(rows[0]!.window.resets_at).toBeUndefined();
   expect(limitRows(engines, T0 - 10 * MIN).map((r) => r.window.used_percent)).toEqual([100, 100]);
+});
+
+const ready = (id: string, label: string, windows: Window[], model = `${id}-model`) =>
+  ({ ...engine(id, label, windows), default_model: model, models: [{ id: model }] }) as unknown as EngineDescriptor;
+
+test("a limit-stopped message can go to every other signed-in agent that is not used up, most room first", () => {
+  const choices = continueChoices(
+    [ready("claude-agent", "Claude", [win(100)]), ready("codex", "Codex", [win(30)]), ready("opencode", "OpenCode", []), ready("antigravity", "Antigravity", [win(100)])],
+    "claude-agent",
+    T0,
+  );
+  expect(choices.map((c) => [c.engineId, c.usedPct])).toEqual([["codex", 30], ["opencode", undefined]]);
+  expect(choices[0]!.model).toBe("codex-model");
+});
+
+test("signed-out agents and the agent that stopped are never offered", () => {
+  const out = { ...ready("codex", "Codex", [win(5)]), auth: { state: "signed_out", accounts: [] } } as unknown as EngineDescriptor;
+  expect(continueChoices([ready("claude-agent", "Claude", [win(100)]), out], "claude-agent", T0)).toEqual([]);
+});
+
+test("an agent with no models is not offered", () => {
+  const bare = { ...engine("codex", "Codex", [win(5)]), default_model: undefined, models: [] } as unknown as EngineDescriptor;
+  expect(continueChoices([bare], "claude-agent", T0)).toEqual([]);
 });

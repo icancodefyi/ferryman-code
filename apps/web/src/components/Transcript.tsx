@@ -33,6 +33,8 @@ import { Link, useNavigate } from "react-router";
 import type { AskReply } from "../state/grill.ts";
 import { extractArtifacts, turnEdits, type FileArtifact } from "../state/transcript-artifacts.ts";
 import type { Artifact, ChiefReaction, ToolItem, TranscriptItem, TurnRun } from "../state/transcript-model.ts";
+import { continueChoices } from "../state/limits-model.ts";
+import type { EngineId } from "@caveman-app/session-protocol";
 import { effortLabel } from "@caveman-app/ui/components/effort";
 import { editorClick, CodePath, FileChip, FileRefsContext, useFileRefActions } from "../panels/files/FileChip.tsx";
 import { usePanel } from "../panels/store.ts";
@@ -224,6 +226,8 @@ interface TranscriptActions {
   /** The turn_end that offers Continue (the latest, once the chat has settled), and what it sends; null when none does. */
   readonly continueTurn: string | null;
   readonly continueFrom: ((endId: string) => Promise<unknown> | void) | null;
+  /** Relay: sends the person's last message again on another agent, after a usage limit stopped it (turn.submit); null without a session. */
+  readonly resendOn: ((engineId: string, model: string) => Promise<unknown>) | null;
   /** The turn_ends the chat's lids stopped, space-separated (lidStoppedEnds). */
   readonly sleptEnds: string;
 }
@@ -250,6 +254,7 @@ const Actions = createContext<TranscriptActions>({
   projectId: null,
   continueTurn: null,
   continueFrom: null,
+  resendOn: null,
   sleptEnds: "",
 });
 
@@ -360,6 +365,12 @@ export function Transcript(props: TranscriptProps) {
     return note === undefined ? undefined : props.onContinue?.(note);
   });
   const continueTurn = props.onContinue && !props.running ? latestEnd : null;
+  // Relay: the last thing the person typed, sent again on the agent they pick when a limit stopped the first one.
+  const resendOn = useStableCallback((engineId: string, model: string) => {
+    const last = items.findLast((i) => i.kind === "user" && i.delivery !== "steer");
+    if (!client || !sessionId || last?.kind !== "user") return Promise.resolve();
+    return client.call("turn.submit", { request_id: crypto.randomUUID(), session_id: sessionId, kind: "followup", input: { text: last.text }, options: { engine: engineId as EngineId, model } });
+  });
   // The turns the chat's lids stopped (the lid outcomes this device kept): one per lid, never a stop of the person's own.
   const lids = useSyncExternalStore(subscribeLidStops, lidStops, noLidStops);
   const scope = sessionId ?? workspaceId ?? "";
@@ -405,9 +416,10 @@ export function Transcript(props: TranscriptProps) {
       projectId,
       continueTurn,
       continueFrom: props.onContinue ? continueFrom : null,
+      resendOn: client && sessionId && !props.running ? resendOn : null,
       sleptEnds,
     };
-  }, [sleptEnds, scope, continueTurn, continueFrom, props.onContinue, pendingKey, page, canRestore, canFork, restoreAfter, canOpen2, workspaceId, canBuild, turnChanges, canEdit, restore, fork, openWorkspace, build, editFrom, run, cardTurn, canSettle, settle, report, sources, projectId, openSurface, openFileSurface]);
+  }, [sleptEnds, scope, continueTurn, continueFrom, resendOn, client, sessionId, props.running, props.onContinue, pendingKey, page, canRestore, canFork, restoreAfter, canOpen2, workspaceId, canBuild, turnChanges, canEdit, restore, fork, openWorkspace, build, editFrom, run, cardTurn, canSettle, settle, report, sources, projectId, openSurface, openFileSurface]);
   // Only a messenger draws its speaker's reactions, each on the person's bubble it answers.
   const speakerName = props.speaker?.name ?? null;
   const reactions = useMemo(
@@ -1721,13 +1733,14 @@ const Item = memo(function Item({
         >
           <HugeIcon icon={AlertCircleIcon} className="mt-[3px] size-3.5 shrink-0" />
           <span className="min-w-0 flex-1 whitespace-pre-wrap">{item.text}</span>
-          {item.action === "account" ? (
+          {item.action === "limit" ? null : item.action === "account" ? (
             <Link to="/settings/plan" className="shrink-0 rounded font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
               Top up or change plan
             </Link>
           ) : item.tone === "error" ? (
             <NoticeReport text={item.text} />
           ) : null}
+          {item.action === "limit" && item.engine ? <LimitChoices failed={item.engine} /> : null}
         </div>
       );
     case "memory":
@@ -3319,4 +3332,37 @@ export function relativeTime(at: string): string {
   const h = Math.floor(m / 60);
   if (h < 24) return `${h} h ago`;
   return new Date(at).toLocaleDateString();
+}
+
+
+/**
+ * Relay: under a "limit reached" notice, the other agents the same message can go to, with how much of each one's own
+ * limit is used. Nothing is chosen for the person and nothing is sent until they press one.
+ */
+function LimitChoices({ failed }: { failed: string }) {
+  const engines = useRuntimeSelector((v) => v.engines);
+  const { resendOn } = useContext(Actions);
+  const [sent, setSent] = useState<string | null>(null);
+  const choices = useMemo(() => continueChoices(engines, failed), [engines, failed]);
+  if (resendOn === null || choices.length === 0) return null;
+  return (
+    <div className="mt-1 flex w-full flex-wrap items-center gap-2 pl-5.5 text-[13px] text-muted-foreground">
+      <span>Send your message again on</span>
+      {choices.map((choice) => (
+        <button
+          key={choice.engineId}
+          type="button"
+          disabled={sent !== null}
+          onClick={() => {
+            setSent(choice.engineId);
+            void resendOn(choice.engineId, choice.model).catch(() => setSent(null));
+          }}
+          className="rounded-md border border-border px-2 py-0.5 text-foreground outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+        >
+          {choice.label}
+          {choice.usedPct !== undefined ? ` · ${Math.round(choice.usedPct)}% used` : ""}
+        </button>
+      ))}
+    </div>
+  );
 }

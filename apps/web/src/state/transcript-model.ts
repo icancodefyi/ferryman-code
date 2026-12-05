@@ -209,8 +209,8 @@ export type TranscriptItem = TurnAttribution & (
       readonly finishedAt: string | null;
       readonly items: ReadonlyArray<TranscriptItem>;
     }
-  /** A state line; `action: "account"` leads to Settings > Account (a Caveman plan or credits limit). */
-  | { readonly kind: "notice"; readonly id: string; readonly tone: "info" | "warning" | "error"; readonly text: string; readonly action?: "account" }
+  /** A state line; `action: "account"` leads to Settings > Account (a Caveman plan or credits limit); `action: "limit"` (Relay): the agent `engine` ran out, and the person may resend their last message on another. */
+  | { readonly kind: "notice"; readonly id: string; readonly tone: "info" | "warning" | "error"; readonly text: string; readonly action?: "account" | "limit"; readonly engine?: string }
   /**
    * A moment of a chat on a Chief's board (notification.moment), which the Chief's screen draws as its card. `text`:
    * the notification's own line, what any other screen shows of it, as a notice.

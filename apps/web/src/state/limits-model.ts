@@ -219,3 +219,31 @@ export function backAgain(left: ReadonlyArray<LeftBehind>, rows: ReadonlyArray<L
     return (reset || (mine.length > 0 && tightest < 50)) && tightest < 80;
   });
 }
+
+/** An agent the person can resend a limit-stopped message to. `usedPct` is undefined when the agent reports no limit. */
+export interface Choice {
+  readonly engineId: string;
+  readonly label: string;
+  readonly model: string;
+  readonly usedPct: number | undefined;
+}
+
+/**
+ * Where a message stopped by `failed`'s limit can go instead: every other signed-in agent that is not itself used up,
+ * the ones with the most room first, the ones that report no limit after them. Never picks for the person.
+ */
+export function continueChoices(engines: ReadonlyArray<EngineDescriptor>, failed: string, now: number = Date.now()): Choice[] {
+  const rows = limitRows(engines, now);
+  const choices: Choice[] = [];
+  for (const engine of engines) {
+    if (engine.id === failed) continue;
+    if (engine.auth.state !== "signed_in" && engine.auth.state !== "api_key") continue;
+    const model = engine.default_model ?? engine.models[0]?.id;
+    if (model === undefined) continue;
+    const used = rows.filter((row) => row.engineId === engine.id).map((row) => row.window.used_percent);
+    const usedPct = used.length > 0 ? Math.max(...used) : undefined;
+    if (usedPct !== undefined && usedPct >= 100) continue;
+    choices.push({ engineId: engine.id, label: engine.label, model, usedPct });
+  }
+  return choices.toSorted((a, b) => (a.usedPct ?? 101) - (b.usedPct ?? 101) || a.label.localeCompare(b.label));
+}

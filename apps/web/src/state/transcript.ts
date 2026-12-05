@@ -496,7 +496,10 @@ export class SessionModel {
           this.lidNote = false;
           if (event.turn_id) this.turnEnds.set(event.turn_id, `turn_end:${event.cursor}`);
         }
-        if (event.payload.error) this.push(this.root, { kind: "notice", id: `turn_error:${event.cursor}`, tone: "error", text: event.payload.error });
+        if (event.payload.error) {
+          const limit = event.payload.failure?.class === "usage_limit";
+          this.push(this.root, { kind: "notice", id: `turn_error:${event.cursor}`, tone: "error", text: event.payload.error, ...(limit && this.engine ? { action: "limit" as const, engine: this.engine } : {}) });
+        }
         return;
       case "session.parked":
         this.running = false;

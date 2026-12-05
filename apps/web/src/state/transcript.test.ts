@@ -1245,3 +1245,27 @@ test("a turn that names no model (Auto) never borrows the last turn's: turnModel
   // The last model-bearing start still stands for what the composer offers next.
   expect(auto.turn?.model).toBe("claude-opus-5-5");
 });
+
+test("Relay: a turn stopped by a usage limit names the agent that ran out, so the person can send it again elsewhere", () => {
+  cursor = 0;
+  const m = new SessionModel();
+  for (const event of [
+    ev("message.done", { role: "user", text: "fix the login bug" }, { item_id: "u1" }),
+    ev("turn.started", { engine: "claude-agent", model: "claude-haiku-5-5" }),
+    ev("turn.done", { status: "failed", error: "You've hit your limit. Resets 3pm.", failure: { class: "usage_limit", code: "usage_limit" } }),
+  ]) m.apply(event);
+  const notice = m.snapshot().items.find((i) => i.kind === "notice");
+  expect(notice).toMatchObject({ tone: "error", action: "limit", engine: "claude-agent", text: "You've hit your limit. Resets 3pm." });
+});
+
+test("Relay: any other failed turn is a plain error with no resend choices", () => {
+  cursor = 0;
+  const m = new SessionModel();
+  for (const event of [
+    ev("turn.started", { engine: "claude-agent", model: "claude-haiku-5-5" }),
+    ev("turn.done", { status: "failed", error: "Network down", failure: { class: "transport_error", code: "x" } }),
+  ]) m.apply(event);
+  const notice = m.snapshot().items.find((i) => i.kind === "notice");
+  expect(notice).toMatchObject({ tone: "error", text: "Network down" });
+  expect(notice).not.toHaveProperty("action");
+});
