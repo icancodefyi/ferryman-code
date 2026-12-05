@@ -236,6 +236,7 @@ import {
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
 } from "@caveman-app/engine-core/server/subagentProjection";
+import { isLocalCommandEcho } from "./claudeLocalCommandEcho.ts";
 
 export const CLAUDE_PROVIDER = ProviderDriverKind.make("claudeAgent");
 export const CLAUDE_AGENT_SDK_QUERY_PROTOCOL = "claude-agent-sdk.query" as const;
@@ -3292,6 +3293,7 @@ function isClaudeTurnStartMessage(message: SDKMessage): boolean {
 }
 
 function isClaudeRootTurnFrame(message: SDKMessage): boolean {
+  if (isLocalCommandEcho(message)) return false;
   return (
     isClaudeTurnStartMessage(message) ||
     ((message.type === "user" || message.type === "assistant" || message.type === "stream_event") &&
@@ -13135,7 +13137,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               if (
                 entry.messages.some(
                   (message) =>
-                    message.type === "user" ||
+                    (message.type === "user" && !isLocalCommandEcho(message)) ||
                     message.type === "assistant" ||
                     message.type === "result",
                 )

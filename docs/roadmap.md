@@ -8,7 +8,7 @@ Status key: [ ] not started, [~] in progress, [x] done.
 
 ## Phase 1: Switching feels instant
 
-- [ ] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to Codex). Record the delay before the first word and the tokens the handoff used.
+- [x] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to Codex). Record the delay before the first word and the tokens the handoff used.
 - [ ] 2. Never interrupt a chat. On a limit, show what is left on each agent and ask. No automatic switching; typing is never blocked.
 - [ ] 3. Start the target session in the background when a model from another provider is picked.
 - [ ] 4. Restart Relay and check 1 to 3 on screen together (uses a little quota).
