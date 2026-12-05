@@ -3394,7 +3394,7 @@ describe("parseAgentSessionTranscript", () => {
           type: "user",
           sessionId: "claude-session",
           timestamp: "2026-08-24T10:00:00.000Z",
-          message: { role: "user", content: "<command-name>/effort</command-name>" },
+          message: { role: "user", content: "rename this session" },
         }),
         // Claude rewrites both records on every metadata flush with ai-title
         // last, so a later ai-title must not override the user's rename.
@@ -3961,5 +3961,36 @@ describe("parseAgentSessionTranscript", () => {
     expect(thread?.messages).toHaveLength(200);
     expect(thread?.messages[0]?.text).toBe("Keep this prompt");
     expect(thread?.messages.at(-1)?.text).toBe("Assistant update 249");
+  });
+});
+
+describe("Relay: Claude slash-command records", () => {
+  it("are left out of the messages, while the session still comes from them", () => {
+    const thread = AgentSessionScanner.parseAgentSessionTranscript({
+      contents: [
+        JSON.stringify({ type: "user", sessionId: "s1", timestamp: "2026-08-24T10:00:00.000Z", message: { role: "user", content: "<command-name>/model</command-name>" } }),
+        JSON.stringify({ type: "user", sessionId: "s1", timestamp: "2026-08-24T10:00:01.000Z", message: { role: "user", content: "<local-command-stdout>Set model to `x`</local-command-stdout>" } }),
+        JSON.stringify({ type: "user", sessionId: "s1", timestamp: "2026-08-24T10:00:02.000Z", message: { role: "user", content: "fix the login bug" } }),
+        JSON.stringify({ type: "assistant", sessionId: "s1", timestamp: "2026-08-24T10:00:03.000Z", message: { role: "assistant", content: [{ type: "text", text: "done" }] } }),
+      ].join("\n"),
+      source: "claudeAgent",
+      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      fallbackSessionId: "fallback",
+      lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
+    });
+    expect(thread?.messages.map((message) => message.text)).toEqual(["fix the login bug", "done"]);
+  });
+});
+
+describe("Relay: a session of only slash commands", () => {
+  it("has no conversation to import", () => {
+    const thread = AgentSessionScanner.parseAgentSessionTranscript({
+      contents: JSON.stringify({ type: "user", sessionId: "s2", timestamp: "2026-08-24T10:00:00.000Z", message: { role: "user", content: "<command-name>/clear</command-name>" } }),
+      source: "claudeAgent",
+      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      fallbackSessionId: "fallback",
+      lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
+    });
+    expect(thread).toBeNull();
   });
 });

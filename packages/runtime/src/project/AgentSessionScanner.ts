@@ -63,6 +63,7 @@ import {
   createTranscriptJsonSelector,
   TranscriptJsonLimitError,
 } from "./AgentSessionJson.ts";
+import { isClaudeLocalCommandText } from "./claudeLocalCommandText.ts";
 
 /** Chunk size for full transcript reads. */
 const TRANSCRIPT_PREFIX_BYTES = 32 * 1024;
@@ -312,6 +313,21 @@ function isHiddenClaudeRecord(record: DecodedTranscriptRecord): boolean {
   return record.isSidechain === true || record.isMeta === true || record.isCompactSummary === true;
 }
 
+/** Relay: a slash-command record is no part of the conversation, though it still carries the session's id and times. */
+function isClaudeCommandRecord(record: DecodedTranscriptRecord): boolean {
+  return record.type === "user" && isClaudeLocalCommandText(claudeFirstText(record.message?.content));
+}
+
+function claudeFirstText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  for (const block of content) {
+    const text = (block as { type?: unknown; text?: unknown } | null)?.text;
+    if ((block as { type?: unknown } | null)?.type === "text" && typeof text === "string") return text;
+  }
+  return "";
+}
+
 // Claude repeats session fields on records that need not be retained.
 interface ClaudeFields {
   readonly sessionId: string | undefined;
@@ -475,7 +491,7 @@ function parseAgentSessionRecords(
   for (const record of records) {
     recordIndex += 1;
     if (input.source === "claudeAgent") {
-      if (isHiddenClaudeRecord(record)) continue;
+      if (isHiddenClaudeRecord(record) || isClaudeCommandRecord(record)) continue;
       if (record.type !== "user" && record.type !== "assistant") continue;
       const text = extractText(record.message?.content);
       if (text.length === 0) continue;
