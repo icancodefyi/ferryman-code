@@ -7,7 +7,7 @@ import { routeFromDeepLink } from "../src/links.ts";
 
 const root = mkdtempSync(join(tmpdir(), "caveman-desktop-assets-"));
 mkdirSync(join(root, "assets"));
-writeFileSync(join(root, "index.html"), "<!doctype html><title>Caveman Code</title>");
+writeFileSync(join(root, "index.html"), "<!doctype html><title>Relay</title>");
 writeFileSync(join(root, "assets/app.js"), "console.log(1)");
 writeFileSync(join(tmpdir(), "caveman-desktop-secret.txt"), "secret");
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -22,18 +22,18 @@ describe("serveAsset", () => {
     expect(res.headers.get("content-security-policy")).toContain("connect-src 'self' ws://127.0.0.1:*");
     expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     expect(res.headers.get("x-frame-options")).toBe("DENY");
-    expect(res.headers.get("content-security-policy")).toContain("frame-src 'self' caveman-code://html-preview blob: http://localhost:* http://127.0.0.1:* https:;");
+    expect(res.headers.get("content-security-policy")).toContain("frame-src 'self' relay-code://html-preview blob: http://localhost:* http://127.0.0.1:* https:;");
     expect(await res.text()).toBe("console.log(1)");
   });
   it("falls back to index.html for routes, not for missing assets", async () => {
-    expect(await (await get("", "text/html")).text()).toContain("Caveman Code");
-    expect(await (await get("inbox", "text/html")).text()).toContain("Caveman Code");
+    expect(await (await get("", "text/html")).text()).toContain("Relay");
+    expect(await (await get("inbox", "text/html")).text()).toContain("Relay");
     expect((await get("assets/missing.js")).status).toBe(404);
   });
   it("never leaves the asset directory", async () => {
     expect((await get("..%2Fcaveman-desktop-secret.txt")).status).toBe(404);
     expect((await get("%00")).status).toBe(400);
-    const other = await serveAsset(new Request("caveman-code://evil/index.html"), root);
+    const other = await serveAsset(new Request("relay-code://evil/index.html"), root);
     expect(other.status).toBe(404);
   });
   it("refuses writes", async () => {
@@ -43,19 +43,19 @@ describe("serveAsset", () => {
 
 describe("routeFromDeepLink", () => {
   it("maps links to hash routes", () => {
-    expect(routeFromDeepLink("caveman-code://w/abc")).toBe("/w/abc");
-    expect(routeFromDeepLink("caveman-code://runs")).toBe("/runs");
-    expect(routeFromDeepLink("caveman-code://app/#/settings/engines")).toBe("/settings/engines");
+    expect(routeFromDeepLink("relay-code://w/abc")).toBe("/w/abc");
+    expect(routeFromDeepLink("relay-code://runs")).toBe("/runs");
+    expect(routeFromDeepLink("relay-code://app/#/settings/engines")).toBe("/settings/engines");
     expect(routeFromDeepLink("https://example.com/w/abc")).toBeNull();
     expect(routeFromDeepLink("not a url")).toBeNull();
   });
 });
 
 describe("isOwnFrame (gates the runtime bridge and permissions)", () => {
-  it("accepts only pages on caveman-code://app/", () => {
-    expect(isOwnFrame("caveman-code://app/")).toBe(true);
-    expect(isOwnFrame("caveman-code://app/index.html#/runs")).toBe(true);
-    for (const url of ["caveman-code://appx/", "caveman-code://w/123", "https://caveman-code://app/", "https://example.com/", "", undefined]) {
+  it("accepts only pages on relay-code://app/", () => {
+    expect(isOwnFrame("relay-code://app/")).toBe(true);
+    expect(isOwnFrame("relay-code://app/index.html#/runs")).toBe(true);
+    for (const url of ["relay-code://appx/", "relay-code://w/123", "https://relay-code://app/", "https://example.com/", "", undefined]) {
       expect(isOwnFrame(url)).toBe(false);
     }
   });

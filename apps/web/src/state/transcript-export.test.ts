@@ -29,7 +29,7 @@ test("a chat as Markdown: messages in full, tools one line each, plans as checkl
   expect(transcriptMarkdown("Fix auth", "Claude Agent", items, new Date("2026-10-17T12:00:00Z"))).toBe(
     [
       "# Fix auth",
-      "_Exported from Caveman Code on 2026-10-17. Engine: Claude Agent._",
+      "_Exported from Relay on 2026-10-17. Engine: Claude Agent._",
       "## You",
       "Fix it like @Auth flow did",
       "## Claude Agent",

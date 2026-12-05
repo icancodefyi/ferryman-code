@@ -239,12 +239,12 @@ describe("what the box says", () => {
   test("a missing key, a blocked mic, an engine away", () => {
     expect(dictationError(new Error("no_key: dictation needs a Caveman plan or credits, or a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Talking to type needs a Caveman plan or credits, or a Deepgram key, as calls do.", fix: "key" });
     expect(dictationError(new Error("no_key: dictation needs a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Talking to type needs a Deepgram key, as calls do.", fix: "key" });
-    const refused = new SessionProtocolError({ code: -32005, message: "Caveman Code credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
+    const refused = new SessionProtocolError({ code: -32005, message: "Relay credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
     expect(dictationError(new Error("not_offered: Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now."))).toEqual({
       text: "Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now.",
       fix: "key",
     });
-    expect(dictationError(refused)).toEqual({ text: "Caveman Code credits are used up until 1 December." });
+    expect(dictationError(refused)).toEqual({ text: "Relay credits are used up until 1 December." });
     const revoked = "Deepgram refused the key. Check it in the Deepgram console under API Keys.";
     expect(dictationError(new SessionProtocolError({ code: -32016, message: revoked, data: { reason: "key_refused" } }))).toEqual({ text: revoked, fix: "key" });
     expect(dictationError(new media.MicBlocked())).toMatchObject({ fix: "mic" });

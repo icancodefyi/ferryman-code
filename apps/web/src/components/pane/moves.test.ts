@@ -292,7 +292,7 @@ test("a chat this Mac let go to another Mac says it is on that Mac, by name", ()
   const parked = (label: string) => chat("caveman", { status: "parked", computer: { id: "pc-studio", kind: "this_mac", label, status: "online" } } as Partial<Workspace>);
   const there = render(createElement(MovedCard, { client, workspace: parked("Studio"), to: "this_mac" }));
   expect(there).toContain("On Studio");
-  expect(there).toContain("It continues in Caveman Code on Studio.");
+  expect(there).toContain("It continues in Relay on Studio.");
   // The runtime names none (an older one, or a move it could not name): as before.
   expect(render(createElement(MovedCard, { client, workspace: parked(THIS_COMPUTER), to: "this_mac" }))).toContain(`On ${THIS_COMPUTER}`);
 });

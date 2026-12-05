@@ -55,7 +55,7 @@ it("the run-on pill has three states and no more, amber never red; a Cloud that 
   expect(runOnLabel(answer(null, { available: false, reason: "This Caveman server doesn't set up repos for Cloud computers yet." })).disabled).toBe("Cloud is off. Ask your admin.");
   expect(runOnLabel(answer(null, { available: false })).disabled).toBe("Cloud is off. Ask your admin.");
   expect(runOnLabel(answer(null, { available: false, reason: "Sign in to Caveman to set up Cloud computers (Settings, Remote control)." })).disabled).toBe("Sign in to use Cloud (Settings > Account).");
-  expect(cloudUnavailable("Open this repo's Cloud setup from Caveman Code on your Mac.")).toBe("Change Cloud setup on your Mac (Settings > Environments).");
+  expect(cloudUnavailable("Open this repo's Cloud setup from Relay on your Mac.")).toBe("Change Cloud setup on your Mac (Settings > Environments).");
   // A project with no repository on GitHub.
   expect(runOnLabel(answer(null)).disabled).toBe("Cloud needs this project on GitHub.");
 

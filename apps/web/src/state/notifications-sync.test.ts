@@ -52,7 +52,7 @@ test("a chat on a Cloud computer that starts needing you raises one notice and c
   win.view([local("w1", "idle", 1)], [boxChat("needs_you", 2, { needs_you: { kind: "approval", summary: "Run the migration?" } })]);
   expect(win.posted).toEqual(["Needs you: Go 1.26 upgrade"]);
   expect(win.count()).toBe(1);
-  expect(titleFor(win.count())).toBe("(1) Caveman Code");
+  expect(titleFor(win.count())).toBe("(1) Relay");
   // The list stream sends the chat again (a read mark changed elsewhere): no second notice.
   win.view([local("w1", "idle", 1)], [boxChat("needs_you", 2, { person: { seen_cursor: 9, pinned: false } })]);
   expect(win.posted).toHaveLength(1);

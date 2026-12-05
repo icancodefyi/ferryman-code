@@ -115,14 +115,14 @@ test("the desktop app's first run is as it was: shown while its runtime starts w
 });
 
 test("a runtime's own page with no link asks for one, as before; with one and no chats it shows the first run", async () => {
-  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Caveman Code");
+  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Relay");
   expect(await opens(runtime({ status: "connected" }))).toBe("first run, sign-in optional");
   expect(await opens(runtime({ status: "connecting" }))).toBe("The app");
 });
 
 test("a browser window with nobody signed in is one line and one button, in plain words", async () => {
   const said = await opens(runtime({ status: "unconfigured" }), web(false, null));
-  expect(said).toBe("Caveman CodeSign in to see your chats.Sign in");
+  expect(said).toBe("RelaySign in to see your chats.Sign in");
   expect(said).not.toMatch(/Caveman need|Pick a computer|runtime/);
 });
 

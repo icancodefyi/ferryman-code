@@ -30,7 +30,7 @@ test("⌘K finds a Settings section by its name, its line or its keywords", () =
   expect(ids("snapshot")).toEqual(["environments"]);
   // The pull request guide's depth and writer.
   expect(ids("tldr")).toEqual(["review"]);
-  // Agents Caveman Code did not launch, which operate it over MCP: by the page's name, its old one, the verb, or the agent.
+  // Agents Relay did not launch, which operate it over MCP: by the page's name, its old one, the verb, or the agent.
   expect(ids("caveman mcp")).toEqual(["caveman-mcp"]);
   expect(ids("outside agents")).toEqual(["caveman-mcp"]);
   expect(ids("connect grok")).toEqual(["caveman-mcp"]);

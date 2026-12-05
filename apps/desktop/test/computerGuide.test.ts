@@ -21,7 +21,7 @@ describe("the computer use guide", () => {
   it("names the list as macOS does, and drags the app bundle", () => {
     expect(accessibilityName("26.4.0")).toBe("Accessibility");
     expect(accessibilityName("27.0.0")).toBe("Device Control and Data Access");
-    expect(appBundle("/Applications/Caveman Code.app/Contents/MacOS/Caveman Code")).toBe("/Applications/Caveman Code.app");
+    expect(appBundle("/Applications/Relay.app/Contents/MacOS/Relay")).toBe("/Applications/Relay.app");
     expect(appBundle("/usr/local/bin/node")).toBeUndefined();
   });
 });

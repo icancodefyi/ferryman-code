@@ -151,7 +151,7 @@ export function SignedOut() {
     <div className="dashboard-scope grid h-full place-items-center bg-background px-6 text-foreground">
       <div className={`flex flex-col items-center gap-4 ${frameMotion}`}>
         <p className="text-[13px] font-semibold tracking-[-0.01em]">
-          Caveman <span className="font-normal text-muted-foreground">Code</span>
+          Relay
         </p>
         <p className="text-[13px] text-muted-foreground">{SIGN_IN_LINE}</p>
         <Button asChild size="lg">

@@ -66,7 +66,7 @@ describe("context menu", () => {
     expect(a.copyText).toHaveBeenLastCalledWith("hi@caveman.so");
     expect(contextMenuTemplate({ ...base, linkURL: "javascript:alert(1)" }, a)).toEqual([]);
     expect(contextMenuTemplate({ ...base, linkURL: "file:///etc/passwd" }, a)).toEqual([]);
-    expect(isOpenableLink("caveman-code://app/")).toBe(false);
+    expect(isOpenableLink("relay-code://app/")).toBe(false);
   });
 
   it("copies the image under the pointer", () => {

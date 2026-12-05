@@ -567,7 +567,7 @@ test("a tool on other threads names them, opens to what it said there, and its r
   m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_read", title: "", kind: "mcp", input: { threadId: "caveman:b" }, threads: [checkout] }, { item_id: "r1" }));
   m.apply(ev("tool.done", { status: "completed" }, { item_id: "r1" }));
   expect(tools()[4]).toMatchObject({ verb: "Read Fix checkout", threads: [{ thread: checkout, text: null }] });
-  expect(summarizeParts(tools().flatMap((t) => t.parts))).toBe("Used 5 Caveman Code tools");
+  expect(summarizeParts(tools().flatMap((t) => t.parts))).toBe("Used 5 Relay tools");
   expect(summarizeParts([...tools()[0]!.parts, ...tools()[4]!.parts, { action: "read", subject: "a.ts" }])).toBe("Sent to Fix checkout, read Fix checkout, read a.ts");
 });
 
@@ -1222,7 +1222,7 @@ test("a turn on another model or effort gets a switch divider before the message
     ev("turn.done", { status: "completed" }),
     ev("message.done", { role: "user", text: "what is this app?" }, { item_id: "u3" }),
     ev("turn.started", { engine: "claude-agent", model: "claude-sonnet-5-5", effort: "medium" }),
-    ev("message.done", { role: "assistant", text: "Caveman Code." }, { item_id: "a3" }),
+    ev("message.done", { role: "assistant", text: "Relay." }, { item_id: "a3" }),
     ev("turn.done", { status: "completed" }),
   ]) m.apply(event);
   const kinds = m.snapshot().items.map((i) => (i.kind === "user" ? i.text : i.kind));

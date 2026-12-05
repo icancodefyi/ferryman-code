@@ -296,7 +296,7 @@ test("where a new chat can run: Cloud, or a Mac that is on line by its name; wit
   });
   expect(CLOUD_OFF_LINE).toBe("Cloud is off. Ask your admin.");
   expect(MAC_HERE_LINE).toBe(
-    "To use your Mac here, turn on Settings > Remote control in Caveman Code on it.",
+    "To use your Mac here, turn on Settings > Remote control in Relay on it.",
   );
   // Until Cloud has said, nothing is claimed either way.
   expect(chatPlaces(null, null)).toEqual({ places: [], cloud: null, lines: [] });

@@ -35,7 +35,7 @@ test("the desktop app is for a Mac: Windows, Linux, an iPhone and an iPad are to
 test("the free way: the download on a Mac, the plain line on any other computer", () => {
   expect(freeWay(true)).toEqual({
     title: "Run it free on your computer",
-    line: "Caveman Code runs on your own subscriptions and keys. No plan needed.",
+    line: "Relay runs on your own subscriptions and keys. No plan needed.",
     action: { label: "Download for Mac", url: DOWNLOAD_URL },
   });
   expect(freeWay(false)).toEqual({
@@ -54,7 +54,7 @@ test("nothing yet and no Mac: the card has the free way, then Cloud with a plan,
       {
         id: "free",
         title: "Run it free on your computer",
-        line: "Caveman Code runs on your own subscriptions and keys. No plan needed.",
+        line: "Relay runs on your own subscriptions and keys. No plan needed.",
         action: { kind: "download", label: "Download for Mac" },
       },
       {
@@ -87,8 +87,8 @@ test("a Mac that is not on line is named instead of the download, and the sync l
   )!;
   expect(card.rows[0]).toEqual({
     id: "mac",
-    title: "Open Caveman Code on Studio",
-    line: "Studio isn't on line. Open Caveman Code there and keep sync on.",
+    title: "Open Relay on Studio",
+    line: "Studio isn't on line. Open Relay there and keep sync on.",
     action: null,
   });
   expect(card.sync).toBe(SYNC_LINE);

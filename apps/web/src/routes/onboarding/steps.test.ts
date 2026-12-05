@@ -108,7 +108,7 @@ test("the project step can be skipped, and says how the setup coming over is goi
             projects: [],
             workspaces: [],
             // The chooser names the computer it adds to (AddProject reads it), as the real runtime context always has it.
-            identity: { orgName: "Caveman Code", computerName: "This Mac", computerWord: "this Mac", computerOnline: true, userName: "You", plan: null },
+            identity: { orgName: "Relay", computerName: "This Mac", computerWord: "this Mac", computerOnline: true, userName: "You", plan: null },
             refresh: async () => undefined,
           } as unknown as RuntimeContextValue,
         },

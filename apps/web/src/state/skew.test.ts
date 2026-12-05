@@ -17,25 +17,25 @@ test("one sentence each: an older Cloud computer updates when it wakes or now, a
   expect(
     skewSentence({ skew: "runtime_older", name: "api-box", kind: "cloud", computerId: "c1" }, true),
   ).toBe(
-    "api-box runs an older Caveman Code than this app needs; it updates the next time it wakes, or now.",
+    "api-box runs an older Relay than this app needs; it updates the next time it wakes, or now.",
   );
   expect(skewSentence({ skew: "runtime_older", name: "api-box", kind: "cloud" }, false)).toBe(
-    "api-box runs an older Caveman Code than this page needs; it updates the next time it wakes, or now.",
+    "api-box runs an older Relay than this page needs; it updates the next time it wakes, or now.",
   );
   expect(
     skewSentence({ skew: "runtime_older", name: "Julius's MacBook", kind: "laptop" }, false),
   ).toBe(
-    "Julius's MacBook runs an older Caveman Code than this page needs; update Caveman Code on it.",
+    "Julius's MacBook runs an older Relay than this page needs; update Relay on it.",
   );
 });
 
 test("a newer runtime than this client: the app updates, a page reloads", () => {
   const nightlyMac = { skew: "client_older", name: "Julius's MacBook", kind: "laptop" } as const;
   expect(skewSentence(nightlyMac, true)).toBe(
-    "Julius's MacBook runs a newer Caveman Code than this app; update the app to keep working with it.",
+    "Julius's MacBook runs a newer Relay than this app; update the app to keep working with it.",
   );
   expect(skewSentence(nightlyMac, false)).toBe(
-    "Julius's MacBook runs a newer Caveman Code than this page; reload it, or use the Caveman Code app.",
+    "Julius's MacBook runs a newer Relay than this page; reload it, or use the Relay app.",
   );
 });
 

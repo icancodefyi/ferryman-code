@@ -72,7 +72,7 @@ const keeps = { kind: "keeps-stopping" as const, detail: "PlatformError: BadReso
 const refused = {
   kind: "refused-data" as const,
   detail:
-    "This database was last used by Caveman Code 0.4.3-nightly.20261109.12 (migration 74); this runtime is 0.4.2 (migration 72).",
+    "This database was last used by Relay 0.4.3-nightly.20261109.12 (migration 74); this runtime is 0.4.2 (migration 72).",
 };
 
 describe("the startup recovery offer", () => {

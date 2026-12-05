@@ -141,7 +141,7 @@ test("the note says what the runtime's restartNote says for a chat that stopped 
   // Pinned to packages/runtime/src/cloudLink/moveEngines.ts restartNote(turn, { cause: "stopped" }): same lines, same order.
   expect(continueNote(items, end.id)).toBe(
     [
-      "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
       "These tools already ran before it stopped; their effects on files are here:\n- Read main.ts (completed)\n- npm test (stopped before it finished)",
       "The person asked:\nFix the build",
       "Carry on from where it stopped. Don't run a command again unless you need its result again.",
@@ -156,7 +156,7 @@ test("the note with no tool and no message, and for a turn that isn't there", ()
   );
   expect(continueNote(items, items.at(-1)!.id)).toBe(
     [
-      "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
       "No tool had run yet.",
       "Carry on from where it stopped. Don't run a command again unless you need its result again.",
     ].join("\n\n"),

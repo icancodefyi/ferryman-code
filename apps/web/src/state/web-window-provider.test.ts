@@ -433,7 +433,7 @@ test("signed out: the window says so and asks for nothing else; Cloud off with n
     cloud: "off",
     lines: [
       "Cloud is off. Ask your admin.",
-      "To use your Mac here, turn on Settings > Remote control in Caveman Code on it.",
+      "To use your Mac here, turn on Settings > Remote control in Relay on it.",
     ],
   });
   expect(cloud.writes).toEqual([]);

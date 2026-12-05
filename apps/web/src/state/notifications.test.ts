@@ -202,8 +202,8 @@ test("the title counts the chats waiting on you, so a background tab says so", (
     w("chief", "needs_input", { kind: "chief" }),
   ]);
   expect(needsYouCount(list)).toBe(2);
-  expect(titleFor(2)).toBe("(2) Caveman Code");
-  expect(titleFor(0)).toBe("Caveman Code");
+  expect(titleFor(2)).toBe("(2) Relay");
+  expect(titleFor(0)).toBe("Relay");
 });
 
 test("a chat running mail from a chat on another Mac leaves the telling to that chat, except when it waits on you while that chat is not at work", () => {

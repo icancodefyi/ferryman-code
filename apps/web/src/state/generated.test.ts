@@ -97,13 +97,13 @@ test("history before the field: the bracket lines read as the same quiet rows, n
     "Port the theme failed",
   );
   const summary = legacyGenerated(
-    "[Caveman Code] Your builders have finished. 28 of 30 branches are merged into caveman/port-settings: … Not in: X (it still conflicts). One pull request carries it all, with a note from each builder: https://github.com/acme/web/pull/128",
+    "[Relay] Your builders have finished. 28 of 30 branches are merged into caveman/port-settings: … Not in: X (it still conflicts). One pull request carries it all, with a note from each builder: https://github.com/acme/web/pull/128",
   )!;
   expect(summary.line).toBe("28 of 30 merged · 2 left out · PR #128");
   expect(summary.result!.pullRequests).toEqual([
     { number: 128, url: "https://github.com/acme/web/pull/128" },
   ]);
-  expect(legacyGenerated("[Caveman Code] Your builders have finished.")?.line).toBe(
+  expect(legacyGenerated("[Relay] Your builders have finished.")?.line).toBe(
     "Agents finished",
   );
   expect(legacyGenerated("Ship it")).toBeNull();

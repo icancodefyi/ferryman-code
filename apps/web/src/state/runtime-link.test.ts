@@ -33,7 +33,7 @@ it("says when the runtime is out of reach, never while the link is open", () => 
   expect(linkNotice({ open: false, openedOnce: true })).toBe("Lost the runtime on this computer. Reconnecting…");
   expect(linkNotice({ open: true, openedOnce: true })).toBeNull();
   // The desktop app starts its runtime beside the window: before the first open it is starting, not unreachable.
-  expect(linkNotice({ open: false, openedOnce: false }, true)).toBe("Starting Caveman Code's runtime…");
+  expect(linkNotice({ open: false, openedOnce: false }, true)).toBe("Starting Relay's runtime…");
   expect(linkNotice({ open: false, openedOnce: true }, true)).toBe("Lost the runtime on this computer. Reconnecting…");
 });
 

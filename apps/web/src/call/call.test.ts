@@ -129,8 +129,8 @@ describe("starting", () => {
     expect(startError(new Error("no_key: calls need a Caveman plan or credits, or a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need a Caveman plan or credits, or a Deepgram key.", fix: "key" });
     expect(startError(new Error("no_key: calls need a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need a Deepgram key.", fix: "key" });
     // A refusal reads as one, never as the network: the runtime's words say which it was.
-    const refused = new SessionProtocolError({ code: -32005, message: "Caveman Code credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
-    expect(startError(refused)).toEqual({ text: "Caveman Code credits are used up until 1 December." });
+    const refused = new SessionProtocolError({ code: -32005, message: "Relay credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
+    expect(startError(refused)).toEqual({ text: "Relay credits are used up until 1 December." });
     // Calls on credits not on yet: Cloud's words, and the way to a key of their own.
     expect(startError(new Error("not_offered: Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now."))).toEqual({
       text: "Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now.",

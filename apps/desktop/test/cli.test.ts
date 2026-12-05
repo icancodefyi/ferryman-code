@@ -21,7 +21,7 @@ const temp = () => mkdtempSync(join(tmpdir(), "caveman-cli-"));
 const WINDOWS = process.platform === "win32";
 
 /** A stand-in runtime dir: `node` (`node.exe`) is this Node, and bin.mjs prints its argv. */
-function fakeRuntime(parent: string, name = "it's Caveman Code.app"): string {
+function fakeRuntime(parent: string, name = "it's Relay.app"): string {
   const dir = join(parent, name, "runtime");
   mkdirSync(dir, { recursive: true });
   const node = join(dir, WINDOWS ? "node.exe" : "node");
@@ -67,7 +67,7 @@ describe("caveman-code launcher", () => {
   it("says the app moved when the runtime is gone, and leaves a file it did not write", () => {
     const root = temp();
     const launcher = writeLauncher(join(root, "home"), join(root, "gone"), () => undefined)!;
-    expect(() => runLauncher(launcher, [])).toThrow(/exited 127: Caveman Code has moved or been removed/);
+    expect(() => runLauncher(launcher, [])).toThrow(/exited 127: Relay has moved or been removed/);
     const foreign = join(root, "other");
     mkdirSync(join(foreign, "bin"), { recursive: true });
     writeFileSync(launcherPath(foreign), "#!/bin/sh\necho mine\n");
@@ -85,7 +85,7 @@ describe("caveman-code launcher", () => {
     expect(ascii).toContain("setlocal EnableExtensions DisableDelayedExpansion");
     expect(ascii).toContain('"C:\\Program Files (x86)\\100%% Caveman\\resources\\runtime\\node.exe" "C:\\Program Files (x86)\\100%% Caveman\\resources\\runtime\\bin.mjs" code %*');
     expect(ascii).not.toContain("chcp");
-    expect(renderLauncher("C:\\Users\\Zoë\\AppData\\Local\\Programs\\Caveman Code\\resources\\runtime", "win32")).toContain("chcp 65001 >nul");
+    expect(renderLauncher("C:\\Users\\Zoë\\AppData\\Local\\Programs\\Relay\\resources\\runtime", "win32")).toContain("chcp 65001 >nul");
   });
 
   // Windows puts the launcher's folder on the user's PATH instead (below).

@@ -18,7 +18,7 @@ import {
 } from "../src/moveToApplications.ts";
 
 const offer = { platform: "darwin" as const, packaged: true, smoke: false, inApplications: false, version: "0.1.0", record: {} };
-const APP = "/Volumes/Caveman Code/Caveman Code.app";
+const APP = "/Volumes/Relay/Relay.app";
 
 describe("move to Applications", () => {
   it("asks a packaged Mac app outside Applications, once per version, never in development, the smoke test or elsewhere", () => {
@@ -33,24 +33,24 @@ describe("move to Applications", () => {
   });
 
   it("asks in the words of the spec, Move and Reopen first", () => {
-    expect(MOVE_QUESTION.message).toBe("Move Caveman Code to Applications?");
+    expect(MOVE_QUESTION.message).toBe("Move Relay to Applications?");
     expect(MOVE_QUESTION.detail).toBe("It's running from the installer, where it can't update itself. Moving it takes a second, then it reopens.");
     expect(MOVE_QUESTION.buttons).toEqual(["Move and Reopen", "Not Now"]);
     expect([MOVE_QUESTION.defaultId, MOVE_QUESTION.cancelId]).toEqual([0, 1]);
   });
 
   it("finds the bundle and the volume it runs from", () => {
-    expect(bundleOf(`${APP}/Contents/MacOS/Caveman Code`)).toBe(APP);
-    expect(volumeOf(APP)).toBe("/Volumes/Caveman Code");
-    expect(volumeOf("/Volumes/Caveman Code 1/Caveman Code.app")).toBe("/Volumes/Caveman Code 1");
-    expect(volumeOf("/Users/me/Downloads/Caveman Code.app")).toBeNull();
+    expect(bundleOf(`${APP}/Contents/MacOS/Relay`)).toBe(APP);
+    expect(volumeOf(APP)).toBe("/Volumes/Relay");
+    expect(volumeOf("/Volumes/Relay 1/Relay.app")).toBe("/Volumes/Relay 1");
+    expect(volumeOf("/Users/me/Downloads/Relay.app")).toBeNull();
     expect(volumeOf("/Volumes")).toBeNull();
-    expect(volumeOf("/Volumes/../Users/me/Caveman Code.app")).toBeNull();
+    expect(volumeOf("/Volumes/../Users/me/Relay.app")).toBeNull();
   });
 
-  it("ejects the installer it moved from, once in Applications, only while that volume is a disk image with Caveman Code on it", () => {
-    const eject = { inApplications: true, record: { movedFrom: APP }, diskImageMounts: ["/Volumes/Caveman Code"], bundleIdOnVolume: "so.caveman.code", bundleId: "so.caveman.code" };
-    expect(installerToEject(eject)).toBe("/Volumes/Caveman Code");
+  it("ejects the installer it moved from, once in Applications, only while that volume is a disk image with Relay on it", () => {
+    const eject = { inApplications: true, record: { movedFrom: APP }, diskImageMounts: ["/Volumes/Relay"], bundleIdOnVolume: "so.caveman.code", bundleId: "so.caveman.code" };
+    expect(installerToEject(eject)).toBe("/Volumes/Relay");
     // Still outside Applications (Not Now, or the move failed): the installer stays.
     expect(installerToEject({ ...eject, inApplications: false })).toBeNull();
     // Already ejected (Electron's own detach, or the person), or an external drive rather than a disk image.
@@ -59,7 +59,7 @@ describe("move to Applications", () => {
     expect(installerToEject({ ...eject, bundleIdOnVolume: "com.example.other" })).toBeNull();
     expect(installerToEject({ ...eject, bundleIdOnVolume: null })).toBeNull();
     // Moved from Downloads: Electron trashed the original; nothing to eject.
-    expect(installerToEject({ ...eject, record: { movedFrom: "/Users/me/Downloads/Caveman Code.app" } })).toBeNull();
+    expect(installerToEject({ ...eject, record: { movedFrom: "/Users/me/Downloads/Relay.app" } })).toBeNull();
     expect(installerToEject({ ...eject, record: {} })).toBeNull();
   });
 
@@ -69,10 +69,10 @@ describe("move to Applications", () => {
       <key>system-entities</key><array>
         <dict><key>content-hint</key><string>GUID_partition_scheme</string><key>dev-entry</key><string>/dev/disk8</string></dict>
         <dict><key>content-hint</key><string>Apple_HFS</string><key>dev-entry</key><string>/dev/disk8s1</string>
-          <key>mount-point</key><string>/Volumes/Caveman Code</string></dict>
+          <key>mount-point</key><string>/Volumes/Relay</string></dict>
       </array></dict><dict><key>mount-point</key>
       <string>/Volumes/R&amp;D</string></dict></array></dict></plist>`;
-    expect(diskImageMounts(info)).toEqual(["/Volumes/Caveman Code", "/Volumes/R&D"]);
+    expect(diskImageMounts(info)).toEqual(["/Volumes/Relay", "/Volumes/R&D"]);
     expect(diskImageMounts("")).toEqual([]);
     const plist = "<dict><key>CFBundleIdentifier</key>\n\t<string>so.caveman.code</string><key>CFBundleShortVersionString</key><string>0.1.0-beta.1</string></dict>";
     expect(plistString(plist, "CFBundleIdentifier")).toBe("so.caveman.code");
@@ -87,8 +87,8 @@ describe("move to Applications", () => {
     expect(conflictOf("exists", "0.2.0", "0.1.1")).toBe("newer");
     expect(conflictOf("existsAndRunning", "0.1.0", "0.1.1")).toBe("running");
     expect(conflictMessage("replace", "0.1.0", "0.1.1")).toBeNull();
-    expect(conflictMessage("running", "0.1.0", "0.1.1")?.message).toBe("Caveman Code is already open from Applications.");
-    expect(conflictMessage("newer", "0.2.0", "0.1.1")?.detail).toBe("Applications has 0.2.0; this installer has 0.1.1. Open Caveman Code from Applications instead.");
+    expect(conflictMessage("running", "0.1.0", "0.1.1")?.message).toBe("Relay is already open from Applications.");
+    expect(conflictMessage("newer", "0.2.0", "0.1.1")?.detail).toBe("Applications has 0.2.0; this installer has 0.1.1. Open Relay from Applications instead.");
   });
 
   it("orders versions as semver does", () => {

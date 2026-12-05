@@ -274,7 +274,7 @@ const explanation: AutomationExplanation = {
   header: [
     { key: "description", value: "Turn issues labelled caveman into reviewed draft pull requests" },
     { key: "triggers", value: "Issue labelled caveman · By hand" },
-    { key: "runs on", value: "This Mac", detail: "Triggers fire in Caveman Code, which polls GitHub, from the default branch's copy of this file." },
+    { key: "runs on", value: "This Mac", detail: "Triggers fire in Relay, which polls GitHub, from the default branch's copy of this file." },
     { key: "budget", value: "$6.00 per run, all attempts", source: "line 8" },
     { key: "worst case", value: "$6.00 or 1h 50m, whichever comes first", detail: "At most 5 attempts across 3 steps." },
     { key: "levers", value: "Caveman harness: on", source: "every lever on vs off: 17.5% less cost per attempt (measured)" },
@@ -388,7 +388,7 @@ describe("explain", () => {
     expect(modelView({ value: "base · anthropic/claude-sonnet-5-5" })).toEqual({ cls: "base", model: "Sonnet 5.5" });
     expect(modelView({ value: "anthropic/claude-sonnet-5-5 (base)" })).toEqual({ cls: "base", model: "Sonnet 5.5" });
     expect(modelView({ value: "fast", detail: "No fast model is set for codex here." })).toEqual({ cls: "fast", model: "not set here", detail: "No fast model is set for codex here." });
-    expect(modelView({ value: "fast (resolves when Caveman Code runs)" })).toMatchObject({ cls: "fast", model: "set when it runs" });
+    expect(modelView({ value: "fast (resolves when Relay runs)" })).toMatchObject({ cls: "fast", model: "set when it runs" });
     expect(modelView({ value: "auto" })).toEqual({ cls: "auto", model: "Caveman Auto" });
     expect(modelView({ value: "openai/gpt-6-luna" })).toEqual({ model: "GPT-6 Luna" });
   });

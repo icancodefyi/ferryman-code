@@ -54,8 +54,8 @@ afterAll(async () => {
 });
 
 describe("the desktop app", () => {
-  it("opens the page a caveman-code:// link that starts the app points at, once its window has loaded", async () => {
-    fake.app.emit("open-url", { preventDefault: () => undefined }, "caveman-code://app/#/chief");
+  it("opens the page a relay-code:// link that starts the app points at, once its window has loaded", async () => {
+    fake.app.emit("open-url", { preventDefault: () => undefined }, "relay-code://app/#/chief");
     fake.ready();
     const { webContents } = await until("the window", () => fake.windows[0]);
     webContents.finishLoad();

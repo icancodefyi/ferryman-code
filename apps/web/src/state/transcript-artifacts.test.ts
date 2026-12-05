@@ -205,7 +205,7 @@ test("an attached image draws from its bytes, a large one from its store id; one
 test("proof: a path with spaces is an image; tools' image blocks and a builder's result are screenshots too", () => {
   cursor = 0;
   const m = new SessionModel();
-  const shot = "/Users/me/Library/Application Support/Caveman Code (Dev)/after.png";
+  const shot = "/Users/me/Library/Application Support/Relay (Dev)/after.png";
   for (const e of [
     ev("tool.started", { name: "browser_take_screenshot", title: "playwright", kind: "mcp", input: {} }, { item_id: "t1" }),
     ev("tool.done", { status: "completed", result: { content: [{ type: "text", text: "saved" }, { type: "image", data: "BBBB", mimeType: "image/png" }, { type: "image", data: "<svg/>", mimeType: "image/svg+xml" }] } }, { item_id: "t1" }),

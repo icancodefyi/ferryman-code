@@ -506,7 +506,7 @@ test("Cloud off and a Mac on line: New chat opens on the Mac; with no place at a
       cloud: "off",
       lines: [
         CLOUD_OFF,
-        "To use your Mac here, turn on Settings > Remote control in Caveman Code on it.",
+        "To use your Mac here, turn on Settings > Remote control in Relay on it.",
       ],
     }),
   });

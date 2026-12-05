@@ -24,14 +24,14 @@ const keychain = (available = true): SealedStorage & { sealed: number } => {
 test("the desktop's device key is made once, sealed on disk, and signs device approvals a Mac can check", async () => {
   const file = join(mkdtempSync(join(tmpdir(), "caveman-device-key-")), "device-key.bin");
   const storage = keychain();
-  const key = new DesktopDeviceKey(file, storage, "Caveman Code on Studio\n");
+  const key = new DesktopDeviceKey(file, storage, "Relay on Studio\n");
   const { name, public_key } = key.describe();
-  expect(name).toBe("Caveman Code on Studio");
+  expect(name).toBe("Relay on Studio");
   // Windows has no POSIX modes: the file is private through the user profile's ACL.
   if (process.platform !== "win32") expect(statSync(file).mode & 0o077).toBe(0);
   expect(readFileSync(file, "utf8")).not.toContain("PRIVATE KEY");
   // A restart reads the same key back.
-  const again = new DesktopDeviceKey(file, storage, "Caveman Code on Studio");
+  const again = new DesktopDeviceKey(file, storage, "Relay on Studio");
   expect(await deviceIdOf(again.describe().public_key)).toBe(await deviceIdOf(public_key));
   expect(storage.sealed).toBe(1);
 

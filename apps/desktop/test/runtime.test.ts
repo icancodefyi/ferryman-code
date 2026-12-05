@@ -103,8 +103,8 @@ describe("runtimeCommand", () => {
 
 describe("bundledNode", () => {
   it("is the Node beside the packaged runtime bundle, node.exe on Windows", () => {
-    expect(bundledNode("/Applications/Caveman Code.app/Contents/Resources", "darwin")).toBe(join("/Applications/Caveman Code.app/Contents/Resources", "runtime", "node"));
-    expect(bundledNode("C:\\Program Files\\Caveman Code\\resources", "win32")).toBe(join("C:\\Program Files\\Caveman Code\\resources", "runtime", "node.exe"));
+    expect(bundledNode("/Applications/Relay.app/Contents/Resources", "darwin")).toBe(join("/Applications/Relay.app/Contents/Resources", "runtime", "node"));
+    expect(bundledNode("C:\\Program Files\\Relay\\resources", "win32")).toBe(join("C:\\Program Files\\Relay\\resources", "runtime", "node.exe"));
   });
 });
 
@@ -351,13 +351,13 @@ describe("RuntimeSupervisor", () => {
     const refused = new Promise<string>((done) => (message = done));
     const lines: string[] = [];
     const supervisor = await RuntimeSupervisor.create(
-      withEnv({ FIXTURE_REFUSE_DATA: "This database was last used by Caveman Code 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72)." }),
+      withEnv({ FIXTURE_REFUSE_DATA: "This database was last used by Relay 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72)." }),
       (line) => lines.push(line),
       { restartMinMs: 10, onRefusedData: (text) => message(text) },
     );
     started.push(supervisor);
     supervisor.start();
-    expect(await refused).toBe("This database was last used by Caveman Code 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72).");
+    expect(await refused).toBe("This database was last used by Relay 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72).");
     await new Promise((r) => setTimeout(r, 200));
     expect(lines.filter((l) => l.startsWith("runtime: started"))).toHaveLength(1);
   }, 30_000);
