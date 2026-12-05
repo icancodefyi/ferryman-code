@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "@caveman-app/ui/components/select";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { relativeTime } from "../../components/Transcript.tsx";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { SettingsCard, SettingsCardBody, SettingsLine } from "./rows.tsx";
@@ -46,7 +46,9 @@ export function ImportChatsSettings() {
   const { client } = useRuntimeClient();
   const navigate = useNavigate();
   const projects = useRuntimeSelector((v) => v.projects);
-  const [picked, setPicked] = useState<string | null>(null);
+  // A folder's "Import chats" row opens this page on that project (?project=).
+  const [search] = useSearchParams();
+  const [picked, setPicked] = useState<string | null>(search.get("project"));
   const project = projects.find((p) => p.id === picked) ?? projects[0];
   const projectId = project?.id;
 

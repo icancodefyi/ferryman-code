@@ -1898,6 +1898,7 @@ function ProjectFolder({
   standIn: StandInActions | null;
 }) {
   const { project, rows } = folder;
+  const navigate = useNavigate();
   // Opened past its first rows by Show more: a cutoff (`folderShowMore`), or every chat; null is folded.
   const [opened, setOpened] = useState<"all" | FolderCutoff | null>(null);
   // Its menu (a right-click, or the menu key and Shift+F10 on the focused row): where in the row it opens.
@@ -2103,14 +2104,27 @@ function ProjectFolder({
               </div>
             ) : null}
             {rows.length === 0 ? (
-              <button
-                type="button"
-                onClick={onNewChat}
-                className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <Icon icon={Add01Icon} className="size-3" />
-                Start a chat
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onNewChat}
+                  className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                >
+                  <Icon icon={Add01Icon} className="size-3" />
+                  Start a chat
+                </button>
+                {/* Relay: a folder with no chat yet may already have past agent sessions here: offer to bring them in. */}
+                {project ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/settings/import-chats?project=${encodeURIComponent(project.id)}`)}
+                    className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  >
+                    <Icon icon={ArrowDown01Icon} className="size-3" />
+                    Import chats
+                  </button>
+                ) : null}
+              </>
             ) : null}
           </div>
         </div>
