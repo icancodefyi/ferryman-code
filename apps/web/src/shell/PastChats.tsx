@@ -25,6 +25,7 @@ export function PastChats({ projectId }: { projectId: string }) {
   const [sources, setSources] = useState<ReadonlyArray<ChatImportSource> | null>(() => cache.get(projectId)?.sources ?? null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const load = useCallback(() => {
     if (client === null) return;
@@ -63,8 +64,16 @@ export function PastChats({ projectId }: { projectId: string }) {
   const row = "folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 pr-1.5 text-left text-[12.5px] text-muted-foreground";
   return (
     <div className="mt-1" aria-label="Past chats from your agents">
-      <div className={cn(row, "h-6 text-[11.5px] text-[hsl(var(--subtle-foreground))]")}>Past chats from your agents</div>
-      {past.slice(0, SHOWN).map((item) => {
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className={cn(row, "h-6 text-[11.5px] text-[hsl(var(--subtle-foreground))] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring")}
+      >
+        <span className="min-w-0 flex-1 truncate">Past chats from your agents ({past.length})</span>
+        <span aria-hidden>{open ? "−" : "+"}</span>
+      </button>
+      {(open ? past.slice(0, SHOWN) : []).map((item) => {
         const key = `${item.source}:${item.id}`;
         return (
           <button
@@ -80,7 +89,7 @@ export function PastChats({ projectId }: { projectId: string }) {
           </button>
         );
       })}
-      {past.length > SHOWN ? (
+      {open && past.length > SHOWN ? (
         <button
           type="button"
           onClick={() => navigate(`/settings/import-chats?project=${encodeURIComponent(projectId)}`)}
