@@ -12,7 +12,7 @@ import {
   renderHistory,
   selectHistory,
 } from "@caveman-app/engine-core/server/handoffBudget";
-import { relayHandoffHeader } from "./relayHandoffHeader.ts";
+import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
 /**
  * Persist before/after injection: an ambiguous pending delivery requires a fresh native thread.
@@ -58,17 +58,20 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
       coverage = `Context handoff (${strategies.join(", ")}). ${pending.length} handoff records; detailed coverage references omitted. Recover history with thread_read({threadId:"${input.providerThread.appThreadId ?? pending[0]!.threadId}",view:"activity",limit:20,maxCharsPerItem:4000}); paginate with afterPosition=nextPosition. Follow fork/handoff source references in activity. For long items use itemId and textOffset=nextTextOffset until null.`;
     }
     const seen = new Set(input.alreadyDeliveredItemIds);
-    const messages = pending
+    const allMessages = pending
       .flatMap((handoff) => handoff.history?.messages ?? [])
       .filter((message) => {
         if (seen.has(message.itemId)) return false;
         seen.add(message.itemId);
         return true;
       });
-    // Relay: the "where we are" note leads the handoff, ahead of the history it summarises. Only what this agent has
-    // not been given yet, like the history itself.
-    const note = relayHandoffHeader(messages);
-    if (note && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2)) coverage = `${note}\n\n${coverage}`;
+    // Relay: the "where we are" note leads the handoff, and only the latest messages follow it, not the whole history
+    // (the note carries the first and latest asks). Older ones are marked omitted, so they stay retrievable.
+    const { recent: messages, left } = recentForHandoff(allMessages);
+    const note = relayHandoffHeader(allMessages, left.length);
+    const noteFits = note !== "" && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2);
+    if (noteFits) coverage = `${note}\n\n${coverage}`;
+    const leftIds = noteFits ? new Set(left.map((message) => message.itemId)) : new Set<string>();
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.
     const oldContext = pending
@@ -80,16 +83,16 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
         ? `${coverage}\n${oldContext}`
         : coverage;
     const selected = selectHistory({
-      messages,
+      messages: noteFits ? messages : allMessages,
       coverage: fullCoverage,
-      omittedItems: pending.reduce((sum, handoff) => sum + (handoff.history?.omittedItems ?? 0), 0),
+      omittedItems: pending.reduce((sum, handoff) => sum + (handoff.history?.omittedItems ?? 0), 0) + leftIds.size,
       budget,
     });
     if (historyCost(selected.messages, selected.context) > budget) {
       if (input.deferInline) return { context: "", delivered: Effect.void, unsent: Effect.void };
       return yield* new ContextHandoffBudgetError();
     }
-    const omittedItemIds = new Set(selected.omittedItemIds);
+    const omittedItemIds = new Set([...selected.omittedItemIds, ...leftIds]);
     const persist = (status: "pending" | "injected" | "inline") =>
       Effect.forEach(
         pending,

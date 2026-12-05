@@ -472,6 +472,33 @@ describe("handoff delivery", () => {
       assert.deepEqual(decodeHandoff(durable).delivery, durable.delivery);
     }),
   );
+  it.effect("sends the note and only the latest messages of a long chat, and marks the older ones omitted", () =>
+    Effect.gen(function* () {
+      const long = Array.from({ length: 10 }, (_, i) => message(`item:long-${i}`, i % 2 === 0 ? "user" : "assistant", `turn ${i}`));
+      let durable: OrchestrationV2ContextHandoff = { ...handoff, history: { ...handoff.history!, messages: long, omittedItems: 0 } };
+      let sent: ReadonlyArray<string> = [];
+      let context = "";
+      yield* deliverContextHandoffs({
+        handoffs: [durable],
+        providerThread,
+        budget: 16_000,
+        alreadyDeliveredItemIds: new Set(),
+        inject: (value) => {
+          sent = value.messages.map((item) => item.itemId);
+          context = value.context;
+          return Effect.succeed(true);
+        },
+        persist: (value) =>
+          Effect.sync(() => {
+            durable = value;
+          }),
+      });
+      assert.deepEqual(sent, long.slice(4).map((item) => item.itemId));
+      assert.include(context, "First ask: turn 0");
+      assert.include(context, "4 earlier messages are not repeated");
+      assert.deepEqual(durable.delivery?.omittedItemIds, long.slice(0, 4).map((item) => item.itemId));
+    }),
+  );
   it.effect("loads the history budget only when a handoff needs delivery", () =>
     Effect.gen(function* () {
       let reads = 0;

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { relayHandoffHeader } from "./relayHandoffHeader.ts";
+import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
 test("names the first ask, the latest ask and the previous agent's last reply, then says to check git first", () => {
   const note = relayHandoffHeader([
@@ -19,4 +19,30 @@ test("one ask has no separate latest ask; long text is clipped; an empty history
   expect(note).not.toContain("Latest ask");
   expect(note.split("\n")[1]!.length).toBeLessThan(620);
   expect(relayHandoffHeader([])).toBe("");
+});
+
+const say = (n: number) => Array.from({ length: n }, (_, i) => ({ role: i % 2 === 0 ? ("user" as const) : ("assistant" as const), text: `m${i}` }));
+
+test("a short chat travels whole", () => {
+  const all = say(5);
+  expect(recentForHandoff(all)).toEqual({ recent: all, left: [] });
+});
+
+test("a long chat sends only its latest messages and reports the rest as left out", () => {
+  const all = say(10);
+  const { recent, left } = recentForHandoff(all, 4);
+  expect(recent.map((m) => m.text)).toEqual(["m6", "m7", "m8", "m9"]);
+  expect(left.map((m) => m.text)).toEqual(["m0", "m1", "m2", "m3", "m4", "m5"]);
+});
+
+test("empty messages do not count toward the latest ones", () => {
+  const all = [...say(6), { role: "assistant" as const, text: "  " }];
+  expect(recentForHandoff(all, 3).recent.filter((m) => m.text.trim()).map((m) => m.text)).toEqual(["m3", "m4", "m5"]);
+});
+
+test("the note says how many earlier messages are not repeated", () => {
+  const note = relayHandoffHeader(say(10), 6);
+  expect(note).toContain("6 earlier messages are not repeated");
+  expect(note).toContain("First ask: m0");
+  expect(relayHandoffHeader(say(3))).not.toContain("earlier messages");
 });
