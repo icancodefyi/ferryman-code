@@ -75,6 +75,7 @@ import { GettingStarted } from "./GettingStarted.tsx";
 import { opensForChild, foldOpen, manyLine, manyLive } from "./builder-fold.ts";
 import { GetAPlanRow, PlanRing, usePlanMeter } from "./PlanMeter.tsx";
 import { LimitsPanel } from "./LimitsPanel.tsx";
+import { PastChats } from "./PastChats.tsx";
 import { SidebarPeek } from "./SidebarPeek.tsx";
 import { TidyItem, TidyNotice, useTidy, useTidyGone, useTidyMark } from "./Tidy.tsx";
 import { focusSidebarToggle, SidebarToggle } from "./SidebarToggle.tsx";
@@ -2104,28 +2105,17 @@ function ProjectFolder({
               </div>
             ) : null}
             {rows.length === 0 ? (
-              <>
-                <button
-                  type="button"
-                  onClick={onNewChat}
-                  className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <Icon icon={Add01Icon} className="size-3" />
-                  Start a chat
-                </button>
-                {/* Relay: a folder with no chat yet may already have past agent sessions here: offer to bring them in. */}
-                {project ? (
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/settings/import-chats?project=${encodeURIComponent(project.id)}`)}
-                    className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                  >
-                    <Icon icon={ArrowDown01Icon} className="size-3" />
-                    Import chats
-                  </button>
-                ) : null}
-              </>
+              <button
+                type="button"
+                onClick={onNewChat}
+                className="folder-row flex h-[28px] w-full items-center gap-1.5 rounded-lg pl-2.5 text-left text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <Icon icon={Add01Icon} className="size-3" />
+                Start a chat
+              </button>
             ) : null}
+            {/* Relay: one list. The past chats this folder's agents hold that Relay does not yet are listed here, one click from a chat. */}
+            {project ? <PastChats projectId={project.id} /> : null}
           </div>
         </div>
       </div>
