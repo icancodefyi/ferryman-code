@@ -240,6 +240,11 @@ export function EngineAccounts({
             <SignInSteps steps={steps} busy={busy} />
           </SettingsCardBody>
         ) : null}
+        {id === "antigravity" ? (
+          <SettingsCardBody>
+            <AntigravityNotice />
+          </SettingsCardBody>
+        ) : null}
         {error ? (
           <SettingsCardBody>
             <p role="alert" className="flex items-center gap-1 text-[12.5px] text-destructive"><span className="min-w-0 flex-1">{error}</span><ReportButton request={{ surface: "install", error: { name: "EngineSetupFailed", message: error } }} /></p>
@@ -251,6 +256,7 @@ export function EngineAccounts({
   return (
     <div className="flex flex-col gap-1">
       {engine.auth.accounts.length === 0 && !missing && !(form && harness) ? <span className="text-muted-foreground">None</span> : null}
+      {id === "antigravity" ? <AntigravityNotice /> : null}
       {/* A connection is managed in Settings > Models & keys: here it says where it works and its state. */}
       {writes.connections.map((a) => (
         <div key={a.id} className="flex min-h-7 flex-wrap items-center gap-x-2">
@@ -839,4 +845,21 @@ function ClaudeSignIn(props: { engine: EngineDescriptor; busy: boolean; run: (ac
     </div>
   );
   return props.row ? <SettingsCardBody>{panel}</SettingsCardBody> : panel;
+}
+
+/**
+ * Relay: what connecting Antigravity means, in Google's own terms (antigravity.google/terms, clause 6 and the FAQ).
+ * Relay runs your own unmodified `agy` over ACP with the login agy keeps; it never reads that login's tokens.
+ */
+function AntigravityNotice() {
+  return (
+    <p className="text-[12px] leading-[18px] text-muted-foreground">
+      Relay runs your own Antigravity CLI (<code className="font-mono text-[11.5px]">agy acp</code>) on the Google login it already keeps, as
+      Google&apos;s terms allow; Relay never sees that login. Google uses your Antigravity chats to improve its products, and only Gemini models
+      are offered to apps like Relay.{" "}
+      <a href="https://antigravity.google/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+        Antigravity terms
+      </a>
+    </p>
+  );
 }

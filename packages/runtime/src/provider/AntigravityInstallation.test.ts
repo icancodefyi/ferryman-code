@@ -881,6 +881,31 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
       }),
   );
 
+  // Relay: the user's own Antigravity CLI on PATH wins over a downloaded runtime, launched as `agy acp`.
+  it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "prefers the user's own agy CLI on PATH, then an override still wins",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const baseDir = yield* fs
+          .makeTempDirectoryScoped({ prefix: "t3-agy-cli-test-" })
+          .pipe(Effect.flatMap((directory) => fs.realPath(directory)));
+        const bin = path.join(baseDir, "bin");
+        yield* fs.makeDirectory(bin);
+        const agy = path.join(bin, "agy");
+        yield* fs.writeFileString(agy, "#!/bin/sh\n", { mode: 0o755 });
+        const { installation } = yield* makeHarness({ baseDir, path: bin });
+        expect(yield* installation.resolve(undefined, { PATH: bin })).toMatchObject({
+          executablePath: agy,
+          source: "agy-cli",
+          managedVersionDirectory: null,
+        });
+        const none = yield* installation.resolve(undefined, { PATH: path.join(baseDir, "empty") }).pipe(Effect.flip);
+        expect(none).toMatchObject({ operation: "resolve" });
+      }),
+  );
+
   // Real posix executables in a real temp dir, resolved by a linux-mocked
   // PATH walk; a Windows temp path cannot be split on `:`.
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(

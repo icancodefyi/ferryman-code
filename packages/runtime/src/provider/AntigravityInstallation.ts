@@ -76,7 +76,8 @@ const isAcpProcessExitedError = Schema.is(EffectAcpErrors.AcpProcessExitedError)
 export interface AntigravityExecutable {
   readonly executablePath: string;
   readonly harnessPath: string;
-  readonly source: "override" | "managed" | "path";
+  /** "agy-cli": the user's own Antigravity CLI, launched as `agy acp` (Relay). */
+  readonly source: "override" | "managed" | "path" | "agy-cli";
   readonly version: string | null;
   readonly managedVersionDirectory: string | null;
 }
@@ -285,6 +286,26 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
       .map((directory) => path.resolve(directory, binary));
   };
 
+  /** The user's `agy` on PATH or in the usual install folders (a GUI app's PATH often leaves ~/.local/bin out). */
+  const findAgyCli = Effect.fn("AntigravityInstallation.findAgyCli")(function* (
+    processEnvironment: NodeJS.ProcessEnv = environment,
+  ) {
+    if (platform === "win32") return null;
+    const home = processEnvironment.HOME ?? environment.HOME;
+    const extra = home ? [path.join(home, ".local", "bin", "agy"), "/opt/homebrew/bin/agy", "/usr/local/bin/agy"] : [];
+    for (const candidate of [...pathCandidates("agy", processEnvironment), ...extra]) {
+      if (!(yield* executableFile(candidate))) continue;
+      return {
+        executablePath: yield* fs.realPath(candidate),
+        harnessPath: "",
+        source: "agy-cli",
+        version: null,
+        managedVersionDirectory: null,
+      } satisfies AntigravityExecutable;
+    }
+    return null;
+  });
+
   const resolve: AntigravityInstallationService["resolve"] = Effect.fn(
     "AntigravityInstallation.resolve",
   )(
@@ -304,6 +325,10 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
           "The custom Antigravity executable or its localharness_external sibling is missing or not executable.",
         );
       }
+      // Relay: the user's own Antigravity CLI first. Google's terms allow wrapping the unmodified harness in a
+      // third-party UI over ACP (`agy acp`), and it reuses the login `agy` already keeps, so nothing is downloaded.
+      const agy = yield* findAgyCli(processEnvironment);
+      if (agy) return agy;
       if (yield* fs.exists(activePath)) {
         const active = yield* readRecord(activePath, ActiveRelease);
         return yield* completedRelease(active.releaseId);

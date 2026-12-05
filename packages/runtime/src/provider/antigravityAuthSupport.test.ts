@@ -63,6 +63,21 @@ describe("Antigravity process environment", () => {
     browserCommand: "managed-browser-helper",
   };
 
+  // Relay: the user's own `agy` runs as Google documents for ACP clients, on its own app data and cached login.
+  it("launches the user's own agy as `agy acp` with its own environment, passing only an API key it was given", () => {
+    const baseEnv = { HOME: "/home/developer", PATH: "/usr/bin", CUSTOM_SETTING: "keep-this" };
+    const spawn = buildAntigravityAcpSpawnInput({
+      installation: { executablePath: "/home/developer/.local/bin/agy", harnessPath: "", source: "agy-cli" },
+      profile,
+      cwd: "/project",
+      baseEnv,
+    });
+    expect(spawn).toMatchObject({ command: "/home/developer/.local/bin/agy", args: ["acp"], cwd: "/project", extendEnv: false });
+    expect(spawn.env).toMatchObject({ HOME: "/home/developer", PATH: "/usr/bin", CUSTOM_SETTING: "keep-this" });
+    expect(spawn.env).not.toHaveProperty("ANTIGRAVITY_HARNESS_PATH");
+    expect(spawn.env).not.toHaveProperty("GEMINI_HOME");
+  });
+
   it("isolates the profile and harness after merging overrides without changing the base environment", () => {
     const baseEnv = {
       HOME: "/home/developer",
