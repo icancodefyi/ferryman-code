@@ -125,6 +125,9 @@
           "project_id": {
             "type": "string",
             "minLength": 1
+          },
+          "in_folder": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -10338,6 +10341,80 @@
         "additionalProperties": true
       }
     },
+    "project.chat_import_scan": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "project_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ChatImportSource"
+            }
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "project.chat_import": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "project_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "$ref": "#/$defs/ChatImportSourceId"
+          },
+          "session_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "project_id",
+          "source",
+          "session_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "imported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "imported"
+        ],
+        "additionalProperties": true
+      }
+    },
     "project.update": {
       "params": {
         "type": "object",
@@ -17806,6 +17883,69 @@
         "read"
       ],
       "additionalProperties": true
+    },
+    "ChatImportSession": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "imported": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "created_at",
+        "updated_at",
+        "imported"
+      ],
+      "additionalProperties": true
+    },
+    "ChatImportSource": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/ChatImportSourceId"
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "problem": {
+          "type": "string"
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChatImportSession"
+          }
+        }
+      },
+      "required": [
+        "source",
+        "available",
+        "sessions"
+      ],
+      "additionalProperties": true
+    },
+    "ChatImportSourceId": {
+      "type": "string",
+      "enum": [
+        "claudeAgent",
+        "codex",
+        "opencode",
+        "antigravity"
+      ]
     },
     "ChatSearchHit": {
       "type": "object",

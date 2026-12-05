@@ -4720,6 +4720,38 @@ export const TurnFact = Schema.Struct({
 }).annotate({ identifier: "TurnFact" });
 export type TurnFact = typeof TurnFact.Type;
 
+// ------------------------------------------------------------- importing chats
+// The coding agents on this computer keep their own past sessions; a chat can be started from one of them. The page
+// that offers them reads this (project.chat_import_scan) and brings one in (project.chat_import).
+
+/** Where a chat can come from: the coding agents Relay knows how to read. */
+export const ChatImportSourceId = Schema.Literals(["claudeAgent", "codex", "opencode", "antigravity"]).annotate({
+  identifier: "ChatImportSourceId",
+});
+export type ChatImportSourceId = typeof ChatImportSourceId.Type;
+
+/** One past session an agent has in a project's folder, as its own agent names it. */
+export const ChatImportSession = Schema.Struct({
+  /** The session's id in its own agent (what project.chat_import takes back). */
+  id: Schema.String,
+  title: Schema.String,
+  created_at: IsoDateTime,
+  updated_at: IsoDateTime,
+  /** Already a chat here: imported before, or run by a chat on this computer. */
+  imported: Schema.Boolean,
+}).annotate({ identifier: "ChatImportSession" });
+export type ChatImportSession = typeof ChatImportSession.Type;
+
+/** One agent's answer: whether it is here, and the sessions it has in the project's folder, newest first. */
+export const ChatImportSource = Schema.Struct({
+  source: ChatImportSourceId,
+  available: Schema.Boolean,
+  /** Why the agent is not available (not installed, too old, unavailable on a Cloud computer). */
+  problem: optionalKey(Schema.String),
+  sessions: Schema.Array(ChatImportSession),
+}).annotate({ identifier: "ChatImportSource" });
+export type ChatImportSource = typeof ChatImportSource.Type;
+
 /**
  * Every method: params and result schemas. A method is mutating (changes
  * state that outlives the connection) exactly when its params carry
@@ -6583,6 +6615,23 @@ export const Methods = {
    * it could not read or resume, or that ran past the scan's limits. Answered once they are all in.
    */
   "project.import_chats": m({ ...req, project_id: Id }, S({ imported: Count, already: Count, skipped: Count })),
+  /**
+   * The past sessions of the coding agents on this computer that ran in the project's folder, newest first, for the
+   * import page: Claude Code, Codex, OpenCode and Antigravity. Read-only; nothing in those agents changes. A source
+   * this computer does not have answers `available: false` with a `problem`. A session that is already a chat here
+   * (imported before, or run by a chat on this computer) has `imported: true`.
+   */
+  "project.chat_import_scan": m({ project_id: Id }, S({ sources: Schema.Array(ChatImportSource) })),
+  /**
+   * Starts a chat from one session project.chat_import_scan listed: it runs in the project's folder itself (no
+   * worktree or branch), keeps the session's title and times, and continues the agent's own session natively on the
+   * next message (its transcript comes along where the agent offers one). A session that is already a chat here
+   * answers that chat with `imported: false`.
+   */
+  "project.chat_import": m(
+    { ...req, project_id: Id, source: ChatImportSourceId, session_id: Schema.String },
+    S({ workspace_id: Id, imported: Schema.Boolean }),
+  ),
   /**
    * Each key present replaces that field; an empty `instructions` or `ignorePaths`, or a null `default_access`, clears it.
    * `default_models` replaces the engines it names; a null model clears that engine's.

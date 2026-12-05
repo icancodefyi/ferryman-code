@@ -165,6 +165,13 @@ export const SETTINGS_SECTIONS = [
           "repository repositories sources folders multi repo permissions instructions secrets env ignore hidden paths",
       },
       {
+        id: "import-chats",
+        label: "Import chats",
+        icon: "attach",
+        description: "Bring your Claude Code, Codex, OpenCode and Antigravity chats in",
+        keywords: "import bring in claude code codex opencode antigravity sessions transcripts past chats history",
+      },
+      {
         id: "review",
         label: "Review",
         icon: "review",

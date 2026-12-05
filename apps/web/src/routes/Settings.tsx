@@ -21,6 +21,7 @@ import { KeyboardSettings } from "./settings/Keyboard.tsx";
 import { MemorySettings } from "./settings/Memory.tsx";
 import { ModelsAndKeysSettings } from "./settings/ModelsAndKeys.tsx";
 import { ProjectsSettings } from "./settings/Projects.tsx";
+import { ImportChatsSettings } from "./settings/ImportChats.tsx";
 import { SecretProvidersSettings } from "./settings/SecretProviders.tsx";
 import { UsageSettings } from "./settings/Usage.tsx";
 import { ImportSettings } from "./plugins/Import.tsx";
@@ -57,6 +58,7 @@ const BODIES: Readonly<Record<SettingsSectionId, ComponentType>> = {
   "caveman-mcp": CavemanMcpSettings,
   import: ImportSettings,
   projects: ProjectsSettings,
+  "import-chats": ImportChatsSettings,
   review: ReviewSettings,
   archived: ArchivedSettings,
   computers: ComputersSettings,

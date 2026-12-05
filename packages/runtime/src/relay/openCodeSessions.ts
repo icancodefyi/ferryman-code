@@ -19,22 +19,36 @@ export interface OpenCodeSessionMessage {
   readonly at: string;
 }
 
+export interface OpenCodeSessionListing {
+  readonly sessions: ReadonlyArray<OpenCodeSessionSummary>;
+  /** Why there are no sessions to show (OpenCode missing, too old, ...), when that is why. */
+  readonly problem?: string;
+}
+
 const iso = (ms: unknown) => (typeof ms === "number" && Number.isFinite(ms) ? new Date(ms).toISOString() : new Date(0).toISOString());
 
-export function listOpenCodeSessions(root: string, env: NodeJS.ProcessEnv = process.env): Promise<ReadonlyArray<OpenCodeSessionSummary>> {
+export function listOpenCodeSessions(root: string, env: NodeJS.ProcessEnv = process.env): Promise<OpenCodeSessionListing> {
   return new Promise((done) => {
     execFile("opencode", ["session", "list", "--format", "json", "-n", "100"], { cwd: root, env, timeout: 30_000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
-      if (error) return done([]);
+      if (error) {
+        const problem =
+          (error as NodeJS.ErrnoException).code === "ENOENT"
+            ? "OpenCode isn't installed here."
+            : error.killed
+              ? "OpenCode took too long to list its sessions."
+              : "OpenCode could not list its sessions.";
+        return done({ sessions: [], problem });
+      }
       try {
         const rows = JSON.parse(stdout) as Array<{ id?: unknown; title?: unknown; created?: unknown; updated?: unknown; directory?: unknown }>;
         const here = resolve(root);
-        done(
-          rows
+        done({
+          sessions: rows
             .filter((r) => typeof r.id === "string" && typeof r.directory === "string" && resolve(r.directory) === here)
             .map((r) => ({ id: r.id as string, title: typeof r.title === "string" && r.title.trim() ? r.title : "OpenCode chat", createdAt: iso(r.created), updatedAt: iso(r.updated) })),
-        );
+        });
       } catch {
-        done([]);
+        done({ sessions: [], problem: "OpenCode answered with sessions this version cannot read." });
       }
     });
   });
