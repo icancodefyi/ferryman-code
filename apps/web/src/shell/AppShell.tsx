@@ -3,19 +3,12 @@ import { Activity, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavigationType, Outlet, useLocation, useMatch, useNavigate, useNavigationType, useParams } from "react-router";
 import { enter, settleEntrances } from "@caveman-app/ui/motion";
 import { callChief, useChiefs } from "../state/chiefs.ts";
-import { IncomingCall, NowShowing } from "../call/CallStage.tsx";
 import { usePhone } from "../lib/screen.ts";
 import { showingKey, showingTarget } from "../call/showing.ts";
 import { useCall } from "../call/store.ts";
 import { openSurface } from "../panels/store.ts";
 import { CLOUD_HOSTED, useRuntimeSelector, useWebWindow } from "../state/runtime.tsx";
 import { macPageOf, NeedsMac } from "./NeedsMac.tsx";
-import { CloudWaitLine } from "./CloudWaitLine.tsx";
-import { PendingCloudStart } from "./PendingCloudStart.tsx";
-import { QueuedStarts } from "./QueuedStarts.tsx";
-import { DeviceRequestPrompt, DeviceWaiting } from "../components/Devices.tsx";
-import { SyncOffer } from "../components/SyncOffer.tsx";
-import { SyncPrompt } from "../components/SyncPrompt.tsx";
 import { NotchFeed } from "../notch/NotchFeed.tsx";
 import { Sidebar } from "./Sidebar.tsx";
 import { SidebarToggle, toggleSidebarKeepingFocus } from "./SidebarToggle.tsx";
@@ -167,10 +160,7 @@ export function AppShell() {
         <div ref={panelRef} data-focus-area="page" className={cn("flex min-h-0 flex-1 flex-col", onChat ? "" : "panel-card overflow-hidden")}>
           {noPlace.length > 0 ? <NoPlace lines={noPlace} /> : null}
           {/* Once someone is settled, one quiet line offers sync for the web and the phone; never in a browser window. */}
-          {CLOUD_HOSTED ? null : <SyncOffer />}
           {/* A chat started in Cloud from this window: one line while its place wakes, then it starts there and opens. */}
-          {web ? <CloudWaitLine /> : null}
-          {showing && !small ? <NowShowing showing={showing} caption={call.caption?.who === "chief" ? call.caption.text : null} onCall={onChief ? null : () => navigate(onCall.path)} /> : null}
           {chatsOpened && host ? (
             <Activity mode={onChat ? "visible" : "hidden"}>
               <host.PaneHost />
@@ -180,22 +170,7 @@ export function AppShell() {
         </div>
       </main>
       {/* The Chief ringing back, on any page. */}
-      <IncomingCall />
-      {CLOUD_HOSTED ? <PendingCloudStart /> : null}
       {/* A chat started in Cloud whose computer did not run its start from Cloud's queue: run as starts ran before it. */}
-      <QueuedStarts />
-      {/* Driving a Mac through Caveman Cloud: the line while it has not allowed this device; on the Mac, its question,
-          and the one that comes before it: whether this Mac's chats sync at all. */}
-      {CLOUD_HOSTED ? (
-        <DeviceWaiting />
-      ) : (
-        <>
-          <DeviceRequestPrompt />
-          {/* Never with Settings open: the shell is put away then, and Settings is the one page the first run lets
-              through (routes/FirstRun.tsx), so the question cannot come up before the first run is over. */}
-          {onSettings ? null : <SyncPrompt />}
-        </>
-      )}
     </div>
     </Activity>
     {onSettings ? outlet : null}

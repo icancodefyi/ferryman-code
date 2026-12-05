@@ -760,9 +760,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
       {focus ? null : <LimitsPanel />}
       {/* A call goes on while you work elsewhere: back to it, mute or hang up from here. At the foot, so the nav
           above never moves when you leave the Chief's page. */}
-      {RELAY_SHOW_CHIEFS ? <ChiefCallPill /> : null}
       {/* Free leads to a plan over the account row; a plan's week is the ring in it. Nothing without a Caveman plan. */}
-      {!focus && plan?.kind === "credits" ? <GetAPlanRow meter={plan} /> : null}
       <div className="flex h-[34px] items-center gap-1 pb-1 pl-3 pr-2">
         <NavLink
           to="/settings/account"
@@ -774,7 +772,6 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
           <span className="truncate text-sidebar-accent-foreground/90">{identity.userName}</span>
           {identity.plan ? <span className="truncate">· {identity.plan}</span> : null}
         </NavLink>
-        {!focus && plan?.kind === "windows" ? <PlanRing meter={plan} /> : null}
         <UpdatePill />
         <NavLink to="/settings" aria-label="Settings" className={iconButton}>
           <NavIcon name="settings" />
