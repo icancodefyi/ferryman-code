@@ -28,7 +28,8 @@ const render = (engines: ReadonlyArray<EngineDescriptor>) =>
 test("lists the logins found, offers the engines without one, and Continue goes on", () => {
   const html = render([engine("caveman", "Caveman", "signed_out"), engine("claude-agent", "Claude Agent", "signed_in", [{ label: "Claude Max 20x Subscription", kind: "login" }])]);
   expect(html).toContain("Here&#x27;s what you already have");
-  expect(html).toMatch(/Claude Max 20x.*Runs Claude Agent.*Ready/s);
+  // Relay: a found login is offered with its switch: Added (no choice made yet) or Available.
+  expect(html).toMatch(/Claude Max 20x.*Runs Claude Agent.*(Added|Available)/s);
   expect(html).toContain("Not found: Caveman");
   expect(html).toMatch(/New chats start on.*Claude Agent/s);
   expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
@@ -41,7 +42,7 @@ test("Your setup never asks about Cloud, for a plan login that could run there o
   for (const html of [render([offered]), render([claude])]) {
     expect(html).not.toContain("Use them in Cloud too");
     expect(html).not.toContain("to approve Claude");
-    expect(html).toContain("Each one runs on your own login.");
+    expect(html).toContain("each runs on your own login.");
     expect(html).not.toMatch(/its own app and login|never copies/);
   }
 });

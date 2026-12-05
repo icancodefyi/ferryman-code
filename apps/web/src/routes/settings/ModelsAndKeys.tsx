@@ -1,5 +1,6 @@
 import type { ClaudeIdleCompaction, EngineDescriptor, Result } from "@caveman-app/session-protocol";
 import { Button } from "@caveman-app/ui/components/button";
+import { Switch } from "@caveman-app/ui/components/switch";
 import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
 import { Icon, ArrowRight01Icon, MoreHorizontalIcon, SquareLock02Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
@@ -9,6 +10,7 @@ import { PanelMessage } from "../../components/WorkspacePanels.tsx";
 import { thisComputer } from "../../lib/platform.ts";
 import { connectsOnce, credentialsOutside, engineReady, setupHereMessage } from "../../state/engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector, useWebWindow } from "../../state/runtime.tsx";
+import { beginApproval, isApproved, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
 import { EngineAccounts } from "../EngineAccounts.tsx";
 import { CavemanProviders } from "./CavemanProviders.tsx";
 import { Connecting, useCloudConnectionList, useConnect, useNow } from "./Connections.tsx";
@@ -30,13 +32,15 @@ import { holdPlaces, localAgents, modelsLine, placesOf, type AgentPlaces } from 
  * all lists what Cloud holds: the plans and keys connected for every computer, by agent.
  */
 export function ModelsAndKeysSettings() {
-  const engines = useRuntimeSelector((v) => v.engines);
+  // Relay: every agent found here is set up from this page; the switches above say which ones Relay uses.
+  const engines = useRuntimeSelector((v) => v.allEngines ?? v.engines);
   const { client } = useRuntimeClient();
   const web = useWebWindow() !== null;
   if (web && client === null) return <CloudAgents />;
   if (engines.length === 0) return <PanelMessage>Loading…</PanelMessage>;
   return (
     <>
+      <RelayAgents engines={engines} />
       <Agents engines={engines} />
       <Compare engines={engines} />
     </>
@@ -397,3 +401,36 @@ const CAPABILITY_ROWS: ReadonlyArray<{ label: string; cell: (e: EngineDescriptor
   { label: "Spaces: skills, MCP servers, rules", cell: (e) => (e.capabilities.mcp ? yes : no) },
   { label: "Tool hooks", cell: (e) => (e.capabilities.tool_hooks ? yes : no) },
 ];
+
+/**
+ * Relay: which of the agents on this computer Relay may use. Found agents stay available until switched on here (or
+ * in onboarding); one switched off keeps its login and setup, and only leaves Relay's chats, picker and limits.
+ */
+function RelayAgents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
+  const approved = useApprovedEngines();
+  const shown = engines.filter((e) => engineReady(e) || (approved !== null && approved.includes(e.id)));
+  if (shown.length === 0) return null;
+  const toggle = (engine: string, on: boolean) => {
+    beginApproval();
+    // The first choice made here keeps every other agent as it was: added.
+    if (approved === null) for (const e of shown) if (e.id !== engine) setApproved(e.id, true);
+    setApproved(engine, on);
+  };
+  return (
+    <FlatList label="Agents in Relay">
+      {shown.map((e) => {
+        const on = isApproved(approved, e.id);
+        return (
+          <FlatRow
+            key={e.id}
+            icon={<EngineLogo engine={e.id} size={16} />}
+            name={e.label}
+            action={<Switch checked={on} onCheckedChange={(v) => toggle(e.id, v === true)} aria-label={`Use ${e.label} in Relay`} />}
+          >
+            {on ? "Added: Relay can start chats on it" : engineReady(e) ? "Available: found on this computer, not added" : "Added, not signed in"}
+          </FlatRow>
+        );
+      })}
+    </FlatList>
+  );
+}

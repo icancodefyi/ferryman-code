@@ -6,6 +6,7 @@
 import type { AccountSummary, EngineDescriptor } from "@caveman-app/session-protocol";
 import { Button } from "@caveman-app/ui/components/button";
 import { Checkbox } from "@caveman-app/ui/components/checkbox";
+import { Switch } from "@caveman-app/ui/components/switch";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
 import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
 import { Icon, ArrowDown01Icon } from "@caveman-app/ui/icons/huge";
@@ -14,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { credentialsOutside, engineReady, enginesChecking, onboardingDefault } from "../../state/engines.ts";
 import { useEngineScan, type EngineScan } from "../../state/engine-scan.ts";
 import { funnelStep } from "../../state/desktop.ts";
+import { beginApproval, filterApproved, isApproved, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { EnginePanel, WaysIn } from "../engines/WaysIn.tsx";
 import { ImportDialog } from "../plugins/Import.tsx";
@@ -53,7 +55,10 @@ export function SetupStep({
   plans: number;
 }) {
   const { client } = useRuntimeClient();
-  const engines = useRuntimeSelector((v) => v.engines);
+  // Relay: every agent found here; each is added only when the person switches it on below.
+  const engines = useRuntimeSelector((v) => v.allEngines ?? v.engines);
+  const approved = useApprovedEngines();
+  useEffect(() => beginApproval(), []);
   const settings = useRuntimeSelector((v) => v.settings);
   const refresh = useRuntimeSelector((v) => v.refresh);
   const sources = useImportScan();
@@ -81,8 +86,11 @@ export function SetupStep({
   const found = foundLogins(engines);
   const missing = notFound(engines);
   const nothing = !checking && found.length === 0;
-  const ready = engines.filter(engineReady);
-  const fallback = checking ? undefined : onboardingDefault(engines, settings?.default_engine, settings?.default_engine_chosen);
+  const added = filterApproved(engines, approved);
+  const ready = added.filter(engineReady);
+  const addedCount = new Set(found.filter((f) => isApproved(approved, f.engine)).map((f) => f.engine)).size;
+  const foundCount = new Set(found.map((f) => f.engine)).size;
+  const fallback = checking || ready.length === 0 ? undefined : onboardingDefault(added, settings?.default_engine, settings?.default_engine_chosen);
   const engineId = picked ?? fallback;
   const engine = engines.find((e) => e.id === engineId);
   const summary = useMemo(() => importSummary(sources ?? []), [sources]);
@@ -120,7 +128,7 @@ export function SetupStep({
               ? "Checking this computer for subscriptions, agents and the setup you've built up."
               : nothing
                 ? "Connect one way in to start. You can add more any time in Settings."
-                : "Each one runs on your own login."
+                : "Found on this Mac. Switch on the ones Relay may use; each runs on your own login."
           }
         />
       }
@@ -147,9 +155,20 @@ export function SetupStep({
       }
     >
       <div className="mt-7 flex w-full flex-col gap-3">
-        <Card title="Subscriptions" aside={checking || nothing ? undefined : `${found.length} ready`}>
+        <Card title="Subscriptions" aside={checking || nothing ? undefined : `${addedCount} of ${foundCount} added`}>
           {found.map((f) => (
-            <Row key={`${f.engine}:${f.label}`} icon={<EngineLogo engine={f.engine} />} label={f.label} desc={f.detail} right={<Ready />} />
+            <Row
+              key={`${f.engine}:${f.label}`}
+              icon={<EngineLogo engine={f.engine} />}
+              label={f.label}
+              desc={f.detail}
+              right={
+                <span className="flex items-center gap-2">
+                  <span className="text-[12px] text-[hsl(var(--subtle-foreground))]">{isApproved(approved, f.engine) ? "Added" : "Available"}</span>
+                  <Switch checked={isApproved(approved, f.engine)} onCheckedChange={(on) => setApproved(f.engine, on === true)} aria-label={`Add ${f.label} to Relay`} />
+                </span>
+              }
+            />
           ))}
           {!checking ? <PlanUsage account={account} engines={engines} /> : null}
           {checking ? (

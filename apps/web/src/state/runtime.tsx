@@ -43,6 +43,7 @@ import { asCloudRuntime, chatPlaces, followed, macHere, quietHome, webWindow, ty
 import { unseenSessions } from "./unseen.ts";
 import { THIS_COMPUTER, thisComputer } from "../lib/platform.ts";
 import { firstSkewed, type SkewedRuntime } from "./skew.ts";
+import { filterApproved, useApprovedEngines } from "./approved-engines.ts";
 
 declare global {
   interface Window {
@@ -74,7 +75,10 @@ export interface RuntimeContextValue {
   readonly raw: ReadonlyMap<string, Workspace>;
   /** The sidebar's folders (project.list), oldest first. */
   readonly projects: ReadonlyArray<Project>;
+  /** The agents Relay uses: the ones the person approved (state/approved-engines.ts). */
   readonly engines: ReadonlyArray<EngineDescriptor>;
+  /** Relay: every agent found on this computer, approved or not (onboarding and Models & keys offer the rest). */
+  readonly allEngines?: ReadonlyArray<EngineDescriptor>;
   readonly settings: Settings | null;
   readonly refresh: () => Promise<void>;
   /**
@@ -978,6 +982,8 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     };
   }, [endpoint, hub, desktopToken, kv, pages]);
 
+  const approvedEngines = useApprovedEngines();
+  const usedEngines = useMemo(() => filterApproved(engines, approvedEngines), [engines, approvedEngines]);
   const value = useMemo<RuntimeContextValue>(
     () => ({
       status,
@@ -987,7 +993,8 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       workspaces,
       raw,
       projects,
-      engines,
+      engines: usedEngines,
+      allEngines: engines,
       settings,
       refresh,
       saveSettings,
@@ -998,7 +1005,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       markSeen,
       inbox,
     }),
-    [status, error, client, identity, workspaces, raw, projects, engines, settings, refresh, saveSettings, settingsSaveError, connection, adopt, markSeen, inbox],
+    [status, error, client, identity, workspaces, raw, projects, usedEngines, engines, settings, refresh, saveSettings, settingsSaveError, connection, adopt, markSeen, inbox],
   );
   // The store's subscribers read the value this commit made; they re-render before the frame paints.
   const [store] = useState(() => {
