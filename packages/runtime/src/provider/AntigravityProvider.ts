@@ -233,6 +233,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
     const initialized =
       Result.isSuccess(result) && Option.isSome(result.success) ? result.success.value : undefined;
     const version = initialized?.agentInfo?.version;
+    const agyLogin = (initialized as { _meta?: { relay?: { agyLogin?: string } } } | undefined)?._meta?.relay?.agyLogin;
     const failure = Result.isFailure(result) ? result.failure : undefined;
     const missingInstallation = failure !== undefined && isMissingInstallation(failure);
     const errorMessage =
@@ -252,7 +253,14 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
     const updatedAt = DateTime.formatIso(yield* DateTime.now);
     const next = yield* SubscriptionRef.updateAndGet(metadata, (state) => {
       if (state.authRevision !== before.authRevision) return state;
-      const { message: _previousMessage, ...draft } = state.draft;
+      const { message: _previousMessage, ...probedDraft } = state.draft;
+      // Relay: the user's own agy said whether its login works (agyLoginCheck.ts); it settles the sign-in state.
+      const draft = agyLogin === undefined || agyLogin === "unknown" ? probedDraft : {
+        ...probedDraft,
+        auth: agyLogin === "signed_in"
+          ? { status: "authenticated" as const, type: options.auth?.type ?? "oauth-personal", label: options.auth?.label ?? "Google account" }
+          : { status: "unauthenticated" as const, ...(options.auth ? { type: options.auth.type } : {}) },
+      };
       const authenticated = draft.auth.status === "authenticated";
       const message =
         errorMessage ??

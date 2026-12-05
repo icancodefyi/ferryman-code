@@ -29,6 +29,7 @@ import {
 } from "../../textGeneration/AntigravityTextGeneration.ts";
 import { makeAntigravityAuth, type AntigravityAuth } from "../AntigravityAuth.ts";
 import * as AntigravityInstallation from "../AntigravityInstallation.ts";
+import { checkAgyLogin } from "../agyLoginCheck.ts";
 import * as AntigravityUsage from "./AntigravityUsage.ts";
 import {
   antigravityAuthConfigIssue,
@@ -413,6 +414,12 @@ export const AntigravityDriver: ProviderDriver<
                 }),
             ),
           );
+        // Relay: the user's own `agy` is light to start, so ask it whether its login works (agyLoginCheck.ts, kept
+        // for minutes). The managed runtime keeps the upstream rule: never spawned by the health check.
+        const agyLogin =
+          executable.source === "agy-cli"
+            ? yield* Effect.promise(() => checkAgyLogin(executable.executablePath, processEnvironment ?? process.env))
+            : undefined;
         return {
           protocolVersion: 1,
           agentCapabilities: {
@@ -426,6 +433,7 @@ export const AntigravityDriver: ProviderDriver<
             title: "Google Antigravity",
             version: executable.version ?? "unknown",
           },
+          ...(agyLogin ? { _meta: { relay: { agyLogin } } } : {}),
         };
       });
 
