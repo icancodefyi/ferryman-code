@@ -44,8 +44,6 @@ export interface SurfaceParams {
   computer: {};
   /** The project's commands one click away, each with its last run (docs/computer-config.md "Actions"). */
   actions: {};
-  /** Relay: what the chat keeps for the next agent (decisions, state, earlier conversation, project map) and what such an agent would be told. */
-  memory: {};
 }
 
 export type SurfaceKind = keyof SurfaceParams;

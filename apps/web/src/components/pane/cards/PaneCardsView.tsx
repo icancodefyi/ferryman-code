@@ -1,7 +1,7 @@
 import { cn } from "@caveman-app/ui/lib/cn";
 import { Switch } from "@caveman-app/ui/components/switch";
 import { Icon, ArrowRight01Icon, type IconSvgElement, SourceCodeIcon, Folder01Icon, GitBranchIcon, GitPullRequestIcon, PlugSocketIcon, McpServerIcon, GitCompareIcon, RadioTowerIcon } from "@caveman-app/ui/icons/huge";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState } from "react";
 import { cacheExpiry, type CacheReport } from "../../../state/cache-expiry.ts";
 import { Card, Row } from "./Card.tsx";
 import { computerIcon } from "../../transcript/marks.tsx";
@@ -56,14 +56,12 @@ export interface PaneCardsViewProps {
     /** A step the person takes here, e.g. Sign in. */
     readonly action?: { readonly label: string; readonly onClick: () => void };
   };
-  /** Relay: the Memory card (MemoryCard.tsx), after Context; absent where nothing feeds it (the style page). */
-  readonly memory?: ReactNode;
   readonly className?: string;
 }
 
 const OUTPUTS_SHOWN = 6;
 
-export function PaneCardsView({ env, context, cacheReport, connectors, outputs, changes, pr, onOpenOutput, onShowOutputs, onShowChanges, onCreatePr, remote, memory, className }: PaneCardsViewProps) {
+export function PaneCardsView({ env, context, cacheReport, connectors, outputs, changes, pr, onOpenOutput, onShowOutputs, onShowChanges, onCreatePr, remote, className }: PaneCardsViewProps) {
   const pct = context && context.window > 0 ? Math.min(100, Math.round((context.used / context.window) * 100)) : null;
   const serverCount = connectors?.servers.length ?? 0;
   return (
@@ -107,8 +105,6 @@ export function PaneCardsView({ env, context, cacheReport, connectors, outputs, 
         )}
         <CacheExpiry report={cacheReport} />
       </Card>
-
-      {memory}
 
       <Card
         title="Connectors"

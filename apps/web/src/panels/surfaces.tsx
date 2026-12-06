@@ -2,7 +2,7 @@
 // that never opens a terminal never downloads xterm. Import this module once
 // (SidePanel does) before rendering tabs.
 
-import { Icon, Add01Icon, Bookmark01Icon, type IconSvgElement, DashboardSquare01Icon, BrowserIcon, SquareTerminalIcon, PlayIcon, Folder01Icon, File01Icon, GitCompareIcon, UserGroupIcon, LaptopIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, Add01Icon, type IconSvgElement, DashboardSquare01Icon, BrowserIcon, SquareTerminalIcon, PlayIcon, Folder01Icon, File01Icon, GitCompareIcon, UserGroupIcon, LaptopIcon } from "@caveman-app/ui/icons/huge";
 import { cn } from "@caveman-app/ui/lib/cn";
 import { loadable } from "../lib/loadable.ts";
 import { chord } from "../state/keybindings.ts";
@@ -98,17 +98,6 @@ defineSurface({
   title: () => "Actions",
   defaultWidth: "clamp(300px, 32%, 420px)",
   component: loadable(() => import("./actions/ActionsSurface.tsx")),
-});
-
-defineSurface({
-  kind: "memory",
-  label: "Memory",
-  description: "What this chat keeps for the next agent",
-  icon: glyph(Bookmark01Icon),
-  identity: "one",
-  title: () => "Memory",
-  defaultWidth: "clamp(320px, 34%, 460px)",
-  component: loadable(() => import("./memory/MemorySurface.tsx")),
 });
 
 defineSurface({

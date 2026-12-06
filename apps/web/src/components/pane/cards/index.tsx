@@ -18,7 +18,6 @@ import { formerRoot } from "../../../state/sync/chats-view.ts";
 import { artifactIcon } from "../../transcript/marks.tsx";
 import { AgentsCard, type AgentRowView } from "./AgentsCard.tsx";
 import { AgentView } from "./AgentView.tsx";
-import { MemoryCard } from "./MemoryCard.tsx";
 import { PaneCardsView } from "./PaneCardsView.tsx";
 import { ScreenCard } from "./ScreenCard.tsx";
 import { ServersCard } from "./ServersCard.tsx";
@@ -150,7 +149,6 @@ export function PaneCards({ workspaceId, active = true, agent, onAgentShown }: {
       >
         <div className="flex flex-col gap-2">
           <PaneCardsView
-            memory={<MemoryCard workspaceId={workspaceId} />}
             env={{
               repo: repoLabel,
               path: "path" in workspace.repo ? workspace.repo.path : null,

@@ -691,7 +691,6 @@ test("exactly the state-changing methods carry request_id", () => {
       "workspace.list",
       "workspace.get",
       "workspace.decisions",
-      "workspace.memory",
       "session.attach",
       "direct.offer",
       "direct.candidate",
