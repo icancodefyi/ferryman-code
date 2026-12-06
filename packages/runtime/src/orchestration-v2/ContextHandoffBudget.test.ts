@@ -550,6 +550,34 @@ describe("handoff delivery", () => {
       assert.include(context, "First ask: Plan the SEO ranking work");
     }),
   );
+  it.effect("carries the project map after the earlier conversation, and drops it first when room is short", () =>
+    Effect.gen(function* () {
+      const own = [message("item:map-0", "user", "continue"), message("item:map-1", "assistant", "ok")];
+      const durable: OrchestrationV2ContextHandoff = { ...handoff, history: { ...handoff.history!, messages: own, omittedItems: 0 } };
+      const deliver = (budget: number, repoMap: string) => {
+        let context = "";
+        return deliverContextHandoffs({
+          handoffs: [durable],
+          providerThread,
+          budget,
+          prior: [{ role: "user", text: "Plan the work." }],
+          repoMap,
+          alreadyDeliveredItemIds: new Set(),
+          inject: (value) => {
+            context = value.context;
+            return Effect.succeed(true);
+          },
+          persist: () => Effect.void,
+        }).pipe(Effect.map(() => context));
+      };
+      const roomy = yield* deliver(64_000, "Repository map (commit abcdef12; 1 of 1 source files):\nsrc/core.ts: authorize");
+      assert.include(roomy, "src/core.ts: authorize");
+      assert.isBelow(roomy.indexOf("Person: Plan the work."), roomy.indexOf("Repository map"));
+      const tight = yield* deliver(64_000, `Repository map (commit abcdef12):\n${"x".repeat(200_000)}`);
+      assert.notInclude(tight, "Repository map");
+      assert.include(tight, "Person: Plan the work.");
+    }),
+  );
   it.effect("loads the history budget only when a handoff needs delivery", () =>
     Effect.gen(function* () {
       let reads = 0;

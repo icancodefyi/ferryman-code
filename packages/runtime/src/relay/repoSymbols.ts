@@ -135,7 +135,7 @@ function readScript(root: Node): FileSymbols {
       }
     }
   }
-  return { names: names.slice(0, MAX_NAMES), imports };
+  return { names: [...new Set(names)].slice(0, MAX_NAMES), imports };
 }
 
 function readPython(root: Node): FileSymbols {
@@ -166,7 +166,7 @@ function readPython(root: Node): FileSymbols {
       if (inner) definition(inner);
     }
   }
-  return { names: names.slice(0, MAX_NAMES), imports: imports.filter((spec) => spec !== "") };
+  return { names: [...new Set(names)].slice(0, MAX_NAMES), imports: imports.filter((spec) => spec !== "") };
 }
 
 /** What `source` offers and imports. Nothing, never an error, when the language is unknown or the file cannot be parsed. */

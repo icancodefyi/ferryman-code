@@ -47,6 +47,7 @@ import {
 } from "@caveman-app/engine-core/server/handoffBudget";
 import { decisionLinesForThread, decisionsBlock } from "../relay/chatDecisions.ts";
 import { importedHistoryFor, priorBlock } from "../relay/importedHistory.ts";
+import { repoMapForHandoff } from "../relay/repoMap.ts";
 import { deliverContextHandoffs } from "./ContextHandoffDelivery.ts";
 import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
 import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
@@ -1011,9 +1012,12 @@ export const layer: Layer.Layer<
         undefined,
       );
       const joinedLate = beganOn !== undefined && beganOn.id !== providerThread.id && beganOn.driver !== providerThread.driver;
+      // A map of the project goes with whatever tells a new agent about the chat, so it need not read the repository.
+      const needsMap = effectiveHandoffs.length > 0 || (firstOnThread && joinedLate);
+      const repoMapText = needsMap ? yield* Effect.promise(() => repoMapForHandoff(projection.thread.worktreePath)) : "";
       const firstTurnNote =
         effectiveHandoffs.length === 0 && firstOnThread && joinedLate
-          ? [decisionsBlock(decisionLinesForThread(projection.thread.id)), priorBlock(yield* importedHistoryFor(projection.thread.id))]
+          ? [decisionsBlock(decisionLinesForThread(projection.thread.id)), priorBlock(yield* importedHistoryFor(projection.thread.id)), repoMapText]
               .filter((part) => part !== "")
               .join("\n\n")
           : "";
@@ -1380,6 +1384,7 @@ export const layer: Layer.Layer<
           const fits = yield* deliverContextHandoffs({
             decisions: decisionLinesForThread(projection.thread.id),
             prior: yield* importedHistoryFor(projection.thread.id),
+            repoMap: repoMapText,
             handoffs: [...handoffs, ...resumedRetryHandoff],
             providerThread: { ...resumed.success, id: providerThread.id },
             budget: context.budget,
@@ -1397,6 +1402,7 @@ export const layer: Layer.Layer<
           const fitsFresh = yield* deliverContextHandoffs({
             decisions: decisionLinesForThread(projection.thread.id),
             prior: yield* importedHistoryFor(projection.thread.id),
+            repoMap: repoMapText,
             handoffs: withRecoveryHandoff(handoff),
             providerThread: freshThread,
             budget: freshContext.budget,
@@ -1662,6 +1668,7 @@ export const layer: Layer.Layer<
           const delivery = yield* deliverContextHandoffs({
             decisions: decisionLinesForThread(projection.thread.id),
             prior: yield* importedHistoryFor(projection.thread.id),
+            repoMap: repoMapText,
             handoffs: [...effectiveHandoffs, ...retryHandoff],
             deferInline: compact || goalCommand,
             providerThread: runningProviderThread,

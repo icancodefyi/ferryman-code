@@ -130,6 +130,7 @@ import { newMessages } from "../relay/chatIngest.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
 import { configureImportedHistory, type PriorMessage } from "../relay/importedHistory.ts";
+import { configureRepoMaps } from "../relay/repoMap.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -9511,6 +9512,7 @@ export const makeHandlers = Effect.gen(function* () {
   // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
   const decisionsDir = path.join(config.stateDir, "chat-decisions");
   configureDecisionStore(decisionsDir);
+  configureRepoMaps(path.join(config.stateDir, "repo-maps"));
   // Relay: the earlier conversation a chat holds from an import or a sync (not in the thread a handoff is built from).
   configureImportedHistory((threadId) =>
     Effect.gen(function* () {
