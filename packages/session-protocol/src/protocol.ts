@@ -4728,6 +4728,20 @@ export type TurnFact = typeof TurnFact.Type;
 // that offers them reads this (project.chat_import_scan) and brings one in (project.chat_import).
 
 /** Where a chat can come from: the coding agents Ferryman knows how to read. */
+/** The ways to sign in to Ferryman Code (docs/login.md). */
+export const LoginProvider = Schema.Literals(["github", "google"]).annotate({ identifier: "LoginProvider" });
+export type LoginProvider = typeof LoginProvider.Type;
+
+export const AppAuthStatus = S({
+  configured: Schema.Boolean,
+  required: Schema.Boolean,
+  signed_in: Schema.Boolean,
+  user: optionalKey(S({ id: Schema.String, name: Schema.String, email: optionalKey(Schema.String), image: optionalKey(Schema.String) })),
+  pending: optionalKey(S({ provider: LoginProvider, url: Schema.String, expires_at: Schema.String })),
+  error: optionalKey(Schema.String),
+}).annotate({ identifier: "AppAuthStatus" });
+export type AppAuthStatus = typeof AppAuthStatus.Type;
+
 export const ChatImportSourceId = Schema.Literals(["claudeAgent", "codex", "opencode", "antigravity", "cline"]).annotate({
   identifier: "ChatImportSourceId",
 });
@@ -5742,6 +5756,19 @@ export const Methods = {
     { ...req, project_id: Id, agent: Schema.String, task: Schema.NonEmptyString, model: optionalKey(Schema.String), computer: optionalKey(AutomationComputer) },
     S({ run_id: Id }),
   ),
+  /**
+   * Whether Ferryman Code asks for a sign-in, and whether this person is signed in (docs/login.md). `required` is true
+   * whenever a sign-in server is configured: then nobody gets past the login without it. With none, `configured` and
+   * `required` are false and no sign-in is asked for. `pending` is a sign-in waiting for the browser. Never carries the
+   * session token.
+   */
+  "auth.status": m({}, AppAuthStatus),
+  /** Starts signing in with GitHub or Google: answers the address to open in the browser (`pending.url`). One at a time. */
+  "auth.begin": m({ ...req, provider: LoginProvider }, AppAuthStatus),
+  /** Gives up a sign-in that is waiting for the browser. */
+  "auth.cancel": m({ ...req }, AppAuthStatus),
+  /** Signs out of Ferryman Code, here and on the sign-in server. */
+  "auth.sign_out": m({ ...req }, AppAuthStatus),
   "settings.get": m({}, Settings),
   "settings.set": m({ ...req, settings: SettingsPatch }, Settings),
   /** The app's keyboard shortcuts (Settings > Keyboard), every command with its key: defaults and the user's own. */

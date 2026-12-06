@@ -13,6 +13,8 @@ import { useNeedsYouTitle, useWorkspaceNotifications } from "../state/notificati
 import { signInUrl } from "../state/cloud.ts";
 import { SIGN_IN_LINE } from "../state/sync/web-window.ts";
 import { funnelStep } from "../state/desktop.ts";
+import { useAppAuth } from "../state/app-auth.ts";
+import { Login } from "./login/Login.tsx";
 import { WhatsNew } from "../whats-new/WhatsNew.tsx";
 import { OpenSourceCredits } from "../components/OpenSourceCredits.tsx";
 import { RuntimeLinkNotice } from "../shell/RuntimeLinkNotice.tsx";
@@ -69,6 +71,7 @@ export function FirstRunGate() {
   const status = useRuntimeSelector((v) => v.status);
   const chats = useRuntimeSelector((v) => v.workspaces.length);
   const web = useWebWindow();
+  const auth = useAppAuth();
   useWorkspaceNotifications();
   useNeedsYouTitle();
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED_KEY) === "1");
@@ -89,6 +92,10 @@ export function FirstRunGate() {
   if (web?.window.kind === "signed_out") return <SignedOut />;
   if (web?.window.kind === "loading") return <Loading />;
   if (!web && status === "unconfigured") return <ConnectScreen />;
+  // The login (docs/login.md): on every launch, before the first run and before the app, while a sign-in server is set and
+  // nobody has signed in. A moment of nothing while the runtime answers, so the app never shows and then goes.
+  if (!web && status === "connected" && client !== null && auth.status === null) return <Loading />;
+  if (!web && auth.needsLogin) return <Login auth={auth} />;
   // A desktop with nothing kept from an earlier launch opens on it while its runtime starts, never the empty shell
   // (model.ts). Settings stays reachable from the first run: an engine that needs setup is set up there. The first run
   // is a computer's own (what is signed in there, its folders): a browser window opens on New chat instead.

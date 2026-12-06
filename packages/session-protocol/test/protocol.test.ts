@@ -742,6 +742,7 @@ test("exactly the state-changing methods carry request_id", () => {
       "environment.versions",
       "environment.proposals",
       "settings.get",
+      "auth.status",
       "agent.types",
       "setup.scan",
       "cloud.status",

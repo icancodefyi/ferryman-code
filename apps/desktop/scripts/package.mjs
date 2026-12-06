@@ -401,6 +401,8 @@ const artifacts = await build({
       // Apache-2.0, MIT, and Chromium notices travel with every copy, binary ones too.
       { from: "../../LICENSE", to: "LICENSE" },
       { from: "../../NOTICE", to: "NOTICE" },
+      // The sign-in server's address (src/authConfig.ts): empty asks for no sign-in.
+      { from: "auth.json", to: "auth.json" },
       { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
       { from: "node_modules/electron/dist/LICENSE", to: "LICENSE.electron.txt" },
       { from: "node_modules/electron/dist/LICENSES.chromium.html", to: "LICENSES.chromium.html" },

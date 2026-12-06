@@ -11,7 +11,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ferryman/ui/components/select";
+import { Button } from "@ferryman/ui/components/button";
 import { Switch } from "@ferryman/ui/components/switch";
+import { useAppAuth } from "../../state/app-auth.ts";
+import { accountLine } from "../login/login-model.ts";
 import { DesktopAppSettings } from "../../components/DesktopAppSettings.tsx";
 import { showOpenSourceCredits } from "../../components/OpenSourceCredits.tsx";
 import { useRuntimeSelector } from "../../state/runtime.tsx";
@@ -19,6 +22,22 @@ import { modelStart, withDefaultModel, withModelStart } from "../../components/C
 import { NewChatModelPicker, newChatEngines, settingModel } from "./new-chat-model.tsx";
 import { CONTROL, InstructionsCard, SettingRow, SettingsCard, useSaveSettings } from "./rows.tsx";
 import { SnoozeOptionsCard } from "./SnoozeOptions.tsx";
+
+/** Who is signed in to Ferryman Code, and the way out (docs/login.md). Nothing where no sign-in is asked for. */
+function SignedInCard() {
+  const auth = useAppAuth();
+  const who = accountLine(auth.status);
+  if (who === null) return null;
+  return (
+    <SettingsCard title="Account">
+      <SettingRow label={`Signed in as ${who.name}`} description={who.email}>
+        <Button variant="secondary" onClick={() => void auth.signOut()}>
+          Sign out
+        </Button>
+      </SettingRow>
+    </SettingsCard>
+  );
+}
 
 /** Settings > General: how new chats start, what notifies you, how the inbox tidies itself, and this app. */
 export function GeneralSettings() {
@@ -28,6 +47,7 @@ export function GeneralSettings() {
   const saveTitles = useSaveSettings({ throws: true });
   return (
     <>
+      <SignedInCard />
       <SettingsCard title="New chats">
         <SettingRow
           id="default-access"

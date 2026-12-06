@@ -126,6 +126,7 @@ import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.
 import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCodeSessions.ts";
 import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
 import { loadAcpSession } from "../ferryman/acpSessions.ts";
+import { AppAuth, AuthRefused, type StoredSession } from "../ferryman/appAuth.ts";
 import { listClineSessions } from "../ferryman/clineSessions.ts";
 import { newMessages } from "../ferryman/chatIngest.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../ferryman/chatDecisions.ts";
@@ -13174,6 +13175,23 @@ export const makeHandlers = Effect.gen(function* () {
    * engine.account.*: the logins and keys the engines run on are the runtime's owner's, as its other secrets are. Another
    * person's device would otherwise sign the owner out, switch their login, or route their chats through its own key.
    */
+  // ---------------------------------------------------------- sign-in to Ferryman Code (docs/login.md)
+
+  /** The login of this app: with a sign-in server set (FERRYMAN_AUTH_URL) nobody gets past it unsigned. The session is kept in the store. */
+  const APP_SESSION_KEY = "app.auth.session";
+  const appAuth = new AppAuth({
+    url: process.env.FERRYMAN_AUTH_URL,
+    storage: {
+      load: () =>
+        Effect.runPromise(store.kvGet(APP_SESSION_KEY)).then((raw) => (raw === undefined || raw === "" ? undefined : (JSON.parse(raw) as StoredSession))),
+      save: (session) => Effect.runPromise(store.kvSet(APP_SESSION_KEY, session === undefined ? "" : JSON.stringify(session))),
+    },
+  });
+  // The kept session is read before the first answer; the server is asked after, in the background.
+  yield* Effect.promise(() => appAuth.load());
+  void appAuth.check();
+  yield* Effect.addFinalizer(() => Effect.sync(() => appAuth.dispose()));
+
   const ownersLogins = <A>(ctx: { readonly principal?: string }, run: Effect.Effect<A, ProtocolError>) =>
     secretsAllowed(ctx.principal) ? run : fail("forbidden", "these engine logins and keys belong to this runtime's owner");
 
@@ -15325,6 +15343,20 @@ export const makeHandlers = Effect.gen(function* () {
         }
         return { engines };
       }),
+    "auth.status": () => Effect.sync(() => appAuth.status()),
+    "auth.begin": (p, ctx) =>
+      ownersLogins(
+        ctx,
+        Effect.tryPromise({
+          try: () => appAuth.begin(p.provider),
+          catch: (error) =>
+            error instanceof AuthRefused
+              ? new ProtocolError({ reason: error.reason === "not_configured" ? "unsupported" : "invalid_params", message: error.message })
+              : new ProtocolError({ reason: "internal", message: "Could not start the sign-in." }),
+        }),
+      ),
+    "auth.cancel": (_p, ctx) => ownersLogins(ctx, Effect.sync(() => (appAuth.cancel(), appAuth.status()))),
+    "auth.sign_out": (_p, ctx) => ownersLogins(ctx, Effect.promise(() => appAuth.signOut())),
     "engine.scan": (_p, ctx) => ownersLogins(ctx, accounts.scan),
     "agent.add": (p, ctx) => ownersLogins(ctx, accounts.agentAdd(p)),
     "agent.remove": (p, ctx) => ownersLogins(ctx, accounts.agentRemove(p)),

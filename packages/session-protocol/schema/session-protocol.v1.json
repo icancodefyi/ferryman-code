@@ -5849,6 +5849,71 @@
         "additionalProperties": true
       }
     },
+    "auth.status": {
+      "params": {
+        "not": {
+          "type": "null"
+        }
+      },
+      "result": {
+        "$ref": "#/$defs/AppAuthStatus"
+      }
+    },
+    "auth.begin": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "provider": {
+            "$ref": "#/$defs/LoginProvider"
+          }
+        },
+        "required": [
+          "request_id",
+          "provider"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "$ref": "#/$defs/AppAuthStatus"
+      }
+    },
+    "auth.cancel": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "$ref": "#/$defs/AppAuthStatus"
+      }
+    },
+    "auth.sign_out": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "$ref": "#/$defs/AppAuthStatus"
+      }
+    },
     "settings.get": {
       "params": {
         "not": {
@@ -15691,6 +15756,71 @@
       ],
       "additionalProperties": true
     },
+    "AppAuthStatus": {
+      "type": "object",
+      "properties": {
+        "configured": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "signed_in": {
+          "type": "boolean"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "image": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        "pending": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "$ref": "#/$defs/LoginProvider"
+            },
+            "url": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "provider",
+            "url",
+            "expires_at"
+          ],
+          "additionalProperties": true
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "configured",
+        "required",
+        "signed_in"
+      ],
+      "additionalProperties": true
+    },
     "AskResponse": {
       "anyOf": [
         {
@@ -23137,6 +23267,13 @@
           ],
           "additionalProperties": true
         }
+      ]
+    },
+    "LoginProvider": {
+      "type": "string",
+      "enum": [
+        "github",
+        "google"
       ]
     },
     "MailMessage": {
