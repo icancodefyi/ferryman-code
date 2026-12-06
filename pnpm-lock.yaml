@@ -12,9 +12,6 @@ catalogs:
     '@earendil-works/pi-mcp':
       specifier: 1.4.0
       version: 1.4.0
-    '@effect/openapi-generator':
-      specifier: 4.1.2
-      version: 4.1.2
     '@effect/platform-node':
       specifier: 4.1.2
       version: 4.1.2
@@ -30,24 +27,9 @@ catalogs:
     '@napi-rs/keyring':
       specifier: 1.3.0
       version: 1.3.0
-    '@noble/curves':
-      specifier: 1.9.1
-      version: 1.9.1
-    '@noble/hashes':
-      specifier: 1.8.0
-      version: 1.8.0
-    '@oxlint/plugins':
-      specifier: 1.93.0
-      version: 1.93.0
-    '@sentry/cli':
-      specifier: 3.8.2
-      version: 3.8.2
     '@sentry/core':
       specifier: 11.10.0
       version: 11.10.0
-    '@sentry/electron':
-      specifier: 8.4.0
-      version: 8.4.0
     '@types/node':
       specifier: 24.12.4
       version: 24.12.4
@@ -63,60 +45,15 @@ catalogs:
     effect:
       specifier: 4.1.2
       version: 4.1.2
-    knip:
-      specifier: 6.44.2
-      version: 6.44.2
-    mdast-util-directive:
-      specifier: 3.1.0
-      version: 3.1.0
-    micromark-extension-directive:
-      specifier: 4.0.0
-      version: 4.0.0
-    micromark-util-character:
-      specifier: 2.1.1
-      version: 2.1.1
-    micromark-util-types:
-      specifier: 2.0.3
-      version: 2.0.3
     node-pty:
       specifier: 1.2.0-beta.15
       version: 1.2.0-beta.15
     onnxruntime-node:
       specifier: 1.22.0
       version: 1.22.0
-    oxfmt:
-      specifier: 0.70.0
-      version: 0.70.0
-    oxlint:
-      specifier: 1.93.0
-      version: 1.93.0
     playwright-core:
       specifier: 1.60.0
       version: 1.60.0
-    react:
-      specifier: 19.3.0
-      version: 19.3.0
-    react-dom:
-      specifier: 19.3.0
-      version: 19.3.0
-    rehype-raw:
-      specifier: 7.0.0
-      version: 7.0.0
-    rehype-sanitize:
-      specifier: 6.0.0
-      version: 6.0.0
-    remark-breaks:
-      specifier: 4.0.0
-      version: 4.0.0
-    remark-gfm:
-      specifier: 4.0.1
-      version: 4.0.1
-    remark-parse:
-      specifier: 11.0.0
-      version: 11.0.0
-    remark-rehype:
-      specifier: 11.1.2
-      version: 11.1.2
     rolldown:
       specifier: 1.2.14
       version: 1.2.14
@@ -135,12 +72,6 @@ catalogs:
     undici:
       specifier: 8.12.3
       version: 8.12.3
-    unified:
-      specifier: 11.0.5
-      version: 11.0.5
-    vite:
-      specifier: ^8.3.4
-      version: 8.3.8
     vitest:
       specifier: ^5.0.5
       version: 5.1.1
@@ -1181,9 +1112,6 @@ importers:
       stream-json:
         specifier: 'catalog:'
         version: 3.7.0
-      tree-sitter-wasms:
-        specifier: 0.1.13
-        version: 0.1.13
       turndown:
         specifier: 7.2.4
         version: 7.2.4
@@ -1193,9 +1121,6 @@ importers:
       unpdf:
         specifier: 1.9.0
         version: 1.9.0
-      web-tree-sitter:
-        specifier: 0.25.10
-        version: 0.25.10
       ws:
         specifier: 'catalog:'
         version: 8.22.0
@@ -9203,9 +9128,6 @@ packages:
   tr46@0.0.3:
     resolution: {integrity: sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==}
 
-  tree-sitter-wasms@0.1.13:
-    resolution: {integrity: sha512-wT+cR6DwaIz80/vho3AvSF0N4txuNx/5bcRKoXouOfClpxh/qqrF4URNLQXbbt8MaAxeksZcZd1j8gcGjc+QxQ==}
-
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
@@ -9523,14 +9445,6 @@ packages:
   web-streams-polyfill@3.3.3:
     resolution: {integrity: sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw==}
     engines: {node: '>= 8'}
-
-  web-tree-sitter@0.25.10:
-    resolution: {integrity: sha512-Y09sF44/13XvgVKgO2cNDw5rGk6s26MgoZPXLESvMXeefBf7i6/73eFurre0IsTW6E14Y0ArIzhUMmjoc7xyzA==}
-    peerDependencies:
-      '@types/emscripten': ^1.40.0
-    peerDependenciesMeta:
-      '@types/emscripten':
-        optional: true
 
   web-vitals@6.2.3:
     resolution: {integrity: sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==}
@@ -18137,8 +18051,6 @@ snapshots:
 
   tr46@0.0.3: {}
 
-  tree-sitter-wasms@0.1.13: {}
-
   trim-lines@3.0.1: {}
 
   trough@2.2.0: {}
@@ -18464,8 +18376,6 @@ snapshots:
   web-namespaces@2.0.1: {}
 
   web-streams-polyfill@3.3.3: {}
-
-  web-tree-sitter@0.25.10: {}
 
   web-vitals@6.2.3: {}
 

@@ -32,8 +32,6 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     readonly decisions?: ReadonlyArray<string>;
     /** Relay: the chat's earlier conversation held outside this thread (imported or synced from another agent). */
     readonly prior?: ReadonlyArray<PriorMessage>;
-    /** Relay: a map of the project (relay/repoMap.ts), for an agent that has not seen it. */
-    readonly repoMap?: string;
     readonly alreadyDeliveredItemIds: ReadonlySet<string>;
     readonly inject?: (
       history: ProviderAdapter.ProviderAdapterV2HistoricalContext,
@@ -82,8 +80,8 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     const decisionBlock = decisionsBlock(input.decisions ?? []);
     // The earlier conversation goes in when it fits comfortably; it never costs the handoff its place.
     const priorText = priorBlock(input.prior ?? [], Math.min(PRIOR_CHARS, Math.max(1_000, Math.floor(budget / 4))));
-    // What is carried besides the history never costs the handoff its place (relay/handoffContext.ts, shared with the memory view's preview).
-    coverage = arrangeHandoff({ note, noteFits, decisions: decisionBlock, prior: priorText, repoMap: input.repoMap ?? "", coverage }, budget, (text) => historyCost([], text)).text;
+    // What is carried besides the history never costs the handoff its place (relay/handoffContext.ts).
+    coverage = arrangeHandoff({ note, noteFits, decisions: decisionBlock, prior: priorText, coverage }, budget, (text) => historyCost([], text)).text;
     const leftIds = noteFits ? new Set(left.map((message) => message.itemId)) : new Set<string>();
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.
