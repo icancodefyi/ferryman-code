@@ -3735,6 +3735,9 @@ const BrowserInputEvent = Schema.Union([
   S({ type: Schema.Literal("dialog"), accept: Schema.Boolean, text: optionalKey(Schema.String) }),
 ]).annotate({ identifier: "BrowserInputEvent" });
 const AgentPointer = S({ workspace_id: Id, x: Schema.Number, y: Schema.Number, phase: Schema.Literals(["move", "click", "type"]), seq: Count });
+/** One decision a person recorded on a chat (Relay). */
+export const ChatDecision = S({ id: Id, text: Schema.String, at: Schema.String });
+export type ChatDecision = typeof ChatDecision.Type;
 const ws = { workspace_id: Id };
 const ses = { session_id: Id };
 /** The longest diff session.move.held shows of one held-back file, in bytes, and of all of them together. */
@@ -4850,6 +4853,14 @@ export const Methods = {
   "workspace.prewarm": m({ ...req, repo: Repo, engine: optionalKey(EngineId), options: optionalKey(TurnOptions) }, S({})),
   "workspace.get": m(ws, Workspace),
   /** The chat's title, here and on its engine thread (an agent's own rename reaches it too). */
+  /**
+   * Relay: the decisions recorded on a chat, oldest first. Only a person's explicit action adds one (nothing is guessed
+   * from the conversation); every handoff to another agent carries them.
+   */
+  "workspace.decisions": m({ ...ws }, S({ decisions: Schema.Array(ChatDecision) })),
+  /** Records a decision on a chat; the same words again add nothing (`added: false`). Refused, with a reason, when empty, over 400 characters or past 40. */
+  "workspace.decision_add": m({ ...req, ...ws, text: Schema.String }, S({ decisions: Schema.Array(ChatDecision), added: Schema.Boolean })),
+  "workspace.decision_remove": m({ ...req, ...ws, decision_id: Id }, S({ decisions: Schema.Array(ChatDecision) })),
   "workspace.rename": m({ ...req, ...ws, title: Schema.NonEmptyString }, Workspace),
   /**
    * The person's topic for the chat (Workspace.topic), on its engine thread too: into a group, out of every group

@@ -247,6 +247,171 @@
         "$ref": "#/$defs/Workspace"
       }
     },
+    "workspace.decisions": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "at"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "workspace.decision_add": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "workspace_id",
+          "text"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "at"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "added": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "decisions",
+          "added"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "workspace.decision_remove": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "request_id",
+          "workspace_id",
+          "decision_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "at"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ],
+        "additionalProperties": true
+      }
+    },
     "workspace.rename": {
       "params": {
         "type": "object",

@@ -25,6 +25,8 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     readonly providerThread: OrchestrationV2ProviderThread;
     readonly budget: number | Effect.Effect<number, BudgetError>;
     readonly deferInline?: boolean;
+    /** Relay: the decisions the person recorded on this chat; always carried, ahead of the history. */
+    readonly decisions?: ReadonlyArray<string>;
     readonly alreadyDeliveredItemIds: ReadonlySet<string>;
     readonly inject?: (
       history: ProviderAdapter.ProviderAdapterV2HistoricalContext,
@@ -70,7 +72,11 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     const { recent: messages, left } = recentForHandoff(allMessages);
     const note = relayHandoffHeader(allMessages, left.length);
     const noteFits = note !== "" && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2);
-    if (noteFits) coverage = `${note}\n\n${coverage}`;
+    const decisionBlock =
+      input.decisions === undefined || input.decisions.length === 0
+        ? ""
+        : `Decisions already made in this chat (keep to them unless the person says otherwise):\n${input.decisions.map((line) => (line.startsWith("(") ? line : `- ${line}`)).join("\n")}`;
+    coverage = [noteFits ? note : "", decisionBlock, coverage].filter((part) => part !== "").join("\n\n");
     const leftIds = noteFits ? new Set(left.map((message) => message.itemId)) : new Set<string>();
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.

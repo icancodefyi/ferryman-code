@@ -128,6 +128,7 @@ import { findAgy, inFolder, listAgySessions } from "../relay/agySessions.ts";
 import { filesFromStatus } from "../relay/chatCard.ts";
 import { newMessages } from "../relay/chatIngest.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
+import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -9506,6 +9507,9 @@ export const makeHandlers = Effect.gen(function* () {
    * Never fails the chat: a card that cannot be written is logged and the chat goes on.
    */
   const chatCardsDir = path.join(config.stateDir, "chat-cards");
+  // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
+  const decisionsDir = path.join(config.stateDir, "chat-decisions");
+  configureDecisionStore(decisionsDir);
   const refreshChatCard = (sessionId: string, cursor: number) =>
     Effect.gen(function* () {
       const record = yield* store.getBySession(sessionId);
@@ -13791,6 +13795,24 @@ export const makeHandlers = Effect.gen(function* () {
     // Shown as it is now, even while it starts.
     "workspace.get": (p) =>
       store.getWorkspace(p.workspace_id).pipe(Effect.flatMap((record) => (record ? store.withJournal(record) : fail("not_found", `no workspace ${p.workspace_id}`)))),
+    "workspace.decisions": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        return { decisions: readDecisions(decisionsDir, record.internal.threadId) };
+      }),
+    "workspace.decision_add": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const result = yield* Effect.try({ try: () => addDecision(decisionsDir, record.internal.threadId, p.text, now(), randomUUID()), catch: (cause) => new ProtocolError({ reason: "internal", message: `The decision could not be saved: ${String(cause)}` }) });
+        if (!result.ok) return yield* fail("invalid_params", result.problem);
+        return { decisions: result.decisions, added: result.added };
+      }),
+    "workspace.decision_remove": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const decisions = yield* Effect.try({ try: () => removeDecision(decisionsDir, record.internal.threadId, p.decision_id), catch: (cause) => new ProtocolError({ reason: "internal", message: `The decision could not be removed: ${String(cause)}` }) });
+        return { decisions };
+      }),
     "workspace.rename": (p) =>
       Effect.gen(function* () {
         const title = truncateCodeUnits(p.title.replace(/\s+/g, " ").trim(), 200);

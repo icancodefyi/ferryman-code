@@ -45,6 +45,7 @@ import {
   historicalMessage,
   latestNativeContextUsage,
 } from "@caveman-app/engine-core/server/handoffBudget";
+import { decisionLinesForThread } from "../relay/chatDecisions.ts";
 import { deliverContextHandoffs } from "./ContextHandoffDelivery.ts";
 import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
 import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
@@ -1357,6 +1358,7 @@ export const layer: Layer.Layer<
           resumedHandoffContext = context;
           resumedRetryHandoff = yield* prepareRetryHandoff(context);
           const fits = yield* deliverContextHandoffs({
+            decisions: decisionLinesForThread(projection.thread.id),
             handoffs: [...handoffs, ...resumedRetryHandoff],
             providerThread: { ...resumed.success, id: providerThread.id },
             budget: context.budget,
@@ -1372,6 +1374,7 @@ export const layer: Layer.Layer<
           const freshContext = handoffContextForThread(freshThread);
           const { handoff } = yield* recoveryHandoff;
           const fitsFresh = yield* deliverContextHandoffs({
+            decisions: decisionLinesForThread(projection.thread.id),
             handoffs: withRecoveryHandoff(handoff),
             providerThread: freshThread,
             budget: freshContext.budget,
@@ -1635,6 +1638,7 @@ export const layer: Layer.Layer<
       ) =>
         Effect.gen(function* () {
           const delivery = yield* deliverContextHandoffs({
+            decisions: decisionLinesForThread(projection.thread.id),
             handoffs: [...effectiveHandoffs, ...retryHandoff],
             deferInline: compact || goalCommand,
             providerThread: runningProviderThread,

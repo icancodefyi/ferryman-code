@@ -499,6 +499,30 @@ describe("handoff delivery", () => {
       assert.deepEqual(durable.delivery?.omittedItemIds, long.slice(0, 4).map((item) => item.itemId));
     }),
   );
+  it.effect("always carries the recorded decisions, even when most of the chat is left out", () =>
+    Effect.gen(function* () {
+      const long = Array.from({ length: 12 }, (_, i) => message(`item:dec-${i}`, i % 2 === 0 ? "user" : "assistant", `turn ${i} ${"x".repeat(3_500)}`));
+      const durable: OrchestrationV2ContextHandoff = { ...handoff, history: { ...handoff.history!, messages: long, omittedItems: 0 } };
+      let context = "";
+      yield* deliverContextHandoffs({
+        handoffs: [durable],
+        providerThread,
+        budget: 64_000,
+        decisions: ["We use Postgres, not MySQL: we need JSONB.", "The codename is PELICAN-7."],
+        alreadyDeliveredItemIds: new Set(),
+        inject: (value) => {
+          context = value.context;
+          return Effect.succeed(true);
+        },
+        persist: () => Effect.void,
+      });
+      assert.include(context, "Decisions already made in this chat");
+      assert.include(context, "- We use Postgres, not MySQL: we need JSONB.");
+      assert.include(context, "- The codename is PELICAN-7.");
+      // The note still leads, and the decisions sit between it and the recovery pointer.
+      assert.isBelow(context.indexOf("Where this chat is"), context.indexOf("Decisions already made"));
+    }),
+  );
   it.effect("loads the history budget only when a handoff needs delivery", () =>
     Effect.gen(function* () {
       let reads = 0;
