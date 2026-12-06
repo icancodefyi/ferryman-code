@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/toolOutputImageBytes.test.ts @ ab3a3cd1.
-import { NodeId, ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@caveman-app/protocol";
+import { NodeId, ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@ferryman/protocol";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
   toolOutputImages,
-} from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/toolOutput";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vitest";
 

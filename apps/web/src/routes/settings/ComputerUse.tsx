@@ -1,6 +1,6 @@
-import type { ComputerApp } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { ComputerApp } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Switch } from "@ferryman/ui/components/switch";
 import { PermissionState } from "../../components/ComputerPermission.tsx";
 import { missingAny, PERMISSIONS, useComputerAccess } from "../../state/computer-access.ts";
 import { useRuntimeSelector } from "../../state/runtime.tsx";

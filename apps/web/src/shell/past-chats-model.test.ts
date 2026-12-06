@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { ChatImportSource } from "@caveman-app/session-protocol";
+import type { ChatImportSource } from "@ferryman/session-protocol";
 import { notImported } from "./past-chats-model.ts";
 
 const session = (id: string, updated: string, imported = false) => ({ id, title: `chat ${id}`, created_at: updated, updated_at: updated, imported });

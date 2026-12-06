@@ -37,27 +37,27 @@ import {
   type ProviderApprovalDecision,
   type ProviderInstanceId,
   type TurnTokenUsage,
-} from "@caveman-app/protocol";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import { beforeTool } from "@caveman-app/engine-core/server/ToolGate";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { type McpProviderSessionConfig, mcpHubUrl } from "@caveman-app/engine-core/server/mcpSession";
+} from "@ferryman/protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import { beforeTool } from "@ferryman/engine-core/server/ToolGate";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { type McpProviderSessionConfig, mcpHubUrl } from "@ferryman/engine-core/server/mcpSession";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import { UI_PROOF_INSTRUCTIONS } from "@caveman-app/engine-core/server/runtimeInstructions";
+} from "@ferryman/engine-core/server/adapterDriver";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import { UI_PROOF_INSTRUCTIONS } from "@ferryman/engine-core/server/runtimeInstructions";
 import { isHarnessNote, runtimeInstructionBlocks, runtimeTextChoice, type RuntimeTextChoice } from "./runtimeText.ts";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
-import { compileIgnore } from "@caveman-app/shared/ignorePaths";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
+import { compileIgnore } from "@ferryman/shared/ignorePaths";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 import { CREDITS_LIMIT_CODE, CREDITS_PROVIDER, creditsRefusal } from "./credits.ts";
 import { classicRunMessages } from "./journal.ts";
 import type { Api, Model, ModelThinkingLevel, MutableModels, StreamOptions } from "@earendil-works/pi-ai";
@@ -124,7 +124,7 @@ import { expandSkillMentions } from "./skillMentions.ts";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
+} from "@ferryman/engine-core/server/attachmentPrompt";
 
 export const CAVEMAN_PROVIDER = ProviderDriverKind.make("caveman");
 const DEFAULT_CAVEMAN_SETTINGS = Schema.decodeSync(CavemanSettings)({});

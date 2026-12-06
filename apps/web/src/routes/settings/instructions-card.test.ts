@@ -2,7 +2,7 @@
 // text at once and takes it back when settings.set is refused, and what the person typed must survive that.
 import { button, click, deferred, mount, rendered, settle, type } from "./browser.fixture.ts";
 
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import * as React from "react";
 import { createElement, useMemo, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";

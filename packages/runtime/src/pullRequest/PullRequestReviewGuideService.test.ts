@@ -23,8 +23,8 @@ import {
   type ServerProvider,
   TextGenerationError,
   ThreadId,
-} from "@caveman-app/protocol";
-import type { ReviewGuideGenerationInput } from "@caveman-app/engine-core/server/textGeneration";
+} from "@ferryman/protocol";
+import type { ReviewGuideGenerationInput } from "@ferryman/engine-core/server/textGeneration";
 
 import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";

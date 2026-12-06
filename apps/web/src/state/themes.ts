@@ -5,7 +5,7 @@
 // palette recolours the whole app. Modelled on upstream theme library
 // (apps/web/src/themePalette.ts), with a smaller palette shape.
 import { WALLPAPERS, type WallpaperArtwork } from "./wallpaper-catalog.ts";
-import type { CustomTheme, ThemePalette } from "@caveman-app/session-protocol";
+import type { CustomTheme, ThemePalette } from "@ferryman/session-protocol";
 
 export type ThemeAppearance = "dark" | "light";
 

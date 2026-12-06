@@ -22,7 +22,7 @@ import {
   type Session,
   type SessionEvent,
   type Workspace,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import type { FakeSocket, SocketPeer } from "./fake-socket.ts";
 import { AT, chief as chiefProfile, workspace, type RuntimeFixture } from "./fixtures.ts";

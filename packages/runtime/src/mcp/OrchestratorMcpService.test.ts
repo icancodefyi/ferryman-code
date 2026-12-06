@@ -26,8 +26,8 @@ import {
   type OrchestrationV2ServerCommand,
   type OrchestrationV2ThreadProjection,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
+} from "@ferryman/protocol";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -69,9 +69,9 @@ import { SubagentAuto, type PoolTarget, type RouteAnswer, type RouteOutcome, typ
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import { BuilderError, Builders, type BuilderComputers, type BuilderStart } from "../session-protocol/builders.ts";
 import { MacMail, MacMailError } from "../session-protocol/macMail.ts";
-import type { SubagentRunner } from "@caveman-app/session-protocol";
+import type { SubagentRunner } from "@ferryman/session-protocol";
 import type { ProjectionRecordFilter } from "../orchestration-v2/ProjectionStore.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const layerOrchestratorService = OrchestratorMcpService.layer.pipe(
   Layer.provide(Layer.mock(ThreadLaunchService.ThreadLaunchService)({})),

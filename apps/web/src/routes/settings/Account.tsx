@@ -1,6 +1,6 @@
-import type { AccountSummary } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Tag } from "@caveman-app/ui/components/tag";
+import type { AccountSummary } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Tag } from "@ferryman/ui/components/tag";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { useRemoteControl } from "../../components/RemoteControl.tsx";

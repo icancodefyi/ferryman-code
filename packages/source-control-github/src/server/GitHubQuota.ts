@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), packages/source-control-github/src/server/GitHubQuota.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 
 /** The share of each quota a background read leaves for a user's next click. */
 const RESERVE_RATIO = 0.1;
@@ -72,7 +72,7 @@ export class GitHubQuota extends Context.Service<
       headers: Readonly<Record<string, string | undefined>>,
     ) => Effect.Effect<void>;
   }
->()("@caveman-app/source-control-github/server/GitHubQuota") {}
+>()("@ferryman/source-control-github/server/GitHubQuota") {}
 
 const make = Effect.gen(function* () {
   const snapshots = yield* Ref.make<ReadonlyMap<string, QuotaSnapshot>>(new Map());

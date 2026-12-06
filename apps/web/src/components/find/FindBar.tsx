@@ -1,8 +1,8 @@
 // The find bar at the top right of a chat or a panel (⌘F): type to find, ↵ / ⇧↵ (or ⌘G / ⇧⌘G) step through the matches,
 // esc closes and hands focus back to the chat's box. Layout .
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef } from "react";
 import { isComposing } from "../../panels/chrome.tsx";
 import { hitCount } from "./chat-find.ts";

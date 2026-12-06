@@ -7,16 +7,16 @@ import {
   ProviderThreadId,
   ThreadId,
   type OrchestrationV2ThreadProjection,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
 import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
-import { acpSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+import { acpSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import * as ProviderSwitch from "./ProviderSwitchService.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const driver = ProviderDriverKind.make("codex");
 const currentInstanceId = ProviderInstanceId.make("codex_primary");

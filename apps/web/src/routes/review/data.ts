@@ -1,8 +1,8 @@
 // The Review page's reads: one cache for the whole app (module level), so leaving a pull request and coming back, or
 // hovering a queue row first, paints at once. Each read is deduped while in flight and shown stale while it
 // refreshes; a write invalidates what it touched. Polls only a guide that is being written.
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { PrDetail, PrDiscussionItem, PrGuideResult, PrSummary } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { PrDetail, PrDiscussionItem, PrGuideResult, PrSummary } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { DiffFile } from "../../panels/diff/parsePatch.ts";
 import { prKey, type PrAddress } from "./model.ts";

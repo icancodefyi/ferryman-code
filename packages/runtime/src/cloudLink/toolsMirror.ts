@@ -10,7 +10,7 @@ import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { PluginMcpServer } from "@caveman-app/engine-core/server/SessionPlugins";
+import type { PluginMcpServer } from "@ferryman/engine-core/server/SessionPlugins";
 
 import { SANDBOX_LAUNCHER } from "../plugins/resolve.ts";
 import { toolsCommand, toolsRun } from "./tools.ts";

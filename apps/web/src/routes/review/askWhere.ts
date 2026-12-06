@@ -2,7 +2,7 @@
 // the person's Cloud computers that holds the repository (through Cloud's relay; the computer's runtime reads the
 // pull request through Cloud and fetches its head), or a new Cloud computer for the repository (it opens on the
 // Cloud page, which starts the chat once the computer runs).
-import type { Params, PrSummary } from "@caveman-app/session-protocol";
+import type { Params, PrSummary } from "@ferryman/session-protocol";
 import type { PendingStart } from "../../state/cloud.ts";
 import type { ChatListSnapshot } from "../../state/sync/chat-list.ts";
 import { liveRuntimes } from "../../state/sync/chats-view.ts";

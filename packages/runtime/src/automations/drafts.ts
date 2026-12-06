@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { Scope } from "@caveman-app/automations";
+import type { Scope } from "@ferryman/automations";
 
 export interface Worktree {
   /** The worktree's top folder. */

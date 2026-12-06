@@ -3,10 +3,10 @@
 // Session Protocol's usage for the turn is all of it, not its first call's.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import type { OrchestrationV2DomainEvent } from "@caveman-app/protocol";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
-import { readProviderReplayTranscript } from "@caveman-app/engine-testing/replayTranscript";
+import type { OrchestrationV2DomainEvent } from "@ferryman/protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
+import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Effect from "effect/Effect";
 
 import {

@@ -6,7 +6,7 @@ import {
   type ComposerContextRecord,
   type ElementContextDetails,
   type KnownComposerContextRecord,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 /**
  * Canonical inline reference: `[label](t3-context://v1/<kind>/<contextId>)`, or the image
@@ -338,10 +338,10 @@ export function projectComposerContextForProvider(input: {
 
 /** Preserve context bindings when uploads become thread-owned attachments. */
 export function remapComposerContextAttachments(
-  context: import("@caveman-app/protocol").OrchestrationMessageContext | undefined,
+  context: import("@ferryman/protocol").OrchestrationMessageContext | undefined,
   before: ReadonlyArray<{ readonly id?: string | undefined }>,
   after: ReadonlyArray<{ readonly id: string }>,
-): import("@caveman-app/protocol").OrchestrationMessageContext | undefined {
+): import("@ferryman/protocol").OrchestrationMessageContext | undefined {
   if (context === undefined) return undefined;
   const ids = new Map(
     before.flatMap((attachment, index) => {

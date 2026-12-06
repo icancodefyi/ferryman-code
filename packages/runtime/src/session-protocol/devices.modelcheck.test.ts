@@ -9,7 +9,7 @@
 // done, then the event loop idle), so one step is one event.
 import { createDecipheriv, KeyObject } from "node:crypto";
 
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import {
   DEVICE_CALL_MAX_AGE_MS,
   DEVICE_CALL_SKEW_MS,
@@ -27,7 +27,7 @@ import {
   type ChannelKeys,
   type DeviceKey,
   type DeviceList,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

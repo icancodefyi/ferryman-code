@@ -1,7 +1,7 @@
 // The running turn's live end: the "Working for" header is often scrolled away, and a running tool can sit
 // above its output, screenshots or doc cards, so the bottom of the transcript says Working until the turn ends.
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

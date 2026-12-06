@@ -1,4 +1,4 @@
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { openSurface } from "../store.ts";
 import { agentUsed, endUse } from "./float.ts";
 import { computerSource } from "./source.ts";

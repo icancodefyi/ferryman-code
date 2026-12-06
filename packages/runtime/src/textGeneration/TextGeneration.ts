@@ -2,12 +2,12 @@
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import type { ProviderInstanceId } from "@caveman-app/protocol";
-import type { ProviderTextGeneration } from "@caveman-app/engine-core/server/textGeneration";
-import { TextGenerationError } from "@caveman-app/protocol";
+import type { ProviderInstanceId } from "@ferryman/protocol";
+import type { ProviderTextGeneration } from "@ferryman/engine-core/server/textGeneration";
+import { TextGenerationError } from "@ferryman/protocol";
 
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as ThreadTitleLinks from "./ThreadTitleLinks.ts";
 
@@ -24,7 +24,7 @@ export type {
   ReviewGuideGenerationResult,
   ThreadTitleGenerationInput,
   ThreadTitleGenerationResult,
-} from "@caveman-app/engine-core/server/textGeneration";
+} from "@ferryman/engine-core/server/textGeneration";
 
 /**
  * TextGeneration - Service tag for commit and change request text generation.

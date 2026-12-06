@@ -1,17 +1,17 @@
 // Ported from T3 Code (MIT), packages/provider-acp/src/server/nativeLogging.ts @ ab3a3cd1.
-import type { ProviderDriverKind, ThreadId } from "@caveman-app/protocol";
-import { causeErrorTag, errorTag } from "@caveman-app/shared/observability";
+import type { ProviderDriverKind, ThreadId } from "@ferryman/protocol";
+import { causeErrorTag, errorTag } from "@ferryman/shared/observability";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import type * as EffectAcpProtocol from "@caveman-app/effect-acp/protocol";
+import type * as EffectAcpProtocol from "@ferryman/effect-acp/protocol";
 
-import type * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import type * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
-} from "@caveman-app/engine-core/server/nativeProtocolLogging";
+} from "@ferryman/engine-core/server/nativeProtocolLogging";
 import type * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 
 const transientProtocolUpdates = new Set(["agent_message_chunk", "agent_thought_chunk"]);

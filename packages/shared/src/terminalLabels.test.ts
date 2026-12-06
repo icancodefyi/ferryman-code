@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/shared/src/terminalLabels.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "vitest";
 
-import type { TerminalSummary } from "@caveman-app/protocol";
-import { DEFAULT_TERMINAL_ID, TerminalOpenInput } from "@caveman-app/protocol";
+import type { TerminalSummary } from "@ferryman/protocol";
+import { DEFAULT_TERMINAL_ID, TerminalOpenInput } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 
 import { getTerminalLabel, nextTerminalId, resolveTerminalSessionLabel } from "./terminalLabels.ts";

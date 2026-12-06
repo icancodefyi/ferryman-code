@@ -8,7 +8,7 @@
 // computer writes it at a time; a chat that can't go stops its turn here. Every other synced chat's copy is flushed.
 // The Mac gives seconds, so the budget is all the lid waits; a working chat the runtime did not answer for (signed
 // out of Caveman Cloud) stops its turn here. Electron-free, so it tests without Electron; main.ts calls it.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 
 /** The lid's whole budget before the Mac sleeps. */
 export const LID_BUDGET_MS = 3_000;

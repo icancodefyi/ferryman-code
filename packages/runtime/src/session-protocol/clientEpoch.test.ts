@@ -3,8 +3,8 @@
 // reset before anything is shown, and a durable outbox's send after a reload runs once. Nothing stale survives.
 import * as fs from "node:fs";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect, memoryOutbox } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect, memoryOutbox } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

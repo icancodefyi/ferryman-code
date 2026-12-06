@@ -10,8 +10,8 @@ import { execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { isReservedEnvName } from "@caveman-app/session-protocol";
-import { findGitBash } from "@caveman-app/shared/posixShell";
+import { isReservedEnvName } from "@ferryman/session-protocol";
+import { findGitBash } from "@ferryman/shared/posixShell";
 import { parse as parseYaml } from "yaml";
 
 import { openNoFollowSync } from "../openNoFollow.ts";

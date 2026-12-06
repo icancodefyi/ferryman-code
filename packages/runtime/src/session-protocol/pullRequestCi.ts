@@ -3,7 +3,7 @@
 // same two reads environment.ci makes (environmentCi.ts ciStatus: commit statuses and check runs). Each side's answer
 // is kept a couple of minutes, and a base's is shared by every pull request into it, so a board of ten red pull
 // requests into main costs one read of main. Also the re-run: the failed jobs of each failed Actions run on a head.
-import type { EnvironmentCi, PullRequest } from "@caveman-app/session-protocol";
+import type { EnvironmentCi, PullRequest } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { ciStatus } from "./environmentCi.ts";

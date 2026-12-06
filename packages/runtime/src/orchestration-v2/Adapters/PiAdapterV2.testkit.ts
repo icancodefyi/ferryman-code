@@ -5,7 +5,7 @@ import {
   type ProviderInstanceEnvironment,
   type ProviderReplayTranscript,
   type ProviderReplayEntry as ProviderReplayEntryType,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,12 +15,12 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { ProviderAdapterDriverCreateError } from "@caveman-app/engine-core/server/adapterDriver";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { ProviderAdapterDriverCreateError } from "@ferryman/engine-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import { PI_PROVIDER, PiAdapterV2Driver } from "@caveman-app/provider-pi/server";
+import { PI_PROVIDER, PiAdapterV2Driver } from "@ferryman/provider-pi/server";
 
 export const PI_RPC_REPLAY_PROTOCOL = "pi.rpc-jsonl";
 export const PI_REPLAY_ANY = "<any>";

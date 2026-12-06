@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/fixtures/tool_call_read_only_on_request/output.ts @ ab3a3cd1.
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2TurnItem, ProviderReplayTranscript } from "@caveman-app/protocol";
+import type { OrchestrationV2TurnItem, ProviderReplayTranscript } from "@ferryman/protocol";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
 import {

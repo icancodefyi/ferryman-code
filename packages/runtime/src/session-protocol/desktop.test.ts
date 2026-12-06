@@ -6,7 +6,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Scope from "effect/Scope";

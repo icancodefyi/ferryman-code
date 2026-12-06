@@ -1,6 +1,6 @@
 // After a goodbye nothing else is said, and the Chief's reply read out is not written twice: the real call (makeVoice)
 // on the real Deepgram adapter, its 1 s tick running, with the runtime around it (store, board, clock) stood in for.
-import type { ChiefBoard } from "@caveman-app/session-protocol";
+import type { ChiefBoard } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as PubSub from "effect/PubSub";

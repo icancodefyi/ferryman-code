@@ -2,12 +2,12 @@
 // cost); then anything waiting on you (an approval, a draft to post) and why it failed; then the step's own chat, in
 // the chat's own transcript, live while it runs. A run of several steps picks the step above the thread. The run is
 // asked again every 2 s while it runs; its chat streams on its own.
-import type { Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Response } from "@caveman-app/ui/ai/response";
-import { Icon, ArrowUpRight01Icon, Cancel01Icon, LinkSquare02Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Response } from "@ferryman/ui/ai/response";
+import { Icon, ArrowUpRight01Icon, Cancel01Icon, LinkSquare02Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { Transcript } from "../../components/Transcript.tsx";
@@ -20,7 +20,7 @@ import { GateCard } from "./CloudParts.tsx";
 import { message, refresh, useRun } from "./data.ts";
 import { StateGlyph } from "./marks.tsx";
 import { attemptModel, DECISION_WORD, duration, isLive, liveAttempt, money, REASON, RUN_WORD, runWho, span, ago, threadOf, type Check, type RunRecord } from "./model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export function RunThread({ runId }: { runId: string }) {
   const run = useRun(runId);

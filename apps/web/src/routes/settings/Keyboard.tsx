@@ -1,4 +1,4 @@
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useState } from "react";
 import { formatChord, IS_DESKTOP, IS_MAC } from "../../panels/chrome.tsx";
 import { Keys, fixedShortcuts } from "../../shell/ShortcutHelp.tsx";

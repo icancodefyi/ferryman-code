@@ -5,7 +5,7 @@ import * as path from "node:path";
 
 import { execFileSync } from "node:child_process";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { afterAll, expect, test } from "vitest";
 

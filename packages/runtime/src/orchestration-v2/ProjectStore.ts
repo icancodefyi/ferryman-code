@@ -8,9 +8,9 @@ import {
   ProjectId,
   ProjectScript,
   ThreadEnvMode,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

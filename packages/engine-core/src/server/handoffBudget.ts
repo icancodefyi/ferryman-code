@@ -8,7 +8,7 @@ import type {
   OrchestrationV2HistoricalMessage,
   OrchestrationV2ProviderThread,
   OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as Config from "effect/Config";
 

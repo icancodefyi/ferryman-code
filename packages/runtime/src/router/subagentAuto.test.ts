@@ -2,9 +2,9 @@
 // every fallback, the time box, and outcomes posted once. Never a real Cloud or key.
 import * as http from "node:http";
 
-import type { ServerProvider } from "@caveman-app/protocol";
-import type { SubagentRunner } from "@caveman-app/session-protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import type { ServerProvider } from "@ferryman/protocol";
+import type { SubagentRunner } from "@ferryman/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";

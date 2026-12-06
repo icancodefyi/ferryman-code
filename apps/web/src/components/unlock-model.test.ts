@@ -1,4 +1,4 @@
-import type { AccountSummary, CodeOffer } from "@caveman-app/session-protocol";
+import type { AccountSummary, CodeOffer } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import offer from "../routes/settings/code-plans-offer.fixture.json";
 import { planDollars, PRIVATE_WORDS } from "../routes/settings/plan-dollars.fixture.ts";

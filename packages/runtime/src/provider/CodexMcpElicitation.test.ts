@@ -2,7 +2,7 @@
 import * as NodeAssert from "node:assert/strict";
 
 import { describe, it } from "vitest";
-import type * as EffectCodexSchema from "@caveman-app/codex-app-server/schema";
+import type * as EffectCodexSchema from "@ferryman/codex-app-server/schema";
 
 import { describeMcpElicitation, toMcpElicitationResponse } from "./CodexMcpElicitation.ts";
 

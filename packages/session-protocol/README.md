@@ -1,6 +1,6 @@
 # Session Protocol v1
 
-`@caveman-app/session-protocol` is the wire contract between Caveman Code
+`@ferryman/session-protocol` is the wire contract between Caveman Code
 clients (web app, desktop app, `caveman code`, Cloud's relay) and the runtime
 that runs on each computer. Its only dependency is `effect`.
 
@@ -189,7 +189,7 @@ reconnect, which is what the bundled client does.
 | `editor.list()` / `editor.open(path, line?, editor?, reveal?)` | The editors installed on the runtime's computer (T3's discovery) and whether it can reveal a file; open a workspace file in one at a line (only where the editor takes a line), or select it in the file manager. `unsupported` when the editor isn't installed. |
 | `term.list` / `term.attach` / `term.detach` | Terminals outlive clients. `term.attach` subscribes this connection and returns recent scrollback; `term.detach` stops the flow, never the process. Only `term.close` ends a terminal. |
 | `tool.diff` | One file-change step's recorded change, read when the person opens it (the Changes panel's step view), never journaled: the engine's `diff` (unified or git patch, a bare hunk, or an added or deleted file's content), else `before`/`after`, and the `changes` it names, with `root_path`, the chat's folder on the computer that recorded it (any computer, Cloud ones included), for reading its absolute paths relative to it. Bounded per text (256 KB, marked when cut). `not_found` for any other step. |
-| `tool.watch` / `tool.unwatch` | A running command's output as it prints, for a tool row on screen: `tool.live {workspace_id, item_id, kind, text, truncated, running}` frames to this connection, from the command's bounded tail (`replace`) then appends, until the frame with `running: false` or `tool.unwatch`. Feed `text` through `appendTerminalOutput` (`@caveman-app/shared/terminalOutput`). Secret values are masked. Not stored; `tool.output` and `tool.done` still carry the final output. |
+| `tool.watch` / `tool.unwatch` | A running command's output as it prints, for a tool row on screen: `tool.live {workspace_id, item_id, kind, text, truncated, running}` frames to this connection, from the command's bounded tail (`replace`) then appends, until the frame with `running: false` or `tool.unwatch`. Feed `text` through `appendTerminalOutput` (`@ferryman/shared/terminalOutput`). Secret values are masked. Not stored; `tool.output` and `tool.done` still carry the final output. |
 | `suggestion.watch` / `suggestion.unwatch` | The engine's guess at the person's next message in a workspace's chat (`Settings.prompt_suggestions`, off unless turned on): `suggestion.live {workspace_id, run_id, text}` frames to this connection, now and at each change, until `suggestion.unwatch`. The Caveman engine, Claude Agent and Codex make one after a completed turn; `text` is null once the chat sends again, or when there is none. The empty composer shows it and Tab takes it. Not stored. |
 | `browser.navigate` / `.history` / `.control` / `.input`, notifications `browser.state`, `browser.pointer` | Live browser control. Coordinates are the page's CSS pixels: the space of `browser.frame`'s `width` and `height`, not the JPEG's own pixels, which can differ. `browser.control` hands the browser to the user or back; while the user holds it the agent's browser tools wait or fail with `user_in_control`, and only that connection may send `browser.input` (events batched per animation frame, modifiers as a CDP bitmask). A page's alert, confirm, prompt or leave-page check rides on `browser.state` as `dialog`; the page waits until the connection holding control answers with a `browser.input` event `{type: "dialog", accept, text?}`, or, once nobody holds the browser, the agent does. As in a browser, pointer, wheel, key and text input sent meanwhile never reaches the page, then or once the dialog is answered. `browser.input` answers once its input is on its way, not when the page has taken it. `browser.pointer` is the agent's cursor for the overlay. |
 | Live view rules | Turning a screencast on (`browser.screencast` / `computer.screencast` with `enabled: true`) sends the current `*.state` and one frame right away, since a static page may never repaint. Control returns to the agent when the connection that took it drops. One live viewer per screen per connection: a second view of the same screen on one connection replaces the first. `browser.history` with `action: "reload"` and `ignore_cache: true` is a hard reload. |
@@ -754,7 +754,7 @@ or `MIN_RUNTIME_REVISION` if this client would break against older runtimes.
 ## Client
 
 ```ts
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 
 // The token may be a string or a function, called before every attempt.
 const client = connect(runtimeUrl, () => relayToken(), (state, error) => show(state, error));

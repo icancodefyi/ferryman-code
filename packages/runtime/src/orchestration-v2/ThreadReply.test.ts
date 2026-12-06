@@ -5,7 +5,7 @@ import {
   type OrchestrationV2ThreadProjection,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 
 import { answeringRun, threadReplyText } from "./ThreadReply.ts";

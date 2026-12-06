@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/DispatchModeLimit.ts @ ab3a3cd1.
-import type { ProviderInteractionMode, RuntimeMode, ThreadId } from "@caveman-app/protocol";
+import type { ProviderInteractionMode, RuntimeMode, ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Ref from "effect/Ref";
 

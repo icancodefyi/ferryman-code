@@ -8,8 +8,8 @@ import * as NodeNet from "node:net";
 import * as NodePath from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pickEnv } from "@caveman-app/shared/processEnv";
-import { killProcessTree, killProcessTreeAsync } from "@caveman-app/shared/processTree";
+import { pickEnv } from "@ferryman/shared/processEnv";
+import { killProcessTree, killProcessTreeAsync } from "@ferryman/shared/processTree";
 import * as Context from "effect/Context";
 
 import { awaitingClaim } from "../cloudLink/identity.ts";

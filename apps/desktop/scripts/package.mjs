@@ -33,7 +33,7 @@
 // folder, since a clean Windows has none.
 //
 // The runtime ships as <resources>/runtime (Contents/Resources on macOS, <install dir>/resources on Windows):
-// the bundle from `pnpm --filter @caveman-app/runtime build` plus Node itself (`runtime/node`, `node.exe` on
+// the bundle from `pnpm --filter @ferryman/runtime build` plus Node itself (`runtime/node`, `node.exe` on
 // Windows), which runs it, and the pinned caveman-proxy, caveman-mcp and caveman-engine (`runtime/bin`,
 // packages/runtime/scripts/cavemanBinaries.ts) its chats run through. A separate Node lets the runAsNode fuse
 // be off: the Electron binary never acts as Node, and the runtime's own children (plugin launcher, ACP bridge)
@@ -129,7 +129,7 @@ run(process.execPath, ["scripts/build.mjs"]);
 const symbols = Boolean(process.env.SENTRY_AUTH_TOKEN);
 if (symbols) process.env.CAVEMAN_SOURCEMAPS = "1";
 // Builds apps/web too: dist/client is the app's only copy of the web client.
-run("pnpm", ["--filter", "@caveman-app/runtime", "build"]);
+run("pnpm", ["--filter", "@ferryman/runtime", "build"]);
 
 const env = process.env;
 const AZURE = [
@@ -375,7 +375,7 @@ const artifacts = await build({
   // Never from here, and never implicitly because CI is set.
   publish: "never",
   config: {
-    // Windows installs into %LOCALAPPDATA%\Programs\<name>: a plain name, not the workspace's @caveman-app/desktop.
+    // Windows installs into %LOCALAPPDATA%\Programs\<name>: a plain name, not the workspace's @ferryman/desktop.
     ...(version || win ? { extraMetadata: { ...(version ? { version } : {}), ...(win ? { name: "caveman-code" } : {}) } } : {}),
     // Written into app-update.yml for src/updates/DesktopUpdates.ts: public files, read with no login, the Stable
     // feed in every build (Nightly is derived from it). None in a --local build, so its updater stays off, nor in an

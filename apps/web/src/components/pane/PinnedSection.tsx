@@ -1,8 +1,8 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, PinIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, PinIcon } from "@ferryman/ui/icons/huge";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { registerDropTarget, useDrag, type DragPayload } from "../../panes/drag.ts";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { pinnedChats } from "../../state/inbox-state.ts";
 import type { WorkspaceView } from "../../state/model.ts";
 import { useInbox } from "../../shell/InboxItems.tsx";

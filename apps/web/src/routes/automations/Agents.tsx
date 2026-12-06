@@ -1,11 +1,11 @@
 // Agents (/automations/agents): every project's own agent files (`.caveman/agents/*.md`) in the list column, each with
 // the version Caveman Cloud runs; one open on the right (/automations/agents/:projectId/:name) shows its engine, model
 // and file, edited in place, with Publish. Nothing open: New agent, which opens a chat that writes one.
-import { Button } from "@caveman-app/ui/components/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { EngineLogo, shortModel } from "@caveman-app/ui/components/runner-badge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, MoreHorizontalIcon, UserGroupIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { EngineLogo, shortModel } from "@ferryman/ui/components/runner-badge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, MoreHorizontalIcon, UserGroupIcon } from "@ferryman/ui/icons/huge";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ProjectBadge, useLastProject } from "../../components/ProjectPicker.tsx";
@@ -21,7 +21,7 @@ import { CodeEditor } from "./FileTab.tsx";
 import { ChangedOnDisk, useFileBuffer, useLeaveGuard, useLiveCheck, useSaveKey } from "./Form.tsx";
 import { Bar, Column, ColumnCard, ColumnEmpty, ColumnSkeleton, Page, Pane, PaneHeader } from "../../components/ListFrame.tsx";
 import { Frame } from "./Frame.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** What the page knows of Cloud: reachable, not served by this runtime, or refused (signed out) with why. */
 export type CloudReach = { readonly kind: "loading" } | { readonly kind: "ok"; readonly agents: ReadonlyArray<PublishedAgent> } | { readonly kind: "unavailable" } | { readonly kind: "error"; readonly message: string };

@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { DEFAULT_SERVER_SETTINGS } from "@caveman-app/protocol";
+import { DEFAULT_SERVER_SETTINGS } from "@ferryman/protocol";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { loadPlugin, readMarketplace } from "./load.ts";

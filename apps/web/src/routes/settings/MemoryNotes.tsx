@@ -2,13 +2,13 @@
 // Notes for you (every repository) and for one project; search, edit (an edit is Told), pin, forget with Undo,
 // and where each was learned. The chat shows memory when it acts; this is where to find a note later. Spend
 // never shows here.
-import type { MemoryNote } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input, SearchField } from "@caveman-app/ui/components/input";
-import { Tag } from "@caveman-app/ui/components/tag";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Textarea } from "@caveman-app/ui/components/textarea";
-import { Icon, Add01Icon, PinIcon, PinOffIcon, Undo02Icon } from "@caveman-app/ui/icons/huge";
+import type { MemoryNote } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input, SearchField } from "@ferryman/ui/components/input";
+import { Tag } from "@ferryman/ui/components/tag";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Textarea } from "@ferryman/ui/components/textarea";
+import { Icon, Add01Icon, PinIcon, PinOffIcon, Undo02Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";

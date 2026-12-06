@@ -1,6 +1,6 @@
 // The Chief's work, as its Work tab shows it (work.tsx): each board item with its number (CH-12), where it stands,
 // and the chats doing it under it. Pure, so the List, the Board and the Library read one model.
-import type { ChiefChangeSet, ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefChangeSet, ChiefItem } from "@ferryman/session-protocol";
 import type { PullRequestView, WorkspaceView } from "../../state/model.ts";
 import type { AtWork } from "../../state/now.ts";
 

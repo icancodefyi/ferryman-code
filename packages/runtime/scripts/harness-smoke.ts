@@ -14,7 +14,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const bin = path.join(here, "..", "src", "bin.ts");

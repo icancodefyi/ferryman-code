@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/model-check",
+  "name": "@ferryman/model-check",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -27,7 +27,7 @@
     }
   },
   "devDependencies": {
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
     "typescript": "catalog:",

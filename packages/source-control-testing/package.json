@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/source-control-testing",
+  "name": "@ferryman/source-control-testing",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,9 +14,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
-    "@caveman-app/source-control-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
+    "@ferryman/source-control-core": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@
 import {
   threadPullRequestKeysEqual,
   threadPullRequestsOf,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 import {
   ChatAttachment,
   OrchestrationMessageContext,
@@ -21,10 +21,10 @@ import {
   ThreadLinkedPullRequest,
   ThreadPullRequestLink,
   TurnItemId,
-} from "@caveman-app/protocol";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
+} from "@ferryman/protocol";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import * as Cause from "effect/Cause";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -35,7 +35,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 import { PendingTranscriptAttachments } from "../AttachmentHistory.ts";
 import * as EventSink from "../EventSink.ts";
-import { randomUuidV4 } from "@caveman-app/engine-core/server/randomUuid";
+import { randomUuidV4 } from "@ferryman/engine-core/server/randomUuid";
 
 const IMPORT_EVENT_PREFIX = "migration:v1";
 const TRANSCRIPT_EVENT_BATCH_SIZE = 100;

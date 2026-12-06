@@ -6,8 +6,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import { cascadeRebaseStack } from "@caveman-app/source-control-github/server/githubStackRebase";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import { cascadeRebaseStack } from "@ferryman/source-control-github/server/githubStackRebase";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

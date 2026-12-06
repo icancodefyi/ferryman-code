@@ -1,22 +1,22 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/acpSupport.ts @ 13aa882c22.
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   type ProviderApprovalOption,
   ProviderDriverKind,
   type RuntimeMode,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { GrokSettings } from "../settings.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { normalizeModelSlug } from "@caveman-app/shared/model";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { normalizeModelSlug } from "@ferryman/shared/model";
 
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import { makeXAiPromptCompletionRuntime } from "./xaiAcpExtension.ts";
 
 const GROK_API_KEY_ENV = "XAI_API_KEY";

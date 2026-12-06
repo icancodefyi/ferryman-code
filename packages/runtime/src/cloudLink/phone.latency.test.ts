@@ -9,14 +9,14 @@
 // trips to both columns alike.
 import { randomBytes } from "node:crypto";
 
-import { connect, type Client } from "@caveman-app/session-protocol";
+import { connect, type Client } from "@ferryman/session-protocol";
 import {
   channelKeys,
   ephemeralKey,
   helloPayload,
   openFrame,
   sealFrame,
-} from "@caveman-app/session-protocol/devices";
+} from "@ferryman/session-protocol/devices";
 import { afterEach, expect, test } from "vitest";
 
 import { phoneCloud } from "../../../../apps/mobile/src/live/cloud.ts";

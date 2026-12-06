@@ -9,9 +9,9 @@
 //   merge     Merge pressed: the confirmation, squash and merge
 //   merged    the merge confirmed: Cloud merged it, and the pull request reads merged
 //   github    GitHub not connected: Connect GitHub with its button
-import type { PrDetail, PrDiscussionItem, PrSummary } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { PrDetail, PrDiscussionItem, PrSummary } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";

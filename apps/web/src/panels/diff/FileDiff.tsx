@@ -9,12 +9,12 @@
 // 100-file change opens at the cost of its first few files. Rows are parsed
 // once per file object; a large file starts collapsed behind "Show N lines".
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { textDirection } from "@caveman-app/ui/ai/text-direction";
-import { CODE_THEME } from "@caveman-app/ui/ai/code-block";
-import { languageFromPath, useHighlightedCode } from "@caveman-app/ui/ai/highlight";
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { Icon, ArrowDataTransferHorizontalIcon, ArrowRight01Icon, FileTextIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { textDirection } from "@ferryman/ui/ai/text-direction";
+import { CODE_THEME } from "@ferryman/ui/ai/code-block";
+import { languageFromPath, useHighlightedCode } from "@ferryman/ui/ai/highlight";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { Icon, ArrowDataTransferHorizontalIcon, ArrowRight01Icon, FileTextIcon } from "@ferryman/ui/icons/huge";
 import { isValidElement, memo, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { commentKey, type LineComment } from "./comments.ts";
 import { intraline, type Span } from "./intraline.ts";

@@ -1,7 +1,7 @@
 // The read mark: an 8-bit box whose green check draws itself in held frames when ticked live (fill, the short leg,
 // the long leg, four sparks out of the corners), and rests on its last frame. A mark that was already there when
 // the page loaded shows still; reduced motion skips straight to the end. One SVG of whole-pixel rects.
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState } from "react";
 
 type Px = readonly [number, number];

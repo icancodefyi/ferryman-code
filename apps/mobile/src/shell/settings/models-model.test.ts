@@ -1,7 +1,7 @@
 // Settings > Models & keys on a phone: each status an agent's row can say, from what a Mac or Cloud lists of it; the
 // one line while nothing is listed; and the times, said in the person's own clock (a time zone is named here so the
 // words are the same on any machine that runs the test).
-import type { AccountConnection, EngineAccount } from "@caveman-app/session-protocol";
+import type { AccountConnection, EngineAccount } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import {

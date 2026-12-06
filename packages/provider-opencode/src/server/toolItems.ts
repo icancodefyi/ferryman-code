@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/toolItems.ts @ 13aa882c22.
-import type { OrchestrationV2TurnItem } from "@caveman-app/protocol";
-import { formatReadToolLabel, formatSearchToolLabel } from "@caveman-app/shared/toolActivity";
+import type { OrchestrationV2TurnItem } from "@ferryman/protocol";
+import { formatReadToolLabel, formatSearchToolLabel } from "@ferryman/shared/toolActivity";
 
 // Search results stay on the timeline wire, so keep their text a preview.
 const SEARCH_PREVIEW_MAX_CHARS = 8_000;

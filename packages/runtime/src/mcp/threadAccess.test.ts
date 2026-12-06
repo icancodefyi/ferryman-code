@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/threadAccess.test.ts @ b260a7cf69.
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ThreadId } from "@caveman-app/protocol";
+import { EnvironmentId, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

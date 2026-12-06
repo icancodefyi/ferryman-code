@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/pullRequest/pullRequestReviewGuideInput.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "vitest";
-import type { PullRequestActivity, PullRequestReviewThread } from "@caveman-app/protocol";
+import type { PullRequestActivity, PullRequestReviewThread } from "@ferryman/protocol";
 
 import { settledReviewSummary } from "./pullRequestReviewGuideInput.ts";
 

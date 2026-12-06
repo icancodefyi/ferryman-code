@@ -4,7 +4,7 @@ import {
   type ModelCapabilities,
   type ServerProvider,
   type ServerProviderSlashCommand,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -14,8 +14,8 @@ import * as Path from "effect/Path";
 import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { createModelCapabilities } from "@caveman-app/shared/model";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { createModelCapabilities } from "@ferryman/shared/model";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import type {
   ModelInfo as ClaudeModelInfo,
   Options as ClaudeQueryOptions,
@@ -35,14 +35,14 @@ import {
   providerModelsFromSettings,
   spawnAndCollect,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/snapshotProbe";
 import { resolveClaudeSdkExecutablePath, scopeClaudeLaunch } from "./Drivers/ClaudeExecutable.ts";
 import { isEngineLoginUnavailable } from "../cloudLink/engineKeys.ts";
 import { appProxyUrl } from "../router/proxyLauncher.ts";
 import { hasClaudeManagedMcpConfig, makeClaudeEnvironment } from "./Drivers/ClaudeHome.ts";
 import { discoverClaudeSkills, readClaudeSettingsEnv } from "./Drivers/ClaudeSkills.ts";
-import type { ProviderWorkspaceSnapshot } from "@caveman-app/engine-core/server/driver";
-import { makeUnavailableUsageLimits } from "@caveman-app/engine-core/server/usageLimits";
+import type { ProviderWorkspaceSnapshot } from "@ferryman/engine-core/server/driver";
+import { makeUnavailableUsageLimits } from "@ferryman/engine-core/server/usageLimits";
 import {
   type ClaudeScopedLimitNames,
   claudeUsageResponseToLimits,

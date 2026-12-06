@@ -1,4 +1,4 @@
-import type { Project, Workspace } from "@caveman-app/session-protocol";
+import type { Project, Workspace } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { archivedGroups, archivedWhen } from "./archived-model.ts";
 

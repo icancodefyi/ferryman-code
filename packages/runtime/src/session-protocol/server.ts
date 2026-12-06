@@ -5,7 +5,7 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { ThreadId, TurnItemId } from "@caveman-app/protocol";
+import { ThreadId, TurnItemId } from "@ferryman/protocol";
 import {
   ErrorCodes,
   Methods,
@@ -16,7 +16,7 @@ import {
   type McpClientId,
   type MethodName,
   type SessionEvent,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

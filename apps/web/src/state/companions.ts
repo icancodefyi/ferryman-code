@@ -1,12 +1,12 @@
 // The companions people made (Settings > Appearance > Companion): the runtime's companions
 // folder, read on every (re)connect, each file checked and drawn here and handed to the
-// mascot's cast (@caveman-app/ui/mascot/cast). A file that cannot be used is kept with
+// mascot's cast (@ferryman/ui/mascot/cast). A file that cannot be used is kept with
 // what is wrong, for Settings to show. Create starts a New chat with the image attached
 // and a message pointing at the folder's README, the one place the drawing guide lives,
 // so no chat carries it unless it is making a companion.
-import { readCompanion } from "@caveman-app/shared/companion";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { setMadeCompanions } from "@caveman-app/ui/mascot/cast";
+import { readCompanion } from "@ferryman/shared/companion";
+import type { Client } from "@ferryman/session-protocol/client";
+import { setMadeCompanions } from "@ferryman/ui/mascot/cast";
 import { useEffect, useSyncExternalStore } from "react";
 import { useRuntimeClient } from "./runtime.tsx";
 

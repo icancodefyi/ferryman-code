@@ -1,10 +1,10 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { isHiddenSecret, isReservedEnvName, SECRET_NAME_PATTERN, type SecretEntry } from "@caveman-app/session-protocol/secrets";
+import { Button } from "@ferryman/ui/components/button";
+import { isHiddenSecret, isReservedEnvName, SECRET_NAME_PATTERN, type SecretEntry } from "@ferryman/session-protocol/secrets";
 
 /** A name a secret can take: an env var name that doesn't change how processes themselves run (PATH, BASH_ENV, proxies). */
 const usable = (name: string) => SECRET_NAME_PATTERN.test(name) && !isReservedEnvName(name, "process");
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, LockPasswordIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, LockPasswordIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState } from "react";
 import { isComposing } from "../../panels/chrome.tsx";
 

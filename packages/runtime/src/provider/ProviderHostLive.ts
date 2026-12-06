@@ -5,8 +5,8 @@
  *
  * @module provider/ProviderHostLive
  */
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { ProviderCredentialError } from "@caveman-app/engine-core/server/errors";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { ProviderCredentialError } from "@ferryman/engine-core/server/errors";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

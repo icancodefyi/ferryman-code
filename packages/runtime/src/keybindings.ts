@@ -18,7 +18,7 @@ import {
   type ServerRemoveKeybindingInput,
   type ServerUpsertKeybindingInput,
   type ServerConfigIssue,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Array from "effect/Array";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
@@ -41,8 +41,8 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as Semaphore from "effect/Semaphore";
 import * as ServerConfig from "./config.ts";
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
-import { fromJsonStringPretty, fromLenientJson } from "@caveman-app/shared/schemaJson";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
+import { fromJsonStringPretty, fromLenientJson } from "@ferryman/shared/schemaJson";
 import {
   DEFAULT_KEYBINDINGS,
   mergeWithDefaultKeybindings,
@@ -50,7 +50,7 @@ import {
   compileResolvedKeybindingsConfig,
   parseKeybindingShortcut,
   parseKeybindingWhenExpression,
-} from "@caveman-app/shared/keybindings";
+} from "@ferryman/shared/keybindings";
 
 export {
   DEFAULT_KEYBINDINGS,

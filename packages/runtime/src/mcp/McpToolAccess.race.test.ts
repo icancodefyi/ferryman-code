@@ -8,7 +8,7 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
@@ -29,7 +29,7 @@ import * as ProviderReplayHarness from "../orchestration-v2/testkit/ProviderRepl
 import * as McpHttpServer from "./McpHttpServer.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpToolAccess from "./McpToolAccess.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 // A Supervised outside agent renames a thread through a `writesThreads` tool.
 // The thread's user raises it to full access after the tool's check but

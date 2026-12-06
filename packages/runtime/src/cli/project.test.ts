@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/cli/project.test.ts @ ab3a3cd1.
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
-import { DEFAULT_SIGNAL_EXPORT } from "@caveman-app/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@ferryman/shared/observability";
 // @effect-diagnostics nodeBuiltinImport:off - CLI integration uses temporary Node paths.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -17,8 +17,8 @@ import {
   ThreadId,
   type OrchestrationV2AppThread,
   type ProjectId,
-} from "@caveman-app/protocol";
-import * as NetService from "@caveman-app/shared/Net";
+} from "@ferryman/protocol";
+import * as NetService from "@ferryman/shared/Net";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

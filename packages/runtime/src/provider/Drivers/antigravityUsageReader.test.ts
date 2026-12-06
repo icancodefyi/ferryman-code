@@ -5,7 +5,7 @@ import * as NodeSqlite from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it, vi } from "@effect/vitest";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

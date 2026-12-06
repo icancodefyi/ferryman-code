@@ -1,7 +1,7 @@
 // A Resolve the host refuses, a "Fix with agent" or a guide stop's question whose agent does not start: the person is
 // told why where they pressed it, and nothing escapes as an unhandled rejection.
 import { alerts, buttons, click, render } from "../dom.test-support.ts";
-import type { PrDetail, PrDiscussionItem, PrGuideResult } from "@caveman-app/session-protocol";
+import type { PrDetail, PrDiscussionItem, PrGuideResult } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterAll, afterEach, expect, test } from "vitest";

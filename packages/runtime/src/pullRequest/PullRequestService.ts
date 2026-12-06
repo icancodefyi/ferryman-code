@@ -3,9 +3,9 @@ import {
   canonicalRepositoryKey,
   isSshRemoteUrl,
   sourceControlRepositorySelector,
-} from "@caveman-app/shared/sourceControl";
-import { normalizeGitRemoteUrl } from "@caveman-app/shared/git";
-import { parseDiffFilePaths } from "@caveman-app/source-control-core/server/diffFileRevisions";
+} from "@ferryman/shared/sourceControl";
+import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
+import { parseDiffFilePaths } from "@ferryman/source-control-core/server/diffFileRevisions";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -78,23 +78,23 @@ import {
   type SourceControlProviderInfo,
   SourceControlProviderKind,
   type ThreadPullRequestKey,
-} from "@caveman-app/protocol";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
-import { detectSourceControlProviderFromRemoteUrl } from "@caveman-app/shared/sourceControl";
+} from "@ferryman/protocol";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
+import { detectSourceControlProviderFromRemoteUrl } from "@ferryman/shared/sourceControl";
 
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PullRequestFilesViewed from "../persistence/PullRequestFilesViewed.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import {
   type ProviderChangeRequest,
   type ProviderListCursor,
   type ProviderChangeRequestWatchFingerprint,
   type PullRequestProviderApi,
   PullRequestProviderError,
-} from "@caveman-app/source-control-core/server/PullRequestProvider";
+} from "@ferryman/source-control-core/server/PullRequestProvider";
 import * as PullRequestReadCache from "./PullRequestReadCache.ts";
 import * as PullRequestProviderRegistry from "./PullRequestProviderRegistry.ts";
 import * as ViewedFiles from "./pullRequestViewedFiles.ts";

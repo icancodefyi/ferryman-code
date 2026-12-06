@@ -1,7 +1,7 @@
-import { SearchField } from "@caveman-app/ui/components/input";
-import { NavButton } from "@caveman-app/ui/icons/NavButton";
-import { Icon, ArrowLeft02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { SearchField } from "@ferryman/ui/components/input";
+import { NavButton } from "@ferryman/ui/icons/NavButton";
+import { Icon, ArrowLeft02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Link, Navigate, NavLink, useNavigate, useParams } from "react-router";
 import { AccountSettings } from "./settings/Account.tsx";

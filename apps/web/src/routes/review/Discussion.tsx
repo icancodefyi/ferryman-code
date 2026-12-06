@@ -1,10 +1,10 @@
 // Discussion: the author's description, then comments, reviews and line threads, oldest first. Open threads show
 // their lines and take a reply, a resolve, or "Fix with agent" (a chat on the head with the thread as its brief);
 // resolved ones fold to one line. Every body is drawn the way the host draws it (AuthorNote.tsx HostText).
-import type { PrDetail, PrDiscussionItem } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon, Tick02Icon, Wrench01Icon } from "@caveman-app/ui/icons/huge";
+import type { PrDetail, PrDiscussionItem } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon, Tick02Icon, Wrench01Icon } from "@ferryman/ui/icons/huge";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { parsePatch } from "../../panels/diff/parsePatch.ts";
 import { rowAge } from "../../state/model.ts";

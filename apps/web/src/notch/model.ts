@@ -11,7 +11,7 @@ import {
   type ChatStatusId,
   type WorkspaceView,
 } from "../state/model.ts";
-import type { MascotSheet } from "@caveman-app/ui/mascot/sprites";
+import type { MascotSheet } from "@ferryman/ui/mascot/sprites";
 import type { SessionView, TranscriptItem } from "../state/transcript-model.ts";
 
 /** A chat the notch marks: the right ear's mark and count are drawn from these. */

@@ -6,17 +6,17 @@ import { useRuntimeSelector } from "../../state/runtime.tsx";
 import { findWallpaper } from "../../state/wallpaper-catalog.ts";
 import { allThemes } from "../../state/themes.ts";
 import { ThemeGallery } from "./ThemeGallery.tsx";
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@caveman-app/ui/components/select";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Icon, Cancel01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/components/select";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Icon, Cancel01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { EFFECTS, RANGE, type Dial, type EffectId } from "../../wallpaper/look.ts";
 import { PAINTINGS, findPainting, type Painting } from "../../wallpaper/paintings.ts";

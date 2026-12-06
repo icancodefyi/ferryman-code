@@ -3,8 +3,8 @@
 // and the chats as they are now: the chat's mark is where it stands, a question reads settled once nothing waits on
 // the person. Built from the parts the conversation already has: the chat as the Chief names it (refs.tsx), the Ask
 // card's look (chief-cards.tsx), the pull request chip (work.tsx), screenshots and Open preview (showing.tsx).
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState, type ReactNode } from "react";
 import { waitLine } from "../../components/transcript/rows.ts";
 import type { WorkspaceView } from "../../state/model.ts";

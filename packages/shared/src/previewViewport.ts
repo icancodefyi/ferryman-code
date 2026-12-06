@@ -3,8 +3,8 @@ import type {
   PreviewAutomationResizeInput,
   PreviewViewportPresetId,
   PreviewViewportSetting,
-} from "@caveman-app/protocol";
-import { PREVIEW_VIEWPORT_PRESET_IDS } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { PREVIEW_VIEWPORT_PRESET_IDS } from "@ferryman/protocol";
 
 export interface PreviewViewportPreset {
   readonly id: PreviewViewportPresetId;

@@ -2,8 +2,8 @@
 // removes a device for the person's other Macs (docs/). Only a Mac's desktop key signs one
 // (kind "mac": keychain-sealed, in the app's own code); a browser's key, whose page Cloud serves, never does, so there
 // the Allow counts on this Mac only.
-import type { DeviceList, DeviceRequest } from "@caveman-app/session-protocol";
-import { allowStatementFor, removeStatementFor, type DeviceKey, type DeviceStatement } from "@caveman-app/session-protocol/devices";
+import type { DeviceList, DeviceRequest } from "@ferryman/session-protocol";
+import { allowStatementFor, removeStatementFor, type DeviceKey, type DeviceStatement } from "@ferryman/session-protocol/devices";
 
 type Entry = DeviceList["devices"][number];
 type Blocked = DeviceList["blocked"][number];

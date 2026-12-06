@@ -4,10 +4,10 @@
 // Esc reverts), the surface's own buttons, the More menu, and a 2px progress
 // line on the bar's bottom edge while a page loads.
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { ease } from "@caveman-app/ui/motion";
-import { Icon, ArrowLeft02Icon, ArrowRight02Icon, Copy01Icon, EraserIcon, LinkSquare02Icon, MoreHorizontalIcon, Refresh01Icon } from "@caveman-app/ui/icons/huge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { ease } from "@ferryman/ui/motion";
+import { Icon, ArrowLeft02Icon, ArrowRight02Icon, Copy01Icon, EraserIcon, LinkSquare02Icon, MoreHorizontalIcon, Refresh01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ariaChord, BarButton, BarGroup, formatChord, isComposing, SurfaceBar } from "../chrome.tsx";
 import { asUrl } from "../launcher.tsx";

@@ -8,11 +8,11 @@ import * as NodeSqlite from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 
 import { WAL_SIZE_LIMIT_BYTES } from "./Sqlite.ts";
 import * as SqlitePersistence from "./Sqlite.ts";

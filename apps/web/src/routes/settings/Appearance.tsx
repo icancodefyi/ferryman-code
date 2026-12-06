@@ -1,9 +1,9 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { CAST, DEFAULT_COMPANION, SKIN_TONES, setCompanion, useCast, useCompanion } from "@caveman-app/ui/mascot/cast";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import { cn } from "@caveman-app/ui/lib/cn";
-import type { Settings } from "@caveman-app/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { CAST, DEFAULT_COMPANION, SKIN_TONES, setCompanion, useCast, useCompanion } from "@ferryman/ui/mascot/cast";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import { cn } from "@ferryman/ui/lib/cn";
+import type { Settings } from "@ferryman/session-protocol";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { attachedFile } from "../../components/Composer.tsx";

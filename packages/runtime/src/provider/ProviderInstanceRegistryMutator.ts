@@ -30,7 +30,7 @@
  *
  * @module provider/ProviderInstanceRegistryMutator
  */
-import type { ProviderInstanceConfigMap, ProviderInstanceId } from "@caveman-app/protocol";
+import type { ProviderInstanceConfigMap, ProviderInstanceId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 

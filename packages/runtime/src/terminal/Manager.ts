@@ -44,15 +44,15 @@ import {
   ClaudeSettings,
   CodexSettings,
   ProviderInstanceId,
-} from "@caveman-app/protocol";
-import { makeKeyedCoalescingWorker } from "@caveman-app/shared/KeyedCoalescingWorker";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { mergePathEntries } from "@caveman-app/shared/shell";
+} from "@ferryman/protocol";
+import { makeKeyedCoalescingWorker } from "@ferryman/shared/KeyedCoalescingWorker";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { mergePathEntries } from "@ferryman/shared/shell";
 
-import { acpRegistryManagedBinaryDirectories } from "@caveman-app/provider-acp-registry/server";
-import { getTerminalLabel } from "@caveman-app/shared/terminalLabels";
+import { acpRegistryManagedBinaryDirectories } from "@ferryman/provider-acp-registry/server";
+import { getTerminalLabel } from "@ferryman/shared/terminalLabels";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Context from "effect/Context";
@@ -72,7 +72,7 @@ import * as Scope from "effect/Scope";
 import * as SynchronizedRef from "effect/SynchronizedRef";
 
 import * as ServerConfig from "../config.ts";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
 import { AMBIENT_CODEX_VARIABLES, codexInstanceHomePath } from "../provider/CodexApiKeyAccount.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { makeClaudeEnvironment } from "../provider/Drivers/ClaudeHome.ts";
@@ -83,11 +83,11 @@ import {
   terminalRestartsTotal,
   terminalSessionsTotal,
 } from "../observability/Metrics.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import * as ProcessRunner from "../processRunner.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
 import * as NativeTelemetryClient from "../resourceTelemetry/NativeTelemetryClient.ts";
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import { TerminalHistorySanitizer } from "./HistorySanitizer.ts";
 
 export {

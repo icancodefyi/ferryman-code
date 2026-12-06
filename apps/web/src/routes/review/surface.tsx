@@ -1,7 +1,7 @@
 // The "pr" side panel surface: one pull request's review (the Review page's PrPage, embedded) beside the chat it
 // was opened from, one tab per pull request. `openPr` is what every widget calls: the chat's panel when there is
 // one, else the Review page. Registered on import (panels/surfaces.tsx).
-import { Icon, GitPullRequestIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, GitPullRequestIcon } from "@ferryman/ui/icons/huge";
 import type { NavigateFunction } from "react-router";
 import { loadable } from "../../lib/loadable.ts";
 import { defineSurface, type SurfaceProps } from "../../panels/registry.ts";

@@ -1,8 +1,8 @@
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { ProjectView } from "../state/model.ts";
 import { useRuntimeSelector } from "../state/runtime.tsx";
-import { FolderGlyph } from "@caveman-app/ui/icons/Glyph";
+import { FolderGlyph } from "@ferryman/ui/icons/Glyph";
 
 /** One of a Chief's projects as it reads: its name, and whether it lives on GitHub (owner/name in its tooltip). */
 export interface ChiefRepo {

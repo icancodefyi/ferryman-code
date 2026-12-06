@@ -7,7 +7,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import * as ServerConfig from "../config.ts";

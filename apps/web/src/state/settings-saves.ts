@@ -4,7 +4,7 @@
 // takes back only its own patch; a poll that answers mid-save never undoes a
 // change the runtime has not confirmed yet.
 
-import type { Params, Settings } from "@caveman-app/session-protocol";
+import type { Params, Settings } from "@ferryman/session-protocol";
 
 export type SettingsPatch = Params<"settings.set">["settings"];
 

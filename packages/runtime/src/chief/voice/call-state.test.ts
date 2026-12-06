@@ -1,11 +1,11 @@
 // Regression tests through the real runtime's public Session Protocol route, with only
 // Deepgram's token grant replaced; no audio or model connection is needed for these races.
 import * as fs from "node:fs";
-import { connect, type SocketFactory, type VoiceCall } from "@caveman-app/session-protocol";
+import { connect, type SocketFactory, type VoiceCall } from "@ferryman/session-protocol";
 import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { makeConfig, makeRepo, startRuntime, until } from "../../session-protocol/testHarness.ts";

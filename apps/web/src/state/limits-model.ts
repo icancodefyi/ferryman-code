@@ -2,7 +2,7 @@
 // read by the runtime from Claude's SDK, Codex's account/rateLimits and Antigravity), kept as a short local history so
 // each window gets a burn rate and a "runs out at" forecast, and the three notices worth an interruption: 80% used,
 // running out within 15 minutes, and out. Pure functions: the sidebar panel (shell/LimitsPanel.tsx) holds the state.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 
 export type Window = NonNullable<EngineDescriptor["usage_limits"]>[number];
 

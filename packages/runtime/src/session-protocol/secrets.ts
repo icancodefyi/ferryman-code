@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { containsKnownSecret, isReservedEnvName, parseDotenv, SECRET_NAME_PATTERN, type Repo, type Scrubber } from "@caveman-app/session-protocol";
+import { containsKnownSecret, isReservedEnvName, parseDotenv, SECRET_NAME_PATTERN, type Repo, type Scrubber } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";

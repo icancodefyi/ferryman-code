@@ -7,9 +7,9 @@
 // A Cloud from before that signs each computer in (signsInThere), and for it the card is as it was: "Sign in" starts
 // the CLI's own login in the runtime's container, where the agent can neither read nor write it (runtime
 // cloudLink/signInHere.ts); the card shows the page to open and, for Claude, takes the code that page shows.
-import type { EngineAccount, EngineDescriptor, Workspace } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
+import type { EngineAccount, EngineDescriptor, Workspace } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
 import { useEffect, useState, type FormEvent } from "react";
 import { NavLink } from "react-router";
 import { engineReady } from "../../state/engines.ts";

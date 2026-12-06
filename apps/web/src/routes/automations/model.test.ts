@@ -1,4 +1,4 @@
-import type { AutomationExplanation, AutomationTemplateSummary } from "@caveman-app/session-protocol";
+import type { AutomationExplanation, AutomationTemplateSummary } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 import { parseAutomation } from "../../../../../packages/automations/src/index.ts";
 import {

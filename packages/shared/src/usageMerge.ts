@@ -16,7 +16,7 @@ import {
   type UsageSourceFingerprint,
   type UsageSummary,
   type UsageTokenTotals,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 export interface EnvironmentUsage {
   readonly environmentId: EnvironmentId;

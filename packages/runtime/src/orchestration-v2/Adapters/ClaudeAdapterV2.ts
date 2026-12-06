@@ -6,7 +6,7 @@ import {
   dynamicToolTitle,
   formatReadToolLabel,
   formatSearchToolLabel,
-} from "@caveman-app/shared/toolActivity";
+} from "@ferryman/shared/toolActivity";
 import { field, text } from "../unknownField.ts";
 import {
   initialWorkflowAgentTranscriptCursor,
@@ -20,7 +20,7 @@ import {
   parseClaudeWorkflowRunHandles,
 } from "./claudeWorkflowProgress.ts";
 
-import { isWorkspaceImagePreviewPath } from "@caveman-app/shared/filePreview";
+import { isWorkspaceImagePreviewPath } from "@ferryman/shared/filePreview";
 import {
   claudeReportedContextWindows,
   claudeTurnWebSearches,
@@ -60,15 +60,15 @@ import type {
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- the SDK takes a Node ChildProcess for the CLI.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeUtil from "node:util";
-import { parseCliArgs } from "@caveman-app/shared/cliArgs";
-import { fromLenientJson } from "@caveman-app/shared/schemaJson";
+import { parseCliArgs } from "@ferryman/shared/cliArgs";
+import { fromLenientJson } from "@ferryman/shared/schemaJson";
 import { toolsSocket } from "../../cloudLink/tools.ts";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
   formatClaudeResumeCompactionQuestion,
-} from "@caveman-app/shared/claudeCompaction";
+} from "@ferryman/shared/claudeCompaction";
 import {
   type ChatAttachment,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
@@ -109,7 +109,7 @@ import {
   type ThreadId,
   resolveIdleCompaction,
   isDelegatedAppThread,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import * as Cause from "effect/Cause";
@@ -144,9 +144,9 @@ import {
   type ClaudeSessionExtensions,
   type ClaudeSessionExtensionsResolverShape,
 } from "../../provider/ClaudeSessionExtensions.ts";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
 import * as StalledMcpServers from "../../plugins/StalledMcpServers.ts";
-import { beforeTool, claudeToolEffect } from "@caveman-app/engine-core/server/ToolGate";
+import { beforeTool, claudeToolEffect } from "@ferryman/engine-core/server/ToolGate";
 import { type ClaudeSkillNames, type ClaudeSkillTarget, hasClaudeSkillMention, inlineClaudeSkillMentions, planClaudeSkillDispatch } from "../../provider/Drivers/ClaudeSkillDispatch.ts";
 import {
   CLAUDE_GRILL_SKILL,
@@ -177,9 +177,9 @@ import { followedLogins } from "../../cloudLink/engineLogins.ts";
 import { appProxyUrl } from "../../router/proxyLauncher.ts";
 import { CHIEF_MCP_SERVER, chiefMcpServer, chiefQueryKey, chiefQueryOptions } from "./claudeChief.ts";
 import * as ServerSettings from "../../serverSettings.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
-import { killProcessTreeAsync } from "@caveman-app/shared/processTree";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
+import { killProcessTreeAsync } from "@ferryman/shared/processTree";
 import {
   claudeSignedOutMessage,
   makeClaudeEnvironment,
@@ -197,45 +197,45 @@ import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
 } from "../../provider/EventNdjsonLogger.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import {
   claudeRateLimitEventToUpdate,
   type ClaudeScopedLimitNames,
 } from "../../provider/claudeUsageLimits.ts";
-import type { ManagedServerProvider } from "@caveman-app/engine-core/server/snapshot";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
+import type { ManagedServerProvider } from "@ferryman/engine-core/server/snapshot";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import {
   mcpToolPresentation,
   normalizeMcpText,
-} from "@caveman-app/engine-core/server/mcpToolPresentation";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/engine-core/server/mcpToolPresentation";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@caveman-app/engine-core/server/failure";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
-import { providerMessageTextWithAttachmentPaths } from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/engine-core/server/failure";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
+import { providerMessageTextWithAttachmentPaths } from "@ferryman/engine-core/server/attachmentPrompt";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   type BackgroundWorkReport,
   backgroundWorkNotification,
-} from "@caveman-app/engine-core/server/notification";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+} from "@ferryman/engine-core/server/notification";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 import { isLocalCommandEcho } from "./claudeLocalCommandEcho.ts";
 import { claudeSessionFile, headIsResumable } from "./claudeResumeHead.ts";
 

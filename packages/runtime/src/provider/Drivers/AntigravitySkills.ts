@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/Drivers/AntigravitySkills.ts @ 13aa882c22.
-import type { ServerProviderSkill } from "@caveman-app/protocol";
+import type { ServerProviderSkill } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

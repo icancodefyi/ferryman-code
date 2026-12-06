@@ -1,4 +1,4 @@
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { expect, test, vi } from "vitest";
 import { TreeStore } from "./treeStore.ts";
 

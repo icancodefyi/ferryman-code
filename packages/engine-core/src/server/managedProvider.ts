@@ -3,8 +3,8 @@ import {
   DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
   type ServerProvider,
   ServerSettingsError,
-} from "@caveman-app/protocol";
-import { resolveServerBackgroundActivitySettings } from "@caveman-app/shared/backgroundActivitySettings";
+} from "@ferryman/protocol";
+import { resolveServerBackgroundActivitySettings } from "@ferryman/shared/backgroundActivitySettings";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";

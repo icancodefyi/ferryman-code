@@ -11,8 +11,8 @@
  *
  * @module provider-caveman/server/credentials
  */
-import type { ProviderInstanceId } from "@caveman-app/protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import type { ProviderInstanceId } from "@ferryman/protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   InMemoryCredentialStore,
   type Api,

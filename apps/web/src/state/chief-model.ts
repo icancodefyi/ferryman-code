@@ -2,7 +2,7 @@
 // says what changed while you were away, and the cards its tool calls become
 // in its transcript. Pure, so chief-model.test.ts pins it.
 
-import type { ChiefItem, ChiefItemState, Params, Result } from "@caveman-app/session-protocol";
+import type { ChiefItem, ChiefItemState, Params, Result } from "@ferryman/session-protocol";
 import type { ChatStatus, SidebarRow, WorkspaceState, WorkspaceView } from "./model.ts";
 import type { ToolItem } from "./transcript-model.ts";
 import { IS_MAC } from "../lib/platform.ts";

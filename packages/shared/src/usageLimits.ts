@@ -16,7 +16,7 @@ import {
   type ServerProvider,
   type ServerProviderUsageLimits,
   type ServerProviderUsageWindow,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as DateTime from "effect/DateTime";
 

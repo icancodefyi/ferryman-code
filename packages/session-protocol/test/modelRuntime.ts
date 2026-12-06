@@ -6,7 +6,7 @@
 // `frames: "stepwise"` each frame waits on its socket and its arrival is a step of its own, so anything can happen
 // between an attach answer and its backlog, or between two events. Event payloads say their (epoch, cursor), `e<epoch>.<cursor>`, so a delivery log
 // shows a splice of two journals on sight.
-import { VirtualTimers } from "@caveman-app/model-check";
+import { VirtualTimers } from "@ferryman/model-check";
 import type { SessionEvent } from "../src/protocol.ts";
 import type { SocketFactory } from "../src/client.ts";
 

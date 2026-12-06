@@ -1,11 +1,11 @@
 // Ported from T3 Code (MIT), packages/source-control-azure-devops/src/client/definition.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import { canonicalRepositoryKey } from "@caveman-app/shared/sourceControl";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import { canonicalRepositoryKey } from "@ferryman/shared/sourceControl";
 import {
   defineSourceControlClient,
   isChangeRequestAuthorityOfProject,
   isChangeRequestPath,
-} from "@caveman-app/source-control-core/client/definition";
+} from "@ferryman/source-control-core/client/definition";
 
 const CHECKOUT_COMMAND = /^az\s+repos\s+pr\s+checkout\s+(.+)$/i;
 const CHANGE_REQUEST_REFERENCE =

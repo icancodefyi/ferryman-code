@@ -3,16 +3,16 @@ import {
   type Result,
   type SecretProviderInfo,
   type SecretSlot,
-} from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
+} from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@caveman-app/ui/components/select";
+} from "@ferryman/ui/components/select";
 import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import { credentialsOutside } from "../../state/engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
@@ -24,7 +24,7 @@ import {
   slotLine,
 } from "./secret-providers-model.ts";
 import { Segmented, SettingRow, SettingsCard, SettingsCardBody } from "./rows.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 type View = Result<"secret_provider.list">;
 type Client = NonNullable<ReturnType<typeof useRuntimeClient>["client"]>;

@@ -8,8 +8,8 @@
 // tells Cloud a chat is coming (a ready hint), so its computer is up by Send. A Mac picked instead puts the window on
 // that Mac, whose projects, branches and agents are then New chat's own. A Free account has nothing that runs in
 // Cloud: its Send opens the Unlock sheet and the message goes as soon as a plan lands.
-import type { AccountSummary } from "@caveman-app/session-protocol";
-import type { PickerModel } from "@caveman-app/ui/components/model-picker";
+import type { AccountSummary } from "@ferryman/session-protocol";
+import type { PickerModel } from "@ferryman/ui/components/model-picker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { offersUnlock } from "../components/unlock-model.ts";
 import {

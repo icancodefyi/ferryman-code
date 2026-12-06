@@ -14,7 +14,7 @@ import {
   type ServerProvider,
   ThreadId,
   TextGenerationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -39,7 +39,7 @@ import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 import * as ThreadTitleRegeneration from "./ThreadTitleRegenerationService.ts";
 import * as ProviderReplayHarness from "./testkit/ProviderReplayHarness.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const projectId = ProjectId.make("project:title-regeneration");
 const modelSelection = {

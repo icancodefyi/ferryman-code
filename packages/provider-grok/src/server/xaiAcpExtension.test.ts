@@ -33,12 +33,12 @@ import {
   xAiSubagentFinishedNotice,
   XAiAskUserQuestionRequest,
 } from "./xaiAcpExtension.ts";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import {
   type AcpToolCallState,
   mergeToolCallState,
   parseSessionUpdateEvent,
-} from "@caveman-app/provider-acp/server/runtimeModel";
+} from "@ferryman/provider-acp/server/runtimeModel";
 
 const decodeXAiAskUserQuestionRequest = Schema.decodeUnknownSync(XAiAskUserQuestionRequest);
 

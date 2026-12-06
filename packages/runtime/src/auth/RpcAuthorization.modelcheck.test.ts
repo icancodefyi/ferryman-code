@@ -22,8 +22,8 @@ import {
   ServerSettingsPatch,
   WS_METHODS,
   WsRpcGroup,
-} from "@caveman-app/protocol";
-import { canonicalKey } from "@caveman-app/model-check";
+} from "@ferryman/protocol";
+import { canonicalKey } from "@ferryman/model-check";
 import { expect, it } from "@effect/vitest";
 import * as Arbitrary from "effect/Arbitrary";
 import * as Context from "effect/Context";

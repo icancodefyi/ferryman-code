@@ -6,8 +6,8 @@ import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { connect } from "@caveman-app/session-protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { connect } from "@ferryman/session-protocol";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";
 

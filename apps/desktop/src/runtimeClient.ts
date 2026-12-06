@@ -9,7 +9,7 @@ import type {
   NotificationParams,
   Params,
   Result,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 
 export interface Endpoint {
   readonly url: string;

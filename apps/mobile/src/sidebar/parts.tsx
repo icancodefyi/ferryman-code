@@ -3,7 +3,7 @@
 // pixel mark at the left, the title, and the pull request's glyph at the right in its state's colour; the chat or
 // Chief in the main panel on the desktop's selected fill; what a Chief spawned and a parent's subagents hung on a thread, the
 // desktop folder's hairline rule. One text edge for every title and head.
-import type { CastCharacter, SkinTone } from "@caveman-app/ui/mascot/poses";
+import type { CastCharacter, SkinTone } from "@ferryman/ui/mascot/poses";
 import { type ComponentRef, memo, type ReactNode, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";

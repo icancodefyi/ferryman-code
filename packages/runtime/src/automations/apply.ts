@@ -5,8 +5,8 @@
 import * as path from "node:path";
 
 import { agentsUsed, checkSources, git, readWorkingTree, type ProjectSources } from "./files.ts";
-import { hostOf, renderDiagnostics, type Diagnostic, type ParsedAgent } from "@caveman-app/automations";
-import type { CloudAuthorityDiff, CloudAutomationApplied } from "@caveman-app/session-protocol/protocol";
+import { hostOf, renderDiagnostics, type Diagnostic, type ParsedAgent } from "@ferryman/automations";
+import type { CloudAuthorityDiff, CloudAutomationApplied } from "@ferryman/session-protocol/protocol";
 
 /** The body of `POST /api/v1/code/automations/apply`. */
 export interface ApplyBody {

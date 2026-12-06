@@ -1,7 +1,7 @@
 // The phone's living style page, like the desktop's #/style: every shared primitive on fixture data, in whichever
 // theme the system is in, so a screen can be checked against it and it against the desktop's. The web build shows it
 // at /?style; nothing in the app links to it.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -224,8 +224,8 @@ export function StylePage() {
             <EngineLogo engine="claude-agent" />
             <Text style={[t.heading, { fontSize: 17, lineHeight: 22 }]}>Run the webhook tests?</Text>
           </View>
-          <CommandChip command="pnpm --filter @caveman-app/cloud test webhooks" />
-          <ApprovalPair command="pnpm --filter @caveman-app/cloud test webhooks" onAllow={() => {}} onDeny={() => {}} />
+          <CommandChip command="pnpm --filter @ferryman/cloud test webhooks" />
+          <ApprovalPair command="pnpm --filter @ferryman/cloud test webhooks" onAllow={() => {}} onDeny={() => {}} />
           <ApprovalPair size="inline" allow="Ship it" deny="Later" onAllow={() => {}} onDeny={() => {}} />
         </View>
       </Block>

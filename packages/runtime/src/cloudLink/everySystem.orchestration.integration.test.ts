@@ -14,7 +14,7 @@
 // - A builder that cannot start says so to its lead: nothing waits for it forever.
 import * as path from "node:path";
 
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

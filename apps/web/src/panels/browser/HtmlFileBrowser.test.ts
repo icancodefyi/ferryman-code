@@ -1,7 +1,7 @@
 // An HTML preview re-read for an agent's edit to another file, or for a reconnect, keeps the page the person is using.
 // The real SidePanel and session store, mounted with their effects running (linkedom).
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/errors.ts @ ab3a3cd1.
-import { ProviderDriverKind, ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderDriverKind, ProviderInstanceId } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 
 /**

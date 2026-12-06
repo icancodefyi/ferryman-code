@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ResourceCleanupService.ts @ ab3a3cd1.
-import { ThreadId } from "@caveman-app/protocol";
-import { CAVEMAN_PROVIDER, forgetCavemanThreads } from "@caveman-app/provider-caveman/server";
+import { ThreadId } from "@ferryman/protocol";
+import { CAVEMAN_PROVIDER, forgetCavemanThreads } from "@ferryman/provider-caveman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

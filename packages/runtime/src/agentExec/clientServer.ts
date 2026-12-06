@@ -4,7 +4,7 @@
 import { randomBytes } from "node:crypto";
 import * as http from "node:http";
 
-import type { CustomToolDecl } from "@caveman-app/automations";
+import type { CustomToolDecl } from "@ferryman/automations";
 import * as Effect from "effect/Effect";
 
 import { handleClientMcp, rpcError } from "../mcp/clientToolsRpc.ts";

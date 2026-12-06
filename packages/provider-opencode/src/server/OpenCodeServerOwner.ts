@@ -25,7 +25,7 @@ export class OpenCodeServerOwner extends Context.Service<
       use: (server: OpenCodeRuntime.OpenCodeServerProcess) => Effect.Effect<A, E, R>,
     ) => Effect.Effect<A, E | OpenCodeRuntime.OpenCodeRuntimeError, R>;
   }
->()("@caveman-app/provider-opencode/server/OpenCodeServerOwner") {}
+>()("@ferryman/provider-opencode/server/OpenCodeServerOwner") {}
 
 export const make = Effect.fn("OpenCodeServerOwner.make")(function* (input: {
   readonly binaryPath: string;

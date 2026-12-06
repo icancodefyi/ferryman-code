@@ -6,9 +6,9 @@ import type {
   OrchestrationV2ShellStreamItem,
   OrchestrationV2StoredEvent,
   OrchestrationV2ThreadShell,
-} from "@caveman-app/protocol";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+} from "@ferryman/protocol";
+import { ProjectId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

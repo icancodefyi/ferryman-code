@@ -1,4 +1,4 @@
-// pnpm --filter @caveman-app/desktop dev: build the web client, bundle the
+// pnpm --filter @ferryman/desktop dev: build the web client, bundle the
 // main process, and start Electron, which starts packages/runtime from source.
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -14,7 +14,7 @@ const run = (command, args) => {
   if (result.status !== 0) process.exit(result.status ?? 1);
 };
 
-run("pnpm", ["--filter", "@caveman-app/web", "build"]);
+run("pnpm", ["--filter", "@ferryman/web", "build"]);
 run(process.execPath, ["scripts/build.mjs"]);
 
 const electron = createRequire(import.meta.url)("electron");

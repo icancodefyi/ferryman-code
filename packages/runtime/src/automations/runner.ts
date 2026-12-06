@@ -7,10 +7,10 @@ import { randomBytes, createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { budgetOf, type BudgetLimits, type ParsedAgent } from "@caveman-app/automations";
-import { ProjectId } from "@caveman-app/protocol";
-import type { AutomationRunOutput } from "@caveman-app/session-protocol/protocol";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import { budgetOf, type BudgetLimits, type ParsedAgent } from "@ferryman/automations";
+import { ProjectId } from "@ferryman/protocol";
+import type { AutomationRunOutput } from "@ferryman/session-protocol/protocol";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Data from "effect/Data";

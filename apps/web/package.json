@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/web",
+  "name": "@ferryman/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,10 +13,10 @@
     "test:browser": "vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
-    "@caveman-app/bug-report": "workspace:*",
-    "@caveman-app/session-protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
-    "@caveman-app/ui": "workspace:*",
+    "@ferryman/bug-report": "workspace:*",
+    "@ferryman/session-protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
+    "@ferryman/ui": "workspace:*",
     "@noble/hashes": "catalog:",
     "@radix-ui/react-dialog": "1.1.23",
     "@sentry/electron": "catalog:",
@@ -29,8 +29,8 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/desktop": "workspace:*",
-    "@caveman-app/model-check": "workspace:*",
+    "@ferryman/desktop": "workspace:*",
+    "@ferryman/model-check": "workspace:*",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

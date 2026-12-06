@@ -10,9 +10,9 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@caveman-app/protocol";
-import { formatGeneratedBranchName, sanitizeFeatureBranchName } from "@caveman-app/shared/git";
-import { extractJsonObject } from "@caveman-app/shared/schemaJson";
+import { type ChatAttachment, type ModelSelection, TextGenerationError } from "@ferryman/protocol";
+import { formatGeneratedBranchName, sanitizeFeatureBranchName } from "@ferryman/shared/git";
+import { extractJsonObject } from "@ferryman/shared/schemaJson";
 
 import type {
   ChatFindResult,

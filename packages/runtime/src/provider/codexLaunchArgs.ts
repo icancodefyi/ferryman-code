@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/codexLaunchArgs.ts @ ab3a3cd1.
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
 
 const CAVEMAN_CODE_CODEX_LAUNCH_ARGS_ENV = "CAVEMAN_CODE_CODEX_LAUNCH_ARGS";
 

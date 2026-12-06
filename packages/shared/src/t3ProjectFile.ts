@@ -2,7 +2,7 @@
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 
-import { T3ProjectFile, T3_PROJECT_FILE_SCHEMA_URL } from "@caveman-app/protocol";
+import { T3ProjectFile, T3_PROJECT_FILE_SCHEMA_URL } from "@ferryman/protocol";
 
 import { fromLenientJson } from "./schemaJson.ts";
 

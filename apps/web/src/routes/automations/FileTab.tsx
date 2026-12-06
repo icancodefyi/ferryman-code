@@ -3,14 +3,14 @@
 // their lines and fill the list beside it; a problem's line:col jumps there. ⌘S saves (automation.file_write), ⌘↩
 // runs (through Run now's form when it asks for an issue or inputs). A Project file also goes onto a branch and a pull
 // request from here, once it has no errors.
-import type { AutomationDiagnostic, AutomationExplanation } from "@caveman-app/session-protocol";
-import { CODE_THEME } from "@caveman-app/ui/ai/code-block";
-import { languageFromPath, useHighlightedCode } from "@caveman-app/ui/ai/highlight";
-import { Button } from "@caveman-app/ui/components/button";
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Alert02Icon, Cancel01Icon, CancelCircleIcon, CheckmarkCircle02Icon } from "@caveman-app/ui/icons/huge";
+import type { AutomationDiagnostic, AutomationExplanation } from "@ferryman/session-protocol";
+import { CODE_THEME } from "@ferryman/ui/ai/code-block";
+import { languageFromPath, useHighlightedCode } from "@ferryman/ui/ai/highlight";
+import { Button } from "@ferryman/ui/components/button";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Alert02Icon, Cancel01Icon, CancelCircleIcon, CheckmarkCircle02Icon } from "@ferryman/ui/icons/huge";
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router";
 import { requestId, useRuntimeSelector } from "../../state/runtime.tsx";
@@ -18,7 +18,7 @@ import { useActions } from "./actions.tsx";
 import { fileKey, LIST, message, patch, refresh, useAgentTypes, useFileText } from "./data.ts";
 import { agentPath, agentsUsed, checkoutOf, needsForm, offsetOf, problemCounts, problemsWord, withSchemaLine, type Automation } from "./model.ts";
 import { formatChord, isComposing, keysText } from "../../panels/chrome.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const CHECK_MS = 250;
 const LINE_PX = 20;

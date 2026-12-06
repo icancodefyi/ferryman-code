@@ -153,7 +153,7 @@ importers:
 
   apps/desktop:
     devDependencies:
-      '@caveman-app/session-protocol':
+      '@ferryman/session-protocol':
         specifier: workspace:*
         version: link:../../packages/session-protocol
       '@electron/fuses':
@@ -198,10 +198,10 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@caveman-app/session-protocol':
+      '@ferryman/session-protocol':
         specifier: workspace:*
         version: link:../../packages/session-protocol
-      '@caveman-app/ui':
+      '@ferryman/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@expo/metro-runtime':
@@ -349,16 +349,16 @@ importers:
 
   apps/web:
     dependencies:
-      '@caveman-app/bug-report':
+      '@ferryman/bug-report':
         specifier: workspace:*
         version: link:../../packages/bug-report
-      '@caveman-app/session-protocol':
+      '@ferryman/session-protocol':
         specifier: workspace:*
         version: link:../../packages/session-protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@caveman-app/ui':
+      '@ferryman/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@noble/hashes':
@@ -392,10 +392,10 @@ importers:
         specifier: 'catalog:'
         version: 2.9.1
     devDependencies:
-      '@caveman-app/desktop':
+      '@ferryman/desktop':
         specifier: workspace:*
         version: link:../desktop
-      '@caveman-app/model-check':
+      '@ferryman/model-check':
         specifier: workspace:*
         version: link:../../packages/model-check
       '@types/react':
@@ -549,17 +549,17 @@ importers:
 
   packages/engine-core:
     dependencies:
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/model-check':
+      '@ferryman/model-check':
         specifier: workspace:*
         version: link:../model-check
       '@effect/platform-node':
@@ -580,13 +580,13 @@ importers:
 
   packages/engine-testing:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@effect/platform-node':
@@ -611,7 +611,7 @@ importers:
 
   packages/model-check:
     devDependencies:
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@types/node':
@@ -645,13 +645,13 @@ importers:
 
   packages/provider-acp:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       diff:
@@ -661,7 +661,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/effect-acp':
+      '@ferryman/effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
       '@effect/platform-node':
@@ -682,16 +682,16 @@ importers:
 
   packages/provider-acp-registry:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/provider-acp':
+      '@ferryman/provider-acp':
         specifier: workspace:*
         version: link:../provider-acp
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@noble/hashes':
@@ -701,10 +701,10 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/effect-acp':
+      '@ferryman/effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -731,13 +731,13 @@ importers:
       '@caveman-ai/harness':
         specifier: ^1.0.0
         version: 1.0.0
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@earendil-works/pi-ai':
@@ -750,7 +750,7 @@ importers:
         specifier: 7.30.1
         version: 7.30.1
     devDependencies:
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -771,13 +771,13 @@ importers:
 
   packages/provider-cursor:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@cursor/sdk':
@@ -796,7 +796,7 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -817,26 +817,26 @@ importers:
 
   packages/provider-grok:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/provider-acp':
+      '@ferryman/provider-acp':
         specifier: workspace:*
         version: link:../provider-acp
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/effect-acp':
+      '@ferryman/effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -857,13 +857,13 @@ importers:
 
   packages/provider-muse:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@muse-code/sdk':
@@ -873,7 +873,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -894,13 +894,13 @@ importers:
 
   packages/provider-opencode:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@opencode-ai/sdk':
@@ -919,7 +919,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -940,20 +940,20 @@ importers:
 
   packages/provider-pi:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
       '@effect/platform-node':
@@ -977,70 +977,70 @@ importers:
       '@anthropic-ai/claude-agent-sdk':
         specifier: 'catalog:'
         version: 0.3.330(@anthropic-ai/sdk@0.129.0(zod@4.6.7))(@modelcontextprotocol/sdk@1.32.1(zod@4.6.7))(zod@4.6.7)
-      '@caveman-app/automations':
+      '@ferryman/automations':
         specifier: workspace:*
         version: link:../automations
-      '@caveman-app/bug-report':
+      '@ferryman/bug-report':
         specifier: workspace:*
         version: link:../bug-report
-      '@caveman-app/codex-app-server':
+      '@ferryman/codex-app-server':
         specifier: workspace:*
         version: link:../codex-app-server
-      '@caveman-app/effect-acp':
+      '@ferryman/effect-acp':
         specifier: workspace:*
         version: link:../effect-acp
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/provider-acp':
+      '@ferryman/provider-acp':
         specifier: workspace:*
         version: link:../provider-acp
-      '@caveman-app/provider-acp-registry':
+      '@ferryman/provider-acp-registry':
         specifier: workspace:*
         version: link:../provider-acp-registry
-      '@caveman-app/provider-caveman':
+      '@ferryman/provider-caveman':
         specifier: workspace:*
         version: link:../provider-caveman
-      '@caveman-app/provider-cursor':
+      '@ferryman/provider-cursor':
         specifier: workspace:*
         version: link:../provider-cursor
-      '@caveman-app/provider-grok':
+      '@ferryman/provider-grok':
         specifier: workspace:*
         version: link:../provider-grok
-      '@caveman-app/provider-muse':
+      '@ferryman/provider-muse':
         specifier: workspace:*
         version: link:../provider-muse
-      '@caveman-app/provider-opencode':
+      '@ferryman/provider-opencode':
         specifier: workspace:*
         version: link:../provider-opencode
-      '@caveman-app/provider-pi':
+      '@ferryman/provider-pi':
         specifier: workspace:*
         version: link:../provider-pi
-      '@caveman-app/session-protocol':
+      '@ferryman/session-protocol':
         specifier: workspace:*
         version: link:../session-protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-azure-devops':
+      '@ferryman/source-control-azure-devops':
         specifier: workspace:*
         version: link:../source-control-azure-devops
-      '@caveman-app/source-control-bitbucket':
+      '@ferryman/source-control-bitbucket':
         specifier: workspace:*
         version: link:../source-control-bitbucket
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
-      '@caveman-app/source-control-forgejo':
+      '@ferryman/source-control-forgejo':
         specifier: workspace:*
         version: link:../source-control-forgejo
-      '@caveman-app/source-control-github':
+      '@ferryman/source-control-github':
         specifier: workspace:*
         version: link:../source-control-github
-      '@caveman-app/source-control-gitlab':
+      '@ferryman/source-control-gitlab':
         specifier: workspace:*
         version: link:../source-control-gitlab
       '@cursor/sdk':
@@ -1137,13 +1137,13 @@ importers:
       '@caveman-ai/harness':
         specifier: ^1.0.0
         version: 1.0.0
-      '@caveman-app/engine-testing':
+      '@ferryman/engine-testing':
         specifier: workspace:*
         version: link:../engine-testing
-      '@caveman-app/model-check':
+      '@ferryman/model-check':
         specifier: workspace:*
         version: link:../model-check
-      '@caveman-app/source-control-testing':
+      '@ferryman/source-control-testing':
         specifier: workspace:*
         version: link:../source-control-testing
       '@effect/vitest':
@@ -1192,7 +1192,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/model-check':
+      '@ferryman/model-check':
         specifier: workspace:*
         version: link:../model-check
       '@types/node':
@@ -1213,10 +1213,10 @@ importers:
 
   packages/shared:
     dependencies:
-      '@caveman-app/bug-report':
+      '@ferryman/bug-report':
         specifier: workspace:*
         version: link:../bug-report
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
       '@noble/hashes':
@@ -1289,13 +1289,13 @@ importers:
 
   packages/source-control-azure-devops:
     dependencies:
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       diff:
@@ -1305,7 +1305,7 @@ importers:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/source-control-testing':
+      '@ferryman/source-control-testing':
         specifier: workspace:*
         version: link:../source-control-testing
       '@effect/platform-node':
@@ -1326,16 +1326,16 @@ importers:
 
   packages/source-control-bitbucket:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       effect:
@@ -1357,10 +1357,10 @@ importers:
 
   packages/source-control-core:
     dependencies:
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       effect:
@@ -1382,23 +1382,23 @@ importers:
 
   packages/source-control-forgejo:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/source-control-testing':
+      '@ferryman/source-control-testing':
         specifier: workspace:*
         version: link:../source-control-testing
       '@effect/platform-node':
@@ -1419,23 +1419,23 @@ importers:
 
   packages/source-control-github:
     dependencies:
-      '@caveman-app/engine-core':
+      '@ferryman/engine-core':
         specifier: workspace:*
         version: link:../engine-core
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/source-control-testing':
+      '@ferryman/source-control-testing':
         specifier: workspace:*
         version: link:../source-control-testing
       '@effect/platform-node':
@@ -1456,20 +1456,20 @@ importers:
 
   packages/source-control-gitlab:
     dependencies:
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       effect:
         specifier: 'catalog:'
         version: 4.1.2
     devDependencies:
-      '@caveman-app/source-control-testing':
+      '@ferryman/source-control-testing':
         specifier: workspace:*
         version: link:../source-control-testing
       '@effect/platform-node':
@@ -1490,13 +1490,13 @@ importers:
 
   packages/source-control-testing:
     dependencies:
-      '@caveman-app/protocol':
+      '@ferryman/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
-      '@caveman-app/source-control-core':
+      '@ferryman/source-control-core':
         specifier: workspace:*
         version: link:../source-control-core
       effect:
@@ -1515,7 +1515,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@caveman-app/shared':
+      '@ferryman/shared':
         specifier: workspace:*
         version: link:../shared
       '@fontsource-variable/jetbrains-mono':

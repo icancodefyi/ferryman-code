@@ -1,8 +1,8 @@
 // The style page's Overview section (#/style): the side panel's first tab on
 // illustrative data, and one of its agents opened over it.
 
-import type { Runner } from "@caveman-app/ui/components/runner-badge";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Runner } from "@ferryman/ui/components/runner-badge";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { useEffect, useState, type ReactNode } from "react";
 import { SUBAGENT_STATE, WORKSPACE_STATE } from "../../../panels/agents/states.ts";
 import type { TranscriptItem } from "../../../state/transcript-model.ts";
@@ -10,7 +10,7 @@ import { tool } from "../../transcript/ChatStyleSection.tsx";
 import { AgentsCard, type AgentRowView } from "./AgentsCard.tsx";
 import { AgentView } from "./AgentView.tsx";
 import { PaneCardsView } from "./PaneCardsView.tsx";
-import { FileTextIcon, File01Icon } from "@caveman-app/ui/icons/huge";
+import { FileTextIcon, File01Icon } from "@ferryman/ui/icons/huge";
 
 const noop = () => undefined;
 const ago = (s: number) => new Date(Date.now() - s * 1000).toISOString();

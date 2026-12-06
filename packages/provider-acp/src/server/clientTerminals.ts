@@ -9,10 +9,10 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { posixShellCommand } from "@caveman-app/shared/posixShell";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { posixShellCommand } from "@ferryman/shared/posixShell";
 import * as NodeBuffer from "node:buffer";
 
 /**

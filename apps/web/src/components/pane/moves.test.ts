@@ -1,4 +1,4 @@
-import type { CloudComputerRow, Workspace } from "@caveman-app/session-protocol";
+import type { CloudComputerRow, Workspace } from "@ferryman/session-protocol";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
@@ -8,8 +8,8 @@ import { expect, test, vi } from "vitest";
 vi.mock("../../panes/drag.ts", () => ({}));
 import { THIS_COMPUTER } from "../../lib/platform.ts";
 import { repoOnGitHub, RuntimeContext, type RuntimeContextValue } from "../../state/runtime.tsx";
-import { newDeviceKeyPair, stopCall, verifyCall, verifyMove, webCryptoDeviceKey } from "@caveman-app/session-protocol/devices";
-import { SessionProtocolError } from "@caveman-app/session-protocol";
+import { newDeviceKeyPair, stopCall, verifyCall, verifyMove, webCryptoDeviceKey } from "@ferryman/session-protocol/devices";
+import { SessionProtocolError } from "@ferryman/session-protocol";
 import { backTo, canMove, cloudLoginFix, contextLine, continueHereParams, continueLabel, continuesHere, heldApplyReady, heldKept, HeldReview, heldTitle, keepHeld, keepWaiting, lacksRepoHere, leftLine, loginLine, lookAgainWhileMissing, MOVABLE_ENGINES, MOVE_CARD_START, moveAction, moveCard, MovedCard, moveOptions, moveParams, moveWaitingLine, openingCard, pullToThisMac, repoMissing, setAsideLine, stopsTurn, WhereItRuns, withUnavailable, type MoveOption } from "./Moves.tsx";
 
 const render = (element: ReactElement) =>

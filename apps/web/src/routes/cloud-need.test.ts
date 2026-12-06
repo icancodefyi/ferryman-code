@@ -1,6 +1,6 @@
 // What a chat started in Cloud would be missing, said under New chat's box before Send: the agent does not run there,
 // or it has no plan or key that works there. Read from this computer's own list of the agent's plans and keys.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { CLOUD_ENGINES, cloudStartNeed } from "./cloud-need.ts";
 import { connectLabel } from "./settings/connections-model.ts";

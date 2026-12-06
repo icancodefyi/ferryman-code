@@ -1,19 +1,19 @@
 // The preview's promise: what it shows is exactly what Send sends. These run the
 // real pipeline (prepareReport, preparedView, finalizeReport from
-// @caveman-app/shared) and hold the page's model to it.
+// @ferryman/shared) and hold the page's model to it.
 import { mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 
-import type { BugReportPrepared } from "@caveman-app/session-protocol";
+import type { BugReportPrepared } from "@ferryman/session-protocol";
 import {
   finalizeReport,
   prepareReport,
   type ReportEnvironment,
-} from "@caveman-app/bug-report/node";
-import { editsOf, preparedView } from "@caveman-app/shared/bugReportWire";
+} from "@ferryman/bug-report/node";
+import { editsOf, preparedView } from "@ferryman/shared/bugReportWire";
 
 import {
   desktopBackend,

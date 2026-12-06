@@ -3,27 +3,27 @@
  * The source control drivers this build ships with. Both registries, repository operations and
  * pull requests, iterate this list; a host with no driver here shows up as unsupported.
  *
- * Adding a host means writing its `@caveman-app/source-control-<host>` package, adding its driver
+ * Adding a host means writing its `@ferryman/source-control-<host>` package, adding its driver
  * here, and providing its services' layers in `layer` below.
  *
  * @module sourceControl/builtInDrivers
  */
-import * as AzureDevOpsCli from "@caveman-app/source-control-azure-devops/server/AzureDevOpsCli";
-import * as AzureDevOpsPullRequestCli from "@caveman-app/source-control-azure-devops/server/AzureDevOpsPullRequestCli";
-import * as AzureDevOpsDriver from "@caveman-app/source-control-azure-devops/server/driver";
-import * as BitbucketApi from "@caveman-app/source-control-bitbucket/server/BitbucketApi";
-import * as BitbucketPullRequestApi from "@caveman-app/source-control-bitbucket/server/BitbucketPullRequestApi";
-import * as BitbucketDriver from "@caveman-app/source-control-bitbucket/server/driver";
-import * as ForgejoCli from "@caveman-app/source-control-forgejo/server/ForgejoCli";
-import * as ForgejoDriver from "@caveman-app/source-control-forgejo/server/driver";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubPullRequestApi from "@caveman-app/source-control-github/server/GitHubPullRequestApi";
-import * as GitHubDriver from "@caveman-app/source-control-github/server/driver";
-import * as GitLabCli from "@caveman-app/source-control-gitlab/server/GitLabCli";
-import * as GitLabPullRequestCli from "@caveman-app/source-control-gitlab/server/GitLabPullRequestCli";
-import * as GitLabDriver from "@caveman-app/source-control-gitlab/server/driver";
-import type { SourceControlDriver } from "@caveman-app/source-control-core/server/driver";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as AzureDevOpsCli from "@ferryman/source-control-azure-devops/server/AzureDevOpsCli";
+import * as AzureDevOpsPullRequestCli from "@ferryman/source-control-azure-devops/server/AzureDevOpsPullRequestCli";
+import * as AzureDevOpsDriver from "@ferryman/source-control-azure-devops/server/driver";
+import * as BitbucketApi from "@ferryman/source-control-bitbucket/server/BitbucketApi";
+import * as BitbucketPullRequestApi from "@ferryman/source-control-bitbucket/server/BitbucketPullRequestApi";
+import * as BitbucketDriver from "@ferryman/source-control-bitbucket/server/driver";
+import * as ForgejoCli from "@ferryman/source-control-forgejo/server/ForgejoCli";
+import * as ForgejoDriver from "@ferryman/source-control-forgejo/server/driver";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubPullRequestApi from "@ferryman/source-control-github/server/GitHubPullRequestApi";
+import * as GitHubDriver from "@ferryman/source-control-github/server/driver";
+import * as GitLabCli from "@ferryman/source-control-gitlab/server/GitLabCli";
+import * as GitLabPullRequestCli from "@ferryman/source-control-gitlab/server/GitLabPullRequestCli";
+import * as GitLabDriver from "@ferryman/source-control-gitlab/server/driver";
+import type { SourceControlDriver } from "@ferryman/source-control-core/server/driver";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import * as Layer from "effect/Layer";
 
 import * as ServerSourceControlHost from "./ServerSourceControlHost.ts";

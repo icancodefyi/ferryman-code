@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-azure-devops/src/server/AzureDevOpsSourceControlProvider.test.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

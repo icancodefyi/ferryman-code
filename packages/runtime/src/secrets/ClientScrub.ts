@@ -18,8 +18,8 @@ import type {
   OrchestrationV2CommandOutputFrame,
   TerminalAttachStreamEvent,
   TerminalEvent,
-} from "@caveman-app/protocol";
-import type { Scrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import type { Scrubber } from "@ferryman/session-protocol";
 import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

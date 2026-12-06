@@ -2,8 +2,8 @@
 // effort), then where and how a run works, then the rest folded under Advanced. Every control edits the file's text
 // through draft.ts, which changes only the node it names; Save writes the text. Anything the form has no control for
 // stays in the file, and the File tab edits all of it.
-import type { AutomationDiagnostic, AutomationExplanation } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
+import type { AutomationDiagnostic, AutomationExplanation } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -17,18 +17,18 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { effortLabel, EFFORT_TIER_TEXT, effortTier } from "@caveman-app/ui/components/effort";
-import { Input } from "@caveman-app/ui/components/input";
-import { menuDescription } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Add01Icon, ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Clock01Icon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { effortLabel, EFFORT_TIER_TEXT, effortTier } from "@ferryman/ui/components/effort";
+import { Input } from "@ferryman/ui/components/input";
+import { menuDescription } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Add01Icon, ArrowDown01Icon, ArrowRight01Icon, Cancel01Icon, Clock01Icon } from "@ferryman/ui/icons/huge";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { THIS_COMPUTER, thisComputer } from "../../lib/platform.ts";
 import { isComposing } from "../../panels/chrome.tsx";
 import { useRuntimeSelector } from "../../state/runtime.tsx";
 import { Segmented, SettingRow, SettingsCard } from "../settings/rows.tsx";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import { type Location, useBlocker } from "react-router";
 import { say } from "./actions.tsx";
 import { message, useFileText } from "./data.ts";
@@ -66,7 +66,7 @@ import {
 } from "./draft.ts";
 import { TriggerMark } from "./marks.tsx";
 import { LOCAL_ZONE, leverView, monthDaysWord, nextRunWord, plural, SCOPE_HINT, stepCards, zoneWord, type Scope } from "./model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export interface FormProps {
   /** The file's text as it stands (unsaved edits included). */

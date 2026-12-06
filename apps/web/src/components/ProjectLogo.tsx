@@ -1,6 +1,6 @@
 // A project's mark where its folder would be: its logo (Project.logo, an image kept by id), 16px with 4px corners,
 // else its supplied fallback (the sidebar's Chief), or the pixel folder. Failed images use the same fallback.
-import { PixelFolder } from "@caveman-app/ui/icons/PixelIcon";
+import { PixelFolder } from "@ferryman/ui/icons/PixelIcon";
 import { type ReactNode, useState } from "react";
 import { useProjectLogoUrl } from "../state/project-logos.ts";
 

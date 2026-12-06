@@ -6,9 +6,9 @@
 // the same card from the turn's own edits, without Undo and Keep; a row opens that edit. Under every finished turn,
 // the footer: copy, fork, restore, the turn's changes, its time. A chat in several sources lists its files under
 // their source (its name, branch and pull request), each path inside its source.
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { ArrowDown01Icon, ArrowRight01Icon, ArrowTurnBackwardIcon, Copy01Icon, FileDiffIcon, GitForkIcon, Icon, Tick02Icon, Undo02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { ArrowDown01Icon, ArrowRight01Icon, ArrowTurnBackwardIcon, Copy01Icon, FileDiffIcon, GitForkIcon, Icon, Tick02Icon, Undo02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useContext, useEffect, useState } from "react";
 import { BarButton } from "../../panels/chrome.tsx";
 import { FileRefsContext } from "../../panels/files/FileChip.tsx";

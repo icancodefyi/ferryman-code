@@ -1,7 +1,7 @@
 // The desktop's way to Caveman Cloud (S6): its renderer never holds the person's Cloud sign-in. It asks This Mac's
 // runtime for a short-lived bearer (cloud.client_token, minted from the runtime's own sign-in, never its refresh
 // token) and uses it for the chat list and for the relay to Cloud computers, asking again before it expires.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import type { CloudAuth } from "./cloud-api.ts";
 import type { PoolEndpoint } from "./runtime-pool.ts";
 import type { ClientToken } from "./wire.ts";

@@ -1,4 +1,4 @@
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { watchAgentBrowser } from "../browser/watch.ts";
 import { activateTab, getPanel, resetPanels, setPanelOpen, setTabIdentity } from "../store.ts";

@@ -6,7 +6,7 @@
  *
  * @module sourceControl/ServerSourceControlHost
  */
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

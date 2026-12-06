@@ -1,6 +1,6 @@
 // AutomationFiles: a project's .caveman/ automation and agent files. Read from the working tree (the
 // editor, manual runs, Me files) or from the default branch (Project triggers: security rule 1), checked
-// with @caveman-app/automations, and watched so an edit made in any editor shows within a second.
+// with @ferryman/automations, and watched so an edit made in any editor shows within a second.
 //
 // The plain functions take a checkout root and run without the runtime, so the CLI's offline `check`,
 // `explain`, `list` and `new` read exactly what the runtime reads. The layer adds the project ids, a cache
@@ -29,7 +29,7 @@ import {
   type SourceFile,
   type Target,
   type Template,
-} from "@caveman-app/automations";
+} from "@ferryman/automations";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -624,7 +624,7 @@ function signature(root: string): string {
 export const make = Effect.gen(function* () {
   // Imported here, not at the top: the offline CLI reads files through this module and must not load the server's.
   const [{ ProjectStoreV2 }, { PluginRegistry }, { isSessionProtocolProject }, { ProjectId }] = yield* Effect.promise(() =>
-    Promise.all([import("../orchestration-v2/ProjectStore.ts"), import("../plugins/PluginRegistry.ts"), import("../orchestration-v2/ProjectCommands.ts"), import("@caveman-app/protocol")]),
+    Promise.all([import("../orchestration-v2/ProjectStore.ts"), import("../plugins/PluginRegistry.ts"), import("../orchestration-v2/ProjectCommands.ts"), import("@ferryman/protocol")]),
   );
   const projects = yield* Effect.serviceOption(ProjectStoreV2);
   const plugins = yield* Effect.serviceOption(PluginRegistry);

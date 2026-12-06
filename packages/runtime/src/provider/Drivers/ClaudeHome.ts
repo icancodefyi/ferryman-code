@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/Drivers/ClaudeHome.ts @ ab3a3cd1.
-import type { ClaudeSettings } from "@caveman-app/protocol";
+import type { ClaudeSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const quotePath = Schema.encodeSync(Schema.fromJsonString(Schema.String));
 

@@ -1,7 +1,7 @@
 // When the Caveman engine's modules load. provider-caveman imports them on first use rather than at the runtime's
 // start (its engine.ts, Caveman Cloud the spec addendum 2026-10-24); the server starts this once it listens so a first
 // turn finds them loaded, without putting them back in front of what a start, or a wake's first turn, waits on.
-import { loadCavemanEngine } from "@caveman-app/provider-caveman/server";
+import { loadCavemanEngine } from "@ferryman/provider-caveman/server";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";

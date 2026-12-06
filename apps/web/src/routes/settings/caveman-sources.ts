@@ -1,5 +1,5 @@
-import type { EngineAccount, EngineProvider } from "@caveman-app/session-protocol";
-import type { BrandName } from "@caveman-app/ui/icons/brand";
+import type { EngineAccount, EngineProvider } from "@ferryman/session-protocol";
+import type { BrandName } from "@ferryman/ui/icons/brand";
 
 /**
  * What the Caveman engine runs on, as Models & keys shows it: a subscription you sign in to ("plan"),

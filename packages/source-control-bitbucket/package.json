@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/source-control-bitbucket",
+  "name": "@ferryman/source-control-bitbucket",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -43,10 +43,10 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
-    "@caveman-app/source-control-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/shared": "workspace:*",
+    "@ferryman/source-control-core": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

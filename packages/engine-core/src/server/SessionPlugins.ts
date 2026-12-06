@@ -13,7 +13,7 @@
  *
  * @module engine-core/server/SessionPlugins
  */
-import type { ThreadId } from "@caveman-app/protocol";
+import type { ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
@@ -235,4 +235,4 @@ export class SessionPlugins extends Context.Service<
      */
     readonly hiddenPaths?: (threadId: ThreadId) => Effect.Effect<ReadonlyArray<string>>;
   }
->()("@caveman-app/engine-core/server/SessionPlugins") {}
+>()("@ferryman/engine-core/server/SessionPlugins") {}

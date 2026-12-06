@@ -11,10 +11,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import * as os from "node:os";
 
-import { CodexSettings, isSecretReference, ProviderInstanceId, type SecretReference, type ServerProvider } from "@caveman-app/protocol";
-import type { EngineAccount, EngineProvider, KeyHealth, Params, SessionEvent } from "@caveman-app/session-protocol";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import { CodexSettings, isSecretReference, ProviderInstanceId, type SecretReference, type ServerProvider } from "@ferryman/protocol";
+import type { EngineAccount, EngineProvider, KeyHealth, Params, SessionEvent } from "@ferryman/session-protocol";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   CREDITS_INFO,
   cavemanModels,
@@ -39,7 +39,7 @@ import {
   type CavemanKeys,
   type CavemanProviderInfo,
   type KeyTest,
-} from "@caveman-app/provider-caveman/server";
+} from "@ferryman/provider-caveman/server";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -65,7 +65,7 @@ import { isRouterModel } from "../router/cavemanRouter.ts";
 import { ProtocolError } from "./handlers.ts";
 import { makeInsideComputer, RULE_UNHEARD } from "./insideComputer.ts";
 import { accountIdOf, CLAUDE_ACCOUNT_PREFIX, CLAUDE_DEFAULT_ACCOUNT, CODEX_ACCOUNT_PREFIX, engineIdForInstance, instanceOfAccount } from "./projector.ts";
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
 import { ANTHROPIC_VIA_PROXY } from "../secrets/EgressScrub.ts";
 import { SecretResolver } from "../secrets/SecretResolver.ts";
 import { assignAccountTags, defaultAccountTag, HARNESS_ACCOUNT_INFIX, HARNESSES, harnessEngineOf, harnessProvider, harnessProxies } from "./harnesses.ts";
@@ -81,7 +81,7 @@ import { makeMacConnections } from "../cloudLink/macConnectionsLive.ts";
 import { CLOUD_LACKS_CONNECTIONS, connectionName, connectionsFor, fits, PLAN_KIND, type ModelConnection, type ModelConnectionList, type ServedEngine } from "../cloudLink/modelConnections.ts";
 import { resolveClaudeCliPath } from "../provider/Drivers/ClaudeExecutable.ts";
 import { SignInsHere, type SignInPrompt, type SpawnLogin } from "../cloudLink/signInHere.ts";
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import { toolsSocket } from "../cloudLink/tools.ts";
 
 const CAVEMAN = ProviderInstanceId.make("caveman");

@@ -1,9 +1,9 @@
-import { menuSurface } from "@caveman-app/ui/components/menu";
-import { EffortPip, EngineLogo, engineBrand, shortModel } from "@caveman-app/ui/components/runner-badge";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { COMPUTER_KIND_ICON } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, AlarmClockIcon, Comment01Icon, Folder01Icon, GitBranchIcon, LinkSquare02Icon, SourceCodeIcon } from "@caveman-app/ui/icons/huge";
+import { menuSurface } from "@ferryman/ui/components/menu";
+import { EffortPip, EngineLogo, engineBrand, shortModel } from "@ferryman/ui/components/runner-badge";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { COMPUTER_KIND_ICON } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, AlarmClockIcon, Comment01Icon, Folder01Icon, GitBranchIcon, LinkSquare02Icon, SourceCodeIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { StatusMark } from "../components/StatusMark.tsx";
@@ -14,7 +14,7 @@ import { wakeLabel } from "../state/inbox-state.ts";
 import { chatStage, engineLine, rowAge, type ChatStatus, type SidebarFolder, type WorkspaceView } from "../state/model.ts";
 import { runnerFor } from "../state/runner.ts";
 import { useLoadedTurn, useRuntimeClient, useRuntimeSelector } from "../state/runtime.tsx";
-import { Glyph, FolderGlyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph, FolderGlyph } from "@ferryman/ui/icons/Glyph";
 
 /** Rest this long on a row before its card opens; once one is open, the next row's opens at once (a tooltip run). */
 const OPEN_MS = 500;

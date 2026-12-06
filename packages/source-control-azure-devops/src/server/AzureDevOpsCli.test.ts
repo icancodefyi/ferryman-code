@@ -8,10 +8,10 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import { ChildProcessSpawner } from "effect/process";
-import { VcsProcessExitError, VcsProcessSpawnError } from "@caveman-app/protocol";
+import { VcsProcessExitError, VcsProcessSpawnError } from "@ferryman/protocol";
 
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as AzureDevOpsCli from "./AzureDevOpsCli.ts";
 
 const processOutput = (stdout: string): SourceControlHost.SourceControlProcessOutput => ({

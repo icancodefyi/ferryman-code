@@ -9,20 +9,20 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Hex from "effect/encoding/Hex";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import { isGitImport, parseTurnDiffFilesFromNumstat } from "../checkpointing/Diffs.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 
 const CHECKPOINT_REFS_PREFIX = "refs/t3/orchestration-v2/checkpoints";
 const ORDINAL_REF_SEGMENT = "/ordinal/";

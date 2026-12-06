@@ -1,6 +1,6 @@
 // Whom This Mac trusts from its own screen's allows and the person's signed statements (deviceTrust.ts); each case
 // names the threat it answers (docs/).
-import { newDeviceKeyPair, signStatement, verifyStatement, webCryptoDeviceKey, type DeviceKey, type DeviceStatement } from "@caveman-app/session-protocol";
+import { newDeviceKeyPair, signStatement, verifyStatement, webCryptoDeviceKey, type DeviceKey, type DeviceStatement } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { removalKey, trusted, type TrustInput, type TrustRoot } from "./deviceTrust.ts";

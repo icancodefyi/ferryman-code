@@ -1,8 +1,8 @@
 // Settings > Caveman MCP, as words: each client's install row (one click, or the line to add by hand) and what each
 // connected agent's row says, kept apart from the page so tests read them without a browser
 // (docs/).
-import type { McpClientId, McpClientStatus, OutsideAgent, OutsideAgentLevel, OutsideAgentList } from "@caveman-app/session-protocol";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { McpClientId, McpClientStatus, OutsideAgent, OutsideAgentLevel, OutsideAgentList } from "@ferryman/session-protocol";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { ago } from "../../components/project-candidates.ts";
 
 /** The three levels, lowest first, each with its one plain line (spec §4, "Levels, said plainly"). */

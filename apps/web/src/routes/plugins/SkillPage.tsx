@@ -1,13 +1,13 @@
 // One skill: its instructions as the engine reads them, whose it is, which engines load it and what its line in the
 // skills index costs. A plugin's skill turns on and off with its plugin; a file of yours or a project's is always on.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Icon, MoreHorizontalIcon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Icon, MoreHorizontalIcon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bar, Page, PageEmpty, Pane, RailRow, RailSection } from "../../components/ListFrame.tsx";

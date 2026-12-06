@@ -18,10 +18,10 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { createInterface } from "node:readline";
 
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol/client";
-import { killProcessTree } from "@caveman-app/shared/processTree";
-import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@caveman-app/shared/runtimeDiscovery";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol/client";
+import { killProcessTree } from "@ferryman/shared/processTree";
+import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@ferryman/shared/runtimeDiscovery";
 
 const APP = "Caveman Code.app";
 const USAGE = "usage: caveman code\n       caveman code attach [session]\n       caveman code mcp [--name <label>] [--at-most read|supervised]";

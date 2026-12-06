@@ -2,12 +2,12 @@
 // plugin (just me, everyone on a project, everyone on the team) and, for a project or the team, whether each person
 // signs in or one shared account serves everyone. Either way, then one setup step per service it signs in to:
 // Connect opens the sign-in, and the step says connected once plugin.read does.
-import type { Project, RepositoryLink } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
+import type { Project, RepositoryLink } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import { type CSSProperties, useState, type ReactNode } from "react";
 import { useAddProject } from "../../components/ProjectPicker.tsx";
 import { Segmented } from "../settings/rows.tsx";

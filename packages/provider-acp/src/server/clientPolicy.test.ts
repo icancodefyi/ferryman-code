@@ -5,7 +5,7 @@ import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 import * as NodePath from "node:path";
 
 import {

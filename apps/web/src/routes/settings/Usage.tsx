@@ -1,7 +1,7 @@
-import type { EngineDescriptor, Result } from "@caveman-app/session-protocol";
-import { Progress } from "@caveman-app/ui/components/progress";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { EngineDescriptor, Result } from "@ferryman/session-protocol";
+import { Progress } from "@ferryman/ui/components/progress";
+import { Switch } from "@ferryman/ui/components/switch";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useState } from "react";
 import { useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { Segmented, SettingRow, SettingsCard, SettingsCardBody, SettingsLine, useSaveSettings } from "./rows.tsx";

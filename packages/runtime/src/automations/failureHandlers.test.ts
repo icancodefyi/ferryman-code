@@ -1,6 +1,6 @@
 // check's if-failed-never-runs against the real machine: across every graph of four steps, check warns about a
 // failure handler exactly when the machine can never run it (SEMANTICS §1.3, §1.4, §2.2).
-import { checkProject, parseAutomation } from "@caveman-app/automations";
+import { checkProject, parseAutomation } from "@ferryman/automations";
 import { describe, expect, it } from "vitest";
 
 import { next, planOf, type Action, type RunEvent, type RunState } from "./machine.ts";

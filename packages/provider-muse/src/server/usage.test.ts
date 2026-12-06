@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-muse/src/server/usage.test.ts @ c893353618.
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { totalTokens } from "@caveman-app/engine-core/server/usage";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { totalTokens } from "@ferryman/engine-core/server/usage";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";

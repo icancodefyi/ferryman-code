@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-pi/src/server/textGeneration.test.ts @ 13aa882c22.
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { createModelSelection } from "@ferryman/shared/model";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";

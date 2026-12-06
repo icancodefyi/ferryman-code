@@ -6,7 +6,7 @@
 //   a closed entry whose tab is still here (the Chief closed it, or the person did on another device): close the tab,
 //   only if the person never looked at it (sidebar.ts closeUnseen); otherwise the tab is theirs now and stays.
 // The person's own tabs are never closed: a tab that was theirs before is recorded as adopted, and only pulsed.
-import type { ChiefView, SmartViewEntry } from "@caveman-app/session-protocol";
+import type { ChiefView, SmartViewEntry } from "@ferryman/session-protocol";
 
 /**
  * What this device showed of one entry: its tab, and the entry's seq when it did. `adopted`: the tab was the

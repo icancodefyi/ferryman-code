@@ -2,7 +2,7 @@
 // messages and claims in the runtime's SQLite, for one runtime's tree. A
 // Cloud backend (Caveman Cloud /v1/code mailbox) provides the same service
 // when the tree spans computers; handlers.ts never knows which one it has.
-import type { MailMessage as MailMessageSchema } from "@caveman-app/session-protocol";
+import type { MailMessage as MailMessageSchema } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -17,7 +17,7 @@ import type {
   UsageReadError,
   UsageSource,
   UsageTokenTotals,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type * as Effect from "effect/Effect";
 import type * as Schema from "effect/Schema";
 

@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { AccessMode, EngineDescriptor, OutsideAgent, OutsideAgentLevel, Params, SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { AccessMode, EngineDescriptor, OutsideAgent, OutsideAgentLevel, Params, SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { codeHome } from "../cli/code.ts";

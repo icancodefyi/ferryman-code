@@ -1,4 +1,4 @@
-// `pnpm --filter @caveman-app/runtime pack:computer [out.tgz] [--arch arm64|amd64|x64] [--name <container>]` writes
+// `pnpm --filter @ferryman/runtime pack:computer [out.tgz] [--arch arm64|amd64|x64] [--name <container>]` writes
 // caveman-runtime.tgz, the runtime the Caveman Cloud computer image carries (Caveman Cloud
 // cloud/runner/code/Dockerfile, build context "runtime"):
 //   bin/caveman-runtime   starts lib/bin.mjs on the image's node 24 with --disable-sigusr1
@@ -203,7 +203,7 @@ function packInDocker(outFile: string, arch: string, name: string) {
       "cp -a /src /build && cd /build",
       "corepack enable >/dev/null",
       "pnpm install --frozen-lockfile --reporter=silent",
-      "pnpm --filter @caveman-app/web build >/dev/null",
+      "pnpm --filter @ferryman/web build >/dev/null",
       `node packages/runtime/scripts/pack-computer.ts /out/caveman-runtime.tgz --here --epoch ${epoch}`,
     ].join("\n");
     execFileSync(

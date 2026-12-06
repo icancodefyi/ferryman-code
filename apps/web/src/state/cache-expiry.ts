@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 /** A cache-bearing usage report, not proof that the prefix is still cached. */
 export interface CacheReport {

@@ -2,8 +2,8 @@
 // (the sidebar's pill keeps it; the Chief page shows the stage). It rings at once, asks for the microphone, starts
 // the call on the runtime, connects the voice engine, and pipes every engine message to the runtime in order
 // (chief.voice.signal) and every runtime message back. It also takes the Chief's ring back.
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import type { ChiefProfile, NotificationParams, VoiceCall } from "@caveman-app/session-protocol";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import type { ChiefProfile, NotificationParams, VoiceCall } from "@ferryman/session-protocol";
 import { useEffect, useSyncExternalStore } from "react";
 import { requestId, useRuntimeClient } from "../state/runtime.tsx";
 import { openEngine, type Cue, type EngineLink } from "./engine.ts";

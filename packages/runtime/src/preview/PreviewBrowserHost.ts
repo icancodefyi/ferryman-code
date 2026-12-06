@@ -8,7 +8,7 @@
  * gets the command instead, and only the operator's explicit
  * `CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0` launches without it.
  */
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";

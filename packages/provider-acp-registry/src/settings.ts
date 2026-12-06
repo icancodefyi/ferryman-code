@@ -5,7 +5,7 @@
  *
  * @module provider-acp-registry/settings
  */
-import { TrimmedString, makeProviderSettingsSchema } from "@caveman-app/protocol";
+import { TrimmedString, makeProviderSettingsSchema } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

@@ -4,7 +4,7 @@
 // Whether a chat can run somewhere else is what Cloud lists of it before anyone asks (CONTRACT §11.1: `movable`, and
 // the code of why not, worded in words.ts staysWords); Cloud's own check of a move stays the backstop. No import from
 // the app, so the runtime's tests run it as it is.
-import type { DeviceKey } from "@caveman-app/session-protocol/devices";
+import type { DeviceKey } from "@ferryman/session-protocol/devices";
 
 import type { CloudChat, MoveTo, PhoneCloud, QueuedCall, SavedPage, Signed } from "./cloud.ts";
 import { staysWords } from "./words.ts";
@@ -61,7 +61,7 @@ export const cloudAway = (
   sign: async (call) =>
     (
       await (
-        await import("@caveman-app/session-protocol/devices")
+        await import("@ferryman/session-protocol/devices")
       ).queuedCallFields(await device(), call)
     ).device,
 });

@@ -1,6 +1,6 @@
 // The real terminal manager on a PTY a test prints to, for tests that read terminals as a client does.
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import type * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

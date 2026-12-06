@@ -10,8 +10,8 @@ import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 export class BootstrapFdStatError extends Schema.TaggedError<BootstrapFdStatError>()(
   "BootstrapFdStatError",

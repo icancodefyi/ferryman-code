@@ -19,7 +19,7 @@ import {
   ProviderThreadId,
   ThreadId,
   VcsUnsupportedOperationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -28,7 +28,7 @@ import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Option from "effect/Option";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 import * as Layer from "effect/Layer";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
@@ -43,13 +43,13 @@ import { isCheckpointRestoreIsolated } from "./CheckpointRestoreSafety.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as CheckpointRollbackService from "./CheckpointRollbackService.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import * as EventSink from "./EventSink.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "./legacy/ProjectionStoreWithV1.ts";
 import * as ProjectStore from "./ProjectStore.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";
 import { projectIdFor } from "./ProjectCommands.ts";

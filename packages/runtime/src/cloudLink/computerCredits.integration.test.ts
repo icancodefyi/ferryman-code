@@ -11,9 +11,9 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { cavemanModels, readCavemanKeys } from "@caveman-app/provider-caveman/server";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { cavemanModels, readCavemanKeys } from "@ferryman/provider-caveman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

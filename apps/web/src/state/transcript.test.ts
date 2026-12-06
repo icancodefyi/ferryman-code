@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test, vi } from "vitest";
 import { resetTime, SessionModel } from "./transcript.ts";
 import type { ToolItem, TranscriptItem } from "./transcript-model.ts";

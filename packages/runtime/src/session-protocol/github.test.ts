@@ -1,10 +1,10 @@
 // github.status and github.issues over the runtime's real GitHub client and a fake GitHub (no network): the login's
 // name from GET /user (kept a while), the project's open issues newest first without pull requests, every request
 // carrying the login's own token (never this computer's gh one), and empty lists where there is nothing to read.
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
-import * as GitHubQuota from "@caveman-app/source-control-github/server/GitHubQuota";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
+import * as GitHubQuota from "@ferryman/source-control-github/server/GitHubQuota";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";

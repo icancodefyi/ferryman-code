@@ -377,7 +377,7 @@ export function layerReplay(
   return Layer.effect(CodexClient.CodexAppServerClient, makeReplayClient(transcript));
 }
 
-export const makeReplayDriver = Effect.fn("@caveman-app/codex-app-server/replay.makeReplayDriver")(
+export const makeReplayDriver = Effect.fn("@ferryman/codex-app-server/replay.makeReplayDriver")(
   function* (
     transcript: CodexAppServerReplayTranscript,
     options: Pick<CodexAppServerReplayDriver, "beforeEmitInbound"> = {},
@@ -396,7 +396,7 @@ export function layerReplayWithDriver(
   return Layer.effect(CodexClient.CodexAppServerClient, makeReplayClientWithState(driver));
 }
 
-const makeReplayClient = Effect.fn("@caveman-app/codex-app-server/replay.makeReplayClient")(function* (
+const makeReplayClient = Effect.fn("@ferryman/codex-app-server/replay.makeReplayClient")(function* (
   transcript: CodexAppServerReplayTranscript,
   options: CodexClient.CodexAppServerClientOptions = {},
 ) {
@@ -405,7 +405,7 @@ const makeReplayClient = Effect.fn("@caveman-app/codex-app-server/replay.makeRep
 });
 
 const makeReplayClientWithState = Effect.fn(
-  "@caveman-app/codex-app-server/replay.makeReplayClientWithState",
+  "@ferryman/codex-app-server/replay.makeReplayClientWithState",
 )(function* (
   driver: CodexAppServerReplayDriver,
   options: CodexClient.CodexAppServerClientOptions = {},
@@ -423,7 +423,7 @@ const makeReplayClientWithState = Effect.fn(
       failure: current.failure ?? error,
     })).pipe(Effect.andThen(Queue.end(input)));
 
-  const drainInbound = Effect.fn("@caveman-app/codex-app-server/replay.drainInbound")(function* () {
+  const drainInbound = Effect.fn("@ferryman/codex-app-server/replay.drainInbound")(function* () {
     while (true) {
       const current = yield* Ref.get(state);
       if (current.failure) {

@@ -4,7 +4,7 @@ import * as NodeHttps from "node:https";
 import * as NodeNet from "node:net";
 import * as NodeZlib from "node:zlib";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import * as Effect from "effect/Effect";

@@ -27,7 +27,7 @@ import { pathToFileURL } from "node:url";
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const PREFIX = "CAVEMAN_PLUGIN_ENV_";
-/** What any Windows process needs, kept beside `keep` there (as @caveman-app/shared/processEnv's list). None is a credential. */
+/** What any Windows process needs, kept beside `keep` there (as @ferryman/shared/processEnv's list). None is a credential. */
 const WINDOWS_ESSENTIAL_ENV = ["SystemRoot", "windir", "ComSpec", "PATHEXT", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA"];
 
 /**

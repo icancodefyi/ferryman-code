@@ -1,7 +1,7 @@
 // The one fake layer under the app: a WebSocket that never leaves the page. `ws://runtime.test/` reaches the scripted
 // runtime (session-peer.ts); every other URL (Vitest's own channel, should it reconnect) gets the real WebSocket.
-// Everything above it is the app's own: @caveman-app/session-protocol's client, RuntimeProvider, the sync hub.
-import { SUBPROTOCOL } from "@caveman-app/session-protocol/client";
+// Everything above it is the app's own: @ferryman/session-protocol's client, RuntimeProvider, the sync hub.
+import { SUBPROTOCOL } from "@ferryman/session-protocol/client";
 
 export const RUNTIME_URL = "ws://runtime.test/";
 

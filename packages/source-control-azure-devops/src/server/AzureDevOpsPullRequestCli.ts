@@ -10,7 +10,7 @@ import type {
   PullRequestInvolvement,
   PullRequestListState,
   PullRequestMergeMethod,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as AzureDevOpsCli from "./AzureDevOpsCli.ts";
 import {
@@ -27,7 +27,7 @@ import {
   type AzureDevOpsPullRequest,
   type AzureDevOpsRepositoryLocation,
 } from "./azureDevOpsPullRequestJson.ts";
-import type { ProviderListCursor } from "@caveman-app/source-control-core/server/PullRequestProvider";
+import type { ProviderListCursor } from "@ferryman/source-control-core/server/PullRequestProvider";
 
 export class AzureDevOpsPullRequestReadError extends Schema.TaggedError<AzureDevOpsPullRequestReadError>()(
   "AzureDevOpsPullRequestReadError",
@@ -234,7 +234,7 @@ export class AzureDevOpsPullRequestCli extends Context.Service<
       readonly requested: boolean;
     }) => Effect.Effect<void, AzureDevOpsPullRequestCliError>;
   }
->()("@caveman-app/source-control-azure-devops/server/AzureDevOpsPullRequestCli") {}
+>()("@ferryman/source-control-azure-devops/server/AzureDevOpsPullRequestCli") {}
 
 function statusArgs(state: PullRequestListState): ReadonlyArray<string> {
   switch (state) {

@@ -13,15 +13,15 @@ import {
   ProviderSessionId,
   type RuntimeMode,
   ThreadId,
-} from "@caveman-app/protocol";
-import { GrokSettings } from "@caveman-app/provider-grok/settings";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+} from "@ferryman/protocol";
+import { GrokSettings } from "@ferryman/provider-grok/settings";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 import {
   makeXAiPromptCompletionRuntime,
   xAiRateLimitedErrorCode,
-} from "@caveman-app/provider-grok/testing";
+} from "@ferryman/provider-grok/testing";
 import { assert, describe, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Cause from "effect/Cause";
@@ -36,33 +36,33 @@ import * as Logger from "effect/Logger";
 import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as ProjectStore from "../ProjectStore.ts";
-import { buildInitialGrokProviderSnapshot } from "@caveman-app/provider-grok/testing";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import { buildInitialGrokProviderSnapshot } from "@ferryman/provider-grok/testing";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import { handoffBudget } from "@caveman-app/engine-core/server/handoffBudget";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import { handoffBudget } from "@ferryman/engine-core/server/handoffBudget";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as RuntimePolicy from "../RuntimePolicy.ts";
-import { acpPermissionDisposition } from "@caveman-app/provider-acp/server/clientPolicy";
+import { acpPermissionDisposition } from "@ferryman/provider-acp/server/clientPolicy";
 import {
   AcpProviderCapabilitiesV2,
   acpCompletedTurnShouldTerminalizeTool,
   acpSubagentStatusBlocksTurnSettlement,
   acpSupportsImagePrompts,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 import {
   makeGrokAcpAdapterFlavor,
   makeGrokAdapterV2,
   GrokProviderCapabilitiesV2,
   GROK_PROVIDER,
   GROK_ACP_INITIALIZE_META,
-} from "@caveman-app/provider-grok/testing";
+} from "@ferryman/provider-grok/testing";
 
 import { makeAcpReplayRuntime, type AcpReplayTranscript } from "./AcpAdapterV2.testkit.ts";
 

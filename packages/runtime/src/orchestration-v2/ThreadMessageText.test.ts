@@ -5,7 +5,7 @@ import {
   type OrchestrationV2AppThread,
   type OrchestrationV2ConversationMessage,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import { providerMessageText } from "./ThreadMessageText.ts";

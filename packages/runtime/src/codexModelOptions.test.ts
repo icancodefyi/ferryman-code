@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/codexModelOptions.test.ts @ ab3a3cd1.
 import { assert, it } from "@effect/vitest";
 
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { createModelSelection } from "@ferryman/shared/model";
 
 import { getCodexServiceTierOptionValue } from "./codexModelOptions.ts";
 

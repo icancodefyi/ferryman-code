@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/orchestrationInstructions.ts @ ab3a3cd1.
-import type { ProviderInteractionMode } from "@caveman-app/protocol";
+import type { ProviderInteractionMode } from "@ferryman/protocol";
 
 /**
  * Authored as self-contained sections so a provider that limits the size of

@@ -1,4 +1,4 @@
-import type { ChiefRoutine } from "@caveman-app/session-protocol";
+import type { ChiefRoutine } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import type { Automation } from "../automations/model.ts";
 import { foundWords, routineRows, whenWords } from "./routines-model.ts";

@@ -10,7 +10,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { McpSchema, McpServer, Tool, Toolkit } from "effect/ai";
 
-import { cavemanAcpPromptWithInstructions } from "@caveman-app/engine-core/server/orchestrationInstructions";
+import { cavemanAcpPromptWithInstructions } from "@ferryman/engine-core/server/orchestrationInstructions";
 
 import { makeClaudeQueryOptions } from "../src/orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import { buildCodexAdditionalContext } from "../src/provider/CodexDeveloperInstructions.ts";

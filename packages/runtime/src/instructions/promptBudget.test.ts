@@ -1,8 +1,8 @@
 // The fixed text the app adds to every engine request, held to a budget: it is paid on every call of every
 // chat (cached or not), so growth has to be a decision, not drift. Like Caveman Cloud's agent-surface budgets
 //. Raise a budget only with the reason in the commit.
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
+import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import { expect, test } from "vitest";
 
 import { CO_AUTHOR_INSTRUCTION } from "../git/coAuthor.ts";

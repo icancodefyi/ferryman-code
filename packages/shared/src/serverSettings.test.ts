@@ -7,7 +7,7 @@ import {
   ServerSettings,
   ServerSettingsPatch,
   type ServerProvider,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Duration from "effect/Duration";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";

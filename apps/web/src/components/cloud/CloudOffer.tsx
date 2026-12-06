@@ -3,7 +3,7 @@
 // remembered and the same choice stays in Settings. Shown only where this computer holds a plan login that one approval
 // would carry to Cloud (cloudToo), so a window with none, or a plan already connected, never sees it.
 // docs/ "The Cloud offer" (the "Use them in Cloud too" row left Your setup).
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useRef, useState } from "react";
 import { cloudToo } from "../../routes/onboarding/model.ts";
 import { startConnect, useNow } from "../../routes/settings/Connections.tsx";

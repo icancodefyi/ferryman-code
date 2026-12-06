@@ -12,7 +12,7 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ThreadId } from "@caveman-app/protocol";
+import { ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -34,7 +34,7 @@ import { checkoutSpace } from "../plugins/spaces.ts";
 import { ProjectSecrets } from "../secrets/ProjectSecrets.ts";
 import * as ProjectSecretsLive from "../secrets/ProjectSecretsLive.ts";
 import * as ServerSettingsModule from "../serverSettings.ts";
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import { git, makeConfig, makeRepo, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";
 import { serverKeysShared } from "../session-protocol/cloudSync.ts";
 import { CloudSyncState, computerSync, macSync, readChoices, writeChoices } from "./cloudSync.ts";

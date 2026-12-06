@@ -14,8 +14,8 @@ import {
   type AuthEnvironmentScope,
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
-} from "@caveman-app/protocol";
-import { encodeOAuthScope } from "@caveman-app/shared/oauthScope";
+} from "@ferryman/protocol";
+import { encodeOAuthScope } from "@ferryman/shared/oauthScope";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";

@@ -15,7 +15,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { PluginInstall, PluginMarketplace, PluginSettings } from "@caveman-app/protocol";
+import type { PluginInstall, PluginMarketplace, PluginSettings } from "@ferryman/protocol";
 
 import { spaceIdFor, spaceNameFor } from "./spaces.ts";
 

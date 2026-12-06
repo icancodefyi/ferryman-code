@@ -2,7 +2,7 @@
 // CONTRACT section 4: GET, POST, PATCH and DELETE model-connections). A Cloud computer's runtime lists them and may
 // change none, so a page attached to one writes here itself: the web build on its cookie, the desktop on the token
 // its own runtime mints. No answer carries a credential, and the one a person pastes is sent once and kept nowhere.
-import type { AccountConnection } from "@caveman-app/session-protocol";
+import type { AccountConnection } from "@ferryman/session-protocol";
 import { CloudError, cloudRequester, type CloudAuth } from "./cloud-api.ts";
 
 /** What the list and adding to it say on a Cloud from before connections (no route for them), in place of its own sentence. */

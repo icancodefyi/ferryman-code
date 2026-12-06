@@ -1,7 +1,7 @@
 // The Caveman engine's web tools (docs/). McpHttpServer serves them on their own endpoint (/mcp/web)
 // to credentials with the `web` capability, which only Caveman-engine sessions get: Claude Agent and Codex keep
 // their own web tools. The engine sees them declared beside its coding tools; its code cells reach the same server.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

@@ -1,6 +1,6 @@
 // Talking to type, end to end on the client with a fake microphone and a fake Deepgram socket: what lands in the box,
 // what stays grey, what the runtime is told, and what the box says when it can't listen.
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("../state/runtime.tsx", () => ({ requestId: () => "req" }));

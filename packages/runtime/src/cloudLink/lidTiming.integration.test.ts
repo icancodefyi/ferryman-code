@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import {

@@ -8,7 +8,7 @@ import {
   type PullRequestComment,
   type PullRequestDetail,
   type PullRequestReviewGuide,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import {
   excerptRows,

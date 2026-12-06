@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/htmlRender/headlessChrome.ts @ ab3a3cd1.
-import type { ThemeAppearance } from "@caveman-app/shared/themePalettes";
+import type { ThemeAppearance } from "@ferryman/shared/themePalettes";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

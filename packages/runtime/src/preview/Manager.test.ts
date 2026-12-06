@@ -2,8 +2,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it } from "@effect/vitest";
-import { type PreviewEvent, ThreadId } from "@caveman-app/protocol";
-import { PreviewUrlNormalizationError } from "@caveman-app/shared/preview";
+import { type PreviewEvent, ThreadId } from "@ferryman/protocol";
+import { PreviewUrlNormalizationError } from "@ferryman/shared/preview";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";

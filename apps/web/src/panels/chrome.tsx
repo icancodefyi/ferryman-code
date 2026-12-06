@@ -3,15 +3,15 @@
 // strip, 28px icon buttons with a tooltip that names the action and its
 // keys, grouped pills, keycaps, and one quiet empty state.
 
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { isComposing } from "@caveman-app/ui/lib/ime";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
+import { isComposing } from "@ferryman/ui/lib/ime";
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { chord } from "../state/keybindings.ts";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { arriveMotion } from "@ferryman/ui/motion";
 import { IS_MAC } from "../lib/platform.ts";
-import { Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
+import { Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 
 export { IS_MAC, isComposing, Keycap };
 

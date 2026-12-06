@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/xaiBackgroundTasks.test.ts @ 13aa882c22.
 import { describe, expect, it } from "vitest";
-import { TurnId } from "@caveman-app/protocol";
+import { TurnId } from "@ferryman/protocol";
 
 import {
   buildGrokBackgroundTaskEvents,

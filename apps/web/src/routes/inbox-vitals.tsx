@@ -3,8 +3,8 @@
 // down, in the peek: a card that opens on hover with everything about one
 // session, so the queue can stay quiet.
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { EngineMark } from "../components/transcript/marks.tsx";
 import type { WorkspaceView } from "../state/model.ts";

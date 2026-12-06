@@ -1,11 +1,11 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/Migrations.test.ts @ ab3a3cd1.
 import { assert, describe, it } from "@effect/vitest";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import { SERVER_EXIT_CODE_DATABASE_NEWER } from "@caveman-app/protocol";
+import { SERVER_EXIT_CODE_DATABASE_NEWER } from "@ferryman/protocol";
 import * as Runtime from "effect/Runtime";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";

@@ -1,7 +1,7 @@
 // How an agent's state reads in the Agents tab and the Overview's Agents
 // card: a label and a shape, never colour alone.
 
-import type { BuilderState, Workspace } from "@caveman-app/session-protocol";
+import type { BuilderState, Workspace } from "@ferryman/session-protocol";
 import { short } from "../../lib/short.ts";
 import { resetTime } from "../../state/transcript.ts";
 

@@ -6,10 +6,10 @@
 import * as fs from "node:fs";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderDriverKind } from "@caveman-app/protocol";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
-import { makeProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
-import { readProviderReplayTranscript } from "@caveman-app/engine-testing/replayTranscript";
+import { ProviderDriverKind } from "@ferryman/protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
+import { makeProviderReplayGate } from "@ferryman/engine-testing/replayGate";
+import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Effect from "effect/Effect";
 import { afterAll, expect, test } from "vitest";
 

@@ -4,9 +4,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { ChatAttachment, getProviderAttachmentLimitError, isProviderSendTurnSupportedImageMimeType } from "@caveman-app/protocol";
-import type { TurnInput } from "@caveman-app/session-protocol";
-import { isSvgAttachment } from "@caveman-app/shared/image";
+import { ChatAttachment, getProviderAttachmentLimitError, isProviderSendTurnSupportedImageMimeType } from "@ferryman/protocol";
+import type { TurnInput } from "@ferryman/session-protocol";
+import { isSvgAttachment } from "@ferryman/shared/image";
 import * as Schema from "effect/Schema";
 
 import { attachmentFileExtension, createAttachmentId, parseThreadSegmentFromAttachmentId, resolveAttachmentPath, resolveAttachmentPathById, toSafeThreadAttachmentSegment } from "../attachmentStore.ts";

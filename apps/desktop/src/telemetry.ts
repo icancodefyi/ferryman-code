@@ -24,7 +24,7 @@
 // was on screen: the onboarding line for a new install, Settings or the one-time
 // notice (disclosed()) for one that saw the older line. Off forgets it, so turns
 // from while it was off are never sent.
-import type { TurnFact } from "@caveman-app/session-protocol";
+import type { TurnFact } from "@ferryman/session-protocol";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";

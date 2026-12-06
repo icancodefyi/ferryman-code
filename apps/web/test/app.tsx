@@ -2,7 +2,7 @@
 // and AppShell), connected to a scripted runtime instead of a real one. main.tsx itself cannot be imported here: it
 // mounts on import and refuses to run in a frame, which is where Vitest runs tests. So the routes people reach from
 // the shell are listed again below, each loading the same route module main.tsx does; keep them in step.
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashRouter, Navigate, RouterProvider } from "react-router";

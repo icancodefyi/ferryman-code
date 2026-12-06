@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { parseAgentFile, renderDiagnostics, type ParsedAgent } from "@caveman-app/automations";
-import type { CloudAgent, CloudAutomation, CloudAutomationRun } from "@caveman-app/session-protocol/protocol";
+import { parseAgentFile, renderDiagnostics, type ParsedAgent } from "@ferryman/automations";
+import type { CloudAgent, CloudAutomation, CloudAutomationRun } from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import * as Stream from "effect/Stream";

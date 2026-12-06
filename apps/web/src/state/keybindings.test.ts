@@ -64,7 +64,7 @@ describe("Settings > Keyboard and the runtime", () => {
   // The runtime stores every rebind and refuses a command it does not know, so a row missing there can never change.
   it("list the same app commands with the same defaults", async () => {
     const { SHORTCUTS } = await import("./keybindings.ts");
-    const { DEFAULT_KEYBINDINGS } = await import("@caveman-app/shared/keybindings");
+    const { DEFAULT_KEYBINDINGS } = await import("@ferryman/shared/keybindings");
     const runtime = DEFAULT_KEYBINDINGS.filter((rule) => rule.command.startsWith("app.")).map(({ command, key }) => [command, key]);
     expect(Object.fromEntries(SHORTCUTS.map((s) => [s.command, s.key]))).toEqual(Object.fromEntries(runtime));
   });

@@ -5,8 +5,8 @@
 // It checks what it draws, and prints PASS or what is missing. What a browser window opens on is web-window.browser.html.
 // /src/shell/cloud-computers.browser.html?view=<state> (?light for the light theme). States: list | open | paused |
 // held | failed | signed-out | off | unreachable | delete | delete-refused | lid-on | lid-exceptions | lid-off.
-import type { CloudComputerRow, EngineDescriptor, Settings } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { CloudComputerRow, EngineDescriptor, Settings } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

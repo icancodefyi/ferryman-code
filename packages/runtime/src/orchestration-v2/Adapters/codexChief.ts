@@ -7,12 +7,12 @@
 // Codex model runs in code mode, so the Chief's tools are reached through Codex's JavaScript `exec` (no require,
 // process or fetch there); `apply_patch` is refused by the read-only sandbox under approval "never"; the MCP resource
 // tools find no server; and its multi-agent tools start agents with the same surface, no shell either.
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
 import {
   chiefInstructions,
   type ChiefProfile,
-} from "@caveman-app/engine-core/server/ChiefSessions";
-import type { ThreadId } from "@caveman-app/protocol";
+} from "@ferryman/engine-core/server/ChiefSessions";
+import type { ThreadId } from "@ferryman/protocol";
 import type * as Schema from "effect/Schema";
 
 /** As on the other engines: chat_start makes worktrees. */

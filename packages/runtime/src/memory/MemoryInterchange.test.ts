@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import { afterAll, expect, test } from "vitest";
 
 import { importClaudeMemories, sanitizeClaudePath } from "./MemoryInterchange.ts";

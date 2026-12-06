@@ -6,8 +6,8 @@
 // agent's browser, the workspace computer's desktop. <LiveView> draws any
 // source, so a computer-use system plugs in by implementing this interface.
 
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import type { NotificationParams, Params } from "@caveman-app/session-protocol/protocol";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import type { NotificationParams, Params } from "@ferryman/session-protocol/protocol";
 
 /** Who drives the screen right now. */
 export type Controller = NotificationParams<"browser.state">["controller"];

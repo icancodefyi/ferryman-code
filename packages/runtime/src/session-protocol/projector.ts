@@ -1,17 +1,17 @@
 // Session Protocol v1 projection: T3 orchestration events (entity snapshots)
 // become v1 session events (deltas with a per-session cursor). Pure: the
 // daemon in store.ts runs it inside the transaction that appends the result.
-import { CREDITS_LIMIT_CODE, listPriceUsd } from "@caveman-app/provider-caveman/server";
+import { CREDITS_LIMIT_CODE, listPriceUsd } from "@ferryman/provider-caveman/server";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2Run,
   OrchestrationV2TurnItem,
   RuntimeMode,
   ServerProvider,
-} from "@caveman-app/protocol";
-import type { AccessMode, BuildersResult, EngineFailure, NativeSubagent, Repo, SessionEvent, SubagentRunner, ToolThread, WorkspaceActivity } from "@caveman-app/session-protocol";
-import { resolveCavemanMcpToolDefinition } from "@caveman-app/shared/cavemanMcpToolPresentation";
-import { compactDynamicToolOutput } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/protocol";
+import type { AccessMode, BuildersResult, EngineFailure, NativeSubagent, Repo, SessionEvent, SubagentRunner, ToolThread, WorkspaceActivity } from "@ferryman/session-protocol";
+import { resolveCavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 
 import { createHash } from "node:crypto";
 

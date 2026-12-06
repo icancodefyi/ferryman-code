@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/checkpointing/Utils.ts @ ab3a3cd1.
 import * as Base64Url from "effect/encoding/Base64Url";
-import { CheckpointRef, ProjectId, type ThreadId } from "@caveman-app/protocol";
+import { CheckpointRef, ProjectId, type ThreadId } from "@ferryman/protocol";
 
 const CHECKPOINT_REFS_PREFIX = "refs/t3/checkpoints";
 

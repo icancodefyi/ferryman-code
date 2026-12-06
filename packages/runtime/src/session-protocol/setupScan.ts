@@ -8,7 +8,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { SetupItem } from "@caveman-app/session-protocol";
+import type { SetupItem } from "@ferryman/session-protocol";
 import { parse as parseToml, TomlError } from "smol-toml";
 
 type Engines = SetupItem["loaded_by"];

@@ -10,7 +10,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ClaudeSettings, ProviderDriverKind, ProviderInstanceId } from "@caveman-app/protocol";
+import { ClaudeSettings, ProviderDriverKind, ProviderInstanceId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

@@ -1,4 +1,4 @@
-import { ProviderInstanceId, type ModelSelection } from "@caveman-app/protocol";
+import { ProviderInstanceId, type ModelSelection } from "@ferryman/protocol";
 
 /**
  * Caveman Code's own Claude Agent recordings: the cheapest model, on the

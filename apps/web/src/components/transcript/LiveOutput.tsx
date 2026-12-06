@@ -10,8 +10,8 @@ import {
   TERMINAL_PALETTES,
   terminalOutputSpans,
   type TerminalOutputState,
-} from "@caveman-app/shared/terminalOutput";
-import { CodeBlock } from "@caveman-app/ui/ai/code-block";
+} from "@ferryman/shared/terminalOutput";
+import { CodeBlock } from "@ferryman/ui/ai/code-block";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { LogText } from "./LogText.tsx";

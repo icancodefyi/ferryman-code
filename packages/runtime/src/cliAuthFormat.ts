@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/cliAuthFormat.ts @ ab3a3cd1.
-import type { AuthClientMetadata, AuthClientSession, AuthPairingLink } from "@caveman-app/protocol";
+import type { AuthClientMetadata, AuthClientSession, AuthPairingLink } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 
 import type { IssuedBearerSession, IssuedPairingLink } from "./auth/EnvironmentAuth.ts";

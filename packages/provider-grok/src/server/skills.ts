@@ -4,16 +4,16 @@
  * config (ignore lists, disabled skills) and includes plugin skills, which live three levels
  * deep under `~/.grok/installed-plugins/` where a flat scan cannot see them.
  */
-import type { ServerProviderSkill } from "@caveman-app/protocol";
+import type { ServerProviderSkill } from "@ferryman/protocol";
 import type { GrokSettings } from "../settings.ts";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as ChildProcess from "effect/process/ChildProcess";
-import { SKILL_MENTION_PATTERN } from "@caveman-app/shared/skillMention";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { SKILL_MENTION_PATTERN } from "@ferryman/shared/skillMention";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 
-import { spawnAndCollect } from "@caveman-app/engine-core/server/snapshotProbe";
+import { spawnAndCollect } from "@ferryman/engine-core/server/snapshotProbe";
 import { grokProbeEnvironment } from "./probeEnvironment.ts";
 
 const GROK_SKILLS_PROBE_TIMEOUT_MS = 4_000;

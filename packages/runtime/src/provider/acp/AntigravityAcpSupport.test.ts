@@ -6,12 +6,12 @@ import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   type ChatAttachment,
   type RuntimeMode,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
 import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import {

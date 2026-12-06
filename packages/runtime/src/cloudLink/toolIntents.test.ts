@@ -1,7 +1,7 @@
 // A step's intent, written ahead of its effect (toolIntents.ts; docs/ SPEC §7.3, R11;
 // formal/NothingLost.tla's Intent and NoSilentRerun): when an intent closes, what a copy's head says of them, what the
 // computer a chat lands on tells its engine, and what a park counts as a running tool while the gate holds one.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { decodeSegment, planSegments, type SegmentHead } from "./copySegments.ts";

@@ -1,4 +1,4 @@
-// Device approval on This Mac (DESIGN S13; the wire is @caveman-app/session-protocol devices.ts). A relayed
+// Device approval on This Mac (DESIGN S13; the wire is @ferryman/session-protocol devices.ts). A relayed
 // connection to a laptop runtime is never handed to the Session Protocol server until the device on the other end
 // proved it holds a key this Mac's own screen allowed: the runtime challenges every relayed stream (a nonce and an
 // ephemeral ECDH key), checks the device's signature, and from then on takes only frames sealed under the channel key
@@ -54,7 +54,7 @@ import {
   type DeviceStatus,
   type ChannelKeyBytes,
   type WebKey,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

@@ -14,7 +14,7 @@ import {
   RunId,
   ThreadId,
   type ThreadPullRequestLink,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 

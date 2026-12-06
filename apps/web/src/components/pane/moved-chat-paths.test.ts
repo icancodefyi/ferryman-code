@@ -3,8 +3,8 @@
 // ports of this Mac's, yet those earlier paths still read and open relative to the chat's folder: the moved branch has
 // the same files there. Nothing copies this Mac's old path. The real SessionPane, transcript and StepDiff.
 import { container, settle } from "../../lib/dom.test-support.ts";
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

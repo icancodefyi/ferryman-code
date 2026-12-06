@@ -5,8 +5,8 @@ import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -19,8 +19,8 @@ import * as Stream from "effect/Stream";
 import * as Ndjson from "effect/encoding/Ndjson";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as AcpErrors from "@caveman-app/effect-acp/errors";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import * as AcpErrors from "@ferryman/effect-acp/errors";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 import {
   ANTIGRAVITY_AUTH_BROWSER_MARKER,

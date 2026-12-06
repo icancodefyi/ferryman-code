@@ -2,7 +2,7 @@
 // a cache of its status for listing) and an append-only list of its events, the SEMANTICS §11.1 records.
 // A run's state is the fold of its events through the machine (machine.ts replay); the run record the
 // Session Protocol serves (SEMANTICS §12) is drawn from that state and the row.
-import type { AutomationRunRecord, AutomationRunSummary } from "@caveman-app/session-protocol/protocol";
+import type { AutomationRunRecord, AutomationRunSummary } from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 

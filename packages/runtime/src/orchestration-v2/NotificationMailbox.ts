@@ -6,11 +6,11 @@ import {
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   escapeThreadMessageTags,
   truncateCodeUnits,
-} from "@caveman-app/shared/threadMessageEnvelope";
+} from "@ferryman/shared/threadMessageEnvelope";
 
 const WAKE_RESULT_MAX_CHARS_PER_TASK = 6_000;
 const WAKE_RESULT_MAX_CHARS = 16_000;

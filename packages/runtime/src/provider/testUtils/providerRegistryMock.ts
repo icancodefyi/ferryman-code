@@ -1,11 +1,11 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/testUtils/providerRegistryMock.ts @ ab3a3cd1.
 import * as ProviderInstanceRegistry from "../ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "../ProviderRegistry.ts";
-import type { ServerProvider } from "@caveman-app/protocol";
+import type { ServerProvider } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
 
 const makeProviderRegistryMock = (
   providers: ReadonlyArray<ServerProvider> = [],

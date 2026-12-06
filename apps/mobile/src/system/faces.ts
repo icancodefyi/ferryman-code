@@ -1,8 +1,8 @@
 // Each Chief's face as the Lock Screen and the widget show it: its pixel character from the mascot cast, idle, in its
 // skin tone, drawn into a PNG in the App Group the widget extension shares with the app (expo-widgets'
 // `widgetsDirectory`), since the extension can't run the app's SVG. One file per character and tone, written once.
-import { loadBody } from "@caveman-app/ui/mascot/cast";
-import type { CastCharacter, SkinTone } from "@caveman-app/ui/mascot/poses";
+import { loadBody } from "@ferryman/ui/mascot/cast";
+import type { CastCharacter, SkinTone } from "@ferryman/ui/mascot/poses";
 import { chiefById } from "../board/model";
 import { PALETTE, SKIN } from "../components/Sprite";
 import { CELLS, cellsOf, gridPng } from "./png";

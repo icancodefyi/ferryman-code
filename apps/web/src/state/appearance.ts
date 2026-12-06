@@ -3,7 +3,7 @@
 // kept on this device too, so the next start paints in them before the
 // runtime answers.
 import { setWallpaperTheme } from "../wallpaper/store.ts";
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { useEffect } from "react";
 import { useRuntimeSelector } from "./runtime.tsx";
 import { THEME_TOKEN_NAMES, findTheme, onlyAppearance, themeHalf, themeTokens } from "./themes.ts";

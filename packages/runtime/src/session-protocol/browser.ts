@@ -13,9 +13,9 @@
 // with browser.input. When the watched tab closes (the agent's preview_close, the
 // idle sweep), a window streaming it moves to the workspace's tab that is left,
 // or hears the browser is empty (about:blank) and streams the next tab opened.
-import { ThreadId, type PreviewSessionSnapshot } from "@caveman-app/protocol";
-import type { NotificationParams, Params } from "@caveman-app/session-protocol";
-import { normalizePreviewUrl } from "@caveman-app/shared/preview";
+import { ThreadId, type PreviewSessionSnapshot } from "@ferryman/protocol";
+import type { NotificationParams, Params } from "@ferryman/session-protocol";
+import { normalizePreviewUrl } from "@ferryman/shared/preview";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";

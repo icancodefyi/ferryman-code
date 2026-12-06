@@ -2,7 +2,7 @@
 // person's pick of a machine, state/cloud.ts chooseRuntime): the real RuntimeProvider talks to the new
 // computer from then on, and what it shows is that computer's. Only the relay connections are fakes: each computer's
 // runtime answers as server.ts does, and its client's close() refuses what is still out, as the real client's does.
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { parseHTML } from "linkedom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -122,12 +122,12 @@ const fakeRelay = vi.hoisted(
     };
   },
 );
-vi.mock("@caveman-app/session-protocol/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@caveman-app/session-protocol/client")>()),
+vi.mock("@ferryman/session-protocol/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ferryman/session-protocol/client")>()),
   connect: fakeRelay,
 }));
-vi.mock("@caveman-app/session-protocol/direct", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@caveman-app/session-protocol/direct")>()),
+vi.mock("@ferryman/session-protocol/direct", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@ferryman/session-protocol/direct")>()),
   connectDirect: fakeRelay,
 }));
 

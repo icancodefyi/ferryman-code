@@ -18,8 +18,8 @@ import type * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
 import { sweepStalePendingAttachments } from "./attachmentStore.ts";
-import { DEFAULT_SIGNAL_EXPORT, type SignalExport } from "@caveman-app/shared/observability";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT, type SignalExport } from "@ferryman/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 import { RUNTIME_VERSION } from "./runtimeVersion.ts";
 
 export const DEFAULT_PORT = 3773;

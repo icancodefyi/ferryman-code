@@ -2,7 +2,7 @@
 // popover, above Fix and Ask, never in front of them. The popover counts nothing as shown (CloudOffer countShown={false}):
 // opening and closing it without an answer uses nothing up. An answer (state/cloud-offer.ts), or a Cloud start page that
 // already showed the offer, ends it here.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 import { buttons, click, render, settle } from "../dom.test-support.ts";

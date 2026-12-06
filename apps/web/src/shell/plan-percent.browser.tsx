@@ -4,10 +4,10 @@
 // person's credits, Pay as you go and the plans are in Settings > Plan); and the only dollars about a plan are its
 // price and its headline (docs/ section 9).
 // /src/shell/plan-percent.browser.html (?view=meter | plan | picker | member | unlock; ?light for the light theme).
-import type { AccountSummary, CodeOffer } from "@caveman-app/session-protocol";
-import { menuSurface } from "@caveman-app/ui/components/menu";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { AccountSummary, CodeOffer } from "@ferryman/session-protocol";
+import { menuSurface } from "@ferryman/ui/components/menu";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

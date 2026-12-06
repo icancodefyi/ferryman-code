@@ -2,7 +2,7 @@
 // shelf and Settings > Archived chats ask the runtime for them, and ask again when a chat is archived or restored
 // anywhere: by a person, or by the runtime's auto-archive sweep.
 
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "./runtime.tsx";
 

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/source-control-github/src/server/GitHubPullRequestProvider.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import { removeAgentCredits } from "@caveman-app/source-control-core/server/mergeMessage";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import { removeAgentCredits } from "@ferryman/source-control-core/server/mergeMessage";
 import * as Effect from "effect/Effect";
 import type {
   PullRequestActor,
@@ -8,9 +8,9 @@ import type {
   PullRequestCheck,
   PullRequestReaction,
   PullRequestViewerPermissions,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import * as GitHubPullRequestApi from "./GitHubPullRequestApi.ts";
 import {
   PullRequestProviderError,
@@ -19,7 +19,7 @@ import {
   type ProviderChangeRequestDetail,
   type PullRequestProviderApi,
   type ProviderRepositoryRef,
-} from "@caveman-app/source-control-core/server/PullRequestProvider";
+} from "@ferryman/source-control-core/server/PullRequestProvider";
 import type {
   GitHubRepositoryAccess,
   GitHubViewerAccess,

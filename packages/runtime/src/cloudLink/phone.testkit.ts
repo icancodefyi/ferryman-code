@@ -8,7 +8,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { webcrypto } from "node:crypto";
 
-import type { RtcPeerConstructor } from "@caveman-app/session-protocol/direct";
+import type { RtcPeerConstructor } from "@ferryman/session-protocol/direct";
 
 import { subtle as phoneSubtle } from "../../../../apps/mobile/src/live/webcrypto.ts";
 import type { SecretStore } from "../../../../apps/mobile/src/live/cloud.ts";

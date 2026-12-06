@@ -1,4 +1,4 @@
-import { newDeviceKeyPair, verifyStatement, webCryptoDeviceKey } from "@caveman-app/session-protocol/devices";
+import { newDeviceKeyPair, verifyStatement, webCryptoDeviceKey } from "@ferryman/session-protocol/devices";
 import { expect, test } from "vitest";
 
 import { allowedCopy, allowStatement, joinTargets, notSharedCopy, ownCodeCopy, pairingAnnouncement, pairingCopy, promptPick, removeConfirmCopy, removedCopy, removeStatement, requestCopy, requestRowCopy, upgradeOf, waitingCountCopy } from "./devices-model.ts";

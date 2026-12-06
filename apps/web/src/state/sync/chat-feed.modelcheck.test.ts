@@ -2,7 +2,7 @@
 // Session Protocol client (connect() through the session-protocol package's ModelRuntime), with fakeCloud's copy route
 // behind a gate so each copy page answers when the checker says. The steps are the hub's calls into the feed
 // (hub.ts route/reroute: use, copyAdvanced, retryNow, close) and the runtime's, network's and clock's.
-// Run: pnpm --filter @caveman-app/web exec vitest run src/state/sync/chat-feed.modelcheck.test.ts (CLIENT_DELIVERY_FULL=1 for
+// Run: pnpm --filter @ferryman/web exec vitest run src/state/sync/chat-feed.modelcheck.test.ts (CLIENT_DELIVERY_FULL=1 for
 // the larger bound; see `bound` below and .claude/skills/client-delivery/SKILL.md).
 import {
   assertHolds,
@@ -14,9 +14,9 @@ import {
   type AsyncSpec,
   type Verdict,
   type VirtualTimers,
-} from "@caveman-app/model-check";
-import { connect, type AttachOptions, type Client } from "@caveman-app/session-protocol/client";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+} from "@ferryman/model-check";
+import { connect, type AttachOptions, type Client } from "@ferryman/session-protocol/client";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import {
   abandoned,
   ATTACH_DEADLINE_MS,

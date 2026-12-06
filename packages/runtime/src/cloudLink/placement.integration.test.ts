@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { afterEach, expect, test } from "vitest";
 

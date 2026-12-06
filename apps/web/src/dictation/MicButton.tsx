@@ -1,9 +1,9 @@
 // The mic beside Send (docs/chief.md "Dictation"): press it, or its shortcut, and talk; the words land in the box.
 // Pressed, it grows into a raised pill, a stop square and your voice as a line (VoiceWave), drawn from the microphone once
 // a frame without touching React. The line lies flat until the microphone is open, and under reduced motion.
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { Icon, Mic02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { Icon, Mic02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { VoiceWave } from "../call/VoiceWave.tsx";
 import type { WaveSource } from "../call/wave.ts";
 import { ariaChord, formatChord } from "../panels/chrome.tsx";

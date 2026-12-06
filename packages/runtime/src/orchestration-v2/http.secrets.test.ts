@@ -20,8 +20,8 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";

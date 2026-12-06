@@ -1,4 +1,4 @@
-import { extractKnownSecrets } from "@caveman-app/session-protocol";
+import { extractKnownSecrets } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { mask } from "./SecretSheet.tsx";
 import { settle } from "./useSecretCatch.ts";

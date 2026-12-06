@@ -4,12 +4,12 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import type { ChatAttachment } from "@caveman-app/protocol";
+import type { ChatAttachment } from "@ferryman/protocol";
 import {
   htmlRenderFromToolItem,
   mcpAppFromToolItem,
   previewRecordingIdFromToolItem,
-} from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/toolOutput";
 
 import {
   normalizeAttachmentRelativePath,

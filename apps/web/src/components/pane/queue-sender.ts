@@ -1,4 +1,4 @@
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 
 type QueuedTurn = Result<"queue.list">["turns"][number];
 

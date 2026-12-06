@@ -11,7 +11,7 @@
  *
  * Companions people made (Settings > Companion > Create) come from the
  * runtime's companions folder: the app reads and draws them
- * (@caveman-app/shared/companion) and hands them over with
+ * (@ferryman/shared/companion) and hands them over with
  * `setMadeCompanions`. They play the caveman's build with their own head, so
  * they always take a skin tone. A pick of one stays empty until the list
  * lands, then falls back to the caveman if its file is gone.
@@ -130,7 +130,7 @@ export function preloadBody(id: MascotCharacter): void {
 
 /**
  * The companions in the runtime's companions folder, drawn (`body`: every pose,
- * as @caveman-app/shared/companion composes it). Replaces the last list.
+ * as @ferryman/shared/companion composes it). Replaces the last list.
  */
 export function setMadeCompanions(list: ReadonlyArray<{ id: string; name: string; line: string; body: Readonly<Record<string, MascotSheet>> }>): void {
   for (const c of made ?? []) bodies.delete(c.id);

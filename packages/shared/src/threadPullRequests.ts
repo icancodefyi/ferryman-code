@@ -6,9 +6,9 @@ import type {
   ThreadLinkedPullRequest,
   ThreadPullRequestKey,
   ThreadPullRequestLink,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import { pullRequestHostOf } from "@caveman-app/protocol";
+import { pullRequestHostOf } from "@ferryman/protocol";
 import { parseChangeRequestUrl } from "./changeRequestUrl.ts";
 import { canonicalRepositoryKey, sourceControlRepositorySelector } from "./sourceControl.ts";
 

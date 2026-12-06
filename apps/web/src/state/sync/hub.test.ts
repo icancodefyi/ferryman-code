@@ -1,5 +1,5 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect, ConnectionClosed, type Client, type ConnectionState, type Outbox } from "@caveman-app/session-protocol/client";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect, ConnectionClosed, type Client, type ConnectionState, type Outbox } from "@ferryman/session-protocol/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { event, fakeCloud, fakeRuntimeClient, idbOrderedKv, runtime, summary, until } from "./fakes.test-support.ts";
 import { liveRuntimes, runtimeNow } from "./chats-view.ts";

@@ -133,7 +133,7 @@ jobs:
       # The updater's machine, channels and release scripts, before an hour of packaging. Once, on arm64: they are the
       # same for both arches, and under Rosetta their many short Node processes run past their timeouts.
       - if: matrix.arch == 'arm64'
-        run: pnpm --filter @caveman-app/desktop test
+        run: pnpm --filter @ferryman/desktop test
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: nightly-notes

@@ -15,12 +15,12 @@
  *
  * @module usageScanCache
  */
-import type { UsageProviderKind } from "@caveman-app/protocol";
+import type { UsageProviderKind } from "@ferryman/protocol";
 import type {
   TranscriptUsageFormat,
   UsageRecord,
   UsageSpeed,
-} from "@caveman-app/engine-core/server/usage";
+} from "@ferryman/engine-core/server/usage";
 import * as Schema from "effect/Schema";
 
 import { CLAUDE_SYNTHETIC_MODEL } from "../provider/Drivers/claudeUsage.ts";

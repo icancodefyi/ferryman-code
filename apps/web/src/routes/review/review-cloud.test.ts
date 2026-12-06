@@ -3,7 +3,7 @@
 // person with no GitHub link Cloud keeps is shown Connect GitHub with its button; and what Cloud cannot do (Resolve)
 // is not drawn.
 import { buttons, click, render, settle } from "../dom.test-support.ts";
-import type { PrDiscussionItem, PrSummary } from "@caveman-app/session-protocol";
+import type { PrDiscussionItem, PrSummary } from "@ferryman/session-protocol";
 import { createElement, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";

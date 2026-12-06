@@ -35,7 +35,7 @@ import {
   type OrchestrationV2ProviderTurn,
   type OrchestrationV2Run,
   type OrchestrationV2StoredEvent,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -55,12 +55,12 @@ import {
   type Action,
   type AsyncSpec,
   type Verdict,
-} from "@caveman-app/model-check";
-import { Gates, openHarness, type Harness } from "@caveman-app/model-check/effect";
-import { canonicalKey } from "@caveman-app/model-check";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/model-check";
+import { Gates, openHarness, type Harness } from "@ferryman/model-check/effect";
+import { canonicalKey } from "@ferryman/model-check";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../config.ts";

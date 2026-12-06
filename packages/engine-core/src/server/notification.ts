@@ -6,7 +6,7 @@ import type {
   OrchestrationV2Subagent,
   OrchestrationV2TurnItem,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 type NotificationOutcome = OrchestrationV2Notification["outcome"];
 

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/shared/src/git.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import type { VcsStatusRemoteResult, VcsStatusResult } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import type { VcsStatusRemoteResult, VcsStatusResult } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import {

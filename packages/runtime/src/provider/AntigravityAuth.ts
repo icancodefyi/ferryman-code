@@ -3,7 +3,7 @@ import {
   ProviderSetupError,
   type ProviderAuthState,
   type ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -18,9 +18,9 @@ import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import * as AcpErrors from "@caveman-app/effect-acp/errors";
+import * as AcpErrors from "@ferryman/effect-acp/errors";
 
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import {
   parseAntigravityAuthorizationUrl,
   type AntigravityAuthorizationUrl,

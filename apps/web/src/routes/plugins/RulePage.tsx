@@ -1,7 +1,7 @@
 // One rule file (CLAUDE.md, AGENTS.md), at home or in a project: its text, edited in place, and which engines read it.
 // A file that does not exist yet is created on save.
-import { Button } from "@caveman-app/ui/components/button";
-import { Textarea } from "@caveman-app/ui/components/textarea";
+import { Button } from "@ferryman/ui/components/button";
+import { Textarea } from "@ferryman/ui/components/textarea";
 import { useEffect, useState } from "react";
 import { Bar, Page, PageEmpty, Pane, RailRow, RailSection } from "../../components/ListFrame.tsx";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";

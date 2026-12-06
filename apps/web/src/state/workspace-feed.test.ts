@@ -1,4 +1,4 @@
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { applyWorkspaceChange, catchUpMs, withPushes } from "./workspace-feed.ts";
 

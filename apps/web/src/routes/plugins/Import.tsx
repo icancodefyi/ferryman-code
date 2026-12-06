@@ -3,13 +3,13 @@
 // already here is a count; what can't come in is folded under its kind with why. Import applies the ticked ones, each
 // row says how it went, and the servers that came in needing a key or a sign-in are set up right there.
 // A plain folder (a marketplace, a plugin, or skills) comes in through Import a folder.
-import { Button } from "@caveman-app/ui/components/button";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import type { Result } from "@caveman-app/session-protocol";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon, Cancel01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import type { Result } from "@ferryman/session-protocol";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon, Cancel01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type ReactNode } from "react";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { type ImportItem, type ImportSource } from "./api.ts";

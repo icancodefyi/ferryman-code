@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/usage/CodexUsageHistory.ts @ d243b09296.
-import { ModelSelection } from "@caveman-app/protocol";
-import type { UsageSpeed } from "@caveman-app/engine-core/server/usage";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { ModelSelection } from "@ferryman/protocol";
+import type { UsageSpeed } from "@ferryman/engine-core/server/usage";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

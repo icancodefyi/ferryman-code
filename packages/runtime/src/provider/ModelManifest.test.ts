@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ModelManifest.test.ts @ ab3a3cd1.
 import { afterAll, assert, beforeAll, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderDriverKind } from "@caveman-app/protocol";
-import * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
+import { ProviderDriverKind } from "@ferryman/protocol";
+import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

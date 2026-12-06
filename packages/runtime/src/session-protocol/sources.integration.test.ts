@@ -12,7 +12,7 @@ import {
   workspaceSources,
   type SessionEvent,
   type Workspace,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";

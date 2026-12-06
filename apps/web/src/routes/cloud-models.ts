@@ -9,7 +9,7 @@ import type {
   PickerEngine,
   PickerLock,
   PickerModel,
-} from "@caveman-app/ui/components/model-picker";
+} from "@ferryman/ui/components/model-picker";
 import { CLOUD_AGENTS } from "./cloud-need.ts";
 
 /** The Caveman engine's pick of its own (provider-caveman autoModel.ts): on a plan, a model the plan serves. */

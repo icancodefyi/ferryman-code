@@ -5,7 +5,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { describe, expect, test } from "vitest";
 import * as DateTime from "effect/DateTime";
-import { ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@caveman-app/protocol";
+import { ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@ferryman/protocol";
 
 import { isBoundedImagePath, storeGeneratedImage } from "./generatedImage.ts";
 import { MAX_IMAGE_BYTES, readImageFile } from "./session-protocol/mediaRead.ts";

@@ -3,8 +3,8 @@
 // every change). One store per client and Chief, shared by the sidebar's counts
 // and the Chief's page.
 
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import type { ChiefBoard, ChiefChangeSet, ChiefProfile, ChiefRoutine, ChiefVoice, Result, Workspace } from "@caveman-app/session-protocol";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import type { ChiefBoard, ChiefChangeSet, ChiefProfile, ChiefRoutine, ChiefVoice, Result, Workspace } from "@ferryman/session-protocol";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { ChiefAvailability, ChiefItem } from "./chief-model.ts";
 import type { CloudRuntime } from "./cloud.ts";

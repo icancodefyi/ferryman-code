@@ -7,10 +7,10 @@ import { crc32, deflateSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
 import * as Ref from "effect/Ref";
-import { readProviderReplayTranscript } from "@caveman-app/engine-testing/replayTranscript";
+import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { expect, test } from "vitest";
@@ -22,7 +22,7 @@ const { SessionModel } = await import(modelModule) as {
   SessionModel: new () => { apply(event: SessionEvent): void; snapshot(): { artifacts: ReadonlyArray<{ kind: string; src?: string }> } };
 };
 import { CodexOrchestratorReplayHarness, layer as codexRegistry } from "../orchestration-v2/Adapters/CodexAdapterV2.testkit.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import { accessOf, ownerOnly } from "../testUtils/ownerOnly.ts";
 import { createReady, makeConfig, makeRepo, PROMPT, startRuntime, tempRoot, until } from "./testHarness.ts";
 

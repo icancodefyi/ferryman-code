@@ -5,7 +5,7 @@
 // without any diff is shown as it was recorded. Our files come from our own
 // patch reader (parsePatch.ts), not upstream renderer.
 
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 import { parsePatch, type DiffFile } from "./parsePatch.ts";
 
 export type ToolCallRecord = Result<"tool.diff">;

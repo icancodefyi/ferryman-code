@@ -2,8 +2,8 @@
 // drops one in progress): the Guide tab says so and offers the run again, rather than "Starting the guide…" for good.
 // No second run starts by itself (a run costs a model call; the reader presses for it).
 import { buttons, render, window } from "../dom.test-support.ts";
-import type { PrDetail, PrGuide, PrGuideResult } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { PrDetail, PrGuide, PrGuideResult } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { act, createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";

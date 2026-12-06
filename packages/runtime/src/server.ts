@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/server.ts @ ab3a3cd1.
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import * as DatabaseStorage from "./persistence/DatabaseStorage.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as PullRequestSyncReactor from "./orchestration-v2/PullRequestSyncReactor.ts";
@@ -12,8 +12,8 @@ import * as NodeHttp from "node:http";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { defaultInstanceIdForDriver, EnvironmentHttpApi, type RepositoryIdentity } from "@caveman-app/protocol";
-import { CAVEMAN_PROVIDER, CavemanExecutionBackend, CavemanRuntimeToolsRef, CavemanToolsLauncher, CavemanToolsStreamRef, makeCavemanRewriter } from "@caveman-app/provider-caveman/server";
+import { defaultInstanceIdForDriver, EnvironmentHttpApi, type RepositoryIdentity } from "@ferryman/protocol";
+import { CAVEMAN_PROVIDER, CavemanExecutionBackend, CavemanRuntimeToolsRef, CavemanToolsLauncher, CavemanToolsStreamRef, makeCavemanRewriter } from "@ferryman/provider-caveman/server";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -53,9 +53,9 @@ import * as ProviderEventIngestor from "./orchestration-v2/ProviderEventIngestor
 import * as ModelManifest from "./provider/ModelManifest.ts";
 import * as ResetCreditCoordinator from "./provider/resetCreditCoordinator.ts";
 import * as EventNdjsonLogger from "./provider/EventNdjsonLogger.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
 import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import * as PluginRegistry from "./plugins/PluginRegistry.ts";
 import * as McpHub from "./plugins/McpHub.ts";
 import * as ClientToolsEndpoint from "./mcp/clientToolsEndpoint.ts";
@@ -69,7 +69,7 @@ import * as ProviderHostLive from "./provider/ProviderHostLive.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as AntigravityInstallation from "./provider/AntigravityInstallation.ts";
 import * as AntigravityUsage from "./provider/Drivers/AntigravityUsage.ts";
-import * as AcpRegistrySupport from "@caveman-app/provider-acp-registry/server/AcpRegistrySupport";
+import * as AcpRegistrySupport from "@ferryman/provider-acp-registry/server/AcpRegistrySupport";
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as CheckpointStore from "./checkpointing/CheckpointStore.ts";
 import * as SourceControlBuiltInDrivers from "./sourceControl/builtInDrivers.ts";
@@ -125,7 +125,7 @@ import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import * as ReviewService from "./review/ReviewService.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
 import * as PullRequestReadCache from "./pullRequest/PullRequestReadCache.ts";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import * as SourceControlRepositoryService from "./sourceControl/SourceControlRepositoryService.ts";
 import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import * as Observability from "./observability/Observability.ts";
@@ -149,12 +149,12 @@ import * as ResourceAttribution from "./resourceTelemetry/ResourceAttribution.ts
 import * as ResourceMonitorBinary from "./resourceTelemetry/ResourceMonitorBinary.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as UsageService from "./usage/UsageService.ts";
-import { MuseUsageHome } from "@caveman-app/provider-muse/server";
-import * as CursorAccountReader from "@caveman-app/provider-cursor/server/CursorAccountReader";
-import * as CursorKeychain from "@caveman-app/provider-cursor/server/CursorKeychain";
-import * as CursorUsageAccounts from "@caveman-app/provider-cursor/server/CursorUsageAccounts";
-import * as OpenCodeRuntime from "@caveman-app/provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@caveman-app/provider-opencode/server/OpenCodeServerLedger";
+import { MuseUsageHome } from "@ferryman/provider-muse/server";
+import * as CursorAccountReader from "@ferryman/provider-cursor/server/CursorAccountReader";
+import * as CursorKeychain from "@ferryman/provider-cursor/server/CursorKeychain";
+import * as CursorUsageAccounts from "@ferryman/provider-cursor/server/CursorUsageAccounts";
+import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
+import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
 import { cavemanRuntimeTools } from "./mcp/cavemanRuntimeTools.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
@@ -168,7 +168,7 @@ import * as ProjectionMaintenance from "./orchestration-v2/ProjectionMaintenance
 import { makePersistedServerRuntimeState } from "./serverRuntimeState.ts";
 import * as OrchestrationHttp from "./orchestration-v2/http.ts";
 import * as ProjectHttp from "./project/http.ts";
-import * as NetService from "@caveman-app/shared/Net";
+import * as NetService from "@ferryman/shared/Net";
 import * as ServerActivation from "./serverActivation.ts";
 
 // MCP handoff thread IDs include escaped provenance and can exceed find-my-way's

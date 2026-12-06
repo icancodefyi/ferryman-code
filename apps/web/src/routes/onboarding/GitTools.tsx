@@ -4,15 +4,15 @@
 // there too (docs/, Your setup); the project step shows it while git is missing. It says what to
 // do, starts Apple's installer or opens Git for Windows' page, and turns ready by itself once git runs.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { Copy01Icon, Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Copy01Icon, Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 
 import { openExternal } from "../../panels/browser/BrowserBar.tsx";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { useGitInstalled } from "./data.ts";
 import { Card, Ready, Row } from "./parts.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export function GitTools({ showReady = false }: { showReady?: boolean }) {
   const { client } = useRuntimeClient();

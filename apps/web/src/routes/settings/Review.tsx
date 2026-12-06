@@ -1,10 +1,10 @@
-import type { EngineId, PrSummary } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { findModel, ModelPicker } from "@caveman-app/ui/components/model-picker";
-import { RunnerBadge } from "@caveman-app/ui/components/runner-badge";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon } from "@caveman-app/ui/icons/huge";
+import type { EngineId, PrSummary } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { findModel, ModelPicker } from "@ferryman/ui/components/model-picker";
+import { RunnerBadge } from "@ferryman/ui/components/runner-badge";
+import { Switch } from "@ferryman/ui/components/switch";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { withModelSources } from "../../components/Composer.tsx";
 import { instanceOf, loginEngines, runnerFor, sectionOf } from "../../state/runner.ts";

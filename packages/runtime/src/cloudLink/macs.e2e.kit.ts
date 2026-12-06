@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect, type DeviceKey, type DeviceList } from "@caveman-app/session-protocol";
+import { connect, type DeviceKey, type DeviceList } from "@ferryman/session-protocol";
 import WebSocket from "ws";
 
 import { allowedOn, helloOn, removeStatement, sealedOn, testDevice, type HelloOptions, type Wire } from "../session-protocol/devices.testkit.ts";

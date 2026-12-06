@@ -22,8 +22,8 @@
 // A chat is followed only while it matters: the one on screen, and any that asks (its ask must be known to answer it).
 // The rest cost a row. Like transcript.ts this has no import from the app, so the runtime's tests run it as it is
 // against a real runtime; link.ts hands it the app's store.
-import type { Client, Subscription } from "@caveman-app/session-protocol/client";
-import type { Params, SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { Client, Subscription } from "@ferryman/session-protocol/client";
+import type { Params, SessionEvent, Workspace } from "@ferryman/session-protocol";
 
 import { queuedLine, waits, type Away } from "./away.ts";
 import { builderWords } from "./builders.ts";

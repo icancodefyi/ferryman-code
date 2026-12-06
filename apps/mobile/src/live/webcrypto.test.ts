@@ -19,7 +19,7 @@ import {
   verifyDeviceSignature,
   verifyPairProof,
   webCryptoDeviceKey,
-} from "@caveman-app/session-protocol/devices";
+} from "@ferryman/session-protocol/devices";
 
 import { installWebCrypto, subtle } from "./webcrypto";
 

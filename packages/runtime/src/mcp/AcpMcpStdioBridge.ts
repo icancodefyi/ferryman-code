@@ -8,7 +8,7 @@ import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Stream from "effect/Stream";
-import { discardResponseBody, responsePayloads } from "@caveman-app/shared/mcpResponsePayloads";
+import { discardResponseBody, responsePayloads } from "@ferryman/shared/mcpResponsePayloads";
 
 /**
  * Stdio-to-HTTP bridge for Caveman Code's MCP endpoint.

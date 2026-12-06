@@ -1,6 +1,6 @@
-import type { EngineDescriptor, Params } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { EngineDescriptor, Params } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import {

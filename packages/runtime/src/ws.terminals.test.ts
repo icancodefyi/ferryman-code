@@ -4,8 +4,8 @@ import {
   AuthTerminalOperateScope,
   DEFAULT_TERMINAL_ID,
   type TerminalAttachStreamEvent,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";

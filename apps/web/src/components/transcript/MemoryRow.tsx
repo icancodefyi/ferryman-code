@@ -1,8 +1,8 @@
 // A memory change or recall in the chat, at the moment it happened (docs/memory.md "In the transcript"): one
 // quiet line naming the notes, each with Forget and, once forgotten, Undo. Recalls fold into "Worked for" with
 // the turn's work (rows.ts); what the person or an agent saved stays in view. Never a note's cost.
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, NotebookPenIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, NotebookPenIcon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 import type { TranscriptItem } from "../../state/transcript-model.ts";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/vcs/worktreeRemoval.ts @ fa42465ff6.
 import { randomUUID } from "node:crypto";
-import { GitCommandError } from "@caveman-app/protocol";
+import { GitCommandError } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,5 +1,5 @@
 import { container, settle } from "../../lib/dom.test-support.ts";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

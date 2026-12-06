@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/shared",
+  "name": "@ferryman/shared",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -503,8 +503,8 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/bug-report": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
+    "@ferryman/bug-report": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
     "@noble/hashes": "catalog:",
     "effect": "catalog:",
     "mdast-util-directive": "catalog:",

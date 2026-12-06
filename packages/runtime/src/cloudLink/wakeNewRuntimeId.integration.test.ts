@@ -7,7 +7,7 @@
 // A real runtime process as the Cloud computer (stopped as Cloud stops one, started again on the same disk under a new
 // identity), the app's own sync hub as a web tab reaching it through a relay that refuses the revoked id before the
 // socket opens, the real Claude Agent adapter and SDK on the no-model CLI, and the stand-in Cloud.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { createReady, MODEL, until } from "../session-protocol/testHarness.ts";

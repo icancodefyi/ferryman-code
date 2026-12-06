@@ -7,8 +7,8 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

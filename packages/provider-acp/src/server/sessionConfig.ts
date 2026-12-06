@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-acp/src/server/sessionConfig.ts @ ab3a3cd1.
-import type { ProviderOptionChoice, ProviderOptionDescriptor } from "@caveman-app/protocol";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type { ProviderOptionChoice, ProviderOptionDescriptor } from "@ferryman/protocol";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
 import type { AcpSessionModeState } from "./runtimeModel.ts";
 

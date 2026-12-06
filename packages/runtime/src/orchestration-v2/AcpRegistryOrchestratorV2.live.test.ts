@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/AcpRegistryOrchestratorV2.live.test.ts @ ab3a3cd1.
-import * as OpenCodeRuntime from "@caveman-app/provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@caveman-app/provider-opencode/server/OpenCodeServerLedger";
+import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
+import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -15,7 +15,7 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -32,9 +32,9 @@ import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import * as AntigravityInstallation from "../provider/AntigravityInstallation.ts";
 import * as ProviderInstanceRegistryHydration from "../provider/ProviderInstanceRegistryHydration.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import * as ServerSettings from "../serverSettings.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";

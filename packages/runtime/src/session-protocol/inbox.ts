@@ -1,8 +1,8 @@
 // Workspace.inbox: a chat's done, snooze, pin and read state. T3 Code keeps it on the engine thread
 // (Orchestrator thread.settle / snooze / pin / visit / mark-unread, and ThreadSettlementService's
 // auto-settle), so the runtime only reads it from there and sends the person's changes as T3 commands.
-import type { CommandId, OrchestrationV2ServerCommand, ThreadId } from "@caveman-app/protocol";
-import type { InboxAction, WorkspaceInbox } from "@caveman-app/session-protocol";
+import type { CommandId, OrchestrationV2ServerCommand, ThreadId } from "@ferryman/protocol";
+import type { InboxAction, WorkspaceInbox } from "@ferryman/session-protocol";
 import { DateTime } from "effect";
 
 import type { WorkspaceRecord } from "./store.ts";

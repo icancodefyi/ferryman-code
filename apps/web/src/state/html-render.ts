@@ -7,8 +7,8 @@ import {
   htmlRenderTheme,
   type HtmlRenderReference,
   type HtmlRenderTheme,
-} from "@caveman-app/shared/htmlRender";
-import { htmlRenderFromToolItem } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/htmlRender";
+import { htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 import { useSyncExternalStore } from "react";
 import type { ToolItem } from "./transcript-model.ts";
 

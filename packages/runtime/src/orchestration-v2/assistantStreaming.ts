@@ -2,8 +2,8 @@
 // Departs from T3 on purpose (README.md): T3 delivers finished paragraphs at most every 400 ms, so a
 // one-paragraph answer or a long first thought showed only when done. Here text goes out as it arrives and the
 // client keeps the unfinished tail's markdown from reshaping (packages/ui src/ai/streaming-markdown.ts).
-import type { ResponseStreamingMode } from "@caveman-app/protocol";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type { ResponseStreamingMode } from "@ferryman/protocol";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 /**
  * The shortest gap between two deliveries of one streaming item. Claude's, Codex's and the Caveman engine's adapters

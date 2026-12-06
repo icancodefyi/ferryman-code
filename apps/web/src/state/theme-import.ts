@@ -4,7 +4,7 @@
 // never put anything but a colour into the page. Modelled on upstream
 // vscodeThemeImport.ts and openVsxThemes.ts; the .vsix is read with the
 // browser's own DecompressionStream instead of a zip library.
-import type { CustomTheme, ThemePalette } from "@caveman-app/session-protocol";
+import type { CustomTheme, ThemePalette } from "@ferryman/session-protocol";
 import { BUILT_IN_THEMES, appearanceOf, contrast, hexToRgb, mix, palette, type ThemeAppearance } from "./themes.ts";
 
 // --------------------------------------------------------------- JSONC

@@ -12,7 +12,7 @@ import {
   ProviderInstanceId,
   ThreadId,
   type OrchestrationV2DomainEvent,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -24,9 +24,9 @@ import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { TestClock } from "effect/testing";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as ClaudeAdapterV2 from "./Adapters/ClaudeAdapterV2.ts";

@@ -1,9 +1,9 @@
 // relay-device-trust, part 1 (.claude/skills/relay-device-trust/SKILL.md): whom This Mac trusts (deviceTrust.ts
-// trusted), over every TrustInput built from a few keys, checked breadth-first with @caveman-app/model-check so a
+// trusted), over every TrustInput built from a few keys, checked breadth-first with @ferryman/model-check so a
 // broken promise comes back as the smallest input that breaks it. Each step adds one thing This Mac's screen or the
 // person's log can hold: a root, a statement, a block, a remover, or a lift.
-import type { DeviceKind, DevicePublicKey, DeviceStatement } from "@caveman-app/session-protocol";
-import { assertHolds, canonicalKey, check, type Step } from "@caveman-app/model-check";
+import type { DeviceKind, DevicePublicKey, DeviceStatement } from "@ferryman/session-protocol";
+import { assertHolds, canonicalKey, check, type Step } from "@ferryman/model-check";
 import { test } from "vitest";
 
 import { removalKey, trusted, type Trust, type TrustInput } from "./deviceTrust.ts";

@@ -12,7 +12,7 @@ import {
   type PullRequest,
   type Workspace,
   type WorkspaceSource,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { thisComputer } from "../lib/platform.ts";
 
 /** What the screens read of a chat in several sources: its sources, each one's branch and pull request. */

@@ -26,12 +26,12 @@ import {
   FILL_PREVIEW_VIEWPORT,
   PreviewSessionLookupError,
   type PreviewSessionSnapshot,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   isPreviewUrlNormalizationError,
   newPreviewTabId,
   normalizePreviewUrl,
-} from "@caveman-app/shared/preview";
+} from "@ferryman/shared/preview";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -41,7 +41,7 @@ import * as PubSub from "effect/PubSub";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SynchronizedRef from "effect/SynchronizedRef";
-import { PreviewControlRequiredError } from "@caveman-app/protocol";
+import { PreviewControlRequiredError } from "@ferryman/protocol";
 
 export class PreviewManager extends Context.Service<
   PreviewManager,

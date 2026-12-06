@@ -5,7 +5,7 @@ import type {
   PullRequestComment,
   PullRequestDetail,
   ThreadPullRequestWatch,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 
 /**

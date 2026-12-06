@@ -2,7 +2,7 @@
 // Match the native Codex name and the same tool exposed by image-generation MCP servers.
 import type { ToolItem } from "./transcript-model.ts";
 
-export { isImageGeneration } from "@caveman-app/shared/imageGeneration";
+export { isImageGeneration } from "@ferryman/shared/imageGeneration";
 
 export function imagePrompt(tool: Pick<ToolItem, "input" | "result">): string | null {
   const result = record(tool.result);

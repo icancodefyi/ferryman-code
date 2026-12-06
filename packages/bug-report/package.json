@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/bug-report",
+  "name": "@ferryman/bug-report",
   "version": "1.0.0",
   "description": "Problem reports for Caveman clients: versioned redaction, error signatures, log bundles and the outbox. Node built-ins only, no dependencies.",
   "private": true,

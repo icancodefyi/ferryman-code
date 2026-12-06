@@ -7,7 +7,7 @@ over the Session Protocol (`packages/session-protocol`) and is bundled into
 ## Commands
 
 ```bash
-pnpm --filter @caveman-app/web dev
-pnpm --filter @caveman-app/web build
-pnpm --filter @caveman-app/web test
+pnpm --filter @ferryman/web dev
+pnpm --filter @ferryman/web build
+pnpm --filter @ferryman/web test
 ```

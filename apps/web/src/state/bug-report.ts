@@ -4,9 +4,9 @@
 // runtime, or the desktop app while the runtime cannot run), the end of a chat
 // as an excerpt, and exactly what Send would send. Nothing leaves the computer
 // until the person presses Send in the preview.
-import type { BugReportPrepared, BugReportRecord, Client } from "@caveman-app/session-protocol";
-import { BUG_REPORT_LIMITS, redact, type BugReportSurface } from "@caveman-app/bug-report";
-import type { DesktopBugReport } from "@caveman-app/desktop/bridge";
+import type { BugReportPrepared, BugReportRecord, Client } from "@ferryman/session-protocol";
+import { BUG_REPORT_LIMITS, redact, type BugReportSurface } from "@ferryman/bug-report";
+import type { DesktopBugReport } from "@ferryman/desktop/bridge";
 import type { TranscriptItem } from "./transcript-model.ts";
 
 /** What a button asks to report: where, the error it shows, and the chat it is in. */

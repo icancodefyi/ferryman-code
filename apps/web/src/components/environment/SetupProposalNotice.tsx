@@ -3,7 +3,7 @@
 // chat (its fix waits in the Computer tab for the person to publish), Dismiss drops it. Read once when the chat
 // opens from the runtime alone (environment.proposals: no Cloud call) and kept fresh by environment.proposed;
 // the same proposals show in Settings, Environments.
-import type { SetupProposal } from "@caveman-app/session-protocol";
+import type { SetupProposal } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useState } from "react";
 import { openSurface } from "../../panels/store.ts";
 import { useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";

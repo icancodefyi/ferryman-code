@@ -2,7 +2,7 @@
 // that computer, and its file opens there. Mounted with its effects running (linkedom); the chat's computer answers
 // tool.diff as a Cloud computer's runtime does.
 import { document as doc } from "../../testing/dom.ts";
-import type { Result, Workspace } from "@caveman-app/session-protocol";
+import type { Result, Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
@@ -16,7 +16,7 @@ vi.mock("./FileDiff.tsx", async (real) => {
   };
 });
 
-const { TooltipProvider } = await import("@caveman-app/ui/components/tooltip");
+const { TooltipProvider } = await import("@ferryman/ui/components/tooltip");
 const { RuntimeFixture } = await import("../../state/runtime.tsx");
 const { PanelWorkspace } = await import("../workspace.ts");
 const { getPanel, resetPanels } = await import("../store.ts");

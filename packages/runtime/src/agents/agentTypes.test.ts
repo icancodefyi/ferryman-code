@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { checkProject, templates } from "@caveman-app/automations";
+import { checkProject, templates } from "@ferryman/automations";
 import { expect, test } from "vitest";
 
 import { defaultChildModel, delegationRefusal, freshTokens } from "../mcp/delegationPolicy.ts";

@@ -1,7 +1,7 @@
 // Ask and Fix on This Mac name the repository the pull request is in, beside its number: the runtime reads the number in
 // the checkout `repo` names, and refuses one of another repository (reviews.test.ts, "starts on the pull request of the
 // repository it names") rather than check out the unrelated pull request of that number there.
-import type { PrDetail } from "@caveman-app/session-protocol";
+import type { PrDetail } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";

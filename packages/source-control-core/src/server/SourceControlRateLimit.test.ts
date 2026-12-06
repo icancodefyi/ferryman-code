@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-core/src/server/SourceControlRateLimit.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";

@@ -2,7 +2,7 @@
 // came from (a removed project's chats too: Restore brings the project back),
 // newest first. The sidebar and ⌘K hide archived chats, so this is the one way
 // back to them besides a chat's own address.
-import type { Project, Workspace } from "@caveman-app/session-protocol";
+import type { Project, Workspace } from "@ferryman/session-protocol";
 import { ago } from "../../components/project-candidates.ts";
 import { matches } from "../../lib/search.ts";
 

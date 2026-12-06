@@ -3,14 +3,14 @@
 // here: the offer to use a subscription there comes with the first chat or computer in Cloud
 // (components/cloud/CloudOffer.tsx), and Settings > Models & keys has it any time. docs/ "2. Your setup".
 
-import type { AccountSummary, EngineDescriptor } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { Icon, ArrowDown01Icon } from "@caveman-app/ui/icons/huge";
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import type { AccountSummary, EngineDescriptor } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import { Switch } from "@ferryman/ui/components/switch";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { Icon, ArrowDown01Icon } from "@ferryman/ui/icons/huge";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { credentialsOutside, engineReady, enginesChecking, onboardingDefault } from "../../state/engines.ts";
 import { useEngineScan, type EngineScan } from "../../state/engine-scan.ts";

@@ -7,11 +7,11 @@ import {
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
-import { boundedSnapshotProjection } from "@caveman-app/shared/orchestrationV2BoundedSnapshot";
+import { boundedSnapshotProjection } from "@ferryman/shared/orchestrationV2BoundedSnapshot";
 
 import {
   buildBoundedThreadStreamSnapshot,

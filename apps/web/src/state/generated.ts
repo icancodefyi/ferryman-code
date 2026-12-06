@@ -4,7 +4,7 @@
 // `builders_result` the result row ("28 of 30 merged · 2 left out · PR #128"). History written before that field has
 // the runtime's bracket lines instead ([Builder "…" finished its turn …], [Relay] Your builders have
 // finished.), read here into the same rows so they are never shown to a person.
-import type { BuildersResult } from "@caveman-app/session-protocol";
+import type { BuildersResult } from "@ferryman/session-protocol";
 import { CONTINUED_LINE, isContinueNote } from "./sleep-stop.ts";
 
 export interface BuildersResultView {

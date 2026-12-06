@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ThreadCommandExecutor.ts @ ab3a3cd1.
-import type { ThreadId } from "@caveman-app/protocol";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
+import type { ThreadId } from "@ferryman/protocol";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 

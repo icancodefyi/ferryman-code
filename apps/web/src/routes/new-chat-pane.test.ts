@@ -2,7 +2,7 @@
 // from, though the person may be in another tab by the time workspace.create answers; when the pane is gone by then,
 // it opens as any new chat does.
 import { document } from "../shell/dom.test-support.ts";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import { expect, test } from "vitest";

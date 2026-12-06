@@ -14,7 +14,7 @@ import * as Migrator from "effect/sql/Migrator";
 import * as Effect from "effect/Effect";
 import * as Runtime from "effect/Runtime";
 import * as SqlClient from "effect/sql/SqlClient";
-import { SERVER_EXIT_CODE_DATABASE_NEWER } from "@caveman-app/protocol";
+import { SERVER_EXIT_CODE_DATABASE_NEWER } from "@ferryman/protocol";
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 import { reconcileV2PreviewMigration } from "./reconcileV2PreviewMigration.ts";
 

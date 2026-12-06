@@ -14,9 +14,9 @@ import * as path from "node:path";
 import { PassThrough, Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
-import { killProcessTree } from "@caveman-app/shared/processTree";
-import { discoverRuntime } from "@caveman-app/shared/runtimeDiscovery";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
+import { killProcessTree } from "@ferryman/shared/processTree";
+import { discoverRuntime } from "@ferryman/shared/runtimeDiscovery";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createReady, FAKE_CLAUDE, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";

@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/provider-cursor",
+  "name": "@ferryman/provider-cursor",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -51,9 +51,9 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "@cursor/sdk": "1.2.0",
     "@napi-rs/keyring": "catalog:",
     "effect": "catalog:",
@@ -61,7 +61,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/engine-testing": "workspace:*",
+    "@ferryman/engine-testing": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

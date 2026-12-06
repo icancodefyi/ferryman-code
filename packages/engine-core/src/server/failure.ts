@@ -10,7 +10,7 @@ import type {
   ProviderTurnId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Cause from "effect/Cause";
 

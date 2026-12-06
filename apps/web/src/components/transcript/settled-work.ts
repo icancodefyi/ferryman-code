@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import { DISCLOSURE_MS } from "@caveman-app/ui/ai/disclosure";
+import { DISCLOSURE_MS } from "@ferryman/ui/ai/disclosure";
 import type { HeldFold, Row } from "./rows.ts";
 import { hasOpenWork } from "./work-disclosures.ts";
 

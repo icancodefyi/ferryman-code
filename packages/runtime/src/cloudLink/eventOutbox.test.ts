@@ -1,5 +1,5 @@
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import { createScrubber, type SessionEvent } from "@caveman-app/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import { createScrubber, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { expect, test } from "vitest";

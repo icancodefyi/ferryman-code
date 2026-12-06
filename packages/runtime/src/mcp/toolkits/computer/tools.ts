@@ -1,7 +1,7 @@
 // The `computer` tool: a Cloud computer's Linux desktop (session-protocol/desktop.ts)
 // for every engine, by Anthropic's action names. McpHttpServer registers it only on
 // a Cloud computer, so This Mac never offers it.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

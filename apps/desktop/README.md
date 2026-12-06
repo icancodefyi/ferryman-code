@@ -1,4 +1,4 @@
-# Caveman Code desktop (`@caveman-app/desktop`)
+# Caveman Code desktop (`@ferryman/desktop`)
 
 The macOS and Windows (x64) app: an Electron shell that starts the local
 runtime (`packages/runtime`) as a child process and loads the web client
@@ -10,12 +10,12 @@ on Windows (`process.resourcesPath`). It's , `ab3a3cd1`) without upstream
 Effect layer graph. It has one window and one local runtime.
 
 ```sh
-pnpm --filter @caveman-app/desktop dev          # build apps/web, bundle main, start Electron
-pnpm --filter @caveman-app/desktop smoke-test   # headless: runtime answers engine.list, app quits
+pnpm --filter @ferryman/desktop dev          # build apps/web, bundle main, start Electron
+pnpm --filter @ferryman/desktop smoke-test   # headless: runtime answers engine.list, app quits
 node apps/desktop/scripts/smoke-test.mjs --fixture             # same, with test/fixture-runtime.mjs
 pnpm app                                        # macOS: build origin/main (--ref <ref> for another) and swap it into /Applications
 scripts/install-app.sh --auto                  # for an hourly automation: build when main moves, install once the app is closed
-pnpm --filter @caveman-app/desktop package      # macOS: release/Caveman-Code-<v>-<arch>.{dmg,zip} + latest-mac.yml (+ .app)
+pnpm --filter @ferryman/desktop package      # macOS: release/Caveman-Code-<v>-<arch>.{dmg,zip} + latest-mac.yml (+ .app)
                                                 # Windows: release/Caveman-Code-Setup-<v>-x64.exe + .blockmap + latest.yml (+ win-unpacked)
 node apps/desktop/scripts/smoke-test.mjs --packaged            # smoke the packaged app and its runtime
 node apps/desktop/scripts/smoke-test.mjs --app <executable>    # smoke another copy, e.g. the installed Caveman Code.exe
@@ -25,7 +25,7 @@ node apps/desktop/scripts/first-run-e2e.mjs --packaged          # a first run fr
                                                 # from the first paint, sign-in, an older Claude Code listed and
                                                 # updated, a Chief turn (--app <executable>, --out <dir>; a real
                                                 # Cloud with CAVEMAN_E2E_CLOUD_URL, _EMAIL, _PASSWORD)
-pnpm --filter @caveman-app/desktop icon         # resources/icon.{svg,png,icns,ico}: the pixel flame, from scripts/make-icon.py
+pnpm --filter @ferryman/desktop icon         # resources/icon.{svg,png,icns,ico}: the pixel flame, from scripts/make-icon.py
 ```
 
 ## Runtime contract (what the desktop expects from `packages/runtime`)
@@ -39,7 +39,7 @@ pnpm --filter @caveman-app/desktop icon         # resources/icon.{svg,png,icns,i
   into opening an inspector; the smoke test checks it):
   `scripts/package.mjs` copies `packages/runtime/dist/` (the bundle, its
   external `node_modules`, `manifest.json` and `THIRD_PARTY_LICENSES.txt`, from
-  `pnpm --filter @caveman-app/runtime build`) and Node 24.21.0 from nodejs.org
+  `pnpm --filter @ferryman/runtime build`) and Node 24.21.0 from nodejs.org
   (Electron 44's own Node version; the macOS tarball or Windows zip is cached
   in `.cache/` and checked against the pinned sha256 on every run) there,
   with the pinned `caveman-proxy`, `caveman-mcp` and `caveman-engine` in
@@ -49,7 +49,7 @@ pnpm --filter @caveman-app/desktop icon         # resources/icon.{svg,png,icns,i
   that Node. `CAVEMAN_RUNTIME_ENTRY` overrides the entry in development, and in
   a packaged build only under `--smoke-test` (still on the bundled Node).
 - Bootstrap: one JSON line on fd 3, T3's `DesktopBackendBootstrap`
-  (`@caveman-app/protocol`): `{mode: "desktop", noBrowser: true, host:
+  (`@ferryman/protocol`): `{mode: "desktop", noBrowser: true, host:
   "127.0.0.1", port, t3Home?, desktopBootstrapToken, tailscaleServeEnabled:
   false, tailscaleServePort: 443}`. The port is free and chosen by the desktop.
   The token is 32 random bytes as hex. Neither goes in argv or env. `t3Home`
@@ -245,7 +245,7 @@ administrator when needed. On Windows it is `caveman-code.cmd` in
 with no administrator. The same command ships on npm as
 `@caveman-ai/code`, a launcher that runs the platform package npm installs
 beside it (`@caveman-ai/code-<platform>-<arch>`: darwin-arm64, darwin-x64,
-linux-arm64, linux-x64, win32-x64), from `pnpm --filter @caveman-app/runtime
+linux-arm64, linux-x64, win32-x64), from `pnpm --filter @ferryman/runtime
 pack:npm`, packed and smoked on each platform's runner and published by
 `.github/workflows/npm-release.yml`.
 

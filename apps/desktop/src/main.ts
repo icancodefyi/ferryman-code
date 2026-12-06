@@ -36,7 +36,7 @@ import {
   type MenuItemConstructorOptions,
   type WebContents,
 } from "electron";
-import { connect } from "@caveman-app/session-protocol/client";
+import { connect } from "@ferryman/session-protocol/client";
 import { APP_SCHEME, APP_URL, isOwnFrame, micOnly, serveAsset } from "./assets.ts";
 import { HtmlPreviews, HTML_PREVIEW_HOST } from "./htmlPreview.ts";
 import {

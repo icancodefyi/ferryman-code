@@ -5,8 +5,8 @@
 // ink, the rest a step under it. The foot wraps in a narrow window.
 // In a browser window (routes/new-chat-web.ts) a chat in Cloud starts on a repository Cloud sees: the question names
 // it (RepoMenu), there is no branch to pick, and "this Mac" is no row: the window has no computer of its own.
-import type { Project, ProjectSource, Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
+import type { Project, ProjectSource, Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -16,24 +16,24 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
+} from "@ferryman/ui/components/dropdown-menu";
 import {
   fadeEdges,
   menuDescription,
   menuEmpty,
   menuHeading,
-} from "@caveman-app/ui/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
+} from "@ferryman/ui/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
 import {
   GitBranchIcon,
   Icon,
   Layers01Icon,
   Search01Icon,
   Tick02Icon,
-} from "@caveman-app/ui/icons/huge";
-import { COMPUTER_KIND_ICON } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { touchScreen } from "@caveman-app/ui/lib/touch";
+} from "@ferryman/ui/icons/huge";
+import { COMPUTER_KIND_ICON } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { touchScreen } from "@ferryman/ui/lib/touch";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 import { Link } from "react-router";
 import { FootChip, PlaceChip } from "../components/composer-foot.tsx";
@@ -42,8 +42,8 @@ import type { runOnLabel } from "../state/environment.ts";
 import { thisComputer } from "../lib/platform.ts";
 import { useRuntimeClient } from "../state/runtime.tsx";
 import { sourceLine, sourcesLabel } from "../state/sources.ts";
-import { isComposing } from "@caveman-app/ui/lib/ime";
-import { CHROME_ICON, Glyph } from "@caveman-app/ui/icons/Glyph";
+import { isComposing } from "@ferryman/ui/lib/ime";
+import { CHROME_ICON, Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** Where a new chat runs: this computer, Cloud, or another Mac of the person's by its runtime ("mac:<id>"). */
 export type Where = "this_mac" | "cloud" | `mac:${string}`;

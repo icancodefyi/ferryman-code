@@ -1,10 +1,10 @@
-import type { ClaudeIdleCompaction, EngineDescriptor, Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Icon, ArrowRight01Icon, MoreHorizontalIcon, SquareLock02Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { ClaudeIdleCompaction, EngineDescriptor, Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Switch } from "@ferryman/ui/components/switch";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Icon, ArrowRight01Icon, MoreHorizontalIcon, SquareLock02Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useId, useState, type ReactNode } from "react";
 import { PanelMessage } from "../../components/WorkspacePanels.tsx";
 import { thisComputer } from "../../lib/platform.ts";

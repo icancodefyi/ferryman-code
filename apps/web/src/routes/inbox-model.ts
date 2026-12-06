@@ -2,8 +2,8 @@
 // the rest are agents at work, shown so nothing runs out of sight. Inside a
 // stack the row that has waited longest leads, so every agent gets served in turn.
 
-import type { Result } from "@caveman-app/session-protocol";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { Result } from "@ferryman/session-protocol";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { chatStatuses, type ChatStatus, type WorkspaceView } from "../state/model.ts";
 import { firstLine, latestStep } from "../state/now.ts";
 import type { SessionView, TranscriptItem } from "../state/transcript-model.ts";

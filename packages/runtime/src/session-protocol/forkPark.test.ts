@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
-import { makeProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
+import { makeProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import { afterAll, expect, test } from "vitest";
 
 import { git, loadTranscript, makeConfig, makeRepo, MODEL, PROMPT, startRuntime, tempRoot, until } from "./testHarness.ts";

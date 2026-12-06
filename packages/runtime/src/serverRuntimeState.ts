@@ -5,7 +5,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 import { RUNTIME_VERSION } from "./runtimeVersion.ts";
 import type * as ServerConfig from "./config.ts";
 import { formatHostForUrl, isWildcardHost } from "./startupAccess.ts";

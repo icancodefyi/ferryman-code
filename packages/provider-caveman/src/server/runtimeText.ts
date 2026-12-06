@@ -13,12 +13,12 @@
  *
  * @module provider-caveman/server/runtimeText
  */
-import type { McpProviderSessionConfig } from "@caveman-app/engine-core/server/mcpSession";
-import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@caveman-app/engine-core/server/runtimeInstructions";
+import type { McpProviderSessionConfig } from "@ferryman/engine-core/server/mcpSession";
+import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@ferryman/engine-core/server/runtimeInstructions";
 import {
   CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS,
   CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
-} from "@caveman-app/engine-core/server/orchestrationInstructions";
+} from "@ferryman/engine-core/server/orchestrationInstructions";
 
 /** Which runtime instruction blocks a session's prompt carries. */
 export interface RuntimeTextChoice {

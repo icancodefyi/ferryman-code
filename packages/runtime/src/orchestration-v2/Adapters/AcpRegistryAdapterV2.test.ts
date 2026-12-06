@@ -8,8 +8,8 @@ import {
   ProviderInstanceId,
   ProviderSessionId,
   ThreadId,
-} from "@caveman-app/protocol";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
+} from "@ferryman/protocol";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
 import * as DateTime from "effect/DateTime";
 import * as Stream from "effect/Stream";
 import * as Deferred from "effect/Deferred";
@@ -25,39 +25,39 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as ServerSettings from "../../serverSettings.ts";
 import type {
   AcpRegistryAvailableCommands,
   AcpRegistryLiveConfiguration,
-} from "@caveman-app/provider-acp-registry/testing";
-import * as AcpRegistrySupport from "@caveman-app/provider-acp-registry/server/AcpRegistrySupport";
-import * as AcpRegistryRuntimeCoordinator from "@caveman-app/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
-import { ACP_SESSION_MODE_OPTION_ID } from "@caveman-app/provider-acp/server/sessionConfig";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+} from "@ferryman/provider-acp-registry/testing";
+import * as AcpRegistrySupport from "@ferryman/provider-acp-registry/server/AcpRegistrySupport";
+import * as AcpRegistryRuntimeCoordinator from "@ferryman/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
+import { ACP_SESSION_MODE_OPTION_ID } from "@ferryman/provider-acp/server/sessionConfig";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import {
   decodeAcpReplayTranscript,
   makeAcpReplayCompletenessAssertion,
   makeAcpReplayRuntime,
   makeTurnInput,
 } from "./AcpAdapterV2.testkit.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { AcpRegistryAdapterV2Driver } from "@caveman-app/provider-acp-registry/server";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { AcpRegistryAdapterV2Driver } from "@ferryman/provider-acp-registry/server";
 import {
   ACP_REGISTRY_PROVIDER,
   makeAcpRegistryAdapterV2,
   acpRegistryPromptFailure,
   acpRegistryProbeResult,
-} from "@caveman-app/provider-acp-registry/testing";
+} from "@ferryman/provider-acp-registry/testing";
 
 const registryUrl = "https://registry.test/registry.json";
 const decodeAcpRegistryAdapterSettings = Schema.decodeUnknownEffect(

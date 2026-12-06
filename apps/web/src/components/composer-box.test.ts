@@ -4,7 +4,7 @@ import { Activity, act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 
 // The mic and the voice engine are faked; the dictation store (stopDictation, its shared wait) is the real one. The
 // last words land when the test says so (up to FLUSH_MS, 2 s, in a browser).

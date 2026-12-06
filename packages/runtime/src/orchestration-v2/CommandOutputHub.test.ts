@@ -9,14 +9,14 @@ import {
   ProviderInstanceId,
   type ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,
   normalizeTerminalOutput,
   TERMINAL_OUTPUT_TAIL_CHARS,
   type TerminalOutputState,
-} from "@caveman-app/shared/terminalOutput";
+} from "@ferryman/shared/terminalOutput";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -25,14 +25,14 @@ import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { makeCommandOutputScrub } from "../session-protocol/secrets.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "./legacy/ProjectionStoreWithV1.ts";
 

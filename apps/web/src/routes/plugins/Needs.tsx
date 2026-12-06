@@ -1,7 +1,7 @@
 // Finish setting up: everything that waits on the person, done in one place, a kind of task at a time: sign in to each
 // server, paste each key, connect each plugin, trust each plugin's hooks (after seeing what they run). A row turns into
 // a check once done, read from the same lists the page shows, so the page's count drops as you go.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
-import { Icon, SquareLock02Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/components/dialog";
+import { Icon, SquareLock02Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";

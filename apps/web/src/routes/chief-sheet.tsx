@@ -1,9 +1,9 @@
-import type { ChiefAvatar, ChiefProfile } from "@caveman-app/session-protocol";
-import { ACCESS, ACCESS_MODES, DEFAULT_ACCESS, type AccessMode } from "@caveman-app/ui/components/access-picker";
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { Dialog, DialogContent, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { ChatSettings, SettingRow as MenuSettingRow } from "@caveman-app/ui/components/chat-settings";
+import type { ChiefAvatar, ChiefProfile } from "@ferryman/session-protocol";
+import { ACCESS, ACCESS_MODES, DEFAULT_ACCESS, type AccessMode } from "@ferryman/ui/components/access-picker";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@ferryman/ui/components/dialog";
+import { ChatSettings, SettingRow as MenuSettingRow } from "@ferryman/ui/components/chat-settings";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,14 +12,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { menuDescription } from "@caveman-app/ui/components/menu";
-import { ModelPicker } from "@caveman-app/ui/components/model-picker";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { CAST, SKIN_TONES, useCast } from "@caveman-app/ui/mascot/cast";
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
-import { Icon, Add01Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { menuDescription } from "@ferryman/ui/components/menu";
+import { ModelPicker } from "@ferryman/ui/components/model-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { cn } from "@ferryman/ui/lib/cn";
+import { CAST, SKIN_TONES, useCast } from "@ferryman/ui/mascot/cast";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
+import { Icon, Add01Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { withModelSources } from "../components/Composer.tsx";
@@ -33,7 +33,7 @@ import { useChiefs } from "../state/chiefs.ts";
 import { useRuntimeSelector } from "../state/runtime.tsx";
 import { IS_MAC, isComposing } from "../panels/chrome.tsx";
 import { SettingRow, SettingsCard, useSaveSettings } from "./settings/rows.tsx";
-import { FolderGlyph } from "@caveman-app/ui/icons/Glyph";
+import { FolderGlyph } from "@ferryman/ui/icons/Glyph";
 
 type ChiefHandle = ReturnType<typeof useChief>;
 

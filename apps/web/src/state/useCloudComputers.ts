@@ -1,4 +1,4 @@
-import type { CloudComputerRow } from "@caveman-app/session-protocol";
+import type { CloudComputerRow } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useState } from "react";
 import { chatsOnComputer, deleteComputer, listComputers, setComputer, type ComputerChat } from "./cloud.ts";
 import { requestId, useComputersCloud, useRuntimeClient, useSyncHub, useWebWindow } from "./runtime.tsx";

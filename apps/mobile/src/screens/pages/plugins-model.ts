@@ -1,7 +1,7 @@
 // Plugins and what every engine loads, as the desktop's page reads them from the runtime (apps/web/src/routes/plugins/
 // model.ts): the marketplace's plugins, and the skills, MCP servers, hooks and rule files on this computer, whatever
 // brought them. The prototype has no runtime, so these stand in.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import type { BrandName } from "../../components/ui/BrandMark";
 import { keep } from "./keep";
 

@@ -28,8 +28,8 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { agentsStatementFor, signMove, signStatement, signStop, type DeviceKey, type SessionEvent } from "@caveman-app/session-protocol";
-import { signAgentMail, type AgentMail } from "@caveman-app/session-protocol/mac-mail";
+import { agentsStatementFor, signMove, signStatement, signStop, type DeviceKey, type SessionEvent } from "@ferryman/session-protocol";
+import { signAgentMail, type AgentMail } from "@ferryman/session-protocol/mac-mail";
 import { afterAll, expect, test } from "vitest";
 
 import { agentsKeyOf } from "../session-protocol/agentsKey.ts";

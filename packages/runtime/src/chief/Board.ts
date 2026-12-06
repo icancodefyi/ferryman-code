@@ -1,7 +1,7 @@
 // The Chief's board as pure data: Queue items, their transitions, and the board text a Chief
 // turn reads (full after a start or a compaction, else only what changed). No I/O here:
 // chief/store.ts persists items and logs each change; the runtime publishes chief.board.updated.
-import type { ChiefAttachment, ChiefBlock, ChiefItem, ChiefItemState, ChiefUpdates, ProjectSource, PullRequest } from "@caveman-app/session-protocol";
+import type { ChiefAttachment, ChiefBlock, ChiefItem, ChiefItemState, ChiefUpdates, ProjectSource, PullRequest } from "@ferryman/session-protocol";
 import { onlyBaseFailing, sameBaseCi } from "../session-protocol/pullRequestCi.ts";
 import { ago } from "./prompt.ts";
 

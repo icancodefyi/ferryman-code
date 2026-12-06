@@ -1,6 +1,6 @@
 // Which hosts a Cloud's sign-in may send to: Caveman's hosted Cloud keeps Caveman's gateway; any other Cloud gets
 // only the gateway it named itself, never a Caveman host and never a fallback to one.
-import { CREDITS_GATEWAY_URL } from "@caveman-app/provider-caveman/server";
+import { CREDITS_GATEWAY_URL } from "@ferryman/provider-caveman/server";
 import { expect, test } from "vitest";
 
 import { cloudGateway, creditsFit, creditsGatewayFor, HOSTED_CLOUD, onCavemanHost, serviceOrigin } from "./hosted.ts";

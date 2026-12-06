@@ -2,8 +2,8 @@
 // grid (Codex's new tab), and the workspace's local servers. Whatever opens
 // takes this tab's place.
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, RadioTowerIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, RadioTowerIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState } from "react";
 import { useRuntimeClient } from "../state/runtime.tsx";
 import { formatChord, Keycap, SectionHeader } from "./chrome.tsx";

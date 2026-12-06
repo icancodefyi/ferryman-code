@@ -8,8 +8,8 @@ import type {
   Project,
   Workspace,
   WorkspaceDigest,
-} from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+} from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 
 import type { Acquired, AgentClient, AgentLink } from "./connection.ts";
 

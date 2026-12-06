@@ -12,8 +12,8 @@ import { assert, describe, it } from "@effect/vitest";
 import { vi } from "vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { mergeUsage } from "@caveman-app/shared/usageMerge";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { mergeUsage } from "@ferryman/shared/usageMerge";
 import {
   EnvironmentId,
   ProviderDriverKind,
@@ -22,7 +22,7 @@ import {
   type UsageSource,
   type UsageSummary,
   type UsageSummaryInput,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Duration from "effect/Duration";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";
@@ -47,13 +47,13 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ProviderHostLive from "../provider/ProviderHostLive.ts";
 import * as AntigravityUsage from "../provider/Drivers/AntigravityUsage.ts";
-import { totalTokens, type UsageRecord } from "@caveman-app/engine-core/server/usage";
+import { totalTokens, type UsageRecord } from "@ferryman/engine-core/server/usage";
 import * as UsageService from "./UsageService.ts";
-import * as CursorAccountReader from "@caveman-app/provider-cursor/server/CursorAccountReader";
-import * as CursorKeychain from "@caveman-app/provider-cursor/server/CursorKeychain";
-import * as CursorUsageAccounts from "@caveman-app/provider-cursor/server/CursorUsageAccounts";
+import * as CursorAccountReader from "@ferryman/provider-cursor/server/CursorAccountReader";
+import * as CursorKeychain from "@ferryman/provider-cursor/server/CursorKeychain";
+import * as CursorUsageAccounts from "@ferryman/provider-cursor/server/CursorUsageAccounts";
 import * as MuseSdk from "../../../../packages/provider-muse/src/server/sdk.ts";
-import { MuseUsageHome } from "@caveman-app/provider-muse/server";
+import { MuseUsageHome } from "@ferryman/provider-muse/server";
 
 const layerCursorUsageAccounts = <E, R>(
   reader: Layer.Layer<CursorAccountReader.CursorAccountReader, E, R>,

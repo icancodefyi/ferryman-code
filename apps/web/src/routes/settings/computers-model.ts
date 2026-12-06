@@ -2,7 +2,7 @@
 // state, then Cloud's projects under its row. A person never meets a machine here: no name of one, no size, nothing
 // to wake or put to sleep (docs/ a chat runs on a Mac of theirs or in Cloud).
 // Pure, so computers.test.ts pins every state.
-import type { CloudComputerRow, Project } from "@caveman-app/session-protocol";
+import type { CloudComputerRow, Project } from "@ferryman/session-protocol";
 import { computerStatus, type ComputerChat, type ComputerTone } from "../../state/cloud.ts";
 import type { WorkspaceView } from "../../state/model.ts";
 import type { ChatsOnComputer, CloudComputersView } from "../../state/useCloudComputers.ts";

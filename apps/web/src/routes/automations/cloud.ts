@@ -3,7 +3,7 @@
 // Cloud's runs beside This Mac's, a run's approval gate, an agent's published version and the console's pages.
 // Plain functions over the automations v2 wire shapes (automation.apply, cloud_list, cloud_runs, cloud_answer,
 // approve, agent.publish, agent.published), tested in cloud.test.ts.
-import type { CloudAgent, CloudAuthorityDiff, CloudAutomation, CloudAutomationApplied, CloudAutomationRun } from "@caveman-app/session-protocol";
+import type { CloudAgent, CloudAuthorityDiff, CloudAutomation, CloudAutomationApplied, CloudAutomationRun } from "@ferryman/session-protocol";
 import { ago, REASON, type Automation, type RunRecord, type RunStatus, type RunSummary, type StepStatus } from "./model.ts";
 import { thisComputer } from "../../lib/platform.ts";
 

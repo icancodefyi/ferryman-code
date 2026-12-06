@@ -2,20 +2,20 @@
 export type {
   ProviderMaintenanceCapabilities,
   ProviderMaintenanceCommandAction,
-} from "@caveman-app/engine-core/server/maintenance";
+} from "@ferryman/engine-core/server/maintenance";
 import type {
   ProviderMaintenanceCapabilities,
   ProviderMaintenanceCommandAction,
-} from "@caveman-app/engine-core/server/maintenance";
+} from "@ferryman/engine-core/server/maintenance";
 import {
   ProviderDriverKind,
   type ServerProvider,
   type ServerProviderVersionAdvisory,
-} from "@caveman-app/protocol";
-import { compareSemverVersions, satisfiesSemverRange } from "@caveman-app/shared/semver";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { causeErrorTag } from "@caveman-app/shared/observability";
-import { resolveCommandPath, resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/protocol";
+import { compareSemverVersions, satisfiesSemverRange } from "@ferryman/shared/semver";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { causeErrorTag } from "@ferryman/shared/observability";
+import { resolveCommandPath, resolveSpawnCommand } from "@ferryman/shared/shell";
 import * as Cache from "effect/Cache";
 import * as Config from "effect/Config";
 import * as DateTime from "effect/DateTime";

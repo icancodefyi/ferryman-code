@@ -2,9 +2,9 @@
 // (panes/store.ts windowTabs.go), as a browser tab's. ⌘[ and ⌘] (Settings > Keyboard) and a mouse's side buttons do
 // the same from anywhere in the window but where something has a Back of its own (useHistoryKeys). A browser window
 // has its own buttons, so nothing here shows there.
-import { Icon, ArrowLeft02Icon, ArrowRight02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { duration, ease } from "@caveman-app/ui/motion";
+import { Icon, ArrowLeft02Icon, ArrowRight02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { duration, ease } from "@ferryman/ui/motion";
 import { useEffect, useEffectEvent } from "react";
 import { useNavigate } from "react-router";
 import {

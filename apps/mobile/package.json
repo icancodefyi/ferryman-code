@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/mobile",
+  "name": "@ferryman/mobile",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
@@ -12,8 +12,8 @@
     "bundle:ios": "expo export --platform ios --output-dir .expo-export"
   },
   "dependencies": {
-    "@caveman-app/session-protocol": "workspace:*",
-    "@caveman-app/ui": "workspace:*",
+    "@ferryman/session-protocol": "workspace:*",
+    "@ferryman/ui": "workspace:*",
     "@expo/metro-runtime": "~58.0.15",
     "@expo/ui": "~58.0.27",
     "@hugeicons/core-free-icons": "4.3.5",

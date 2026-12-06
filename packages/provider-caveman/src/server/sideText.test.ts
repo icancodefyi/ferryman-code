@@ -3,8 +3,8 @@ import * as NodeOS from "node:os";
 
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import type * as Harness from "@caveman-ai/harness";
 import {
   createAssistantMessageEventStream,

@@ -1,9 +1,9 @@
 // The plugins marketplace's wire types, from Session Protocol, by the names the screens use.
-import type { Result } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Result } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 
-export type { MarketplaceInfo, PluginDetail, PluginPolicy as InstallPolicy, PluginScope as InstallScope, PluginSummary } from "@caveman-app/session-protocol";
-export type PluginIncludes = import("@caveman-app/session-protocol").PluginSummary["includes"];
+export type { MarketplaceInfo, PluginDetail, PluginPolicy as InstallPolicy, PluginScope as InstallScope, PluginSummary } from "@ferryman/session-protocol";
+export type PluginIncludes = import("@ferryman/session-protocol").PluginSummary["includes"];
 export type ConnectTarget = Result<"plugin.install">["needs_connect"][number];
 export type ImportSource = Result<"import.scan">["sources"][number];
 export type ImportItem = ImportSource["items"][number];

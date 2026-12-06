@@ -15,8 +15,8 @@ import {
   ServerSettingsError,
   ProjectId,
   TerminalProviderInstanceNotFoundError,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Data from "effect/Data";
 import * as Clock from "effect/Clock";
 import * as Deferred from "effect/Deferred";
@@ -51,7 +51,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as TerminalManager from "./Manager.ts";
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 
 vi.mock("effect/SynchronizedRef", async (importOriginal) => {
   const original = await importOriginal<typeof SynchronizedRef>();

@@ -2,7 +2,7 @@
 // boundary caught, with its stack and component stack. Desktop only, and only once the desktop sends crash reports
 // (apps/desktop/src/crashReports.ts): Sentry's renderer SDK loads then, in a chunk of its own, and reports over IPC to
 // the main process, which scrubs and gates every report again before anything leaves. In a browser nothing loads.
-import { scrubCrashEvent } from "@caveman-app/bug-report/crash";
+import { scrubCrashEvent } from "@ferryman/bug-report/crash";
 
 type Renderer = typeof import("@sentry/electron/renderer");
 

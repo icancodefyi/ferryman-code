@@ -7,9 +7,9 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { T3_PROJECT_FILE_NAME } from "@caveman-app/protocol";
-import type { ProjectLogoCandidate } from "@caveman-app/session-protocol";
-import { parseT3ProjectFile } from "@caveman-app/shared/t3ProjectFile";
+import { T3_PROJECT_FILE_NAME } from "@ferryman/protocol";
+import type { ProjectLogoCandidate } from "@ferryman/session-protocol";
+import { parseT3ProjectFile } from "@ferryman/shared/t3ProjectFile";
 
 import { gitFiles } from "../chief/repos.ts";
 import {

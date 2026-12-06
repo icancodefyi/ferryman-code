@@ -15,11 +15,11 @@ import type {
   PullRequestReviewThread,
   PullRequestReviewerCandidate,
   PullRequestState,
-} from "@caveman-app/protocol";
-import { TrimmedNonEmptyString } from "@caveman-app/protocol";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+} from "@ferryman/protocol";
+import { TrimmedNonEmptyString } from "@ferryman/protocol";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 
-import { dedupeChecks } from "@caveman-app/source-control-core/server/pullRequestChecks";
+import { dedupeChecks } from "@ferryman/source-control-core/server/pullRequestChecks";
 
 /**
  * Bitbucket's enums are decoded as plain strings and normalized here, in the same tolerant

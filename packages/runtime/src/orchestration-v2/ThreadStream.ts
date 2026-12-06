@@ -2,9 +2,9 @@
 import type {
   OrchestrationV2ThreadProjection,
   OrchestrationV2ThreadStreamItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import { omitLocalVisibleTurnItems } from "@caveman-app/shared/orchestrationV2BoundedSnapshot";
+import { omitLocalVisibleTurnItems } from "@ferryman/shared/orchestrationV2BoundedSnapshot";
 
 import {
   buildBoundedThreadProjection,

@@ -13,8 +13,8 @@
  *
  * @module plugins/protocolHandlers
  */
-import type { PluginServer } from "@caveman-app/protocol";
-import type { ConnectorInfo, McpServerInfo, PluginSummary } from "@caveman-app/session-protocol/protocol";
+import type { PluginServer } from "@ferryman/protocol";
+import type { ConnectorInfo, McpServerInfo, PluginSummary } from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";

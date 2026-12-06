@@ -1,7 +1,7 @@
 // A native subagent's row (Claude's Agent tool): while it runs, its line says Working once; it starts
 // folded, so its steps stay behind the line until opened, never an empty list that says Working a
 // second time.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

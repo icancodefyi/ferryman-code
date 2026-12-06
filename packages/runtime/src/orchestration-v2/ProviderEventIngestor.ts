@@ -20,7 +20,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -28,16 +28,16 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as SqlError from "effect/sql/SqlError";
 
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import { isTemporaryWorktreeBranch } from "@caveman-app/shared/git";
-import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@caveman-app/shared/model";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import { isTemporaryWorktreeBranch } from "@ferryman/shared/git";
+import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@ferryman/shared/model";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { makeProviderFailureTurnItem } from "@caveman-app/engine-core/server/failure";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { makeProviderFailureTurnItem } from "@ferryman/engine-core/server/failure";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { stripUnservedToolOutputImageBytes } from "./toolOutputImageBytes.ts";
 import { boundFileChangeForStorage } from "./WireProjection.ts";

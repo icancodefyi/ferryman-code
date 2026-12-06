@@ -247,7 +247,7 @@ def write_cast_ts(cid, palette, lid, body, path):
 
 
 def write_kit(path):
-  """The caveman's build for companions made in the app (@caveman-app/shared companion.ts):
+  """The caveman's build for companions made in the app (@ferryman/shared companion.ts):
   each pose's frames as the pixels under the head, the head's place and faces, the pixels
   over it; his own head and faces as the worked example; the letters and the tokens."""
   trim = lambda grid: [r.rstrip('.') for r in grid]

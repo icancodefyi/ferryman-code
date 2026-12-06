@@ -4,18 +4,18 @@
 // reads account.get, the same answer Settings > Account shows; signed out, or on a Caveman Cloud that sells no plans,
 // it shows nothing.
 
-import { publicCredits, publicOffer } from "@caveman-app/session-protocol";
-import { menuItem } from "@caveman-app/ui/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { publicCredits, publicOffer } from "@ferryman/session-protocol";
+import { menuItem } from "@ferryman/ui/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useAccountRead } from "../state/account.ts";
 import { useRuntimeClient, useRuntimeSelector, type RuntimeContextValue } from "../state/runtime.tsx";
 import { ProgressRing } from "../components/ProgressRing.tsx";
 import { planMeter, readKept, rowText, turnEnded, workingKey, type MeterTone, type PlanMeter as Meter, type PlanUsage, type UsageRow } from "./plan-meter-model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** The last answer, so the meter paints with the sidebar on the next launch instead of popping in under it. */
 const KEEP_KEY = "caveman.planUsage";

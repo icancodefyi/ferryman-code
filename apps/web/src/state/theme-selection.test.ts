@@ -1,4 +1,4 @@
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { goToActions } from "../shell/goto-actions.ts";
 import {

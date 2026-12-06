@@ -8,7 +8,7 @@
 // reload. A page that can no longer answer for its entries (it lost its lock) takes and sends nothing (`ours`), deletes
 // none it wrote before, and rewrites one only while nobody took it over: it loads anew. A call it makes meanwhile is
 // kept, under its name, for the next page to take over.
-import type { Outbox, OutboxEntry } from "@caveman-app/session-protocol/client";
+import type { Outbox, OutboxEntry } from "@ferryman/session-protocol/client";
 import type { Kv } from "./kv.ts";
 import { report, type Pages } from "./pages.ts";
 

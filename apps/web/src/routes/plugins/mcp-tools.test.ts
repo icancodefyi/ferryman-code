@@ -3,7 +3,7 @@
 // one of the person's own servers.
 import { button, click, mount, settle } from "../settings/browser.fixture.ts";
 
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test } from "vitest";

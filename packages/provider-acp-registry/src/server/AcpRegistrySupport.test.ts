@@ -8,12 +8,12 @@ import {
   DEFAULT_SERVER_SETTINGS,
   ProviderDriverKind,
   ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { AcpRegistrySettings } from "../settings.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
-import { cliArchiveTarCommand } from "@caveman-app/shared/cliRelease";
-import { findGitBash } from "@caveman-app/shared/posixShell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
+import { cliArchiveTarCommand } from "@ferryman/shared/cliRelease";
+import { findGitBash } from "@ferryman/shared/posixShell";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -31,7 +31,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import { acpAgentEnvironment } from "./agentEnvironment.ts";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 
 const registryUrl = "https://registry.test/registry.json";
 /**

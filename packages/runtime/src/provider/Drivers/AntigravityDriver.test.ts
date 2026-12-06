@@ -9,8 +9,8 @@ import {
   ProviderSessionId,
   ThreadId,
   type AntigravitySettings,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
@@ -31,12 +31,12 @@ import {
   ANTIGRAVITY_AUTH_STDOUT_PREFIX,
   resolveAntigravityInstanceDirectories,
 } from "../antigravityAuthSupport.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
 import * as ModelManifest from "../ModelManifest.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import { AntigravityDriver } from "./AntigravityDriver.ts";
 import * as ProviderHostLive from "../ProviderHostLive.ts";
 import * as ServerSecretStore from "../../auth/ServerSecretStore.ts";

@@ -18,7 +18,7 @@ import {
   type PullRequestReviewGuideExcerpt,
   type PullRequestReviewGuideStop,
   TrimmedNonEmptyString,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

@@ -1,5 +1,5 @@
-import type { CloudStatus } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import type { CloudStatus } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { expect, it } from "vitest";
 import {
   atKeptLimit,

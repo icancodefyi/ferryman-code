@@ -25,8 +25,8 @@ import type {
   ProjectSearchContentsInput,
   ProjectSearchContentsResult,
   ProjectSearchEntriesResult,
-} from "@caveman-app/protocol";
-import { isProjectFaviconPath } from "@caveman-app/shared/projectFavicon";
+} from "@ferryman/protocol";
+import { isProjectFaviconPath } from "@ferryman/shared/projectFavicon";
 
 // fff-node stays external to the CLI bundle because it dlopens a native
 // library. A static `import` of an external package is a hard error inside a

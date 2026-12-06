@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-core/src/server/diffFileRevisions.ts @ ab3a3cd1.
-import { unquoteGitPatchPath } from "@caveman-app/shared/gitPatchPath";
+import { unquoteGitPatchPath } from "@ferryman/shared/gitPatchPath";
 
 const ENTRY = "diff --git ";
 const QUOTE = '"';

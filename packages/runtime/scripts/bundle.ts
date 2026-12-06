@@ -2,7 +2,7 @@
 // Its `vp pack` block, plus scripts/lib/cli-external-packages.ts (the external list and the inlined
 // scan) and the runtime-external staging from scripts/build-desktop-artifact.ts.
 //
-// `pnpm --filter @caveman-app/runtime build` writes dist/:
+// `pnpm --filter @ferryman/runtime build` writes dist/:
 //   bin.mjs (+ chunks)   the runtime, every JS dependency inlined
 //   sandboxLaunch.mjs    the plugin launcher src/plugins/resolve.ts runs beside the bundle
 //   toolsExec.mjs        a Cloud computer's exec channel between its runtime and tools containers
@@ -362,7 +362,7 @@ const declaredExternals = (): Array<string> =>
 
 /** Builds apps/web into apps/web/dist, the client dist/client serves (a vite build takes about 2 s). */
 export const buildWebClient = (): void => {
-  const pnpm = hostCommand("pnpm", ["--filter", "@caveman-app/web", "build"]);
+  const pnpm = hostCommand("pnpm", ["--filter", "@ferryman/web", "build"]);
   execFileSync(pnpm.file, pnpm.args, { cwd: runtimeDir, shell: pnpm.shell, stdio: ["ignore", "ignore", "inherit"] });
 };
 
@@ -524,7 +524,7 @@ export async function bundleRuntime(
   // package.json makes dist an ES module scope and a self-contained package.
   fs.writeFileSync(
     path.join(outDir, "package.json"),
-    `${JSON.stringify({ name: "@caveman-app/runtime-dist", private: true, type: "module", bin: { "caveman-runtime": "bin.mjs" } }, null, 2)}\n`,
+    `${JSON.stringify({ name: "@ferryman/runtime-dist", private: true, type: "module", bin: { "caveman-runtime": "bin.mjs" } }, null, 2)}\n`,
   );
   return manifest;
 }

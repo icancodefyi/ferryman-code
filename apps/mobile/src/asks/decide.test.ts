@@ -109,7 +109,7 @@ describe("answering", () => {
 
 describe("what the toast says", () => {
   it("names the command without its flags, and your words cut at a word", () => {
-    expect(gist("pnpm --filter @caveman-app/mobile add react-native-keyboard-controller")).toBe("pnpm add react-native-keyboard-controller");
+    expect(gist("pnpm --filter @ferryman/mobile add react-native-keyboard-controller")).toBe("pnpm add react-native-keyboard-controller");
     expect(saidOf(chat("launch-post"), { kind: "deny" }).text).toBe("Denied vercel deploy");
     expect(saidOf(chat("launch-post"), { kind: "deny", instead: "Publish it tomorrow at 9" }).text).toBe("Told it: Publish it tomorrow at 9");
     expect(saidOf(chat("fold-jump"), { kind: "allow" }).text).toBe("Told it: Measure before the fold");

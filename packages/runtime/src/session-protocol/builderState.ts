@@ -2,7 +2,7 @@
 // `shown`, their one result), from what builders.ts keeps: an agent's row, its merge and its engine's pause. Words
 // from the one vocabulary: "agents", "plan", "GitHub"; never "builders", a computer's name, a ref, a worktree or a
 // workspace id.
-import type { BuilderState, BuildersResult } from "@caveman-app/session-protocol";
+import type { BuilderState, BuildersResult } from "@ferryman/session-protocol";
 
 /** The plan that runs out under an engine, as a person names it. */
 export const planName = (engine: string) =>

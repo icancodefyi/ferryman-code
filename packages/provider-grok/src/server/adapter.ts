@@ -1,19 +1,19 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/adapter.ts @ 13aa882c22.
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   XAiPromptFailureText,
   isXAiTaskCompletedWakeNotification,
   xAiRateLimitedErrorCode,
 } from "./xaiAcpExtension.ts";
 import { discoverGrokSkills, leadingGrokSkillMention } from "./skills.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSelfInvocation, type SelfInvocation } from "@caveman-app/shared/nodeRuntime";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSelfInvocation, type SelfInvocation } from "@ferryman/shared/nodeRuntime";
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
   type OrchestrationV2ProviderCapabilities,
   type RuntimeMode,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { GrokSettings } from "../settings.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -23,13 +23,13 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { makeAcpNativeLoggerFactory } from "@caveman-app/provider-acp/server/nativeLogging";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { makeAcpNativeLoggerFactory } from "@ferryman/provider-acp/server/nativeLogging";
 import {
   applyGrokAcpModelSelection,
   currentGrokModelIdFromSessionSetup,
@@ -65,30 +65,30 @@ import {
   isHostProcessEnvName,
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
-import { acpPermissionDisposition } from "@caveman-app/provider-acp/server/clientPolicy";
+} from "@ferryman/engine-core/server/instanceEnvironment";
+import { acpPermissionDisposition } from "@ferryman/provider-acp/server/clientPolicy";
 import {
   collectSessionConfigOptionValues,
   findModelConfigOption,
   sessionModelStateFromInitialize,
-} from "@caveman-app/provider-acp/server/runtimeModel";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/provider-acp/server/runtimeModel";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   AcpProviderCapabilitiesV2,
   makeAcpAdapterV2,
   type AcpAdapterV2ExtensionContext,
   type AcpAdapterV2Flavor,
   type AcpAdapterV2RuntimeInput,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 
 export const GROK_PROVIDER = ProviderDriverKind.make("grok");
 const GROK_DRIVER_KIND = GROK_PROVIDER;

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/git/GitManager.ts @ ab3a3cd1; perf from e2cc34f1e4.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Arr from "effect/Array";
 import * as Cache from "effect/Cache";
 import * as Clock from "effect/Clock";
@@ -43,11 +43,11 @@ import {
   type ThreadPullRequestKey,
   type VcsCreateWorktreeInput,
   type VcsCreateWorktreeResult,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   hasProjectSettingsOverrides,
   resolveProjectSettings,
-} from "@caveman-app/shared/projectSettings";
+} from "@ferryman/shared/projectSettings";
 import {
   detectSourceControlProviderFromGitRemoteUrl,
   mergeGitStatusParts,
@@ -55,25 +55,25 @@ import {
   resolveAutoFeatureBranchName,
   sanitizeBranchFragment,
   sanitizeFeatureBranchName,
-} from "@caveman-app/shared/git";
+} from "@ferryman/shared/git";
 import {
   canonicalRepositoryKey,
   getChangeRequestTerminologyForKind,
   isSshRemoteUrl,
   type ChangeRequestTerminology,
-} from "@caveman-app/shared/sourceControl";
-import { parseChangeRequestUrl } from "@caveman-app/shared/changeRequestUrl";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/shared/sourceControl";
+import { parseChangeRequestUrl } from "@ferryman/shared/changeRequestUrl";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   parseGitHubRepositorySelector,
   resolveGitHubRepository,
-} from "@caveman-app/source-control-github/server/gitHubRepositoryResolution";
+} from "@ferryman/source-control-github/server/gitHubRepositoryResolution";
 import {
   normalizeThreadPullRequestKey,
   threadPullRequestKeyOf,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 
-import { GitManagerError, GitPullRequestMaterializationError } from "@caveman-app/protocol";
+import { GitManagerError, GitPullRequestMaterializationError } from "@ferryman/protocol";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import {
   conventionalCommitsTextGenerationPolicy,
@@ -87,13 +87,13 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { extractBranchNameFromRemoteRef } from "./remoteRefs.ts";
 import { detachStackFrame } from "./detachStackFrame.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import type { GitManagerServiceError } from "@caveman-app/protocol";
+import type { GitManagerServiceError } from "@ferryman/protocol";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import { COMMIT_TIMEOUT_MS } from "./commitTimeout.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
-import type { ChangeRequest } from "@caveman-app/protocol";
+import type { ChangeRequest } from "@ferryman/protocol";
 
 export interface GitActionProgressReporter {
   readonly publish: (event: GitActionProgressEvent) => Effect.Effect<void, never>;

@@ -7,7 +7,7 @@
 // The runs at the end of the file add a page that loses its Web Lock, a chat that moves to another computer, a direct
 // channel beside the relay, a device store that applies writes in order and may fall behind, and a reload: the real
 // kvOutbox, connectDirect and a second ChatSender and client on the same store.
-// Run: pnpm --filter @caveman-app/web exec vitest run src/state/sync/sender.modelcheck.test.ts (CLIENT_DELIVERY_FULL=1 for the
+// Run: pnpm --filter @ferryman/web exec vitest run src/state/sync/sender.modelcheck.test.ts (CLIENT_DELIVERY_FULL=1 for the
 // larger bound; see `bound` below and .claude/skills/client-delivery/SKILL.md).
 import {
   assertHolds,
@@ -17,7 +17,7 @@ import {
   type AsyncSpec,
   type Verdict,
   type VirtualTimers,
-} from "@caveman-app/model-check";
+} from "@ferryman/model-check";
 import {
   CallNotSent,
   CallTimeout,
@@ -29,14 +29,14 @@ import {
   type Client,
   type Outbox,
   type OutboxEntry,
-} from "@caveman-app/session-protocol/client";
+} from "@ferryman/session-protocol/client";
 import {
   connectDirect,
   pathOf,
   type RtcChannel,
   type RtcPeer,
   type RtcPeerConstructor,
-} from "@caveman-app/session-protocol/direct";
+} from "@ferryman/session-protocol/direct";
 import {
   describe,
   FULL,

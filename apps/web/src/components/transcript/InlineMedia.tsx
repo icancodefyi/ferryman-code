@@ -5,9 +5,9 @@
 // comes near the view, and kept as a blob URL like the chat's images. A video's
 // frame can be marked up for the chat's box (annotate/Annotator.tsx), from
 // where its player stands.
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, Pen01Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, Pen01Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState } from "react";
 import { imageBlob, mediaName, useImage } from "../../state/media.ts";
 import { useRuntimeClient } from "../../state/runtime.tsx";

@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProviderSessionManager.ts @ ab3a3cd1.
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 import {
   isOrchestrationV2WorkActive,
   ModelSelection,
@@ -16,7 +16,7 @@ import {
   ThreadId,
   type ProviderThreadId,
   type RunId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -48,16 +48,16 @@ import {
 } from "../observability/Metrics.ts";
 import { ProviderWorkspaceMissingError } from "../provider/Errors.ts";
 import * as ProjectService from "../project/ProjectService.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import * as ServerSettings from "../serverSettings.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import { grantsWebTools } from "../mcp/McpInvocationContext.ts";
 import * as EventSink from "./EventSink.ts";
 import * as CommandOutputHub from "./CommandOutputHub.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import { PROVIDER_CONTROL_BUDGET, withinProviderBudget } from "./ProviderCallBudget.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";

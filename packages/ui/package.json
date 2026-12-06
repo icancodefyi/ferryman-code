@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/ui",
+  "name": "@ferryman/ui",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -39,7 +39,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@hugeicons/core-free-icons": "4.3.5",
     "@hugeicons/react": "1.1.10",

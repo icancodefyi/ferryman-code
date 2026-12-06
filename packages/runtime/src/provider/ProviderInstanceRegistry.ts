@@ -62,7 +62,7 @@ import {
   type ResolvedProviderInstanceEnvironment,
   type SecretReference,
   type ServerProvider,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -80,7 +80,7 @@ import * as SecretResolver from "../secrets/SecretResolver.ts";
 import { secretReadFailureMessage } from "../secrets/secretProviderDriver.ts";
 import { buildUnavailableProviderSnapshot } from "./unavailableProviderSnapshot.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
-import type { AnyProviderDriver, ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import type { AnyProviderDriver, ProviderInstance } from "@ferryman/engine-core/server/driver";
 
 export class ProviderInstanceRegistry extends Context.Service<
   ProviderInstanceRegistry,

@@ -9,10 +9,10 @@
 // the app's session or storage. It speaks to the app only by postMessage: its
 // height, and links the reader clicks (opened in the browser, never in the
 // frame). The app hands it the chat's theme the same way.
-import { Button } from "@caveman-app/ui/components/button";
-import { Skeleton } from "@caveman-app/ui/components/skeleton";
-import { Icon as HugeIcon, ArrowExpand01Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { Skeleton } from "@ferryman/ui/components/skeleton";
+import { Icon as HugeIcon, ArrowExpand01Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   HTML_RENDER_COLUMN_WIDTH,
   htmlRenderFrameHeight,
@@ -22,7 +22,7 @@ import {
   readHtmlRenderContentHeight,
   readHtmlRenderLinkRequest,
   type HtmlRenderReference,
-} from "@caveman-app/shared/htmlRender";
+} from "@ferryman/shared/htmlRender";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { openExternal } from "../../panels/browser/BrowserBar.tsx";
 import { HTML_FILE_SANDBOX, htmlFileDocument } from "../../panels/browser/htmlFile.ts";

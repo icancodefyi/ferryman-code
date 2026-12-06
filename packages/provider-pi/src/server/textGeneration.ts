@@ -5,12 +5,12 @@ import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { TextGenerationError } from "@caveman-app/protocol";
+import { TextGenerationError } from "@ferryman/protocol";
 import type { PiSettings } from "../settings.ts";
 
 import { makePiRpcConnection, parsePiModelSlug, piRecordString } from "./rpc.ts";
 import { buildPiRpcLaunch, resolvePiLaunchArgs } from "./mcpInjection.ts";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 
 const PI_TIMEOUT_MS = 180_000;
 

@@ -5,12 +5,12 @@
 // padlocks open, icons dither in, sparks fly. Pixel motion only (held frames, ordered dither, whole-pixel sparks) on
 // plain deck chrome; reduced motion shows the end at once.
 
-import type { AccountSummary } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Switch } from "@caveman-app/ui/components/switch";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { AccountSummary } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Switch } from "@ferryman/ui/components/switch";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { openSoon } from "../panels/browser/BrowserBar.tsx";
 import { funnelStep } from "../state/desktop.ts";
@@ -19,7 +19,7 @@ import { freeWay } from "../state/sync/web-window.ts";
 import { canManageBilling, planPrice, yearlySaving } from "../routes/settings/account-model.ts";
 import { COLUMN_STATS, grew, paidPlan, planColumns, recommended, unlockedLine, usageSlot, type AccountSource, type PlanColumn } from "./unlock-model.ts";
 import { MascotOnFloor } from "./EmptyState.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 // ------------------------------------------------------------ the padlock (16x16, '#' ink)
 

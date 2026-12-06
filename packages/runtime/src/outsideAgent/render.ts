@@ -12,7 +12,7 @@ import type {
   TurnFile,
   Workspace,
   WorkspaceDigest,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 
 import { ACCESS_LABEL, LEVEL_LABEL, LEVEL_MEANS, accessCeiling, canStartOn, engineHonours, isConnected } from "./names.ts";
 

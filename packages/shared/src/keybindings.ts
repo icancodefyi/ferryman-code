@@ -9,7 +9,7 @@ import {
   type ResolvedKeybindingRule,
   type ResolvedKeybindingsConfig,
   THREAD_JUMP_KEYBINDING_COMMANDS,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 export interface ShortcutEventLike {
   getModifierState?: (key: "AltGraph") => boolean;

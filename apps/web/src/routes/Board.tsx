@@ -1,11 +1,11 @@
 // The Chief's existing Board view on its own, without a transcript or side panel.
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { SurfaceEmpty } from "../panels/chrome.tsx";
 import { PageBar, pageTitle } from "../shell/PageBar.tsx";
-import { CrownIcon } from "@caveman-app/ui/icons/huge";
+import { CrownIcon } from "@ferryman/ui/icons/huge";
 import { useChief } from "../state/chief.ts";
 import { chiefPath, useChiefGone } from "../state/chiefs.ts";
 import { WorkContent } from "./chief/work.tsx";

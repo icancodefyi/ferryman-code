@@ -1,4 +1,4 @@
-import type { EngineDescriptor, Project, Settings } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Project, Settings } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";

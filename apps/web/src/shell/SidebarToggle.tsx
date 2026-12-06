@@ -1,5 +1,5 @@
-import { Icon, PanelLeftCloseIcon, PanelLeftOpenIcon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Icon, PanelLeftCloseIcon, PanelLeftOpenIcon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { usePhone } from "../lib/screen.ts";
 import { ariaChord, formatChord } from "../panels/chrome.tsx";
 import { chord, useKeybindings } from "../state/keybindings.ts";

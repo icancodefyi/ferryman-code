@@ -2,7 +2,7 @@
 // Agents tab, the inbox's row lines and the strip on a chat's box: every
 // subagent with its newest step, read from a SessionView's items.
 
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import type { WireRunner } from "./runner.ts";
 import type { ToolItem, TranscriptItem } from "./transcript-model.ts";
 

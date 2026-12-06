@@ -4,7 +4,7 @@ import type {
   OrchestrationV2WorkflowAgent,
   OrchestrationV2WorkflowPhase,
   OrchestrationV2WorkflowRunHandles,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import { field, text } from "../unknownField.ts";
 

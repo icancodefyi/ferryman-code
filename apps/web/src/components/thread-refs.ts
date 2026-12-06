@@ -5,7 +5,7 @@
 // A picked skill is a pill too: "/name" in the textarea, `$name` on the wire,
 // which the engine adapters run natively (ClaudeSkillDispatch, Codex's `$`).
 
-import { formatThreadReference, parseThreadReferences } from "@caveman-app/session-protocol/references";
+import { formatThreadReference, parseThreadReferences } from "@ferryman/session-protocol/references";
 import type { WorkspaceView } from "../state/model.ts";
 
 export interface ThreadRef {

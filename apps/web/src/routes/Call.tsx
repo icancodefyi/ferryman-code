@@ -1,15 +1,15 @@
 // The call on its own, for a phone on a walk: the Chief's name and one button, nothing else on the screen. Save
 // it to the home screen (#/call) and a call is one tap. On a call it is the same full-screen stage as the Chief's
 // page; the Chief ringing back shows here too.
-import { Icon, Call02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Icon, Call02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { CallProblem, CallStage, DISCLOSED_KEY, IncomingCall, STAGE_TOP, STAGE_WAVE } from "../call/CallStage.tsx";
 import { clearError, startCall, useCall } from "../call/store.ts";
 import { VoiceWave } from "../call/VoiceWave.tsx";
 import { useChief } from "../state/chief.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export function CallRoute() {
   const chief = useChief();

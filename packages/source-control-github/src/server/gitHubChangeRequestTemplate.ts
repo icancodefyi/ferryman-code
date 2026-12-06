@@ -5,11 +5,11 @@
  *
  * @module source-control-github/server/gitHubChangeRequestTemplate
  */
-import type { GitCommandError } from "@caveman-app/protocol";
+import type { GitCommandError } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 
 const TEMPLATE_MAX_BYTES = 8_000;
 const TREE_LIST_MAX_BYTES = 100_000;

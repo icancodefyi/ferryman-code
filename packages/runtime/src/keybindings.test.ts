@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/keybindings.test.ts @ ab3a3cd1.
-import { KeybindingCommand, KeybindingRule, KeybindingsConfig } from "@caveman-app/protocol";
+import { KeybindingCommand, KeybindingRule, KeybindingsConfig } from "@ferryman/protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { assertFailure } from "@effect/vitest/utils";
@@ -12,8 +12,8 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as ServerConfig from "./config.ts";
 import * as Keybindings from "./keybindings.ts";
-import { KeybindingsConfigError, MAX_KEYBINDINGS_COUNT } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { KeybindingsConfigError, MAX_KEYBINDINGS_COUNT } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const KeybindingsConfigJson = Schema.fromJsonString(KeybindingsConfig);
 const encodeKeybindingsConfigJson = Schema.encodeEffect(KeybindingsConfigJson);

@@ -17,8 +17,8 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { parseAgentFile, type ParsedAgent } from "@caveman-app/automations";
-import type { AccessMode, Scrubber, SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import { parseAgentFile, type ParsedAgent } from "@ferryman/automations";
+import type { AccessMode, Scrubber, SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as PubSub from "effect/PubSub";

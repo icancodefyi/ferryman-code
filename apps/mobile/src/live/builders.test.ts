@@ -1,5 +1,5 @@
 // A lead's builders in the desktop's words: what became of each, and the one result once their work came together.
-import type { BuildersResult } from "@caveman-app/session-protocol";
+import type { BuildersResult } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import { builderWords, generatedLine, resultLine } from "./builders";

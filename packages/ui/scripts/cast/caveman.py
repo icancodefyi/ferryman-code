@@ -210,7 +210,7 @@ B_SPARKS = fx(24, [(0, 17, '*'), (8, 18, '*'), (1, 15, '*'), (9, 15, '*')])
 # The poses as a plan: each frame is what is painted under the head, where
 # the head goes and with which faces, and what is painted over it. Any head
 # drawn on his build plays every pose through it: his own here, and the
-# companions people make in the app (@caveman-app/shared companion.ts, from
+# companions people make in the app (@ferryman/shared companion.ts, from
 # the kit caveman-avatar.py writes).
 def frame(under, faces=(), dx=0, dy=0, over=()):
   return {'under': under, 'faces': faces, 'dx': dx, 'dy': dy, 'over': over}

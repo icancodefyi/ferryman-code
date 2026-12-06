@@ -2,7 +2,7 @@
 // @effect-diagnostics nodeBuiltinImport:off - node:http sends the one-shot loopback callback with no proxy, redirect handling, or response logging.
 import * as NodeHttp from "node:http";
 
-import { ProviderSetupError, type ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderSetupError, type ProviderInstanceId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 export interface AntigravityPendingCallback {

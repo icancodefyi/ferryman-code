@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/orchestrationV2Timeline.test.ts @ ab3a3cd1.
-import { NodeId, RunId } from "@caveman-app/protocol";
+import { NodeId, RunId } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import {

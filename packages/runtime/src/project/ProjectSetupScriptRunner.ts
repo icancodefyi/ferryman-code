@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ProjectSetupScriptRunner.ts @ ab3a3cd1.
-import { ProjectId, type ProjectScript } from "@caveman-app/protocol";
+import { ProjectId, type ProjectScript } from "@ferryman/protocol";
 import {
   projectScriptRuntimeEnv,
   projectScriptTerminalInput,
   resolveProjectScripts,
   settleProjectScript,
   setupProjectScript,
-} from "@caveman-app/shared/projectScripts";
+} from "@ferryman/shared/projectScripts";
 
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

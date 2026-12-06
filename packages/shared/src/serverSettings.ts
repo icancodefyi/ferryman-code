@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/serverSettings.ts @ ab3a3cd1.
-import type { ModelPreferences } from "@caveman-app/protocol/settings";
+import type { ModelPreferences } from "@ferryman/protocol/settings";
 import {
   DEFAULT_MODEL_BY_PROVIDER,
   DEFAULT_TEXT_GENERATION_MODEL,
@@ -19,7 +19,7 @@ import {
   type ServerProvider,
   ServerSettings,
   type ServerSettingsPatch,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { deepMerge } from "./Struct.ts";

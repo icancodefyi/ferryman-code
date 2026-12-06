@@ -1,7 +1,7 @@
 // Harness replays (provider-cursor, provider-opencode, provider-muse): T3 Code (MIT) recorded
 // transcripts for fixtures we share, from apps/server/src/orchestration-v2/testkit/fixtures/index.ts
 // @ 13aa882c22. index.ts merges these: whole scenarios, and variants of shared scenarios by name.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 
 import { assertCursorMessageSteeringOutput } from "./message_steering/cursor_output.ts";
 import { assertMultiTurnOutput } from "./multi_turn/codex_output.ts";

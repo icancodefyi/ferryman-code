@@ -7,27 +7,27 @@ import {
   ProviderReplayEntry,
   type ProviderReplayEntry as ProviderReplayEntryType,
   type ProviderReplayTranscript,
-} from "@caveman-app/protocol";
-import { MuseSettings } from "@caveman-app/provider-muse/settings";
+} from "@ferryman/protocol";
+import { MuseSettings } from "@ferryman/provider-muse/settings";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import {
   museInitializeParams,
   museServeArgs,
   museWorkspaceRoot,
   type MuseSdkHost,
   type MuseSdkHostOptions,
-} from "@caveman-app/provider-muse/testing";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/provider-muse/testing";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import { materializeReplayTranscriptWorkspace } from "@caveman-app/engine-testing/replayTranscript";
-import { makeMuseAdapterV2 } from "@caveman-app/provider-muse/server";
+import { materializeReplayTranscriptWorkspace } from "@ferryman/engine-testing/replayTranscript";
+import { makeMuseAdapterV2 } from "@ferryman/provider-muse/server";
 
 export const MUSE_PROVIDER_KIND = "muse";
 export const MUSE_MSP_REPLAY_PROTOCOL = "muse.msp-jsonl";

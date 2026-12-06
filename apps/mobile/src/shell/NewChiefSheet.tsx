@@ -4,7 +4,7 @@
 // the board): it joins Home's Chiefs list last, above New Chief, and its screen opens on its first line. On a real
 // stack the runtime on your computer makes it (docs/chief.md, its profile). From Settings > Chiefs it is pushed over
 // Settings, and Back comes back there; Create puts every sheet away, since the new Chief's screen opens under them.
-import type { CastCharacter } from "@caveman-app/ui/mascot/poses";
+import type { CastCharacter } from "@ferryman/ui/mascot/poses";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";

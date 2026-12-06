@@ -3,7 +3,7 @@
 // clipboard write. The provider's page still opens, stays a link in the dialog, and "copied" is said only when it was.
 import { button, click, clipboard, mount, popups, settle } from "./browser.fixture.ts";
 
-import type { EngineDescriptor, EngineProvider } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 
@@ -11,7 +11,7 @@ import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.ts
 import { CavemanProviders } from "./CavemanProviders.tsx";
 
 // Radix's dialog needs more of a browser than linkedom has (focus scope, scroll lock); the form inside it is what runs.
-vi.mock("@caveman-app/ui/components/dialog", async () => {
+vi.mock("@ferryman/ui/components/dialog", async () => {
   const { createElement: h } = await import("react");
   const pass = (tag: string) => (p: { children?: unknown }) => h(tag, null, p.children as never);
   return {

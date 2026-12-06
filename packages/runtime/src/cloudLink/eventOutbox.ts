@@ -3,7 +3,7 @@
 // mapped and the mapper's state, so nothing is mapped twice or lost when the runtime restarts. A sender posts them
 // in seq order, at most 256 KiB a request, and drops them only once Cloud answered; Cloud keeps each seq once, so
 // a batch sent again after a crash changes nothing. Every event goes through the egress scrub before it leaves.
-import type { Scrubber } from "@caveman-app/session-protocol";
+import type { Scrubber } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import type * as SqlClient from "effect/sql/SqlClient";
 

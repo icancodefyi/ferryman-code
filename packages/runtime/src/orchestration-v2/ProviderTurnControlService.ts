@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProviderTurnControlService.ts @ ab3a3cd1.
-import { projectComposerContextForProvider } from "@caveman-app/shared/composerContextReferences";
+import { projectComposerContextForProvider } from "@ferryman/shared/composerContextReferences";
 import {
   MessageId,
   type NodeId,
@@ -8,7 +8,7 @@ import {
   ProviderTurnId,
   RunAttemptId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import type * as DateTime from "effect/DateTime";
 import * as Context from "effect/Context";
@@ -17,7 +17,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { providerMessageText } from "./ThreadMessageText.ts";
 import {

@@ -1,8 +1,8 @@
 // Move to, opened from the computer under a chat's box (WhereItRuns), in Chromium: the real app against the scripted
 // runtime for the places and the check, and the real foot with two clients for a move that waits on a turn. Focus is
 // asserted here, not in linkedom (which has none): the chip is where it comes back to.
-import type { Workspace } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Workspace } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createRoot } from "react-dom/client";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";

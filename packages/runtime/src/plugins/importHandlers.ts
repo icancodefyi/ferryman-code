@@ -14,7 +14,7 @@ import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 
 import { type Handler, ProtocolError } from "../session-protocol/handlers.ts";
-import type { McpImportCandidate } from "@caveman-app/session-protocol/protocol";
+import type { McpImportCandidate } from "@ferryman/session-protocol/protocol";
 
 import { applyImports, classifyFolder, copySkill, type FolderKind, importHomes, type ImportExisting, type ImportOps, importSources, type Ref, refKey, type ScannedItem, type ScannedSource, scanImports } from "./import/scan.ts";
 import { allHooks, type LoadedPlugin, loadPlugin, loadSpace } from "./load.ts";

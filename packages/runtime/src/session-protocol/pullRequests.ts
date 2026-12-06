@@ -16,14 +16,14 @@
 // of checks, so it keeps the ones the pill has for the same pull request.
 import * as fs from "node:fs";
 
-import type { ThreadPullRequestLink } from "@caveman-app/protocol";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import type { ThreadPullRequestLink } from "@ferryman/protocol";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 import * as PubSub from "effect/PubSub";
 import * as Schedule from "effect/Schedule";
-import type { PullRequest, Workspace } from "@caveman-app/session-protocol";
+import type { PullRequest, Workspace } from "@ferryman/session-protocol";
 
 import { readIdentity } from "../cloudLink/identity.ts";
 import { CloudComputer, CloudLinkState } from "../cloudLink/index.ts";

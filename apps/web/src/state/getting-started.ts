@@ -3,7 +3,7 @@
 // It also holds what the person put off: syncing chats (Not now on its prompt)
 // and a device still waiting to be allowed.
 
-import type { PluginSummary } from "@caveman-app/session-protocol";
+import type { PluginSummary } from "@ferryman/session-protocol";
 
 export type StepId = "engine" | "connections" | "task" | "automation";
 

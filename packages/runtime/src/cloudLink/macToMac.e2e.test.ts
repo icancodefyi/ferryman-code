@@ -21,7 +21,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { deviceCode, signMove, type DeviceKey, type SessionEvent } from "@caveman-app/session-protocol";
+import { deviceCode, signMove, type DeviceKey, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, expect, test } from "vitest";
 
 import { allowedOn, testDevice } from "../session-protocol/devices.testkit.ts";

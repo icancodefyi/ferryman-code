@@ -24,7 +24,7 @@ import {
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ProviderTurn,
   type ProviderReplayEntry,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -41,22 +41,22 @@ import * as Exit from "effect/Exit";
 import { TestClock } from "effect/testing";
 import { describe } from "vitest";
 
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   OPENCODE_2_STILL_STOPPING,
   OPENCODE_PROVIDER,
   cavemanMcpServerName,
-} from "@caveman-app/provider-opencode/testing";
+} from "@ferryman/provider-opencode/testing";
 import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import { openCode2ReplayRuntime } from "./OpenCode2AdapterV2.testkit.ts";
 import {
   makeProviderReplayGate,
   type ProviderReplayGate,
-} from "@caveman-app/engine-testing/replayGate";
+} from "@ferryman/engine-testing/replayGate";
 
 const SESSION = "ses_f148ca2deffeJcwCnRQtb0YFNX";
 const WORK = "/work/opencode2";

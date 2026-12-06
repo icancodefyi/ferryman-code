@@ -3,7 +3,7 @@ import {
   ProviderSetupError,
   type ProviderAuthMethod,
   type ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { AcpRegistrySettings } from "../settings.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -14,14 +14,14 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
 
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
-import * as ProviderAuthFlow from "@caveman-app/engine-core/server/providerAuthFlow";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
+import * as ProviderAuthFlow from "@ferryman/engine-core/server/providerAuthFlow";
 import { normalizeAcpRegistryAuthMethods, normalizeAcpRegistryWebUrl } from "./probe.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 
 type Runtime = Pick<
   AcpSessionRuntime.AcpSessionRuntime["Service"],

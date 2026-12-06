@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/assets/NativeAppIconResolver.ts @ ab3a3cd1.
-import type { ToolActivityNativeAppReference } from "@caveman-app/protocol";
+import type { ToolActivityNativeAppReference } from "@ferryman/protocol";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Digest from "effect/crypto/Digest";
@@ -17,7 +17,7 @@ import * as PlatformError from "effect/PlatformError";
 import * as Semaphore from "effect/Semaphore";
 import * as Hex from "effect/encoding/Hex";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 import * as ServerConfig from "../config.ts";
 

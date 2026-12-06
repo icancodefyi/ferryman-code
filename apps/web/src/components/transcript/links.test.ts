@@ -1,4 +1,4 @@
-import { Response } from "@caveman-app/ui/ai/response";
+import { Response } from "@ferryman/ui/ai/response";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";

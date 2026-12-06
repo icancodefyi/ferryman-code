@@ -1,7 +1,7 @@
 // The board follows its chats' pull requests: a published workspace whose pull request merged moves its item to done
 // and tells the watcher; one with failing checks flags it; an unchanged one tells nobody, one turning ready again does.
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as PubSub from "effect/PubSub";

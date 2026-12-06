@@ -6,8 +6,8 @@ import {
   ATTACHMENT_UPLOAD_URL_TTL_MS,
   type AttachmentCreateUploadUrlInput,
   AttachmentUploadSigningKeyError,
-} from "@caveman-app/protocol";
-import { isSvgAttachment } from "@caveman-app/shared/image";
+} from "@ferryman/protocol";
+import { isSvgAttachment } from "@ferryman/shared/image";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

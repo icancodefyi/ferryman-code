@@ -32,13 +32,13 @@ import {
   type ThreadTokenUsageSnapshot,
   type ThreadId,
   type TurnTokenUsage,
-} from "@caveman-app/protocol";
-import { AgentScope, AgentScopeThreadId } from "@caveman-app/shared/AgentScope";
-import { HTML_RENDER_TOOL_NAME } from "@caveman-app/shared/htmlRender";
-import { modelSelectionsEqual } from "@caveman-app/shared/model";
-import { type SelfInvocation, selfInvocationArgs } from "@caveman-app/shared/nodeRuntime";
-import { resolveCavemanMcpToolId } from "@caveman-app/shared/cavemanMcpToolPresentation";
-import { compactDynamicToolOutput, htmlRenderFromToolItem } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/protocol";
+import { AgentScope, AgentScopeThreadId } from "@ferryman/shared/AgentScope";
+import { HTML_RENDER_TOOL_NAME } from "@ferryman/shared/htmlRender";
+import { modelSelectionsEqual } from "@ferryman/shared/model";
+import { type SelfInvocation, selfInvocationArgs } from "@ferryman/shared/nodeRuntime";
+import { resolveCavemanMcpToolId } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { compactDynamicToolOutput, htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -59,17 +59,17 @@ import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpProtocol from "@caveman-app/effect-acp/protocol";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpProtocol from "@ferryman/effect-acp/protocol";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import { formatReadToolLabel, formatSearchToolLabel } from "@caveman-app/shared/toolActivity";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import { formatReadToolLabel, formatSearchToolLabel } from "@ferryman/shared/toolActivity";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { makeAcpMcpOverAcpBridge, type AcpMcpOverAcpBridge } from "./mcpOverAcpBridge.ts";
-import { mcpToolPresentation } from "@caveman-app/engine-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
+import { mcpToolPresentation } from "@ferryman/engine-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
 import {
   applyAcpAgentTerminalUpdate,
   acpContentBlockDisplayText,
@@ -108,31 +108,31 @@ import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 import {
   cavemanAcpPromptWithInstructions,
   type CavemanAcpInstructionState,
-} from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+} from "@ferryman/engine-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   type BackgroundWork,
   type BackgroundWorkReport,
   backgroundWorkNotification,
-} from "@caveman-app/engine-core/server/notification";
+} from "@ferryman/engine-core/server/notification";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@caveman-app/engine-core/server/failure";
-import { acpSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+} from "@ferryman/engine-core/server/failure";
+import { acpSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
+} from "@ferryman/engine-core/server/attachmentPrompt";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/engine-core/server/subagentProjection";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 export const ACP_PROTOCOL = "acp.ndjson-jsonrpc" as const;
 

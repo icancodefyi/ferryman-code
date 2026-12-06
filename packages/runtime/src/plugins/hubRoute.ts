@@ -7,8 +7,8 @@
  *
  * @module plugins/hubRoute
  */
-import { type McpProviderSessionConfig, mcpHubUrl } from "@caveman-app/engine-core/server/mcpSession";
-import type { PluginMcpServer } from "@caveman-app/engine-core/server/SessionPlugins";
+import { type McpProviderSessionConfig, mcpHubUrl } from "@ferryman/engine-core/server/mcpSession";
+import type { PluginMcpServer } from "@ferryman/engine-core/server/SessionPlugins";
 
 /**
  * `servers` with the keys `route` picks replaced by their hub endpoint. With

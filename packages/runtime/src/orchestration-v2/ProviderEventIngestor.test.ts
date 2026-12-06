@@ -27,7 +27,7 @@ import {
   RunId,
   RuntimeRequestId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -41,21 +41,21 @@ import * as SqlError from "effect/sql/SqlError";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
-import { toolOutputImages } from "@caveman-app/shared/toolOutput";
+import { toolOutputImages } from "@ferryman/shared/toolOutput";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "./legacy/ProjectionStoreWithV1.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   makeProviderEventRoutingState,
   type ProviderEventRouteIdentity,

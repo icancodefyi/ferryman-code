@@ -4,11 +4,11 @@
 // paid plan, and first tasks from its open issues (github.issues). Rows land as each answer comes back; nothing is
 // shown as run that only was found. docs/ "3. Project".
 
-import type { Project, Result } from "@caveman-app/session-protocol";
-import { ACCESS, DEFAULT_ACCESS } from "@caveman-app/ui/components/access-picker";
-import { Button } from "@caveman-app/ui/components/button";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { Icon, CircleDotIcon, Copy01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { Project, Result } from "@ferryman/session-protocol";
+import { ACCESS, DEFAULT_ACCESS } from "@ferryman/ui/components/access-picker";
+import { Button } from "@ferryman/ui/components/button";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { Icon, CircleDotIcon, Copy01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GazeMascot } from "../../components/GazeMascot.tsx";
 import { ProjectChooserPanel } from "../../components/ProjectPicker.tsx";
@@ -23,7 +23,7 @@ import { GitTools } from "./GitTools.tsx";
 import { ghFirst } from "./github-way.ts";
 import { bringingLine, readDraft, type Bringing, type FirstRunEnd, type Setup } from "./model.ts";
 import { Card, Caveman, Head, Nav, Page, Ready, Row, Working } from "./parts.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /**
  * `onDone(end)`: Show me around (the project, whose Chief opens under the tour), or a first task started (its chat), or

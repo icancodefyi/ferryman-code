@@ -5,8 +5,8 @@ import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { PositiveInt, TrimmedNonEmptyString } from "@caveman-app/protocol";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+import { PositiveInt, TrimmedNonEmptyString } from "@ferryman/protocol";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 
 export interface NormalizedGitLabMergeRequestRecord {
   readonly number: number;

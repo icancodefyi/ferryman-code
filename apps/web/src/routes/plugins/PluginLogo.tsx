@@ -4,7 +4,7 @@
 // tile (black ink in dark mode with no dark variant) is flipped light when it
 // is one colour, as the vendor's own dark variant would be, and otherwise sits
 // on a plate it shows on. No logo: its initial on its brand colour.
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { PluginSummary } from "./api.ts";
 import { useLogoLook } from "./logo-look.ts";
 import { displayName, whiteOn } from "./model.ts";

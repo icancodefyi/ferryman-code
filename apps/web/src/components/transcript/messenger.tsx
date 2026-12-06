@@ -3,7 +3,7 @@
 // no bubbles for the agent writing back), its name over each run of them and its character beside
 // the run's last row, and while it works, three dots where its next words will be. Only the Chief's transcript turns it
 // on (Transcript `messenger`).
-import type { ChiefAvatar } from "@caveman-app/session-protocol";
+import type { ChiefAvatar } from "@ferryman/session-protocol";
 import { createContext, type ReactNode } from "react";
 import type { ChiefReaction } from "../../state/transcript-model.ts";
 import { ChiefSprite } from "../ChiefSprite.tsx";

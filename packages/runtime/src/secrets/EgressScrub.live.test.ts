@@ -17,8 +17,8 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
 import * as NodePlatformCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Deferred from "effect/Deferred";
@@ -27,7 +27,7 @@ import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Redacted from "effect/Redacted";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import { createScrubber, type Scrubber, type SecretEntry } from "@caveman-app/session-protocol";
+import { createScrubber, type Scrubber, type SecretEntry } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";

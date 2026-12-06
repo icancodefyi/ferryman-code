@@ -1,5 +1,5 @@
 // A board card says what it needs in one short line (workNote) and folds open to the whole report (WorkCard).
-import type { ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefItem } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";

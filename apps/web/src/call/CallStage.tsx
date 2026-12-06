@@ -1,12 +1,12 @@
 // What a call looks like: in the Chief's box, which becomes the call (CallBox); on a phone, the whole screen
 // (CallStage); the pill in the sidebar while you are elsewhere; and the card when the Chief rings you back. One focal
 // point, the voice as a line; the rest is chrome: a timer, what is happening, the last words said, two buttons.
-import type { ChiefVoice, VoiceShowing } from "@caveman-app/session-protocol";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Popover, PopoverAnchor, PopoverContent } from "@caveman-app/ui/components/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { Icon, ArrowDown01Icon, Call02Icon, CallEnd01Icon, Cancel01Icon, Mic02Icon, MicOff02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { ChiefVoice, VoiceShowing } from "@ferryman/session-protocol";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Popover, PopoverAnchor, PopoverContent } from "@ferryman/ui/components/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { Icon, ArrowDown01Icon, Call02Icon, CallEnd01Icon, Cancel01Icon, Mic02Icon, MicOff02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatChord, isTypingTarget } from "../panels/chrome.tsx";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../state/runtime.tsx";

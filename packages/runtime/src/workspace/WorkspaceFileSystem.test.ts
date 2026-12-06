@@ -17,8 +17,8 @@ import * as KnownWorkspaces from "./KnownWorkspaces.ts";
 import * as WorkspaceEntries from "./WorkspaceEntries.ts";
 import * as WorkspaceFileSystem from "./WorkspaceFileSystem.ts";
 import * as WorkspacePaths from "./WorkspacePaths.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 // Temp folders count as known workspaces unless named as unknown.
 const UNKNOWN_WORKSPACE_PREFIX = "caveman-code-unknown-workspace-";

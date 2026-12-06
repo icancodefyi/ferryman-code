@@ -12,7 +12,7 @@
  *
  * @module provider-core/client
  */
-import type { ProviderDriverKind } from "@caveman-app/protocol";
+import type { ProviderDriverKind } from "@ferryman/protocol";
 import type * as Schema from "effect/Schema";
 
 /**

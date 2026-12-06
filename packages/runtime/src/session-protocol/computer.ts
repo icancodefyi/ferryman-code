@@ -6,7 +6,7 @@
 // connection that took it may send input; on a Mac it pauses the chat's agent and brings its app forward, and the
 // person uses their own mouse. Either way it goes back to the agent when that connection drops. Every connection
 // hears when the agent acts (computer.state with active).
-import type { ComputerAccess, Params } from "@caveman-app/session-protocol";
+import type { ComputerAccess, Params } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";

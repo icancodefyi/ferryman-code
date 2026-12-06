@@ -1,4 +1,4 @@
-import type { EngineDescriptor, Workspace } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Workspace } from "@ferryman/session-protocol";
 import { expect, test, vi } from "vitest";
 
 // The drag engine's store (Composer's drop target) reads `window` on load; this test never drags.

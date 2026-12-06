@@ -4,8 +4,8 @@
 // file has changed since, or one outside the chat's folder. "All changes"
 // goes back to the checkout's.
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, RefreshCwIcon, TextWrapIcon, FileDiffIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, RefreshCwIcon, TextWrapIcon, FileDiffIcon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { formerRoot } from "../../state/sync/chats-view.ts";
@@ -15,7 +15,7 @@ import { usePanelWorkspace } from "../workspace.ts";
 import { FileDiff } from "./FileDiff.tsx";
 import { LARGE_LINES, patchLines, type DiffFile } from "./parsePatch.ts";
 import { relativeTo, toolCallDiff, type ToolCallRecord } from "./tool-call-diff.ts";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { arriveMotion } from "@ferryman/ui/motion";
 
 export function StepDiff({ workspaceId, item }: { workspaceId: string; item: string }) {
   const { client } = useRuntimeClient();

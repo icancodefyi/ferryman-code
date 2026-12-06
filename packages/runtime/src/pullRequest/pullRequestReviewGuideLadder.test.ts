@@ -4,8 +4,8 @@ import {
   ProviderInstanceId,
   type PullRequestActor,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import type { ReviewGuideGenerationResult } from "@caveman-app/engine-core/server/textGeneration";
+} from "@ferryman/protocol";
+import type { ReviewGuideGenerationResult } from "@ferryman/engine-core/server/textGeneration";
 
 import {
   changeFileKind,

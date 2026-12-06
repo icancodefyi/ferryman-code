@@ -13,15 +13,15 @@ import {
   type AgentInfo,
   type ParsedAgent,
   type SourceFile,
-} from "@caveman-app/automations";
+} from "@ferryman/automations";
 import {
   CommandId,
   MessageId,
   ProjectId,
   ProviderInstanceId,
   ThreadId,
-} from "@caveman-app/protocol";
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

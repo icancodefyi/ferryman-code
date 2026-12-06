@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/textGeneration/ThreadTitleLinks.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -7,7 +7,7 @@ import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
 import * as Fiber from "effect/Fiber";
 import * as Deferred from "effect/Deferred";
-import { SourceControlProviderError } from "@caveman-app/protocol";
+import { SourceControlProviderError } from "@ferryman/protocol";
 import { resolveThreadTitleLinks } from "./ThreadTitleLinks.ts";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 

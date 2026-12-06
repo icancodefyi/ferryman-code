@@ -1,7 +1,7 @@
 // A 16px ring that fills clockwise from the top with a share used: the composer's context and the sidebar's plan week.
 // The arc takes the current colour unless `arcClassName` tints it (amber, red); the faint track is the same colour.
 // Decorative: whatever holds it says the share in words.
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 
 const C = 2 * Math.PI * 6;
 

@@ -4,8 +4,8 @@
 import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-import { ThreadId } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { ThreadId } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";

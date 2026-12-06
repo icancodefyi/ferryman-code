@@ -2,8 +2,8 @@
 // makes Claude Agent one section per login (`claude-agent#<account>`) as soon as engine.list lists more than one login
 // (apps/web runner.ts sectionOf). The Chief's Claude sections must name their login then too, or a star made in one
 // picker is not a star in the other. Every signed-in login is the Chief's to pick, a plan's or a key's.
-import { ClaudeSettings, ProviderInstanceId, type ServerProvider } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { ClaudeSettings, ProviderInstanceId, type ServerProvider } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

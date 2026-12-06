@@ -1,6 +1,6 @@
 // Extension points other lanes fill in, with a real default so the method
 // has a working call path before they land.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

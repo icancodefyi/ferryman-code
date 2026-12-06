@@ -2,7 +2,7 @@
 import { assert, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeURL from "node:url";
-import { ChatAttachmentId, ChatImageAttachment, ProviderInstanceId } from "@caveman-app/protocol";
+import { ChatAttachmentId, ChatImageAttachment, ProviderInstanceId } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -10,11 +10,11 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import { TestClock } from "effect/testing";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as OpenCode2AdapterV2Testkit from "../orchestration-v2/Adapters/OpenCode2AdapterV2.testkit.ts";
-import * as OpenCode2Server from "@caveman-app/provider-opencode/server/v2/OpenCode2Server";
-import * as OpenCode2TextGeneration from "@caveman-app/provider-opencode/server/v2/textGeneration";
+import * as OpenCode2Server from "@ferryman/provider-opencode/server/v2/OpenCode2Server";
+import * as OpenCode2TextGeneration from "@ferryman/provider-opencode/server/v2/textGeneration";
 import { OPENCODE2_TITLE_GENERATION } from "./OpenCode2TextGeneration.fixture.ts";
 
 const layer = TestProviderHost.layer().pipe(Layer.provideMerge(NodeServices.layer));

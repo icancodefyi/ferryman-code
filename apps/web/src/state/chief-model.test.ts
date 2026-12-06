@@ -408,7 +408,7 @@ describe("the Chief's model picker", () => {
 
 describe("vendor marks in the model picker", () => {
   it("names the vendor of every model it can tell, the engine's tile otherwise", async () => {
-    const { modelVendor } = await import("@caveman-app/ui/components/model-picker");
+    const { modelVendor } = await import("@ferryman/ui/components/model-picker");
     expect(modelVendor("claude-agent", "claude-opus-5-5")).toBe("claude");
     expect(modelVendor("codex", "gpt-6-astra")).toBe("openai");
     expect(modelVendor("caveman", "anthropic/claude-sonnet-5-5")).toBe("claude");

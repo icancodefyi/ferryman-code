@@ -8,7 +8,7 @@ import {
   MessageId,
   ThreadId,
   type AssistantCitation,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   assistantCitationsToPlainText,
   collectAssistantCitations,

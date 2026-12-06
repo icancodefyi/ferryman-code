@@ -2,10 +2,10 @@
 // and back paints at once while each read refreshes behind it. A read in flight is shared, except after a write
 // (`refresh`), which reads again; `patch` shows a change before the runtime answers (an on switch), and the next read
 // replaces it. Only the newest read's answer lands: one that started before another, or before a change shown, is dropped.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useRuntime } from "../../state/runtime.tsx";
-import type { AgentTypeInfo } from "@caveman-app/session-protocol";
+import type { AgentTypeInfo } from "@ferryman/session-protocol";
 import { cloudStatus, isAgentFile, localGate, notServed, readCloudRun, sha256, type Applied, type CloudAutomation, type CloudRun, type HookShown, type LocalGateView, type PublishedAgent } from "./cloud.ts";
 import { fileRef, isAgentRun, isLive, type Automation, type RunRecord, type RunSummary, type Scope } from "./model.ts";
 

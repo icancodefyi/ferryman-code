@@ -4,7 +4,7 @@
 // theirs), the Caveman engine keeps its pixel bust, and any other ACP agent its pixel AC tile. Beside the logo goes
 // the model's short name ("Opus 5.5") and a four-step effort pip, never a word; the harness accent is only ever a
 // thin rule. Text stays in the chrome tiers. Words always say "Claude Agent".
-import { engineIcon } from "@caveman-app/ui/icons/names";
+import { engineIcon } from "@ferryman/ui/icons/names";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import { type StyleProp, Text, View, type ViewStyle } from "react-native";

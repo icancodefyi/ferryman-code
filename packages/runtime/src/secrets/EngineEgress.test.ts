@@ -2,9 +2,9 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { ProviderInstanceId, ThreadId, type CodexSettings } from "@caveman-app/protocol";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
+import { ProviderInstanceId, ThreadId, type CodexSettings } from "@ferryman/protocol";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
-import * as OpenCodeRuntime from "@caveman-app/provider-opencode/server/OpenCodeRuntime";
+import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
 import { proxySession } from "../router/cavemanRouter.ts";
 import { appProxy, codexProxy, setAppProxyHome } from "../router/proxyLauncher.ts";
 import { ANTHROPIC_VIA_PROXY, CODEX_VIA_PROXY, EgressScrub, OPENAI_AUTO_UPSTREAM, OPENAI_VIA_PROXY } from "./EgressScrub.ts";

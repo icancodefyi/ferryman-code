@@ -1,8 +1,8 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { textDirection } from "@caveman-app/ui/ai/text-direction";
-import type { Repo } from "@caveman-app/session-protocol";
-import { detectSecrets } from "@caveman-app/session-protocol/secrets";
-import { Icon, Tick02Icon, LockPasswordIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { textDirection } from "@ferryman/ui/ai/text-direction";
+import type { Repo } from "@ferryman/session-protocol";
+import { detectSecrets } from "@ferryman/session-protocol/secrets";
+import { Icon, Tick02Icon, LockPasswordIcon } from "@ferryman/ui/icons/huge";
 import { useState, type ReactNode } from "react";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 

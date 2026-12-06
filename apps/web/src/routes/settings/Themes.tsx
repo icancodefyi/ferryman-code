@@ -2,12 +2,12 @@
 // from VS Code (a .json or .vsix file, or Open VSX). The choice and the
 // imported themes live in the runtime's Settings, so every client of the
 // runtime wears them.
-import { Button } from "@caveman-app/ui/components/button";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { MAX_CUSTOM_THEMES, type CustomTheme, type Settings } from "@caveman-app/session-protocol";
-import { Icon, Download04Icon, PaintBoardIcon, Tick02Icon, Upload04Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Switch } from "@ferryman/ui/components/switch";
+import { cn } from "@ferryman/ui/lib/cn";
+import { MAX_CUSTOM_THEMES, type CustomTheme, type Settings } from "@ferryman/session-protocol";
+import { Icon, Download04Icon, PaintBoardIcon, Tick02Icon, Upload04Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { previewThemeSelection } from "../../state/theme-selection.ts";
 import { setWallpaperMatchingTheme, useWallpaper } from "../../wallpaper/store.ts";

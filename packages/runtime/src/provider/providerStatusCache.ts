@@ -3,14 +3,14 @@ import {
   type ProviderInstanceId,
   type ServerProvider,
   ServerProvider as ServerProviderSchema,
-} from "@caveman-app/protocol";
-import { causeErrorTag } from "@caveman-app/shared/observability";
+} from "@ferryman/protocol";
+import { causeErrorTag } from "@ferryman/shared/observability";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 
 const decodeProviderStatusCache = Schema.decodeUnknownEffect(
   Schema.fromJsonString(ServerProviderSchema),

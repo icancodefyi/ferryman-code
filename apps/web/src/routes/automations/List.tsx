@@ -1,8 +1,8 @@
 // The Automations list column: + New automation, then every automation across this computer's projects in two quiet
 // groups, Active and Paused. A row is its state as one ring, its name, and one line: what starts it, or the one thing
 // wrong with it. The newest agent runs follow, once there are some. The open one is lit; j/k and the arrows walk it.
-import { StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useRef } from "react";
 import { useMatch } from "react-router";
 import { QuietButton } from "../../panels/chrome.tsx";

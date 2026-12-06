@@ -6,9 +6,9 @@
 // right, hidden on request (remembered), floating over the file in a narrow
 // pane. Agent edits refresh the open file and the listed folders in place.
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, ArrowRight01Icon, CodeIcon, Copy01Icon, Folder01Icon, FolderTreeIcon, LinkSquare02Icon, Search01Icon, TextWrapIcon, Tick02Icon, ViewIcon } from "@caveman-app/ui/icons/huge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, ArrowRight01Icon, CodeIcon, Copy01Icon, Folder01Icon, FolderTreeIcon, LinkSquare02Icon, Search01Icon, TextWrapIcon, Tick02Icon, ViewIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { BarButton, BarGroup, formatChord, Keycap, launchChord, SurfaceBar } from "../chrome.tsx";

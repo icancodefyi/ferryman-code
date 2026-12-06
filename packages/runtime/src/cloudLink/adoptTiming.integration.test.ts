@@ -13,7 +13,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { createReady, git, makeConfig, MODEL, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";

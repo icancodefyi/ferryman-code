@@ -1,5 +1,5 @@
-import { Icon, Add01Icon, AlertCircleIcon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Icon, Add01Icon, AlertCircleIcon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState } from "react";
 
 /** Where a connection stands: to make, a sign-in open in the browser, made, or the sign-in failed. */

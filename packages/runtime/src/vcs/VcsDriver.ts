@@ -11,8 +11,8 @@ import type {
   ReviewDiffPreviewInput,
   ReviewDiffPreviewResult,
   VcsRepositoryIdentity,
-} from "@caveman-app/protocol";
-import { CheckpointRef } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { CheckpointRef } from "@ferryman/protocol";
 import * as VcsProcess from "./VcsProcess.ts";
 
 export interface VcsCaptureCheckpointInput {

@@ -5,7 +5,7 @@
 // desktop app has none, and sends and takes no mail between Macs.
 import { createPrivateKey, createPublicKey, sign } from "node:crypto";
 
-import { deviceIdOf, publicKeyOf, type DeviceKey } from "@caveman-app/session-protocol";
+import { deviceIdOf, publicKeyOf, type DeviceKey } from "@ferryman/session-protocol";
 
 /** The key in `pem` (PKCS#8, P-256) as a signer: ECDSA P-256 with SHA-256, r||s, as WebCrypto signs. Undefined for none. */
 export async function agentsKeyOf(pem: string | undefined): Promise<DeviceKey | undefined> {

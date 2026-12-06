@@ -30,7 +30,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findGitBash, PosixShellMissingError } from "@caveman-app/shared/posixShell";
+import { findGitBash, PosixShellMissingError } from "@ferryman/shared/posixShell";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
@@ -41,7 +41,7 @@ import type {
   ClaudeAgentPluginOptions,
   CodexPluginOptions,
   PluginMcpServer,
-} from "@caveman-app/engine-core/server/SessionPlugins";
+} from "@ferryman/engine-core/server/SessionPlugins";
 
 import { CredentialBroker } from "./CredentialBroker.ts";
 import {

@@ -1,7 +1,7 @@
 // The `desktop` tool: computer use on this Mac (session-protocol/macDesktop) for every engine, through Vercel's
 // agent-desktop. McpHttpServer registers it only where the runtime offers it (a Mac with agent-desktop, never a Cloud
 // computer, whose desktop is the `computer` tool). Its answer is text for the agent to read, an image for a screenshot.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

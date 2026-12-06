@@ -7,7 +7,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { type PosixShellCommand, posixShellCommand } from "@caveman-app/shared/posixShell";
+import { type PosixShellCommand, posixShellCommand } from "@ferryman/shared/posixShell";
 import * as Effect from "effect/Effect";
 
 import type { ProcessRunner } from "../processRunner.ts";

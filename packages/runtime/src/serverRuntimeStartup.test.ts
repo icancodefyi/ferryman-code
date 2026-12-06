@@ -5,7 +5,7 @@ import {
   DEFAULT_MODEL,
   ProjectId,
   ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

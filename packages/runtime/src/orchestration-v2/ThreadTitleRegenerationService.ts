@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ThreadTitleRegenerationService.ts @ ab3a3cd1.
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
-import { textGenerationWriters } from "@caveman-app/shared/serverSettings";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
+import { textGenerationWriters } from "@ferryman/shared/serverSettings";
 import {
   CommandId,
   type ChatAttachment,
@@ -11,7 +11,7 @@ import {
   type RunId,
   type ServerSettingsError,
   type ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -28,9 +28,9 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
-import { formatThreadTitleContext } from "@caveman-app/engine-core/server/threadTitleContext";
-import { THREAD_TITLE_TOPICS_MAX } from "@caveman-app/engine-core/server/textGenerationPrompts";
-export { formatThreadTitleContext } from "@caveman-app/engine-core/server/threadTitleContext";
+import { formatThreadTitleContext } from "@ferryman/engine-core/server/threadTitleContext";
+import { THREAD_TITLE_TOPICS_MAX } from "@ferryman/engine-core/server/textGenerationPrompts";
+export { formatThreadTitleContext } from "@ferryman/engine-core/server/threadTitleContext";
 
 export class ThreadTitleRegenerationService extends Context.Service<
   ThreadTitleRegenerationService,

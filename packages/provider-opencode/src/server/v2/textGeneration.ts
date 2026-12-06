@@ -5,8 +5,8 @@
  * does, and the session is removed afterwards.
  */
 import { AbsolutePath, Location, Model, Provider, Session } from "@opencode/client/effect";
-import { TextGenerationError } from "@caveman-app/protocol";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import { TextGenerationError } from "@ferryman/protocol";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 import * as NodeURL from "node:url";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -14,11 +14,11 @@ import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import { isProviderNativeImageAttachment } from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import { isProviderNativeImageAttachment } from "@ferryman/engine-core/server/attachmentPrompt";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 
 const isTextGenerationError = Schema.is(TextGenerationError);
 

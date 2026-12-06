@@ -1,10 +1,10 @@
 // Making things: a new skill (mine, or a project's), and one of my plugins published to the team (admins). The
 // Plugins + menu opens them (Dialogs.tsx).
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Textarea } from "@caveman-app/ui/components/textarea";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Textarea } from "@ferryman/ui/components/textarea";
 import { useState } from "react";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { Segmented } from "../settings/rows.tsx";

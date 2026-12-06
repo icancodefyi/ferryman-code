@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 
 import { readFileSync } from "node:fs";
 
-import type { CodeOffer } from "@caveman-app/session-protocol";
+import type { CodeOffer } from "@ferryman/session-protocol";
 import { ON } from "../routes/settings/auto-topup.fixture.ts";
 import { planDollars, PRIVATE_WORDS } from "../routes/settings/plan-dollars.fixture.ts";
 import { planMeter, readKept, type Credits, type PlanMeter } from "./plan-meter-model.ts";

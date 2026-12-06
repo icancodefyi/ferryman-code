@@ -8,7 +8,7 @@ import { openSurface, updateTab } from "../../panels/store.ts";
 import { usePanelWorkspace } from "../../panels/workspace.ts";
 import { Icon } from "../transcript/marks.tsx";
 import { useArtifacts } from "./store.ts";
-import { Layers01Icon } from "@caveman-app/ui/icons/huge";
+import { Layers01Icon } from "@ferryman/ui/icons/huge";
 
 declare module "../../panels/store.ts" {
   interface SurfaceParams {

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import Svg, { Rect } from "react-native-svg";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { enter } from "../../motion";
 import { alpha, useTheme } from "../../theme";
 import { Mascot, PixelIcon } from "../Pixel";

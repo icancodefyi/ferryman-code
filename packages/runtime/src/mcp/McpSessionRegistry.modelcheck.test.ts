@@ -5,8 +5,8 @@
 // its own thread and provider session. Skill: .claude/skills/mcp-and-rpc-authorization/SKILL.md
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
-import { assertHolds, check, type Step } from "@caveman-app/model-check";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
+import { assertHolds, check, type Step } from "@ferryman/model-check";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,6 +1,6 @@
 // The Chief's board: every transition, the Chief never moving a pinned item, the delta a turn
 // reads holding only what changed since the last one, and the full render staying under budget.
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

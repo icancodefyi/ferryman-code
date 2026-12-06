@@ -5,8 +5,8 @@ import {
   ProviderInstanceId,
   type OrchestrationV2ProviderCapabilities,
   type ProviderSetupError,
-} from "@caveman-app/protocol";
-import type { SelfInvocation } from "@caveman-app/shared/nodeRuntime";
+} from "@ferryman/protocol";
+import type { SelfInvocation } from "@ferryman/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -14,11 +14,11 @@ import * as Path from "effect/Path";
 import * as Exit from "effect/Exit";
 import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import type { AntigravityAuth } from "../../provider/AntigravityAuth.ts";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import {
   antigravityPermissionMode,
   applyAntigravityAcpModelSelection,
@@ -40,7 +40,7 @@ import {
   makeAcpAdapterV2,
   type AcpAdapterV2Flavor,
   type AcpAdapterV2RuntimeInput,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 
 const ANTIGRAVITY_PROVIDER = ProviderDriverKind.make("antigravity");
 

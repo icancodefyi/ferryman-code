@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/editor.ts @ ab3a3cd1.
-import type { EDITORS } from "@caveman-app/protocol";
+import type { EDITORS } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";

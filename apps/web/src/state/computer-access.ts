@@ -8,8 +8,8 @@
 // (computer.access.guide). "I added it" reads again at once; Screen Recording
 // macOS still reports off then waits on Relay reopening.
 
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import type { ComputerAccess } from "@caveman-app/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import type { ComputerAccess } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { unserved } from "../components/cloud/trust.tsx";
 import { requestId, useRuntimeClient } from "./runtime.tsx";

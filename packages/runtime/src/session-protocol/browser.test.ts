@@ -10,8 +10,8 @@ import * as fs from "node:fs";
 import * as http from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { ProviderInstanceId, ThreadId, type PreviewAutomationStatus } from "@caveman-app/protocol";
-import { connect, type NotificationParams } from "@caveman-app/session-protocol";
+import { ProviderInstanceId, ThreadId, type PreviewAutomationStatus } from "@ferryman/protocol";
+import { connect, type NotificationParams } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { afterAll, expect, test } from "vitest";

@@ -10,10 +10,10 @@ import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { CommandId, ProjectId } from "@caveman-app/protocol";
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
+import { CommandId, ProjectId } from "@ferryman/protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

@@ -5,8 +5,8 @@
 // /src/shell/auto-cloud.browser.html?view=<state> (?light for the light theme). States:
 //   routed   a chat in Cloud on Claude Agent, its model picker open: Auto first, and the chat starts on it
 //   older    the same chat where Cloud does not route Auto: the agent's own models only
-import type { EngineDescriptor, Workspace } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { EngineDescriptor, Workspace } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

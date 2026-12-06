@@ -7,7 +7,7 @@
 //
 // This file is the bookkeeping, with no I/O: what an intent is, when it closes, what a copy's head says of them and
 // what the computer a chat lands on makes of that.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 /** One step about to run, as the copy carries it. */
 export interface ToolIntent {

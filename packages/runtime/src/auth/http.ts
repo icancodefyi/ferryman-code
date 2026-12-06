@@ -18,10 +18,10 @@ import {
   EnvironmentScopeRequiredError,
   EnvironmentAuthenticatedAuth,
   EnvironmentAuthenticatedPrincipal,
-} from "@caveman-app/protocol";
-import type { AuthEnvironmentScope } from "@caveman-app/protocol";
-import { parseOAuthScope } from "@caveman-app/shared/oauthScope";
-import { causeErrorTag } from "@caveman-app/shared/observability";
+} from "@ferryman/protocol";
+import type { AuthEnvironmentScope } from "@ferryman/protocol";
+import { parseOAuthScope } from "@ferryman/shared/oauthScope";
+import { causeErrorTag } from "@ferryman/shared/observability";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

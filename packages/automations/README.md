@@ -1,6 +1,6 @@
 # Automations
 
-`@caveman-app/automations` is the automation file format: the schema, a parser
+`@ferryman/automations` is the automation file format: the schema, a parser
 that puts every problem at its line and column, `check`, `explain`, the
 templates and the JSON Schema. It runs nothing and imports no Node modules, so
 the runtime, the web editor and the CLI all use the same code. Private, like
@@ -511,7 +511,7 @@ implement                                                automations/issue-to-pr
 ## Using the package
 
 ```ts
-import { checkProject, explain, renderDiagnostics, renderExplain, templates } from "@caveman-app/automations";
+import { checkProject, explain, renderDiagnostics, renderExplain, templates } from "@ferryman/automations";
 
 const result = checkProject({ files, agents, target: "code" }); // files: { path, text }[], repo-relative
 console.log(renderDiagnostics(result.diagnostics));

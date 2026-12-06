@@ -2,7 +2,7 @@
 // device key, its connection and its live source), on the phone's own WebCrypto (the noble libraries, forced on:
 // phone.testkit.ts), against a real runtime (the harness, with the stand-in Claude) linked to the stand-in Cloud and
 // its relay. The Mac's side runs on Node's WebCrypto, so every hello and sealed frame crosses the two implementations.
-import { connect, deviceCode, type Client, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, deviceCode, type Client, type SessionEvent } from "@ferryman/session-protocol";
 import { RTCPeerConnection } from "node-datachannel/polyfill";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 

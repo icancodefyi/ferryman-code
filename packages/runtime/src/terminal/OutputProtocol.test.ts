@@ -6,7 +6,7 @@ import {
   TerminalAttachStreamEvent as TerminalAttachStreamEventSchema,
   TerminalEvent as TerminalEventSchema,
   WS_METHODS,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";

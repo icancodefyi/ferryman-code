@@ -1,7 +1,7 @@
 // What a picker lists for a chat's place, pinned: a Mac's own agents and models and nothing it lacks; Cloud's from a
 // Cloud computer, else read from a Mac's list of the person's plans and keys, else the agents Cloud runs by name; the
 // one line where there is nothing to list; and a new chat's pick settled on its place.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import {

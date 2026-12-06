@@ -3,7 +3,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
 import { expect, it } from "@effect/vitest";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Digest from "effect/crypto/Digest";
 import type * as Duration from "effect/Duration";

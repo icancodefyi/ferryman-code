@@ -1,4 +1,4 @@
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 import * as Semaphore from "effect/Semaphore";

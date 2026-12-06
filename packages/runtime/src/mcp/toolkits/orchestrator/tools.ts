@@ -32,7 +32,7 @@ import {
   ThreadMetadataMcpUpdateInput,
   ThreadMetadataMcpUpdateResult,
   TrimmedNonEmptyString,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { Tool, Toolkit } from "effect/ai";
 import * as Schema from "effect/Schema";
 

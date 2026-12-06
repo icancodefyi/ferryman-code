@@ -122,7 +122,7 @@ Protocol 249, scanner 99, relay and handoff 83, sidebar and shell 103 (all passi
 untouched upstream (tree, work-card, grill, testcloud, notes), and some runtime test files cannot load because the upstream
 engine package is incomplete. Neither was caused by Relay.
 
-Chromium tests (`*.browser.test.tsx`, `pnpm --filter @caveman-app/web test:browser`) run the whole app against a scripted
+Chromium tests (`*.browser.test.tsx`, `pnpm --filter @ferryman/web test:browser`) run the whole app against a scripted
 runtime and save screenshots to `$TMPDIR/caveman-browser-proof/`. On this Mac the Playwright version wants Chromium build
 1223, which is not installed; a temporary folder holding a link named `chromium_headless_shell-1223` to a newer cached
 build, passed as `PLAYWRIGHT_BROWSERS_PATH`, makes them run without downloading anything. Relay's own: Decisions (2 tests)

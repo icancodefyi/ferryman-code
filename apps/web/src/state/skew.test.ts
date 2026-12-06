@@ -2,7 +2,7 @@ import {
   LEGACY_RUNTIME,
   PROTOCOL_REVISION,
   type RuntimeHello,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { firstSkewed, skewSentence } from "./skew.ts";
 

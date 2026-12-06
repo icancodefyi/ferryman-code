@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/source-control-forgejo/src/server/forgejoRequiredChecks.ts @ c1a24f884e.
 import * as Schema from "effect/Schema";
-import type { PullRequestCheck } from "@caveman-app/protocol";
+import type { PullRequestCheck } from "@ferryman/protocol";
 
 // The branch endpoint reports the governing protection rule with repository read access.
 export const ForgejoBranchStatusChecks = Schema.Struct({

@@ -3,7 +3,7 @@
 // and fragment, quoted and key=value credentials, sk- keys) and stay within its bound without splitting a surrogate
 // pair. A message it made is not always a fixed point: that finding is pinned below.
 import { describe, expect, it } from "@effect/vitest";
-import { sequences } from "@caveman-app/model-check";
+import { sequences } from "@ferryman/model-check";
 import * as Arbitrary from "effect/Arbitrary";
 import * as Schema from "effect/Schema";
 

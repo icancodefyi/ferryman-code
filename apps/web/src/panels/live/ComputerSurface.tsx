@@ -10,10 +10,10 @@
 // (components/environment); on a Mac that can't run computer use it is the
 // tab's body.
 
-import type { ComputerAccess } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, HandIcon, CloudIcon, LaptopIcon } from "@caveman-app/ui/icons/huge";
+import type { ComputerAccess } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, HandIcon, CloudIcon, LaptopIcon } from "@ferryman/ui/icons/huge";
 import { memo, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { PermissionState } from "../../components/ComputerPermission.tsx";

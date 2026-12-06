@@ -2,15 +2,15 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off - Effect's symlink has no type argument, and Windows needs a junction to link a directory without elevation.
 import * as NodeFSP from "node:fs/promises";
 
-import { ProviderDriverKind, type CodexSettings } from "@caveman-app/protocol";
+import { ProviderDriverKind, type CodexSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as PlatformError from "effect/PlatformError";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 export interface CodexHomeLayout {
   readonly mode: "direct" | "authOverlay";

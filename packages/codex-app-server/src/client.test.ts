@@ -24,7 +24,7 @@ const mockPeerPath = Effect.map(Effect.service(Path.Path), (path) =>
 );
 const mockPeerArgs = (path: string) => [path];
 
-it.layer(NodeServices.layer)("@caveman-app/codex-app-server client", (it) => {
+it.layer(NodeServices.layer)("@ferryman/codex-app-server client", (it) => {
   const makeHandle = (env?: Record<string, string>) =>
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -67,7 +67,7 @@ it.layer(NodeServices.layer)("@caveman-app/codex-app-server client", (it) => {
 
         const initialized = yield* client.request("initialize", {
           clientInfo: {
-            name: "@caveman-app/codex-app-server-test",
+            name: "@ferryman/codex-app-server-test",
             title: "Effect Codex App Server Test",
             version: "0.0.0",
           },
@@ -145,7 +145,7 @@ it.layer(NodeServices.layer)("@caveman-app/codex-app-server client", (it) => {
         const client = yield* CodexClient.CodexAppServerClient;
         return yield* client.request("initialize", {
           clientInfo: {
-            name: "@caveman-app/codex-app-server-test",
+            name: "@ferryman/codex-app-server-test",
             title: "Effect Codex App Server Test",
             version: "0.0.0",
           },
@@ -257,7 +257,7 @@ const turnCompleted = (id: string, status: string) => ({
   params: { threadId: "thread-1", turn: { id, items: [], status } },
 });
 
-it.layer(NodeServices.layer)("@caveman-app/codex-app-server client notifications", (it) => {
+it.layer(NodeServices.layer)("@ferryman/codex-app-server client notifications", (it) => {
   // A newer Codex can send a value this schema does not know yet.
   it.effect(
     "warns once about a notification it cannot decode and delivers the ones after it",

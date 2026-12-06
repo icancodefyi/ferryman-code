@@ -9,16 +9,16 @@
 //       <Pane>{…}</Pane>                           one centred column inside the scroll
 //     <ListAdd> <ListGroup> <ListRow>              a list: + New, quiet groups, one line each
 //     <Column search add>{<ColumnCard>}            a filtered list: a field and +, then cards
-import { SearchField } from "@caveman-app/ui/components/input";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { SearchField } from "@ferryman/ui/components/input";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   Icon,
   Add01Icon,
   ArrowRight01Icon,
   PanelRightIcon,
   type IconSvgElement,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import {
   forwardRef,
   useEffect,
@@ -32,7 +32,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router";
 import { BarButton, SectionHeader, SurfaceEmpty } from "../panels/chrome.tsx";
 import { PageBar, pageTitle } from "../shell/PageBar.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** The height of the nav bar both halves share. */
 const BAR = "h-11 shrink-0";

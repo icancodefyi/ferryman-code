@@ -1,4 +1,4 @@
-import type { McpClientStatus, OutsideAgent } from "@caveman-app/session-protocol";
+import type { McpClientStatus, OutsideAgent } from "@ferryman/session-protocol";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

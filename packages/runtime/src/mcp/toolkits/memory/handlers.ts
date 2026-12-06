@@ -1,5 +1,5 @@
 // memory_sql runs as the calling thread: its copy holds what that session may see.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

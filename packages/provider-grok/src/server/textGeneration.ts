@@ -6,13 +6,13 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import type * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import type * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
-import { TextGenerationError } from "@caveman-app/protocol";
+import { TextGenerationError } from "@ferryman/protocol";
 import type { GrokSettings } from "../settings.ts";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 import {
   applyGrokAcpModelSelection,
   currentGrokModelIdFromSessionSetup,

@@ -10,7 +10,7 @@ import {
   type Project as ProjectRecord,
   type RuntimeMode,
   type ServerProvider,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Cause from "effect/Cause";

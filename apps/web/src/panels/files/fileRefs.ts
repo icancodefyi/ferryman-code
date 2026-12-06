@@ -3,8 +3,8 @@
 // inline code mostly holds identifiers and refs (`node.meta`, `origin/main`),
 // so it needs a `/` (or Windows' `\`) with an extension, or a `:line` the author wrote. Links
 // are chatLink's (components/transcript/links.ts).
-import { resolvePathLinkTarget } from "@caveman-app/shared/fileLinks";
-import { isWindowsAbsolutePath } from "@caveman-app/shared/path";
+import { resolvePathLinkTarget } from "@ferryman/shared/fileLinks";
+import { isWindowsAbsolutePath } from "@ferryman/shared/path";
 import { isHtmlFile } from "../browser/htmlFile.ts";
 import { isAbsolutePath, workspacePath } from "../../state/workspace-paths.ts";
 import { workspaceJoin } from "./tree.ts";

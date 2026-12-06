@@ -20,7 +20,7 @@
  *
  * @module secrets/SecretResolver
  */
-import type { SecretReference, ServerSettings } from "@caveman-app/protocol";
+import type { SecretReference, ServerSettings } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

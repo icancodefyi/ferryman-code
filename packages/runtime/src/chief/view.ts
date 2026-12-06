@@ -2,8 +2,8 @@
 // ChiefView per Chief, kept in the settings store so a relaunch still knows what is open and what the person closed.
 // Every open goes through smartView.ts `admit` (the one place the rules live); each change is published whole
 // (chief.view.updated) and the app shows it by `placement`. Writes take one lock, so two opens never race the rate.
-import { admit, applyAdmission, closeEntry, type Admission, type OpenRequest } from "@caveman-app/session-protocol/smart-view";
-import { SmartViewEntry, type ChiefView } from "@caveman-app/session-protocol";
+import { admit, applyAdmission, closeEntry, type Admission, type OpenRequest } from "@ferryman/session-protocol/smart-view";
+import { SmartViewEntry, type ChiefView } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";

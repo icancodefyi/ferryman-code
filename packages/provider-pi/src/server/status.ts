@@ -3,11 +3,11 @@ import {
   type CustomModelSetting,
   type ServerProvider,
   type ServerProviderModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { PiSettings } from "../settings.ts";
-import { causeErrorTag } from "@caveman-app/shared/observability";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
-import { compareSemverVersions } from "@caveman-app/shared/semver";
+import { causeErrorTag } from "@ferryman/shared/observability";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
+import { compareSemverVersions } from "@ferryman/shared/semver";
 import * as DateTime from "effect/DateTime";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -28,7 +28,7 @@ import {
   piRecordField as recordField,
   piRecordString as recordString,
 } from "./rpc.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
 import {
   buildServerProvider,
   DEFAULT_TIMEOUT_MS,
@@ -37,11 +37,11 @@ import {
   providerModelsFromSettings,
   spawnAndCollect,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/snapshotProbe";
 import {
   enrichProviderSnapshotWithVersionAdvisory,
   type ProviderMaintenanceCapabilities,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   EMPTY_PI_MODEL_CAPABILITIES,
   thinkingCapabilitiesForPiModel,

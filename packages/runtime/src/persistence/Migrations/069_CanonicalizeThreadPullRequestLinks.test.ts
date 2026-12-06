@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/Migrations/064_CanonicalizeThreadPullRequestLinks.test.ts @ cab362d458.
 import { assert, it } from "@effect/vitest";
-import { OrchestrationV2AppThreadJson, ThreadId } from "@caveman-app/protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { OrchestrationV2AppThreadJson, ThreadId } from "@ferryman/protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as Layer from "effect/Layer";

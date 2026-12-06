@@ -2,8 +2,8 @@
 // request) in the chat's source order, each with its path inside the source, in the diffs and in the file list alike.
 // A chat in one source lists its files as they are, under no heading.
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Workspace } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

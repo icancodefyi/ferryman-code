@@ -4,9 +4,9 @@
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
 
-import { responsePayloads } from "@caveman-app/shared/mcpResponsePayloads";
+import { responsePayloads } from "@ferryman/shared/mcpResponsePayloads";
 
 const MAX_CONNECTIONS = 16;
 const MAX_MESSAGE_BYTES = 8 * 1024 * 1024;

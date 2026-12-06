@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderInstanceId, ProviderSessionId, ThreadId } from "@caveman-app/protocol";
+import { ProviderInstanceId, ProviderSessionId, ThreadId } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -13,11 +13,11 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { OpenCodeSettings } from "../settings.ts";
 import { makeOpenCodeAdapterV2 } from "./adapter.ts";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";

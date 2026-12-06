@@ -1,8 +1,8 @@
 // Settings > Projects > Sources: the project's sources with where each sits on this computer, one added by its
 // GitHub owner/name or URL or as a folder, one removed; the project's own stays, and a refusal shows as it is.
 import { buttons, click, container, settle, submit, type } from "../../lib/dom.test-support.ts";
-import { ErrorCodes, type Project, type ProjectSource } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { ErrorCodes, type Project, type ProjectSource } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

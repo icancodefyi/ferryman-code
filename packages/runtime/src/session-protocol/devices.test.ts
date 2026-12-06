@@ -1,6 +1,6 @@
 // The check a runner of Cloud-queued calls makes on This Mac (devices.ts queuedCallAllowed), and the runtime's own frame
 // sealing (devices.ts frameCrypto) against the devices' WebCrypto one.
-import { channelKeyBytes, channelKeys, ephemeralKey, openFrame, sealFrame, signCall, toBase64url } from "@caveman-app/session-protocol";
+import { channelKeyBytes, channelKeys, ephemeralKey, openFrame, sealFrame, signCall, toBase64url } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { frameCrypto, queuedCallAllowed } from "./devices.ts";

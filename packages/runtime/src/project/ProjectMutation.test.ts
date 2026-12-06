@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ProjectMutation.test.ts @ ab3a3cd1.
 import { assert, it } from "@effect/vitest";
-import { CommandId, ProjectId, type Project } from "@caveman-app/protocol";
+import { CommandId, ProjectId, type Project } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Ref from "effect/Ref";
 

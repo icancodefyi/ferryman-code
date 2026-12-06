@@ -2,7 +2,7 @@
 // the panel shows one line with its seconds ("Waking Cloud… 4s"), and loads by itself once Cloud answers. A chat on a
 // Mac, or one whose computer is up, never sees any of it. Only the opening wakes: a panel left open never asks again
 // once Cloud has answered, so a computer put to sleep stays asleep.
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useSyncHub } from "../../state/runtime.tsx";
 import { openWaitLine } from "../../state/sync/web-window.ts";

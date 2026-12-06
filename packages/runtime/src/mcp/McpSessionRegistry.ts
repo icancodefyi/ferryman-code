@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/McpSessionRegistry.ts @ ab3a3cd1.
-import { ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -12,7 +12,7 @@ import * as NetAddress from "effect/net/NetAddress";
 
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
 
 export interface McpCredentialRequest {
   readonly threadId: ThreadId;

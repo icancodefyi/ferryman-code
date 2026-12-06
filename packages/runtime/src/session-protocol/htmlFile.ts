@@ -3,7 +3,7 @@
 import * as fs from "node:fs/promises";
 import { constants } from "node:fs";
 import * as path from "node:path";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { containedPath } from "./lifecycle.ts";
 
 export const MAX_HTML_BYTES = 16 * 1024 * 1024;

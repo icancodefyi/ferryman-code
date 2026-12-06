@@ -6,7 +6,7 @@
 //   CAVEMAN_LIVE_CLAUDE=1 vitest run src/provider/ClaudeModels.live.test.ts
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { ClaudeSettings } from "@caveman-app/protocol";
+import { ClaudeSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 

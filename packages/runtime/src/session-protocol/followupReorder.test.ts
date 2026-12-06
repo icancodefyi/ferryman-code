@@ -5,7 +5,7 @@
 // machine held it.
 import * as fs from "node:fs";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

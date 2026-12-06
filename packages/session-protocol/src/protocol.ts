@@ -2494,7 +2494,7 @@ export const AutomationSourceFile = Schema.Struct({ path: Schema.String, text: S
 
 /**
  * A problem check found in an automation or agent file. Line and column are 1-based; `code` is stable
- * (packages/automations RULES); the message says what to do. Same shape as @caveman-app/automations' Diagnostic.
+ * (packages/automations RULES); the message says what to do. Same shape as @ferryman/automations' Diagnostic.
  */
 export const AutomationDiagnostic = Schema.Struct({
   path: Schema.String,
@@ -5726,7 +5726,7 @@ export const Methods = {
    * The companions people made (Settings > Appearance > Companion): the folder they live in
    * (`~/.caveman/companions`, made with its README, the guide a chat follows) and each
    * `<id>.json` there as written (`problem` instead of `text` for one too big to read). The client
-   * checks and draws them (@caveman-app/shared/companion).
+   * checks and draws them (@ferryman/shared/companion).
    */
   "companion.list": m(
     {},
@@ -7392,7 +7392,7 @@ export const Notifications = {
   /**
    * Output of a command this connection watches (tool.watch). `replace` carries the whole bounded tail (the first
    * frame, or after the client fell behind), `append` extends it. Text is terminal output, secret values masked:
-   * feed both through appendTerminalOutput (@caveman-app/shared/terminalOutput). The last frame has running: false.
+   * feed both through appendTerminalOutput (@ferryman/shared/terminalOutput). The last frame has running: false.
    */
   "tool.live": S({ ...ws, item_id: Id, kind: Schema.Literals(["replace", "append"]), text: Schema.String, truncated: Schema.Boolean, running: Schema.Boolean }),
   /**

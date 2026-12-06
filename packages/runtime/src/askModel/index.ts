@@ -3,7 +3,7 @@
 // taskLevel): the brief as a first ask with no history, routed at the `auto` mode's risk, a label under 0.5
 // confidence read as general_coding, and plan_design, large_refactor or a coding ask that is a judgement call kept
 // high. The model loads once, on first use.
-import type { TaskKind } from "@caveman-app/session-protocol";
+import type { TaskKind } from "@ferryman/session-protocol";
 
 import { askWords, judgementAsk, typedSlash, userWords } from "./askWords.ts";
 import { loadAskModel, type Model, routedLevel } from "./model.ts";

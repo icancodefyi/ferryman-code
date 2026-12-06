@@ -2,15 +2,15 @@
 // Editor's picks). Each card is a raised tile (styles.css `.pick-card`): an ASCII dither in the plugin's brand colour
 // around its logo (dither.ts), its name over two lines on what it does, and the Install key with its category beside it.
 // Three across, scrolled a page at a time by the arrows; the picks keep their place when one is installed.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Icon,
   Add01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Tick02Icon,
-} from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { ConnectMark } from "../../components/ConnectMark.tsx";

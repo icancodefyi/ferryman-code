@@ -1,4 +1,4 @@
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { describe, expect, it, test } from "vitest";
 import { PLANS } from "../settings/connections-model.ts";
 import { andList, bringingLine, cloudToo, firstRunPath, foundLogins, importRefs, importSummary, notFound, planName, readDraft, resumeStep, showsFirstRun, tomlArray, type ImportSource } from "./model.ts";

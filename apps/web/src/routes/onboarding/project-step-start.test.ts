@@ -2,7 +2,7 @@
 // button, Show me around sits beside it as the secondary button, and the step says what new chats run with. With no engine
 // to start a task on, Show me around stays the filled button.
 import { buttons, click, render, settle } from "../dom.test-support.ts";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import type { FirstRunEnd } from "./model.ts";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";

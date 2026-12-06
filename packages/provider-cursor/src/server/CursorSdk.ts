@@ -82,7 +82,7 @@ export class CursorSdk extends Context.Service<
     readonly createAgentPlatform: ReturnType<typeof cursorSdk>["createAgentPlatform"];
     readonly SqliteLocalAgentStore: ReturnType<typeof cursorSqlite>["SqliteLocalAgentStore"];
   }
->()("@caveman-app/provider-cursor/server/CursorSdk") {}
+>()("@ferryman/provider-cursor/server/CursorSdk") {}
 
 /** Provide once per process: a second guard would defer to the first and swallow real rejections. */
 export const layer = Layer.effect(

@@ -38,7 +38,7 @@
 // The owner is who handlers.ts `secretsAllowed` says: this computer's own clients, the runtime's own calls, and the
 // Cloud user its enrollment names. secret.*, web.keys.*, engine.account.*, account.*, chief.*, rule.*, bug_report.*,
 // dictation.*, the environment's calls as the person and a chat's preview check the same thing in their own files.
-import type { MethodName, Params, Result } from "@caveman-app/session-protocol";
+import type { MethodName, Params, Result } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { ProtocolError } from "./handlers.ts";

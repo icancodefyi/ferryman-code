@@ -6,7 +6,7 @@
 // state that round-trips through JSON, so the outbox can keep it with the events it already queued. Secrets are
 // not this module's job: the outbox runs the egress scrub over every event before it leaves, a cut field's end
 // included (CUT_FIELDS).
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 
 import type { TraceState } from "./traces.ts";
 

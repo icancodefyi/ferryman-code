@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { ActionIcon, ProjectAction } from "@caveman-app/session-protocol";
+import type { ActionIcon, ProjectAction } from "@ferryman/session-protocol";
 
 import { ComputerConfigError, parseTomlTables } from "./computerConfig.ts";
 

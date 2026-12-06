@@ -1,12 +1,12 @@
 // Small marks the Automations pages share: what starts an automation (the GitHub mark, a clock, a
 // webhook), where it runs, a run's state.
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { PixelIcon, StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { PixelIcon, StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { Mark, RunStatus, StepStatus } from "./model.ts";
 import { RUN_WORD, STEP_WORD } from "./model.ts";
-import { CHROME_ICON } from "@caveman-app/ui/icons/Glyph";
-import { Icon, Clock01Icon, WebhookIcon } from "@caveman-app/ui/icons/huge";
+import { CHROME_ICON } from "@ferryman/ui/icons/Glyph";
+import { Icon, Clock01Icon, WebhookIcon } from "@ferryman/ui/icons/huge";
 
 const MARK_LABEL: Record<Mark, string> = { github: "GitHub", schedule: "Schedule", webhook: "Webhook", manual: "By hand" };
 

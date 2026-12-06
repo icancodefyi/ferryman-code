@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { backAgain, continueChoices, forecast, levelOf, limitRows, noticesFor, record, roomiest, rowNote, type History, type LimitRow, type Window } from "./limits-model.ts";
 
 const MIN = 60_000;

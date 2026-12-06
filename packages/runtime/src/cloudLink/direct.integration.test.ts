@@ -4,8 +4,8 @@
 // no STUN). Cloud, and a stolen Cloud session, are played by writing to relay streams directly.
 import * as path from "node:path";
 
-import { connect, deviceHandshake, type SessionEvent } from "@caveman-app/session-protocol";
-import { connectDirect, type DirectClient, type DirectOptions, type DirectPath, type RtcPeerConstructor } from "@caveman-app/session-protocol/direct";
+import { connect, deviceHandshake, type SessionEvent } from "@ferryman/session-protocol";
+import { connectDirect, type DirectClient, type DirectOptions, type DirectPath, type RtcPeerConstructor } from "@ferryman/session-protocol/direct";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { RTCPeerConnection } from "node-datachannel/polyfill";

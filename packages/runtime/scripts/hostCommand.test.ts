@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { escapeCmdArg, hostCommand } from "./hostCommand.ts";
 
 it("runs the command as is off Windows", () => {
-  expect(hostCommand("pnpm", ["--filter", "@caveman-app/web", "build"], "linux")).toEqual({ file: "pnpm", args: ["--filter", "@caveman-app/web", "build"], shell: false });
+  expect(hostCommand("pnpm", ["--filter", "@ferryman/web", "build"], "linux")).toEqual({ file: "pnpm", args: ["--filter", "@ferryman/web", "build"], shell: false });
 });
 
 it("hands cmd.exe one escaped line on Windows, so a .cmd shim runs without DEP0190", () => {

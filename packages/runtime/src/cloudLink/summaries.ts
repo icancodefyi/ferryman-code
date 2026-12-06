@@ -6,7 +6,7 @@
 // One write per chat is in flight at a time, so a later state never lands under an older one, and a write that fails
 // is tried again (1 s doubling to 60 s) until it lands. Previews and asks are scrubbed of every secret value before
 // they leave, and cut to Cloud's lengths.
-import { NEEDS_YOU_MAX, PREVIEW_MAX, type ChatKind, type ChatPullRequest, type ChatStatus, type ChatSummaryInput, type Scrubber, type SessionEvent, type SummaryBatchItem, type Workspace } from "@caveman-app/session-protocol";
+import { NEEDS_YOU_MAX, PREVIEW_MAX, type ChatKind, type ChatPullRequest, type ChatStatus, type ChatSummaryInput, type Scrubber, type SessionEvent, type SummaryBatchItem, type Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 

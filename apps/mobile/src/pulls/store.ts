@@ -7,7 +7,7 @@
 // is sent once: an approval, a comment or a merge that may have reached GitHub is never sent twice, so one that fails
 // says why and leaves what the person typed with them (the screen keeps it). Cloud and where the toast goes are
 // handed in, so this runs the same in the app and in Node's tests.
-import type { PrDetail, PrDiscussionItem } from "@caveman-app/session-protocol";
+import type { PrDetail, PrDiscussionItem } from "@ferryman/session-protocol";
 
 import type { PhoneCloud, PullDiff } from "../live/cloud";
 import { createStore, type Store } from "../store/core";

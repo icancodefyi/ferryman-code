@@ -1,7 +1,7 @@
 // engine.list's auth state while an engine's first probe is pending: "checking", not "unavailable".
 // A probe that then fails reads "unavailable"; one that passes reads its verdict.
-import { ClaudeSettings, CodexSettings, ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { ClaudeSettings, CodexSettings, ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";

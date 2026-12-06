@@ -11,16 +11,16 @@ import {
   type AcpRegistrySearchInput,
   type AcpRegistrySearchResult,
   type AcpRegistryDistribution as AcpRegistryDistributionKind,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { AcpRegistryDistributionPreference } from "../settings.ts";
 import type { AcpRegistrySettings } from "../settings.ts";
-import { cliArchiveTarCommand } from "@caveman-app/shared/cliRelease";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { cliArchiveTarCommand } from "@ferryman/shared/cliRelease";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   mergePathEntries,
   resolveSpawnCommand,
   SpawnExecutableResolution,
-} from "@caveman-app/shared/shell";
+} from "@ferryman/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -46,9 +46,9 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { collectUint8StreamText } from "@caveman-app/engine-core/server/collectStreamText";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import { collectUint8StreamText } from "@ferryman/engine-core/server/collectStreamText";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 
 const ACP_REGISTRY_URL = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json";
 
@@ -555,7 +555,7 @@ export class AcpRegistryCatalog extends Context.Service<
       input: AcpRegistryManagedBinaryUninstallInput,
     ) => Effect.Effect<AcpRegistryManagedBinaryUninstallResult, AcpRegistryError>;
   }
->()("@caveman-app/provider-acp-registry/server/AcpRegistrySupport/AcpRegistryCatalog") {}
+>()("@ferryman/provider-acp-registry/server/AcpRegistrySupport/AcpRegistryCatalog") {}
 
 const layer = (options: AcpRegistryCatalogOptions) =>
   Layer.effect(AcpRegistryCatalog, makeAcpRegistryCatalog(options));

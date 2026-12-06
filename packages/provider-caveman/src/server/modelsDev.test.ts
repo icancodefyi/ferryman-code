@@ -1,8 +1,8 @@
 /** models.dev in the Caveman engine: what a new version looks like in the picker, and how pi-ai providers find their facts. */
 import { afterEach, assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import * as Effect from "effect/Effect";
@@ -13,7 +13,7 @@ import { CavemanSettings } from "../settings.ts";
 import { resolveCavemanModel } from "./autoModel.ts";
 import { cavemanModels, setCavemanKey } from "./credentials.ts";
 import { checkCavemanStatus } from "./driver.ts";
-import { parseModelsDev, setModelsDevFacts, type ModelFacts } from "@caveman-app/engine-core/server/modelsDev";
+import { parseModelsDev, setModelsDevFacts, type ModelFacts } from "@ferryman/engine-core/server/modelsDev";
 import { factsFor, isDeprecated, newerModels } from "./modelsDev.ts";
 import { testModel } from "./keyTest.ts";
 import { currentModels, listPriceUsd } from "./providers.ts";

@@ -2,13 +2,13 @@
 // chiefCards): a started chat you can open, Suggested chats with Start all, a
 // remembered note with a guarded Undo, a question with its recommended answer,
 // and one quiet line for everything else. No card shows cost (AGENTS.md).
-import { Button } from "@caveman-app/ui/components/button";
-import type { ChiefItem } from "@caveman-app/session-protocol";
-import { Trace, TraceIcon, TraceLine, TraceTitle } from "@caveman-app/ui/ai/trace";
-import { StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { COMPUTER_KIND_ICON, type PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import type { ChiefItem } from "@ferryman/session-protocol";
+import { Trace, TraceIcon, TraceLine, TraceTitle } from "@ferryman/ui/ai/trace";
+import { StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { COMPUTER_KIND_ICON, type PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ProjectBadge, ProjectPicker } from "../components/ProjectPicker.tsx";
@@ -22,7 +22,7 @@ import { PrMark } from "./review/parts.tsx";
 import { openSurface } from "../panels/store.ts";
 import "./review/surface.tsx";
 import "./inbox.css";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** What the cards reach without threading props: the board, the chats, and the moves a card can make. */
 export interface ChiefActions {

@@ -6,17 +6,17 @@ import * as NodeURL from "node:url";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { AcpRegistrySettings } from "@caveman-app/provider-acp-registry/settings";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { AcpRegistrySettings } from "@ferryman/provider-acp-registry/settings";
 import { describe, expect, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import {
   acpRegistryProbeFailure,
   acpRegistryProbeResult,
@@ -25,8 +25,8 @@ import {
   normalizeAcpRegistryAuthMethods,
   normalizeAcpRegistryCommands,
   probeAcpRegistryConfiguration,
-} from "@caveman-app/provider-acp-registry/testing";
-import * as AcpRegistrySupport from "@caveman-app/provider-acp-registry/server/AcpRegistrySupport";
+} from "@ferryman/provider-acp-registry/testing";
+import * as AcpRegistrySupport from "@ferryman/provider-acp-registry/server/AcpRegistrySupport";
 
 const instanceId = ProviderInstanceId.make("acpRegistry_codex");
 const __dirname = NodePath.dirname(NodeURL.fileURLToPath(import.meta.url));

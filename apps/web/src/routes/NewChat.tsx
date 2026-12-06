@@ -1,11 +1,11 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { ModelPicker, type PickerLock } from "@caveman-app/ui/components/model-picker";
-import { Icon, Folder01Icon, Key01Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { ModelPicker, type PickerLock } from "@ferryman/ui/components/model-picker";
+import { Icon, Folder01Icon, Key01Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { duration, ease } from "@caveman-app/ui/motion";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { duration, ease } from "@ferryman/ui/motion";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useSyncExternalStore } from "react";
 import { Composer, focusWhenOpened, useTurnChoice, withModelSources, type Attachment, type NewChatPick, type TurnChoice } from "../components/Composer.tsx";
@@ -21,7 +21,7 @@ import { deviceStatusOf, subscribeDeviceStatus } from "../state/device-approval.
 import { runOnLabel, useEnvironment } from "../state/environment.ts";
 import { thisComputer } from "../lib/platform.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector, useSyncHub, useWebWindow } from "../state/runtime.tsx";
-import { projectSources, type Params, type Project } from "@caveman-app/session-protocol";
+import { projectSources, type Params, type Project } from "@ferryman/session-protocol";
 import { cloudLeavesOut, cloudPill, createSources, leftOutSources, rememberLeftOut, sourcesFor, staysOnMacLine, tickedSources, toggleSource, withoutLabel } from "../state/sources.ts";
 import { SidebarMenuButton } from "../shell/SidebarToggle.tsx";
 import type { CloudStartState } from "./CloudStart.tsx";

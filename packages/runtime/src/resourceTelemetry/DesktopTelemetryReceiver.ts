@@ -11,8 +11,8 @@ import {
   DesktopTelemetryControlMessage,
   type DesktopUpdateStatusReport,
   type ResourceTelemetrySourceStatus,
-} from "@caveman-app/protocol";
-import { resolveServerBackgroundActivitySettings } from "@caveman-app/shared/backgroundActivitySettings";
+} from "@ferryman/protocol";
+import { resolveServerBackgroundActivitySettings } from "@ferryman/shared/backgroundActivitySettings";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

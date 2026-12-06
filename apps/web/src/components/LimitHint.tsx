@@ -1,8 +1,8 @@
 // Relay: one quiet line over the composer when the chat's agent is nearly out (95% or more, or out within 15 minutes at
 // its pace) and another ready agent has room. "Continue on Codex" picks that agent for the next message; the runtime
 // hands the conversation over as context when it runs (its engine switch). Dismissed per window until it resets.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
 import { useMemo, useState } from "react";
 import { engineReady } from "../state/engines.ts";
 import { backAgain, forecast, limitRows, roomiest, SOON_MS, type History, type LeftBehind } from "../state/limits-model.ts";

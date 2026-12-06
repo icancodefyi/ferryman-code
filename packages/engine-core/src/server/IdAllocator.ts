@@ -21,7 +21,7 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -193,7 +193,7 @@ export class IdAllocatorV2 extends Context.Service<
     readonly allocate: IdAllocatorV2Allocate;
     readonly derive: IdAllocatorV2Derive;
   }
->()("@caveman-app/engine-core/server/IdAllocator/IdAllocatorV2") {}
+>()("@ferryman/engine-core/server/IdAllocator/IdAllocatorV2") {}
 
 const encodePart = (part: string | number): string => encodeURIComponent(String(part));
 

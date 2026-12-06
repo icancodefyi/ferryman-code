@@ -1,4 +1,4 @@
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { getWallpaperPick, getWallpaperRevision, setWallpaper } from "../wallpaper/store.ts";
 import type { WallpaperPick } from "../wallpaper/look.ts";
 import { applyAppearance, settingsAppearance } from "./appearance.ts";

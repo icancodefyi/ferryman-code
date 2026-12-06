@@ -11,10 +11,10 @@ import * as PlatformError from "effect/PlatformError";
 import * as TestClock from "effect/testing/TestClock";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { VcsProcessExitError, VcsProcessSpawnError } from "@caveman-app/protocol";
+import { VcsProcessExitError, VcsProcessSpawnError } from "@ferryman/protocol";
 
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as GitLabCli from "./GitLabCli.ts";
 
 const mockedRun = vi.fn<SourceControlHost.SourceControlHost["Service"]["process"]["run"]>();

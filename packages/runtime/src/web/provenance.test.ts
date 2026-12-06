@@ -1,12 +1,12 @@
 // A URL is fetchable once the person wrote it in the thread (read from the orchestration projection) or a web
 // result showed it. A tool's output never counts, nor its input, the agent's own text or another thread's rows:
 // a code cell can print anything, and a file read back holds what the model wrote.
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 
 import { toPage } from "./pageText.ts";
 import { MAX_LINK_BYTES, personWroteInThread, urlKey, urlKeysIn, WebLinks } from "./provenance.ts";

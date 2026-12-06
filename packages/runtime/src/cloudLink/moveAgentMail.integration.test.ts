@@ -5,7 +5,7 @@
 // handed on as the agent's, in its kind. Against the test Cloud, the runtime in-process on the stand-in claude.
 import { execFileSync } from "node:child_process";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterEach, expect, test } from "vitest";

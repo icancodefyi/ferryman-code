@@ -12,7 +12,7 @@ import type {
   AccountConnection,
   EngineAccount,
   EngineDescriptor,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 
 /** What the page reads of an agent: its id, the name its computer gives it, and what it is signed in with. */
 export type Agent = Pick<EngineDescriptor, "id" | "label" | "auth">;

@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/desktop",
+  "name": "@ferryman/desktop",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -26,7 +26,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@caveman-app/session-protocol": "workspace:*",
+    "@ferryman/session-protocol": "workspace:*",
     "@electron/fuses": "1.8.0",
     "@sentry/cli": "catalog:",
     "@sentry/core": "catalog:",

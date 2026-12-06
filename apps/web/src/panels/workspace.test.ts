@@ -1,5 +1,5 @@
 // A side panel's surfaces read the chat their pane shows, not only what this window's runtime holds.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { createElement, type ComponentType } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

@@ -13,9 +13,9 @@ import type {
   UsageCostSource,
   UsageModelPriceOverride,
   UsageTokenTotals,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import type { UsageRecord, UsageSpeed } from "@caveman-app/engine-core/server/usage";
+import type { UsageRecord, UsageSpeed } from "@ferryman/engine-core/server/usage";
 
 /** Token rates for one billing speed. All values are USD per token. */
 export interface TokenRates {

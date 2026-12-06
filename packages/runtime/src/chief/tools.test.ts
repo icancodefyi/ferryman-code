@@ -1,7 +1,7 @@
 // The Chief's board tools on the real board store (in-memory SQLite): a tool's write keeps what another writer committed
 // while it ran, and an item whose chats run never goes back to waiting.
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import type { Workspace } from "@caveman-app/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import type { Workspace } from "@ferryman/session-protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

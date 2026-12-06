@@ -6,7 +6,7 @@ import {
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import {

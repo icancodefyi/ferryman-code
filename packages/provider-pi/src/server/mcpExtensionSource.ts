@@ -3,8 +3,8 @@
  * Do not import t3code modules from the string body. The Pi process resolves
  * `@earendil-works/pi-coding-agent` and `typebox` from the user's pi install.
  */
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@caveman-app/engine-core/server/runtimeInstructions";
+import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@ferryman/engine-core/server/runtimeInstructions";
 
 export const PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME = "pi-caveman-mcp-extension.ts";
 

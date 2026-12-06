@@ -2,7 +2,7 @@
 import {
   COMPOSER_CONTEXT_CLIPBOARD_MIME,
   ComposerContextClipboardFragment,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

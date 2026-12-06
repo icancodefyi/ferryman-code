@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/CodexThreadRevert.ts @ ab3a3cd1.
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
-import type * as CodexClient from "@caveman-app/codex-app-server/client";
-import * as CodexErrors from "@caveman-app/codex-app-server/errors";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
+import type * as CodexClient from "@ferryman/codex-app-server/client";
+import * as CodexErrors from "@ferryman/codex-app-server/errors";
 import * as Effect from "effect/Effect";
 
 /** Codex 0.156 replaces count-based rollback with a boundary in paginated history. */

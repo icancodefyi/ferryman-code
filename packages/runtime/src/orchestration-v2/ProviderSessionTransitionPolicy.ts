@@ -5,11 +5,11 @@ import type {
   ProviderDriverKind,
   ProviderInteractionMode,
   RuntimeMode,
-} from "@caveman-app/protocol";
-import { modelSelectionsEqual } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { modelSelectionsEqual } from "@ferryman/shared/model";
 
-import type { ProviderContinuationIdentity } from "@caveman-app/engine-core/server/driver";
-import type { ProviderSelectionTransitionPlan } from "@caveman-app/engine-core/server/selectionTransition";
+import type { ProviderContinuationIdentity } from "@ferryman/engine-core/server/driver";
+import type { ProviderSelectionTransitionPlan } from "@ferryman/engine-core/server/selectionTransition";
 
 export type ProviderSessionTransition =
   | { readonly type: "reuse" }

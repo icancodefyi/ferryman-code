@@ -2,7 +2,7 @@
 // Board with each of its project's routines (an automation with a `chief` output), its schedule and last day, and what
 // its last run found; Pause, Run now and Edit act on it from the row. A routine's news run is a card in the
 // conversation that names it.
-import type { ChiefMoment, ChiefRoutine, Result } from "@caveman-app/session-protocol";
+import type { ChiefMoment, ChiefRoutine, Result } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

@@ -4,8 +4,8 @@
 // and a runtime bound and let go without losing any of it. The sentences themselves are pinned in words.test.ts; the
 // real routes and runtimes are in packages/runtime's phoneLive.integration.test.ts. Here Cloud is a stand-in that
 // records what it was asked.
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import { describe, expect, it, vi } from "vitest";
 
 import { queuedLine, whyNotCloud, type Away } from "./away";

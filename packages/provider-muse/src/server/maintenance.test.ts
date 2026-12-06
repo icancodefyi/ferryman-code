@@ -6,8 +6,8 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -23,12 +23,12 @@ import {
   latestMuseVersion,
   parseMuseVersion,
 } from "./maintenance.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { MuseDriver } from "./driver.ts";
 
 const maintenanceCapabilities = {

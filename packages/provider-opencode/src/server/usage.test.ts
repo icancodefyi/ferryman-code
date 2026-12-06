@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/usage.test.ts @ 13aa882c22.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { DEFAULT_SERVER_SETTINGS, ProviderInstanceId } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

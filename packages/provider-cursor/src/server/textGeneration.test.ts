@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-cursor/src/server/textGeneration.test.ts @ 13aa882c22.
 import type { RunResult, SdkCredentialStore, StoredSdkCredentials } from "@cursor/sdk";
-import { ProviderInstanceId, TextGenerationError } from "@caveman-app/protocol";
+import { ProviderInstanceId, TextGenerationError } from "@ferryman/protocol";
 import { CursorSettings } from "../settings.ts";
 import { describe, expect, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -11,7 +11,7 @@ import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as TestClock from "effect/testing/TestClock";
 import * as Schema from "effect/Schema";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { createModelSelection } from "@ferryman/shared/model";
 import { beforeEach, vi } from "vitest";
 
 import { makeCursorAuth } from "./auth.ts";

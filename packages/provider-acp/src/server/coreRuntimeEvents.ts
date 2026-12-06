@@ -11,7 +11,7 @@ import {
   type RuntimeRequestId,
   type ThreadId,
   type TurnId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import {
   type AcpPermissionRequest,

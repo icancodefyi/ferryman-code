@@ -17,13 +17,13 @@ import { Icon, ArrowExpand01Icon, PlayIcon, TextWrapIcon, Tick02Icon } from "../
 import * as React from "react";
 import { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { artifactTemplateFromHastProperties, remarkCodexDirectives } from "@caveman-app/shared/codexMarkdownDirectives";
-import { isWindowsDrivePathHref } from "@caveman-app/shared/markdownLinks";
-import { mathKind, mayContainMath } from "@caveman-app/shared/markdownMath";
-import { remarkBreakAroundImageLines, remarkKeepAutolinkSuffixes, remarkKeepWindowsPaths } from "@caveman-app/shared/markdownPipeline";
+import { artifactTemplateFromHastProperties, remarkCodexDirectives } from "@ferryman/shared/codexMarkdownDirectives";
+import { isWindowsDrivePathHref } from "@ferryman/shared/markdownLinks";
+import { mathKind, mayContainMath } from "@ferryman/shared/markdownMath";
+import { remarkBreakAroundImageLines, remarkKeepAutolinkSuffixes, remarkKeepWindowsPaths } from "@ferryman/shared/markdownPipeline";
 import remarkMath from "remark-math";
 import type { PluggableList } from "unified";
-import type { CodexArtifactTemplate } from "@caveman-app/shared/codexArtifactTemplates";
+import type { CodexArtifactTemplate } from "@ferryman/shared/codexArtifactTemplates";
 import { ArtifactTemplateCard } from "./artifact-template.tsx";
 import { rehypeChipPunctuation } from "./chip-punctuation.ts";
 import { FileTypeIcon } from "../icons/file-type";

@@ -10,7 +10,7 @@ vi.mock("../../panes/drag.ts", () => ({}));
 
 const picked = vi.hoisted(() => ({ onValueChange: null as ((value: string) => void) | null }));
 // The kit's Select as a box that hands the test its onValueChange (nothing to click without a DOM).
-vi.mock("@caveman-app/ui/components/select", async () => {
+vi.mock("@ferryman/ui/components/select", async () => {
   const { createElement: h } = await import("react");
   const box = (p: { children?: ReactNode }) => h("div", null, p.children);
   return {

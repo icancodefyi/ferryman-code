@@ -2,7 +2,7 @@
 // is built with the engine registry, before the Session Protocol route that owns the Chief:
 // the route binds the Chief here once its handlers exist. A session that opens before that
 // waits for it, and fails if it never comes: it never opens as a coding session by default.
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

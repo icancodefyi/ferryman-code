@@ -1,5 +1,5 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { SearchField } from "@caveman-app/ui/components/input";
+import { Button } from "@ferryman/ui/components/button";
+import { SearchField } from "@ferryman/ui/components/input";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useArchivedChats } from "../../state/archived.ts";

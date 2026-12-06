@@ -5,7 +5,7 @@ import {
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 import { createModelSelection } from "./model.ts";
 import {

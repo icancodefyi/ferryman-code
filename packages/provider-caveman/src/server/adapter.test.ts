@@ -25,15 +25,15 @@ import {
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ProviderTurn,
-} from "@caveman-app/protocol";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+} from "@ferryman/protocol";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { durableConversationCheckpoint } from "@caveman-ai/agent/durable";
 import { localExecutionBackend, type ExecRequest, type ExecutionBackend } from "@caveman-ai/agent/execution-backend";
 import { fauxModel } from "@caveman-ai/agent/testing";

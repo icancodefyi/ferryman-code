@@ -11,7 +11,7 @@
 // wait. The schedule is kept as it was given, so the Cloud computer reads every kind its build knows.
 import { randomUUID } from "node:crypto";
 
-import { ScheduledTaskSchedule } from "@caveman-app/protocol";
+import { ScheduledTaskSchedule } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

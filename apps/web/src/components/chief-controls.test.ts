@@ -1,4 +1,4 @@
-import type { ChiefProfile } from "@caveman-app/session-protocol";
+import type { ChiefProfile } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";

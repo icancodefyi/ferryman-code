@@ -19,7 +19,7 @@ Plan and research: see the Relay reports this fork was planned from.
 
 ```bash
 pnpm install
-pnpm --filter @caveman-app/desktop dev
+pnpm --filter @ferryman/desktop dev
 ```
 
 Relay keeps its data in `~/.relay-code`, separate from any installed Caveman Code.

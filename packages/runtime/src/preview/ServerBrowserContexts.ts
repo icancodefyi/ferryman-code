@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/preview/ServerBrowserContexts.ts @ ab3a3cd1.
 // @effect-diagnostics nodeBuiltinImport:off - Owns Playwright resources outside the Effect runtime.
-import { INCOGNITO_BROWSER_PROFILE_ID } from "@caveman-app/protocol";
+import { INCOGNITO_BROWSER_PROFILE_ID } from "@ferryman/protocol";
 import { constVoid } from "effect/Function";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeModule from "node:module";

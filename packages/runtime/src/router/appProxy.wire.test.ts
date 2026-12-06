@@ -12,7 +12,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as sqlite from "node:sqlite";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 

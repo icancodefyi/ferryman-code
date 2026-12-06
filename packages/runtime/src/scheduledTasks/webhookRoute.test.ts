@@ -15,7 +15,7 @@ import {
   EnvironmentId,
   ScheduledTaskWebhookDeliveryId,
   ScheduledTaskError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   ScheduledTaskService,
   type WebhookTriggerRequest,

@@ -3,8 +3,8 @@
 // each chat's engine's own commands (engine.commands). Menus open on what is
 // already here and refresh behind it, so a keystroke never waits on the
 // runtime.
-import type { EngineCommand, Result } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { EngineCommand, Result } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useEffect, useSyncExternalStore } from "react";
 
 type SkillInfo = Result<"skill.list">["skills"][number];

@@ -8,7 +8,7 @@
 // don't match), refuse (an outsider, a fork), or fire with the payload a step may see (SEMANTICS §13 rules 2, 3).
 import * as path from "node:path";
 
-import { eventsOf, listOf, type GitHubEvent, type GitHubTrigger } from "@caveman-app/automations";
+import { eventsOf, listOf, type GitHubEvent, type GitHubTrigger } from "@ferryman/automations";
 
 /** One conditional request. `etag` is sent as If-None-Match; a 304 answers `status: 304` and no body. */
 export type GitHubApi = (path: string, etag?: string) => Promise<{ readonly status: number; readonly etag?: string | undefined; readonly body?: unknown; readonly resetAt?: number | undefined }>;

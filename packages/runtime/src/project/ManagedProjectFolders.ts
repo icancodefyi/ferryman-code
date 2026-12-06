@@ -16,8 +16,8 @@ import {
   ProjectId,
   type ThreadId,
   VcsProcessSpawnError,
-} from "@caveman-app/protocol";
-import { newProjectFolderName } from "@caveman-app/shared/path";
+} from "@ferryman/protocol";
+import { newProjectFolderName } from "@ferryman/shared/path";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

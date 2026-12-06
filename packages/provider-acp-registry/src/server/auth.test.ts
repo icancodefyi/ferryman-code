@@ -3,20 +3,20 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId, type ProviderAuthState } from "@caveman-app/protocol";
+import { ProviderInstanceId, type ProviderAuthState } from "@ferryman/protocol";
 import { AcpRegistrySettings } from "../settings.ts";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
-import { AcpRequestError } from "@caveman-app/effect-acp/errors";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
+import { AcpRequestError } from "@ferryman/effect-acp/errors";
 
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import { makeAcpRegistryAuth } from "./auth.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 
 const decodeSettings = Schema.decodeSync(AcpRegistrySettings);
 const instanceId = ProviderInstanceId.make("acp-auth-test");

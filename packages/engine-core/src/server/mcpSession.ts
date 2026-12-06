@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/mcpSession.ts @ ab3a3cd1.
-import type { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import type { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 
 export interface McpProviderSessionConfig {
   readonly environmentId: EnvironmentId;

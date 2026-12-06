@@ -2,7 +2,7 @@
 // with its seconds and nothing else, and the changes load by themselves once it answers. The Changes tab is the real
 // one in the real SidePanel (linkedom); the sync hub is the real one over a fake Cloud.
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

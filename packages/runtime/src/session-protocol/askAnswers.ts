@@ -1,7 +1,7 @@
 // An answer to a session's ask, from whoever drives a session nobody sits at: an `answer` mail on a Cloud computer
 // (headless.ts), or a `user.approval | user.answer | user.tool_result` line on `agent exec`'s stdin. One rule for
 // both, with no imports beyond types, so the fast `agent exec` path loads it without the Cloud link.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import type { AnswerPayload } from "../cloudLink/sessions.ts";
 import type { AskResponse } from "./runtimeAsks.ts";

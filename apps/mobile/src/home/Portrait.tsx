@@ -4,7 +4,7 @@
 // on a plate lightly tinted by the character. Every sprite cell lands on whole device pixels, and never a smooth
 // radius that would clip a pixel head. The pose is a still; poses are a second cue at most and a portrait never moves
 // (DECISIONS.md, "Sprites that hop").
-import type { CastCharacter, MascotPose, SkinTone } from "@caveman-app/ui/mascot/poses";
+import type { CastCharacter, MascotPose, SkinTone } from "@ferryman/ui/mascot/poses";
 import { PixelRatio, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { Sprite } from "../components/Sprite";

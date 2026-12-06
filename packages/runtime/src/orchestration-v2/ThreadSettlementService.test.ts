@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ThreadSettlementService.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import {
@@ -21,8 +21,8 @@ import {
   type PullRequestSummary,
   type ServerSettings as ContractServerSettings,
   type ServerSettingsPatch,
-} from "@caveman-app/protocol";
-import { applyServerSettingsPatch } from "@caveman-app/shared/serverSettings";
+} from "@ferryman/protocol";
+import { applyServerSettingsPatch } from "@ferryman/shared/serverSettings";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

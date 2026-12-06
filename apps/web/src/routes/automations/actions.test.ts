@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
-import { CallTimeout, DEFAULT_TIMEOUT_MS } from "@caveman-app/session-protocol/client";
+import { CallTimeout, DEFAULT_TIMEOUT_MS } from "@ferryman/session-protocol/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.tsx";
 import { Notices, useActions } from "./actions.tsx";

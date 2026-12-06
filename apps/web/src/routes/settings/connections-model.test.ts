@@ -4,7 +4,7 @@ import type {
   AccountConnection,
   EngineAccount,
   EngineDescriptor,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { THIS_COMPUTER } from "../../lib/platform.ts";

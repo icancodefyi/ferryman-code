@@ -1,4 +1,4 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { Activity, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { PaneFrame } from "../components/pane/PaneFrame.tsx";

@@ -34,14 +34,14 @@ import {
   type ReviewDiffFileStat,
   type ReviewDiffPreviewSource,
   type VcsRef,
-} from "@caveman-app/protocol";
-import { dedupeRemoteBranchesWithLocalMatches, normalizeGitRemoteUrl } from "@caveman-app/shared/git";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { compactTraceAttributes } from "@caveman-app/shared/observability";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
-import { parseT3ProjectFile } from "@caveman-app/shared/t3ProjectFile";
-import { resolveProjectFileBackedSetting } from "@caveman-app/shared/projectSettings";
+} from "@ferryman/protocol";
+import { dedupeRemoteBranchesWithLocalMatches, normalizeGitRemoteUrl } from "@ferryman/shared/git";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { compactTraceAttributes } from "@ferryman/shared/observability";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
+import { parseT3ProjectFile } from "@ferryman/shared/t3ProjectFile";
+import { resolveProjectFileBackedSetting } from "@ferryman/shared/projectSettings";
 import { gitCommandDuration, gitCommandsTotal, withMetrics } from "../observability/Metrics.ts";
 import { toolsIndex, toolsSocket } from "../cloudLink/tools.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";

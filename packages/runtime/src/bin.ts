@@ -12,7 +12,7 @@ import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
 import { join } from "node:path";
 
-import { stopCurrentDirectoryExeSearch } from "@caveman-app/shared/exeSearch";
+import { stopCurrentDirectoryExeSearch } from "@ferryman/shared/exeSearch";
 import { isEntrypoint } from "./entrypoint.ts";
 import { markStartup } from "./startupTrace.ts";
 

@@ -9,8 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Icon, FolderOpenIcon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Icon, FolderOpenIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { isHtmlFile } from "../browser/htmlFile.ts";

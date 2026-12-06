@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ProviderRegistry.test.ts @ ab3a3cd1; perf from 5932c193a0, e9bd77ea2f, 76ff0eb2a1, 6e45544850.
-import * as OpenCodeRuntime from "@caveman-app/provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@caveman-app/provider-opencode/server/OpenCodeServerLedger";
+import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
+import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
 import * as ClaudeSdk from "@anthropic-ai/claude-agent-sdk";
 import { vi } from "vitest";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
@@ -25,7 +25,7 @@ import * as Scope from "effect/Scope";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import * as CodexErrors from "@caveman-app/codex-app-server/errors";
+import * as CodexErrors from "@ferryman/codex-app-server/errors";
 import {
   EnvironmentId,
   ClaudeSettings,
@@ -39,30 +39,30 @@ import {
   ServerProvider,
   type ServerProviderSlashCommand,
   type ServerSettings as ContractServerSettings,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as PlatformError from "effect/PlatformError";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { deepMerge } from "@caveman-app/shared/Struct";
-import { createModelCapabilities } from "@caveman-app/shared/model";
-import { applyServerSettingsPatch } from "@caveman-app/shared/serverSettings";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { deepMerge } from "@ferryman/shared/Struct";
+import { createModelCapabilities } from "@ferryman/shared/model";
+import { applyServerSettingsPatch } from "@ferryman/shared/serverSettings";
 
 import { checkCodexProviderStatus, type CodexAppServerProviderSnapshot } from "./CodexProvider.ts";
 import { BUNDLED_CLAUDE_MODEL_CATALOG } from "./ClaudeModelCatalog.ts";
 import { checkClaudeProviderStatus, claudeInstallLine } from "./ClaudeProvider.ts";
 import { ClaudeDriver } from "./Drivers/ClaudeDriver.ts";
 import { ClaudeAgentSdkQueryRunner } from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ModelManifest from "./ModelManifest.ts";
 import * as ProviderMaintenanceRunner from "./providerMaintenanceRunner.ts";
 import { applyProviderCompatibility } from "./providerCompatibility.ts";
 import * as ResetCreditCoordinator from "./resetCreditCoordinator.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import * as AntigravityInstallation from "./AntigravityInstallation.ts";
 import * as ProviderInstanceRegistryHydration from "./ProviderInstanceRegistryHydration.ts";
 import * as ServerConfig from "../config.ts";
@@ -72,19 +72,19 @@ import {
   resolveProviderStatusCachePath,
   writeProviderStatusCache,
 } from "./providerStatusCache.ts";
-import { COMPACT_SLASH_COMMAND } from "@caveman-app/engine-core/server/snapshotProbe";
+import { COMPACT_SLASH_COMMAND } from "@ferryman/engine-core/server/snapshotProbe";
 import type {
   ProviderInstance,
   ProviderWorkspaceSnapshot,
-} from "@caveman-app/engine-core/server/driver";
+} from "@ferryman/engine-core/server/driver";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "./ProviderRegistry.ts";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
 import { ProviderDriverError } from "./Errors.ts";
 import {
   makeManualOnlyProviderMaintenanceCapabilities,
   makeProviderMaintenanceCapabilities,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 vi.mock("@anthropic-ai/claude-agent-sdk", { spy: true });
 
 const decodeServerProvider = Schema.decodeSync(ServerProvider);

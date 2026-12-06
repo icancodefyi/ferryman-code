@@ -2,12 +2,12 @@
 // threadActionMenu.logic.ts @ 13aa882c22). The runtime keeps the state on the chat's thread; the row
 // moves at once (RuntimeContextValue.inbox) and a refusal is said aloud.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Input } from "@caveman-app/ui/components/input";
-import type { InboxAction } from "@caveman-app/session-protocol";
-import { Icon, AlarmClockIcon, CheckmarkCircle02Icon, CircleDotIcon, Mail01Icon, MailOpen01Icon, PinIcon, PinOffIcon, Undo02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Input } from "@ferryman/ui/components/input";
+import type { InboxAction } from "@ferryman/session-protocol";
+import { Icon, AlarmClockIcon, CheckmarkCircle02Icon, CircleDotIcon, Mail01Icon, MailOpen01Icon, PinIcon, PinOffIcon, Undo02Icon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 import { announce } from "../panes/store.ts";
 import { canSnooze, customSnooze, isSnoozed, pickSnooze, snoozePresets, DEFAULT_SNOOZE_OPTIONS } from "../state/inbox-state.ts";

@@ -1,7 +1,7 @@
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import { useEffect, useRef, useState } from "react";
 import { MascotOnFloor } from "./EmptyState.tsx";
-import { RelayMark } from "@caveman-app/ui/mascot/RelayMark";
+import { RelayMark } from "@ferryman/ui/mascot/RelayMark";
 
 /** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
 const RELAY_MARK = true;

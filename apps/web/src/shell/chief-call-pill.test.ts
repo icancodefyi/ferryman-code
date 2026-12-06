@@ -1,6 +1,6 @@
 // The sidebar's call pill names the Chief on the call and hides on that Chief's page, from the first ring on: the call
 // itself (and its chief_id) only arrives once the runtime answers the start.
-import type { ChiefProfile } from "@caveman-app/session-protocol";
+import type { ChiefProfile } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

@@ -2,7 +2,7 @@
 // its newest run as a thread or one of its runs (/automations/:id/runs/:runId), or its settings
 // (/automations/:id/settings). New automation floats over whichever is open (`?new`). Agents (/automations/agents) is
 // the same frame over agent files. The pages live in ./automations/.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { Navigate, Outlet, useParams } from "react-router";
 import { AgentsPage } from "./automations/Agents.tsx";
 import { DetailPage, SettingsPage } from "./automations/Detail.tsx";

@@ -2,7 +2,7 @@
 // and Cancel, while its place wakes; our own sentence when the place cannot start (Cloud's reason behind a click); and
 // the card a start that came in a link waits behind. What the Cloud-hosted client's front door used to hold up the
 // whole window for.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import {

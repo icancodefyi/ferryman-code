@@ -9,10 +9,10 @@
 // to the opener. An image (or a video's frame, InlineMedia.tsx) can be marked
 // up from here and added to the chat's box (annotate/Annotator.tsx): what the
 // agent showed, with the problem circled, is the next message's attachment.
-import { Skeleton } from "@caveman-app/ui/components/skeleton";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Skeleton } from "@ferryman/ui/components/skeleton";
+import { cn } from "@ferryman/ui/lib/cn";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Copy01Icon, Download04Icon, FullScreenIcon, ImageNotFound01Icon, LinkSquare02Icon, MinimizeScreenIcon, Pen01Icon, Share03Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import { Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Copy01Icon, Download04Icon, FullScreenIcon, ImageNotFound01Icon, LinkSquare02Icon, MinimizeScreenIcon, Pen01Icon, Share03Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { mediaName, mediaRef, nameFor, useImage } from "../../state/media.ts";
 import { useRuntimeClient } from "../../state/runtime.tsx";

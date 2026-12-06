@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/resourceTelemetry/ResourceAttribution.ts @ ab3a3cd1.
-import type { ResourceAttributionEntry, ResourceAttributionSnapshot } from "@caveman-app/protocol";
+import type { ResourceAttributionEntry, ResourceAttributionSnapshot } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

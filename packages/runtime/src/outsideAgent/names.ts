@@ -1,6 +1,6 @@
 // Who an outside agent is and what its level lets it ask for (docs/ §2.5,
 // §3 "Access when left out", §4 "Levels, said plainly"). Plain functions: the tools and their tests share them.
-import type { AccessMode, EngineDescriptor, OutsideAgentLevel } from "@caveman-app/session-protocol";
+import type { AccessMode, EngineDescriptor, OutsideAgentLevel } from "@ferryman/session-protocol";
 
 /** The MCP client's own name, mapped to how people say it. Unknown names pass through as the client sent them. */
 const CLIENT_NAMES: ReadonlyArray<readonly [RegExp, string]> = [

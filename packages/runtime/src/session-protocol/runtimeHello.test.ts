@@ -6,7 +6,7 @@ import {
   MIN_CLIENT_REVISION,
   PROTOCOL_REVISION,
   versionSkew,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { RUNTIME_CAPABILITIES, RUNTIME_VERSION } from "../runtimeVersion.ts";

@@ -6,8 +6,8 @@
  *
  * @module provider-testing/TestProviderHost
  */
-import { type ChatAttachment, DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@caveman-app/protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import { type ChatAttachment, DEFAULT_SERVER_SETTINGS, type ServerSettings } from "@ferryman/protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -45,7 +45,7 @@ export interface TestProviderHostOptions {
 export class TestProviderHostSettings extends Context.Service<
   TestProviderHostSettings,
   { readonly set: (settings: ServerSettings) => Effect.Effect<void> }
->()("@caveman-app/engine-testing/TestProviderHost/TestProviderHostSettings") {}
+>()("@ferryman/engine-testing/TestProviderHost/TestProviderHostSettings") {}
 
 export const layer = (
   options: TestProviderHostOptions = {},

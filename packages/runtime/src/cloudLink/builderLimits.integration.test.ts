@@ -5,9 +5,9 @@
 // call its delegate_task for real, over the same runtime, to say that one number holds: Settings > Agents'.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { EnvironmentId, ThreadId, type ServerProvider } from "@caveman-app/protocol";
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { EnvironmentId, ThreadId, type ServerProvider } from "@ferryman/protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

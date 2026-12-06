@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/fixtures/claude_compact_after_peer_turn/output.ts @ ab3a3cd1.
 import { assert } from "@effect/vitest";
-import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@caveman-app/protocol";
+import type { OrchestrationV2ThreadProjection, ProviderReplayTranscript } from "@ferryman/protocol";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
 import { assertSemanticProjectionIntegrity, projectionFor } from "../shared.ts";

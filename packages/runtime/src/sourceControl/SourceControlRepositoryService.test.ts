@@ -2,7 +2,7 @@
 import {
   SourceControlProviderKind,
   type SourceControlCloneRepositoryInput,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -15,13 +15,13 @@ import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
 import { ChildProcessSpawner } from "effect/process";
 
-import { GitCommandError, SourceControlProviderError } from "@caveman-app/protocol";
+import { GitCommandError, SourceControlProviderError } from "@ferryman/protocol";
 
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
-import * as BitbucketApi from "@caveman-app/source-control-bitbucket/server/BitbucketApi";
-import * as BitbucketSourceControlProvider from "@caveman-app/source-control-bitbucket/server/BitbucketSourceControlProvider";
-import type * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as BitbucketApi from "@ferryman/source-control-bitbucket/server/BitbucketApi";
+import * as BitbucketSourceControlProvider from "@ferryman/source-control-bitbucket/server/BitbucketSourceControlProvider";
+import type * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import * as SourceControlProviderRegistry from "./SourceControlProviderRegistry.ts";
 import * as SourceControlRepositoryService from "./SourceControlRepositoryService.ts";
 

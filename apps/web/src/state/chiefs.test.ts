@@ -1,5 +1,5 @@
 // Several Chiefs share one board: each page shows only its own items, and a one-Chief runtime's items are home's.
-import type { ChiefBoard, ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefBoard, ChiefItem } from "@ferryman/session-protocol";
 import { isValidElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
 import { highlight } from "../components/MarkdownField.tsx";

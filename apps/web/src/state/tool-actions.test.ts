@@ -31,7 +31,7 @@ test("a command that did several things says each, in order, done and while it r
 });
 
 test("tests, checks, builds and installs by what they do, naming the package or file", () => {
-  expect(read("pnpm --filter @caveman-app/web exec vitest run --config ../../vitest.config.ts src/state/transcript.test.ts")).toEqual([["test", "src/state/transcript.test.ts"]]);
+  expect(read("pnpm --filter @ferryman/web exec vitest run --config ../../vitest.config.ts src/state/transcript.test.ts")).toEqual([["test", "src/state/transcript.test.ts"]]);
   expect(read("pnpm -C apps/web test")).toEqual([["test", "apps/web"]]);
   expect(said("timeout 300 go test -count=1 ./cloud/...")).toBe("Tested ./cloud/...");
   expect(said("npm test")).toBe("Ran tests");

@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { cacheExpiry } from "./cache-expiry.ts";
 import { SessionModel } from "./transcript.ts";

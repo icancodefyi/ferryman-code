@@ -23,15 +23,15 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpClient from "@caveman-app/effect-acp/client";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import type * as EffectAcpProtocol from "@caveman-app/effect-acp/protocol";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
-import { AgentScope, AgentScopeThreadId, RAISE_OOM_SCORE_LINE } from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as EffectAcpClient from "@ferryman/effect-acp/client";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import type * as EffectAcpProtocol from "@ferryman/effect-acp/protocol";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
+import { AgentScope, AgentScopeThreadId, RAISE_OOM_SCORE_LINE } from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
 import { appendAcpStderrTail, sanitizeAcpStderrExcerpt } from "./stderr.ts";
 import {
   collectSessionConfigOptionValues,
@@ -1357,7 +1357,7 @@ export class AcpSessionRuntime extends Context.Service<
       payload: unknown,
     ) => Effect.Effect<void, EffectAcpErrors.AcpError>;
   }
->()("@caveman-app/provider-acp/server/AcpSessionRuntime") {}
+>()("@ferryman/provider-acp/server/AcpSessionRuntime") {}
 
 interface AcpStartedState extends AcpSessionRuntimeStartResult {}
 

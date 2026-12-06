@@ -4,11 +4,11 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { CommandId, ThreadId } from "@caveman-app/protocol";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import { CommandId, ThreadId } from "@ferryman/protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { RotatingFileSinkError } from "@caveman-app/shared/logging";
+import { RotatingFileSinkError } from "@ferryman/shared/logging";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";

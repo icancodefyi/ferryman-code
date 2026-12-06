@@ -5,8 +5,8 @@ import {
   ANTIGRAVITY_DEFAULT_MODEL,
   ProviderInstanceId,
   ProviderSetupError,
-} from "@caveman-app/protocol";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+} from "@ferryman/protocol";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -18,11 +18,11 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { type AcpError, AcpRequestError } from "@caveman-app/effect-acp/errors";
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
+import { type AcpError, AcpRequestError } from "@ferryman/effect-acp/errors";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
 import { expect } from "vitest";
 
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import { removeAntigravitySessionFiles } from "../provider/acp/AntigravitySessionFiles.ts";
 
 import {

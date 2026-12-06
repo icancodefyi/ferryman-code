@@ -18,7 +18,7 @@
  *
  * @module provider/ProjectSettingsOverrideSweep
  */
-import { type ProjectId, type ServerSettings } from "@caveman-app/protocol";
+import { type ProjectId, type ServerSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";

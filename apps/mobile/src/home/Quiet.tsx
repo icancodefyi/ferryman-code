@@ -1,6 +1,6 @@
 // A pixel glyph in the quiet grey, for an empty list.
-import { glyphPaths } from "@caveman-app/ui/icons/glyphs";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import { glyphPaths } from "@ferryman/ui/icons/glyphs";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { crisp, PixelIcon, stillGrid } from "../components/Pixel";

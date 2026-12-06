@@ -7,7 +7,7 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ThreadId } from "@caveman-app/protocol";
+import { ThreadId } from "@ferryman/protocol";
 import { McpClient, StreamableHttpTransport } from "@earendil-works/pi-mcp";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

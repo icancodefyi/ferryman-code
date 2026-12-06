@@ -6,7 +6,7 @@
 //   - before a line naming crash reports has shown (onboarding, Settings, or the one-time notice): held in memory,
 //     sent once one has, dropped if the app quits first;
 //   - the Cloud in use is a company's own: dropped. They never go to Caveman, and that Cloud gets none either.
-// Every event is scrubbed first by the problem report rules (@caveman-app/bug-report/crash): the error, its stack
+// Every event is scrubbed first by the problem report rules (@ferryman/bug-report/crash): the error, its stack
 // and app context stay; secrets, emails, the home folder, local variables, source lines, the request and every
 // breadcrumb but lifecycle and navigation go.
 //

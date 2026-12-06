@@ -1,8 +1,8 @@
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { Icon, LinkSquare02Icon } from "@caveman-app/ui/icons/huge";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { Icon, LinkSquare02Icon } from "@ferryman/ui/icons/huge";
 import { CONSOLE, consoleHost, consoleUrl } from "../automations/cloud.ts";
 import { SettingsCard } from "./rows.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** The console pages for running agents on their own, in the order a team sets them up. */
 export const CONSOLE_PAGES: ReadonlyArray<{ readonly id: string; readonly icon: PixelIconName; readonly label: string; readonly description: string; readonly path: string }> = [

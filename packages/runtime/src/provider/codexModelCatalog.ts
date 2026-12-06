@@ -6,14 +6,14 @@
  *
  * @module provider/codexModelCatalog
  */
-import type { ServerProviderUpdateRequiredModel } from "@caveman-app/protocol";
-import * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
-import type { ServerProviderDraft } from "@caveman-app/engine-core/server/snapshotProbe";
-import { codexModelFamily } from "@caveman-app/shared/model";
-import { compareSemverVersions, parseSemver } from "@caveman-app/shared/semver";
+import type { ServerProviderUpdateRequiredModel } from "@ferryman/protocol";
+import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
+import type { ServerProviderDraft } from "@ferryman/engine-core/server/snapshotProbe";
+import { codexModelFamily } from "@ferryman/shared/model";
+import { compareSemverVersions, parseSemver } from "@ferryman/shared/semver";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { TrimmedNonEmptyString } from "@caveman-app/protocol";
+import { TrimmedNonEmptyString } from "@ferryman/protocol";
 
 /** Dated Codex builds match their base model's catalog entry. */
 const CODEX_MATCHING: ModelCatalog.CatalogMatching = { family: codexModelFamily };

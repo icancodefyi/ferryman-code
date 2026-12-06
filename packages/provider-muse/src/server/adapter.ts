@@ -23,10 +23,10 @@ import {
   type RuntimeRequestId,
   type ServerProviderModel,
   type ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { MuseSettings } from "../settings.ts";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -39,10 +39,10 @@ import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import { museModelCapabilities, resolveMuseReasoningEffort } from "./modelCatalog.ts";
 import {
   MuseApproval,
@@ -73,26 +73,26 @@ import {
   type createMuseSdkHost,
   type MuseSdkHost,
 } from "./sdk.ts";
-import type * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import type * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import {
   providerMessageTextWithAttachmentPaths,
   isProviderNativeImageAttachment,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/engine-core/server/attachmentPrompt";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   backgroundWorkNotification,
   type BackgroundWorkReport,
-} from "@caveman-app/engine-core/server/notification";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+} from "@ferryman/engine-core/server/notification";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+} from "@ferryman/engine-core/server/subagentProjection";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import { museItemStatus, museToolPresentation } from "./itemPresentation.ts";
 
 const MUSE_PROVIDER = ProviderDriverKind.make("muse");

@@ -126,7 +126,7 @@ function resolveSpawnExecutableWithNode(
 }
 
 export const SpawnExecutableResolution = Context.Reference<SpawnExecutableResolver>(
-  "@caveman-app/shared/shell/SpawnExecutableResolution",
+  "@ferryman/shared/shell/SpawnExecutableResolution",
   {
     defaultValue: () => resolveSpawnExecutableWithNode,
   },
@@ -493,7 +493,7 @@ export type WindowsRegistryEnvironmentReader = () => Effect.Effect<
 >;
 
 export const WindowsRegistryEnvironment = Context.Reference<WindowsRegistryEnvironmentReader>(
-  "@caveman-app/shared/shell/WindowsRegistryEnvironment",
+  "@ferryman/shared/shell/WindowsRegistryEnvironment",
   { defaultValue: () => () => readWindowsRegistryEnvironment() },
 );
 
@@ -671,7 +671,7 @@ interface CommandResolutionCacheEntry {
 // so tests and embedders can provide an isolated instance; the default is a
 // single process-wide map shared by all consumers.
 export const CommandResolutionCache = Context.Reference<Map<string, CommandResolutionCacheEntry>>(
-  "@caveman-app/shared/shell/CommandResolutionCache",
+  "@ferryman/shared/shell/CommandResolutionCache",
   {
     defaultValue: () => new Map(),
   },
@@ -706,7 +706,7 @@ const listPathDirectory = Effect.fnUntraced(function* (
 
 const PathDirectoryListings = Context.Reference<
   Cache.Cache<string, PathDirectoryListing, never, FileSystem.FileSystem> | undefined
->("@caveman-app/shared/shell/PathDirectoryListings", { defaultValue: () => undefined });
+>("@ferryman/shared/shell/PathDirectoryListings", { defaultValue: () => undefined });
 
 /**
  * Run a batch of command lookups (e.g. editor discovery) that lists each PATH
@@ -984,7 +984,7 @@ function locateXcodeGitWithXcrun(env: NodeJS.ProcessEnv): string | undefined {
 }
 
 export const XcodeGitLocation = Context.Reference<XcodeGitLocator>(
-  "@caveman-app/shared/shell/XcodeGitLocation",
+  "@ferryman/shared/shell/XcodeGitLocation",
   { defaultValue: () => locateXcodeGitWithXcrun },
 );
 

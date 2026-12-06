@@ -1,7 +1,7 @@
 // Smart View on the Chief's page: follows what this Chief put in the sidebar (chief.view.get, then
 // chief.view.updated) and applies it to the Chief's side panel (apply.ts). What arrived while the page was away waits
 // behind, pulsing. Mounted once by the Chief's page (routes/Chief.tsx).
-import type { ChiefView } from "@caveman-app/session-protocol";
+import type { ChiefView } from "@ferryman/session-protocol";
 import { useEffect, useRef } from "react";
 import { usePanel } from "../panels/store.ts";
 import { requestId, useRuntimeClient } from "../state/runtime.tsx";

@@ -2,8 +2,8 @@
 // by state/transcript.ts. Usage events never become items: spend lives in
 // Settings, never in a session.
 
-import type { HtmlRenderReference } from "@caveman-app/shared/htmlRender";
-import type { AccessMode, ChiefMoment, ToolThread, TurnFile, TurnFilesTotal } from "@caveman-app/session-protocol";
+import type { HtmlRenderReference } from "@ferryman/shared/htmlRender";
+import type { AccessMode, ChiefMoment, ToolThread, TurnFile, TurnFilesTotal } from "@ferryman/session-protocol";
 import type { WireRunner } from "./runner.ts";
 import type { SessionMode } from "./grill.ts";
 import type { ToolPart } from "./tool-actions.ts";

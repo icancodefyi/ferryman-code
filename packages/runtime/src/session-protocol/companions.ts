@@ -2,12 +2,12 @@
 // companions people make from an image (Settings > Appearance > Companion > Create). The
 // runtime keeps the folder and its README (the guide the chat follows, so no engine carries
 // it in its context by default) and hands each <id>.json over as written; the client checks
-// and draws them (@caveman-app/shared/companion).
+// and draws them (@ferryman/shared/companion).
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { COMPANION_README, MAX_COMPANION_BYTES, MAX_COMPANIONS, companionGuide } from "@caveman-app/shared/companion";
+import { COMPANION_README, MAX_COMPANION_BYTES, MAX_COMPANIONS, companionGuide } from "@ferryman/shared/companion";
 import * as Effect from "effect/Effect";
 
 import { type Handler, ProtocolError } from "./handlers.ts";

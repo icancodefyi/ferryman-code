@@ -4,8 +4,8 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { createScrubber } from "@caveman-app/session-protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { createScrubber } from "@ferryman/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

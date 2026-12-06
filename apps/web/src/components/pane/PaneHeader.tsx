@@ -1,4 +1,4 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,9 +9,9 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { menuDescription } from "@caveman-app/ui/components/menu";
-import { Icon, Add01Icon, Archive02Icon, ArchiveRestoreIcon, ArrowDown01Icon, ArrowExpand01Icon, ArrowShrink02Icon, ArrowUpRight01Icon, Cancel01Icon, GitForkIcon, MoreVerticalIcon, PencilEdit02Icon, PinIcon, PinOffIcon, LayoutTwoColumnIcon, LayoutTwoRowIcon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { menuDescription } from "@ferryman/ui/components/menu";
+import { Icon, Add01Icon, Archive02Icon, ArchiveRestoreIcon, ArrowDown01Icon, ArrowExpand01Icon, ArrowShrink02Icon, ArrowUpRight01Icon, Cancel01Icon, GitForkIcon, MoreVerticalIcon, PencilEdit02Icon, PinIcon, PinOffIcon, LayoutTwoColumnIcon, LayoutTwoRowIcon } from "@ferryman/ui/icons/huge";
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { ACTION_ICONS } from "../../panels/actions/icons.ts";
 import { formatChord, isComposing } from "../../panels/chrome.tsx";

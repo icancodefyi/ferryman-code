@@ -2,7 +2,7 @@
 // Project.logo's id (read once per id, then kept) where the pixel folder would be, and the folder when there is none or
 // it fails to draw; "Logo…" in the project's menu (a right-click on its row) picks one of the images the runtime found, uploads one, or turns
 // Automatic and No logo on, and says so when the runtime is too old to keep a logo.
-import type { Project, ProjectLogoCandidate } from "@caveman-app/session-protocol";
+import type { Project, ProjectLogoCandidate } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/Migrations/064_CanonicalizeThreadPullRequestLinks.ts @ cab362d458.
-import { ThreadLinkedPullRequest, ThreadPullRequestLink } from "@caveman-app/protocol";
-import { legacyThreadPullRequestKey } from "@caveman-app/shared/threadPullRequests";
+import { ThreadLinkedPullRequest, ThreadPullRequestLink } from "@ferryman/protocol";
+import { legacyThreadPullRequestKey } from "@ferryman/shared/threadPullRequests";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";

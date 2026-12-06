@@ -3,7 +3,7 @@ import type {
   ProviderUsageLimitsUpdate,
   ServerProvider,
   ServerSettingsError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type * as Effect from "effect/Effect";
 import type * as Stream from "effect/Stream";
 import type { ProviderMaintenanceCapabilities } from "./maintenance.ts";

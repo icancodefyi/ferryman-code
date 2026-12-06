@@ -2,7 +2,7 @@
 // every device and a relaunch, and the runtime itself stops ringing (chief/voice/Call.ts `ringMuted`). A timed mute
 // is `chief_voice_ring_muted_until`; "until I turn it back on" is Ring me back off. Pure, so the card and the pill
 // stay small and the dates are testable.
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 
 export type MuteOption = "15m" | "1h" | "morning" | "manual";
 

@@ -10,7 +10,7 @@
 // a byte cap the least recently used go, but never one a mounted image still
 // holds.
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useEffect, useState } from "react";
 import { useRuntimeClient } from "./runtime.tsx";
 import { ATTACHMENT_SRC, attachmentSrc } from "./transcript-model.ts";

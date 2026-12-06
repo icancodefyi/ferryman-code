@@ -4,7 +4,7 @@ import { button, click, deferred, mount, popups, settle } from "./browser.fixtur
 
 import { readFileSync } from "node:fs";
 
-import type { AccountSummary, CodeOffer } from "@caveman-app/session-protocol";
+import type { AccountSummary, CodeOffer } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";

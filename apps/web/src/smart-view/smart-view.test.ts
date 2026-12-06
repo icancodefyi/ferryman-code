@@ -1,5 +1,5 @@
-import type { ChiefView, SmartViewEntry, SmartViewItem } from "@caveman-app/session-protocol";
-import { SMART_VIEW_RULES, smartViewKey } from "@caveman-app/session-protocol/smart-view";
+import type { ChiefView, SmartViewEntry, SmartViewItem } from "@ferryman/session-protocol";
+import { SMART_VIEW_RULES, smartViewKey } from "@ferryman/session-protocol/smart-view";
 import { beforeEach, describe, expect, test } from "vitest";
 import { defineSurface } from "../panels/registry.ts";
 import { activateTab, closeTab, getPanel, getTabs, hostChanged, openSurface, resetPanels, setPanelOpen, setTabHost } from "../panels/store.ts";

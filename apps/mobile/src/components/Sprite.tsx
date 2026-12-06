@@ -1,8 +1,8 @@
 // A Chief's pixel character: any of the mascot cast (packages/ui/src/mascot/cast.ts), in any pose, in its skin tone,
 // as the desktop draws it. Held frames, never tweens; under Reduce Motion it holds frame 0. 32 points is 4 device
 // pixels a cell on a 3x phone, so it stays crisp at the size it sits on the box.
-import { useBody } from "@caveman-app/ui/mascot/cast";
-import { type CastCharacter, MASCOT_POSES, type MascotPose, type SkinTone } from "@caveman-app/ui/mascot/poses";
+import { useBody } from "@ferryman/ui/mascot/cast";
+import { type CastCharacter, MASCOT_POSES, type MascotPose, type SkinTone } from "@ferryman/ui/mascot/poses";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";

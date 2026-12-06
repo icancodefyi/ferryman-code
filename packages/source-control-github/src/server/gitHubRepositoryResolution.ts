@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), packages/source-control-github/src/server/gitHubRepositoryResolution.ts @ ab3a3cd1.
-import { normalizeGitRemoteUrl } from "@caveman-app/shared/git";
+import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
 import {
   detectSourceControlProviderFromRemoteUrl,
   isSshRemoteUrl,
-} from "@caveman-app/shared/sourceControl";
+} from "@ferryman/shared/sourceControl";
 import { isGitHubHost } from "./GitHubCredentials.ts";
 
 /** A repository on a GitHub host: the API it is read through, and its owner and name. */

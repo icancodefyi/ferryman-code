@@ -5,7 +5,7 @@
 // its moves, the stream) is control-api's place_facts_test.go.
 import { execFileSync } from "node:child_process";
 
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import {

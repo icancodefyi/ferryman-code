@@ -212,9 +212,9 @@ export interface SignIn {
 }
 
 /** The protocol's shapes, which Cloud's Review routes answer in (CONTRACT §12). */
-type PrSummary = import("@caveman-app/session-protocol").PrSummary;
-type PrDetail = import("@caveman-app/session-protocol").PrDetail;
-type PrDiscussionItem = import("@caveman-app/session-protocol").PrDiscussionItem;
+type PrSummary = import("@ferryman/session-protocol").PrSummary;
+type PrDetail = import("@ferryman/session-protocol").PrDetail;
+type PrDiscussionItem = import("@ferryman/session-protocol").PrDiscussionItem;
 
 /** The open pull requests of the organization's repositories that GitHub shows the person, newest update first. */
 export interface ReviewList {

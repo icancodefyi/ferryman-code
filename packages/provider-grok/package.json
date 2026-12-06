@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/provider-grok",
+  "name": "@ferryman/provider-grok",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -31,15 +31,15 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/provider-acp": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/provider-acp": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/effect-acp": "workspace:*",
-    "@caveman-app/engine-testing": "workspace:*",
+    "@ferryman/effect-acp": "workspace:*",
+    "@ferryman/engine-testing": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

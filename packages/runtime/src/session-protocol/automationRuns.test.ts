@@ -5,9 +5,9 @@ import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import * as path from "node:path";
 
-import type { ParsedAgent } from "@caveman-app/automations";
-import { CommandId, MessageId, ProjectId, ThreadId, ProviderInstanceId } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import type { ParsedAgent } from "@ferryman/automations";
+import { CommandId, MessageId, ProjectId, ThreadId, ProviderInstanceId } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

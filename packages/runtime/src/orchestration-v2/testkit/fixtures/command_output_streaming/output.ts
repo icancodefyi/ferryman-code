@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/fixtures/command_output_streaming/output.ts @ a5d97921f6.
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@caveman-app/protocol";
-import { normalizeTerminalOutput, terminalOutputPlainText } from "@caveman-app/shared/terminalOutput";
+import type { ProviderReplayTranscript } from "@ferryman/protocol";
+import { normalizeTerminalOutput, terminalOutputPlainText } from "@ferryman/shared/terminalOutput";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
 import {

@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/mcpApps/McpAppModelContext.ts @ ab3a3cd1.
-import type { ThreadId, TurnItemId } from "@caveman-app/protocol";
+import type { ThreadId, TurnItemId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

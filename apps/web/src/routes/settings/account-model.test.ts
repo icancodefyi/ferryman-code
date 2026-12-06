@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { CodeOffer, CodeSubscription } from "@caveman-app/session-protocol";
+import type { CodeOffer, CodeSubscription } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import {

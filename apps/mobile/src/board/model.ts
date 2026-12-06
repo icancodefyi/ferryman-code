@@ -3,8 +3,8 @@
 // come from its thread projection (Workspace, SessionEvent), devices from Cloud's computers, and `script` lines from
 // each chat's live tool line.
 
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import type { CastCharacter, SkinTone } from "@caveman-app/ui/mascot/poses";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import type { CastCharacter, SkinTone } from "@ferryman/ui/mascot/poses";
 import type { BoardAction } from "../store/board";
 import type { Access } from "../shell/composer/menus";
 

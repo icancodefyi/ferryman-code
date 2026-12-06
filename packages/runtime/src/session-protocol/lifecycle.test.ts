@@ -5,8 +5,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { ThreadId } from "@caveman-app/protocol";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { ThreadId } from "@ferryman/protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";

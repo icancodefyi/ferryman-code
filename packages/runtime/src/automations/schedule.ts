@@ -2,8 +2,8 @@
 // goes through the same resolver (scheduledTasks/Schedule.ts), so a file and an app task agree on every rule: a time a
 // DST change skips runs an hour later that day, a time that happens twice runs once, a month without the day skips it.
 // Pure, so the scheduler source and the list's next run agree.
-import { calendarStep, civilDate, durationMs, LAST_DAY, MIN_EVERY_MS, type ScheduleTrigger } from "@caveman-app/automations";
-import type { ScheduledTaskSchedule } from "@caveman-app/protocol";
+import { calendarStep, civilDate, durationMs, LAST_DAY, MIN_EVERY_MS, type ScheduleTrigger } from "@ferryman/automations";
+import type { ScheduledTaskSchedule } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 
 import { nextScheduledRunAt } from "../scheduledTasks/Schedule.ts";

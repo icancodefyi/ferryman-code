@@ -1,8 +1,8 @@
-import type { CloudStatus, Params } from "@caveman-app/session-protocol";
-import { remoteControlOn } from "@caveman-app/session-protocol/devices";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { CloudStatus, Params } from "@ferryman/session-protocol";
+import { remoteControlOn } from "@ferryman/session-protocol/devices";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Switch } from "@ferryman/ui/components/switch";
 import { useEffect, useId, useState } from "react";
 import { openExternal } from "../panels/browser/BrowserBar.tsx";
 import { accountLabel, HOSTED_CLOUD, needsSignIn, notRegistered, remoteView, type RemoteView } from "../state/cloud.ts";

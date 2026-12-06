@@ -3,7 +3,7 @@ import {
   GitCommandError,
   OrchestrationV2AppThreadJson,
   OrchestrationV2ProviderSessionJson,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import type {
@@ -16,9 +16,9 @@ import type {
   StorageCleanupReport,
   StorageCleanupReportEntry,
   ThreadId,
-} from "@caveman-app/protocol";
-import { resolveWorktreeCleanup } from "@caveman-app/shared/projectSettings";
-import { makeDrainableWorker } from "@caveman-app/shared/DrainableWorker";
+} from "@ferryman/protocol";
+import { resolveWorktreeCleanup } from "@ferryman/shared/projectSettings";
+import { makeDrainableWorker } from "@ferryman/shared/DrainableWorker";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Layer from "effect/Layer";
@@ -51,8 +51,8 @@ import { isSessionProtocolProject } from "./orchestration-v2/ProjectCommands.ts"
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import { removeLinkedWorktree } from "./vcs/worktreeRemoval.ts";
 import { withWorkspaceLease } from "./workspace/workspaceLease.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 
 const decodeCleanupThread = Schema.decodeUnknownEffect(
   Schema.fromJsonString(OrchestrationV2AppThreadJson),

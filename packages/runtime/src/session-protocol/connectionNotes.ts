@@ -16,8 +16,8 @@
 // Never an amount or a price: spend stays out of a session.
 import { randomUUID } from "node:crypto";
 
-import { CREDITS_DEFAULT_MODEL } from "@caveman-app/provider-caveman/server";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import { CREDITS_DEFAULT_MODEL } from "@ferryman/provider-caveman/server";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";

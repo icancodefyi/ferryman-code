@@ -13,7 +13,7 @@ import type {
   CommandId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -26,7 +26,7 @@ import { TestClock } from "effect/testing";
 
 import * as Orchestrator from "../Orchestrator.ts";
 import type { RecordedCommandOutput } from "./CommandOutputRecorder.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 
 export type OrchestratorV2ScenarioStep =
   | {

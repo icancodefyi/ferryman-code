@@ -2,7 +2,7 @@
 // text size, the sidebar. One palette, not a second one for commands (a
 // common complaint about editors that have both). Shown once something is
 // typed, like Settings sections, so the empty list stays short.
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { matches } from "../lib/search.ts";
 import type { SettingsPatch } from "../state/settings-saves.ts";
 import { allThemes } from "../state/themes.ts";

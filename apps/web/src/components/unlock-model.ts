@@ -1,7 +1,7 @@
 // The Unlock sheet's plans, worked out from Caveman Cloud's offer (account.get): every plan a person can buy alone,
 // what each buys, and which one the sheet raises. Pure (components/UnlockPlans.tsx draws it).
 
-import type { AccountSummary, CodeOffer, CodeSubscription } from "@caveman-app/session-protocol";
+import type { AccountSummary, CodeOffer, CodeSubscription } from "@ferryman/session-protocol";
 import { canManageBilling, USAGE_GOES_FURTHEST, usageComparison } from "../routes/settings/account-model.ts";
 
 /** One plan as a column of the Unlock sheet. */

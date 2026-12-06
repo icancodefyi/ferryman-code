@@ -1,9 +1,9 @@
 // The `client` MCP server's engine-facing pieces (session-protocol/clientTools.ts holds the asks): its name, path
 // and timeout, and the threads whose agent file declares custom tools, which adapters read synchronously when they
 // attach MCP servers, as they read setup chats' threads. Nothing here reaches a thread without custom tools.
-import type { CustomToolDecl } from "@caveman-app/automations";
+import type { CustomToolDecl } from "@ferryman/automations";
 
-/** A custom tool as the agent file declares it (the one agent loader reads them: @caveman-app/automations). */
+/** A custom tool as the agent file declares it (the one agent loader reads them: @ferryman/automations). */
 export type CustomTool = CustomToolDecl;
 
 export const CLIENT_MCP_SERVER = "client";

@@ -13,7 +13,7 @@
 import { randomBytes } from "node:crypto";
 import * as path from "node:path";
 
-import type { ConnectionKeySource } from "@caveman-app/engine-core/server/ProviderHost";
+import type { ConnectionKeySource } from "@ferryman/engine-core/server/ProviderHost";
 import * as Effect from "effect/Effect";
 
 import { proxySession, ROUTER_SESSION_HEADER } from "../router/cavemanRouter.ts";

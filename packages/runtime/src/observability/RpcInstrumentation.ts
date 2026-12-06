@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/observability/RpcInstrumentation.ts @ ab3a3cd1.
-import { ORCHESTRATION_V2_WS_METHODS, WS_METHODS, type WsRpcGroup } from "@caveman-app/protocol";
+import { ORCHESTRATION_V2_WS_METHODS, WS_METHODS, type WsRpcGroup } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as References from "effect/References";

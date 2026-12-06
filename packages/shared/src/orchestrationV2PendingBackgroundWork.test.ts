@@ -4,7 +4,7 @@ import {
   type OrchestrationV2PendingBackgroundTask,
   ProviderInstanceId,
   ProviderThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   backgroundWorkHoldsCompletion,
   derivePendingBackgroundWork,

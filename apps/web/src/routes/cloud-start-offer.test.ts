@@ -1,9 +1,9 @@
 // A new chat in Cloud from the desktop app carries the one-time offer to use a subscription there: it shows
 // beside the start, the message goes whatever is answered or nothing is, and an answered offer is not shown again.
 import { buttons, click, page, render, settle, window as win } from "./dom.test-support.ts";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createHashRouter, RouterProvider } from "react-router";
 import { afterEach, expect, test } from "vitest";

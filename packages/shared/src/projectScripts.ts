@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/projectScripts.ts @ ab3a3cd1.
-import type { ProjectId, ProjectScript, ServerSettings } from "@caveman-app/protocol";
+import type { ProjectId, ProjectScript, ServerSettings } from "@ferryman/protocol";
 
 type ProjectScriptSettings = Pick<
   ServerSettings,

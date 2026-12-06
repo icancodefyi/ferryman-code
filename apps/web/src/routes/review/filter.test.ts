@@ -1,4 +1,4 @@
-import type { PrSummary } from "@caveman-app/session-protocol";
+import type { PrSummary } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 import type { Filters } from "../../lib/facets.ts";
 import { asksOf, filterPrs, matchPrText, prChips } from "./filter.ts";

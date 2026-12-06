@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { usedPct } from "@caveman-app/session-protocol";
+import { usedPct } from "@ferryman/session-protocol";
 import { blocking, planMeter, planName, readKept, resetLabel, rowText, sidebarWindows, turnEnded, windowTone, workingKey, type Credits, type UsageWindow } from "./plan-meter-model.ts";
 
 // Local times, so the labels read the same in every time zone: Thursday 22 October 2026, 10:00.

@@ -4,9 +4,9 @@
 // rule, under the folder's icon. No runtime and no Cloud. It checks the column every row ends on (each status glyph's right edge, and its centre
 // on the title's), that every title starts on one edge, glyph or not, and that a pull request's glyph sits on the rule;
 // it prints PASS or the rows that stray. /src/shell/sidebar-rows.browser.html (?light for the light theme).
-import type { Project, Workspace } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Project, Workspace } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

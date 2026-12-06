@@ -1,14 +1,14 @@
 // chat.find: what the model reads (the search's chats, then recent ones), who answers (the guide models, a plan
 // first), and a writer that fails falling to the next.
-import type { ChatFindInput } from "@caveman-app/engine-core/server/textGeneration";
+import type { ChatFindInput } from "@ferryman/engine-core/server/textGeneration";
 import {
   DEFAULT_SERVER_SETTINGS,
   ProviderDriverKind,
   ProviderInstanceId,
   TextGenerationError,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import type { ChatSearchHit, Workspace } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import type { ChatSearchHit, Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { describe, expect, test } from "vitest";
 

@@ -7,7 +7,7 @@
 // again. Nothing here returns, logs or journals a key.
 import { createHash } from "node:crypto";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

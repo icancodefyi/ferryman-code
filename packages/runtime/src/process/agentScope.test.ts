@@ -6,8 +6,8 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

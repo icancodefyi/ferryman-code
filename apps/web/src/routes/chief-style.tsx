@@ -1,8 +1,8 @@
 // The style page's Chief section (#/style): every card its tool calls become,
 // and both halves of the board, on fixtures. Nothing here talks to a runtime.
-import type { ChiefItem } from "@caveman-app/session-protocol";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { ChiefItem } from "@ferryman/session-protocol";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { useState } from "react";
 import { type InlineRefs, Transcript } from "../components/Transcript.tsx";
 import type { WorkspaceView } from "../state/model.ts";

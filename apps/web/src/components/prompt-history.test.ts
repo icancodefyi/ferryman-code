@@ -1,4 +1,4 @@
-import { formatThreadReference } from "@caveman-app/session-protocol";
+import { formatThreadReference } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import type { TranscriptItem } from "../state/transcript-model.ts";
 import { historyKey, promptEntries, stepPrompt } from "./prompt-history.ts";

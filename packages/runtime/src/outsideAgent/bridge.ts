@@ -14,8 +14,8 @@ import type {
   TurnOptions as TurnOptionsSchema,
   Workspace,
   WorkspaceDigest,
-} from "@caveman-app/session-protocol";
-import { CallNotSent, CallTimeout, SessionProtocolError } from "@caveman-app/session-protocol/client";
+} from "@ferryman/session-protocol";
+import { CallNotSent, CallTimeout, SessionProtocolError } from "@ferryman/session-protocol/client";
 import * as Schema from "effect/Schema";
 
 import { COMMIT_TIMEOUT_MS } from "../git/commitTimeout.ts";

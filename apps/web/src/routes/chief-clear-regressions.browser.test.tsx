@@ -1,4 +1,4 @@
-import type { ChiefItem, Result } from "@caveman-app/session-protocol";
+import type { ChiefItem, Result } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

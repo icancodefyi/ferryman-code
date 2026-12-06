@@ -11,7 +11,7 @@ import {
   publicKeyOf,
   webCryptoDeviceKey,
   type DeviceKey,
-} from "@caveman-app/session-protocol/devices";
+} from "@ferryman/session-protocol/devices";
 
 import type { SecretStore } from "./cloud.ts";
 

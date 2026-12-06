@@ -5,8 +5,8 @@ import {
   ProviderInstanceId,
   type ServerProvider,
   type ServerProviderUpdateState,
-} from "@caveman-app/protocol";
-import { ServerProviderUpdateError } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { ServerProviderUpdateError } from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -21,18 +21,18 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { HttpClient, HttpClientResponse } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
 
 import * as ProviderRegistry from "./ProviderRegistry.ts";
 import * as ModelManifest from "./ModelManifest.ts";
 import * as ProviderMaintenanceRunner from "./providerMaintenanceRunner.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
 import {
   enrichProviderSnapshotWithVersionAdvisory,
   makeProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 const isServerProviderUpdateError = Schema.is(ServerProviderUpdateError);
 
 const CODEX_DRIVER = ProviderDriverKind.make("codex");

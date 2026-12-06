@@ -9,12 +9,12 @@
 // every chat on every computer, a pool of connections to the other runtimes, and each open chat's feed, read from
 // whichever source holds it now (its runtime, Cloud's copy, this device's cache).
 
-import type { CavemanDesktop } from "@caveman-app/desktop/bridge";
-import { ConnectionClosed, connect, SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import { connectDirect } from "@caveman-app/session-protocol/direct";
-import { hasSeveralSources, workspaceSources, type EngineDescriptor, type InboxAction, type Project, type PullRequest, type RuntimeHello, type Settings, type Workspace, type WorkspaceInbox } from "@caveman-app/session-protocol";
+import type { CavemanDesktop } from "@ferryman/desktop/bridge";
+import { ConnectionClosed, connect, SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import { connectDirect } from "@ferryman/session-protocol/direct";
+import { hasSeveralSources, workspaceSources, type EngineDescriptor, type InboxAction, type Project, type PullRequest, type RuntimeHello, type Settings, type Workspace, type WorkspaceInbox } from "@ferryman/session-protocol";
 import { createContext, use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { withoutChief } from "./chief-model.ts";
 import { applyInbox } from "./inbox-state.ts";
 import type { ComputerKind, PullRequestView, WorkspaceState, WorkspaceView } from "./model.ts";

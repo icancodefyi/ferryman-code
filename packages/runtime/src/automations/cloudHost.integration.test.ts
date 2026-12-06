@@ -8,7 +8,7 @@
 // does not check fails its run with result_invalid. An interrupt mail stops a run: its record says cancelled.
 import * as path from "node:path";
 
-import { ProjectId } from "@caveman-app/protocol";
+import { ProjectId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

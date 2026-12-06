@@ -1,6 +1,6 @@
-import type { ChiefAvatar } from "@caveman-app/session-protocol";
-import type { MascotCharacter, MascotPose } from "@caveman-app/ui/mascot/poses";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
+import type { ChiefAvatar } from "@ferryman/session-protocol";
+import type { MascotCharacter, MascotPose } from "@ferryman/ui/mascot/poses";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
 
 /** A runtime from before several Chiefs has no profile: its one Chief is the caveman. */
 export const DEFAULT_AVATAR: ChiefAvatar = { character: "caveman", tone: "medium-light" };

@@ -3,7 +3,7 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { IgnoreMatcher } from "@caveman-app/shared/ignorePaths";
+import type { IgnoreMatcher } from "@ferryman/shared/ignorePaths";
 import * as Effect from "effect/Effect";
 
 import type * as GitVcsDriver from "../vcs/GitVcsDriver.ts";

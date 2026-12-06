@@ -23,9 +23,9 @@ import {
   EnvironmentThemeFile,
   EnvironmentThemeId,
   environmentThemeFileHasColors,
-} from "@caveman-app/protocol";
-import { fromJsonStringPretty, fromLenientJson } from "@caveman-app/shared/schemaJson";
-import { BUILT_IN_THEME_IDS, UNPUBLISHABLE_THEME_IDS } from "@caveman-app/shared/themePalettes";
+} from "@ferryman/protocol";
+import { fromJsonStringPretty, fromLenientJson } from "@ferryman/shared/schemaJson";
+import { BUILT_IN_THEME_IDS, UNPUBLISHABLE_THEME_IDS } from "@ferryman/shared/themePalettes";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as DateTime from "effect/DateTime";
@@ -36,7 +36,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import { Argument, Command, Flag } from "effect/cli";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 import * as ServerConfig from "../config.ts";
 import {
   MAX_THEME_FILE_BYTES,

@@ -6,7 +6,7 @@
 // A board that is the person's own lists only what is real there: Account, Appearance, Models & keys, Computers and
 // About. General, Notifications, Chiefs and Caveman MCP are the scripted world's until the phone can send what they
 // set to a computer (`scriptedOnly`): a control that changes nothing is not shown.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 
 export type SectionId = "account" | "general" | "notifications" | "appearance" | "chief" | "models" | "caveman-mcp" | "computers" | "about";
 

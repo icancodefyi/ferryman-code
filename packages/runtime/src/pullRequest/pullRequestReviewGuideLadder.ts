@@ -19,9 +19,9 @@ import type {
   PullRequestActor,
   PullRequestReviewGuideStop,
   ServerProvider,
-} from "@caveman-app/protocol";
-import type { ReviewGuideGenerationResult } from "@caveman-app/engine-core/server/textGeneration";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import type { ReviewGuideGenerationResult } from "@ferryman/engine-core/server/textGeneration";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 
 import { clampExcerpt, headerPath, type ReviewGuideChange } from "./pullRequestReviewGuideNormalize.ts";
 

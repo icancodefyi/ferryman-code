@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/codexModelCatalog.test.ts @ ab3a3cd1.
 import { assert, describe, it } from "@effect/vitest";
-import type { ServerProviderModel } from "@caveman-app/protocol";
-import type * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
+import type { ServerProviderModel } from "@ferryman/protocol";
+import type * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
 
 import { applyCodexModelCatalog } from "./codexModelCatalog.ts";
 

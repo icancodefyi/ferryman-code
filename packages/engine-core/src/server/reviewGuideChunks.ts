@@ -9,7 +9,7 @@
 import type {
   PullRequestReviewGuideExcerpt,
   PullRequestReviewGuideNote,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 export interface ReviewGuideChunkLine {
   /** The raw diff line, marker first. */

@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-pi/src/server/adapter.ts @ 13aa882c22.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
-import { readToolOutputImage } from "@caveman-app/shared/toolOutput";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
+import { readToolOutputImage } from "@ferryman/shared/toolOutput";
 import * as Predicate from "effect/Predicate";
 import {
   defaultInstanceIdForDriver,
@@ -23,7 +23,7 @@ import {
   type ProviderApprovalDecision,
   type ProviderInstanceId,
   type OrchestrationV2ProviderTurnTokenUsage,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { PiSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -40,26 +40,26 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { providerMessageTextWithAttachmentPaths } from "@caveman-app/engine-core/server/attachmentPrompt";
-import { mcpToolPresentation } from "@caveman-app/engine-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { providerMessageTextWithAttachmentPaths } from "@ferryman/engine-core/server/attachmentPrompt";
+import { mcpToolPresentation } from "@ferryman/engine-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import { parsePiCompactCommand, type PiCompactCommand } from "./commands.ts";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@caveman-app/engine-core/server/failure";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+} from "@ferryman/engine-core/server/failure";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import {
   makePiRpcConnection,
   parsePiModelSlug,
@@ -76,7 +76,7 @@ import {
 } from "./mcpInjection.ts";
 import { PI_FILE_CHANGE_TOOLS } from "./mcpExtensionSource.ts";
 import { piFailureMessage } from "./failureMessage.ts";
-import { isProviderNativeImageAttachment } from "@caveman-app/engine-core/server/attachmentPrompt";
+import { isProviderNativeImageAttachment } from "@ferryman/engine-core/server/attachmentPrompt";
 
 export const PI_PROVIDER = ProviderDriverKind.make("pi");
 const PI_DRIVER_KIND = PI_PROVIDER;

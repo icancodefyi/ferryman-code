@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { agentRequestId, CLOUD_REQUEST_ID_MAX, handedOnAgent } from "./handlers.ts";

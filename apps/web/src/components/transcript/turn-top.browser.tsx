@@ -5,9 +5,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
-import { Conversation, conversationTuning, DEFAULT_TUNING, tune, type ConversationHandle, type ConversationTuning } from "@caveman-app/ui/ai/conversation";
-import { Button } from "@caveman-app/ui/components/button";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { Conversation, conversationTuning, DEFAULT_TUNING, tune, type ConversationHandle, type ConversationTuning } from "@ferryman/ui/ai/conversation";
+import { Button } from "@ferryman/ui/components/button";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { SectionHeader } from "../../panels/chrome.tsx";
 import { Transcript } from "../Transcript.tsx";
 import { RuntimeContext, type RuntimeContextValue } from "../../state/runtime.tsx";

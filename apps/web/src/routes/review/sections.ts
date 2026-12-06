@@ -2,7 +2,7 @@
 // files it names; a file whose hunks belong to several stops is split, and each piece says which it is ("1 of 3").
 // What no stop claims ends in "Everything else", code before tests before lockfiles. Without a tour the sections are
 // those three kinds. Pure: no React, no wire.
-import type { PrGuideStop } from "@caveman-app/session-protocol";
+import type { PrGuideStop } from "@ferryman/session-protocol";
 import { contextRows, gapBefore, hunksOf, type Hunk } from "../../panels/diff/hunks.ts";
 import type { DiffFile, DiffLine } from "../../panels/diff/parsePatch.ts";
 import { fileKind, isSkimStop, type FileKind } from "./model.ts";

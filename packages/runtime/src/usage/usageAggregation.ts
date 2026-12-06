@@ -19,9 +19,9 @@ import type {
   UsageDay,
   UsageResolution,
   UsageTokenTotals,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import { EMPTY_TOTALS, type UsageRecord } from "@caveman-app/engine-core/server/usage";
+import { EMPTY_TOTALS, type UsageRecord } from "@ferryman/engine-core/server/usage";
 import { cacheSavingsUsd, priceUsage, type RateTable } from "./usagePricing.ts";
 
 /**

@@ -6,8 +6,8 @@ import {
   formatTrace,
   type Action,
   type AsyncSpec,
-} from "@caveman-app/model-check";
-import { Gates, openHarness, type Harness } from "@caveman-app/model-check/effect";
+} from "@ferryman/model-check";
+import { Gates, openHarness, type Harness } from "@ferryman/model-check/effect";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 

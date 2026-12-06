@@ -1,7 +1,7 @@
 /**
  * Model check of EventSink's delivery promise over every schedule of two or three writers and one or two subscribers.
  *
- * The real EventSink and stores run on a real SQLite file inside an @caveman-app/model-check harness, either through
+ * The real EventSink and stores run on a real SQLite file inside an @ferryman/model-check harness, either through
  * SqlitePersistence.layerFromPath (the production layer: WAL, reader worker, checkpoint worker) or through the
  * single-connection client layerMemory uses. Gates sit only in test wrappers around real services:
  *   - a writer parks before it starts, and inside EventStore.publishCommitted: after its COMMIT, before any
@@ -33,7 +33,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   type Action,
   type AsyncSpec,
@@ -44,9 +44,9 @@ import {
   macrotask,
   replay,
   type Verdict,
-} from "@caveman-app/model-check";
-import { Gates, gate, openHarness, type Harness } from "@caveman-app/model-check/effect";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+} from "@ferryman/model-check";
+import { Gates, gate, openHarness, type Harness } from "@ferryman/model-check/effect";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

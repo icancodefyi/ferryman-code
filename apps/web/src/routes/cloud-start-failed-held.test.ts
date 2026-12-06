@@ -2,8 +2,8 @@
 // again or discard it (PendingCloudStart). The Cloud-hosted client names it on whichever computer the tab is on, and
 // no other start in Cloud (the front door's New, Review's Ask) takes its place.
 import { buttons, click, render, settle } from "./dom.test-support.ts";
-import type { PrDetail } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { PrDetail } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";

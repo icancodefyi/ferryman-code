@@ -1,5 +1,5 @@
-import type { CodexArtifactTemplate } from "@caveman-app/shared/codexArtifactTemplates";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import type { CodexArtifactTemplate } from "@ferryman/shared/codexArtifactTemplates";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 
 type UseTemplate = (template: CodexArtifactTemplate) => void;

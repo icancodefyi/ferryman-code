@@ -19,7 +19,7 @@ import type { Api, Model } from "@earendil-works/pi-ai";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 
 import { CHATGPT_PLAN_PROVIDER, CREDITS_PROVIDER } from "./credits.ts";
-import { modelLine, newestOfFamilies } from "@caveman-app/engine-core/server/modelLine";
+import { modelLine, newestOfFamilies } from "@ferryman/engine-core/server/modelLine";
 import { factsFor, isDeprecated, newerModels } from "./modelsDev.ts";
 
 /** A non-secret setting a provider needs besides its key, handed to pi-ai as the credential's env. */

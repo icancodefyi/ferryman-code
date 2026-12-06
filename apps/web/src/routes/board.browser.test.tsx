@@ -1,6 +1,6 @@
 // A Chief's board in a page of its own (/chief/:id/board), opened from the Chief's ⋯ in the sidebar's Chiefs or by its
 // address: its own items alone, without its conversation or Work panel, its name in the bar and Chat back to it.
-import type { ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefItem } from "@ferryman/session-protocol";
 import { expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

@@ -5,17 +5,17 @@
 // diff change, when the window regains focus, and on Refresh; a reload
 // keeps every unchanged file's object, so only changed files re-render.
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { Icon, ArrowDown01Icon, ListTreeIcon, RefreshCwIcon, TextWrapIcon, FoldVerticalIcon, UnfoldVerticalIcon, FileDiffIcon } from "@caveman-app/ui/icons/huge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { Icon, ArrowDown01Icon, ListTreeIcon, RefreshCwIcon, TextWrapIcon, FoldVerticalIcon, UnfoldVerticalIcon, FileDiffIcon } from "@ferryman/ui/icons/huge";
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useRuntimeClient, useSession } from "../../state/runtime.tsx";
 import { BarButton, QuietButton, SurfaceBar, SurfaceEmpty } from "../chrome.tsx";
 import type { SurfaceProps } from "../registry.ts";
 import { openSurface } from "../store.ts";
 import { usePanelWorkspace } from "../workspace.ts";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { useFileRefActions } from "../files/FileChip.tsx";
 import { useFileMenu } from "../files/FileMenu.tsx";
 import { FileDiff, splitPath, type Review } from "./FileDiff.tsx";
@@ -28,7 +28,7 @@ import { StepDiff } from "./StepDiff.tsx";
 import { useActionRuns, useActionsList } from "../../state/actions.ts";
 import { ACTION_ICONS } from "../actions/icons.ts";
 import { runInTerminal } from "../terminal/run.ts";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { arriveMotion } from "@ferryman/ui/motion";
 import { SourceHeading, useChatSources } from "../../components/sources/parts.tsx";
 import { groupChanges, type ChatSources } from "../../state/sources.ts";
 import { OpenWakeLine, useOpenWake } from "../../components/cloud/OpenWake.tsx";

@@ -3484,7 +3484,7 @@ export type OrchestrationV2SubscribeCommandOutputInput =
  * lines the tail hides behind the window, cursor, style, and the blank lines
  * that keep fixed output out of the window), so it can run up to twice the
  * tail size, and `append` carries raw chunks. Clients must feed both
- * through `appendTerminalOutput` from `@caveman-app/shared/terminalOutput`.
+ * through `appendTerminalOutput` from `@ferryman/shared/terminalOutput`.
  * The stream ends after a frame with `running: false`.
  */
 export const OrchestrationV2CommandOutputFrame = Schema.Struct({

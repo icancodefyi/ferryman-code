@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ProjectCloneTracker.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
 import {
   OrchestrationDispatchCommandError,
   ProjectId,
   projectCloneProgressSummary,
   SourceControlRepositoryError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

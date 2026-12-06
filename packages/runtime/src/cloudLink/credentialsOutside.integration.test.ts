@@ -26,10 +26,10 @@ import * as v8 from "node:v8";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
-import { ThreadId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
+import { ThreadId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

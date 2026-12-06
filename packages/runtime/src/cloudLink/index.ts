@@ -10,7 +10,7 @@ import type { HeartbeatRepo } from "./heartbeatRepos.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { remoteControlOn, type CallDelivery } from "@caveman-app/session-protocol";
+import { remoteControlOn, type CallDelivery } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

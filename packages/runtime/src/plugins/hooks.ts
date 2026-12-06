@@ -13,9 +13,9 @@
  */
 import { spawn } from "node:child_process";
 
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { posixShellCommand } from "@caveman-app/shared/posixShell";
-import type { RuntimeHooks } from "@caveman-app/engine-core/server/SessionPlugins";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import { posixShellCommand } from "@ferryman/shared/posixShell";
+import type { RuntimeHooks } from "@ferryman/engine-core/server/SessionPlugins";
 
 import { toolsCommand, toolsSocket } from "../cloudLink/tools.ts";
 import type { PluginBundle } from "./resolve.ts";

@@ -3,14 +3,14 @@
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { MemoryRouter } from "react-router";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { Transcript } from "../Transcript.tsx";
 import { RuntimeContext, type RuntimeContextValue } from "../../state/runtime.tsx";
 import type { Artifact, ToolItem, TranscriptItem } from "../../state/transcript-model.ts";
 import { ChiefActionsProvider, ChiefToolCards, isChiefTool, type ChiefActions } from "../../routes/chief-cards.tsx";
 import { chiefCards } from "../../state/chief-model.ts";
-import { DISCLOSURE_MS } from "@caveman-app/ui/ai/disclosure";
+import { DISCLOSURE_MS } from "@ferryman/ui/ai/disclosure";
 import { setLiveSteps } from "../../state/live-steps.ts";
 import "../../styles.css";
 

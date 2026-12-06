@@ -1,5 +1,5 @@
 // The desktop tool acts as the calling thread while its run is live: its chat is the one the person is asked in.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import type { DesktopError } from "../../../session-protocol/desktop.ts";

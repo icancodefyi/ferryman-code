@@ -1,6 +1,6 @@
 // memory_sql (docs/memory.md "How agents meet it"): this user's long-term
 // memory, read-only, on a per-session copy in the memory sandbox.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

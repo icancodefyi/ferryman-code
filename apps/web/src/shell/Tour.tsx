@@ -3,10 +3,10 @@
 // it (startTour: Show me around in the first run, Help > Show the Tour opening /tour, the shortcut sheet's link).
 // docs/ "Tour".
 
-import { Button } from "@caveman-app/ui/components/button";
-import { Keycap, menuSurface } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
+import { Button } from "@ferryman/ui/components/button";
+import { Keycap, menuSurface } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Navigate } from "react-router";
 import { funnelStep } from "../state/desktop.ts";

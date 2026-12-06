@@ -3,15 +3,15 @@ import {
   ACCESS_MODES,
   DEFAULT_ACCESS,
   type AccessMode,
-} from "@caveman-app/ui/components/access-picker";
+} from "@ferryman/ui/components/access-picker";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@caveman-app/ui/components/select";
-import { Switch } from "@caveman-app/ui/components/switch";
+} from "@ferryman/ui/components/select";
+import { Switch } from "@ferryman/ui/components/switch";
 import { DesktopAppSettings } from "../../components/DesktopAppSettings.tsx";
 import { showOpenSourceCredits } from "../../components/OpenSourceCredits.tsx";
 import { useRuntimeSelector } from "../../state/runtime.tsx";

@@ -1,4 +1,4 @@
-import type { Result, Settings } from "@caveman-app/session-protocol";
+import type { Result, Settings } from "@ferryman/session-protocol";
 
 export type LidSummary = Result<"cloud.lid.summary">;
 type LidChat = LidSummary["chats"][number];

@@ -10,10 +10,10 @@ import {
   type ProcessExit,
   type SpawnedMspConnection,
 } from "@muse-code/sdk";
-import type { RuntimeMode } from "@caveman-app/protocol";
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
+import type { RuntimeMode } from "@ferryman/protocol";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
 import * as Effect from "effect/Effect";
 
 export interface MuseSdkHost {

@@ -3,7 +3,7 @@
 // and offers nothing that would add, replace or delete one. It says where that is done.
 import { mount, settle } from "./settings/browser.fixture.ts";
 
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 

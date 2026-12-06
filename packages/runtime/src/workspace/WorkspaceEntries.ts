@@ -19,12 +19,12 @@ import type {
   ProjectSearchContentsResult,
   ProjectSearchEntriesInput,
   ProjectSearchEntriesResult,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { isExplicitRelativePath, isWindowsAbsolutePath } from "@caveman-app/shared/path";
-import { normalizeSearchQuery } from "@caveman-app/shared/searchRanking";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { isExplicitRelativePath, isWindowsAbsolutePath } from "@ferryman/shared/path";
+import { normalizeSearchQuery } from "@ferryman/shared/searchRanking";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as WorkspacePaths from "./WorkspacePaths.ts";
 import * as WorkspaceSearchIndex from "./WorkspaceSearchIndex.ts";

@@ -1,4 +1,4 @@
-import type { ServerProvider } from "@caveman-app/protocol";
+import type { ServerProvider } from "@ferryman/protocol";
 import { describe, expect, test } from "vitest";
 
 import { BUNDLED_CLAUDE_MODEL_CATALOG, resolveClaudeModelsForVersion, resolveClaudeUpdateRequiredModels } from "../provider/ClaudeModelCatalog.ts";

@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/acp/AntigravityProtocol.test.ts @ 13aa882c22.
 import { describe, expect, it } from "vitest";
 import * as Schema from "effect/Schema";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import * as AcpWireSchema from "@caveman-app/effect-acp/schema-v1";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import * as AcpWireSchema from "@ferryman/effect-acp/schema-v1";
 
 import {
   extractAntigravityUserInputQuestion,
@@ -22,7 +22,7 @@ import {
 import {
   mergeToolCallState,
   parseSessionUpdateEvent,
-} from "@caveman-app/provider-acp/server/runtimeModel";
+} from "@ferryman/provider-acp/server/runtimeModel";
 
 const isSessionNotification = Schema.is(AcpWireSchema.SessionNotification);
 

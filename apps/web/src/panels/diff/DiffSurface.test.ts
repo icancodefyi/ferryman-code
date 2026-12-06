@@ -2,7 +2,7 @@
 // switch whose fs.diff is slow or fails, and what saving and removing line comments keeps. Each file's diff is a
 // marker carrying the tab's review callbacks; the chat's session is a fixed view with four turns.
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

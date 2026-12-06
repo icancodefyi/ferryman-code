@@ -1,4 +1,4 @@
-import type { Client } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol";
 import { afterEach, expect, test, vi } from "vitest";
 import { WorkingSet } from "../src/keepAwake.ts";
 import { runtimeClient, type Endpoint } from "../src/runtimeClient.ts";

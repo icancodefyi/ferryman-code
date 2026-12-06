@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import type { GitBranchPullRequest } from "../git/GitManager.ts";
-import type { ThreadPullRequestLink } from "@caveman-app/protocol";
+import type { ThreadPullRequestLink } from "@ferryman/protocol";
 import { followLinkedPullRequest, pullRequestOf, pullRequestOfLink, samePullRequest, unmergedOf, withPullRequest, withUnmerged } from "./pullRequests.ts";
 
 const found = (over: Partial<GitBranchPullRequest>): GitBranchPullRequest =>

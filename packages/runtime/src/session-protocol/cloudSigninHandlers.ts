@@ -6,7 +6,7 @@ import * as os from "node:os";
 
 import * as Effect from "effect/Effect";
 
-import type { CloudStatus, Settings } from "@caveman-app/session-protocol";
+import type { CloudStatus, Settings } from "@ferryman/session-protocol";
 
 import {
   accountSignOut,

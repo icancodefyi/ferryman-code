@@ -9,13 +9,13 @@ import * as Schema from "effect/Schema";
 import {
   SourceControlProviderKind as SourceControlProviderKindSchema,
   type SourceControlProviderKind,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 const FALLBACK_COOLDOWN = Duration.seconds(30);
 const MAX_FALLBACK_COOLDOWN = Duration.minutes(15);
 
 export const CredentialScope = Context.Reference<string>(
-  "@caveman-app/source-control-core/server/SourceControlRateLimit/CredentialScope",
+  "@ferryman/source-control-core/server/SourceControlRateLimit/CredentialScope",
   {
     defaultValue: () => "",
   },
@@ -27,7 +27,7 @@ export const CredentialScope = Context.Reference<string>(
  * on a change request should not be refused because a background read exhausted the quota.
  */
 export const Interactive = Context.Reference<boolean>(
-  "@caveman-app/source-control-core/server/SourceControlRateLimit/Interactive",
+  "@ferryman/source-control-core/server/SourceControlRateLimit/Interactive",
   { defaultValue: () => false },
 );
 
@@ -83,7 +83,7 @@ export class SourceControlRateLimit extends Context.Service<
     ) => Effect.Effect<number | undefined>;
     readonly recordSuccess: (input: RateLimitLease) => Effect.Effect<void>;
   }
->()("@caveman-app/source-control-core/server/SourceControlRateLimit") {}
+>()("@ferryman/source-control-core/server/SourceControlRateLimit") {}
 
 function normalizedKey(key: RateLimitKey, scope: string): string {
   return `${key.provider}\0${key.host.trim().toLowerCase()}\0${scope}`;

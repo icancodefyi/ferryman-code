@@ -1,6 +1,6 @@
 // The Review page's pure logic: how the queue groups, which diff rows an excerpt shows, which files a reader can
 // skim, and what a spawned agent is told. No React, no wire calls.
-import type { PrGuide, PrGuideStop, PrSummary } from "@caveman-app/session-protocol";
+import type { PrGuide, PrGuideStop, PrSummary } from "@ferryman/session-protocol";
 import type { DiffLine } from "../../panels/diff/parsePatch.ts";
 
 /** A pull request: through a project of ours; `repo`/`host` when it lives in another repository on that host. */

@@ -8,8 +8,8 @@
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { isProviderSendTurnSupportedImageMimeType } from "@caveman-app/protocol";
-import type { ChiefProof, ChiefProofImage } from "@caveman-app/session-protocol";
+import { isProviderSendTurnSupportedImageMimeType } from "@ferryman/protocol";
+import type { ChiefProof, ChiefProofImage } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { resolveAttachmentPath } from "../attachmentStore.ts";

@@ -3,7 +3,7 @@
 // engines' own usage events: dollars where the turn was priced, tokens and turns always. A turn on a
 // subscription login has no price, so only the token and turn caps can hold for it (§9.6), and the
 // record says so through its billing. Nothing here is inferred.
-import type { BudgetLimits } from "@caveman-app/automations";
+import type { BudgetLimits } from "@ferryman/automations";
 
 import { NO_COST, addCost, type Cost } from "./machine.ts";
 

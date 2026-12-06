@@ -2,15 +2,15 @@
 // @effect-diagnostics nodeBuiltinImport:off - plain local servers stand in for LAN services.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   HTML_RENDER_MEASURE_FONTS,
   HTML_RENDER_MEASURE_WIDTHS,
   HTML_RENDER_DECK_TOKENS,
   htmlRenderTheme,
-} from "@caveman-app/shared/htmlRender";
+} from "@ferryman/shared/htmlRender";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

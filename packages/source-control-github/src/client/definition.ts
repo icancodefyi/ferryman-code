@@ -13,7 +13,7 @@ import {
   pullRequestHostOf,
   SourceControlProviderKind,
   TrimmedNonEmptyString,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
@@ -21,7 +21,7 @@ import {
   isChangeRequestInProjectRepository,
   isChangeRequestOnProjectHost,
   isChangeRequestPath,
-} from "@caveman-app/source-control-core/client/definition";
+} from "@ferryman/source-control-core/client/definition";
 
 const CHECKOUT_COMMAND = /^gh\s+pr\s+checkout\s+(.+)$/i;
 const CHANGE_REQUEST_REFERENCE =

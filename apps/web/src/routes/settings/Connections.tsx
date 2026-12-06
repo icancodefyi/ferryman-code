@@ -1,21 +1,21 @@
 // Settings > Models & keys, "sign in once": the rows of an agent's plans and keys that work everywhere (kept in
 // Caveman Cloud), connecting a plan, and what a page with no Mac app behind it shows in its place.
 // The words and the states are connections-model.ts; the runtime's side is the Session Protocol's "Sign in once".
-import type { EngineAccount, EngineDescriptor } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Input } from "@caveman-app/ui/components/input";
-import { VendorMark } from "@caveman-app/ui/components/model-picker";
-import { Icon, DragDropVerticalIcon, MoreHorizontalIcon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Input } from "@ferryman/ui/components/input";
+import { VendorMark } from "@ferryman/ui/components/model-picker";
+import { Icon, DragDropVerticalIcon, MoreHorizontalIcon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   useCallback,
   useEffect,

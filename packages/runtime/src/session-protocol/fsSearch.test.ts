@@ -2,7 +2,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type Params } from "@caveman-app/session-protocol";
+import { connect, type Params } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { createReady, git, makeConfig, makeRepo, MODEL, startRuntime, tempRoot } from "./testHarness.ts";

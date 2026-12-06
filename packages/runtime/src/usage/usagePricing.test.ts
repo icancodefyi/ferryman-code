@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/usage/usagePricing.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
 
-import type { UsageSpeed } from "@caveman-app/engine-core/server/usage";
+import type { UsageSpeed } from "@ferryman/engine-core/server/usage";
 import {
   cacheSavingsUsd,
   createOverrideRateTable,

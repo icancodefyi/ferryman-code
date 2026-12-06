@@ -1,6 +1,6 @@
 // A server Claude Agent leaves out of new chats because it timed out connecting (mcp.skipped), with Retry (mcp.retry).
-import { Button } from "@caveman-app/ui/components/button";
-import { Tag } from "@caveman-app/ui/components/tag";
+import { Button } from "@ferryman/ui/components/button";
+import { Tag } from "@ferryman/ui/components/tag";
 
 /** The key Claude Agent knows a server by (the runtime's resolve.ts): a personal one's name, a plugin's `<plugin>__<server>`. */
 export const serverKey = (name: string) => name.replace(/[^A-Za-z0-9_-]/g, "_");

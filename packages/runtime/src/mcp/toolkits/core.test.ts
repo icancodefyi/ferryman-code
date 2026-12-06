@@ -22,8 +22,8 @@ import {
   TurnItemId,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadShell,
-} from "@caveman-app/protocol";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+} from "@ferryman/protocol";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import * as Effect from "effect/Effect";
 import * as TestClock from "effect/testing/TestClock";
 import * as Layer from "effect/Layer";
@@ -84,8 +84,8 @@ import {
   resolveCavemanMcpToolDefinition,
   resolveCavemanMcpToolPresentation,
   resolveCavemanMcpToolSummaryAction,
-} from "@caveman-app/shared/cavemanMcpToolPresentation";
-import { htmlRenderFromToolItem } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/cavemanMcpToolPresentation";
+import { htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 
 const decodeMcpAttachmentInput = Schema.decodeUnknownEffect(McpAttachmentInput);
 const decodeThreadReadResult = Schema.decodeUnknownEffect(OrchestratorMcpThreadReadResult);

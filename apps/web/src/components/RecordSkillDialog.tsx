@@ -1,10 +1,10 @@
-import type { Client } from "@caveman-app/session-protocol/client";
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
+import type { Client } from "@ferryman/session-protocol/client";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
 import { useEffect, useState } from "react";
 import { Segmented } from "../routes/settings/rows.tsx";
 import { requestId, useRuntimeSelector } from "../state/runtime.tsx";
-import { Icon, NoteAddIcon, FileTextIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, NoteAddIcon, FileTextIcon } from "@ferryman/ui/icons/huge";
 
 type Recorded = { readonly name: string; readonly path: string; readonly markdown: string };
 const record = (client: Client, params: { request_id: string; session_id: string; scope: "me" | "project"; project_id?: string; name?: string; note?: string }): Promise<Recorded> =>

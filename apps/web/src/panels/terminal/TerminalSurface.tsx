@@ -11,13 +11,13 @@
 // or attach, once per connection). A reconnect re-attaches into the same
 // xterm, so focus, size and the hidden tabs' grids survive it.
 
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import { cn } from "@ferryman/ui/lib/cn";
 import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
-import { Icon, Add01Icon, Delete02Icon, EraserIcon, Undo02Icon } from "@caveman-app/ui/icons/huge";
+import { Icon, Add01Icon, Delete02Icon, EraserIcon, Undo02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { BarButton, IS_MAC, matchesChord, QuietButton, SurfaceEmpty } from "../chrome.tsx";

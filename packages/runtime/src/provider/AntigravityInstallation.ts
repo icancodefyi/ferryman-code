@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/AntigravityInstallation.ts @ 13aa882c22.
 // @effect-diagnostics nodeBuiltinImport:off - Effect has no incremental digest or free-space query.
 import * as EffectNodeStream from "@effect/platform-node/NodeStream";
-import { ProviderDriverKind, type ProviderInstallState } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@caveman-app/shared/nodeRuntime";
+import { ProviderDriverKind, type ProviderInstallState } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@ferryman/shared/nodeRuntime";
 import * as Clock from "effect/Clock";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -25,7 +25,7 @@ import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
 import * as ServerConfig from "../config.ts";
 import { openZipArchive } from "../zipArchive.ts";

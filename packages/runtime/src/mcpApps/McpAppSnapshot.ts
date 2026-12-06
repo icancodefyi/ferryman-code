@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcpApps/McpAppSnapshot.ts @ ab3a3cd1.
-import type { ThreadId } from "@caveman-app/protocol";
+import type { ThreadId } from "@ferryman/protocol";
 import {
   injectMcpAppCsp,
   MCP_APP_MAX_HTML_BYTES,
@@ -8,7 +8,7 @@ import {
   readMcpAppCsp,
   readMcpAppPermissions,
   type McpAppReference,
-} from "@caveman-app/shared/mcpApp";
+} from "@ferryman/shared/mcpApp";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Predicate from "effect/Predicate";

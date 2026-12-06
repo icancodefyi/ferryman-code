@@ -6,8 +6,8 @@
 //   person's runtimes through the relay with their Cloud session cookie (same
 //   origin, HttpOnly); no bearer is ever readable by these scripts. Such a
 //   window has no computer of its own and nobody picks one (sync/web-window.ts).
-import { publicCredits, publicOffer, type AccountSummary, type CloudAccount, type CloudComputerRow, type CloudStatus, type Project } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { publicCredits, publicOffer, type AccountSummary, type CloudAccount, type CloudComputerRow, type CloudStatus, type Project } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import type { AccountSource } from "../components/unlock-model.ts";
 import { thisComputer } from "../lib/platform.ts";
 import { resetLabel } from "../shell/plan-meter-model.ts";

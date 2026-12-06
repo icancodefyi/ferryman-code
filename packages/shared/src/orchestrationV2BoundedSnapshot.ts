@@ -2,7 +2,7 @@
 import type {
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2ThreadProjection,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 /** Local timeline rows also carry their item in `projection.turnItems`. */
 function isLocalTimelineRow(

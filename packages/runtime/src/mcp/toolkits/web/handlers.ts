@@ -1,6 +1,6 @@
 // web_search and web_fetch read for the calling thread: its caps, its links (web/provenance.ts) and its spend row
 // are the thread's. Only a credential with the `web` capability reaches them (a Caveman-engine session's).
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import { WebTools, type WebToolRefusal } from "../../../web/WebTools.ts";

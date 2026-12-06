@@ -8,8 +8,8 @@
 // &path=/settings/account opens the shell on another page (Settings with no runtime to ask), with the state's checks
 // still run.
 import "./harness-host.ts";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";

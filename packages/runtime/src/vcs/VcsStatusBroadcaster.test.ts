@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/vcs/VcsStatusBroadcaster.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, it, describe } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Cause from "effect/Cause";
@@ -23,13 +23,13 @@ import type {
   VcsStatusRemoteResult,
   VcsStatusResult,
   VcsStatusStreamEvent,
-} from "@caveman-app/protocol";
-import { GitCommandError, GitManagerError } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { GitCommandError, GitManagerError } from "@ferryman/protocol";
 
 import * as VcsStatusBroadcaster from "./VcsStatusBroadcaster.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 const TEST_EPOCH = DateTime.makeUnsafe("1970-01-01T00:00:00.000Z");
 

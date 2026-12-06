@@ -1,6 +1,6 @@
 // The same session and composer as the chat's own pane, inside any side-panel tab. The tab keeps the Chief's note
 // and its way to the full chat; SessionPane owns sending, steering, attachments, questions and the live transcript.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { Activity, useCallback } from "react";
 import { useNavigate } from "react-router";
 import { SessionPane } from "../components/pane/PaneFrame.tsx";

@@ -11,9 +11,9 @@ import type {
   PullRequestReaction,
   PullRequestReactionContent,
   PullRequestReviewThread,
-} from "@caveman-app/protocol";
-import type { ProviderChangeRequest } from "@caveman-app/source-control-core/server/PullRequestProvider";
-import { dedupeChecks } from "@caveman-app/source-control-core/server/pullRequestChecks";
+} from "@ferryman/protocol";
+import type { ProviderChangeRequest } from "@ferryman/source-control-core/server/PullRequestProvider";
+import { dedupeChecks } from "@ferryman/source-control-core/server/pullRequestChecks";
 
 export const ForgejoUser = Schema.Struct({
   login: Schema.String,

@@ -6,9 +6,9 @@ import {
   MUSE_DEFAULT_MODEL,
   ProviderInstanceId,
   type ServerProviderModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { MuseSettings } from "../settings.ts";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { createModelSelection } from "@ferryman/shared/model";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";

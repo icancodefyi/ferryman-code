@@ -1,6 +1,6 @@
 // Version skew between this client and a runtime it talks to (session-protocol revision.ts): which one, and the one
 // sentence that says what to do. Features never gate on versions; they gate on runtime.hello's capabilities.
-import { versionSkew, type RuntimeHello, type VersionSkew } from "@caveman-app/session-protocol";
+import { versionSkew, type RuntimeHello, type VersionSkew } from "@ferryman/session-protocol";
 
 /** A runtime this window talks to whose Relay does not work with this client's. */
 export interface SkewedRuntime {

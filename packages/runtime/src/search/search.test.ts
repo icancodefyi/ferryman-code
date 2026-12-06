@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 
 import { marked } from "./ChatSearch.ts";

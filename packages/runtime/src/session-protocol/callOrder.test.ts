@@ -6,8 +6,8 @@
 // Push, Open PR) keeps that order but never holds up the chat's Stop or answers.
 import * as fs from "node:fs";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";

@@ -14,7 +14,7 @@ import {
   signStop,
   type DeviceKey,
   type SessionEvent,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { LID_BUDGET_MS, onLidClose } from "../../../../apps/desktop/src/lid.ts";

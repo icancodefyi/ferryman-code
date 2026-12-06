@@ -38,7 +38,7 @@ const decodeConsumeRateLimitResetCreditResponse = Schema.decodeUnknownEffect(
   CodexRpc.CLIENT_REQUEST_RESPONSES["account/rateLimitResetCredit/consume"],
 );
 
-it.layer(NodeServices.layer)("@caveman-app/codex-app-server protocol", (it) => {
+it.layer(NodeServices.layer)("@ferryman/codex-app-server protocol", (it) => {
   it.effect("maps account usage responses to the upstream token usage schema", () =>
     Effect.gen(function* () {
       assert.strictEqual(
@@ -164,7 +164,7 @@ it.layer(NodeServices.layer)("@caveman-app/codex-app-server protocol", (it) => {
 
         const initializeParams = {
           clientInfo: {
-            name: "@caveman-app/codex-app-server-test",
+            name: "@ferryman/codex-app-server-test",
             title: "Effect Codex App Server Test",
             version: "0.0.0",
           },

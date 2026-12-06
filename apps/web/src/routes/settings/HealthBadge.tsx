@@ -1,5 +1,5 @@
-import type { EngineAccount } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { EngineAccount } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
 
 /** What a key's last test says, in a word. */
 export function HealthBadge({ account }: { account: EngineAccount }) {

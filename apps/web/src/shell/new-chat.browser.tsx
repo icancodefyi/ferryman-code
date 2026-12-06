@@ -16,9 +16,9 @@ import type {
   EnvironmentBuild,
   Project,
   ProjectSource,
-} from "@caveman-app/session-protocol";
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+} from "@ferryman/session-protocol";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router";

@@ -1,6 +1,6 @@
 // Grill tools act as the calling thread while its run is live: a round is
 // asked in that thread's session (session-protocol/grill.ts).
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import { Grill, type GrillError } from "../../../session-protocol/grill.ts";

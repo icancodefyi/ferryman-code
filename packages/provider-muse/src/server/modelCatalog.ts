@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-muse/src/server/modelCatalog.ts @ 13aa882c22.
 import type { SendUserTurnOptions } from "@muse-code/sdk";
-import { ModelCapabilities, ServerProviderModel } from "@caveman-app/protocol";
+import { ModelCapabilities, ServerProviderModel } from "@ferryman/protocol";
 import { MuseSettings } from "../settings.ts";
-import { createModelCapabilities, getProviderOptionDescriptors } from "@caveman-app/shared/model";
+import { createModelCapabilities, getProviderOptionDescriptors } from "@ferryman/shared/model";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { createMuseSdkHost, createMuseSdkHostEffect, type MuseSdkHost } from "./sdk.ts";

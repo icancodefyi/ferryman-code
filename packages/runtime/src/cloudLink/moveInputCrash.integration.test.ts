@@ -5,7 +5,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 import { allowedStream, testDevice } from "../session-protocol/devices.testkit.ts";
 import { createReady, makeRepo, MODEL, tempRoot, until } from "../session-protocol/testHarness.ts";

@@ -14,11 +14,11 @@ import * as Stream from "effect/Stream";
 import { TestClock } from "effect/testing";
 import { ChildProcessSpawner } from "effect/process";
 import * as ChildProcess from "effect/process/ChildProcess";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
 
 import * as ProcessRunner from "./processRunner.ts";
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 import { makeProcessProbe, processProbeSource } from "./testUtils/processProbe.ts";
 
 type ChildProcessCommand = {

@@ -12,7 +12,7 @@
  *
  * @module engine-core/server/ChiefSessions
  */
-import type { ProviderDriverKind, ProviderSessionId, ThreadId } from "@caveman-app/protocol";
+import type { ProviderDriverKind, ProviderSessionId, ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -70,7 +70,7 @@ export class ChiefSessions extends Context.Service<
      */
     readonly profile: (threadId: ThreadId) => Effect.Effect<ChiefProfile | undefined, Error>;
   }
->()("@caveman-app/engine-core/server/ChiefSessions") {}
+>()("@ferryman/engine-core/server/ChiefSessions") {}
 
 /** Why an engine with no Chief mode refuses a Chief's thread. */
 export const CHIEF_ENGINE_REFUSAL = "A Chief runs only on the Caveman engine, Claude Agent or Codex: this engine has its own shell and file tools.";

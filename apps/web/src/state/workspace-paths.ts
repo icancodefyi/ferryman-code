@@ -2,7 +2,7 @@
 // chat's own folder (Workspace.root_path). Engines often name files by their
 // absolute path (Claude Agent's Read and Edit, Codex's file changes), which is
 // noise on screen and which fs.read refuses (WorkspacePath is relative).
-import { isWindowsAbsolutePath, workspaceRelativeFilePath } from "@caveman-app/shared/path";
+import { isWindowsAbsolutePath, workspaceRelativeFilePath } from "@ferryman/shared/path";
 import type { Artifact } from "./transcript-model.ts";
 
 const trim = (root: string) => root.replace(/[/\\]+$/, "");

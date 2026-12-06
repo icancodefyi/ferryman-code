@@ -2,9 +2,9 @@
 // Capture imagegen content at the adapter boundary, before either can lose its images
 // to the ordinary wire compactor. No changes to generic tool/detail image transport.
 import * as fs from "node:fs/promises";
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
-import { isImageGeneration, MAX_GENERATED_IMAGES, readGeneratedImagePaths } from "@caveman-app/shared/imageGeneration";
-import { compactDynamicToolOutput } from "@caveman-app/shared/toolOutput";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
+import { isImageGeneration, MAX_GENERATED_IMAGES, readGeneratedImagePaths } from "@ferryman/shared/imageGeneration";
+import { compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 import { storeGeneratedImage } from "../../generatedImage.ts";
 import { imageMime, MAX_IMAGE_BYTES } from "../../session-protocol/mediaRead.ts";
 import type { CodexDynamicToolProjection } from "./CodexAdapterV2.ts";

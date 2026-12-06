@@ -3,7 +3,7 @@
 // file:// URL); those open in the side panel's file viewer. A link like that
 // must never reach the browser: the app is a hash-routed page, so a relative
 // href navigates the whole app away (react-router's 404).
-import { resolvePathLinkTarget } from "@caveman-app/shared/fileLinks";
+import { resolvePathLinkTarget } from "@ferryman/shared/fileLinks";
 import { isHtmlFile } from "../../panels/browser/htmlFile.ts";
 import { workspaceJoin } from "../../panels/files/tree.ts";
 import { isAbsolutePath, workspacePath } from "../../state/workspace-paths.ts";

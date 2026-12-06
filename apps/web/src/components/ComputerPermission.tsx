@@ -1,7 +1,7 @@
 // One macOS permission computer use takes, as Settings > Computer use and the
 // Computer tab show it: allowed (a check), or not yet.
-import type { ComputerAccess } from "@caveman-app/session-protocol";
-import { Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { ComputerAccess } from "@ferryman/session-protocol";
+import { Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 
 export function PermissionState({ state }: { state: ComputerAccess["accessibility"] }) {
   return state === "granted" ? (

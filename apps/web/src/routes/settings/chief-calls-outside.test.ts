@@ -4,7 +4,7 @@
 // is as it was.
 import { mount, settle } from "./browser.fixture.ts";
 
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -12,7 +12,7 @@ import { afterEach, expect, test, vi } from "vitest";
 // The drag engine's store reads `window` on load; nothing here drags.
 vi.mock("../../panes/drag.ts", () => ({}));
 // Radix's select builds a DocumentFragment, which linkedom does not construct; the voice pickers are not what runs here.
-vi.mock("@caveman-app/ui/components/select", async () => {
+vi.mock("@ferryman/ui/components/select", async () => {
   const { createElement: h } = await import("react");
   const pass = () => (p: { children?: unknown }) => h("span", null, p.children as never);
   return {

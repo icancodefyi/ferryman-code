@@ -4,8 +4,8 @@
 // Restore), Values (shared build secrets for setup; this person's values, Add from this Mac) and Builds (each
 // build, its log, Rebuild). The setup chat opens over it, its own transcript. Opens only when the person opens
 // the tab; never a cost.
-import type { Environment, EnvironmentBuild, EnvironmentVersion, Project } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { Environment, EnvironmentBuild, EnvironmentVersion, Project } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useState, type ReactNode } from "react";
 import { QuietButton, SurfaceEmpty } from "../../panels/chrome.tsx";
 import { MARK } from "../../panels/agents/states.ts";
@@ -31,7 +31,7 @@ import { requestId, useSession, useRuntimeClient, useRuntimeSelector } from "../
 import { AgentView } from "../pane/cards/AgentView.tsx";
 import { AddValue, BuildSecretForm, BuildSecrets, CiNote, DiffView, Dot, FailureNote, MissingValues, ProposalCard, ReviewCard, SavedLine, StepList, useOnMac } from "./parts.tsx";
 import { THIS_COMPUTER, thisComputer } from "../../lib/platform.ts";
-import { CloudIcon, SourceCodeIcon } from "@caveman-app/ui/icons/huge";
+import { CloudIcon, SourceCodeIcon } from "@ferryman/ui/icons/huge";
 
 const BY: Record<NonNullable<EnvironmentBuild["by"]>, string> = {
   person: "you",

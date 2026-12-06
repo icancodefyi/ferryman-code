@@ -5,7 +5,7 @@ import {
   ThreadId,
   OrchestratorMcpFailure,
   ProjectId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";

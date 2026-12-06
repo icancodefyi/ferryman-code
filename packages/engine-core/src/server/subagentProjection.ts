@@ -18,12 +18,12 @@ import type {
   ProviderTurnId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import { backgroundWorkHoldsCompletion } from "@caveman-app/shared/orchestrationV2PendingBackgroundWork";
-import { runRanAfter } from "@caveman-app/shared/orchestrationV2ThreadError";
+} from "@ferryman/protocol";
+import { backgroundWorkHoldsCompletion } from "@ferryman/shared/orchestrationV2PendingBackgroundWork";
+import { runRanAfter } from "@ferryman/shared/orchestrationV2ThreadError";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
-import { isOrchestrationV2WorkActive } from "@caveman-app/protocol";
+import { isOrchestrationV2WorkActive } from "@ferryman/protocol";
 
 function trimmed(value: string | null | undefined): string | undefined {
   const result = value?.trim();

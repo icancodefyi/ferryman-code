@@ -1,7 +1,7 @@
 // chat_wait's memory (docs/ §3 chat_wait): what changed in each chat since this
 // process last said, fed by workspace.changed (the notification the sidebar runs on) and a workspace.list on every
 // connect. A change is reported once: finished, failed, asking, answered by the person, PR opened.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 
 import { stateOf, type ChatState } from "./render.ts";
 

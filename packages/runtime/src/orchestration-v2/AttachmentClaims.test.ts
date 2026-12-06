@@ -16,7 +16,7 @@ import {
   ThreadId,
   type ChatAttachment,
   type OrchestrationV2AppThread,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

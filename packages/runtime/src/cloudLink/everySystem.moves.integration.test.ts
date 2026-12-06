@@ -6,7 +6,7 @@
 //   on Auto lands on a computer that does not run Auto for its agent (handlers.ts adopt, autoLeftNote).
 // - A chat's changes move with it: what it changed and did not commit is listed the same (git.status, fs.diff) on the
 //   computer it lands on, and again where it comes back.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { createReady, MODEL, until } from "../session-protocol/testHarness.ts";

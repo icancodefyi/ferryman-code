@@ -3,8 +3,8 @@ import type {
   OrchestrationV2CommandOutputFrame,
   TerminalAttachStreamEvent,
   TerminalEvent,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -18,8 +18,8 @@ import {
   type PullRequestReviewVerdict,
   type RepositoryIdentity,
   SourceControlProviderKind,
-} from "@caveman-app/protocol";
-import type { ChangeRequestLink } from "@caveman-app/shared/changeRequestUrl";
+} from "@ferryman/protocol";
+import type { ChangeRequestLink } from "@ferryman/shared/changeRequestUrl";
 import * as Schema from "effect/Schema";
 
 /** What a host calls a change request, e.g. `MR` and `merge request` on GitLab. */

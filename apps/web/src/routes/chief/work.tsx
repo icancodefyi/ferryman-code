@@ -3,10 +3,10 @@
 // Each piece of work is its number (CH-12), its title and the mark of where it stands, with who runs it and where;
 // work with several chats has them nested under it. A chat opens in a tab of its own, a review guide or a change
 // set's contract in this panel. Pinned: the Chief's panel always has it. Registered on import (Chief.tsx).
-import type { ChiefItem, PrDetail } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import type { ChiefItem, PrDetail } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,11 +19,11 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { MarkdownDocument } from "@caveman-app/ui/markdown/MarkdownDocument";
-import { StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { COMPUTER_KIND_ICON } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/components/dropdown-menu";
+import { MarkdownDocument } from "@ferryman/ui/markdown/MarkdownDocument";
+import { StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { COMPUTER_KIND_ICON } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   Icon,
   ArrowDown01Icon,
@@ -47,7 +47,7 @@ import {
   Clock01Icon,
   Target02Icon,
   type IconSvgElement,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
@@ -72,7 +72,7 @@ import { WorkRowShowing } from "./showing.tsx";
 import { previewChats, proofImages } from "./showing-model.ts";
 import { actionOfKey, blockedByFixedBase, chatToOpen, WORK_ACTIONS, workActions, workProject, type WorkAction } from "./work-actions.ts";
 import { baseFixed, lineParts, onlyBaseFailing, prStatus, prTone, reviewHint, untrackedChats, WORK_GROUPS, workDocs, workGroups, workKey, workNote, workPullRequest, type Work, type WorkDoc, type WorkGroup } from "./work-model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export type WorkView = "list" | "board" | "library";
 

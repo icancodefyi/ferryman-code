@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/usageLimits.ts @ 13aa882c22.
 import * as NodeSqlite from "node:sqlite";
 
-import type { ServerProviderUsageWindow } from "@caveman-app/protocol";
+import type { ServerProviderUsageWindow } from "@ferryman/protocol";
 import * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -18,8 +18,8 @@ import {
   clampPercent,
   makeUnavailableUsageLimits,
   makeUsageLimits,
-} from "@caveman-app/engine-core/server/usageLimits";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/engine-core/server/usageLimits";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const AuthFile = Schema.Struct({ "opencode-go": Schema.optionalKey(Schema.Unknown) });
 const ApiAuth = Schema.Struct({ type: Schema.Literal("api"), key: Schema.String });

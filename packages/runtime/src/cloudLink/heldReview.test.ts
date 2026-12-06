@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { HELD_DIFF_MAX, heldNotShown } from "@caveman-app/session-protocol";
+import { HELD_DIFF_MAX, heldNotShown } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { tempRoot } from "../session-protocol/testHarness.ts";

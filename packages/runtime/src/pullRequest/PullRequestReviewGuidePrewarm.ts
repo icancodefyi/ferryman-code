@@ -29,10 +29,10 @@ import type {
   PullRequestRef,
   ServerProvider,
   ServerSettings as ServerSettingsValue,
-} from "@caveman-app/protocol";
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
-import { planUsedPercent, reviewGuideWriterRank } from "@caveman-app/shared/serverSettings";
+} from "@ferryman/protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
+import { planUsedPercent, reviewGuideWriterRank } from "@ferryman/shared/serverSettings";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

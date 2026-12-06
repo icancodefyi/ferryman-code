@@ -6,8 +6,8 @@
 // report Cloud refuses for good (too large, malformed) says why. Only over
 // HTTPS, or to a Cloud on this computer (a local Caveman Cloud in development).
 // Once Cloud has it, the logs and screenshot leave this computer's outbox.
-import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@caveman-app/bug-report";
-import type { BugReportOutbox, OutboxRecord } from "@caveman-app/bug-report/node";
+import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
+import type { BugReportOutbox, OutboxRecord } from "@ferryman/bug-report/node";
 
 import { accountCall, SignedOut, type AccountStore } from "../cloudLink/account.ts";
 

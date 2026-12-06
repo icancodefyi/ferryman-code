@@ -2,8 +2,8 @@
 // one device client on each path at once, against a runtime on This Mac linked to the test Cloud (its relay on
 // loopback, the device allowed, device frames sealed on both paths). Run by hand: CAVEMAN_DIRECT_BENCH=1 vitest run
 // src/cloudLink/direct.latency.test.ts. It prints p50/p95; the real relay adds the round trips to Caveman Cloud.
-import { connect, deviceHandshake, type SessionEvent } from "@caveman-app/session-protocol";
-import { connectDirect } from "@caveman-app/session-protocol/direct";
+import { connect, deviceHandshake, type SessionEvent } from "@ferryman/session-protocol";
+import { connectDirect } from "@ferryman/session-protocol/direct";
 import { RTCPeerConnection } from "node-datachannel/polyfill";
 import { afterEach, expect, test } from "vitest";
 

@@ -1,7 +1,7 @@
 // The canary harness every secret-containment check shares (.claude/skills/secret-containment): planted secrets of
 // every shape the scrubber hides, the scrubber production hands out, and an oracle that says whether a text gives
 // any of them away. The oracle is written from 16-SECRETS.md's list of encodings, not from createScrubber's code.
-import { createScrubber, type Scrubber, type SecretEntry } from "@caveman-app/session-protocol";
+import { createScrubber, type Scrubber, type SecretEntry } from "@ferryman/session-protocol";
 
 import { chainScrubbers } from "./EgressScrub.ts";
 

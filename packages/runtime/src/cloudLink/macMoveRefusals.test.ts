@@ -1,4 +1,4 @@
-import { deviceCode } from "@caveman-app/session-protocol";
+import { deviceCode } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 
 import { testDevice } from "../session-protocol/devices.testkit.ts";

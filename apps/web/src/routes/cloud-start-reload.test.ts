@@ -2,8 +2,8 @@
 // which a reload or Back to the entry brings back: the page then says the chat started, and makes no second Cloud
 // computer and opens no second start link for the same task.
 import { page, render, settle, window as win } from "./dom.test-support.ts";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createHashRouter, RouterProvider } from "react-router";
 import { expect, test } from "vitest";

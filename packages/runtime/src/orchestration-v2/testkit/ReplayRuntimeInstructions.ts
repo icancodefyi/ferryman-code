@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts @ ab3a3cd1.
-import type { ProviderDriverKind, ProviderReplayTranscript } from "@caveman-app/protocol";
+import type { ProviderDriverKind, ProviderReplayTranscript } from "@ferryman/protocol";
 
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 
 /** Adds current runtime context to legacy prompt expectations, keeping outbound matching exact. */
 export function materializeReplayTranscriptRuntimeInstructions(

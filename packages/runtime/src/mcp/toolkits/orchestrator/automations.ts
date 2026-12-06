@@ -16,8 +16,8 @@ import {
   type LoadedAutomation,
   type ProjectCheck,
   type Scope,
-} from "@caveman-app/automations";
-import { OrchestratorMcpFailure, ProjectId } from "@caveman-app/protocol";
+} from "@ferryman/automations";
+import { OrchestratorMcpFailure, ProjectId } from "@ferryman/protocol";
 import { Tool, Toolkit } from "effect/ai";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

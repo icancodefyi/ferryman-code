@@ -31,7 +31,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { signMove, signStop, type SessionEvent } from "@caveman-app/session-protocol";
+import { signMove, signStop, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { onLidClose } from "../../../../apps/desktop/src/lid.ts";

@@ -1,13 +1,13 @@
 // Boots the runtime's Session Protocol route in-process on upstream orchestrator
 // with the Claude replay provider, and drives it with
-// @caveman-app/session-protocol's client over a real WebSocket.
+// @ferryman/session-protocol's client over a real WebSocket.
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as net from "node:net";
 import * as path from "node:path";
 
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
-import { makeProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
+import { makeProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import { afterAll, expect, test } from "vitest";
 
 import * as SessionProtocol from "./index.ts";

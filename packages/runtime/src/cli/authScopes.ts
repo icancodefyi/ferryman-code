@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/cli/authScopes.ts @ ab3a3cd1.
-import { AuthGrantScope } from "@caveman-app/protocol";
+import { AuthGrantScope } from "@ferryman/protocol";
 import { Flag } from "effect/cli";
 
 export const authScopesFlag = (defaults: ReadonlyArray<AuthGrantScope>) =>

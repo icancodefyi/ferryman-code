@@ -8,7 +8,7 @@
 //
 // Reduce Motion is followed while the app runs, not only read at launch (the foot of this file): `useReducedMotion`
 // here is the setting as it is now, and `FollowReduceMotion` hands a change on to Reanimated.
-import { duration as deckDuration, easeCurve } from "@caveman-app/ui/motion";
+import { duration as deckDuration, easeCurve } from "@ferryman/ui/motion";
 import * as Haptics from "expo-haptics";
 import { createElement, useEffect, useSyncExternalStore } from "react";
 import { AccessibilityInfo, AppState, Platform } from "react-native";

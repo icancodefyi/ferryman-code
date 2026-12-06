@@ -8,8 +8,8 @@
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 
-import type { AgentSessionImportSource } from "@caveman-app/protocol";
-import type { BuilderState, SessionEvent, Session, Workspace } from "@caveman-app/session-protocol";
+import type { AgentSessionImportSource } from "@ferryman/protocol";
+import type { BuilderState, SessionEvent, Session, Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

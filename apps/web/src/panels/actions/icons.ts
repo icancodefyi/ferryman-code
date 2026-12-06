@@ -1,6 +1,6 @@
 // An action's glyph (ProjectAction.icon), for the Actions tab and the pane menu's list.
-import type { ActionIcon } from "@caveman-app/session-protocol";
-import { Bug01Icon, CheckListIcon, FileDiffIcon, FlaskConicalIcon, HammerIcon, PlayIcon, PreferenceHorizontalIcon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
+import type { ActionIcon } from "@ferryman/session-protocol";
+import { Bug01Icon, CheckListIcon, FileDiffIcon, FlaskConicalIcon, HammerIcon, PlayIcon, PreferenceHorizontalIcon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 
 export const ACTION_ICONS: Record<ActionIcon, IconSvgElement> = {
   play: PlayIcon,

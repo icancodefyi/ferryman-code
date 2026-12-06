@@ -3,9 +3,9 @@
 // writes the file. Build with agent hands the words to a chat that writes the file with you; Use template picks one
 // of the examples, shown in the same box with its own Create. Opened by `?new` on any Automations page
 // (`?new=template` opens the examples); what is typed stays while the app runs, so closing it loses nothing.
-import type { AutomationTemplateSummary } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { clickOrigin } from "@caveman-app/ui/components/dialog";
+import type { AutomationTemplateSummary } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { clickOrigin } from "@ferryman/ui/components/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,12 +18,12 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { menuDescription } from "@caveman-app/ui/components/menu";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
-import { modalMotion, overlayMotion } from "@caveman-app/ui/motion";
+} from "@ferryman/ui/components/dropdown-menu";
+import { menuDescription } from "@ferryman/ui/components/menu";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
+import { modalMotion, overlayMotion } from "@ferryman/ui/motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import { forwardRef, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
@@ -36,7 +36,7 @@ import { BLANK_DRAFT, draftText, GITHUB, localDay, modelWord, PRESET, presetOf, 
 import { CLASS_HINT, TIMES } from "./Form.tsx";
 import { chipMark, TriggerMark } from "./marks.tsx";
 import { budgetWord, clockWord, dateWord, isCloudTemplate, NAME, slug, TEMPLATE_ORDER, type Scope } from "./model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 // ------------------------------------------------------------ what is typed
 

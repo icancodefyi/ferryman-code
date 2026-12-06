@@ -2,7 +2,7 @@
 // Bots: each comes with a name, a character, a role, a soul and the three missions its greeting offers
 // (routes/chief-welcome.tsx). The role is how a Chief is known as one of these later: once the person edits it, the
 // Chief is theirs and greets with the starters.
-import type { ChiefAvatar } from "@caveman-app/session-protocol";
+import type { ChiefAvatar } from "@ferryman/session-protocol";
 import {
   Activity01Icon,
   Bug01Icon,
@@ -17,7 +17,7 @@ import {
   Refresh01Icon,
   ShieldKeyIcon,
   type IconSvgElement,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 
 /** A mission on a ready-made Chief's "Put <name> to work" card. */
 export interface ChiefTemplateMission {

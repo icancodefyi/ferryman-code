@@ -13,14 +13,14 @@ import {
 } from "@anthropic-ai/claude-agent-sdk";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
 import {
   ProviderReplayEntry,
   type ModelSelection,
   type ProviderApprovalDecision,
   type ProviderReplayTranscript,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Duration from "effect/Duration";
@@ -39,15 +39,15 @@ import {
 } from "../../provider/Drivers/ClaudeExecutable.ts";
 import * as ClaudeAdapterV2 from "./ClaudeAdapterV2.ts";
 import { claudeTaskOutputRoot } from "./ClaudeTaskOutputTail.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { ProviderAdapterDriverCreateError } from "@caveman-app/engine-core/server/adapterDriver";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { ProviderAdapterDriverCreateError } from "@ferryman/engine-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import { randomUuidV4 } from "@caveman-app/engine-core/server/randomUuid";
+import { randomUuidV4 } from "@ferryman/engine-core/server/randomUuid";
 import {
   makeReplayServerConfig,
   type OrchestratorV2ProviderReplayHarness,
 } from "../testkit/ProviderReplayHarness.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 
 export const CLAUDE_AGENT_SDK_REPLAY_PROTOCOL = "claude-agent-sdk.query" as const;
 /** The installed Agent SDK release, read when a recording runs (its package.json is not exported). */

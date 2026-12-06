@@ -3,7 +3,7 @@
  * Pi state (sessions, settings, extensions, auth) lives in the user's own
  * `~/.pi/agent`, so continuation identity uses the default instance grouping.
  */
-import { ProviderDriverKind, type ServerProvider } from "@caveman-app/protocol";
+import { ProviderDriverKind, type ServerProvider } from "@ferryman/protocol";
 import { PiSettings } from "../settings.ts";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -12,39 +12,39 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { piUsageReader } from "./usage.ts";
 import { makePiTextGeneration } from "./textGeneration.ts";
 import { PiAdapterV2Driver, type PiAdapterV2DriverEnv } from "./adapter.ts";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 import {
   buildInitialPiProviderSnapshot,
   checkPiProviderStatus,
   discoverPiCommandsForCwd,
   enrichPiSnapshot,
 } from "./status.ts";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import type { ServerProviderDraft } from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/driver";
+import type { ServerProviderDraft } from "@ferryman/engine-core/server/snapshotProbe";
 import {
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
+} from "@ferryman/engine-core/server/instanceEnvironment";
 import {
   makeCachedProviderMaintenanceResolution,
   makePackageManagedProviderMaintenanceResolver,
   resolveProviderMaintenanceCapabilitiesEffect,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
+} from "@ferryman/engine-core/server/snapshotSettings";
 
 const decodePiSettings = Schema.decodeSync(PiSettings);
 

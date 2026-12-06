@@ -1,7 +1,7 @@
 // The pull request's bar at side-panel and page widths: every control stays inside the bar, none cut off at its edge.
 // Run the web dev server and open /src/routes/review/pr-bar.browser.html; #result says PASS or what overflowed.
-import type { Client, PrDetail } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client, PrDetail } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

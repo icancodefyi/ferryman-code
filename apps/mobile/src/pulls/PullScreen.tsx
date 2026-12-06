@@ -12,7 +12,7 @@
 // the buttons' place; once GitHub has it the page is read again and the toast says what happened. One GitHub refuses
 // says why in GitHub's own words over the buttons, and what was typed stays in its sheet (and on the phone, as a
 // chat's draft does, until it is sent).
-import type { PrDetail, PrDiscussionItem, PrSummary } from "@caveman-app/session-protocol";
+import type { PrDetail, PrDiscussionItem, PrSummary } from "@ferryman/session-protocol";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Platform, RefreshControl, Text, TextInput, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";

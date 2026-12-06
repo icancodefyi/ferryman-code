@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/resourceTelemetry/HostResources.ts @ ab3a3cd1.
 import * as NodeOS from "node:os";
-import type { HostResourcesSnapshot } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import type { HostResourcesSnapshot } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

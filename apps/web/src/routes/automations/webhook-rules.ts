@@ -2,7 +2,7 @@
 // #22234, #23282): its filters and dedupe as words, and as the rows its editor changes. Rows are checked by the
 // protocol's rules (WebhookFilter, WebhookDedupe), so what reads as valid here also saves. The runtime keeps what a
 // save leaves out.
-import { isWebhookKeyTemplate, type WebhookDedupe, type WebhookFilter } from "@caveman-app/session-protocol/protocol";
+import { isWebhookKeyTemplate, type WebhookDedupe, type WebhookFilter } from "@ferryman/session-protocol/protocol";
 
 export type Filter = typeof WebhookFilter.Type;
 export type FilterOp = Filter["op"];

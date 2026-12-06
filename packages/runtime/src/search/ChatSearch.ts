@@ -14,7 +14,7 @@
 // so a passage must hold the rare ones ("stripe") to count. By meaning: an on-device embedding of each passage
 // (Embedder.ts), so "how do we bill users" finds the Stripe checkout. The two scores fuse per passage, and a
 // chat ranks by its best place, with a little for its second and third: the place it happened, not how often.
-import type { ChatSearchPassage, ChatSearchResult, Scrubber, SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { ChatSearchPassage, ChatSearchResult, Scrubber, SessionEvent, Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

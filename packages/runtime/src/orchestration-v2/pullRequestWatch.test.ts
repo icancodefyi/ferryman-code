@@ -4,7 +4,7 @@ import {
   type PullRequestCheck,
   PullRequestComment,
   ThreadPullRequestWatch,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 
 import {

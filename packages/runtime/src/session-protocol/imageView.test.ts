@@ -2,16 +2,16 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
-import { CommandId, ThreadId } from "@caveman-app/protocol";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
-import { readProviderReplayTranscript } from "@caveman-app/engine-testing/replayTranscript";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
+import { CommandId, ThreadId } from "@ferryman/protocol";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
+import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 import { expect, test } from "vitest";
 import { CodexOrchestratorReplayHarness, layer as codexRegistry } from "../orchestration-v2/Adapters/CodexAdapterV2.testkit.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import { createReady, makeConfig, makeRepo, orchestratorOf, PROMPT, startRuntime, tempRoot, until } from "./testHarness.ts";
 
 const modelModule = new URL("../../../../apps/web/src/state/transcript.ts", import.meta.url).href;

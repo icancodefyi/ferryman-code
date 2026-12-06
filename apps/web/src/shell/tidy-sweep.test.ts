@@ -1,4 +1,4 @@
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 import {
   dismissTidy,

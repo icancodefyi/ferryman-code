@@ -13,7 +13,7 @@ import {
   ProviderTurnId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -123,7 +123,7 @@ type MessageDispatchMode = Extract<
 type NativeCommandMessage = {
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
-  readonly context?: import("@caveman-app/protocol").OrchestrationMessageContext | undefined;
+  readonly context?: import("@ferryman/protocol").OrchestrationMessageContext | undefined;
 };
 
 /** A native /compact turn. Claude Agent and Pi take instructions after it ("/compact keep the API decisions"). */

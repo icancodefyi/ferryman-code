@@ -11,9 +11,9 @@
 // (MacSteps, from state/sync/web-window.ts macSteps). Off a Mac, with no Mac of theirs signed in, it holds what the web
 // app itself does instead (webSteps): nobody is pointed at a Mac they may not have.
 
-import type { PluginSummary } from "@caveman-app/session-protocol";
-import { Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { PluginSummary } from "@ferryman/session-protocol";
+import { Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useId, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { askDevicesAgain, hideDevicesPutOff, useDevicesPutOff } from "../components/Devices.tsx";
@@ -28,7 +28,7 @@ import { cardFolded, cardSteps, hasConnection, readCardState, saveCardState, set
 import { useRuntimeClient, useRuntimeSelector, useWebWindow } from "../state/runtime.tsx";
 import { answerSyncAsk, openSyncAsk, useSyncAsk } from "../state/sync-ask.ts";
 import { canGetMacHere, DOWNLOAD_URL, macNext, macSteps, webSteps } from "../state/sync/web-window.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export function GettingStarted() {
   const { client } = useRuntimeClient();

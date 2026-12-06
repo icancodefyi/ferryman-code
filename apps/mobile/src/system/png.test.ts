@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // The faces' PNGs (png.ts, faces.ts): a real PNG that a standard decoder reads back cell for cell.
 import { inflateSync } from "node:zlib";
-import { MASCOT_SPRITES } from "@caveman-app/ui/mascot/sprites";
+import { MASCOT_SPRITES } from "@ferryman/ui/mascot/sprites";
 import { describe, expect, it } from "vitest";
 import { cellsOf, gridPng, rgb } from "./png";
 

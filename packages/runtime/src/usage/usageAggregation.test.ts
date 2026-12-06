@@ -3,7 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 
 import { resolveModelAliases, UsageAggregator } from "./usageAggregation.ts";
 import type { RateTable } from "./usagePricing.ts";
-import type { UsageRecord } from "@caveman-app/engine-core/server/usage";
+import type { UsageRecord } from "@ferryman/engine-core/server/usage";
 
 const rates: RateTable = new Map([
   [

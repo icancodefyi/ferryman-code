@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SERVER_SETTINGS, type PullRequestListResult, type ServerProvider } from "@caveman-app/protocol";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import { DEFAULT_SERVER_SETTINGS, type PullRequestListResult, type ServerProvider } from "@ferryman/protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import {
   engineActivity,

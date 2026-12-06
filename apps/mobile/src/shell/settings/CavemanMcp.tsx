@@ -2,7 +2,7 @@
 // runtime to add `caveman-code mcp` to each agent there (the runtime installs, so a phone can do it too), or the line
 // to add by hand where it can't; and every agent that has connected, with what it may do, Disconnect, and Allow again
 // on one you cut off. The client names are the outside tools' own. Never any spend. Scripted rows.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
 import { Text, View } from "react-native";

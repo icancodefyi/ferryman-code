@@ -3,7 +3,7 @@
 // attaches again each time that connection opens, while the window's own runtime never blinks. The real SyncHub,
 // runtime pool, ChatClientScope and TerminalSurface; xterm draws nothing here, and the computer's socket is a fake.
 import { document as doc } from "../../testing/dom.ts";
-import type { ConnectionState } from "@caveman-app/session-protocol/client";
+import type { ConnectionState } from "@ferryman/session-protocol/client";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
@@ -43,7 +43,7 @@ vi.mock("@xterm/xterm", () => ({
   },
 }));
 
-const { TooltipProvider } = await import("@caveman-app/ui/components/tooltip");
+const { TooltipProvider } = await import("@ferryman/ui/components/tooltip");
 const { ChatClientScope, chatClientFor, RuntimeFixture } = await import("../../state/runtime.tsx");
 const { fakeCloud, fakeRuntimeClient, runtime, summary, until } =
   await import("../../state/sync/fakes.test-support.ts");

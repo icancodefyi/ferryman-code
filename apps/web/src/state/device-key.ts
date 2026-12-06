@@ -12,9 +12,9 @@ import {
   type Bytes,
   type DeviceFamily,
   type DeviceKey,
-} from "@caveman-app/session-protocol/devices";
-import type { Params, Result } from "@caveman-app/session-protocol";
-import type { DesktopDeviceKey } from "@caveman-app/desktop/bridge";
+} from "@ferryman/session-protocol/devices";
+import type { Params, Result } from "@ferryman/session-protocol";
+import type { DesktopDeviceKey } from "@ferryman/desktop/bridge";
 
 import { indexedDbKv, type Kv } from "./sync/kv.ts";
 

@@ -10,8 +10,8 @@ import {
   ProviderInstanceId,
   SERVER_BROWSER_AUTOMATION_CLIENT_ID,
   ThreadId,
-} from "@caveman-app/protocol";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+} from "@ferryman/protocol";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

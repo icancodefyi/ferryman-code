@@ -2,7 +2,7 @@
 // in the chat a Mac keeps when it refuses to let it go. Each names the Mac it is about, never Cloud as where the chat
 // was going (Cloud only carries the move), and a refusal for want of an allowed device says which device, by its code,
 // and where to allow it: on that Mac, or on any of the person's Macs it takes approvals from (THREAT-MODEL.md).
-import { deviceCode } from "@caveman-app/session-protocol";
+import { deviceCode } from "@ferryman/session-protocol";
 
 /** A Mac's name at the start of a sentence ("that Mac", when Cloud did not say, reads "That Mac"). */
 const opening = (mac: string) => mac.charAt(0).toUpperCase() + mac.slice(1);

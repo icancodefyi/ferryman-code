@@ -1,5 +1,5 @@
-import type { PrDetail, PrGuideResult } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { PrDetail, PrGuideResult } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

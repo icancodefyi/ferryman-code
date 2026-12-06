@@ -3,7 +3,7 @@
 // the router (AppErrorBoundary: the runtime provider and what it works out from Cloud's list). A blank window on a Mac
 // is a see-through one (styles.css), so this paints its own background. The report sends nothing until the person
 // reads it and presses Send.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useRouteError } from "react-router";
 import { reportedError } from "../state/bug-report.ts";

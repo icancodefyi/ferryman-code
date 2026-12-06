@@ -33,7 +33,7 @@ import {
   ServerSettings,
   ServerSettingsError,
   type ServerSettingsPatch,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -41,7 +41,7 @@ import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Equal from "effect/Equal";
 import * as Effect from "effect/Effect";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -57,17 +57,17 @@ import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
-import { resolveSymlinkTarget } from "@caveman-app/shared/symlink";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
+import { resolveSymlinkTarget } from "@ferryman/shared/symlink";
 import * as ServerConfig from "./config.ts";
-import { type DeepPartial, deepMerge } from "@caveman-app/shared/Struct";
-import { fromJsonStringPretty, fromLenientJson } from "@caveman-app/shared/schemaJson";
+import { type DeepPartial, deepMerge } from "@ferryman/shared/Struct";
+import { fromJsonStringPretty, fromLenientJson } from "@ferryman/shared/schemaJson";
 import {
   applyServerSettingsPatch,
   deriveLegacyProjectOverrides,
   fallbackTextGenerationModelSelection,
   isModelSelectionProviderEnabled,
-} from "@caveman-app/shared/serverSettings";
+} from "@ferryman/shared/serverSettings";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import {
   readSecretFieldValues,
@@ -81,7 +81,7 @@ export {
   resolveReviewGuideModelSelection,
   reviewGuideWriters,
   resolveSourceControlWriterModelSelection,
-} from "@caveman-app/shared/serverSettings";
+} from "@ferryman/shared/serverSettings";
 
 const encodeServerSettings = Schema.encodeEffect(ServerSettings);
 const encodeServerSettingsJson = Schema.encodeUnknownEffect(fromJsonStringPretty(ServerSettings));

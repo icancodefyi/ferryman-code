@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-pi/src/server/mcpInjection.test.ts @ 13aa882c22.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 

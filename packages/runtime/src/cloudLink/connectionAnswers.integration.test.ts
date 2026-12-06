@@ -9,7 +9,7 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { connect, createScrubber, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, createScrubber, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";

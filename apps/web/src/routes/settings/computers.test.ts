@@ -8,7 +8,7 @@ vi.mock("../../panes/drag.ts", () => ({}));
 import { THIS_COMPUTER, thisComputer } from "../../lib/platform.ts";
 import type { WorkspaceView } from "../../state/model.ts";
 import { livesHere, RuntimeContext, thisComputerName, type RuntimeContextValue } from "../../state/runtime.tsx";
-import type { CloudComputerRow, EngineDescriptor } from "@caveman-app/session-protocol";
+import type { CloudComputerRow, EngineDescriptor } from "@ferryman/session-protocol";
 import { chatsOnComputer, CLOUD_FAILED, CLOUD_HELD_UP } from "../../state/cloud.ts";
 import { cloudComputersView, failedView, readChatsOnComputer } from "../../state/useCloudComputers.ts";
 import { ComputersList, ComputersSettings, LidList } from "./Computers.tsx";

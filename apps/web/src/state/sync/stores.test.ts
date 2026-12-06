@@ -1,8 +1,8 @@
 // The device stores under the sync state: the transcript cache, the outbox on the key-value store, the SSE reader,
 // the runtime pool and the sender.
-import type { Client, ConnectionState, ConnectOptions, SocketFactory } from "@caveman-app/session-protocol/client";
-import type { RuntimeHello } from "@caveman-app/session-protocol";
-import { CallNotSent, connect, memoryOutbox, SessionProtocolError, type OutboxEntry } from "@caveman-app/session-protocol/client";
+import type { Client, ConnectionState, ConnectOptions, SocketFactory } from "@ferryman/session-protocol/client";
+import type { RuntimeHello } from "@ferryman/session-protocol";
+import { CallNotSent, connect, memoryOutbox, SessionProtocolError, type OutboxEntry } from "@ferryman/session-protocol/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { ModelRuntime, SESSION, type ModelSocket } from "../../../../../packages/session-protocol/test/modelRuntime.ts";
 import { CloudError, readEvents, type CloudApi } from "./cloud-api.ts";
@@ -214,7 +214,7 @@ test("the pool reports a runtime the relay cannot reach, and gives each runtime 
   const pool = new RuntimePool({ endpoint: (id) => ({ url: `wss://cloud.test/${id}`, token: "" }), connect, outbox: (id) => kvOutbox(kv, id, onlyPage()) });
   pool.acquire("rt-1");
   expect(pool.link("rt-1")).toBe("connecting");
-  const { ConnectionClosed } = await import("@caveman-app/session-protocol/client");
+  const { ConnectionClosed } = await import("@ferryman/session-protocol/client");
   opened[0]!.onState("closed", new ConnectionClosed(4404, "runtime not connected"));
   expect(pool.link("rt-1")).toBe("unreachable");
   opened[0]!.onState("open");
@@ -226,7 +226,7 @@ test("the pool reports a runtime the relay cannot reach, and gives each runtime 
 // ------------------------------------------------------------ sender
 
 test("a runtime the relay cannot reach is not retried while nobody holds it, and only after a while or Cloud's word", async () => {
-  const { ConnectionClosed } = await import("@caveman-app/session-protocol/client");
+  const { ConnectionClosed } = await import("@ferryman/session-protocol/client");
   const { opened, connect } = fakeConnect();
   const pool = new RuntimePool({ endpoint: (id) => ({ url: `wss://cloud.test/${id}`, token: "" }), connect, goneMs: 200 });
   // Held: a view wants it, so it keeps trying through a gap.

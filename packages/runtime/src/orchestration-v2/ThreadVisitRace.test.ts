@@ -7,8 +7,8 @@ import {
   ProviderInstanceId,
   ProviderThreadId,
   ThreadId,
-} from "@caveman-app/protocol";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/protocol";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

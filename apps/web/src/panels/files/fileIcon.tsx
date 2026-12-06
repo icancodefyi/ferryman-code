@@ -2,7 +2,7 @@
 // coloured language marks the chat's file chips use (ui icons/file-type.tsx,
 // STYLE.md section 7). Its own module so the launcher stays out of the lazy
 // Files chunk.
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
 import type { ComponentType } from "react";
 
 export type FileGlyph = ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;

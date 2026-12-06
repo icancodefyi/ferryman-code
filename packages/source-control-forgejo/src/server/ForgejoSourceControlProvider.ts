@@ -1,20 +1,20 @@
 // Ported from T3 Code (MIT), packages/source-control-forgejo/src/server/ForgejoSourceControlProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 import * as Result from "effect/Result";
-import { SourceControlProviderError } from "@caveman-app/protocol";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+import { SourceControlProviderError } from "@ferryman/protocol";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 import * as ForgejoCli from "./ForgejoCli.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   isMissingExecutable,
   providerAuth,
   probeSourceControlProvider,
   type SourceControlCliDiscoverySpec,
   type SourceControlManagedCliDiscoverySpec,
-} from "@caveman-app/source-control-core/server/discovery";
+} from "@ferryman/source-control-core/server/discovery";
 import { ForgejoPullRequestSchema, toForgejoChangeRequest } from "./forgejoPullRequests.ts";
 
 const isForgejoCliError = Schema.is(ForgejoCli.ForgejoCliError);

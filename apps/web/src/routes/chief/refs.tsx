@@ -3,7 +3,7 @@
 // pull request of its chats, is its review guide, with a document's mark. Part of the sentence, never a box. Each
 // link reads the board and the chats itself, so an old reply still says where its work stands now. A click opens
 // it: the work's chat in a tab of its own, the guide in the Chief's panel.
-import { Icon, FileTextIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, FileTextIcon } from "@ferryman/ui/icons/huge";
 import { useNavigate } from "react-router";
 import type { InlineRefs } from "../../components/Transcript.tsx";
 import { openSurface } from "../../panels/store.ts";

@@ -6,9 +6,9 @@
 // clock (m-n). The real-stack proof is agentMailAcrossMacs.e2e.test.ts; the runtime's own is macMail.integration.test.ts.
 import { randomUUID } from "node:crypto";
 
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import type { DeviceKey, SessionEvent } from "@caveman-app/session-protocol";
-import { signAgentMail, type AgentMail } from "@caveman-app/session-protocol/mac-mail";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import type { DeviceKey, SessionEvent } from "@ferryman/session-protocol";
+import { signAgentMail, type AgentMail } from "@ferryman/session-protocol/mac-mail";
 import * as Effect from "effect/Effect";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as PubSub from "effect/PubSub";

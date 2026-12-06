@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/claudeModelOptions.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
 
-import { ProviderInstanceId, type ModelSelection } from "@caveman-app/protocol";
+import { ProviderInstanceId, type ModelSelection } from "@ferryman/protocol";
 
 import { compileClaudeModelSelection } from "./claudeModelOptions.ts";
 

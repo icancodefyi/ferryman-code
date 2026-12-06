@@ -1,5 +1,5 @@
-import type { EngineDescriptor, Project, Settings } from "@caveman-app/session-protocol";
-import { ModelPicker } from "@caveman-app/ui/components/model-picker";
+import type { EngineDescriptor, Project, Settings } from "@ferryman/session-protocol";
+import { ModelPicker } from "@ferryman/ui/components/model-picker";
 import { turnModel, withModelSources } from "../../components/Composer.tsx";
 import { engineReady } from "../../state/engines.ts";
 import { PICKER } from "./rows.tsx";

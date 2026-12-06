@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import * as NodeSqlite from "node:sqlite";
 
-import { listPriceUsd } from "@caveman-app/provider-caveman/server";
+import { listPriceUsd } from "@ferryman/provider-caveman/server";
 
 export interface RequestSavings {
   readonly session: string;

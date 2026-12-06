@@ -6,7 +6,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { HELD_DIFF_MAX, HELD_DIFFS_MAX, HELD_RUNS_MAX, type HeldFile } from "@caveman-app/session-protocol";
+import { HELD_DIFF_MAX, HELD_DIFFS_MAX, HELD_RUNS_MAX, type HeldFile } from "@ferryman/session-protocol";
 import { parse as parseToml } from "smol-toml";
 import { parseAllDocuments } from "yaml";
 

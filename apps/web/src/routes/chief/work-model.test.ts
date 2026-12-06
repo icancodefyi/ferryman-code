@@ -1,4 +1,4 @@
-import type { ChiefChangeSet, ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefChangeSet, ChiefItem } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { waitingLine } from "../../components/pane/WaitingOn.tsx";
 import { queuedNotes } from "../../state/chief-model.ts";

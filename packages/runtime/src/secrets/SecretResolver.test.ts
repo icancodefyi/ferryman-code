@@ -1,13 +1,13 @@
 // The resolver over a scripted driver: one batch per provider, held until invalidated (so a rebuild never re-prompts
 // an unlock), failures kept with why, a service account's token attached from the sealed store only, and every value
 // read put in the egress scrub's set.
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import {
   SecretProviderId,
   SecretProviderKind,
   type SecretReference,
   type ServerSettings,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Context from "effect/Context";

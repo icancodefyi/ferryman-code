@@ -7,8 +7,8 @@
 // run's data, never its instructions. A restarted runtime finds its hosted runs again by the session outbox, so they
 // keep speaking, posting and stopping; the computer reads busy only while a run works, and a timer asks Cloud to wake
 // it at its deadline.
-import { hostOf, type ParsedAgent, type SourceFile } from "@caveman-app/automations";
-import type { AutomationRunRecord } from "@caveman-app/session-protocol/protocol";
+import { hostOf, type ParsedAgent, type SourceFile } from "@ferryman/automations";
+import type { AutomationRunRecord } from "@ferryman/session-protocol/protocol";
 import * as Deferred from "effect/Deferred";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

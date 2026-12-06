@@ -17,18 +17,18 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { EngineLogo, RunnerMark, runnerAccent, shortModel, type Runner } from "@caveman-app/ui/components/runner-badge";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { NavButton, NavIcon } from "@caveman-app/ui/icons/NavButton";
-import { COMPUTER_KIND_ICON, type PixelIconName } from "@caveman-app/ui/icons/names";
+} from "@ferryman/ui/components/dropdown-menu";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { EngineLogo, RunnerMark, runnerAccent, shortModel, type Runner } from "@ferryman/ui/components/runner-badge";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { NavButton, NavIcon } from "@ferryman/ui/icons/NavButton";
+import { COMPUTER_KIND_ICON, type PixelIconName } from "@ferryman/ui/icons/names";
 import type { MergedView } from "../state/sync/chats-view.ts";
-import { StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Add01Icon, BellDotIcon, ArrowUpRight01Icon, AlarmClockIcon, AlarmClockOffIcon, Archive02Icon, ArchiveRestoreIcon, ArrowRight01Icon, ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Copy01Icon, Delete02Icon, Folder01Icon, FolderOpenIcon, GitBranchIcon, DashboardSquare01Icon, UserGroupIcon, GitForkIcon, GitPullRequestIcon, LinkSquare02Icon, ListFilterIcon, Moon02Icon, MoreHorizontalIcon, Notification01Icon, PencilEdit02Icon, PinIcon, PinOffIcon, Search01Icon, SquareTerminalIcon, Tick02Icon, Undo02Icon } from "@caveman-app/ui/icons/huge";
-import { Image01Icon } from "@caveman-app/ui/icons/huge";
+import { StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Add01Icon, BellDotIcon, ArrowUpRight01Icon, AlarmClockIcon, AlarmClockOffIcon, Archive02Icon, ArchiveRestoreIcon, ArrowRight01Icon, ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Copy01Icon, Delete02Icon, Folder01Icon, FolderOpenIcon, GitBranchIcon, DashboardSquare01Icon, UserGroupIcon, GitForkIcon, GitPullRequestIcon, LinkSquare02Icon, ListFilterIcon, Moon02Icon, MoreHorizontalIcon, Notification01Icon, PencilEdit02Icon, PinIcon, PinOffIcon, Search01Icon, SquareTerminalIcon, Tick02Icon, Undo02Icon } from "@ferryman/ui/icons/huge";
+import { Image01Icon } from "@ferryman/ui/icons/huge";
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { NavLink, useLocation, useMatch, useNavigate, useParams, useSearchParams } from "react-router";
 import { CallPill } from "../call/CallStage.tsx";
@@ -46,7 +46,7 @@ import { announce, chatPath, panes, useChatHome, useChatTab, useOpenWorkspaces, 
 import { leaves, paneOf } from "../panes/tree.ts";
 import { useShowChat } from "./show-chat.ts";
 import { useTabNav, wantsNewTab } from "./tab-nav.ts";
-import type { InboxAction, Project, Workspace } from "@caveman-app/session-protocol";
+import type { InboxAction, Project, Workspace } from "@ferryman/session-protocol";
 import { archivesAt, chatLife, pinnedChats, queueSections, tidyable, waitsOnYou, wakeLabel, type QueueSections } from "../state/inbox-state.ts";
 import { useArchivedChats } from "../state/archived.ts";
 import { peek } from "../state/peek.ts";
@@ -56,12 +56,12 @@ import { agentLive, unmergedWork, agentRows, archivedProjects, chatPlace, chatSt
 import { openSurface } from "../panels/store.ts";
 import { menuPoint } from "../panels/files/FileMenu.tsx";
 import { useChief } from "../state/chief.ts";
-import { Button } from "@caveman-app/ui/components/button";
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
+import { Button } from "@ferryman/ui/components/button";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
 import { projectWaitsOnYou } from "../state/chief-model.ts";
 import { callChief, MISSION_PARAM, useChiefs } from "../state/chiefs.ts";
 import { ChiefSprite } from "../components/ChiefSprite.tsx";
-import type { ChiefProfile } from "@caveman-app/session-protocol";
+import type { ChiefProfile } from "@ferryman/session-protocol";
 import { chatClientFor, CLOUD_HOSTED, loadedTurn, prefetchSession, requestId, sameItems, useRuntimeClient, useRuntimeSelector, useSyncHub, useWebWindow } from "../state/runtime.tsx";
 import { LIST_FAILED_LINE } from "../state/sync/web-window.ts";
 import { childRunner, runnerFor } from "../state/runner.ts";
@@ -86,7 +86,7 @@ import { needsYou, prPath } from "../routes/review/model.ts";
 import { ChatPrMarks } from "../routes/review/parts.tsx";
 import { chord, runShortcut, useKeybindings } from "../state/keybindings.ts";
 import { keyedSidebarTop, keyedSidebarWidth, setSidebarDrawer, setSidebarWidth, settleSidebarTop, SIDEBAR_TOP, SIDEBAR_WIDTH, sidebarTopStops, snapSidebarTop, useSidebarDrawer, useSidebarLayout } from "../state/sidebar-layout.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export function Sidebar() {
   const layout = useSidebarLayout();

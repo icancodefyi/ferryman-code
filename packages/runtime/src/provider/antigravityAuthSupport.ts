@@ -2,9 +2,9 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off - Effect's symlink has no type argument, and Windows needs a junction to link without elevation.
 import * as NodeFSP from "node:fs/promises";
 
-import type { AntigravityAuthMethod, ProviderInstanceId } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@caveman-app/shared/nodeRuntime";
+import type { AntigravityAuthMethod, ProviderInstanceId } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveNodeExecutable, nodeRuntimeUnavailableMessage } from "@ferryman/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
@@ -15,11 +15,11 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as AcpErrors from "@caveman-app/effect-acp/errors";
+import * as AcpErrors from "@ferryman/effect-acp/errors";
 
-import { collectUint8StreamText } from "@caveman-app/engine-core/server/collectStreamText";
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import { collectUint8StreamText } from "@ferryman/engine-core/server/collectStreamText";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import {
   antigravityUserSkillDirectories,
   resolveAntigravityUserHome,

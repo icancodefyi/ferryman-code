@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProviderTurnStartService.ts @ ab3a3cd1; perf from 39bd164d94.
-import { modelSelectionsEqual } from "@caveman-app/shared/model";
-import { projectComposerContextForProvider } from "@caveman-app/shared/composerContextReferences";
+import { modelSelectionsEqual } from "@ferryman/shared/model";
+import { projectComposerContextForProvider } from "@ferryman/shared/composerContextReferences";
 import {
   CommandId,
   latestProviderTurnForAttempt,
@@ -14,7 +14,7 @@ import {
   parseGoalCommand,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -24,7 +24,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 import * as ServerConfig from "../config.ts";
 import { withWorkspaceLease } from "../workspace/workspaceLease.ts";
@@ -44,12 +44,12 @@ import {
   contextUsageForHandoff,
   historicalMessage,
   latestNativeContextUsage,
-} from "@caveman-app/engine-core/server/handoffBudget";
+} from "@ferryman/engine-core/server/handoffBudget";
 import { decisionLinesForThread, decisionsBlock } from "../relay/chatDecisions.ts";
 import { importedHistoryFor, priorBlock } from "../relay/importedHistory.ts";
 import { deliverContextHandoffs } from "./ContextHandoffDelivery.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { providerMessageText } from "./ThreadMessageText.ts";
 import {
@@ -63,7 +63,7 @@ import {
   ContextHandoffBackgroundWorkError,
   knownProviderFailureMessage,
   makeProviderFailure,
-} from "@caveman-app/engine-core/server/failure";
+} from "@ferryman/engine-core/server/failure";
 import * as RunExecutionService from "./RunExecutionService.ts";
 import * as RuntimePolicy from "./RuntimePolicy.ts";
 import {

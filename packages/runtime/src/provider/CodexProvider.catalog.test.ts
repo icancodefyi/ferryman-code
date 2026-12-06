@@ -1,15 +1,15 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/CodexProvider.catalog.test.ts @ ab3a3cd1.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { CodexSettings } from "@caveman-app/protocol";
-import { getProviderOptionCurrentLabel } from "@caveman-app/shared/model";
+import { CodexSettings } from "@ferryman/protocol";
+import { getProviderOptionCurrentLabel } from "@ferryman/shared/model";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 
 import { checkCodexProviderStatus } from "./CodexProvider.ts";
 

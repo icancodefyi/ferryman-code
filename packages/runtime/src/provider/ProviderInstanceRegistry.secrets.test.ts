@@ -10,8 +10,8 @@ import {
   type ProviderInstanceConfigMap,
   type ResolvedProviderInstanceEnvironment,
   type ServerSettings,
-} from "@caveman-app/protocol";
-import type { AnyProviderDriver, ProviderInstance } from "@caveman-app/engine-core/server/driver";
+} from "@ferryman/protocol";
+import type { AnyProviderDriver, ProviderInstance } from "@ferryman/engine-core/server/driver";
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

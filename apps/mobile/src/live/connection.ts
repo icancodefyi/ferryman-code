@@ -13,19 +13,19 @@ import {
   SessionProtocolError,
   type ConnectionState,
   type Outbox,
-} from "@caveman-app/session-protocol/client";
+} from "@ferryman/session-protocol/client";
 import {
   deviceHandshake,
   type DeviceStatusParams,
-} from "@caveman-app/session-protocol/device-client";
-import type { DeviceKey } from "@caveman-app/session-protocol/devices";
+} from "@ferryman/session-protocol/device-client";
+import type { DeviceKey } from "@ferryman/session-protocol/devices";
 import {
   connectDirect,
   DEFAULT_ICE_SERVERS,
   type DirectClient,
   type DirectOptions,
   type RtcPeerConstructor,
-} from "@caveman-app/session-protocol/direct";
+} from "@ferryman/session-protocol/direct";
 
 import {
   CloudError,

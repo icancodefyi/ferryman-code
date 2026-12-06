@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { expect, test } from "vitest";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.tsx";
 import { Composer } from "../Composer.tsx";
 

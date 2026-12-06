@@ -6,7 +6,7 @@ import type { WorkspaceView } from "../state/model.ts";
 import { TidyItem } from "./Tidy.tsx";
 
 // The row outside a menu: what it says, with no menu around it, nor the window's panes.
-vi.mock("@caveman-app/ui/components/dropdown-menu", () => ({
+vi.mock("@ferryman/ui/components/dropdown-menu", () => ({
   DropdownMenuItem: ({ children }: { children: ReactNode }) =>
     createElement("div", { role: "menuitem" }, children),
 }));

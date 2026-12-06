@@ -4,8 +4,8 @@
 // for such a client keeps nothing of the other chats meanwhile.
 import * as fs from "node:fs";
 
-import { connect } from "@caveman-app/session-protocol";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as PubSub from "effect/PubSub";

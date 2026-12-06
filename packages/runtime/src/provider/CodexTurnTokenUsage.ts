@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/CodexTurnTokenUsage.ts @ ab3a3cd1.
-import type { TurnTokenUsage } from "@caveman-app/protocol";
-import type * as EffectCodexSchema from "@caveman-app/codex-app-server/schema";
+import type { TurnTokenUsage } from "@ferryman/protocol";
+import type * as EffectCodexSchema from "@ferryman/codex-app-server/schema";
 
 type CodexCumulativeTokenUsage = {
   readonly inputTokens: number;

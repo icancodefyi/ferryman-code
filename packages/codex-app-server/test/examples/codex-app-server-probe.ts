@@ -50,7 +50,7 @@ const program = Effect.gen(function* () {
 
     const initialized = yield* client.request("initialize", {
       clientInfo: {
-        name: "@caveman-app/codex-app-server-probe",
+        name: "@ferryman/codex-app-server-probe",
         title: "Effect Codex App Server Probe",
         version: "0.0.0",
       },

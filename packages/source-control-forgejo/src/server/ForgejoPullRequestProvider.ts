@@ -1,18 +1,18 @@
 // Ported from T3 Code (MIT), packages/source-control-forgejo/src/server/ForgejoPullRequestProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Result from "effect/Result";
-import type { PullRequestCapabilities, PullRequestViewerPermissions } from "@caveman-app/protocol";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+import type { PullRequestCapabilities, PullRequestViewerPermissions } from "@ferryman/protocol";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 import * as ForgejoCli from "./ForgejoCli.ts";
-import { parseDiffFileRevisions } from "@caveman-app/source-control-core/server/diffFileRevisions";
+import { parseDiffFileRevisions } from "@ferryman/source-control-core/server/diffFileRevisions";
 import {
   PullRequestProviderError,
   type ProviderChangeRequestDetail,
   type ProviderRepositoryRef,
   type PullRequestProviderApi,
-} from "@caveman-app/source-control-core/server/PullRequestProvider";
+} from "@ferryman/source-control-core/server/PullRequestProvider";
 import {
   ForgejoPullRequest,
   ForgejoRepository,

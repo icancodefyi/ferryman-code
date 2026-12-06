@@ -3,7 +3,7 @@
 // on This Mac only for a device the person approved. And a client that only watches keeps no computer awake.
 import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
-import { connect, signCall, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, signCall, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, describe, expect, it, test } from "vitest";
 
 import { createReady, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";

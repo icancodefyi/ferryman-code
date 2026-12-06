@@ -4,7 +4,7 @@
 // images paged to the oldest one.
 import { crc32, deflateSync } from "node:zlib";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as jpeg from "jpeg-js";
 import { PNG as Png } from "pngjs";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -4,9 +4,9 @@
 // untick), and a Cloud start carries the other repositories as checkouts and every repository as its sources. A
 // project with one repository sends what it always did.
 import { page, press, render, settle } from "./dom.test-support.ts";
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { Project, ProjectSource } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { Project, ProjectSource } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test, vi } from "vitest";

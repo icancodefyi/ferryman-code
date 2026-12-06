@@ -3,7 +3,7 @@
 // them with isComposing; Safari fires compositionend first, so its Enter has isComposing false and keyCode 229
 // (chrome.tsx isComposing).
 import { document } from "../shell/dom.test-support.ts";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement, createRef, type ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test } from "vitest";

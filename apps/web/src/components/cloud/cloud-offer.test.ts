@@ -2,7 +2,7 @@
 // starts the browser approval Settings > Models & keys makes, a No starts nothing, either is remembered, and it is
 // never shown where there is nothing to approve.
 import { buttons, click, container, settle } from "../../lib/dom.test-support.ts";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";

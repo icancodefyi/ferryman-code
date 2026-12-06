@@ -1,5 +1,5 @@
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import type { ChiefMoment } from "@caveman-app/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import type { ChiefMoment } from "@ferryman/session-protocol";
 import { it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";

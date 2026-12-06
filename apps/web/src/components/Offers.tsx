@@ -3,10 +3,10 @@
 // that offer away for 7 days, and none comes straight after another. The Chief's own offer is in its no-key note
 // (routes/chief-welcome.tsx); while that shows, this card waits.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { menuSurface } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
+import { Button } from "@ferryman/ui/components/button";
+import { menuSurface } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAccount } from "../routes/onboarding/data.ts";

@@ -1,5 +1,5 @@
 /** Cloud-only Auto: one pick per ask, across the sources connected now. */
-import type { RoutingCredentialSource } from "@caveman-app/engine-core/server/ProviderHost";
+import type { RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
 import type { ModelThinkingLevel } from "@earendil-works/pi-ai";
 import type { ConnectedSource } from "./connected.ts";
 import { slotProvider } from "./providers.ts";

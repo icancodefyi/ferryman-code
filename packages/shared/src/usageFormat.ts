@@ -5,7 +5,7 @@
  *
  * @module usageFormat
  */
-import { UsageDay, type UsageResolution, type UsageSummaryInput } from "@caveman-app/protocol";
+import { UsageDay, type UsageResolution, type UsageSummaryInput } from "@ferryman/protocol";
 
 import type { UsageContractMismatch } from "./usageMerge.ts";
 

@@ -2,16 +2,16 @@
 import type {
   OrchestrationV2ContextHandoff,
   OrchestrationV2ProviderThread,
-} from "@caveman-app/protocol";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { ContextHandoffBudgetError } from "@caveman-app/engine-core/server/failure";
+} from "@ferryman/protocol";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { ContextHandoffBudgetError } from "@ferryman/engine-core/server/failure";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {
   historyCost,
   renderHistory,
   selectHistory,
-} from "@caveman-app/engine-core/server/handoffBudget";
+} from "@ferryman/engine-core/server/handoffBudget";
 import { decisionsBlock } from "../relay/chatDecisions.ts";
 import { arrangeHandoff } from "../relay/handoffContext.ts";
 import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";

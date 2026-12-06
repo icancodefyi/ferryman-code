@@ -1,4 +1,4 @@
-# @caveman-app/bug-report
+# @ferryman/bug-report
 
 Problem reports for every Caveman client: the one-button "Report a problem"
 in the Caveman Code app, and in the `caveman-code` CLI. It covers the
@@ -15,15 +15,15 @@ contract.
 
 | Import | Runs in | What |
 |---|---|---|
-| `@caveman-app/bug-report` | anywhere, browsers included | the contract types (`BugReportPayload`), `BUG_REPORT_ROUTE`, `BUG_REPORT_LIMITS`, `redact()` and `REDACTION_VERSION`, `templateDraft()` |
-| `@caveman-app/bug-report/node` | Node ≥ 22.19 | `errorSignature()`, `readLogTail()`, `tarGz()`, `prepareReport()`, `finalizeReport()`, `PreparedReports`, `BugReportOutbox` |
-| `@caveman-app/bug-report/crash` | anywhere, browsers included | `scrubCrashEvent()`, what an automatic crash report (a Sentry event) may carry, by the same rules; `telemetryOffByEnv()` (`docs/`) |
+| `@ferryman/bug-report` | anywhere, browsers included | the contract types (`BugReportPayload`), `BUG_REPORT_ROUTE`, `BUG_REPORT_LIMITS`, `redact()` and `REDACTION_VERSION`, `templateDraft()` |
+| `@ferryman/bug-report/node` | Node ≥ 22.19 | `errorSignature()`, `readLogTail()`, `tarGz()`, `prepareReport()`, `finalizeReport()`, `PreparedReports`, `BugReportOutbox` |
+| `@ferryman/bug-report/crash` | anywhere, browsers included | `scrubCrashEvent()`, what an automatic crash report (a Sentry event) may carry, by the same rules; `telemetryOffByEnv()` (`docs/`) |
 
 ## Using it from another client
 
 ```ts
-import { BUG_REPORT_ROUTE } from "@caveman-app/bug-report";
-import { BugReportOutbox, finalizeReport, prepareReport } from "@caveman-app/bug-report/node";
+import { BUG_REPORT_ROUTE } from "@ferryman/bug-report";
+import { BugReportOutbox, finalizeReport, prepareReport } from "@ferryman/bug-report/node";
 
 const prepared = prepareReport(
   { surface: "other", error: { name: err.name, message: err.message, stack: err.stack } },
@@ -59,9 +59,9 @@ this app vendors `@pebble-agent/protocol` from `caveman-agent-sdk`:
 
 ```sh
 # in caveman-code
-pnpm --filter @caveman-app/bug-report pack --pack-destination <somewhere>
+pnpm --filter @ferryman/bug-report pack --pack-destination <somewhere>
 # in caveman-code: vendor the .tgz and depend on it
-#   "@caveman-app/bug-report": "file:vendor/caveman-app-bug-report-<rev>.tgz"
+#   "@ferryman/bug-report": "file:vendor/caveman-app-bug-report-<rev>.tgz"
 ```
 
 The pack builds `dist/` first (`prepack`), and its `exports` point at `dist`

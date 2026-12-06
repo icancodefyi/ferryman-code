@@ -31,7 +31,7 @@ import {
   ServerSettingsError,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Exit from "effect/Exit";
 import * as DateTime from "effect/DateTime";
@@ -43,7 +43,7 @@ import * as Logger from "effect/Logger";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
-import { CodexAppServerRequestError } from "@caveman-app/codex-app-server/errors";
+import { CodexAppServerRequestError } from "@ferryman/codex-app-server/errors";
 import { SqlError, classifySqliteError } from "effect/sql/SqlError";
 import { HttpServer } from "effect/http";
 import * as NetAddress from "effect/net/NetAddress";
@@ -58,8 +58,8 @@ import * as CheckpointService from "./CheckpointService.ts";
 import type { PendingOrchestrationEffectV2 } from "./EffectOutbox.ts";
 import * as EventSink from "./EventSink.ts";
 import { PROVIDER_CONTROL_BUDGET } from "./ProviderCallBudget.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";

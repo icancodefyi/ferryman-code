@@ -1,17 +1,17 @@
-import { Button } from "@caveman-app/ui/components/button";
-import type { ChiefItem, ChiefProfile } from "@caveman-app/session-protocol";
-import { Conversation, type ConversationHandle } from "@caveman-app/ui/ai/conversation";
-import { Queue } from "@caveman-app/ui/ai/queue";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { Button } from "@ferryman/ui/components/button";
+import type { ChiefItem, ChiefProfile } from "@ferryman/session-protocol";
+import { Conversation, type ConversationHandle } from "@ferryman/ui/ai/conversation";
+import { Queue } from "@ferryman/ui/ai/queue";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import {
   Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   PreferenceHorizontalIcon,
   Tick02Icon,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import {
   useCallback,
   useEffect,
@@ -62,7 +62,7 @@ import {
 } from "../state/runtime.tsx";
 import type { TranscriptItem } from "../state/transcript-model.ts";
 import { Approvals } from "./automations/CloudParts.tsx";
-import { Marker } from "@caveman-app/ui/ai/message";
+import { Marker } from "@ferryman/ui/ai/message";
 import { NARROW_PANE, PanelToggle, SidePanel } from "../panels/SidePanel.tsx";
 import { openSurface, getTabs } from "../panels/store.ts";
 import { SmartViewToggle } from "../smart-view/SmartViewToggle.tsx";
@@ -98,7 +98,7 @@ import { doneToday, stacksForInbox, type Stack, type StackId } from "./inbox-mod
 import { QueueRow, StackGroup, useFresh, useTick } from "./inbox-parts.tsx";
 import { MacStep } from "../shell/NeedsMac.tsx";
 import { SidebarMenuButton } from "../shell/SidebarToggle.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const SEEN_KEY = "caveman.chief.seen";
 /** A quiet stretch that earns the next message its own time stamp, as iMessage's do. */

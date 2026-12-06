@@ -6,15 +6,15 @@ import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
 import { describe, expect } from "vitest";
 
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { createModelSelection } from "@ferryman/shared/model";
 
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as TextGeneration from "./TextGeneration.ts";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as Layer from "effect/Layer";
-import { buildThreadTitlePrompt } from "@caveman-app/engine-core/server/textGenerationPrompts";
+import { buildThreadTitlePrompt } from "@ferryman/engine-core/server/textGenerationPrompts";
 
 const makeStubTextGeneration = (
   overrides: Partial<TextGeneration.TextGeneration["Service"]>,

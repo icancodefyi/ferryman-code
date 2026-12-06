@@ -4,9 +4,9 @@
 // What a browser tab shows with no page (the computer's local servers and the
 // recently used pages), and when a page can't be reached.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, RadioTowerIcon, Globe02Icon, BrowserIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, RadioTowerIcon, Globe02Icon, BrowserIcon } from "@ferryman/ui/icons/huge";
 import { useState, type ReactNode } from "react";
 import { QuietButton, SectionHeader, SurfaceEmpty } from "../chrome.tsx";
 import { useLocalServers } from "../NewTabSurface.tsx";

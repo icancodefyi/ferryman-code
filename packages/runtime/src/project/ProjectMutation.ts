@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ProjectMutation.ts @ ab3a3cd1.
-import { type ProjectMutation } from "@caveman-app/protocol";
+import { type ProjectMutation } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import { type ProjectService } from "./ProjectService.ts";

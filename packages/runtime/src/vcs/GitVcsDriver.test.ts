@@ -17,10 +17,10 @@ import * as PlatformError from "effect/PlatformError";
 import { ChildProcessSpawner } from "effect/process";
 import * as Metric from "effect/Metric";
 import { assert, it } from "@effect/vitest";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
-import { CheckpointRef, GitCommandError, VcsProcessExitError } from "@caveman-app/protocol";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import { CheckpointRef, GitCommandError, VcsProcessExitError } from "@ferryman/protocol";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 import * as ServerConfig from "../config.ts";
 import { gitCommandDuration, gitCommandsTotal } from "../observability/Metrics.ts";
 import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";

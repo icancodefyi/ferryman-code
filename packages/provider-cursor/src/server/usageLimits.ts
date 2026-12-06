@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-cursor/src/server/usageLimits.ts @ 13aa882c22.
-import type { ServerProviderUsageWindow } from "@caveman-app/protocol";
+import type { ServerProviderUsageWindow } from "@ferryman/protocol";
 import type { CursorSettings } from "../settings.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { CURSOR_USAGE_WINDOWS } from "@caveman-app/shared/usageLimits";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { CURSOR_USAGE_WINDOWS } from "@ferryman/shared/usageLimits";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -16,7 +16,7 @@ import {
   clampPercent,
   makeUnavailableUsageLimits,
   makeUsageLimits,
-} from "@caveman-app/engine-core/server/usageLimits";
+} from "@ferryman/engine-core/server/usageLimits";
 import { DEFAULT_CURSOR_API_ENDPOINT, exchangeCursorApiKey } from "./apiKey.ts";
 import * as CursorKeychain from "./CursorKeychain.ts";
 

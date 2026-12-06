@@ -24,7 +24,7 @@
 // from inside such a computer (its agent is root there, and a person's settings reach every device they own), so the
 // loop sends none. A setting changed there holds on that computer, for the chats it runs, until the person changes it
 // from a device of their own; then theirs is taken, as every row of Cloud's is.
-import { SettingsPatch, type Settings } from "@caveman-app/session-protocol";
+import { SettingsPatch, type Settings } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";

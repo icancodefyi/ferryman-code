@@ -1,10 +1,10 @@
 // The foot of a chat's box (Codex's "branch ⌄  This Mac ⌄" under the composer, the context ring at its end): where
 // the chat is, or where a new one starts. One set of chips for both, so a place reads the same before a chat and
 // during one, and swapping it moves the same way (STYLE.md 8, "A place swapping").
-import { Button } from "@caveman-app/ui/components/button";
-import { duration, ease } from "@caveman-app/ui/motion";
-import { ArrowDown01Icon, Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { duration, ease } from "@ferryman/ui/motion";
+import { ArrowDown01Icon, Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   forwardRef,
   useLayoutEffect,

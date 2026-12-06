@@ -25,10 +25,10 @@ import {
   type ProjectCheck,
   type Scope,
   type Target,
-} from "@caveman-app/automations";
-import type { MethodName, Params, Result } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol/client";
-import type { AutomationRunRecord } from "@caveman-app/session-protocol/protocol";
+} from "@ferryman/automations";
+import type { MethodName, Params, Result } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol/client";
+import type { AutomationRunRecord } from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
@@ -177,7 +177,7 @@ async function subjectOf(rootDir: string, input: { readonly subject: Option.Opti
   if (number === undefined) return undefined;
   const url = await git(rootDir, ["remote", "get-url", "origin"]).then((u) => u.trim(), () => "");
   // Loaded only here, so check and explain stay quick.
-  const { parseGitHubRepositoryNameWithOwnerFromRemoteUrl } = await import("@caveman-app/shared/git");
+  const { parseGitHubRepositoryNameWithOwnerFromRemoteUrl } = await import("@ferryman/shared/git");
   const repo = parseGitHubRepositoryNameWithOwnerFromRemoteUrl(url);
   if (!repo) throw new Stop(EXIT.usage, "This repo has no GitHub origin remote; pass --subject github:<owner>/<repo>#<number>.");
   return `github:${repo}#${number}`;

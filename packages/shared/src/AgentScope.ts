@@ -64,7 +64,7 @@ export interface AgentScopeCommand {
   readonly unit?: string | undefined;
 }
 
-export const AgentScope = Context.Reference<AgentScopeShape>("@caveman-app/shared/AgentScope", {
+export const AgentScope = Context.Reference<AgentScopeShape>("@ferryman/shared/AgentScope", {
   defaultValue: () => ({
     wrap: ({ command, args }) => Effect.succeed({ command, args }),
     oomKilled: () => Effect.succeed(false),
@@ -78,7 +78,7 @@ export const AgentScope = Context.Reference<AgentScopeShape>("@caveman-app/share
  * provider flavors and do not take a thread id, so the ACP adapter provides it.
  */
 export const AgentScopeThreadId = Context.Reference<string | undefined>(
-  "@caveman-app/shared/AgentScope/ThreadId",
+  "@ferryman/shared/AgentScope/ThreadId",
   { defaultValue: () => undefined },
 );
 

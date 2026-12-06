@@ -10,7 +10,7 @@ import type {
   Result,
   Settings,
   Workspace,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import type { EventDraft } from "./session-peer.ts";
 
 export const AT = "2026-11-09T09:00:00.000Z";

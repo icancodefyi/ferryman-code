@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { ParsedAgent } from "@caveman-app/automations";
+import type { ParsedAgent } from "@ferryman/automations";
 import {
   CommandId,
   MessageId,
@@ -16,8 +16,8 @@ import {
   type OrchestrationV2Run,
   type RuntimeMode,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import { subagentResultForRun } from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/protocol";
+import { subagentResultForRun } from "@ferryman/engine-core/server/subagentProjection";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

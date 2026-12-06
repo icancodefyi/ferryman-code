@@ -12,7 +12,7 @@ import {
   BUG_REPORT_LIMITS,
   BUG_REPORT_ROUTE,
   type BugReportPayload,
-} from "@caveman-app/bug-report";
+} from "@ferryman/bug-report";
 
 export interface StoredReport {
   readonly account: string;

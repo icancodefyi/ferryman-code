@@ -3,9 +3,9 @@
 // never needs to undo anything. `usage` events only add to the session's token
 // count: spend lives in Settings -> Spend, never inside a session.
 
-import type { AccessMode, SessionEvent, ToolThread, TurnFile, TurnFilesTotal } from "@caveman-app/session-protocol";
-import { resolveCavemanMcpToolDefinition, type CavemanMcpToolDefinition } from "@caveman-app/shared/cavemanMcpToolPresentation";
-import { compactDynamicToolOutput } from "@caveman-app/shared/toolOutput";
+import type { AccessMode, SessionEvent, ToolThread, TurnFile, TurnFilesTotal } from "@ferryman/session-protocol";
+import { resolveCavemanMcpToolDefinition, type CavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 import { answerText, type SessionMode } from "./grill.ts";
 import { isImageGeneration } from "./image-generation.ts";
 import { nextCacheReport, type CacheReport } from "./cache-expiry.ts";

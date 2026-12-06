@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), apps/server/src/observability/Observability.ts @ ab3a3cd1.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as HttpObservability from "@caveman-app/shared/httpObservability";
-import { makeLocalFileTracer, makeTraceSink } from "@caveman-app/shared/observability";
-import * as SharedObservability from "@caveman-app/shared/observability";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as HttpObservability from "@ferryman/shared/httpObservability";
+import { makeLocalFileTracer, makeTraceSink } from "@ferryman/shared/observability";
+import * as SharedObservability from "@ferryman/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as References from "effect/References";

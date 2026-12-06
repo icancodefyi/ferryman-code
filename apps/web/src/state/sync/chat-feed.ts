@@ -2,9 +2,9 @@
 // is reachable, Caveman Cloud's copy while it is not, this device's cache first of all. Every source speaks the same
 // (epoch, cursor), so switching between them mid-chat delivers each event once, in order, with no reload. A rewritten
 // journal (a new epoch) drops everything and replays. A subscription that ends says why and comes back by itself.
-import { SessionProtocolError, type Client, type Subscription } from "@caveman-app/session-protocol/client";
-import { pathOf } from "@caveman-app/session-protocol/direct";
-import type { Session, SessionEvent } from "@caveman-app/session-protocol";
+import { SessionProtocolError, type Client, type Subscription } from "@ferryman/session-protocol/client";
+import { pathOf } from "@ferryman/session-protocol/direct";
+import type { Session, SessionEvent } from "@ferryman/session-protocol";
 import { eventDelay, latency, type LatencyVia } from "./latency.ts";
 import type { TranscriptCache } from "./transcript-cache.ts";
 import type { CopyPage } from "./wire.ts";

@@ -4,7 +4,7 @@
 // tab stays in front) and one press never starts the command twice. Running
 // a command again ends the last run of it first, like pressing Run again.
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { requestId } from "../../state/runtime.tsx";
 import { getTabs, openSurface, type Tab } from "../store.ts";
 

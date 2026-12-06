@@ -7,7 +7,7 @@
 // thread_wait, ...) never ask either, as Claude Agent pre-approves them,
 // except the desktop's `computer`: its clicks and keys act like a command.
 // Nor do its web tools (caveman_web: web_search, web_fetch).
-import type { ProviderRequestKind, RuntimeMode } from "@caveman-app/protocol";
+import type { ProviderRequestKind, RuntimeMode } from "@ferryman/protocol";
 
 /** The engine's tool effects (`@caveman-ai/agent` ToolEffect). */
 type ToolEffect = "read" | "write" | "idempotent" | "external";

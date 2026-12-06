@@ -26,7 +26,7 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, afterEach, beforeAll, test } from "vitest";
 
 import { allowedStream, testDevice } from "../session-protocol/devices.testkit.ts";

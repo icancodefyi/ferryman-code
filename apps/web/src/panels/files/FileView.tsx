@@ -5,11 +5,11 @@
 // apps/web/src/components/files/DelimitedTablePreview.tsx,
 // ReadOnlySourcePreview.tsx @ ab3a3cd1).
 
-import { Skeleton } from "@caveman-app/ui/components/skeleton";
-import { CodeView } from "@caveman-app/ui/markdown/CodeView";
-import { MarkdownDocument } from "@caveman-app/ui/markdown/MarkdownDocument";
-import { Mermaid } from "@caveman-app/ui/markdown/Mermaid";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Skeleton } from "@ferryman/ui/components/skeleton";
+import { CodeView } from "@ferryman/ui/markdown/CodeView";
+import { MarkdownDocument } from "@ferryman/ui/markdown/MarkdownDocument";
+import { Mermaid } from "@ferryman/ui/markdown/Mermaid";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { fromBase64 } from "../../state/media.ts";
 import { useRuntimeClient } from "../../state/runtime.tsx";
@@ -18,7 +18,7 @@ import { pressRun } from "../terminal/run.ts";
 import { CodePath, FileRefsContext, useFileRefActions } from "./FileChip.tsx";
 import { IMAGE_MAX, useFileContent, type FileState, type Read } from "./fileContent.tsx";
 import { fileKind, fontType, formatBytes, imageType, mediaType, parseDelimited, resolveLink } from "./tree.ts";
-import { File01Icon } from "@caveman-app/ui/icons/huge";
+import { File01Icon } from "@ferryman/ui/icons/huge";
 
 export type ViewMode = "preview" | "source";
 

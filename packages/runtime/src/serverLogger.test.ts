@@ -4,7 +4,7 @@ import { assert, describe, it } from "@effect/vitest";
 import * as NodeOS from "node:os";
 import * as NodeUtil from "node:util";
 
-import { ExternalLauncherBrowserSpawnError } from "@caveman-app/protocol";
+import { ExternalLauncherBrowserSpawnError } from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Console from "effect/Console";
@@ -18,8 +18,8 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as TestConsole from "effect/testing/TestConsole";
 
-import { DEFAULT_SIGNAL_EXPORT } from "@caveman-app/shared/observability";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@ferryman/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 
 import * as ServerConfig from "./config.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";

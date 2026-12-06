@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { initialTraceState, otlpRequest, stepSpan, traceEvent, traceIdOf, type TraceContext } from "./traces.ts";

@@ -5,8 +5,8 @@
 // desktop's Dock badge counts what was posted since the app was last in front.
 // Modelled on T3 Code's ThreadNotificationCoordinator.
 
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { ChiefItem, Settings, Workspace } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { ChiefItem, Settings, Workspace } from "@ferryman/session-protocol";
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { plainRefs, workTitle, WORK_REF_PATTERN } from "../routes/chief/work-model.ts";

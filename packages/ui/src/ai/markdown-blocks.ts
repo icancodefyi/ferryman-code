@@ -17,7 +17,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
-import { mayContainMath } from "@caveman-app/shared/markdownMath";
+import { mayContainMath } from "@ferryman/shared/markdownMath";
 import { fenceAfter, type Fence } from "./fence.ts";
 
 export interface MarkdownBlock {

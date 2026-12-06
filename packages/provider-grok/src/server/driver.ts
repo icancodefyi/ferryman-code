@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/driver.ts @ 13aa882c22.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 import { GrokSettings } from "../settings.ts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -9,12 +9,12 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import { makeGrokTextGeneration } from "./textGeneration.ts";
 import { GrokAdapterV2Driver, type GrokAdapterV2DriverEnv } from "./adapter.ts";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 import {
   buildInitialGrokProviderSnapshot,
   checkGrokProviderStatus,
@@ -22,17 +22,17 @@ import {
 } from "./status.ts";
 import { grokUsageReader } from "./usage.ts";
 import { readGrokAccount } from "./usageLimits.ts";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { withInstanceIdentity } from "@caveman-app/engine-core/server/instanceIdentity";
+} from "@ferryman/engine-core/server/driver";
+import { withInstanceIdentity } from "@ferryman/engine-core/server/instanceIdentity";
 import {
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
+} from "@ferryman/engine-core/server/instanceEnvironment";
 import { discoverGrokSkills } from "./skills.ts";
 import {
   homebrewOwnershipFromCommandPath,
@@ -42,12 +42,12 @@ import {
   type ProviderMaintenanceCapabilitiesResolver,
   resolveHomebrewProviderMaintenance,
   resolveProviderMaintenanceCapabilitiesEffect,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
+} from "@ferryman/engine-core/server/snapshotSettings";
 const decodeGrokSettings = Schema.decodeSync(GrokSettings);
 
 const DRIVER_KIND = ProviderDriverKind.make("grok");

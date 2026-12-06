@@ -2,11 +2,11 @@
 // computer behind it: the page's own bar, then where the thing is and the one step that brings it here. After Caveman
 // Cloud's first-run empty states (its EmptyHero): what the page is for, where it sits in the chain that feeds it, and
 // the next action first. In our own look: the page-level empty state (STYLE.md section 4).
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { arriveMotion } from "@ferryman/ui/motion";
 import type { ReactNode } from "react";
 import { emptyLine, emptyTitle, MascotOnFloor } from "../components/EmptyState.tsx";
 import { useWebWindow, type WebWindowValue } from "../state/runtime.tsx";

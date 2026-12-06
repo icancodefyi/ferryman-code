@@ -4,7 +4,7 @@
 // Computer tab; useEnvironment keeps one fresh while it is on screen. Never a cost.
 // docs/ adds the setup chat's proposal (a diff to publish), agents'
 // proposals, CI on the built commit, and the organization's whole list (useEnvironmentList).
-import type { Environment, EnvironmentBuild, EnvironmentCi, EnvironmentSummary, Result } from "@caveman-app/session-protocol";
+import type { Environment, EnvironmentBuild, EnvironmentCi, EnvironmentSummary, Result } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRuntimeClient } from "./runtime.tsx";
 

@@ -10,10 +10,10 @@ import {
   isCopilotLostSessionError,
   makeCopilotSubagentRouting,
 } from "./copilotAcp.ts";
-import { defaultInstanceIdForDriver, ProviderDriverKind } from "@caveman-app/protocol";
-import { readCustomModelEntries } from "@caveman-app/shared/model";
+import { defaultInstanceIdForDriver, ProviderDriverKind } from "@ferryman/protocol";
+import { readCustomModelEntries } from "@ferryman/shared/model";
 import { AcpRegistrySettings } from "../settings.ts";
-import { resolveSelfInvocation, type SelfInvocation } from "@caveman-app/shared/nodeRuntime";
+import { resolveSelfInvocation, type SelfInvocation } from "@ferryman/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -23,10 +23,10 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   normalizeAcpRegistryCommands,
   normalizeAcpRegistryLiveConfiguration,
@@ -34,24 +34,24 @@ import {
 } from "./probe.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import { makeAcpNativeLoggerFactory } from "@caveman-app/provider-acp/server/nativeLogging";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import { makeAcpNativeLoggerFactory } from "@ferryman/provider-acp/server/nativeLogging";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import { acpAgentEnvironment } from "./agentEnvironment.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   AcpProviderCapabilitiesV2,
   makeAcpAdapterV2,
   type AcpAdapterV2ExtensionContext,
   type AcpAdapterV2Flavor,
   type AcpAdapterV2RuntimeInput,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 
 export const ACP_REGISTRY_PROVIDER = ProviderDriverKind.make("acpRegistry");
 export const ACP_REGISTRY_DEFAULT_INSTANCE_ID = defaultInstanceIdForDriver(ACP_REGISTRY_PROVIDER);

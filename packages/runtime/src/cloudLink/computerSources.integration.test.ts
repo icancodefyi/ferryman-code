@@ -14,7 +14,7 @@ import {
   workspaceSources,
   type SessionEvent,
   type Workspace,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";
 

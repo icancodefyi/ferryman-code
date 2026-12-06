@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/scheduledTasks/ScheduledTaskService.interval.test.ts @ b18a9bf5b1.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
-import { ScheduledTaskUpsertInput } from "@caveman-app/protocol";
+import { ScheduledTaskUpsertInput } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

@@ -3,11 +3,11 @@
 // missions in the projects it works in: a ready-made Chief's own (shell/chief-templates.ts), else the starters. A pick
 // is sent as your note. Once the conversation has begun, the greeting stays at its top with the card folded to one
 // line, "Answered in the chat".
-import type { ChiefAvatar } from "@caveman-app/session-protocol";
+import type { ChiefAvatar } from "@ferryman/session-protocol";
 import { UnlockButton } from "../components/UnlockPlans.tsx";
-import { Button } from "@caveman-app/ui/components/button";
-import { ArrowRight01Icon, CheckListIcon, Icon, Refresh01Icon, ShieldKeyIcon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { ArrowRight01Icon, CheckListIcon, Icon, Refresh01Icon, ShieldKeyIcon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState } from "react";
 import { MessengerName, MessengerRow } from "../components/transcript/messenger.tsx";
 import { templateOf } from "../shell/chief-templates.ts";

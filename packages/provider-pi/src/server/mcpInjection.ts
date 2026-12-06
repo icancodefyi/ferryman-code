@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), packages/provider-pi/src/server/mcpInjection.ts @ 13aa882c22.
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import type { McpProviderSessionConfig } from "@caveman-app/engine-core/server/mcpSession";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import type { McpProviderSessionConfig } from "@ferryman/engine-core/server/mcpSession";
 import {
   PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME,
   PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE,

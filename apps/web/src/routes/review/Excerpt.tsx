@@ -1,18 +1,18 @@
 // One excerpt of a guide stop: the lines that carry the stop's idea, cut from the pull request's patch, coloured by
 // the shared highlighter, with the stop's notes under the lines they explain. Every row says where it is
 // (data-path/-line/-side) so a highlighted passage can be commented on or handed to an agent.
-import type { PrGuideStop } from "@caveman-app/session-protocol";
-import { languageFromPath, useHighlightedCode } from "@caveman-app/ui/ai/highlight";
-import { CODE_THEME } from "@caveman-app/ui/ai/code-block";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowUpRight01Icon } from "@caveman-app/ui/icons/huge";
+import type { PrGuideStop } from "@ferryman/session-protocol";
+import { languageFromPath, useHighlightedCode } from "@ferryman/ui/ai/highlight";
+import { CODE_THEME } from "@ferryman/ui/ai/code-block";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowUpRight01Icon } from "@ferryman/ui/icons/huge";
 import { memo, useMemo } from "react";
 import { withMarks } from "../../panels/diff/FileDiff.tsx";
 import { intraline } from "../../panels/diff/intraline.ts";
 import { linesOf, type DiffFile, type DiffLine } from "../../panels/diff/parsePatch.ts";
 import { excerptRows, splitPath } from "./model.ts";
 import { Prose } from "./parts.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 type Excerpt = PrGuideStop["excerpts"][number];
 type Note = PrGuideStop["notes"][number];

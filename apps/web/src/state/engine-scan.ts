@@ -2,7 +2,7 @@
 // It turns on every harness it finds ready (the runtime reverts what it finds no use for) and says what it found for
 // each engine, so the ways in can offer Cursor and the others, and an install command where a CLI is missing.
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScanFound } from "./engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "./runtime.tsx";

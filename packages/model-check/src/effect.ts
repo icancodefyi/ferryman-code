@@ -19,7 +19,7 @@ import type { Action } from "./index.ts";
 export class Gates extends Context.Service<
   Gates,
   { readonly gate: (name: string) => Effect.Effect<void> }
->()("@caveman-app/model-check/Gates") {}
+>()("@ferryman/model-check/Gates") {}
 
 /** Parks the calling fiber at `name` until the checker releases it. Interrupting the fiber withdraws the gate. */
 export const gate = (name: string): Effect.Effect<void, never, Gates> =>

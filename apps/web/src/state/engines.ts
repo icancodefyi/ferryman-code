@@ -1,7 +1,7 @@
 // Engine readiness the client decides on: which engine a first run defaults
 // to, and whether the Caveman version can be offered.
 
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 
 /** Signed in or holding a key: a chat can start on it. */
 export const engineReady = (e: EngineDescriptor | undefined): boolean => e !== undefined && (e.auth.state === "signed_in" || e.auth.state === "api_key");

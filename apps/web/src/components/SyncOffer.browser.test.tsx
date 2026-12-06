@@ -1,6 +1,6 @@
 // The one quiet sync offer in the whole app, in Chromium against the scripted runtime: a returning person
 // whose Caveman offers sync sees one line above the page, and turning it on writes the sync dialog's answer.
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

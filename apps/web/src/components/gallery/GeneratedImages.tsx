@@ -1,7 +1,7 @@
 // Generated artwork stays visible when the turn's tools fold away. The image opens the same
 // T3-style viewer as attachments/screenshots, with paging, zoom, copy, save and focus return.
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowExpand01Icon, Download04Icon, RefreshCwIcon, Image01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowExpand01Icon, Download04Icon, RefreshCwIcon, Image01Icon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 import { imagePrompt, isImageGeneration, record } from "../../state/image-generation.ts";
 import { mediaRef, useImage } from "../../state/media.ts";

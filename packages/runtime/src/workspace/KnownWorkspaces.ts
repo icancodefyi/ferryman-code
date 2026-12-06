@@ -8,8 +8,8 @@
  *
  * @module KnownWorkspaces
  */
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

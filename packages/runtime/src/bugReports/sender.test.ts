@@ -8,9 +8,9 @@ import {
   finalizeReport,
   prepareReport,
   type ReportEnvironment,
-} from "@caveman-app/bug-report/node";
+} from "@ferryman/bug-report/node";
 
-import { BUG_REPORTS_UNAVAILABLE } from "@caveman-app/bug-report";
+import { BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
 
 import type { AccountSession, AccountStore } from "../cloudLink/account.ts";
 import {

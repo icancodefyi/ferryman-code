@@ -1,5 +1,5 @@
 // The computer tool acts as the calling thread while its run is live.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

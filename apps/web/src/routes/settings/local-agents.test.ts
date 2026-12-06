@@ -1,4 +1,4 @@
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { holdPlaces, localAgents, modelsLine, placesOf } from "./local-agents.ts";
 

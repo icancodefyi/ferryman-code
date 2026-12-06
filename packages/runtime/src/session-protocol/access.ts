@@ -1,7 +1,7 @@
 // Permissions (Session Protocol AccessMode) are T3 Code's runtime modes under
 // shorter names: Supervised, Auto-accept edits, Auto, Full access.
-import type { RuntimeMode } from "@caveman-app/protocol";
-import type { AccessMode } from "@caveman-app/session-protocol";
+import type { RuntimeMode } from "@ferryman/protocol";
+import type { AccessMode } from "@ferryman/session-protocol";
 
 export const ACCESS_TO_RUNTIME_MODE: Record<AccessMode, RuntimeMode> = {
   ask: "approval-required",

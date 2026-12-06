@@ -3,8 +3,8 @@
 // wins; a turn's pick changes the thread's mode and Session.access follows.
 import * as fs from "node:fs";
 
-import { ThreadId } from "@caveman-app/protocol";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { ThreadId } from "@ferryman/protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { afterAll, beforeAll, expect, test } from "vitest";
 

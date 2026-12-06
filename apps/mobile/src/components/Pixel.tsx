@@ -3,10 +3,10 @@
 // frames, still under Reduce Motion. Pixel art is crisp only when each cell is a whole number of the screen's pixels,
 // so any size is drawn at the nearest size that is (16 on every iPhone; ask for 16 or 32) and centred in the box
 // asked for. Engines are logos, not pixels, except Caveman's bust and an ACP agent's tile: see ui/EngineLogo.tsx.
-import { CHECK_LAND_MS, DONE_CHECK, DONE_CHECK_WIDTH, DONE_DISC, PLAIN_CHECK, PLAIN_CHECK_WIDTH } from "@caveman-app/ui/icons/check";
-import { FOLDER, GLYPHS, appearFrames, glyphPaths, STATE_STRIPS } from "@caveman-app/ui/icons/glyphs";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { MASCOT_SPRITES } from "@caveman-app/ui/mascot/sprites";
+import { CHECK_LAND_MS, DONE_CHECK, DONE_CHECK_WIDTH, DONE_DISC, PLAIN_CHECK, PLAIN_CHECK_WIDTH } from "@ferryman/ui/icons/check";
+import { FOLDER, GLYPHS, appearFrames, glyphPaths, STATE_STRIPS } from "@ferryman/ui/icons/glyphs";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { MASCOT_SPRITES } from "@ferryman/ui/mascot/sprites";
 import { type ReactNode, useEffect, useState } from "react";
 import { PixelRatio, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";

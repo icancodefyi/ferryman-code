@@ -1,8 +1,8 @@
 // A page that lost its lock sends nothing on the direct channel either, so a call it kept without a wentOut mark
 // (sender.ts wentOut) never ran: the next page may post it to Cloud's queue without asking `resendable`.
 import { afterEach, expect, test } from "vitest";
-import { CallNotSent, SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { connectDirect } from "@caveman-app/session-protocol/direct";
+import { CallNotSent, SessionProtocolError } from "@ferryman/session-protocol/client";
+import { connectDirect } from "@ferryman/session-protocol/direct";
 import { fakeCloud, until } from "./fakes.test-support.ts";
 import { memoryKv, type Kv } from "./kv.ts";
 import { kvOutbox } from "./outbox.ts";

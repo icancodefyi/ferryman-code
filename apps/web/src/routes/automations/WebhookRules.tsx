@@ -2,11 +2,11 @@
 // (filters, all of which must hold) and how it treats repeats and bursts (a replay key; a coalescing key and window).
 // It reads as sentences; Edit opens the rows, and Save sends only what changed (automation.set_webhook_rules), so the
 // rest of what it stores (its model, permissions, secret) stays as it is.
-import { Button } from "@caveman-app/ui/components/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Input } from "@caveman-app/ui/components/input";
-import { Add01Icon, ArrowDown01Icon, Cancel01Icon, Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Input } from "@ferryman/ui/components/input";
+import { Add01Icon, ArrowDown01Icon, Cancel01Icon, Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState } from "react";
 import { SectionHeader } from "../../panels/chrome.tsx";
 import { requestId, useRuntimeSelector } from "../../state/runtime.tsx";

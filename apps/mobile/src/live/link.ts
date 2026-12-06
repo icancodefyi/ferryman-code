@@ -23,7 +23,7 @@
 //
 // Signed out, the board stays the person's own and empty beside the sign-in row. The scripted world comes back only
 // from Settings > About's Start again.
-import type { EngineDescriptor, Settings } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Settings } from "@ferryman/session-protocol";
 
 import { boardEngine, forgetScriptedChoices, type ModelRef } from "../board/catalog";
 import {

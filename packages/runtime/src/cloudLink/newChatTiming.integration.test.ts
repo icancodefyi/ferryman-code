@@ -7,7 +7,7 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { makeRepo, MODEL, tempRoot } from "../session-protocol/testHarness.ts";

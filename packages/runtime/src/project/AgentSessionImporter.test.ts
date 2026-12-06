@@ -9,8 +9,8 @@ import {
   type ApplicationStoredEvent,
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderThread,
-} from "@caveman-app/protocol";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

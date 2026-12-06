@@ -1,5 +1,5 @@
-import type { ChiefAutonomyLevel, ChiefProfile, Settings } from "@caveman-app/session-protocol";
-import { StepSlider } from "@caveman-app/ui/components/effort";
+import type { ChiefAutonomyLevel, ChiefProfile, Settings } from "@ferryman/session-protocol";
+import { StepSlider } from "@ferryman/ui/components/effort";
 
 export type Autonomy = ChiefAutonomyLevel;
 

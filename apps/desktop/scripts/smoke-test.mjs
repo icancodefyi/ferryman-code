@@ -27,7 +27,7 @@ const packaged = process.argv.includes("--packaged") || appOverride !== undefine
 
 if (!existsSync(join(desktopDir, "../web/dist/index.html"))) {
   // pnpm is pnpm.cmd on Windows, which runs only through cmd.exe (hostCommand.ts).
-  const web = hostCommand("pnpm", ["--filter", "@caveman-app/web", "build"]);
+  const web = hostCommand("pnpm", ["--filter", "@ferryman/web", "build"]);
   spawnSync(web.file, web.args, { shell: web.shell, stdio: "inherit" });
 }
 if (!packaged) {

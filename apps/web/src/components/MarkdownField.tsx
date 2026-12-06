@@ -1,4 +1,4 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { CSSProperties, ReactNode } from "react";
 
 /**

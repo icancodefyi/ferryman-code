@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/fixtures/grok_monitor/output.ts @ 13aa882c22.
 import { assert } from "@effect/vitest";
-import type { ProviderReplayTranscript } from "@caveman-app/protocol";
-import { derivePendingBackgroundWork } from "@caveman-app/shared/orchestrationV2PendingBackgroundWork";
+import type { ProviderReplayTranscript } from "@ferryman/protocol";
+import { derivePendingBackgroundWork } from "@ferryman/shared/orchestrationV2PendingBackgroundWork";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";
 import { cancelledTurnItemWork } from "../../../RestartBackgroundNote.ts";

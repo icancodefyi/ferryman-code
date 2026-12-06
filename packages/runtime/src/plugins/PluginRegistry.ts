@@ -26,10 +26,10 @@ import {
   type RuntimeHooks,
   SessionPlugins,
   type SessionStartSource,
-} from "@caveman-app/engine-core/server/SessionPlugins";
-import type { PluginMarketplace, PluginServer, PluginSettings, ThreadId } from "@caveman-app/protocol";
-import { isHiddenSecret, isReservedEnvName } from "@caveman-app/session-protocol";
-import { type MarketplaceInfo, PanelContribution, type PluginInfo, type PluginSummary } from "@caveman-app/session-protocol/protocol";
+} from "@ferryman/engine-core/server/SessionPlugins";
+import type { PluginMarketplace, PluginServer, PluginSettings, ThreadId } from "@ferryman/protocol";
+import { isHiddenSecret, isReservedEnvName } from "@ferryman/session-protocol";
+import { type MarketplaceInfo, PanelContribution, type PluginInfo, type PluginSummary } from "@ferryman/session-protocol/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -51,7 +51,7 @@ import { SessionStore } from "../session-protocol/store.ts";
 import { CO_AUTHOR_INSTRUCTION, coAuthorOn } from "../git/coAuthor.ts";
 import { coAuthorGitEnv, SECRET_NAMES_ENV, setCoAuthorFlag, TOOLS_HOOKS_DIR, writeCoAuthorHooks, writeToolsCoAuthorHooks } from "../git/coAuthorHooks.ts";
 import { hiddenPathsFor, readProjectPrefs, type ProjectPrefs } from "../session-protocol/projectPrefs.ts";
-import { claudeReadDenyRules } from "@caveman-app/shared/ignorePaths";
+import { claudeReadDenyRules } from "@ferryman/shared/ignorePaths";
 import { cavemanSections, extraSections, type InstructionEngine, InstructionSources, renderSections } from "../instructions/EngineInstructions.ts";
 import { Memory } from "../memory/MemoryService.ts";
 import { readIdentity } from "../cloudLink/identity.ts";
@@ -63,7 +63,7 @@ import { readRepositoryLink } from "../project/ProjectDiscovery.ts";
 import { CredentialBroker, CredentialGrants } from "./CredentialBroker.ts";
 import { makeHookRunner, withPostToolUseNote } from "./hooks.ts";
 import { routeThroughHub } from "./hubRoute.ts";
-import { McpProviderSessions } from "@caveman-app/engine-core/server/McpProviderSessions";
+import { McpProviderSessions } from "@ferryman/engine-core/server/McpProviderSessions";
 import { allHooks, type LoadedPlugin, loadPlugin, loadSpace, type MarketEntry, MARKETPLACE_FILES } from "./load.ts";
 import { currentProfileSkills, KEY_FILE } from "../cloudLink/profile.ts";
 import { CloudSyncState } from "../cloudLink/cloudSync.ts";

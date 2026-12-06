@@ -24,7 +24,7 @@ import {
   ModelCapabilities,
   TrimmedNonEmptyString,
   type ProviderDriverKind,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -36,14 +36,14 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 import { ServerConfig } from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { hasValidClaudeManifestAdapters } from "./ClaudeModelManifest.ts";
 import bundledManifestJson from "./model-manifest.json" with { type: "json" };
 import { ProviderCompatibilityPolicy } from "./providerCompatibility.ts";
-import * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
-import { loadModelsDevCache, refreshModelsDev } from "@caveman-app/engine-core/server/modelsDev";
+import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
+import { loadModelsDevCache, refreshModelsDev } from "@ferryman/engine-core/server/modelsDev";
 
 /**
  * Where a newer model manifest may be fetched from. Caveman Code ships its

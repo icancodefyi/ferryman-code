@@ -16,7 +16,7 @@ export class MuseUsageHome extends Context.Service<
       readonly environment: NodeJS.ProcessEnv;
     }) => Effect.Effect<string | undefined>;
   }
->()("@caveman-app/provider-muse/server/MuseUsageHome") {}
+>()("@ferryman/provider-muse/server/MuseUsageHome") {}
 
 const make = Effect.gen(function* () {
   const cache = yield* Cache.makeWith(

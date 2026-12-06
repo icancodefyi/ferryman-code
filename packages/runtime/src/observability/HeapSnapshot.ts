@@ -3,7 +3,7 @@
 import * as NodePath from "node:path";
 import * as NodeV8 from "node:v8";
 
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -4,7 +4,7 @@ import {
   type TerminalAttachStreamEvent,
   type TerminalEvent,
   WS_METHODS,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type * as Arr from "effect/Array";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";

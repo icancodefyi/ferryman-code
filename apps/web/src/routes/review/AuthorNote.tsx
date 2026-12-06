@@ -3,12 +3,12 @@
 // so a long description still reads as theirs and never as Caveman's guide. Three places: while the guide is being
 // written it is the page (`open`); on a short change it sits above the diff, held lower (`brief`); under a tour it
 // folds to one line quoting its opening, a click away (`folded`). A long one is held to a height, the rest a press away.
-import type { PrActor } from "@caveman-app/session-protocol";
-import { githubMarkdownLinks } from "@caveman-app/shared/githubMarkdownLinks";
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Markdown, markdownLead } from "@caveman-app/ui/markdown/Markdown";
+import type { PrActor } from "@ferryman/session-protocol";
+import { githubMarkdownLinks } from "@ferryman/shared/githubMarkdownLinks";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Markdown, markdownLead } from "@ferryman/ui/markdown/Markdown";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { onGithub, readableBody } from "./model.ts";
 import { Avatar } from "./parts.tsx";

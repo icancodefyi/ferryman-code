@@ -11,10 +11,10 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as Layer from "effect/Layer";
 
-import { connect, type Environment, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type Environment, type SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";

@@ -7,12 +7,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@caveman-app/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@caveman-app/provider-caveman/testing";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@ferryman/provider-caveman/testing";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";

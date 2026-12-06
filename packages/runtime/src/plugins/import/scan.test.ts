@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginServer } from "@caveman-app/protocol";
+import type { PluginServer } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import { applyImports, classifyFolder, codexTables, importHomes, importSources, type ImportExisting, type ImportOps, type ScannedSource, scanImports } from "./scan.ts";

@@ -1,7 +1,7 @@
 // Smart View in the app (docs/): which side-panel surface shows each kind of item a Chief opens.
 // Adding a kind is a member of SmartViewItem (session-protocol) and a case here; the surface is any registered one.
-import type { SmartViewEntry } from "@caveman-app/session-protocol";
-import { autoLoads, safeUrl } from "@caveman-app/session-protocol/smart-view";
+import type { SmartViewEntry } from "@ferryman/session-protocol";
+import { autoLoads, safeUrl } from "@ferryman/session-protocol/smart-view";
 import type { SurfaceKind, SurfaceParams } from "../panels/store.ts";
 
 export interface Target<K extends SurfaceKind = SurfaceKind> {

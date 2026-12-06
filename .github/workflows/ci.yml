@@ -105,9 +105,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Web build and runtime bundle
-        run: pnpm --filter @caveman-app/runtime build
+        run: pnpm --filter @ferryman/runtime build
       - name: npm package smoke
-        run: pnpm --filter @caveman-app/runtime pack:npm --smoke
+        run: pnpm --filter @ferryman/runtime pack:npm --smoke
       # These suites normally skip when binaries are absent. Install the declared, checksum-verified release
       # explicitly so OAuth refresh, compression and original retrieval are mandatory on every push/PR.
       - name: Packaged proxy auth and compression wires
@@ -116,7 +116,7 @@ jobs:
           export CAVEMAN_PROXY_BIN="$RUNNER_TEMP/caveman-wire/bin/caveman-proxy"
           export CAVEMAN_MCP_BIN="$RUNNER_TEMP/caveman-wire/bin/caveman-mcp"
           test -x "$CAVEMAN_PROXY_BIN" && test -x "$CAVEMAN_MCP_BIN"
-          CAVEMAN_REQUIRE_PROXY=1 pnpm --filter @caveman-app/runtime exec vitest run src/router/claudeRefresh.wire.test.ts src/router/appProxy.wire.test.ts
+          CAVEMAN_REQUIRE_PROXY=1 pnpm --filter @ferryman/runtime exec vitest run src/router/claudeRefresh.wire.test.ts src/router/appProxy.wire.test.ts
 
   # Every package's suite but the runtime's and the web app's, which have jobs of their own below. --no-sort drops the
   # dependency order pnpm -r keeps by default: the test scripts resolve workspace packages from source, so the order
@@ -131,7 +131,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm -r --no-sort --workspace-concurrency 4 --no-bail --if-present --filter '!@caveman-app/runtime' --filter '!@caveman-app/web' test
+      - run: pnpm -r --no-sort --workspace-concurrency 4 --no-bail --if-present --filter '!@ferryman/runtime' --filter '!@ferryman/web' test
 
   # The largest suite outside the runtime's: in the shared job it started last and ran alone for minutes.
   test-web:
@@ -143,7 +143,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @caveman-app/web test
+      - run: pnpm --filter @ferryman/web test
 
   # The runtime sets `fileParallelism: false`, so its test files run strictly one at a time. Sharding spreads them over
   # runners instead of workers, so no two runtime test files ever share a machine (T3's `test_server`). The shards split
@@ -176,7 +176,7 @@ jobs:
             done ) &
           sampler=$!
           status=0
-          pnpm --filter @caveman-app/runtime test --shard=${{ matrix.shard }}/${{ strategy.job-total }} || status=$?
+          pnpm --filter @ferryman/runtime test --shard=${{ matrix.shard }}/${{ strategy.job-total }} || status=$?
           kill "$sampler"
           exit "$status"
       - name: Resources after a failure
@@ -199,7 +199,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @caveman-app/runtime exec vitest run src/cloudLink/chaos/chaos.integration.test.ts -t "hop overhead"
+      - run: pnpm --filter @ferryman/runtime exec vitest run src/cloudLink/chaos/chaos.integration.test.ts -t "hop overhead"
         env:
           CHAOS_LATENCY: judge
 
@@ -255,7 +255,7 @@ jobs:
             node apps/web/node_modules/playwright/cli.js install-deps chromium
           fi
       - name: Web browser tests
-        run: pnpm --filter @caveman-app/web test:browser --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: pnpm --filter @ferryman/web test:browser --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   # Every package but the runtime, tested on Windows, with the runtime's lifecycle files. The runtime's suite and the
   # Windows build, install and smokes run nightly in windows.yml: several of the runtime's end-to-end tests are
@@ -272,7 +272,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm -r --no-sort --workspace-concurrency 4 --no-bail --if-present --filter '!@caveman-app/runtime' test
+      - run: pnpm -r --no-sort --workspace-concurrency 4 --no-bail --if-present --filter '!@ferryman/runtime' test
       # The runtime's lifecycle on Windows, which no other job here covers: `caveman code` and the desktop's runtime
       # stopping on the end of their stdin with nothing left running (interface 1), the npm launcher, and the state
       # dir's ACL. Steady files only; the rest of the runtime's suite stays nightly in windows.yml.
@@ -306,17 +306,17 @@ jobs:
       - uses: ./.github/actions/setup
       # Frame conversion uses macOS's sips; Linux runtime shards cover the other computer-use cases.
       - name: Mac computer-use protocol
-        run: pnpm --filter @caveman-app/runtime exec vitest run src/session-protocol/macDesktop/macDesktop.test.ts
+        run: pnpm --filter @ferryman/runtime exec vitest run src/session-protocol/macDesktop/macDesktop.test.ts
       # The login-shell probe against the real zsh and bash with a hung rc: on Blacksmith's Linux runners a login shell
       # takes the runner's own HOME, so the scratch rc is never read there.
       - name: Login shells
-        run: pnpm --filter @caveman-app/shared exec vitest run src/shell.test.ts
+        run: pnpm --filter @ferryman/shared exec vitest run src/shell.test.ts
       # Dev build: Electron starts packages/runtime from source and the page asks it for engine.list. Its first run
       # downloads Electron: a failure is run again, three tries in all, and a real failure still fails.
       - name: Dev smoke
         run: |
           for attempt in 1 2 3; do
-            pnpm --filter @caveman-app/desktop smoke-test && exit 0
+            pnpm --filter @ferryman/desktop smoke-test && exit 0
             echo "::warning::dev smoke failed (attempt $attempt of 3)"
             sleep $((attempt * 20))
           done

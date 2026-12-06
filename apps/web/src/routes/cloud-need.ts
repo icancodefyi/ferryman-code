@@ -2,7 +2,7 @@
 // the agent picked does not run there, or it has no plan or key that works there. Read from this computer's own list
 // of the agent's plans and keys (EngineDescriptor.auth), each with where it works and the state it is in. The words
 // are the ones the chat's own line uses for the same thing (components/cloud/EngineSignIn.tsx).
-import type { EngineAccount, EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol";
 import { cloudNeed } from "../components/cloud/EngineSignIn.tsx";
 import { connectionsOf, connectionState } from "./settings/connections-model.ts";
 

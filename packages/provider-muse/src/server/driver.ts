@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-muse/src/server/driver.ts @ 13aa882c22.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 import { MuseSettings } from "../settings.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -9,18 +9,18 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { makeMuseTextGeneration } from "./textGeneration.ts";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 import { makeMuseAdapterV2 } from "./adapter.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import { checkMuseProviderStatus, makePendingMuseProvider } from "./status.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import { enrichMuseSnapshot, latestMuseVersion, museMaintenance } from "./maintenance.ts";
 import { makeMuseEnvironment } from "./sdk.ts";
 import { museUsageReader } from "./usage.ts";
@@ -29,18 +29,18 @@ import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
+} from "@ferryman/engine-core/server/driver";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
 import {
   makeCachedProviderMaintenanceResolution,
   resolveProviderMaintenanceCapabilitiesEffect,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
-import { withInstanceIdentity } from "@caveman-app/engine-core/server/instanceIdentity";
+} from "@ferryman/engine-core/server/snapshotSettings";
+import { withInstanceIdentity } from "@ferryman/engine-core/server/instanceIdentity";
 
 const DRIVER_KIND = ProviderDriverKind.make("muse");
 const decodeMuseSettings = Schema.decodeSync(MuseSettings);

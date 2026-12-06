@@ -20,7 +20,7 @@
 //
 // The calls and the words you "say" are scripted like the rest of the prototype; the seams are the board's
 // (board/script.ts tellChief, allow, deny, send, endCall).
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import { useIsFocused } from "@react-navigation/native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";

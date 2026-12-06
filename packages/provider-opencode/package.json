@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/provider-opencode",
+  "name": "@ferryman/provider-opencode",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -51,9 +51,9 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "@opencode-ai/sdk": "1.15.13",
     "@opencode/client": "2.0.28",
     "@opencode/protocol": "2.0.28",
@@ -61,7 +61,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/engine-testing": "workspace:*",
+    "@ferryman/engine-testing": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

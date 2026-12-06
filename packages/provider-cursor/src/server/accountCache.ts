@@ -6,7 +6,7 @@
  * collide.
  */
 import { cursorRateModel } from "./accountUsage.ts";
-import type { UsageRecord } from "@caveman-app/engine-core/server/usage";
+import type { UsageRecord } from "@ferryman/engine-core/server/usage";
 
 export type CursorCredentialSource =
   | string

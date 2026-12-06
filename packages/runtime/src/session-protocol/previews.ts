@@ -12,8 +12,8 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as path from "node:path";
 
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
-import { posixShellCommand } from "@caveman-app/shared/posixShell";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
+import { posixShellCommand } from "@ferryman/shared/posixShell";
 
 /** How long a server may take to listen on its port. A cold `pnpm dev` with a first bundle can take a while. */
 export const READY_TIMEOUT_MS = 90_000;

@@ -1,8 +1,8 @@
 // In-memory stand-ins for the sync tests: Caveman Cloud's chat routes (list, device stream, copy, calls) and a
 // runtime's Session Protocol client. They play the contract (CONTRACT §1, §3), not any implementation.
-import type { Client, AttachOptions, Subscription } from "@caveman-app/session-protocol/client";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import type { Session, SessionEvent } from "@caveman-app/session-protocol";
+import type { Client, AttachOptions, Subscription } from "@ferryman/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import type { Session, SessionEvent } from "@ferryman/session-protocol";
 import type { CloudApi } from "./cloud-api.ts";
 import { CloudError } from "./cloud-api.ts";
 import type { Kv } from "./kv.ts";

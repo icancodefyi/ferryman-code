@@ -8,13 +8,13 @@
  *
  * @module provider-acp-registry/server/agentEnvironment
  */
-import type { ProviderInstanceEnvironment } from "@caveman-app/protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import type { ProviderInstanceEnvironment } from "@ferryman/protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   isHostProcessEnvName,
   mergeProviderInstanceEnvironment,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/engine-core/server/instanceEnvironment";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

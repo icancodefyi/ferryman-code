@@ -3,7 +3,7 @@
 // A call speaks only these signals and actions; an adapter (deepgram.ts) turns them into one engine's wire. Adding
 // an engine (GPT-Live, say) is an adapter like it, provided as VoiceEngineRef (deepgram.ts holds the default), and a
 // media adapter in the web client (apps/web/src/call/engine.ts); the call, its prompt and the UI stay as they are.
-import type { DictationConnect, Settings, VoiceConnect } from "@caveman-app/session-protocol";
+import type { DictationConnect, Settings, VoiceConnect } from "@ferryman/session-protocol";
 import type * as Effect from "effect/Effect";
 
 /** What the engine heard or did, in its order. */

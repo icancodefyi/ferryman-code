@@ -1,6 +1,6 @@
 // Sync is a setting: its prompt never opens by itself, only from Getting started's step (components/SyncPrompt.tsx,
 // state/getting-started.ts cardSteps).
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { showsSyncPrompt, syncAnswer } from "./SyncPrompt.tsx";

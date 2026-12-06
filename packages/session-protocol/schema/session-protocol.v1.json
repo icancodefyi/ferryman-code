@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Caveman Session Protocol v1",
-  "description": "Generated from @caveman-app/session-protocol. Do not edit; run `pnpm schema`.",
+  "description": "Generated from @ferryman/session-protocol. Do not edit; run `pnpm schema`.",
   "envelopes": {
     "RpcRequest": {
       "$ref": "#/$defs/RpcRequest"

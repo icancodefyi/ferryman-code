@@ -4,14 +4,14 @@
 // the right holds the facts (status, next and last run, project, schedule, model), every run before, and Open
 // settings. Settings is the file as a form (./Form.tsx), the file itself (./FileTab.tsx) and its deliveries; edits
 // stay unsaved until Save (or ⌘S), and leaving with some asks first. `?run=1` opens Run now's form.
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Input } from "@caveman-app/ui/components/input";
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, ArrowRight01Icon, MoreHorizontalIcon, PauseIcon, PlayIcon, FlashIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Input } from "@ferryman/ui/components/input";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, ArrowRight01Icon, MoreHorizontalIcon, PauseIcon, PlayIcon, FlashIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { ProjectBadge } from "../../components/ProjectPicker.tsx";
@@ -60,7 +60,7 @@ import {
 } from "./model.ts";
 import { RunThread } from "./Thread.tsx";
 import { WebhookRules } from "./WebhookRules.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const HOME = { label: "Automations", to: "/automations" };
 

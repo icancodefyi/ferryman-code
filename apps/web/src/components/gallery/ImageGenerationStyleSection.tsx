@@ -1,5 +1,5 @@
 // Living examples use the production event reducer and transcript, never a separate mock card.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { useMemo } from "react";
 import { SessionModel } from "../../state/transcript.ts";
 import { Transcript } from "../Transcript.tsx";

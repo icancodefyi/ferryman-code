@@ -1,4 +1,4 @@
-// No browser-test dependency: run `pnpm --filter @caveman-app/web dev` and open
+// No browser-test dependency: run `pnpm --filter @ferryman/web dev` and open
 // /src/panels/files/FileView.browser.html. The page reports pass/fail in data-result.
 // This exercises the public FileView entry point with real React state and PNG decoding.
 import { flushSync } from "react-dom";

@@ -26,7 +26,7 @@ import type {
   SelectedFields,
   TranscriptUsageFormat,
   UsageRecord,
-} from "@caveman-app/engine-core/server/usage";
+} from "@ferryman/engine-core/server/usage";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

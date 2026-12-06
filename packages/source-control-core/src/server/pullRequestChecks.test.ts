@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-core/src/server/pullRequestChecks.test.ts @ ab3a3cd1.
-import type { PullRequestCheck, PullRequestCheckStatus } from "@caveman-app/protocol";
+import type { PullRequestCheck, PullRequestCheckStatus } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import { dedupeChecks } from "./pullRequestChecks.ts";

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-core/src/server/pullRequestChecks.ts @ ab3a3cd1.
-import type { PullRequestCheck } from "@caveman-app/protocol";
+import type { PullRequestCheck } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 

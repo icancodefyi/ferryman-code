@@ -2,7 +2,7 @@
 // The first three tests port T3 Code 4ac97be2b6 (#28104), apps/server/src/scheduledTasks/ScheduledTaskService.interval.test.ts.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
-import { ScheduledTaskUpsertInput, ThreadId } from "@caveman-app/protocol";
+import { ScheduledTaskUpsertInput, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";

@@ -3,10 +3,10 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
-import { SessionPlugins } from "@caveman-app/engine-core/server/SessionPlugins";
-import { ProviderInstanceId, ThreadId, type CodexSettings } from "@caveman-app/protocol";
-import { createScrubber, type SecretEntry } from "@caveman-app/session-protocol";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
+import { SessionPlugins } from "@ferryman/engine-core/server/SessionPlugins";
+import { ProviderInstanceId, ThreadId, type CodexSettings } from "@ferryman/protocol";
+import { createScrubber, type SecretEntry } from "@ferryman/session-protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

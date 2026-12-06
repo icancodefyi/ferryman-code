@@ -2,8 +2,8 @@
 // listed inside the project in the sidebar (docs/chat-system.md, "one list"). Importing one makes it a chat in the
 // folder that continues in its own agent. The list is read when the project is opened and kept for two minutes, so
 // opening and closing a project does not rescan the agents each time. Read-only on the agents' side.
-import type { ChatImportSource, ChatImportSourceId } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { ChatImportSource, ChatImportSourceId } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { relativeTime } from "../components/Transcript.tsx";

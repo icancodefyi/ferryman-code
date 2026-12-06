@@ -7,7 +7,7 @@ import {
   ProviderThreadId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -21,8 +21,8 @@ import {
   historicalMessage,
   renderHistory,
   selectHistory,
-} from "@caveman-app/engine-core/server/handoffBudget";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/engine-core/server/handoffBudget";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 
 export class ContextHandoffPrepareError extends Schema.TaggedError<ContextHandoffPrepareError>()(
   "ContextHandoffPrepareError",

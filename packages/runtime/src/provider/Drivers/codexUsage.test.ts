@@ -2,9 +2,9 @@
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { CodexSettings, ProviderInstanceId } from "@caveman-app/protocol";
+import { CodexSettings, ProviderInstanceId } from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
-import { totalTokens } from "@caveman-app/engine-core/server/usage";
+import { totalTokens } from "@ferryman/engine-core/server/usage";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";

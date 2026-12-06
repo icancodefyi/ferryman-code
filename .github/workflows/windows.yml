@@ -52,11 +52,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Web build and runtime bundle
-        run: pnpm --filter @caveman-app/runtime build
+        run: pnpm --filter @ferryman/runtime build
       # Each step runs even when one before it failed: one failure must not hide the next.
       - name: npm package smoke
         if: ${{ !cancelled() }}
-        run: pnpm --filter @caveman-app/runtime pack:npm --smoke
+        run: pnpm --filter @ferryman/runtime pack:npm --smoke
       # The shell on its own, with the stand-in runtime: the window shown, pictured with its caption buttons, and its
       # maximize button clicked with the real mouse (CAVEMAN_SMOKE_WINDOW, apps/desktop/src/main.ts).
       - name: Desktop smoke (fixture runtime, window and caption buttons)
@@ -64,7 +64,7 @@ jobs:
         env:
           CAVEMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window-fixture.png
         run: |
-          pnpm --filter @caveman-app/web build
+          pnpm --filter @ferryman/web build
           node apps/desktop/scripts/smoke-test.mjs --fixture
           mv apps/desktop/dist-electron/smoke.png apps/desktop/dist-electron/smoke-fixture.png
       - name: Desktop smoke (development build)
@@ -72,7 +72,7 @@ jobs:
         env:
           CAVEMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window.png
           CAVEMAN_SMOKE_ROUTE: /chief
-        run: pnpm --filter @caveman-app/desktop smoke-test
+        run: pnpm --filter @ferryman/desktop smoke-test
       - name: Desktop smoke pictures
         if: ${{ !cancelled() }}
         # Pictures for a person to look at, not a check: an Actions artifact storage quota that refuses the upload
@@ -168,8 +168,8 @@ jobs:
           FILES: ${{ inputs.files }}
         run: |
           case "$PART" in
-            packages) pnpm -r --no-bail --if-present --filter '!@caveman-app/runtime' test ;;
-            runtime-*) pnpm --filter @caveman-app/runtime test --shard="${PART#runtime-}/3" ;;
+            packages) pnpm -r --no-bail --if-present --filter '!@ferryman/runtime' test ;;
+            runtime-*) pnpm --filter @ferryman/runtime test --shard="${PART#runtime-}/3" ;;
             selected)
               [[ "$PACKAGE" =~ ^(apps|packages)/[a-z0-9-]+$ && -f "$PACKAGE/package.json" ]] || { echo "::error::$PACKAGE is not a workspace package"; exit 1; }
               cd "$PACKAGE"

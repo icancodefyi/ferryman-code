@@ -1,8 +1,8 @@
 // The sidebar's Chiefs: the person's own, apart from their projects ("chiefs should be
 // separate in the sidebar"), listed for clean mobile navigation, as a messenger lists its
 // conversations: who, what they last said and when (docs/chief.md "Its screen").
-import type { ChiefItem, ChiefProfile, ChiefVoice } from "@caveman-app/session-protocol";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import type { ChiefItem, ChiefProfile, ChiefVoice } from "@ferryman/session-protocol";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -13,7 +13,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
+} from "@ferryman/ui/components/dropdown-menu";
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -26,9 +26,9 @@ import {
   PencilEdit02Icon,
   PreferenceHorizontalIcon,
   UserGroupIcon,
-} from "@caveman-app/ui/icons/huge";
-import { menuDescription } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/icons/huge";
+import { menuDescription } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { ChiefSprite } from "../components/ChiefSprite.tsx";

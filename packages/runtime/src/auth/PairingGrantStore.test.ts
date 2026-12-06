@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/auth/PairingGrantStore.test.ts @ ab3a3cd1.
-import { AuthAdministrativeScopes, AuthStandardClientScopes } from "@caveman-app/protocol";
+import { AuthAdministrativeScopes, AuthStandardClientScopes } from "@ferryman/protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
@@ -12,7 +12,7 @@ import * as TestClock from "effect/testing/TestClock";
 import {
   DESKTOP_BOOTSTRAP_TOKEN_WINDOW_MS,
   currentDesktopBootstrapToken,
-} from "@caveman-app/shared/desktopBootstrapToken";
+} from "@ferryman/shared/desktopBootstrapToken";
 
 import * as ServerConfig from "../config.ts";
 import * as AuthPairingLinks from "../persistence/AuthPairingLinks.ts";

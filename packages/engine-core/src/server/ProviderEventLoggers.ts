@@ -6,7 +6,7 @@
  *
  * @module provider-core/server/ProviderEventLoggers
  */
-import type { ThreadId } from "@caveman-app/protocol";
+import type { ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 
@@ -22,7 +22,7 @@ export class ProviderEventLoggers extends Context.Service<
     readonly native: EventNdjsonLogger | undefined;
     readonly canonical: EventNdjsonLogger | undefined;
   }
->()("@caveman-app/engine-core/server/ProviderEventLoggers") {}
+>()("@ferryman/engine-core/server/ProviderEventLoggers") {}
 
 /** Logging turned off: for tests and boot layers that skip diagnostics. */
 export const NoOpProviderEventLoggers: ProviderEventLoggers["Service"] = {

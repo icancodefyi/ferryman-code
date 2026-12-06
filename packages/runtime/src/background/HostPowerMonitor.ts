@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/background/HostPowerMonitor.ts @ ab3a3cd1.
-import type { HostPowerSnapshot } from "@caveman-app/protocol";
+import type { HostPowerSnapshot } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

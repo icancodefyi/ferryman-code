@@ -2,8 +2,8 @@
 // files make (checkProject, then planOf), every event the runner can append for every action it is doing, plus a
 // restart and a cancel at any point, in every order. Read .claude/skills/automation-run-machine/SKILL.md before
 // changing this file or the code it covers.
-import { checkProject, type AgentInfo } from "@caveman-app/automations";
-import { assertHolds, canonicalKey, check, type Step } from "@caveman-app/model-check";
+import { checkProject, type AgentInfo } from "@ferryman/automations";
+import { assertHolds, canonicalKey, check, type Step } from "@ferryman/model-check";
 import { describe, expect, it } from "@effect/vitest";
 import * as Arbitrary from "effect/Arbitrary";
 import * as Schema from "effect/Schema";

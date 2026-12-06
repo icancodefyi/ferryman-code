@@ -1,4 +1,4 @@
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { engineStatusLabel } from "../state/engines.ts";

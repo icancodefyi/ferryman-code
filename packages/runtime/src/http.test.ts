@@ -27,8 +27,8 @@ import {
   injectMcpAppCookieBootstrap,
   injectMcpAppThemeBootstrap,
   MCP_APP_MAX_HTML_BYTES,
-} from "@caveman-app/shared/mcpApp";
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@caveman-app/protocol";
+} from "@ferryman/shared/mcpApp";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@ferryman/protocol";
 
 import * as ServerConfig from "./config.ts";
 

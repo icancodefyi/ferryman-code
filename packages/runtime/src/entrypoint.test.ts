@@ -8,7 +8,7 @@ import * as NodeURL from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { isEntrypoint } from "./entrypoint.ts";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 const makeTempDir = () => NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-entrypoint-test-"));
 

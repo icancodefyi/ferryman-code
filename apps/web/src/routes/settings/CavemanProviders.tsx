@@ -1,10 +1,10 @@
-import type { EngineAccount, EngineDescriptor, EngineProvider, Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Add01Icon, ArrowLeft02Icon, ArrowUpRight01Icon, Search01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { EngineAccount, EngineDescriptor, EngineProvider, Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Add01Icon, ArrowLeft02Icon, ArrowUpRight01Icon, Search01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { openSoon } from "../../panels/browser/BrowserBar.tsx";
 import { isComposing } from "../../panels/chrome.tsx";

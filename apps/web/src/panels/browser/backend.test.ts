@@ -1,7 +1,7 @@
 // The Browser tab's backend comes from the chat its pane shows: the real SidePanel, mounted with its effects running
 // (linkedom), opens a Browser tab the way the + menu does ({}) or a local-server row does ({ url }).
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

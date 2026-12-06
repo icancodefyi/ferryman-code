@@ -6,7 +6,7 @@ import type {
   AdvertisedEndpointReachability,
   AdvertisedEndpointSource,
   AdvertisedEndpointStatus,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 export interface CreateAdvertisedEndpointInput {
   readonly id: string;

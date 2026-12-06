@@ -5,7 +5,7 @@
 import { useIsFocused } from "@react-navigation/native";
 import { useEffect, useMemo } from "react";
 import { AppState } from "react-native";
-import type { PrSummary } from "@caveman-app/session-protocol";
+import type { PrSummary } from "@ferryman/session-protocol";
 
 import { CLOUD } from "../board/model";
 import { addProject } from "../board/places";

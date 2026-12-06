@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-cursor/src/server/usageLimits.test.ts @ 13aa882c22.
 import { describe, expect, it } from "@effect/vitest";
 import { NodeServices } from "@effect/platform-node";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

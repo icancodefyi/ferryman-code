@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { SessionModel } from "../../state/transcript.ts";
 import { markCleared, readCleared, saveCleared, sectionKey, sinceCleared } from "./sections.ts";
 

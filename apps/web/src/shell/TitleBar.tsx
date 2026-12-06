@@ -1,4 +1,4 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { ReactNode } from "react";
 import { IS_DESKTOP } from "../panels/chrome.tsx";
 

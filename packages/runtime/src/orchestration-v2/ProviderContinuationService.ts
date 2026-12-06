@@ -1,11 +1,11 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProviderContinuationService.ts @ ab3a3cd1.
-import { CommandId, type OrchestrationV2ThreadProjection } from "@caveman-app/protocol";
+import { CommandId, type OrchestrationV2ThreadProjection } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
 
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import { delegatedCompletionText, isUndeliveredMailboxSteer } from "./NotificationMailbox.ts";
 

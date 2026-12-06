@@ -5,8 +5,8 @@
 import { randomUUID } from "node:crypto";
 
 import type { McpSdkServerConfigWithInstance } from "@anthropic-ai/claude-agent-sdk";
-import { chiefInstructions, type ChiefProfile } from "@caveman-app/engine-core/server/ChiefSessions";
-import type { ThreadId } from "@caveman-app/protocol";
+import { chiefInstructions, type ChiefProfile } from "@ferryman/engine-core/server/ChiefSessions";
+import type { ThreadId } from "@ferryman/protocol";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 

@@ -5,7 +5,7 @@
 // Only org workloads have traces; a person's chat never does.
 import { createHash, randomBytes } from "node:crypto";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import { runtimeRow, type SessionOrigin } from "./publicEvents.ts";
 

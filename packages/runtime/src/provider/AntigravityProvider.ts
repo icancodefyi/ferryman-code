@@ -8,8 +8,8 @@ import {
   type ServerProviderModel,
   type ServerProviderSlashCommand,
   type ServerProviderUsageLimits,
-} from "@caveman-app/protocol";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -17,22 +17,22 @@ import * as Predicate from "effect/Predicate";
 import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import type * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import { acpProviderOptionDescriptors } from "@caveman-app/provider-acp/server/sessionConfig";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import { acpProviderOptionDescriptors } from "@ferryman/provider-acp/server/sessionConfig";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import {
   makeManualOnlyProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   buildServerProvider,
   isCommandMissingCause,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
-import { resolveUsageLimitsAfterProbe } from "@caveman-app/engine-core/server/usageLimits";
+} from "@ferryman/engine-core/server/snapshotProbe";
+import { resolveUsageLimitsAfterProbe } from "@ferryman/engine-core/server/usageLimits";
 
 import { antigravityThinkingConfig } from "./acp/AntigravityAcpSupport.ts";
 

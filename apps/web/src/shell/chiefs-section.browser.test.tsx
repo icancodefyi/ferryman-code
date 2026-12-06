@@ -2,7 +2,7 @@
 // last reply or "No messages yet" under them. A click opens its page and fills the row; the amber dot says something
 // of its waits on you; + makes a blank or ready-made Chief and opens it at its name; ⋯ hides the list, kept on this
 // device.
-import type { ChiefItem, Workspace } from "@caveman-app/session-protocol";
+import type { ChiefItem, Workspace } from "@ferryman/session-protocol";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

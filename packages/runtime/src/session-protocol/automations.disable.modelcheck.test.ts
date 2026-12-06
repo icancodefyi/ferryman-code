@@ -2,8 +2,8 @@
 // through the real Session Protocol handlers (automation.set_enabled, automation.delete) over the real files and
 // triggers services and a temp git repository, for every sequence of those operations up to a bound, with a runner
 // that holds one live run of the automation. Read .claude/skills/automation-run-machine/SKILL.md first.
-import { sequences } from "@caveman-app/model-check";
-import type { AutomationRunSummary } from "@caveman-app/session-protocol/protocol";
+import { sequences } from "@ferryman/model-check";
+import type { AutomationRunSummary } from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterEach, describe, expect, it } from "vitest";

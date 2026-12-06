@@ -72,7 +72,7 @@ export interface SqliteClientConfig {
  * interruption policy (`restore`) rather than a flag.
  */
 const ReadOnly = Context.Reference<typeof Effect.interruptible | undefined>(
-  "@caveman-app/shared/nodeSqliteClient/ReadOnly",
+  "@ferryman/shared/nodeSqliteClient/ReadOnly",
   { defaultValue: () => undefined },
 );
 
@@ -149,7 +149,7 @@ const TransactionAcquire = Context.Reference<
       restore: typeof Effect.interruptible | undefined;
     }
   | undefined
->("@caveman-app/shared/nodeSqliteClient/TransactionAcquire", { defaultValue: () => undefined });
+>("@ferryman/shared/nodeSqliteClient/TransactionAcquire", { defaultValue: () => undefined });
 
 export class UnsupportedNodeSqliteVersionError extends Schema.TaggedError<UnsupportedNodeSqliteVersionError>()(
   "UnsupportedNodeSqliteVersionError",

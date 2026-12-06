@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/source-control-forgejo/src/server/forgejoPullRequests.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
-import type { ChangeRequest } from "@caveman-app/protocol";
+import type { ChangeRequest } from "@ferryman/protocol";
 
 const Repository = Schema.Struct({
   full_name: Schema.String,

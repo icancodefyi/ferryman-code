@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/toolkits/worktree/handlers.ts @ ab3a3cd1.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Project from "../../../project/ProjectService.ts";
 import { readThread, unavailable } from "../../threadAccess.ts";

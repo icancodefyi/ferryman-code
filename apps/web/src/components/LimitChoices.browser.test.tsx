@@ -1,7 +1,7 @@
 // Relay: a turn stopped by a usage limit, in Chromium against the scripted runtime. The error offers the other signed-in
 // agents that are not used up, with how much of their own limit is used, and pressing one sends the person's last
 // message again there. Nothing is switched or sent before they press.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

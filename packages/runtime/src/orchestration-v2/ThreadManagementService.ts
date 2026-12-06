@@ -2,7 +2,7 @@
 import type {
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type {
   ProjectionRecordField,
   ProjectionRecordFilter,
@@ -35,7 +35,7 @@ import {
   type ScheduledTaskId,
   ThreadId,
   type TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

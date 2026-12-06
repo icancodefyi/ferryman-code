@@ -11,9 +11,9 @@ import {
   DEFAULT_SERVER_SETTINGS,
   type ServerSettings,
   type ServerSettingsPatch,
-} from "@caveman-app/protocol";
-import { applyServerSettingsPatch } from "@caveman-app/shared/serverSettings";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+} from "@ferryman/protocol";
+import { applyServerSettingsPatch } from "@ferryman/shared/serverSettings";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -30,7 +30,7 @@ export interface TestSourceControlHostOptions {
 export class TestSourceControlHostSettings extends Context.Service<
   TestSourceControlHostSettings,
   { readonly update: (patch: ServerSettingsPatch) => Effect.Effect<void> }
->()("@caveman-app/source-control-testing/TestSourceControlHost/TestSourceControlHostSettings") {}
+>()("@ferryman/source-control-testing/TestSourceControlHost/TestSourceControlHostSettings") {}
 
 type Git = SourceControlHost.SourceControlHost["Service"]["git"];
 

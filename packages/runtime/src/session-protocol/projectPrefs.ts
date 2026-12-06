@@ -5,8 +5,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { CAVEMANIGNORE } from "@caveman-app/shared/ignorePaths";
-import type { AccessMode, ProjectAction } from "@caveman-app/session-protocol";
+import { CAVEMANIGNORE } from "@ferryman/shared/ignorePaths";
+import type { AccessMode, ProjectAction } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import type { SessionStore } from "./store.ts";

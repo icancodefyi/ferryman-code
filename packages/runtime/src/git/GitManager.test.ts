@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/git/GitManager.test.ts @ ab3a3cd1; perf from e2cc34f1e4.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 // @effect-diagnostics nodeBuiltinImport:off
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
@@ -33,7 +33,7 @@ import type {
   GitManagerServiceError,
   GitPreparePullRequestThreadInput,
   ModelSelection,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import {
   DEFAULT_SERVER_SETTINGS,
@@ -45,14 +45,14 @@ import {
   SourceControlProviderError as SourceControlProviderFailure,
   TextGenerationError,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
-import { decodeGitHubPullRequestListJson } from "@caveman-app/source-control-github/server/gitHubPullRequests";
-import * as GitHubChangeRequestTemplate from "@caveman-app/source-control-github/server/gitHubChangeRequestTemplate";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as GitLabCli from "@caveman-app/source-control-gitlab/server/GitLabCli";
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import { decodeGitHubPullRequestListJson } from "@ferryman/source-control-github/server/gitHubPullRequests";
+import * as GitHubChangeRequestTemplate from "@ferryman/source-control-github/server/gitHubChangeRequestTemplate";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as GitLabCli from "@ferryman/source-control-gitlab/server/GitLabCli";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
@@ -61,13 +61,13 @@ import * as VcsProjectConfig from "../vcs/VcsProjectConfig.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitWorkflowService from "./GitWorkflowService.ts";
-import * as ForgejoSourceControlProvider from "@caveman-app/source-control-forgejo/server/ForgejoSourceControlProvider";
-import * as GitLabSourceControlProvider from "@caveman-app/source-control-gitlab/server/GitLabSourceControlProvider";
+import * as ForgejoSourceControlProvider from "@ferryman/source-control-forgejo/server/ForgejoSourceControlProvider";
+import * as GitLabSourceControlProvider from "@ferryman/source-control-gitlab/server/GitLabSourceControlProvider";
 import {
   ForgejoPullRequestSchema,
   toForgejoChangeRequest,
-} from "@caveman-app/source-control-forgejo/server/forgejoPullRequests";
-import type { SourceControlProvider } from "@caveman-app/source-control-core/server/SourceControlProvider";
+} from "@ferryman/source-control-forgejo/server/forgejoPullRequests";
+import type { SourceControlProvider } from "@ferryman/source-control-core/server/SourceControlProvider";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as ServerConfig from "../config.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";

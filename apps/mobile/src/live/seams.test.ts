@@ -2,8 +2,8 @@
 // board's reducer (store/board.ts), and what the screens call (board/script.ts send, resend, respond, takeBack, stop,
 // start) reaches that computer instead of the script. The runtime here is a stand-in client that records its calls; the real one is in
 // packages/runtime's phoneLive.integration.test.ts.
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../store/persist", () => ({

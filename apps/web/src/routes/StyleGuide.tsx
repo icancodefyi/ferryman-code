@@ -1,24 +1,24 @@
 import { useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
-import cavemanUrl from "@caveman-app/ui/assets/caveman.svg";
-import rockUrl from "@caveman-app/ui/assets/rock.svg";
-import { Button } from "@caveman-app/ui/components/button";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Keycap, menuItem } from "@caveman-app/ui/components/menu";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { PIXEL_ICONS, PIXEL_ICON_NAMES, type PixelIconGroup, type PixelIconName, type PixelIconProps } from "@caveman-app/ui/icons/names";
-import { MASCOT_POSES, type MascotPose, type MascotProps } from "@caveman-app/ui/mascot/poses";
-import { NavButton, NavIcon } from "@caveman-app/ui/icons/NavButton";
-import { PixelAppear, PixelIcon as PixelIconNow, PixelStrip, STATE_STRIPS } from "@caveman-app/ui/icons/PixelIcon";
+import cavemanUrl from "@ferryman/ui/assets/caveman.svg";
+import rockUrl from "@ferryman/ui/assets/rock.svg";
+import { Button } from "@ferryman/ui/components/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Keycap, menuItem } from "@ferryman/ui/components/menu";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { cn } from "@ferryman/ui/lib/cn";
+import { PIXEL_ICONS, PIXEL_ICON_NAMES, type PixelIconGroup, type PixelIconName, type PixelIconProps } from "@ferryman/ui/icons/names";
+import { MASCOT_POSES, type MascotPose, type MascotProps } from "@ferryman/ui/mascot/poses";
+import { NavButton, NavIcon } from "@ferryman/ui/icons/NavButton";
+import { PixelAppear, PixelIcon as PixelIconNow, PixelStrip, STATE_STRIPS } from "@ferryman/ui/icons/PixelIcon";
 import { Rock } from "../components/Rock.tsx";
-import { AccessSetting, type AccessMode } from "@caveman-app/ui/components/access-picker";
-import { ChatSettings } from "@caveman-app/ui/components/chat-settings";
-import { pickEffort } from "@caveman-app/ui/components/effort";
-import { findModel, ModelPicker, type ModelRef, type PickerEngine } from "@caveman-app/ui/components/model-picker";
+import { AccessSetting, type AccessMode } from "@ferryman/ui/components/access-picker";
+import { ChatSettings } from "@ferryman/ui/components/chat-settings";
+import { pickEffort } from "@ferryman/ui/components/effort";
+import { findModel, ModelPicker, type ModelRef, type PickerEngine } from "@ferryman/ui/components/model-picker";
 import { chiefPickerEngines, chiefPickerValue } from "../state/chief-model.ts";
-import { Icon as HugeIcon, Add01Icon, ArrowDown01Icon, CloudIcon, Copy01Icon, Delete02Icon, GitBranchIcon, LaptopIcon, PencilEdit02Icon, Attachment01Icon, Image01Icon, Target02Icon, FireIcon, NoteAddIcon, PuzzleIcon } from "@caveman-app/ui/icons/huge";
+import { Icon as HugeIcon, Add01Icon, ArrowDown01Icon, CloudIcon, Copy01Icon, Delete02Icon, GitBranchIcon, LaptopIcon, PencilEdit02Icon, Attachment01Icon, Image01Icon, Target02Icon, FireIcon, NoteAddIcon, PuzzleIcon } from "@ferryman/ui/icons/huge";
 import { ComposerAddMenu, filterAddMenu, type AddSection } from "../components/ComposerAddMenu.tsx";
 import { ComposerTray } from "../components/Composer.tsx";
 import { SendKey, StopKey, type SendKeyMode } from "../components/SendKey.tsx";
@@ -27,10 +27,10 @@ import type { DictationPhase } from "../dictation/store.ts";
 import { FootLabel, PlaceChip, type Place } from "../components/composer-foot.tsx";
 import { ProjectBadge } from "../components/ProjectPicker.tsx";
 import { WaitingOn } from "../components/pane/WaitingOn.tsx";
-import { Queue, type QueueEntry } from "@caveman-app/ui/ai/queue";
+import { Queue, type QueueEntry } from "@ferryman/ui/ai/queue";
 import { IncomingCallCard, RingMutedPillView } from "../call/CallStage.tsx";
-import { CodeView } from "@caveman-app/ui/markdown/CodeView";
-import { MarkdownDocument } from "@caveman-app/ui/markdown/MarkdownDocument";
+import { CodeView } from "@ferryman/ui/markdown/CodeView";
+import { MarkdownDocument } from "@ferryman/ui/markdown/MarkdownDocument";
 import { AgentStatesSection, ChatStyleSection } from "../components/transcript/ChatStyleSection.tsx";
 import { GrillStyleSection } from "../components/transcript/GrillStyleSection.tsx";
 import { AnnotateStyleSection } from "../components/annotate/AnnotateStyleSection.tsx";
@@ -1155,7 +1155,7 @@ The contract lives in \`packages/session-protocol/src/protocol.ts:1449\`.
 A projection folds events into state:
 
 \`\`\`ts
-import type { RuntimeEvent } from "@caveman-app/session-protocol";
+import type { RuntimeEvent } from "@ferryman/session-protocol";
 
 export interface Workspace {
   readonly id: string;
@@ -1205,7 +1205,7 @@ func Forward(ctx context.Context, in <-chan Frame, out chan<- Frame) error {
 \`\`\`
 
 \`\`\`sh
-pnpm --filter @caveman-app/web build
+pnpm --filter @ferryman/web build
 \`\`\`
 
 > A plain quote stays grey: quieter than the text around it.
@@ -1220,7 +1220,7 @@ const SAMPLE_CODE = (() => {
   const lines = [
     "// Event log: append-only, one file per workspace; projections are rebuilt on boot.",
     'import { Effect, Schema } from "effect";',
-    'import type { RuntimeEvent } from "@caveman-app/session-protocol";',
+    'import type { RuntimeEvent } from "@ferryman/session-protocol";',
     "",
     "const RETENTION_DAYS = 30;",
     "",

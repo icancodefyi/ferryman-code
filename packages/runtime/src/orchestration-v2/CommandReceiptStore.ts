@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/CommandReceiptStore.ts @ ab3a3cd1.
-import { CommandId, NonNegativeInt, ProjectId, ThreadId } from "@caveman-app/protocol";
+import { CommandId, NonNegativeInt, ProjectId, ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

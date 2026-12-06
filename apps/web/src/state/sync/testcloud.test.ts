@@ -1,7 +1,7 @@
 // The device's sync state against the runtime package's test Cloud (packages/runtime src/cloudLink/testCloud.ts),
 // which holds Cloud's rules for the chat routes (CONTRACT §1-§3, S12): the list, its stream with seq resume and
 // reset, the copy by epoch, idempotent calls and the call that waits for a sleeping Mac. Real HTTP and SSE, no fakes.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { ChatFeed, type FeedState } from "./chat-feed.ts";
 import { ChatListStore } from "./chat-list.ts";

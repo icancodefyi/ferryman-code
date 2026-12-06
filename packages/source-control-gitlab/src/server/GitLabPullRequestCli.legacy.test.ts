@@ -3,10 +3,10 @@ import { afterEach, assert, expect, it, vi } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { ChildProcessSpawner } from "effect/process";
-import { VcsProcessExitError } from "@caveman-app/protocol";
+import { VcsProcessExitError } from "@ferryman/protocol";
 
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as GitLabCli from "./GitLabCli.ts";
 import * as GitLabPullRequestCli from "./GitLabPullRequestCli.ts";
 

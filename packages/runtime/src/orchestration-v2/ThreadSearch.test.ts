@@ -7,8 +7,8 @@ import {
   ProviderInstanceId,
   ThreadId,
   type OrchestrationV2DomainEvent,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

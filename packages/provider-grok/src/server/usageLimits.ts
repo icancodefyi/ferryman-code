@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/usageLimits.ts @ 13aa882c22.
-import type { ServerProviderUsageWindow } from "@caveman-app/protocol";
+import type { ServerProviderUsageWindow } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -13,8 +13,8 @@ import {
   clampPercent,
   makeUnavailableUsageLimits,
   makeUsageLimits,
-} from "@caveman-app/engine-core/server/usageLimits";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/engine-core/server/usageLimits";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const GrokCredentials = Schema.Record(
   Schema.String,

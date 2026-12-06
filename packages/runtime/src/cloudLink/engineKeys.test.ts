@@ -7,9 +7,9 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import { ClaudeSettings } from "@caveman-app/protocol";
-import { ProviderAdapterTurnStartError } from "@caveman-app/engine-core/server/ProviderAdapter";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import { ClaudeSettings } from "@ferryman/protocol";
+import { ProviderAdapterTurnStartError } from "@ferryman/engine-core/server/ProviderAdapter";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";

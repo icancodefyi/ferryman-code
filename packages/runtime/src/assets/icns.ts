@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/assets/icns.ts @ ab3a3cd1.
-import { readImageDimensions } from "@caveman-app/shared/imageDimensions";
+import { readImageDimensions } from "@ferryman/shared/imageDimensions";
 
 const ICNS_HEADER_BYTES = 8;
 const ICNS_MAGIC = 0x69636e73; // "icns"

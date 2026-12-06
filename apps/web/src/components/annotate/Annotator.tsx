@@ -5,12 +5,12 @@
 // the picture is the whole tool: pen, shape, text, ink, weight, undo, redo,
 // clear, then the one white button that keeps the copy (model.ts holds the
 // marks, paint.ts draws them, here and in the saved copy alike).
-import { Button, type ButtonProps } from "@caveman-app/ui/components/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { menuDescription, menuSurface } from "@caveman-app/ui/components/menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { Icon, ArrowDown01Icon, ArrowUpRight01Icon, Cancel01Icon, CircleIcon, Delete02Icon, ImageNotFound01Icon, PauseIcon, Pen01Icon, PlayIcon, Redo02Icon, SolidLine01Icon, SquareIcon, TextIcon, Undo02Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button, type ButtonProps } from "@ferryman/ui/components/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { menuDescription, menuSurface } from "@ferryman/ui/components/menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { Icon, ArrowDown01Icon, ArrowUpRight01Icon, Cancel01Icon, CircleIcon, Delete02Icon, ImageNotFound01Icon, PauseIcon, Pen01Icon, PlayIcon, Redo02Icon, SolidLine01Icon, SquareIcon, TextIcon, Undo02Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import * as Dialog from "@radix-ui/react-dialog";
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { formatChord, isComposing } from "../../panels/chrome.tsx";

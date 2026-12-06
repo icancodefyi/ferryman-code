@@ -2,9 +2,9 @@
 // needs it, closed two minutes after the last user lets go. The web reaches every runtime through Cloud's relay on the
 // session cookie; the desktop reaches This Mac on loopback and Cloud computers through the relay with a short-lived
 // token from its own runtime. Watching costs a computer nothing: its activity is turns and calls, not sockets (S7).
-import { ConnectionClosed, connect as defaultConnect, type Client, type ConnectionState, type ConnectOptions, type Handshake, type Outbox, type TokenSource } from "@caveman-app/session-protocol/client";
-import type { RuntimeHello } from "@caveman-app/session-protocol";
-import { connectDirect, pathOf, type DirectOptions } from "@caveman-app/session-protocol/direct";
+import { ConnectionClosed, connect as defaultConnect, type Client, type ConnectionState, type ConnectOptions, type Handshake, type Outbox, type TokenSource } from "@ferryman/session-protocol/client";
+import type { RuntimeHello } from "@ferryman/session-protocol";
+import { connectDirect, pathOf, type DirectOptions } from "@ferryman/session-protocol/direct";
 
 export interface PoolEndpoint {
   readonly url: string;

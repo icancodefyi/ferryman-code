@@ -1,4 +1,4 @@
-@import "@caveman-app/ui/styles.css";
+@import "@ferryman/ui/styles.css";
 
 @layer utilities {
   /* The Rock at work (Rock.tsx): rests, hops 2 then 3 whole pixels, comes down, rests. Held frames, no rotation. */

@@ -6,7 +6,7 @@
 //   own numbers are printed);
 // - a status change (needs you, done) -> every device's list: p50 <= 300 ms (p95 printed);
 // - opening a chat from the device cache -> first content: p95 <= 100 ms.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import { createReady, MODEL, until } from "../../session-protocol/testHarness.ts";
 import { REPO, sleep, View, type Device, type RuntimeProc, type World } from "./world.ts";

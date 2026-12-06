@@ -3,9 +3,9 @@
 // runtime: a fixture client answers the calls ⌘K makes.
 // /src/shell/menus.browser.html?view=<palette|typed|actions|add|slash> (?light for the light theme). It checks the
 // sizes it draws (the menu row of STYLE.md section 5: 32px, 13px words, a 16px mark) and prints PASS or what is off.
-import type { Client } from "@caveman-app/session-protocol/client";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import {
   Attachment01Icon,
   FireIcon,
@@ -13,7 +13,7 @@ import {
   NoteAddIcon,
   PuzzleIcon,
   Target02Icon,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

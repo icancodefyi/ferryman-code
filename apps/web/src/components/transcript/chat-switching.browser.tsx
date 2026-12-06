@@ -4,12 +4,12 @@ import { Activity } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { Transcript } from "../Transcript.tsx";
 import { RuntimeContext, type RuntimeContextValue } from "../../state/runtime.tsx";
 import type { TranscriptItem } from "../../state/transcript-model.ts";
-import type { Client, Session, SessionEvent } from "@caveman-app/session-protocol";
+import type { Client, Session, SessionEvent } from "@ferryman/session-protocol";
 import { useSession } from "../../state/runtime.tsx";
 import "../../styles.css";
 

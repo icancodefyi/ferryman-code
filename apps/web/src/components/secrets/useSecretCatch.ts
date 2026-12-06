@@ -1,5 +1,5 @@
-import type { Repo } from "@caveman-app/session-protocol";
-import { containsKnownSecret, detectSecrets, extractKnownSecrets, isHiddenSecret, secretsNotice, type SecretEntry } from "@caveman-app/session-protocol/secrets";
+import type { Repo } from "@ferryman/session-protocol";
+import { containsKnownSecret, detectSecrets, extractKnownSecrets, isHiddenSecret, secretsNotice, type SecretEntry } from "@ferryman/session-protocol/secrets";
 import { useEffect, useRef, useState } from "react";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import type { Mention } from "./ComposerSecrets.tsx";

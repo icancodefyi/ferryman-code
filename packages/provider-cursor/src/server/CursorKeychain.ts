@@ -48,7 +48,7 @@ export class CursorKeychain extends Context.Service<
       CursorKeychainTimeoutError | CursorKeychainReadError
     >;
   }
->()("@caveman-app/provider-cursor/server/CursorKeychain") {}
+>()("@ferryman/provider-cursor/server/CursorKeychain") {}
 
 const readKeychainEntry = Effect.tryPromise({
   try: async () => {

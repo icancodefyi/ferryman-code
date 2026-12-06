@@ -11,9 +11,9 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
-import { htmlRenderFromToolItem } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/protocol";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
+import { htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -23,18 +23,18 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 import { ChildProcessSpawner } from "effect/process";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
 import { makeAntigravityAcpRuntime } from "../../provider/acp/AntigravityAcpSupport.ts";
 import { normalizeAntigravitySessionUpdate } from "../../provider/acp/AntigravityProtocol.ts";
 import { ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE } from "../../provider/antigravityAuthSupport.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   makeAntigravityAcpAdapterFlavor,
   makeAntigravityAdapterV2,

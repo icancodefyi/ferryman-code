@@ -288,7 +288,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   });
   auditThread.plan = auditThreadPlan();
   const adding = approval(
-    "pnpm --filter @caveman-app/mobile add react-native-keyboard-controller",
+    "pnpm --filter @ferryman/mobile add react-native-keyboard-controller",
     "On a scratch branch, to measure it",
     "Found the weak spot: the box jumps a frame as it grows. It wants to measure a fix.",
     ago(31 * MINUTE),

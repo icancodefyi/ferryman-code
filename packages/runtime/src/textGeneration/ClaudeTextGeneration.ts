@@ -15,22 +15,22 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import { type ClaudeSettings, TextGenerationError } from "@caveman-app/protocol";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { type ClaudeSettings, TextGenerationError } from "@ferryman/protocol";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import { routeClaudeTextGeneration } from "../secrets/EngineEgress.ts";
 import { withEngineKey } from "../cloudLink/engineKeys.ts";
 
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 import {
   normalizeCliError,
   toJsonSchemaObject,
-} from "@caveman-app/engine-core/server/textGenerationUtils";
+} from "@ferryman/engine-core/server/textGenerationUtils";
 import {
   getModelSelectionBooleanOptionValue,
   getModelSelectionStringOptionValue,
   getProviderOptionDescriptors,
-} from "@caveman-app/shared/model";
+} from "@ferryman/shared/model";
 import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   type ClaudeModelCatalog,

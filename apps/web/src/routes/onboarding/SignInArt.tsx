@@ -3,7 +3,7 @@
 // rise behind the window into the sky and the dusk leans a little away from the pointer. Reduced motion: the still
 // picture. docs/ "1. Sign in".
 
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef } from "react";
 import appDark from "./art/app-dark.webp";
 import appLight from "./art/app-light.webp";

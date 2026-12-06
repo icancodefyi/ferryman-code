@@ -1,7 +1,7 @@
 // What a piece of work shows of itself, under the Chief's message that names it and on its board row: its chats'
 // screenshots (ChiefItem.proof, a walkthrough when there are several) and an Open preview chip for each chat that
 // registered one (Workspace.preview). Pure, so the message, the row and the card read one model.
-import type { ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefItem } from "@ferryman/session-protocol";
 import type { WorkspaceView } from "../../state/model.ts";
 import type { Artifact } from "../../state/transcript-model.ts";
 import { CHAT_REF, itemByRef, WORK_REF_PATTERN } from "./work-model.ts";

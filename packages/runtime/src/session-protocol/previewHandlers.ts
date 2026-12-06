@@ -5,7 +5,7 @@
 // The port is the chat's own: the one its computer.toml [run].ports gave it, else one allocated for the preview from
 // the runtime's range when the preview is registered. Either way it is in caveman_sp_ports, so it is freed when the
 // chat is archived, and the address stays the same each time it opens.
-import type { Params, Result, Workspace, WorkspacePreview } from "@caveman-app/session-protocol";
+import type { Params, Result, Workspace, WorkspacePreview } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

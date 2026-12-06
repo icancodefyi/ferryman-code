@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.test.ts @ 63b0e3d82e (its arming tests)
 // and @ 9b1d351ba0 (idle sweeps).
 import { assert, describe, it } from "@effect/vitest";
-import { RunId, ThreadId, type OrchestrationV2DomainEvent } from "@caveman-app/protocol";
+import { RunId, ThreadId, type OrchestrationV2DomainEvent } from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

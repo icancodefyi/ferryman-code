@@ -17,7 +17,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { randomUUID } from "node:crypto";
 
-import type { Environment, EnvironmentBuild, EnvironmentCi, EnvironmentSummary, Params, RepositoryLink, Result, SetupChat, SetupProposal } from "@caveman-app/session-protocol";
+import type { Environment, EnvironmentBuild, EnvironmentCi, EnvironmentSummary, Params, RepositoryLink, Result, SetupChat, SetupProposal } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

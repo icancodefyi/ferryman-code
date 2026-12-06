@@ -3,7 +3,7 @@
 // are part of the plugin, so they are on its page, not here. With a project picked, the list is what that project's
 // chats get, and each switch is the project's own. What waits on the person (a sign-in, a key, hooks to trust) keeps
 // its place and is counted once, on one line above the list. Pure, so the page, the tests and the counts agree.
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 import type { PluginSummary, RuleInfo } from "./api.ts";
 import { displayName, ENGINE_LABEL, pluginScope, signInTag, skillEngines } from "./model.ts";
 

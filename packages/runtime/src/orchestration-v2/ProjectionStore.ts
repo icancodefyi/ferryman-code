@@ -1,21 +1,21 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProjectionStore.ts @ ab3a3cd1; perf from c7f8404d2e, eb1d80c667, d8125a5d88, ddafde5e9a.
-import { applyThreadPullRequestLinkUpdate } from "@caveman-app/shared/threadPullRequests";
+import { applyThreadPullRequestLinkUpdate } from "@ferryman/shared/threadPullRequests";
 import { projectTurnItemForWire } from "./WireProjection.ts";
 import * as Stream from "effect/Stream";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import { makeThreadFind, findProjectedThreadItems, type ShownText } from "./ThreadFind.ts";
 import type {
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
   OrchestrationV2ThreadHistoryPage,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   latestRootProviderFailure,
   latestUnheldRun,
   threadErrorSummary,
   usageLimitRunPresentedAsLatest,
-} from "@caveman-app/shared/orchestrationV2ThreadError";
-import { threadPullRequestsOf } from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/orchestrationV2ThreadError";
+import { threadPullRequestsOf } from "@ferryman/shared/threadPullRequests";
 import type {
   OrchestrationV2AppThread,
   OrchestrationV2Checkpoint,
@@ -44,7 +44,7 @@ import type {
   ProviderThreadId,
   ProviderTurnId,
   RunAttemptId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   OrchestrationV2AppThreadJson as OrchestrationV2AppThreadJsonSchema,
   OrchestrationV2CheckpointJson as OrchestrationV2CheckpointJsonSchema,
@@ -73,12 +73,12 @@ import {
   NodeId,
   ProviderInstanceId,
   ProviderRequestKind,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   createOrchestrationV2TurnItemVisibility,
   isOrchestrationV2SupersededInterrupt,
-} from "@caveman-app/shared/orchestrationV2Timeline";
-import { derivePendingBackgroundWork } from "@caveman-app/shared/orchestrationV2PendingBackgroundWork";
+} from "@ferryman/shared/orchestrationV2Timeline";
+import { derivePendingBackgroundWork } from "@ferryman/shared/orchestrationV2PendingBackgroundWork";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -90,7 +90,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import type * as Statement from "effect/sql/Statement";
 
-import { MCP_APP_OUTPUT_KEY } from "@caveman-app/shared/mcpApp";
+import { MCP_APP_OUTPUT_KEY } from "@ferryman/shared/mcpApp";
 import {
   parseThreadSegmentFromAttachmentId,
   threadGeneratedImageAttachmentIds,

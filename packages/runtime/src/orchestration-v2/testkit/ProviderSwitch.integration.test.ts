@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/ProviderSwitch.integration.test.ts @ ab3a3cd1.
 import { vi } from "vitest";
-import { historyResponseItems } from "@caveman-app/engine-core/server/handoffBudget";
+import { historyResponseItems } from "@ferryman/engine-core/server/handoffBudget";
 import { assert, describe, it } from "@effect/vitest";
 import {
   CommandId,
@@ -21,7 +21,7 @@ import {
   ThreadId,
   TurnItemId,
   ProviderDriverKind,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -46,7 +46,7 @@ import {
   CodexProviderCapabilitiesV2,
   canReuseCodexContextUsage,
 } from "../Adapters/CodexAdapterV2.ts";
-import { AcpProviderCapabilitiesV2 } from "@caveman-app/provider-acp/server/adapter";
+import { AcpProviderCapabilitiesV2 } from "@ferryman/provider-acp/server/adapter";
 import * as EventSink from "../EventSink.ts";
 import * as EventStore from "../EventStore.ts";
 import * as LegacyV1ThreadImporter from "../legacy/LegacyV1ThreadImporter.ts";
@@ -57,7 +57,7 @@ import * as ProjectionReplay from "./ProjectionReplay.ts";
 import * as ProjectionStore from "../ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "../legacy/ProjectionStoreWithV1.ts";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   CLAUDE_MODEL_SELECTION,
   CODEX_MODEL_SELECTION,
@@ -65,8 +65,8 @@ import {
   GROK_MODEL_SELECTION,
 } from "./fixtures/shared.ts";
 import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 

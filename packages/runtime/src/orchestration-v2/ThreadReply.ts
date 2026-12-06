@@ -5,9 +5,9 @@ import {
   type OrchestrationV2Run,
   type OrchestrationV2ThreadProjection,
   type RunId,
-} from "@caveman-app/protocol";
-import { subagentResultForRun } from "@caveman-app/engine-core/server/subagentProjection";
-import { truncateCodeUnits } from "@caveman-app/shared/threadMessageEnvelope";
+} from "@ferryman/protocol";
+import { subagentResultForRun } from "@ferryman/engine-core/server/subagentProjection";
+import { truncateCodeUnits } from "@ferryman/shared/threadMessageEnvelope";
 
 const THREAD_REPLY_MAX_CHARS = 8_000;
 

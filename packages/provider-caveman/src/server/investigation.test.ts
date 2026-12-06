@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";
 import type * as Harness from "@caveman-ai/harness";
-import { CAVEMAN_PLAN_SLOTS } from "@caveman-app/shared/serverSettings";
+import { CAVEMAN_PLAN_SLOTS } from "@ferryman/shared/serverSettings";
 
 import { CHATGPT_PLAN_PROVIDER, CREDITS_PROVIDER } from "./credits.ts";
 import { grepTool, investigationTools, readFileTool, readOnlyGitTool, refuseGitArgs } from "./investigation.ts";

@@ -2,11 +2,11 @@
 // packages/ui STYLE.md section 7). Who speaks
 // keeps its logo: Caveman the bust, a harness its vendor's real mark
 // (EngineLogo), any other ACP agent its tile.
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { CHROME_ICON } from "@caveman-app/ui/icons/Glyph";
-import { Icon as HugeIcon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { COMPUTER_KIND_ICON } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { CHROME_ICON } from "@ferryman/ui/icons/Glyph";
+import { Icon as HugeIcon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { COMPUTER_KIND_ICON } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { ArtifactKind, ToolItem } from "../../state/transcript-model.ts";
 
 /** A 16px Hugeicon; decorative unless `label` is passed. */

@@ -3,7 +3,7 @@ import {
   ProjectId,
   type ThreadPullRequestLink,
   type ThreadPullRequestSnapshot,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {

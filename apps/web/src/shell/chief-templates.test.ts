@@ -1,7 +1,7 @@
 // The ready-made Chiefs under the Chiefs section's +: four, each a character of its own, a role the runtime takes as
 // it is (one line, at most 140 characters, so the greeting knows it again), a soul in the starter's headings and three
 // missions. A second one of a kind is made under a free name, since the runtime refuses a taken one.
-import { ChiefAvatar } from "@caveman-app/session-protocol";
+import { ChiefAvatar } from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import { describe, expect, test } from "vitest";
 import { CHIEF_TEMPLATES, freeName, templateOf } from "./chief-templates.ts";

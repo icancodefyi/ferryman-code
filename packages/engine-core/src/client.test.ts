@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/client.test.ts @ ab3a3cd1.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 

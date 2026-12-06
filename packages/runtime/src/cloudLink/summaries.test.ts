@@ -1,6 +1,6 @@
 // A chat's summary (CONTRACT §3, S14): scrubbed and cut to Cloud's lengths; a change of what the chat is doing goes at
 // once, a burst of previews once; an unchanged summary is never sent again; after an outage the rest go in batches.
-import { createScrubber, type ChatSummaryInput, type Workspace } from "@caveman-app/session-protocol";
+import { createScrubber, type ChatSummaryInput, type Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 

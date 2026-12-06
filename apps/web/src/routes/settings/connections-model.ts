@@ -5,7 +5,7 @@ import type {
   AccountConnection,
   EngineAccount,
   EngineDescriptor,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { isConnection } from "../../state/accounts.ts";
 import type { CloudConnection, CloudConnectionList } from "../../state/sync/model-connections.ts";
 import { THIS_COMPUTER, thisComputer } from "../../lib/platform.ts";

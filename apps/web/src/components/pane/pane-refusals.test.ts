@@ -1,7 +1,7 @@
 import { alerts, buttons, click, container, settle } from "../../lib/dom.test-support.ts";
-import { ErrorCodes, type CloudStatus, type Workspace } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { ErrorCodes, type CloudStatus, type Workspace } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

@@ -1,8 +1,8 @@
 // One pass of Smart View in the app: a Chief's list (ChiefView) applied to its side panel. reconcile.ts says what to
 // do; the rules (session-protocol smartView.ts `placement`) say front or behind; sidebar.ts does it. What this device
 // has shown is kept per Chief across reloads, as the panel's tabs are.
-import type { ChiefView } from "@caveman-app/session-protocol";
-import { placement } from "@caveman-app/session-protocol/smart-view";
+import type { ChiefView } from "@ferryman/session-protocol";
+import { placement } from "@ferryman/session-protocol/smart-view";
 import { reconcile, type Shown, type ShownRecord } from "./reconcile.ts";
 import { closeUnseen, hasTab, lastTouched, showTarget, sidebarNow } from "./sidebar.ts";
 import { targetOf } from "./targets.ts";

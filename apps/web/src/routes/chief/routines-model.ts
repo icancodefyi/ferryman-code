@@ -1,7 +1,7 @@
 // The Routines section at the top of a Chief's List and Board (docs/chief.md "Routines"): the automations with a
 // `chief` output that report to it, each joined with its last run as the board keeps it (ChiefBoard.routines). The automation is
 // what the Automations page lists (its schedule, on or paused, running); the board says what its last run found.
-import type { ChiefProfile, ChiefRoutine } from "@caveman-app/session-protocol";
+import type { ChiefProfile, ChiefRoutine } from "@ferryman/session-protocol";
 import {
   ago,
   countsWord,

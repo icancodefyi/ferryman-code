@@ -9,9 +9,9 @@ import type {
   PullRequestMergeMethod,
   PullRequestMergeability,
   PullRequestState,
-} from "@caveman-app/protocol";
-import { TrimmedNonEmptyString } from "@caveman-app/protocol";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+} from "@ferryman/protocol";
+import { TrimmedNonEmptyString } from "@ferryman/protocol";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 
 import { azureDevOpsPullRequestWebUrl } from "./azureDevOpsPullRequests.ts";
 

@@ -2,7 +2,7 @@
 // computer, the dialog offers every other runtime of yours that is online in Cloud's list: a Mac (reached through the
 // relay, so only once that Mac allowed this device) or a Cloud computer you already have. Its projects come from
 // that runtime, and the chat is made there.
-import type { Params, Project, Workspace } from "@caveman-app/session-protocol";
+import type { Params, Project, Workspace } from "@ferryman/session-protocol";
 import { useEffect, useMemo, useState } from "react";
 
 import { useChatList, useRuntimeClient, useSyncHub } from "../state/runtime.tsx";

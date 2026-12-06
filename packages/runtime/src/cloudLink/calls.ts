@@ -13,7 +13,7 @@
 // not run from the queue is answered `method_not_found`, never dropped: its device then does what it did before it.
 import * as fs from "node:fs";
 
-import { CallDelivery, ErrorCodes, QueuedMethod, START_METHOD, type MethodName } from "@caveman-app/session-protocol";
+import { CallDelivery, ErrorCodes, QueuedMethod, START_METHOD, type MethodName } from "@ferryman/session-protocol";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

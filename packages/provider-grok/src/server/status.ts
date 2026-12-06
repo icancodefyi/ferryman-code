@@ -6,10 +6,10 @@ import {
   type ServerProviderAuth,
   type ServerProviderModel,
   type ServerProviderSlashCommand,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { GrokSettings } from "../settings.ts";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import { causeErrorTag } from "@caveman-app/shared/observability";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import { causeErrorTag } from "@ferryman/shared/observability";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -20,10 +20,10 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { createModelCapabilities } from "@caveman-app/shared/model";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { createModelCapabilities } from "@ferryman/shared/model";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
 import {
   AUTH_PROBE_TIMEOUT_MS,
   buildServerProvider,
@@ -33,11 +33,11 @@ import {
   providerModelsFromSettings,
   spawnAndCollect,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/snapshotProbe";
 import {
   enrichProviderSnapshotWithVersionAdvisory,
   type ProviderMaintenanceCapabilities,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   GROK_DEFAULT_MODEL_SLUG,
   GROK_SUPPORTED_RUNTIME_MODES,
@@ -45,7 +45,7 @@ import {
   makeGrokAcpRuntime,
   resolveGrokAcpBaseModelId,
 } from "./acpSupport.ts";
-import { sessionModelStateFromInitialize } from "@caveman-app/provider-acp/server/runtimeModel";
+import { sessionModelStateFromInitialize } from "@ferryman/provider-acp/server/runtimeModel";
 import { discoverGrokSkills } from "./skills.ts";
 import { grokProbeEnvironment } from "./probeEnvironment.ts";
 

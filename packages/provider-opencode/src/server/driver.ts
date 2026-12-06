@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/driver.ts @ 13aa882c22.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 import { OpenCodeSettings } from "../settings.ts";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -15,15 +15,15 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as OpenCode2TextGeneration from "./v2/textGeneration.ts";
 import { makeOpenCodeTextGeneration } from "./textGeneration.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as OpenCodeAdapterV2 from "./adapter.ts";
 import * as OpenCode2AdapterV2 from "./v2/adapter.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type { ProviderTextGeneration } from "@caveman-app/engine-core/server/textGeneration";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type { ProviderTextGeneration } from "@ferryman/engine-core/server/textGeneration";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 import { openCodeUsageReader, type OpenCodeUsageReaderEnv } from "./usage.ts";
 import { readOpenCodeGoUsageLimits } from "./usageLimits.ts";
 import { loadOpenCode2Catalog } from "./openCode2Catalog.ts";
@@ -37,7 +37,7 @@ import {
   openCodeSkillsToServerProviderSkills,
   openCodeCommandsToServerProviderSlashCommands,
 } from "./status.ts";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import {
   makeOpenCodeRuntimeProbe,
@@ -51,12 +51,12 @@ import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { withInstanceIdentity } from "@caveman-app/engine-core/server/instanceIdentity";
+} from "@ferryman/engine-core/server/driver";
+import { withInstanceIdentity } from "@ferryman/engine-core/server/instanceIdentity";
 import {
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
+} from "@ferryman/engine-core/server/instanceEnvironment";
 import {
   enrichProviderSnapshotWithVersionAdvisory,
   makeCachedProviderMaintenanceResolution,
@@ -64,12 +64,12 @@ import {
   makePackageManagedProviderMaintenanceResolver,
   normalizeCommandPath,
   resolveProviderMaintenanceCapabilitiesEffect,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
+} from "@ferryman/engine-core/server/snapshotSettings";
 const decodeOpenCodeSettings = Schema.decodeSync(OpenCodeSettings);
 
 const DRIVER_KIND = ProviderDriverKind.make("opencode");

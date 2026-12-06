@@ -6,10 +6,10 @@
 // copy. A bare name (`retry.go:12`) is looked up first: a file this chat
 // touched, else the shortest exact match the workspace search finds.
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { copyText } from "@caveman-app/ui/lib/copy-text";
-import { inlineCodeClass, selectInlineCode } from "@caveman-app/ui/ai/response";
-import { Icon, Folder01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { copyText } from "@ferryman/ui/lib/copy-text";
+import { inlineCodeClass, selectInlineCode } from "@ferryman/ui/ai/response";
+import { Icon, Folder01Icon } from "@ferryman/ui/icons/huge";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { useOpenFile, useOpenSurface } from "../navigation.tsx";

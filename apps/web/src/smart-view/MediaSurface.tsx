@@ -8,7 +8,7 @@ import { useFileContent } from "../panels/files/fileContent.tsx";
 import { FileView } from "../panels/files/FileView.tsx";
 import type { SurfaceProps } from "../panels/registry.ts";
 import { openSurface } from "../panels/store.ts";
-import { safeUrl } from "@caveman-app/session-protocol/smart-view";
+import { safeUrl } from "@ferryman/session-protocol/smart-view";
 import { retargetShown } from "./apply.ts";
 
 export default function MediaSurface({ workspaceId, tab }: SurfaceProps<"media">) {

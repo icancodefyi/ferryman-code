@@ -4,7 +4,7 @@
 import { spawnSync } from "node:child_process";
 import * as path from "node:path";
 
-import { DIRECT_CHANNEL_LABEL, DirectReader, directPing } from "@caveman-app/session-protocol/direct-wire";
+import { DIRECT_CHANNEL_LABEL, DirectReader, directPing } from "@ferryman/session-protocol/direct-wire";
 import ndc from "node-datachannel";
 import { RTCPeerConnection } from "node-datachannel/polyfill";
 import { afterEach, expect, test } from "vitest";

@@ -8,8 +8,8 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { CAVEMAN_GATEWAY_URL } from "@caveman-app/provider-caveman/server";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import { CAVEMAN_GATEWAY_URL } from "@ferryman/provider-caveman/server";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 
 import { APP_CLAUDE_AGENT, appProxyHome, appProxyUrl, codexProxyUrl } from "./proxyLauncher.ts";
 import { isRouterModel, ROUTER_MODEL } from "./routerModel.ts";

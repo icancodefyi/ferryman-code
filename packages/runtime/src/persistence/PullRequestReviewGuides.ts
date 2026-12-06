@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/PullRequestReviewGuides.ts @ ab3a3cd1.
 import * as Context from "effect/Context";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlSchema from "effect/sql/SqlSchema";
 
-import { PullRequestReviewGuide, ThreadPullRequestKey } from "@caveman-app/protocol";
+import { PullRequestReviewGuide, ThreadPullRequestKey } from "@ferryman/protocol";
 
 import {
   PersistenceDecodeError,

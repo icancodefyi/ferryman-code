@@ -1,4 +1,4 @@
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { describe, expect, it } from "vitest";
 import { LIST, patch, refresh, remember } from "./data.ts";
 import type { Automation, RunSummary } from "./model.ts";

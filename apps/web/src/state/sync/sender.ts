@@ -7,8 +7,8 @@
 // cannot reach it although Cloud still lists it online), or that loses the connection it went out on for as long
 // before its answer comes, is taken back and queued in Cloud instead (X-3), as is one the runtime turned away because
 // the chat is moving (CHAOS-15).
-import type { Outbox, OutboxEntry } from "@caveman-app/session-protocol/client";
-import { CallNotSent, outboxAt, SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
+import type { Outbox, OutboxEntry } from "@ferryman/session-protocol/client";
+import { CallNotSent, outboxAt, SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
 import type { CloudApi } from "./cloud-api.ts";
 import { CloudError, SignedOut } from "./cloud-api.ts";
 import type { CallState, ChatCallMethod } from "./wire.ts";

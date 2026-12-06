@@ -4,8 +4,8 @@
 // jumps there; a line elsewhere opens on the host at the commit searched. ⌘-click goes straight to the definition
 // when the change has it. Esc or a click elsewhere puts it away. Selecting text still asks, fixes or comments
 // (Ask.tsx): only a plain click on a name looks it up.
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, FunctionIcon, LinkSquare02Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, FunctionIcon, LinkSquare02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { SectionHeader } from "../../panels/chrome.tsx";

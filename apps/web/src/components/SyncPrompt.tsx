@@ -2,15 +2,15 @@
 // sync step (openSyncAsk), and never by itself, in the first session or any later one. Turn on sync answers it for good
 // (Settings.sync_chats, and remote control with it); Not now just closes it and writes nothing. Nothing leaves this Mac
 // until it is turned on. Settings > Computers has the same switch (routes/settings/SyncChats.tsx).
-import type { CloudStatus, Settings } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
+import type { CloudStatus, Settings } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
+} from "@ferryman/ui/components/dialog";
 import { useRef, useState } from "react";
 import { THIS_COMPUTER } from "../lib/platform.ts";
 import {

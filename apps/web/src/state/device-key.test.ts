@@ -1,4 +1,4 @@
-import { newDeviceKeyPair, verifyStatement, webCryptoDeviceKey, type DeviceKey } from "@caveman-app/session-protocol/devices";
+import { newDeviceKeyPair, verifyStatement, webCryptoDeviceKey, type DeviceKey } from "@ferryman/session-protocol/devices";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { keepVouching, vouchAgentsKey, type AgentsKeyClient } from "./device-key.ts";

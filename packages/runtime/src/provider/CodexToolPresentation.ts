@@ -3,17 +3,17 @@ import type {
   ToolActivityIcon,
   ToolActivityNativeAppReference,
   ToolActivitySource,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Hex from "effect/encoding/Hex";
-import type * as EffectCodexSchema from "@caveman-app/codex-app-server/schema";
+import type * as EffectCodexSchema from "@ferryman/codex-app-server/schema";
 
 import {
   mcpToolPresentation as integrationToolPresentation,
   normalizeMcpHttpUrl as normalizedHttpUrl,
   normalizeMcpText as normalizedDisplayName,
-} from "@caveman-app/engine-core/server/mcpToolPresentation";
+} from "@ferryman/engine-core/server/mcpToolPresentation";
 
 type CodexLifecycleItem = EffectCodexSchema.V2ItemCompletedNotification["item"];
 

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/config.test.ts @ 42da166d13.
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 import { assert, describe, it } from "@effect/vitest";
 
 import * as ServerConfig from "./config.ts";

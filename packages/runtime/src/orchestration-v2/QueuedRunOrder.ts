@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/QueuedRunOrder.ts @ ab3a3cd1.
-import type { OrchestrationV2Run, OrchestrationV2ThreadProjection } from "@caveman-app/protocol";
+import type { OrchestrationV2Run, OrchestrationV2ThreadProjection } from "@ferryman/protocol";
 
 export function isAutomaticCompletionRun(
   projection: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,

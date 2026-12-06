@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 
 import { cut, expectInput, initialMapperState, mapSessionEvent, pullRequestEvent, PUBLIC_PAYLOAD_MAX_BYTES, sessionError, stopReasonOf, terminated, type MapperState } from "./publicEvents.ts";

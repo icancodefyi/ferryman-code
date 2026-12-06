@@ -1,8 +1,8 @@
 // The Chief on a Claude plan: Claude Code gets the Chief's prompt as its whole system prompt, no tool
 // of its own, nothing from the person's settings, and the Chief's tools over an in-process MCP server
 // that runs each call as the Chief's thread inside its current app run.
-import type { ChiefProfile } from "@caveman-app/engine-core/server/ChiefSessions";
-import { ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import type { ChiefProfile } from "@ferryman/engine-core/server/ChiefSessions";
+import { ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { expect, test } from "vitest";

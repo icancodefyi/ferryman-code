@@ -1,7 +1,7 @@
 import { findWallpaper, WALLPAPERS } from "../state/wallpaper-catalog.ts";
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { loadWallpaperBlob } from "./image-cache.ts";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   useEffect,
   useLayoutEffect,

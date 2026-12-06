@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
 
-import { ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderInstanceId } from "@ferryman/protocol";
 
 import { fromRunner, withoutInvestigation, type Runner } from "./textGenerationOperations.ts";
 

@@ -2,7 +2,7 @@
 // another one's limit runs out, or any switch) is oriented before it reads the history: what the person asked for
 // first, what they asked last, and what the previous agent said last. Built from the history alone: no model call,
 // so it works even when the previous agent has no quota left. The full history still follows within the budget.
-import type { OrchestrationV2HistoricalMessage } from "@caveman-app/protocol";
+import type { OrchestrationV2HistoricalMessage } from "@ferryman/protocol";
 
 /** The fewest of the latest messages that always travel with the note. */
 export const HANDOFF_RECENT = 6;

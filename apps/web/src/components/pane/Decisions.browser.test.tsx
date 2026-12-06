@@ -1,6 +1,6 @@
 // Relay: the decisions control in a chat's header, in Chromium against the scripted runtime. A person records what they
 // settled, sees it listed, and removes it; every call goes to the runtime's decisions methods.
-import type { ChatDecision } from "@caveman-app/session-protocol";
+import type { ChatDecision } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../../test/app.tsx";

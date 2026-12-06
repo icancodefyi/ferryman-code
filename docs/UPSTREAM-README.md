@@ -63,7 +63,7 @@ Use Node 24.15 or later, pnpm 10.14.0 and Git.
 git clone https://github.com/caveman-ai/caveman-code.git
 cd caveman-code
 pnpm install --frozen-lockfile
-pnpm --filter @caveman-app/desktop dev
+pnpm --filter @ferryman/desktop dev
 ```
 
 The last command builds the web client and opens Electron with the runtime from your checkout. The repo also includes a Windows desktop target; the public download is for macOS.

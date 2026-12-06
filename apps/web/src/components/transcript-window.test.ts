@@ -1,6 +1,6 @@
 // A long transcript paints its last rows first; the older rows follow in a transition (an effect, so a
 // static render shows the first paint only). Rows out of view skip layout via content-visibility.
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
@@ -9,7 +9,7 @@ import { expect, test, vi } from "vitest";
 vi.mock("../panes/drag.ts", () => ({}));
 vi.mock("../panes/store.ts", () => ({ panes: {} }));
 vi.mock("../panels/store.ts", async (real) => ({ ...(await real<object>()), usePanel: () => ({ open: false, tabs: [] }) }));
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { SessionModel } from "../state/transcript.ts";
 import type { TranscriptItem } from "../state/transcript-model.ts";
 import { RuntimeContext, type RuntimeContextValue } from "../state/runtime.tsx";

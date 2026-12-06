@@ -8,8 +8,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { CommandId, MessageId, ThreadId } from "@caveman-app/protocol";
-import { connect, formatThreadReference, type SessionEvent } from "@caveman-app/session-protocol";
+import { CommandId, MessageId, ThreadId } from "@ferryman/protocol";
+import { connect, formatThreadReference, type SessionEvent } from "@ferryman/session-protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

@@ -4,8 +4,8 @@
 // telemetry off nobody asks, and no turn, stream or journal write ever waits on any of it.
 import { randomBytes } from "node:crypto";
 
-import type { Session, SessionEvent, TurnFact, Workspace } from "@caveman-app/session-protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import type { Session, SessionEvent, TurnFact, Workspace } from "@ferryman/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 

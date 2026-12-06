@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-gitlab/src/server/GitLabPullRequestProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Cache from "effect/Cache";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -9,7 +9,7 @@ import type {
   PullRequestReaction,
   PullRequestReviewDecision,
   PullRequestViewerPermissions,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as GitLabPullRequestCli from "./GitLabPullRequestCli.ts";
 import {
@@ -18,7 +18,7 @@ import {
   type ProviderChangeRequestActivity,
   type ProviderChangeRequestDetail,
   type PullRequestProviderApi,
-} from "@caveman-app/source-control-core/server/PullRequestProvider";
+} from "@ferryman/source-control-core/server/PullRequestProvider";
 import { definition } from "../client/definition.ts";
 
 const CAPABILITIES: PullRequestCapabilities = {

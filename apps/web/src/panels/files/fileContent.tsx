@@ -2,7 +2,7 @@
 // reads cached so coming back to a tab paints at once. Its own module so the
 // transcript can read a doc's title without loading the Files panel.
 
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 import { useEffect, useState, type ReactNode } from "react";
 import { requestId, useRuntimeClient, useSession } from "../../state/runtime.tsx";
 import { fileKind } from "./tree.ts";

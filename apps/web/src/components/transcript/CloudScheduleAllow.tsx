@@ -1,6 +1,6 @@
 // Under an agent's schedule_task with where: "cloud": the schedule waits for the person, so Allow is right where it was
 // set. Found among the automations as this chat's waiting Cloud schedule with the same prompt; gone once allowed.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { Link } from "react-router";
 
 import { detailPath, useActions } from "../../routes/automations/actions.tsx";

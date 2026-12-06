@@ -2,7 +2,7 @@
 // a Cloud computer is deleted. New workspace, a new chat on
 // Cloud and a pull request's Ask on a new Cloud computer use this, whether Cloud said no to this tab or to This Mac's
 // runtime for it (refusalView reads Cloud's code either way).
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { Link } from "react-router";
 import { atKeptLimit } from "../../state/cloud.ts";
 

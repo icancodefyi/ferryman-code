@@ -1,7 +1,7 @@
 // Bounded model checks of the real Session Protocol client (src/client.ts connect()), driven through every order of
-// the steps below by @caveman-app/model-check. The far end is ModelRuntime (modelRuntime.ts), a runtime playing
+// the steps below by @ferryman/model-check. The far end is ModelRuntime (modelRuntime.ts), a runtime playing
 // server.ts's contract; the clock is VirtualTimers, so retries, connect timeouts, deadlines and unsentAfterMs fire
-// only when the checker moves time. Run: pnpm --filter @caveman-app/session-protocol exec vitest run test/client.modelcheck.test.ts
+// only when the checker moves time. Run: pnpm --filter @ferryman/session-protocol exec vitest run test/client.modelcheck.test.ts
 // (CLIENT_DELIVERY_FULL=1 for the larger bound; see "The bounds" below and .claude/skills/client-delivery/SKILL.md).
 import {
   assertHolds,
@@ -12,7 +12,7 @@ import {
   type AsyncSpec,
   type Verdict,
   type VirtualTimers,
-} from "@caveman-app/model-check";
+} from "@ferryman/model-check";
 import { expect, test } from "vitest";
 import {
   CallNotSent,

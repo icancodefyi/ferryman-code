@@ -4,18 +4,18 @@
 // with one ask.respond. Once answered it folds to question → answer. When
 // nothing is left the engine writes a decisions doc: the finish card opens it
 // and offers Build it.
-import { ArtifactCard } from "@caveman-app/ui/ai/artifact";
-import { textDirection } from "@caveman-app/ui/ai/text-direction";
-import { Response } from "@caveman-app/ui/ai/response";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
+import { ArtifactCard } from "@ferryman/ui/ai/artifact";
+import { textDirection } from "@ferryman/ui/ai/text-direction";
+import { Response } from "@ferryman/ui/ai/response";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { IS_MAC, isComposing } from "../../panels/chrome.tsx";
 import { announce } from "../../panes/store.ts";
 import { answerText, buildState, choiceKey, roundReply, sendOnce, type AskReply, type RoundDraft } from "../../state/grill.ts";
 import type { AskQuestion, TranscriptItem } from "../../state/transcript-model.ts";
 import { Icon } from "./marks.tsx";
-import { FireIcon, FileTextIcon } from "@caveman-app/ui/icons/huge";
+import { FireIcon, FileTextIcon } from "@ferryman/ui/icons/huge";
 
 type Ask = Extract<TranscriptItem, { kind: "ask" }>;
 type Finished = Extract<TranscriptItem, { kind: "grill_finished" }>;

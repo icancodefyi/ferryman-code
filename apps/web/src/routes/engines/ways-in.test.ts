@@ -1,4 +1,4 @@
-import type { EngineDescriptor, EngineProvider } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { cliMissing, setupHereMessage, type ScanFound } from "../../state/engines.ts";
 import { claudeInstall, codexInstall } from "./install-commands.ts";

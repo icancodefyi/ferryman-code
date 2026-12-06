@@ -7,7 +7,7 @@ import * as Layer from "effect/Layer";
 import { Command } from "effect/cli";
 import * as CliError from "effect/cli/CliError";
 
-import * as NetService from "@caveman-app/shared/Net";
+import * as NetService from "@ferryman/shared/Net";
 import { RUNTIME_VERSION } from "./runtimeVersion.ts";
 import { acpMcpBridgeCommand, acpMcpCallCommand } from "./cli/acpMcpBridge.ts";
 import { authCommand } from "./cli/auth.ts";

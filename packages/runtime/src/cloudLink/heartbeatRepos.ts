@@ -7,7 +7,7 @@
 // heartbeat then goes without it for an hour (link.ts).
 import { createHash } from "node:crypto";
 
-import { normalizeGitRemoteUrl } from "@caveman-app/shared/git";
+import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
 
 /** One repository a Mac has checked out, as the heartbeat carries it. */
 export interface HeartbeatRepo {

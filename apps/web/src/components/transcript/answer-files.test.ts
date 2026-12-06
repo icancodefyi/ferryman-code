@@ -1,7 +1,7 @@
 // A file an answer names, in a code span or with `![]()`, is a chip that opens it: on Windows and in a folder with a
 // space, as on a Mac.
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

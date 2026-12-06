@@ -44,8 +44,8 @@ import * as NodeHttps from "node:https";
 import * as NodeUtil from "node:util";
 import * as NodeZlib from "node:zlib";
 
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
-import { createScrubber, type Scrubber } from "@caveman-app/session-protocol";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
+import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

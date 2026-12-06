@@ -5,9 +5,9 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import type { ServerInstallation } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { isCommandAvailable } from "@caveman-app/shared/shell";
+import type { ServerInstallation } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { isCommandAvailable } from "@ferryman/shared/shell";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 

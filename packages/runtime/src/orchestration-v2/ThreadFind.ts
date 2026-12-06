@@ -7,15 +7,15 @@ import {
   type OrchestrationV2TurnItem,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import { searchableMessageSegments, searchablePlanSegments } from "@caveman-app/shared/threadFindText";
-import { countThreadSearchOccurrences } from "@caveman-app/shared/threadSearch";
+} from "@ferryman/protocol";
+import { searchableMessageSegments, searchablePlanSegments } from "@ferryman/shared/threadFindText";
+import { countThreadSearchOccurrences } from "@ferryman/shared/threadSearch";
 import * as Cache from "effect/Cache";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as SqlClient from "effect/sql/SqlClient";
 import {
   ProjectionStoreReadError,

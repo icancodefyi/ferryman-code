@@ -1,7 +1,7 @@
 // Seams for device approval when a device drives a laptop's runtime through the relay (DESIGN S13, lane R). This
 // lane's connections and Cloud calls ask here; R registers what its device keys and approval need. Unregistered, a
 // connection runs no handshake and a queued call carries no extra fields, as before S13.
-import type { Handshake } from "@caveman-app/session-protocol/client";
+import type { Handshake } from "@ferryman/session-protocol/client";
 import type { QueuedCallBody } from "./sender.ts";
 
 export interface DeviceHooks {

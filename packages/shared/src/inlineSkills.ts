@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/inlineSkills.ts @ ab3a3cd1.
-import type { ServerProviderSkill } from "@caveman-app/protocol";
+import type { ServerProviderSkill } from "@ferryman/protocol";
 
 export type InlineSkill = Pick<ServerProviderSkill, "name" | "displayName">;
 

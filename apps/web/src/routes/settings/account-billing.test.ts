@@ -2,7 +2,7 @@
 // own, where the plan's billing stands, a free month and the gifts a plan earned, and who may act on any of it.
 import { readFileSync } from "node:fs";
 
-import type { AccountSummary, CodeGift, CodeOffer } from "@caveman-app/session-protocol";
+import type { AccountSummary, CodeGift, CodeOffer } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";

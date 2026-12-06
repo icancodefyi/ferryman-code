@@ -1,4 +1,4 @@
-import type { Environment, EnvironmentBuild } from "@caveman-app/session-protocol";
+import type { Environment, EnvironmentBuild } from "@ferryman/session-protocol";
 import { expect, it } from "vitest";
 import { ciLine, cloudUnavailable, environmentLine, httpsUrl, failureCopy, foldLine, lineDiff, listOf, missingValues, runOnLabel, servicesOf, sizeOf, startWaitsForValues, stepProgress, summaryLine, withSize, type EnvironmentAnswer } from "./environment.ts";
 

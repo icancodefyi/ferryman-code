@@ -21,8 +21,8 @@ import {
   ThreadId,
   type OrchestrationV2AppThread,
   type OrchestrationV2ProviderThread,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import { MuseSettings } from "../settings.ts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -35,13 +35,13 @@ import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import type { MuseItem, MuseSubscriptionUsage } from "./protocol.ts";
 import type { MuseSdkHost } from "./sdk.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import { makeMuseAdapterV2, type MuseAdapterV2Options } from "./adapter.ts";
 
 const testLayer = Layer.mergeAll(

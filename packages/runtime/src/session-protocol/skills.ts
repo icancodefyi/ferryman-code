@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { EngineId, SessionEvent, SkillInfo } from "@caveman-app/session-protocol";
+import type { EngineId, SessionEvent, SkillInfo } from "@ferryman/session-protocol";
 
 import { openNoFollow } from "../openNoFollow.ts";
 import { parseFrontmatter } from "../plugins/format.ts";

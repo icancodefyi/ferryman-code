@@ -7,8 +7,8 @@
 // every chat's journal.
 import { randomUUID } from "node:crypto";
 
-import { isProviderNativeSubagentThread, type OrchestrationV2DomainEvent, type OrchestrationV2StoredEvent, ThreadId } from "@caveman-app/protocol";
-import type { BuildersResult, Scrubber, SessionEvent, ToolThread, Workspace } from "@caveman-app/session-protocol";
+import { isProviderNativeSubagentThread, type OrchestrationV2DomainEvent, type OrchestrationV2StoredEvent, ThreadId } from "@ferryman/protocol";
+import type { BuildersResult, Scrubber, SessionEvent, ToolThread, Workspace } from "@ferryman/session-protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

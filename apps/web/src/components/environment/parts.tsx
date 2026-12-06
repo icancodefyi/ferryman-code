@@ -3,10 +3,10 @@
 // buttons, the missing values card, the Saved line, the setup chat's fix to review (a diff, Publish or
 // Discard), an agent's proposed change (Apply or Dismiss), CI on the built commit, and the repo's shared
 // build secrets (names; values write-only). Copy comes from state/environment.ts.
-import type { Environment, EnvironmentBuild, EnvironmentCi, Project, SetupChat, SetupProposal } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { Environment, EnvironmentBuild, EnvironmentCi, Project, SetupChat, SetupProposal } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState } from "react";
 import { QuietButton } from "../../panels/chrome.tsx";
 import { ciLine, duration, failureCopy, httpsUrl, lineDiff, listOf, servicesOf, shownSteps, stepLabel, type FailureAction, type Tone } from "../../state/environment.ts";

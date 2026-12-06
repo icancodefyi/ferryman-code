@@ -9,7 +9,7 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { CheckpointRef } from "@caveman-app/protocol";
+import { CheckpointRef } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -17,8 +17,8 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { afterAll, beforeAll, expect, it, onTestFinished } from "vitest";
 
-import { ClaudeSettings } from "@caveman-app/protocol";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
+import { ClaudeSettings } from "@ferryman/protocol";
+import { AgentScope } from "@ferryman/shared/AgentScope";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
@@ -30,7 +30,7 @@ import { FAKE_CLAUDE, makeRepo, tempRoot } from "../session-protocol/testHarness
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriver from "../vcs/VcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import { ToolsEnv } from "@caveman-app/provider-caveman/server";
+import { ToolsEnv } from "@ferryman/provider-caveman/server";
 
 import { EngineCloudKeys, type EngineCloudKeysShape } from "./engineKeys.ts";
 import { agentScope, envDelta, fetchViaMirror, githubCloneUrl, gitEnv, gitSaid, gitVerb, isPlumbing, pinnedLaunch, pushViaMirror, RUNTIME_GIT_EMAIL, spawnerLayer, TOOLS_EXEC, TOOLS_SHELL_ENV, toolsCommand, toolsExecutionBackend, toolsGit, toolsStream } from "./tools.ts";

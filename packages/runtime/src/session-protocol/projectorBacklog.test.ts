@@ -3,8 +3,8 @@
 // client's live buffer (LIVE_STREAM_MAX_ITEMS) is for RPC subscribers, which resume from their last sequence.
 import * as fs from "node:fs";
 
-import { CommandId, EventId, ThreadId } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { CommandId, EventId, ThreadId } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

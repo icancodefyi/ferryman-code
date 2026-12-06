@@ -8,23 +8,23 @@
 import type {
   ChatFindInput,
   ChatFindResult as Picked,
-} from "@caveman-app/engine-core/server/textGeneration";
+} from "@ferryman/engine-core/server/textGeneration";
 import {
   type ModelSelection,
   type ServerProvider,
   type ServerSettings,
   TextGenerationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type {
   ChatFindResult,
   ChatSearchHit,
   ChatSearchPassage,
   Workspace,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import {
   rankReviewGuideWriters,
   resolveSourceControlWriterModelSelection,
-} from "@caveman-app/shared/serverSettings";
+} from "@ferryman/shared/serverSettings";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 

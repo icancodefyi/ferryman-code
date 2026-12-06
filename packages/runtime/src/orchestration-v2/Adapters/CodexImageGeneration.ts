@@ -1,4 +1,4 @@
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
 import { isBoundedImagePath, storeGeneratedImage } from "../../generatedImage.ts";
 
 /** Native Codex output, kept structured for the existing dynamic-tool transport. */

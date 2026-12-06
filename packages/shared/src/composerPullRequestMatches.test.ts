@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/shared/src/composerPullRequestMatches.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "vitest";
 
-import type { ThreadPullRequestLink } from "@caveman-app/protocol";
+import type { ThreadPullRequestLink } from "@ferryman/protocol";
 
 import {
   composerPullRequestsFromLinks,

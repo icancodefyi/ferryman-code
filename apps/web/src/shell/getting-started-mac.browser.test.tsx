@@ -1,7 +1,7 @@
 // Getting started in a browser window with no computer behind it (shell/GettingStarted.tsx MacSteps): the download is a
 // step on a Mac only. Any other computer has no such row, so nothing offers a Mac download it cannot use. Off a Mac with
 // no Mac of theirs the card is the web app's own steps ("Getting started"); with a Mac signed in it keeps the Mac steps.
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, test } from "vitest";

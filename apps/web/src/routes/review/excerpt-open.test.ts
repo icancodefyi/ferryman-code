@@ -1,7 +1,7 @@
 // A guide excerpt's L{start} opens its lines in Files: for an excerpt of removed lines, the removed lines, not
 // whatever added line shares their number.
 import { click, render } from "../dom.test-support.ts";
-import type { PrGuideStop } from "@caveman-app/session-protocol";
+import type { PrGuideStop } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { expect, test } from "vitest";
 import type { DiffFile } from "../../panels/diff/parsePatch.ts";

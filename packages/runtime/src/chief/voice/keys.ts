@@ -3,7 +3,7 @@
 // the OS keychain. A key is checked with its engine before it is kept; a refused one is never stored. Without one,
 // their Caveman credits pay, through Caveman Cloud's relay on Caveman's own key (voicePayment). Nothing here returns,
 // logs or journals a key.
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

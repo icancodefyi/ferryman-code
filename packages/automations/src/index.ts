@@ -1,4 +1,4 @@
-// @caveman-app/automations: the automation file format. Schema, parser with
+// @ferryman/automations: the automation file format. Schema, parser with
 // line-numbered errors, check, explain, templates and the JSON Schema. Runs
 // nothing, imports no node modules: the runtime, the web editor and the CLI
 // all use it.

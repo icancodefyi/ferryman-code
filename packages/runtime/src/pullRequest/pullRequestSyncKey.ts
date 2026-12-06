@@ -5,9 +5,9 @@ import {
   type RepositoryIdentity,
   SourceControlProviderKind,
   type ThreadPullRequestKey,
-} from "@caveman-app/protocol";
-import { sourceControlRepositorySelector } from "@caveman-app/shared/sourceControl";
-import { normalizeThreadPullRequestKey } from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/protocol";
+import { sourceControlRepositorySelector } from "@ferryman/shared/sourceControl";
+import { normalizeThreadPullRequestKey } from "@ferryman/shared/threadPullRequests";
 
 /** Convert checkout-scoped references to the host-level identity used by linked threads. */
 export function pullRequestSyncKey(

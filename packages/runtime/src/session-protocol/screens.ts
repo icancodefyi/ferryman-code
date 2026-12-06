@@ -1,6 +1,6 @@
 // What computer.* (computer.ts) streams and hands over: a Cloud computer's one Linux desktop (desktop.ts), or on a
 // Mac the app window each chat's agent uses (macDesktop/service.ts). Types only, so neither backend imports the other.
-import type { ComputerAccess, Params } from "@caveman-app/session-protocol";
+import type { ComputerAccess, Params } from "@ferryman/session-protocol";
 import type * as Effect from "effect/Effect";
 import type * as PubSub from "effect/PubSub";
 

@@ -5,7 +5,7 @@
 // JSON message the runtime needs (it pipes them there) and tell the stage what is happening in engine-free cues.
 // Dictation (openDictation) is the same engine's speech to text: the mic out, the words back, nothing to the runtime.
 // This file is the only one in the client that knows an engine's wire; another engine is another `open` here.
-import type { DictationConnect, VoiceConnect } from "@caveman-app/session-protocol";
+import type { DictationConnect, VoiceConnect } from "@ferryman/session-protocol";
 import type { Capture, CallMedia } from "./media.ts";
 
 export interface EngineLink {

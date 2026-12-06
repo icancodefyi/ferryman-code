@@ -4,7 +4,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { PNG as Png } from "pngjs";
 import { afterAll, beforeAll, expect, test } from "vitest";
 

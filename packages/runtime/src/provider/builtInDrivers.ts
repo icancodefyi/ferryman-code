@@ -24,20 +24,20 @@
 import {
   AcpRegistryDriver,
   type AcpRegistryDriverEnv,
-} from "@caveman-app/provider-acp-registry/server";
-import { CavemanDriver, type CavemanDriverEnv } from "@caveman-app/provider-caveman/server";
+} from "@ferryman/provider-acp-registry/server";
+import { CavemanDriver, type CavemanDriverEnv } from "@ferryman/provider-caveman/server";
 import { ClaudeDriver, type ClaudeDriverEnv } from "./Drivers/ClaudeDriver.ts";
 import { CodexDriver, type CodexDriverEnv } from "./Drivers/CodexDriver.ts";
-import { CursorDriver, type CursorDriverEnv } from "@caveman-app/provider-cursor/server";
-import { GrokDriver, type GrokDriverEnv } from "@caveman-app/provider-grok/server";
-import { OpenCodeDriver, type OpenCodeDriverEnv } from "@caveman-app/provider-opencode/server";
-import { MuseDriver, type MuseDriverEnv } from "@caveman-app/provider-muse/server";
-import { PiDriver, type PiDriverEnv } from "@caveman-app/provider-pi/server";
+import { CursorDriver, type CursorDriverEnv } from "@ferryman/provider-cursor/server";
+import { GrokDriver, type GrokDriverEnv } from "@ferryman/provider-grok/server";
+import { OpenCodeDriver, type OpenCodeDriverEnv } from "@ferryman/provider-opencode/server";
+import { MuseDriver, type MuseDriverEnv } from "@ferryman/provider-muse/server";
+import { PiDriver, type PiDriverEnv } from "@ferryman/provider-pi/server";
 import { AntigravityDriver, type AntigravityDriverEnv } from "./Drivers/AntigravityDriver.ts";
 import type {
   AnyProviderDriver,
   ProviderUsageReaderEnv,
-} from "@caveman-app/engine-core/server/driver";
+} from "@ferryman/engine-core/server/driver";
 
 /**
  * Union of infrastructure services required to construct any built-in

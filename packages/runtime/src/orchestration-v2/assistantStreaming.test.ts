@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/assistantStreaming.test.ts @ ab3a3cd1; live mode is ours.
 import { describe, expect, it } from "vitest";
-import { MessageId, NodeId, ProviderDriverKind, ThreadId, TurnItemId } from "@caveman-app/protocol";
+import { MessageId, NodeId, ProviderDriverKind, ThreadId, TurnItemId } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import { LIVE_STREAMING_MIN_GAP_MS, makeAssistantStreamingFilter } from "./assistantStreaming.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const message = (text: string, streaming = true): ProviderAdapter.ProviderAdapterV2Event => ({
   type: "message.updated",

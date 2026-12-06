@@ -3,7 +3,7 @@ import {
   ProviderDriverKind,
   ProviderSetupError,
   type ServerProviderModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { CursorSettings } from "../settings.ts";
 import * as Effect from "effect/Effect";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -13,26 +13,26 @@ import * as Schema from "effect/Schema";
 import * as HttpClient from "effect/http/HttpClient";
 import { readCursorUsageLimits } from "./usageLimits.ts";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { makeCursorTextGeneration } from "./textGeneration.ts";
 import { makeCursorAdapterV2, type CursorAdapterV2DriverEnv } from "./adapter.ts";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 import { buildInitialCursorProviderSnapshot, checkCursorProviderStatus } from "./status.ts";
 import * as CursorSdkCatalog from "./CursorSdkCatalog.ts";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { withInstanceIdentity } from "@caveman-app/engine-core/server/instanceIdentity";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/driver";
+import { withInstanceIdentity } from "@ferryman/engine-core/server/instanceIdentity";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
+} from "@ferryman/engine-core/server/snapshotSettings";
 import { probeCursorSkills } from "./skills.ts";
 import { makeCursorAuth } from "./auth.ts";
 import * as CursorCredentialStore from "./credentialStore.ts";

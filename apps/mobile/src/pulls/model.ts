@@ -1,7 +1,7 @@
 // The pure rules of Review on a phone that is signed in: which pull requests the Needs you list holds and in which
 // group (the web's queue model, apps/web/src/routes/review/model.ts groupQueue), what the list draws in each state,
 // which changes a pull request's foot offers, and where GitHub connects. No React, no wire calls.
-import type { PrDetail, PrSummary } from "@caveman-app/session-protocol";
+import type { PrDetail, PrSummary } from "@ferryman/session-protocol";
 
 import { couldNotRead, type MergeMethod } from "./words";
 

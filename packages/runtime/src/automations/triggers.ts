@@ -19,9 +19,9 @@
 // and every delivery (what arrived, for which automation, what happened to it).
 import { createHash } from "node:crypto";
 
-import { computerOf, hostOf, rungsOf, subjectKindOf, type LoadedAutomation, type ProjectCheck, type Scope } from "@caveman-app/automations";
-import { parseGitHubRepositoryNameWithOwnerFromRemoteUrl } from "@caveman-app/shared/git";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import { computerOf, hostOf, rungsOf, subjectKindOf, type LoadedAutomation, type ProjectCheck, type Scope } from "@ferryman/automations";
+import { parseGitHubRepositoryNameWithOwnerFromRemoteUrl } from "@ferryman/shared/git";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

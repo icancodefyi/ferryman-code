@@ -2,8 +2,8 @@
 // pull request where the sidebar, its mark and a chat's link do, so its read marks, part marks and cached reads are
 // the same ones. Another repository's still names its repository.
 import { render, settle } from "../dom.test-support.ts";
-import type { PrSummary } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { PrSummary } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { act, createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, test } from "vitest";

@@ -2,15 +2,15 @@
 // logo now pressed, an image of the person's own, Automatic (what the runtime finds) and No logo (the folder), each
 // pressed while it is on. A pick is drawn small here and kept by the runtime (project.update `logo`). The project's ⋯
 // menu opens it in a dialog (ProjectLogoDialog); the Chief's editor shows it inline.
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { Button } from "@caveman-app/ui/components/button";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/components/dialog";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState } from "react";
 import type { ProjectLogoView } from "../state/model.ts";
 import { rememberLogo } from "../state/project-logos.ts";

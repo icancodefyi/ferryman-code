@@ -1,9 +1,9 @@
 // What explain and check know about where they run: This Mac, the engines the runtime has and whether
 // each can run, the class table each resolves fast, base and frontier with (classes.ts, the one table the
 // step launcher uses too), what the Caveman engine's harness does in every session, and where Project triggers fire.
-import type { EnvSnapshot } from "@caveman-app/automations";
-import type { ServerProvider } from "@caveman-app/protocol";
-import { HARNESS_LEVERS, type HarnessLever } from "@caveman-app/provider-caveman/levers";
+import type { EnvSnapshot } from "@ferryman/automations";
+import type { ServerProvider } from "@ferryman/protocol";
+import { HARNESS_LEVERS, type HarnessLever } from "@ferryman/provider-caveman/levers";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

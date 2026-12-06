@@ -2,10 +2,10 @@
 // footer), a step's head (a figure, a title, one grey line), cards and rows in the kit's menu-row hierarchy, and
 // the pixel flame (the app icon's FLAME). docs/ "The window".
 
-import { Button } from "@caveman-app/ui/components/button";
-import { PixelAppear, StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import { Button } from "@ferryman/ui/components/button";
+import { PixelAppear, StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import { useEffect, type ReactNode } from "react";
 import { MascotOnFloor } from "../../components/EmptyState.tsx";
 import { TitleBar } from "../../shell/TitleBar.tsx";

@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-acp/src/server/clientPolicy.ts @ ab3a3cd1.
 // @effect-diagnostics nodeBuiltinImport:off
-import type { ProviderRequestKind, RuntimeMode } from "@caveman-app/protocol";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import type { ProviderRequestKind, RuntimeMode } from "@ferryman/protocol";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 

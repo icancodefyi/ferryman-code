@@ -11,8 +11,8 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { ChiefProfile as EngineProfile } from "@caveman-app/engine-core/server/ChiefSessions";
-import type { ChatAttachment, ModelSelection, OrchestrationV2Notification, ThreadId } from "@caveman-app/protocol";
+import type { ChiefProfile as EngineProfile } from "@ferryman/engine-core/server/ChiefSessions";
+import type { ChatAttachment, ModelSelection, OrchestrationV2Notification, ThreadId } from "@ferryman/protocol";
 import {
   type AccessMode,
   type ChiefAttachment,
@@ -31,8 +31,8 @@ import {
   type Settings,
   type TurnInput,
   type Workspace,
-} from "@caveman-app/session-protocol";
-import type { Automation } from "@caveman-app/session-protocol/protocol";
+} from "@ferryman/session-protocol";
+import type { Automation } from "@ferryman/session-protocol/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
@@ -62,7 +62,7 @@ import { makeSmartView, SMART_VIEW_INSTRUCTIONS } from "./view.ts";
 import { makeWatcher, openAsk } from "./watch.ts";
 import { momentTitle, writeMoment } from "./moments.ts";
 import { makeProofCapture } from "./proof.ts";
-import { NEWS_DECISION } from "@caveman-app/automations";
+import { NEWS_DECISION } from "@ferryman/automations";
 import type { RoutineReport } from "../automations/services.ts";
 
 export const CHIEF_TITLE = "Chief";

@@ -13,10 +13,10 @@ import {
   ProviderInstanceId,
   ProviderSessionId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { OpenCodeSettings } from "../settings.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -32,11 +32,11 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as ProviderMaintenance from "@caveman-app/engine-core/server/maintenanceResolver";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as ProviderMaintenance from "@ferryman/engine-core/server/maintenanceResolver";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import {
   OPENCODE_1_RESPONSES,
@@ -46,7 +46,7 @@ import {
 } from "./probeResponses.fixture.ts";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
 import { OpenCodeDriver, openCodeUpdateFor } from "./driver.ts";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 
 const serverStarts: Array<string> = [];
 const reachedServer = (operation: string) =>

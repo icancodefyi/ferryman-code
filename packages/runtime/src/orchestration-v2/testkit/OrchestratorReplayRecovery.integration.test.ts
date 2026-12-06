@@ -8,12 +8,12 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
 import {
   type OrchestrationV2ThreadProjection,
   ProviderDriverKind,
   type ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import {
   ClaudeOrchestratorReplayHarness,
@@ -21,7 +21,7 @@ import {
 } from "../Adapters/ClaudeAdapterV2.testkit.ts";
 import { CodexOrchestratorReplayHarness } from "../Adapters/CodexAdapterV2.testkit.ts";
 import * as CodexAdapterV2Testkit from "../Adapters/CodexAdapterV2.testkit.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as EffectWorker from "../EffectWorker.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { provideDeterministicTestRuntime } from "./DeterministicRuntime.ts";
@@ -52,12 +52,12 @@ import {
   layerProviderReplay,
   runOrchestratorV2ProviderReplayScenario,
 } from "./ProviderReplayHarness.ts";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
 import { materializeReplayTranscriptRuntimeInstructions } from "./ReplayRuntimeInstructions.ts";
 import {
   materializeReplayTranscriptWorkspace,
   readProviderReplayTranscript,
-} from "@caveman-app/engine-testing/replayTranscript";
+} from "@ferryman/engine-testing/replayTranscript";
 
 const FIRST_FINAL = "provider thread resume fixture first turn complete";
 const SECOND_FINAL = "provider thread resume fixture second turn complete";

@@ -6,19 +6,19 @@
  * @module provider/Drivers/claudeUsage
  */
 
-import type { ClaudeSettings } from "@caveman-app/protocol";
+import type { ClaudeSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import {
   parseTimestampMs,
   tokenCount,
   type ProviderUsageReader,
   type TranscriptUsageFormat,
   type UsageRecord,
-} from "@caveman-app/engine-core/server/usage";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/engine-core/server/usage";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 // Claude Code uses this model for local placeholders that never reached the API.
 export const CLAUDE_SYNTHETIC_MODEL = "<synthetic>";

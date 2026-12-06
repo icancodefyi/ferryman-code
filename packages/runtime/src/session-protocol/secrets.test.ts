@@ -5,8 +5,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { OrchestrationV2DomainEvent } from "@caveman-app/protocol";
-import { connect, createScrubber } from "@caveman-app/session-protocol";
+import type { OrchestrationV2DomainEvent } from "@ferryman/protocol";
+import { connect, createScrubber } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";

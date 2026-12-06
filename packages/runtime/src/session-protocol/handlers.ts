@@ -44,12 +44,12 @@ import {
   type ServerSettings as ServerSettingsValue,
   type ServerSettingsPatch,
   type ThreadContextRecord,
-} from "@caveman-app/protocol";
-import { DEVICE_CALL_MAX_AGE_MS, DEVICE_CALL_SKEW_MS, hasSeveralSources, heldNotShown, MIN_CLIENT_REVISION, PROTOCOL_REVISION, START_METHOD, stopCall, workspaceSources } from "@caveman-app/session-protocol";
-import { collectComposerContextReferences, replaceComposerContextReferences, truncateCodeUnits } from "@caveman-app/shared/composerContextReferences";
-import { derivePendingBackgroundWork } from "@caveman-app/shared/orchestrationV2PendingBackgroundWork";
-import { latestUnheldRun } from "@caveman-app/shared/orchestrationV2ThreadError";
-import { modelSelectionsEqual } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { DEVICE_CALL_MAX_AGE_MS, DEVICE_CALL_SKEW_MS, hasSeveralSources, heldNotShown, MIN_CLIENT_REVISION, PROTOCOL_REVISION, START_METHOD, stopCall, workspaceSources } from "@ferryman/session-protocol";
+import { collectComposerContextReferences, replaceComposerContextReferences, truncateCodeUnits } from "@ferryman/shared/composerContextReferences";
+import { derivePendingBackgroundWork } from "@ferryman/shared/orchestrationV2PendingBackgroundWork";
+import { latestUnheldRun } from "@ferryman/shared/orchestrationV2ThreadError";
+import { modelSelectionsEqual } from "@ferryman/shared/model";
 import type {
   ChatSummaryInput,
   ChiefModelPick,
@@ -74,15 +74,15 @@ import type {
   AccessMode,
   Workspace,
   WorkspaceCheckout,
-} from "@caveman-app/session-protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { cavemanSideText, cavemanRunCarries, gatewayOf, readCavemanKeys, resolveCavemanModel, readCavemanRun, setCreditsModels, writeCavemanRun } from "@caveman-app/provider-caveman/server";
-import { normalizeGitRemoteUrl } from "@caveman-app/shared/git";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { findGitBash } from "@caveman-app/shared/posixShell";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+} from "@ferryman/session-protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { cavemanSideText, cavemanRunCarries, gatewayOf, readCavemanKeys, resolveCavemanModel, readCavemanRun, setCreditsModels, writeCavemanRun } from "@ferryman/provider-caveman/server";
+import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { findGitBash } from "@ferryman/shared/posixShell";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -213,7 +213,7 @@ import { withWorkspaceLease } from "../workspace/workspaceLease.ts";
 import { ARRIVE_WAIT_MS } from "../cloudLink/calls.ts";
 import type { Stop } from "../cloudLink/lifecycle.ts";
 import { makeParking, toolRuns } from "../cloudLink/parking.ts";
-import { registerToolGate, type ToolCall, type ToolGateAnswer } from "@caveman-app/engine-core/server/ToolGate";
+import { registerToolGate, type ToolCall, type ToolGateAnswer } from "@ferryman/engine-core/server/ToolGate";
 import { CloudComputer, CloudLinkState, gitProxyEnv, gitTrusts, linkDirOf } from "../cloudLink/index.ts";
 import { HELD_READ_MAX, heldReview, macSide, type HeldSide } from "../cloudLink/heldReview.ts";
 import { cloneStaged, fetchBundle, fetchViaMirror, githubCloneUrl, gitSaid, pushViaMirror, remoteDefaultBranch, runBytes, stageFetch, type StagedFetch, warmMirror, toolsCommand, toolsIndex, toolsSocket, unbundle, type RemoteGitResult } from "../cloudLink/tools.ts";
@@ -288,7 +288,7 @@ import { CloudSigninState } from "./cloudSignin.ts";
 import { enrollReason, makeCloudSigninHandlers } from "./cloudSigninHandlers.ts";
 import { makeAccountHandlers, makeAccountStore } from "./account.ts";
 import { makeBugReportHandlers } from "./bugReports.ts";
-import { BugReportOutbox, outboxDir } from "@caveman-app/bug-report/node";
+import { BugReportOutbox, outboxDir } from "@ferryman/bug-report/node";
 import { makeBugReportSender } from "../bugReports/sender.ts";
 import { logSources, reportEnvironment } from "../bugReports/sources.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
@@ -320,7 +320,7 @@ import { PullRequestService } from "../pullRequest/PullRequestService.ts";
 import { PullRequestReviewGuideService } from "../pullRequest/PullRequestReviewGuideService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as RepositoryIdentityResolver from "../project/RepositoryIdentityResolver.ts";
-import { sourceControlRepositorySelector } from "@caveman-app/shared/sourceControl";
+import { sourceControlRepositorySelector } from "@ferryman/shared/sourceControl";
 import { readBackCreatedPullRequest } from "./createdPullRequest.ts";
 import { FirecrawlLocalBinary } from "../web/firecrawlLocal.ts";
 import { WebKeyChecker } from "../web/WebKeys.ts";
@@ -355,8 +355,8 @@ import { scanSetup, setupHomes } from "./setupScan.ts";
 import { withCoAuthor, withPrFooter } from "../git/coAuthor.ts";
 import { setCoAuthorFlag, setToolsCoAuthorFlag, writeCoAuthorHooks } from "../git/coAuthorHooks.ts";
 import * as Keybindings from "../keybindings.ts";
-import { APP_KEYBINDING_COMMANDS, type ResolvedKeybindingsConfig, type ServerProvider } from "@caveman-app/protocol";
-import { compileIgnore } from "@caveman-app/shared/ignorePaths";
+import { APP_KEYBINDING_COMMANDS, type ResolvedKeybindingsConfig, type ServerProvider } from "@ferryman/protocol";
+import { compileIgnore } from "@ferryman/shared/ignorePaths";
 import { makeCompanionHandlers } from "./companions.ts";
 import { makeGitHubHandlers } from "./github.ts";
 import { Connectors, NO_GITHUB_TEXT } from "../plugins/connectors.ts";
@@ -366,7 +366,7 @@ import { forwardedOf, forwardedRequestId, placedWorkspaceId, SessionStore, submi
 import { makeTurnTelemetry } from "../telemetry/turnTelemetry.ts";
 import { withPullRequest } from "./pullRequests.ts";
 import { personTopicIcon, withTopic } from "./topics.ts";
-import { cleanThreadTopicIcon } from "@caveman-app/engine-core/server/textGenerationPrompts";
+import { cleanThreadTopicIcon } from "@ferryman/engine-core/server/textGenerationPrompts";
 
 import { Grill, isGrillAsk } from "./grill.ts";
 import { isCreditsAsk, makeConnectionNotes } from "./connectionNotes.ts";

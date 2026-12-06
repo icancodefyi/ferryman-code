@@ -1,19 +1,19 @@
 // Ported from T3 Code (MIT), packages/source-control-gitlab/src/server/GitLabSourceControlProvider.test.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import { changeRequestUrlFor } from "@caveman-app/shared/changeRequestUrl";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import { changeRequestUrlFor } from "@ferryman/shared/changeRequestUrl";
 import {
   detectSourceControlProviderFromGitRemoteUrl,
   normalizeGitRemoteUrl,
-} from "@caveman-app/shared/git";
-import { refineUnknownRemoteProvider } from "@caveman-app/source-control-core/server/discovery";
-import { processOutput } from "@caveman-app/source-control-testing/TestSourceControlHost";
+} from "@ferryman/shared/git";
+import { refineUnknownRemoteProvider } from "@ferryman/source-control-core/server/discovery";
+import { processOutput } from "@ferryman/source-control-testing/TestSourceControlHost";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import { ChildProcessSpawner } from "effect/process";
 
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as GitLabCli from "./GitLabCli.ts";
 import { parseGitLabAuthStatusHosts } from "./gitLabAuthStatus.ts";
 import * as GitLabSourceControlProvider from "./GitLabSourceControlProvider.ts";

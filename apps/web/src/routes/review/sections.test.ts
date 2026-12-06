@@ -1,4 +1,4 @@
-import type { PrGuideStop } from "@caveman-app/session-protocol";
+import type { PrGuideStop } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import type { DiffFile } from "../../panels/diff/parsePatch.ts";
 import { hunkOwners, linesLeft, markPart, partAt, partRows, partsOf, partViewed, sectionsOf } from "./sections.ts";

@@ -1,5 +1,5 @@
-import type { Client } from "@caveman-app/session-protocol/client";
-import { MarkdownDocument } from "@caveman-app/ui/markdown/MarkdownDocument";
+import type { Client } from "@ferryman/session-protocol/client";
+import { MarkdownDocument } from "@ferryman/ui/markdown/MarkdownDocument";
 import { win32 } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

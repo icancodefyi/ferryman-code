@@ -1,5 +1,5 @@
 // The phone's transcript from a runtime's events: what each kind of event puts on screen, in the order a turn sends them.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import { answerFor, LiveTranscript, type LiveItem } from "./transcript.ts";

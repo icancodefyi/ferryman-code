@@ -2,7 +2,7 @@
 // a Claude alias resolves in the runtime's one resolver (mcp/delegationPolicy.ts, the class table in
 // automations/classes.ts) within the family of the endpoint CAVEMAN_MODEL_BASE_URL points at, so a class never moves
 // the work to another vendor. An endpoint of unknown family (a gateway or proxy) takes only a model id, sent as given.
-import { ENDPOINT_FAMILIES, familyAutoModel, familySlugs, type EndpointFamily } from "@caveman-app/provider-caveman/exec";
+import { ENDPOINT_FAMILIES, familyAutoModel, familySlugs, type EndpointFamily } from "@ferryman/provider-caveman/exec";
 
 import { isModelClass } from "../automations/classes.ts";
 import { resolveChildSelection } from "../mcp/delegationPolicy.ts";

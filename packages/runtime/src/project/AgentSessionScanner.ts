@@ -28,7 +28,7 @@ import {
   type AgentSessionProjectGit,
   type AgentSessionScanResult,
   type ProviderInstanceConfig,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -46,9 +46,9 @@ import {
   isBareGitConfig,
   parseGitHubRepositoryNameWithOwnerFromRemoteUrl,
   parseOriginUrlFromGitConfig,
-} from "@caveman-app/shared/git";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { normalizeProjectPathForComparison } from "@caveman-app/shared/path";
+} from "@ferryman/shared/git";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { normalizeProjectPathForComparison } from "@ferryman/shared/path";
 
 import * as ServerConfig from "../config.ts";
 import { isSessionProtocolProject } from "../orchestration-v2/ProjectCommands.ts";
@@ -56,7 +56,7 @@ import * as ProcessRunner from "../processRunner.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import { codexHomeIsReal, codexInstanceHomePath } from "../provider/CodexApiKeyAccount.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import * as ServerSettings from "../serverSettings.ts";
 import {
   createTranscriptJsonReader,

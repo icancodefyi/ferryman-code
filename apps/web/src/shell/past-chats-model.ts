@@ -1,5 +1,5 @@
 // Relay: which of the past chats an agent scan found are not in Relay yet (shell/PastChats.tsx). Pure.
-import type { ChatImportSource, ChatImportSourceId } from "@caveman-app/session-protocol";
+import type { ChatImportSource, ChatImportSourceId } from "@ferryman/session-protocol";
 
 export interface Past {
   readonly source: ChatImportSourceId;

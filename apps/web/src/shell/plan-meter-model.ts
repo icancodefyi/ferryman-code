@@ -7,7 +7,7 @@
 // plan's price) lives in Settings > Plan alone. The sidebar shows the week, the limit people plan around; every
 // limit Cloud sends is in Settings > Plan.
 
-import { publicCredits, publicOffer, usageWindows, type AccountSummary, type CodeUsageWindow } from "@caveman-app/session-protocol";
+import { publicCredits, publicOffer, usageWindows, type AccountSummary, type CodeUsageWindow } from "@ferryman/session-protocol";
 import { planLabel, planWindows, shortDay, windowLabel } from "../routes/settings/account-model.ts";
 
 export type Credits = NonNullable<AccountSummary["credits"]>;

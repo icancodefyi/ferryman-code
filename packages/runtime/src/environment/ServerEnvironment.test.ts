@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/environment/ServerEnvironment.test.ts @ ab3a3cd1.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ORCHESTRATION_PROTOCOL_VERSION } from "@caveman-app/protocol";
+import { ORCHESTRATION_PROTOCOL_VERSION } from "@ferryman/protocol";
 import { expect, it } from "@effect/vitest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -11,9 +11,9 @@ import * as Layer from "effect/Layer";
 import * as PlatformError from "effect/PlatformError";
 import * as Schema from "effect/Schema";
 
-import { DEFAULT_SIGNAL_EXPORT } from "@caveman-app/shared/observability";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@ferryman/shared/observability";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../config.ts";

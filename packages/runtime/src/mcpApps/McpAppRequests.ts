@@ -11,9 +11,9 @@ import {
   type OrchestrationV2AppThread,
   type ThreadId,
   type TurnItemId,
-} from "@caveman-app/protocol";
-import { mcpAppToolCallableByApp, type McpAppReference } from "@caveman-app/shared/mcpApp";
-import { mcpAppFromToolItem } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/protocol";
+import { mcpAppToolCallableByApp, type McpAppReference } from "@ferryman/shared/mcpApp";
+import { mcpAppFromToolItem } from "@ferryman/shared/toolOutput";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -22,7 +22,7 @@ import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as ProviderSessionManager from "../orchestration-v2/ProviderSessionManager.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import * as McpAppModelContext from "./McpAppModelContext.ts";

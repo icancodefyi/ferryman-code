@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 
-import { deviceIdOf, helloPayload, newDeviceKeyPair, signStatement, toBase64url, verifyDeviceSignature, verifyStatement, webCryptoDeviceKey } from "@caveman-app/session-protocol/devices";
+import { deviceIdOf, helloPayload, newDeviceKeyPair, signStatement, toBase64url, verifyDeviceSignature, verifyStatement, webCryptoDeviceKey } from "@ferryman/session-protocol/devices";
 
 import { DesktopDeviceKey, type SealedStorage } from "../src/deviceKey.ts";
 

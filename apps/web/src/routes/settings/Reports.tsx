@@ -2,8 +2,8 @@
 // this computer sent or is waiting to send, what the team made of each, and
 // Delete, which takes a report and its logs out of Caveman too. Report a
 // problem opens the same preview as the button beside an error.
-import { Button } from "@caveman-app/ui/components/button";
-import type { BugReportRecord } from "@caveman-app/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import type { BugReportRecord } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useState } from "react";
 import { reportProblem, statusLine } from "../../state/bug-report.ts";
 import { useRuntimeClient } from "../../state/runtime.tsx";

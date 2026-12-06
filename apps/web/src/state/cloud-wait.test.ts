@@ -1,6 +1,6 @@
 // A chat on its way to Cloud from a browser window (cloud-wait.ts): what the front door's wait was, as state. The
 // window waits for the chat's place, goes there by itself, and asks for the place again while it does not come up.
-import type { CloudComputerRow } from "@caveman-app/session-protocol";
+import type { CloudComputerRow } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import {
   chooseRuntime,

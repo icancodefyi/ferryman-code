@@ -14,8 +14,8 @@ import type { Writable } from "node:stream";
 
 import { DatabaseSync } from "node:sqlite";
 
-import { PROTOCOL_REVISION } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol/client";
+import { PROTOCOL_REVISION } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol/client";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { bundleRuntime, type RuntimeManifest } from "./bundle.ts";

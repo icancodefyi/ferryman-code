@@ -8,13 +8,13 @@ import {
   type ServerSettings,
   isSecretReference,
   secretSettingsFields,
-} from "@caveman-app/protocol";
-import { acpRegistryClient } from "@caveman-app/provider-acp-registry/client";
-import { cursorClient } from "@caveman-app/provider-cursor/client";
-import { piClient } from "@caveman-app/provider-pi/client";
-import { grokClient } from "@caveman-app/provider-grok/client";
-import { museClient } from "@caveman-app/provider-muse/client";
-import { openCodeClient } from "@caveman-app/provider-opencode/client";
+} from "@ferryman/protocol";
+import { acpRegistryClient } from "@ferryman/provider-acp-registry/client";
+import { cursorClient } from "@ferryman/provider-cursor/client";
+import { piClient } from "@ferryman/provider-pi/client";
+import { grokClient } from "@ferryman/provider-grok/client";
+import { museClient } from "@ferryman/provider-muse/client";
+import { openCodeClient } from "@ferryman/provider-opencode/client";
 import {
   readSecretFieldValues,
   SOURCE_CONTROL_HOST_SECRET_FIELDS,

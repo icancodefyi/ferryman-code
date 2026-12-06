@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/server/src/resourceTelemetry/NativeTelemetryClient.test.ts @ ab3a3cd1.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { HostPowerSnapshot } from "@caveman-app/protocol";
+import type { HostPowerSnapshot } from "@ferryman/protocol";
 import {
   RESOURCE_MONITOR_PROTOCOL_VERSION,
   ResourceMonitorCommand,
   type ResourceMonitorHelloEvent,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

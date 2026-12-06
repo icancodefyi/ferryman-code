@@ -4,7 +4,7 @@
 // person's), and Cloud acts as the repository's GitHub App after checking that the chat's person has push access:
 // open (or update) a pull request, read one to start a chat on it, move a pull request's own branch to what the
 // chat pushed, and say which pull request a branch has, for the sidebar's pill.
-import type { PullRequest } from "@caveman-app/session-protocol";
+import type { PullRequest } from "@ferryman/session-protocol";
 
 import { call } from "./computers.ts";
 import type { Identity } from "./identity.ts";

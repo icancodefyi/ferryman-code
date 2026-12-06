@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/serverLogger.ts @ ab3a3cd1.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as SharedObservability from "@caveman-app/shared/observability";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as SharedObservability from "@ferryman/shared/observability";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -5,7 +5,7 @@ import {
   normalizeDevinSessionUpdate,
   normalizeDevinToolCall,
   extractDevinSubagentUpdate,
-} from "@caveman-app/provider-acp-registry/testing";
+} from "@ferryman/provider-acp-registry/testing";
 
 // @effect-diagnostics nodeBuiltinImport:off
 import * as NodeChildProcess from "node:child_process";
@@ -26,9 +26,9 @@ import {
   ThreadId,
   type OrchestrationV2ProviderThread,
   type ProviderOptionDescriptor,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import type * as Duration from "effect/Duration";
@@ -49,26 +49,26 @@ import * as Stream from "effect/Stream";
 import * as Scope from "effect/Scope";
 import * as TestClock from "effect/testing/TestClock";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpProtocol from "@caveman-app/effect-acp/protocol";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpProtocol from "@ferryman/effect-acp/protocol";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import * as AcpRegistryRuntimeCoordinator from "@caveman-app/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import * as AcpRegistryRuntimeCoordinator from "@ferryman/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import {
   ACP_EMPTY_OPTION_VALUE,
   ACP_SESSION_MODE_OPTION_ID,
   acpProviderOptionDescriptors,
-} from "@caveman-app/provider-acp/server/sessionConfig";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/provider-acp/server/sessionConfig";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import { makeTurnInput } from "./AcpAdapterV2.testkit.ts";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   AcpProviderCapabilitiesV2,
   acpProviderItemNativeId,
@@ -88,19 +88,19 @@ import {
   type AcpAdapterV2Flavor,
   type AcpAdapterV2RuntimeInput,
   type AcpAdapterV2SubagentUpdate,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 
-import { GrokSettings } from "@caveman-app/provider-grok/settings";
+import { GrokSettings } from "@ferryman/provider-grok/settings";
 import {
   makeGrokAcpAdapterFlavor,
   makeGrokAdapterV2,
   makeXAiPromptCompletionRuntime,
   registerXAiBackgroundTaskTracking,
-} from "@caveman-app/provider-grok/testing";
+} from "@ferryman/provider-grok/testing";
 import {
   acpRegistryPromptFailure,
   registerMistralVibeAcpExtensions,
-} from "@caveman-app/provider-acp-registry/testing";
+} from "@ferryman/provider-acp-registry/testing";
 
 const DEFAULT_GROK_SETTINGS = Schema.decodeSync(GrokSettings)({});
 

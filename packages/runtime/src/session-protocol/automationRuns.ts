@@ -4,7 +4,7 @@
 // implementation agent writes on caveman/agent-<name>/<run>, and its runs list as `agent-<name>`.
 import { createHash } from "node:crypto";
 
-import { NAME_PATTERN, type AutomationFile } from "@caveman-app/automations";
+import { NAME_PATTERN, type AutomationFile } from "@ferryman/automations";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

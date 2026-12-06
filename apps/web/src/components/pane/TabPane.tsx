@@ -3,9 +3,9 @@
 // and the tab's surface under it, talking to the tab's own workspace. The tab stays its panel's: closing it here
 // ends it as closing it there does, and putting it back only moves it.
 
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, PanelRightIcon } from "@caveman-app/ui/icons/huge";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, PanelRightIcon } from "@ferryman/ui/icons/huge";
 import { memo, useEffect, useRef, type ReactNode } from "react";
 import { BarButton, SurfaceEmpty } from "../../panels/chrome.tsx";
 import { useSurfaceDef, tabTitle } from "../../panels/registry.ts";

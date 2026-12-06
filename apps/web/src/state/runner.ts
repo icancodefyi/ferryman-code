@@ -1,9 +1,9 @@
 // Who runs an agent, for RunnerBadge (packages/ui/src/components/runner-badge.tsx): the runtime's
 // SubagentRunner where it sends one, else the workspace's engine, the model its latest turn
 // started on and the engine's active login.
-import type { EngineDescriptor, SubagentRunner, Workspace } from "@caveman-app/session-protocol";
-import type { PickerEngine } from "@caveman-app/ui/components/model-picker";
-import type { Runner } from "@caveman-app/ui/components/runner-badge";
+import type { EngineDescriptor, SubagentRunner, Workspace } from "@ferryman/session-protocol";
+import type { PickerEngine } from "@ferryman/ui/components/model-picker";
+import type { Runner } from "@ferryman/ui/components/runner-badge";
 import { pickableLogins } from "./accounts.ts";
 
 type EngineLike = {

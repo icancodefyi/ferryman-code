@@ -1,6 +1,6 @@
 // `caveman-runtime agent exec` (platform CONTRACT §8.1): one agent, headless,
 // in place, to its end. A third way into code that exists, beside an app chat and a Cloud computer's mail: the agent
-// file goes through the one agent loader (@caveman-app/automations parseAgentFile), the engine is the Caveman engine in
+// file goes through the one agent loader (@ferryman/automations parseAgentFile), the engine is the Caveman engine in
 // the shape its file asks for (provider-caveman exec, on the Caveman harness: the coding loadout its model was measured
 // on, or the general loadout with only its own tools), and every event goes through the one
 // Session-Protocol-to-public-event mapper (cloudLink/publicEvents.ts) on its way out.
@@ -28,7 +28,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as readline from "node:readline";
 
-import { parseAgentFile, type ParsedAgent } from "@caveman-app/automations";
+import { parseAgentFile, type ParsedAgent } from "@ferryman/automations";
 import {
   approvalKindFor,
   approvalPrompt,
@@ -45,8 +45,8 @@ import {
   type ExecApprovalCall,
   type ExecDraft,
   type ExecSession,
-} from "@caveman-app/provider-caveman/exec";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+} from "@ferryman/provider-caveman/exec";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import { agentTypePrompt } from "../agents/agentTypes.ts";
 import { expectInput, initialMapperState, mapSessionEvent, sandboxEvent, sessionError, terminated, type PublicEvent } from "../cloudLink/publicEvents.ts";

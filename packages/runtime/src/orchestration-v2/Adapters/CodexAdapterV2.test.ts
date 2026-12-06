@@ -2,8 +2,8 @@
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { historyResponseItems } from "@caveman-app/engine-core/server/handoffBudget";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import { historyResponseItems } from "@ferryman/engine-core/server/handoffBudget";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   makeProviderTextDeltaCoalescer,
   type ProviderTextDeltaUpdate,
@@ -36,7 +36,7 @@ import {
   ThreadId,
   TurnItemId,
   parseGoalCommand,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 import { vi } from "vitest";
 
@@ -46,19 +46,19 @@ import { followedLogins } from "../../cloudLink/engineLogins.ts";
 // The app's own proxies, as if the runtime had started them (proxyLauncher.ts); Codex's own is the one Auto uses.
 vi.spyOn(appProxy, "url").mockReturnValue("http://127.0.0.1:8787");
 vi.spyOn(codexProxy, "url").mockReturnValue("http://127.0.0.1:8787");
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import * as CodexError from "@caveman-app/codex-app-server/errors";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import * as CodexError from "@ferryman/codex-app-server/errors";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as FileSystem from "effect/FileSystem";
-import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@caveman-app/shared/mcpApp";
+import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@ferryman/shared/mcpApp";
 import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachmentStore.ts";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -77,15 +77,15 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import packageJson from "../../../package.json" with { type: "json" };
 import * as ServerConfig from "../../config.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as EffectWorker from "../EffectWorker.ts";
 import * as Orchestrator from "../Orchestrator.ts";
 import * as ProviderReplayHarness from "../testkit/ProviderReplayHarness.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import * as CodexAdapterV2 from "./CodexAdapterV2.ts";
 import * as NodeFS from "node:fs";

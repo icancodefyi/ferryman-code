@@ -13,11 +13,11 @@ import * as PlatformError from "effect/PlatformError";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import { readSourceControlHostSettings } from "@caveman-app/source-control-core/client/definition";
-import { settingsSecretLiteral, type ServerSettings } from "@caveman-app/protocol";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import { readSourceControlHostSettings } from "@ferryman/source-control-core/client/definition";
+import { settingsSecretLiteral, type ServerSettings } from "@ferryman/protocol";
 
 import * as GitHubClient from "../client/definition.ts";
 
@@ -99,7 +99,7 @@ export class GitHubCredentials extends Context.Service<
     /** Drops the held token after GitHub refused it, so the next read asks its source again. */
     readonly invalidate: (host: string) => Effect.Effect<void>;
   }
->()("@caveman-app/source-control-github/server/GitHubCredentials") {}
+>()("@ferryman/source-control-github/server/GitHubCredentials") {}
 
 function normalizeHost(host: string): string {
   return host.trim().toLowerCase();

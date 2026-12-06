@@ -5,7 +5,7 @@
 // the right. A row opens the pull request (PullScreen.tsx). While the list is read for the first time it says
 // "Loading…"; with no GitHub link it says the one thing to do, with its button; a repository Cloud could not read is
 // said once under the rows.
-import type { PrSummary } from "@caveman-app/session-protocol";
+import type { PrSummary } from "@ferryman/session-protocol";
 import { Text, View } from "react-native";
 
 import { Icon } from "../components/Icon";

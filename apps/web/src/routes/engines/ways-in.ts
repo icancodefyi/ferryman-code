@@ -1,7 +1,7 @@
 // The ways in, as data: which rows the first run's "nothing found" screen (and New chat's "Set up an agent") lists,
 // from the engines, what engine.scan found and what the Caveman engine can sign in to. WaysIn.tsx draws them.
 
-import type { EngineDescriptor, EngineProvider } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { cliMissing, engineReady, isHarness, type ScanFound } from "../../state/engines.ts";
 
 export type Way =

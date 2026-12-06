@@ -7,7 +7,7 @@ import {
   ProviderSessionId,
   ThreadId,
   type ProviderReplayTranscript,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -17,21 +17,21 @@ import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as UrlParams from "effect/http/UrlParams";
 
-import * as OpenCode2Client from "@caveman-app/provider-opencode/server/v2/OpenCode2Client";
-import * as OpenCode2Server from "@caveman-app/provider-opencode/server/v2/OpenCode2Server";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as OpenCode2Client from "@ferryman/provider-opencode/server/v2/OpenCode2Client";
+import * as OpenCode2Server from "@ferryman/provider-opencode/server/v2/OpenCode2Server";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { OPENCODE_PROVIDER } from "@caveman-app/provider-opencode/testing";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { OPENCODE_PROVIDER } from "@ferryman/provider-opencode/testing";
 import {
   OpenCodeReplayController,
   OpenCodeReplayTranscriptDecodeError,
 } from "./OpenCodeAdapterV2.testkit.ts";
-import * as OpenCode2Adapter from "@caveman-app/provider-opencode/server/v2/adapter";
+import * as OpenCode2Adapter from "@ferryman/provider-opencode/server/v2/adapter";
 
 export const OPENCODE2_HTTP_PROTOCOL = "opencode2-http.sse" as const;
 const BASE_URL = "http://opencode2.replay";

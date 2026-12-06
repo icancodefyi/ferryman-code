@@ -28,8 +28,8 @@ import {
   RuntimeRequestId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+} from "@ferryman/protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Arr from "effect/Array";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
@@ -64,7 +64,7 @@ import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EffectWorker from "./EffectWorker.ts";
 import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionMaintenance from "./ProjectionMaintenance.ts";
 import * as ProjectionReplay from "./testkit/ProjectionReplay.ts";
 import { journalThroughHead } from "./testkit/SessionProtocolJournal.ts";

@@ -1,7 +1,7 @@
 // Smart View's switch, one click from the Chief's chat (its bar), the same setting as Settings > Chief's
 // (chief_smart_view, default on). Off, a Chief opens nothing in the sidebar and is told so.
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
-import { Icon, ViewIcon, ViewOffSlashIcon } from "@caveman-app/ui/icons/huge";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
+import { Icon, ViewIcon, ViewOffSlashIcon } from "@ferryman/ui/icons/huge";
 import { BarButton } from "../panels/chrome.tsx";
 import { useSaveSettings } from "../routes/settings/rows.tsx";
 import { useRuntimeSelector } from "../state/runtime.tsx";

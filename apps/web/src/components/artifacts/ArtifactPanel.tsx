@@ -6,13 +6,13 @@
 // itself, through the Files viewer (a document with its outline, or
 // highlighted code with line numbers); edits to other files open on the change.
 // A page an agent showed with html_render fills the panel, live.
-import { Button } from "@caveman-app/ui/components/button";
-import { Artifact as Frame, ArtifactAction, ArtifactActions, ArtifactBadge, ArtifactContent, ArtifactDescription, ArtifactHeader, ArtifactTitle } from "@caveman-app/ui/ai/artifact";
-import { CodeBlock, CodeBlockContent } from "@caveman-app/ui/ai/code-block";
+import { Button } from "@ferryman/ui/components/button";
+import { Artifact as Frame, ArtifactAction, ArtifactActions, ArtifactBadge, ArtifactContent, ArtifactDescription, ArtifactHeader, ArtifactTitle } from "@ferryman/ui/ai/artifact";
+import { CodeBlock, CodeBlockContent } from "@ferryman/ui/ai/code-block";
 import { DiffRows } from "../../panels/diff/FileDiff.tsx";
 import { parsePatch } from "../../panels/diff/parsePatch.ts";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon as HugeIcon, ArrowExpand01Icon, ArrowLeft01Icon, ArrowShrink02Icon, Cancel01Icon, Copy01Icon, LinkSquare02Icon, Search01Icon, Tick02Icon, FolderOpenIcon, Layers01Icon, Image01Icon, GitPullRequestIcon, FileDiffIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon as HugeIcon, ArrowExpand01Icon, ArrowLeft01Icon, ArrowShrink02Icon, Cancel01Icon, Copy01Icon, LinkSquare02Icon, Search01Icon, Tick02Icon, FolderOpenIcon, Layers01Icon, Image01Icon, GitPullRequestIcon, FileDiffIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { useFileContent, useFilesVersion, useFileWriter, type FileState } from "../../panels/files/fileContent.tsx";
@@ -31,7 +31,7 @@ import { useArtifacts } from "./store.ts";
 import { isAbsolutePath } from "../../state/workspace-paths.ts";
 import { ChatGallery, type ImageArtifact, useOpenImage } from "../gallery/Gallery.tsx";
 import { fromBase64, useImage } from "../../state/media.ts";
-import { Skeleton } from "@caveman-app/ui/components/skeleton";
+import { Skeleton } from "@ferryman/ui/components/skeleton";
 import { useNavigate } from "react-router";
 import { prFromUrl } from "../../routes/review/model.ts";
 import { openPr } from "../../routes/review/surface.tsx";

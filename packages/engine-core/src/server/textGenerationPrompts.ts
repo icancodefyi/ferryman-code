@@ -10,12 +10,12 @@
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import { limitTitleMessage } from "./threadTitleContext.ts";
-import type { BranchNamingOptions, ChatAttachment } from "@caveman-app/protocol";
+import type { BranchNamingOptions, ChatAttachment } from "@ferryman/protocol";
 
 import { limitSection } from "./textGenerationUtils.ts";
 import type { ChatFindCandidate, ReviewGuideStackLayer } from "./textGeneration.ts";
 import { type ReviewGuideChunk, renderReviewGuideChunks } from "./reviewGuideChunks.ts";
-import type { TextGenerationPolicy } from "@caveman-app/engine-core/server/textGenerationPolicy";
+import type { TextGenerationPolicy } from "@ferryman/engine-core/server/textGenerationPolicy";
 
 const EARLIER_CONTENT_TRUNCATION_MARKER = "[Earlier content truncated]\n\n";
 

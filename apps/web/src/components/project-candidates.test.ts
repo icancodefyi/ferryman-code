@@ -1,4 +1,4 @@
-import type { ProjectCandidate } from "@caveman-app/session-protocol";
+import type { ProjectCandidate } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { ago, answers, candidatesFor, candidateSections, parentLabel, parseAddQuery, readAddField } from "./project-candidates.ts";
 

@@ -10,15 +10,15 @@ import {
   TrimmedNonEmptyString,
   type SourceControlRepositoryVisibility,
   type VcsError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 import {
   decodeAzureDevOpsPullRequestJson,
   decodeAzureDevOpsPullRequestListJson,
   type NormalizedAzureDevOpsPullRequestRecord,
 } from "./azureDevOpsPullRequests.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
@@ -264,7 +264,7 @@ export class AzureDevOpsCli extends Context.Service<
       readonly remoteName?: string;
     }) => Effect.Effect<void, AzureDevOpsCliError>;
   }
->()("@caveman-app/source-control-azure-devops/server/AzureDevOpsCli") {}
+>()("@ferryman/source-control-azure-devops/server/AzureDevOpsCli") {}
 
 function normalizeChangeRequestId(reference: string): string {
   const trimmed = reference.trim().replace(/^#/, "");

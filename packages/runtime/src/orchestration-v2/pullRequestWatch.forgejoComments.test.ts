@@ -1,11 +1,11 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/pullRequestWatch.forgejoComments.test.ts @ 74e5bd22a9.
-import { SourceControlProviderKind, type ThreadPullRequestWatch } from "@caveman-app/protocol";
+import { SourceControlProviderKind, type ThreadPullRequestWatch } from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
 import {
   ForgejoComment,
   forgejoComment,
-} from "@caveman-app/source-control-forgejo/server/forgejoPullRequestJson";
+} from "@ferryman/source-control-forgejo/server/forgejoPullRequestJson";
 
 import { evaluatePullRequestWatch as evaluate } from "./pullRequestWatch.ts";
 

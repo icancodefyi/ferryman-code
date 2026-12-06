@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderInstanceId } from "@ferryman/protocol";
 import { afterEach } from "vitest";
 
 import { compileClaudeModelSelection } from "../claudeModelOptions.ts";

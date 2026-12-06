@@ -2,7 +2,7 @@
 // every one back as it was. Its state is this module's, as the rows' marks are: the sidebar mounts afresh when it
 // docks, tucks away or opens on a phone, and a sweep still archiving, and its Undo bar, carry on across that.
 
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import type { WorkspaceView } from "../state/model.ts";
 
 /** What a sweep asks of the runtime it archives on; its Undo goes back to that same one. */

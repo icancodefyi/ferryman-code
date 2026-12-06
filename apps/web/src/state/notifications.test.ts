@@ -1,4 +1,4 @@
-import type { ChiefItem, Settings, Workspace } from "@caveman-app/session-protocol";
+import type { ChiefItem, Settings, Workspace } from "@ferryman/session-protocol";
 import { expect, test, vi } from "vitest";
 
 vi.mock("./runtime.tsx", () => ({}));

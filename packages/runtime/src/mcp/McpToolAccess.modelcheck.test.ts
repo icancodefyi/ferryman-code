@@ -14,8 +14,8 @@ import {
   ProviderInstanceId,
   RuntimeMode,
   ThreadId,
-} from "@caveman-app/protocol";
-import { canonicalKey } from "@caveman-app/model-check";
+} from "@ferryman/protocol";
+import { canonicalKey } from "@ferryman/model-check";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

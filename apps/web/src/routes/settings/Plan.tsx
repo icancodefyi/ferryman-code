@@ -1,12 +1,12 @@
-import type { AccountSummary, CodeGift } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Progress } from "@caveman-app/ui/components/progress";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Tag } from "@caveman-app/ui/components/tag";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import type { CastCharacter, MascotPose } from "@caveman-app/ui/mascot/poses";
+import type { AccountSummary, CodeGift } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Progress } from "@ferryman/ui/components/progress";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Tag } from "@ferryman/ui/components/tag";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import type { CastCharacter, MascotPose } from "@ferryman/ui/mascot/poses";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useRemoteControl } from "../../components/RemoteControl.tsx";
@@ -53,7 +53,7 @@ import {
   type PaygDraft,
 } from "./account-model.ts";
 import { Segmented, SettingRow, SettingsCard, SettingsCardBody } from "./rows.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 import "./plan.css";
 
 export type Checkout = { kind: "plan"; plan: string; interval: "month" | "year"; seats?: number } | { kind: "topup"; amount_usd: number };

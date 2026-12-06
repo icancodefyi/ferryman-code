@@ -2,7 +2,7 @@
 // it thinks with, the permissions of the chats it starts, the projects it works in (none listed: every project),
 // its soul, and its own autonomy and update levels (absent: Settings'). Keyed by its workspace (kind chief). A
 // removed Chief keeps its row, marked removed.
-import type { ChiefAutonomyLevel, ChiefAvatar, ChiefProfile, ChiefUpdates } from "@caveman-app/session-protocol";
+import type { ChiefAutonomyLevel, ChiefAvatar, ChiefProfile, ChiefUpdates } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import type * as SqlClient from "effect/sql/SqlClient";
 

@@ -1,5 +1,5 @@
 // The Work list as it renders: honest chips and sections, and each row's hover actions with their keys.
-import type { ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefItem } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";

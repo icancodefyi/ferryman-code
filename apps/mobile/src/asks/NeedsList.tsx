@@ -13,7 +13,7 @@ import { Platform, RefreshControl, ScrollView, type ScrollViewInstance, View } f
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { PanelEmpty } from "../components/ui/Empty";
 import { Quiet } from "../home/Quiet";
 import { exit, layout as glide } from "../motion";

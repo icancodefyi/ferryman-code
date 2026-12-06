@@ -18,8 +18,8 @@ import {
   RunId,
   type ServerProvider,
   ThreadId,
-} from "@caveman-app/protocol";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/protocol";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import { expect, it } from "@effect/vitest";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";

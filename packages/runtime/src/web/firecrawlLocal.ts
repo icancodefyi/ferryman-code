@@ -17,7 +17,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { killProcessTree, killProcessTreeAsync } from "@caveman-app/shared/processTree";
+import { killProcessTree, killProcessTreeAsync } from "@ferryman/shared/processTree";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

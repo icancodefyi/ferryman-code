@@ -18,9 +18,9 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import { OrchestrationWorkflowFileError } from "@caveman-app/protocol";
+import { OrchestrationWorkflowFileError } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 export interface WorkflowFileIdentity {
   readonly dev: number;

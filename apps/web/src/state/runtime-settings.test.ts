@@ -1,7 +1,7 @@
 // Settings as the desktop's RuntimeProvider shows them while saves and polls cross: the real provider (refresh,
 // saveSettings, SettingsSaves) on a fake runtime client that answers as server.ts does. Reads and settings.set run side
 // by side there (no lane), so a slow workspace.list can answer after a settings.set sent later.
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { parseHTML } from "linkedom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -54,8 +54,8 @@ const runtime = vi.hoisted(() => ({
   saves: [] as Array<{ resolve: (v: unknown) => void; reject: (e: unknown) => void }>,
 }));
 
-vi.mock("@caveman-app/session-protocol/client", async (importOriginal) => {
-  const real = await importOriginal<typeof import("@caveman-app/session-protocol/client")>();
+vi.mock("@ferryman/session-protocol/client", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@ferryman/session-protocol/client")>();
   const client = {
     call: async (method: string, params: { settings?: Record<string, unknown> }) => {
       switch (method) {

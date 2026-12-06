@@ -15,19 +15,19 @@
  * @module provider/Drivers/ClaudeSkills
  */
 
-import type { ClaudeSettings, ServerProviderSkill } from "@caveman-app/protocol";
+import type { ClaudeSettings, ServerProviderSkill } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
-import { fromLenientJson } from "@caveman-app/shared/schemaJson";
-import { SKILL_MENTION_PATTERN } from "@caveman-app/shared/skillMention";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
+import { fromLenientJson } from "@ferryman/shared/schemaJson";
+import { SKILL_MENTION_PATTERN } from "@ferryman/shared/skillMention";
 import { parse as parseYamlDocument } from "yaml";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 
 type ClaudeSkillScope = "user" | "project";
 

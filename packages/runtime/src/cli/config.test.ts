@@ -19,10 +19,10 @@ import * as Schema from "effect/Schema";
 import {
   DesktopBackendBootstrap,
   type DesktopBackendBootstrap as DesktopBackendBootstrapValue,
-} from "@caveman-app/protocol";
-import * as NetService from "@caveman-app/shared/Net";
-import { DEFAULT_SIGNAL_EXPORT } from "@caveman-app/shared/observability";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
+} from "@ferryman/protocol";
+import * as NetService from "@ferryman/shared/Net";
+import { DEFAULT_SIGNAL_EXPORT } from "@ferryman/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { deriveServerPaths } from "../config.ts";
 import { resolveServerConfig } from "./config.ts";

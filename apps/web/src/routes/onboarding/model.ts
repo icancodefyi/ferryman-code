@@ -2,7 +2,7 @@
 // from Claude Code, Codex and Cursor, and what setting a project up found. Pure, so the screens stay thin
 // (docs/).
 
-import type { EngineDescriptor, Result } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Result } from "@ferryman/session-protocol";
 import { engineReady } from "../../state/engines.ts";
 import { agentStatus } from "../settings/connections-model.ts";
 import type { ConnectionStatus } from "../../state/runtime.tsx";

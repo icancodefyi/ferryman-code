@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/RunFinalizationService.ts @ ab3a3cd1.
-import { CheckpointScopeId, ProjectId, RunId, ThreadId } from "@caveman-app/protocol";
+import { CheckpointScopeId, ProjectId, RunId, ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FiberMap from "effect/FiberMap";

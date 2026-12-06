@@ -5,7 +5,7 @@ import type {
   OrchestrationV2TurnItem,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 /**
  * Match the V1 conversation windows. Item/byte budgets only apply to histories

@@ -3,13 +3,13 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { cavemanRunCarries, readCavemanRun, writeCavemanRun } from "@caveman-app/provider-caveman/server";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import { cavemanRunCarries, readCavemanRun, writeCavemanRun } from "@ferryman/provider-caveman/server";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { gzipSync } from "node:zlib";
 
-import { PROTOCOL_REVISION } from "@caveman-app/session-protocol";
+import { PROTOCOL_REVISION } from "@ferryman/session-protocol";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 import { decodeSegment, encodeSegment, NewerCopyError, type SegmentHead } from "./copySegments.ts";

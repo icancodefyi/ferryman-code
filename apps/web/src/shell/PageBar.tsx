@@ -1,10 +1,10 @@
 // The bar over a page of the sidebar's own (Review, Plugins, Automations): one 44px band with the page's sidebar icon
 // and its name, as the Chief's bar, so moving between them changes the words and nothing else.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { ReactNode } from "react";
 import { SidebarMenuButton } from "./SidebarToggle.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** A page's name in its bar: 14px at 500, the chat header's size. Links standing in for it (Automations, Agents) use it too. */
 export const pageTitle = "text-[14px] font-medium";

@@ -12,8 +12,8 @@ import {
   formatTrace,
   type Action,
   type AsyncSpec,
-} from "@caveman-app/model-check";
-import { ADVANCE_CLOCK, Gates, openHarness, type Harness } from "@caveman-app/model-check/effect";
+} from "@ferryman/model-check";
+import { ADVANCE_CLOCK, Gates, openHarness, type Harness } from "@ferryman/model-check/effect";
 import {
   ClaudeSettings,
   MessageId,
@@ -29,10 +29,10 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Cause from "effect/Cause";

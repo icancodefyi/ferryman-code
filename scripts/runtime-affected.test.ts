@@ -25,7 +25,7 @@ const repo = fixture({
   "apps/desktop/src/lid.ts": `import { power } from "./power";`,
   "apps/desktop/src/power.ts": "export const power = 1;",
   "apps/desktop/src/main.ts": `import { onLidClose } from "./lid.ts";`,
-  "apps/web/src/state/store.ts": `import { look } from "../wallpaper/look.ts"; import { Button } from "@caveman-app/ui";`,
+  "apps/web/src/state/store.ts": `import { look } from "../wallpaper/look.ts"; import { Button } from "@ferryman/ui";`,
   "apps/web/src/state/store.test.ts": `import { app } from "../../test/app.tsx";`,
   "apps/web/src/wallpaper/look.ts": "export const look = 1;",
   "apps/web/src/wallpaper/Wallpaper.tsx": `import { look } from "./look.ts";`,

@@ -1,5 +1,5 @@
 import { alerts, buttons, click, container, settle } from "../../lib/dom.test-support.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
@@ -42,7 +42,7 @@ async function mountWindow({
   localStorage.clear();
   window.name = "";
   location.hash = "#/w/lead";
-  const { TooltipProvider } = await import("@caveman-app/ui/components/tooltip");
+  const { TooltipProvider } = await import("@ferryman/ui/components/tooltip");
   const { PaneHost } = await import("../../panes/PaneHost.tsx");
   const { panes, windowTabs } = await import("../../panes/store.ts");
   const { RuntimeFixture } = await import("../../state/runtime.tsx");

@@ -4,7 +4,7 @@ import * as v8 from "node:v8";
 import * as vm from "node:vm";
 
 import { assert, it } from "@effect/vitest";
-import { DEFAULT_TERMINAL_ID, type TerminalAttachStreamEvent } from "@caveman-app/protocol";
+import { DEFAULT_TERMINAL_ID, type TerminalAttachStreamEvent } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

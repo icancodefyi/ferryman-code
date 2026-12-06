@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { VcsProcessExitError } from "@caveman-app/protocol";
+import { VcsProcessExitError } from "@ferryman/protocol";
 import type {
   PullRequestAction,
   PullRequestCheck,
@@ -22,7 +22,7 @@ import type {
   PullRequestReviewThread,
   PullRequestReviewVerdict,
   PullRequestReviewerCandidateList,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as GitLabCli from "./GitLabCli.ts";
 import {
@@ -60,7 +60,7 @@ import {
   type GitLabMergeRequestVersion,
   type GitLabProjectUsers,
 } from "./gitLabMergeRequestJson.ts";
-import type { ProviderListCursor } from "@caveman-app/source-control-core/server/PullRequestProvider";
+import type { ProviderListCursor } from "@ferryman/source-control-core/server/PullRequestProvider";
 
 export class GitLabMergeRequestReadError extends Schema.TaggedError<GitLabMergeRequestReadError>()(
   "GitLabMergeRequestReadError",
@@ -493,7 +493,7 @@ export class GitLabPullRequestCli extends Context.Service<
       readonly reacted: boolean;
     }) => Effect.Effect<void, GitLabPullRequestCliError>;
   }
->()("@caveman-app/source-control-gitlab/server/GitLabPullRequestCli") {}
+>()("@ferryman/source-control-gitlab/server/GitLabPullRequestCli") {}
 
 function projectPath(repository: string): string {
   return encodeURIComponent(repository.trim());

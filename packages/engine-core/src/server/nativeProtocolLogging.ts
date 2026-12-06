@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/nativeProtocolLogging.ts @ ab3a3cd1.
-import { errorTag } from "@caveman-app/shared/observability";
+import { errorTag } from "@ferryman/shared/observability";
 
 export function structuralProtocolMethod(value: string): string {
   return value.length <= 128 && /^[A-Za-z][A-Za-z0-9._:/-]*$/.test(value) ? value : "unknown";

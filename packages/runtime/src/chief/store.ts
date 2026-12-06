@@ -2,7 +2,7 @@
 // and the chats each item started. Every write logs one board event per item it touched, with its
 // Chief, and publishes the whole board (chief.board.updated). Writes take one lock, so a
 // read-modify-write never loses another's.
-import type { ChiefAttachment, ChiefBoard, ChiefChangeSet, ChiefRoutine } from "@caveman-app/session-protocol";
+import type { ChiefAttachment, ChiefBoard, ChiefChangeSet, ChiefRoutine } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as PubSub from "effect/PubSub";
 import * as Semaphore from "effect/Semaphore";

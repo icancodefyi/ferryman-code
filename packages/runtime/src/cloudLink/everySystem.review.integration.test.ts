@@ -13,7 +13,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { workspaceSources, type SessionEvent } from "@caveman-app/session-protocol";
+import { workspaceSources, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { createReady, makeRepo, MODEL, tempRoot, until } from "../session-protocol/testHarness.ts";

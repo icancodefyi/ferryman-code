@@ -6,7 +6,7 @@ import {
   RunId,
   TurnItemId,
   type OrchestrationV2ThreadStreamItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { it } from "@effect/vitest";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";

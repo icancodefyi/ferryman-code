@@ -1,5 +1,5 @@
-import { OrchestrationV2DomainEvent, ProjectId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import { OrchestrationV2DomainEvent, ProjectId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import { expect, test } from "vitest";
 

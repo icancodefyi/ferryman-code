@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/engine-core",
+  "name": "@ferryman/engine-core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -219,12 +219,12 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/model-check": "workspace:*",
+    "@ferryman/model-check": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

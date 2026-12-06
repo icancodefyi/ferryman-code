@@ -9,8 +9,8 @@
  */
 import type { Api, Model } from "@earendil-works/pi-ai";
 import type { Provider } from "@earendil-works/pi-ai/models";
-import { compareLines, modelLine, newestOfFamilies } from "@caveman-app/engine-core/server/modelLine";
-import { MODELS_DEV_PROVIDER_OF_PI_AI, modelsDevFacts, type ModelFacts } from "@caveman-app/engine-core/server/modelsDev";
+import { compareLines, modelLine, newestOfFamilies } from "@ferryman/engine-core/server/modelLine";
+import { MODELS_DEV_PROVIDER_OF_PI_AI, modelsDevFacts, type ModelFacts } from "@ferryman/engine-core/server/modelsDev";
 
 /** models.dev's facts for a pi-ai provider, or undefined before the first fetch. */
 export const factsFor = (provider: string): Readonly<Record<string, ModelFacts>> | undefined =>

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/ProviderSessionRuntime.ts @ ab3a3cd1.
 import * as Arr from "effect/Array";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -17,7 +17,7 @@ import {
   ProviderInstanceId,
   RuntimeMode,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import {
   PersistenceDecodeError,

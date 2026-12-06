@@ -1,7 +1,7 @@
 // The tools the Caveman engine sees declared (provider-caveman runtimeTools.ts): the waiting ones
 // and the ones that answer with a screenshot, built from the toolkits the MCP servers serve, so
 // their names, descriptions and schemas never drift.
-import type { CavemanDirectTool, CavemanRuntimeTools } from "@caveman-app/provider-caveman/server";
+import type { CavemanDirectTool, CavemanRuntimeTools } from "@ferryman/provider-caveman/server";
 import { Tool } from "effect/ai";
 
 import { GRILL_MCP_SERVER, GRILL_SKILL_PATH, GRILL_TOOL_TIMEOUT_MS, grillMcpEndpoint, takeGrillSkillMention } from "../grill/grill.ts";

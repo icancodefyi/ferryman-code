@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/Adapters/CursorAdapterV2.testkit.ts @ 13aa882c22.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import type { InteractionUpdate, RunResult } from "@cursor/sdk";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
@@ -8,7 +8,7 @@ import {
   ThreadId,
   type ModelSelection,
   type ProviderReplayTranscript,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -16,20 +16,20 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { ProviderAdapterDriverCreateError } from "@caveman-app/engine-core/server/adapterDriver";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { ProviderAdapterDriverCreateError } from "@ferryman/engine-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import { CursorAdapterV2Driver } from "@caveman-app/provider-cursor/server";
-import * as CursorAgentSdk from "@caveman-app/provider-cursor/server/CursorAgentSdk";
+import { CursorAdapterV2Driver } from "@ferryman/provider-cursor/server";
+import * as CursorAgentSdk from "@ferryman/provider-cursor/server/CursorAgentSdk";
 import {
   CURSOR_DEFAULT_INSTANCE_ID,
   CURSOR_DRIVER_KIND,
   cursorSdkModelSelection,
   makeCursorAgentOptions,
-} from "@caveman-app/provider-cursor/testing";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/provider-cursor/testing";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import type { RuntimePolicyV2Override } from "../RuntimePolicy.ts";
 
 const CursorAgentSdkReplayTranscript = Schema.Struct({

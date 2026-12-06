@@ -4,7 +4,7 @@
 // before the push, a reconnect). The Chief and setup chats are never chats (chief-model.ts);
 // workspace.list leaves archived chats out, so an archive leaves the list.
 
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 
 /** A pushed workspace over the list: the same Map when nothing changed, so nothing re-renders. */
 export function applyWorkspaceChange(list: ReadonlyMap<string, Workspace>, w: Workspace): ReadonlyMap<string, Workspace> {

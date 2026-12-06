@@ -2,7 +2,7 @@
 // again, as that read usually succeeds and the row is still there.
 import { button, click, deferred, mount, settle } from "./browser.fixture.ts";
 
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 

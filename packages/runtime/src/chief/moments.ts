@@ -3,7 +3,7 @@
 // `moment`), each once, with no model turn. Workers stay as they are: a plan is read from what a chat already does
 // (its first edit after a stretch of reading), never asked of it. The model runs only where a moment needs a decision
 // (watch.ts wakes): a question it may answer, a failure it may fix, a result to explain.
-import type { ChiefMoment, SessionEvent } from "@caveman-app/session-protocol";
+import type { ChiefMoment, SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import type { DraftEvent } from "../session-protocol/projector.ts";

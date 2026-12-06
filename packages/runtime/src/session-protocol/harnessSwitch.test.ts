@@ -1,8 +1,8 @@
 // The real Session Protocol socket -> T3 v2 dispatcher -> SDK/CLI boundary.
 // Scripted CLIs make handoff contents and queue timing independently observable.
 import * as fs from "node:fs";
-import { ThreadId } from "@caveman-app/protocol";
-import { connect, type Params, type SessionEvent } from "@caveman-app/session-protocol";
+import { ThreadId } from "@ferryman/protocol";
+import { connect, type Params, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";

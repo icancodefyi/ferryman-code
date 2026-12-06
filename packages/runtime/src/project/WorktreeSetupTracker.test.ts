@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/project/WorktreeSetupTracker.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
-import { ThreadId, WorktreeSetupSnapshot } from "@caveman-app/protocol";
+import { ThreadId, WorktreeSetupSnapshot } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

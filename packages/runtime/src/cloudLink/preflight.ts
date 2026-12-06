@@ -2,7 +2,7 @@
 // before it happens. Pure: the runtime reads the facts once (handlers' cloud.lid.summary, Cloud's holdings cached,
 // never a Cloud call per chat). The rules are the lid's own checks (handlers moveCheck), what a chat is before how
 // this Mac is set, in their words, so the summary says what the lid then does (sync.lid.integration holds them together).
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 
 import { ENGINE_LABEL, isNativeEngine } from "./moveEngines.ts";
 

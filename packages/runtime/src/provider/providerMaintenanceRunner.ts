@@ -7,8 +7,8 @@ import {
   type ServerProvider,
   type ServerProviderUpdatedPayload,
   type ServerProviderUpdateState,
-} from "@caveman-app/protocol";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/protocol";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
@@ -36,10 +36,10 @@ import {
   resolveLatestProviderUpdateAction,
   resolveLatestProviderVersion,
   type ProviderMaintenanceCommandAction,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import type { ProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
-import { collectUint8StreamText } from "@caveman-app/engine-core/server/collectStreamText";
+} from "@ferryman/engine-core/server/maintenanceResolver";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import type { ProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
+import { collectUint8StreamText } from "@ferryman/engine-core/server/collectStreamText";
 const isServerProviderUpdateError = Schema.is(ServerProviderUpdateError);
 
 const UPDATE_TIMEOUT_MS = 5 * 60_000;

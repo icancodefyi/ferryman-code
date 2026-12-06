@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/CommandOutputRecorder.ts @ a5d97921f6.
-import type { TurnItemId } from "@caveman-app/protocol";
+import type { TurnItemId } from "@ferryman/protocol";
 import {
   appendTerminalOutput,
   EMPTY_TERMINAL_OUTPUT,
   type TerminalOutputState,
-} from "@caveman-app/shared/terminalOutput";
+} from "@ferryman/shared/terminalOutput";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

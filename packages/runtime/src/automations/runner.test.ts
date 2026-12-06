@@ -7,9 +7,9 @@ import * as os from "node:os";
 import * as path from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { checkProject, parseAgentFile, templates, type AgentInfo, type ParsedAgent, type SourceFile } from "@caveman-app/automations";
-import type { ModelSelection } from "@caveman-app/protocol";
-import type { AutomationRunRecord } from "@caveman-app/session-protocol/protocol";
+import { checkProject, parseAgentFile, templates, type AgentInfo, type ParsedAgent, type SourceFile } from "@ferryman/automations";
+import type { ModelSelection } from "@ferryman/protocol";
+import type { AutomationRunRecord } from "@ferryman/session-protocol/protocol";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

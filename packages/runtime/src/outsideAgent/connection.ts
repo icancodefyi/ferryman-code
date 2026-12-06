@@ -5,9 +5,9 @@
 // is read from its 0600 file for each attempt and never logged or shown.
 import * as fs from "node:fs";
 
-import type { MethodName, OutsideAgentLevel, Params, Result, RpcError, Workspace } from "@caveman-app/session-protocol";
-import { connect, HandshakeRefused, SessionProtocolError, type Client, type ConnectOptions, type ConnectionState } from "@caveman-app/session-protocol/client";
-import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@caveman-app/shared/runtimeDiscovery";
+import type { MethodName, OutsideAgentLevel, Params, Result, RpcError, Workspace } from "@ferryman/session-protocol";
+import { connect, HandshakeRefused, SessionProtocolError, type Client, type ConnectOptions, type ConnectionState } from "@ferryman/session-protocol/client";
+import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@ferryman/shared/runtimeDiscovery";
 
 export const NOT_RUNNING = "Caveman Code isn't running. Tell your user to open it (or run `caveman-code` in a terminal), then call again.";
 export const STARTING = "Caveman Code is starting; call again in a few seconds.";

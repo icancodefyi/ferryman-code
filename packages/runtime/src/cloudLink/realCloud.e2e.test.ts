@@ -22,7 +22,7 @@
 // CAVEMAN_E2E_MCP_PORT, a 127.0.0.1 port Cloud's CAVE_SSRF_ALLOWLIST admits.
 import { randomUUID } from "node:crypto";
 
-import { connect, type DeviceKey } from "@caveman-app/session-protocol";
+import { connect, type DeviceKey } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 import WebSocket from "ws";
 

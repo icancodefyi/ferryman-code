@@ -1,17 +1,17 @@
 // One MCP server: yours (added, imported or a connector) or one an installed plugin brings (?plugin=<id>). The bar holds
 // its switch and More; the page what it reaches, what it still needs (its sign-in, its keys) and its tools; the rail
 // its facts. A plugin's server turns on and off with its plugin, and the switch says so.
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Icon, MoreHorizontalIcon } from "@caveman-app/ui/icons/huge";
-import type { Result } from "@caveman-app/session-protocol";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Icon, MoreHorizontalIcon } from "@ferryman/ui/icons/huge";
+import type { Result } from "@ferryman/session-protocol";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bar, Page, PageEmpty, Pane, RailRow, RailSection } from "../../components/ListFrame.tsx";

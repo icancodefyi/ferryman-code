@@ -1,6 +1,6 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { type AccessEntry, type Holding, PAUSED_TEXT, refreshProfile, trustCall, unserved, useProfileStatus } from "../../components/cloud/trust.tsx";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";

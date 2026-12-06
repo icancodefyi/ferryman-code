@@ -3,7 +3,7 @@
 // live in .claude/skills/projection-replay-equivalence/SKILL.md.
 import { createHash } from "node:crypto";
 
-import { canonicalKey, check, formatTrace, sequences, type Step } from "@caveman-app/model-check";
+import { canonicalKey, check, formatTrace, sequences, type Step } from "@ferryman/model-check";
 import {
   CommandId,
   ContextTransferId,
@@ -43,7 +43,7 @@ import {
   type OrchestrationV2DomainEvent,
   type OrchestrationV2StoredEvent,
   type OrchestrationV2ThreadProjection,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { it } from "@effect/vitest";
 import * as Arbitrary from "effect/Arbitrary";
 import * as Cause from "effect/Cause";

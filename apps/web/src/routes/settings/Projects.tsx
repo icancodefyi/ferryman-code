@@ -1,10 +1,10 @@
-import { projectSources, type Project, type ProjectSource } from "@caveman-app/session-protocol";
-import { ACCESS, ACCESS_MODES, DEFAULT_ACCESS, type AccessMode } from "@caveman-app/ui/components/access-picker";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Textarea } from "@caveman-app/ui/components/textarea";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { projectSources, type Project, type ProjectSource } from "@ferryman/session-protocol";
+import { ACCESS, ACCESS_MODES, DEFAULT_ACCESS, type AccessMode } from "@ferryman/ui/components/access-picker";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Textarea } from "@ferryman/ui/components/textarea";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { isTypedPath, tildify } from "../../lib/paths.ts";
 import { thisComputer } from "../../lib/platform.ts";

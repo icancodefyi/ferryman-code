@@ -1,5 +1,5 @@
-import rockUrl from "@caveman-app/ui/assets/rock.svg";
-import { cn } from "@caveman-app/ui/lib/cn";
+import rockUrl from "@ferryman/ui/assets/rock.svg";
+import { cn } from "@ferryman/ui/lib/cn";
 
 /** The pixel Caveman Rock: the Caveman engine's face and its working indicator. */
 export function Rock({ size = 16, working = false, className }: { size?: number; working?: boolean; className?: string }) {

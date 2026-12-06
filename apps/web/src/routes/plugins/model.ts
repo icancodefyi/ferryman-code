@@ -1,7 +1,7 @@
 // What Plugins shows: the marketplace's tabs and sections, what each plugin
 // brings, how it is contained, whose it is (Me, Project, Team) and which
 // engines each thing reaches.
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 import type { InstallPolicy, InstallScope, MarketplaceInfo, PluginIncludes, PluginSummary } from "./api.ts";
 import { sourcePath, TEAM } from "./browse-model.ts";
 

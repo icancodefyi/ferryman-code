@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/provider-caveman",
+  "name": "@ferryman/provider-caveman",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -37,15 +37,15 @@
   "dependencies": {
     "@caveman-ai/agent": "^1.0.0",
     "@caveman-ai/harness": "^1.0.0",
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "@earendil-works/pi-ai": "1.4.0",
     "effect": "catalog:",
     "undici": "7.30.1"
   },
   "devDependencies": {
-    "@caveman-app/engine-testing": "workspace:*",
+    "@ferryman/engine-testing": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

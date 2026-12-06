@@ -4,7 +4,7 @@
 // test Cloud, the runtime in-process.
 import { gzipSync } from "node:zlib";
 
-import { connect, PROTOCOL_REVISION, SessionProtocolError } from "@caveman-app/session-protocol";
+import { connect, PROTOCOL_REVISION, SessionProtocolError } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";

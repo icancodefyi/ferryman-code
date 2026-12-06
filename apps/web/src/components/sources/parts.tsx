@@ -1,8 +1,8 @@
 // How a chat that works in several sources shows them: the heading over one source's changed files, the names beside
 // the chat's title, the lines at the top of its title menu. A chat in one source draws none of these.
-import { workspaceSources, type WorkspaceSource } from "@caveman-app/session-protocol";
-import { Folder01Icon, SourceCodeIcon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { workspaceSources, type WorkspaceSource } from "@ferryman/session-protocol";
+import { Folder01Icon, SourceCodeIcon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { PrMark } from "../../routes/review/parts.tsx";

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/RunExecutionService.ts @ ab3a3cd1; perf from 07d38b8d17.
 import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 import {
   isOrchestrationV2WorkActive,
   CommandId,
@@ -24,7 +24,7 @@ import {
   type RunAttemptId,
   type ThreadId,
   type TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -49,15 +49,15 @@ import {
   PROVIDER_CONTROL_BUDGET,
   withinProviderBudget,
 } from "./ProviderCallBudget.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import type { ProjectionStoreV2Error } from "./ProjectionStore.ts";
 import {
   knownProviderFailureMessage,
   makeProviderFailure,
   makeProviderFailureTurnItem,
-} from "@caveman-app/engine-core/server/failure";
+} from "@ferryman/engine-core/server/failure";
 import { attemptResumesRun } from "./RestartBackgroundNote.ts";
 import * as RunFinalizationService from "./RunFinalizationService.ts";
 import { userFacingDatabaseErrorMessage } from "./UserFacingErrors.ts";

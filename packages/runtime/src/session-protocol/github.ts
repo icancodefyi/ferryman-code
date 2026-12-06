@@ -10,8 +10,8 @@
 // with Cloud's words; the proxy's own say what a person can do.
 import { createHash } from "node:crypto";
 
-import type { GitHubIssue, Result } from "@caveman-app/session-protocol";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
+import type { GitHubIssue, Result } from "@ferryman/session-protocol";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";

@@ -1,7 +1,7 @@
 // Pi replay fixtures, ),
 // apps/server/src/orchestration-v2/testkit/fixtures/index.ts @ 13aa882c22.
 // index.ts merges these: whole scenarios, and variants of shared scenarios by name.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 
 import { assertPiMessageSteeringOutput } from "./message_steering/pi_output.ts";
 import { assertPiMultiTurnOutput } from "./multi_turn/pi_output.ts";

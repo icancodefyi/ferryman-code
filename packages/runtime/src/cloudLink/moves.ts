@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 
-import { SEGMENT_MAX_BYTES, type Session, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+import { SEGMENT_MAX_BYTES, type Session, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 
 import type { BlobRef } from "./blobs.ts";
 import type { ToolIntent } from "./toolIntents.ts";

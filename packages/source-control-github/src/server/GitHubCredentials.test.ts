@@ -6,10 +6,10 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import { ChildProcessSpawner } from "effect/process";
 
-import { DEFAULT_SERVER_SETTINGS } from "@caveman-app/protocol";
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import { applyServerSettingsPatch } from "@caveman-app/shared/serverSettings";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import { DEFAULT_SERVER_SETTINGS } from "@ferryman/protocol";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import { applyServerSettingsPatch } from "@ferryman/shared/serverSettings";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as GitHubCredentials from "./GitHubCredentials.ts";
 
 const TOKEN_VARIABLES = [

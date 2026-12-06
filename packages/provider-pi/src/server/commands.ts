@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-pi/src/server/commands.ts @ 13aa882c22.
-import { type ServerProviderSkill, type ServerProviderSlashCommand } from "@caveman-app/protocol";
+import { type ServerProviderSkill, type ServerProviderSlashCommand } from "@ferryman/protocol";
 import * as Predicate from "effect/Predicate";
 
 // Pi RPC get_commands omits TUI builtins. Advertise /compact so T3 can map it to RPC compact.

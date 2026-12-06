@@ -4,9 +4,9 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import * as NodePlatformCrypto from "@effect/platform-node/NodeCrypto";
-import { ProjectId, ProviderInstanceId, ScheduledTaskId, ScheduledTaskUpsertInput, type ScheduledTask } from "@caveman-app/protocol";
-import * as Automations from "@caveman-app/automations";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import { ProjectId, ProviderInstanceId, ScheduledTaskId, ScheduledTaskUpsertInput, type ScheduledTask } from "@ferryman/protocol";
+import * as Automations from "@ferryman/automations";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import {
   Automation,
   AutomationDiagnostic,
@@ -14,7 +14,7 @@ import {
   AutomationTemplateSummary,
   Methods,
   type Params,
-} from "@caveman-app/session-protocol/protocol";
+} from "@ferryman/session-protocol/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";

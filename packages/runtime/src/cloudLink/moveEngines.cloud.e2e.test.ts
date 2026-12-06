@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { signMove, type SessionEvent } from "@caveman-app/session-protocol";
+import { signMove, type SessionEvent } from "@ferryman/session-protocol";
 import { expect } from "vitest";
 
 import { onLidClose } from "../../../../apps/desktop/src/lid.ts";

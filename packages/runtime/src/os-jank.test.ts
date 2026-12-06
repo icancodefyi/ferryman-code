@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/os-jank.test.ts @ ab3a3cd1.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { WindowsRegistryEnvironment, type WindowsRegistryEnvironmentValues } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { WindowsRegistryEnvironment, type WindowsRegistryEnvironmentValues } from "@ferryman/shared/shell";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

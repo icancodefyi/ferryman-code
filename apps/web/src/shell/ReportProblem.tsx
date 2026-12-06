@@ -4,7 +4,7 @@
 // this page, lets the person's own model describe the problem, and shows
 // exactly what Send would send: the report itself, each log file, the chat
 // excerpt and the screenshot, each one a switch. Nothing leaves before Send.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -12,11 +12,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { cn } from "@caveman-app/ui/lib/cn";
-import type { BugReportPrepared, BugReportRecord } from "@caveman-app/session-protocol";
+} from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { Switch } from "@ferryman/ui/components/switch";
+import { cn } from "@ferryman/ui/lib/cn";
+import type { BugReportPrepared, BugReportRecord } from "@ferryman/session-protocol";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   base64,
@@ -35,7 +35,7 @@ import {
   type ReportRequest,
 } from "../state/bug-report.ts";
 import { useRuntimeClient } from "../state/runtime.tsx";
-import { BUG_REPORTS_UNAVAILABLE } from "@caveman-app/bug-report";
+import { BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
 
 const TEXTAREA =
   "w-full resize-y rounded-md border border-input bg-control px-2.5 py-1.5 text-[13px] leading-5 placeholder:text-[hsl(var(--subtle-foreground))] focus-visible:border-ring focus-visible:outline-none";

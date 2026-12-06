@@ -25,8 +25,8 @@ import {
   type StorageCleanupSettings,
   type TerminalMetadataStreamEvent,
   type TerminalSummary,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as ServerConfig from "./config.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
@@ -53,7 +53,7 @@ import {
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ThreadShell,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import {
   storageCleanupActivityAt,
@@ -355,7 +355,7 @@ const cleanupFixture = (
     const worktree = NodePath.join(config.worktreesDir, "feature");
     yield* command(repo, ["worktree", "add", "-b", "feature", worktree]);
     // worktreeOnDelete lets domain events request sweeps once a test calls activate.
-    let settings: import("@caveman-app/protocol").ServerSettings = {
+    let settings: import("@ferryman/protocol").ServerSettings = {
       ...DEFAULT_SERVER_SETTINGS,
       storageCleanup,
     };

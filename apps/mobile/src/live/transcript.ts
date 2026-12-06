@@ -8,7 +8,7 @@
 // (it only says "Thinking"), todos, context and compaction, a subagent's own nested events (its line in the work
 // group stands for it), the chat's worktree being made (unless that fails), and a turn's changes (the review is the
 // next data source, not this one).
-import type { Params, SessionEvent } from "@caveman-app/session-protocol";
+import type { Params, SessionEvent } from "@ferryman/session-protocol";
 
 import { generatedLine } from "./builders.ts";
 

@@ -16,17 +16,17 @@ import {
   VcsProcessExitError,
   type SourceControlRepositoryVisibility,
   type VcsError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import { isMissingExecutable } from "@caveman-app/source-control-core/server/discovery";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+import { isMissingExecutable } from "@ferryman/source-control-core/server/discovery";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 import {
   decodeGitLabMergeRequestJson,
   decodeGitLabMergeRequestListJson,
   withSourceProjectPath,
   type NormalizedGitLabMergeRequestRecord,
 } from "./gitLabMergeRequests.ts";
-import type * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import type * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 /**
@@ -344,7 +344,7 @@ export class GitLabCli extends Context.Service<
       readonly force?: boolean;
     }) => Effect.Effect<void, GitLabCliError>;
   }
->()("@caveman-app/source-control-gitlab/server/GitLabCli") {}
+>()("@ferryman/source-control-gitlab/server/GitLabCli") {}
 
 const RawGitLabRepositoryCloneUrlsSchema = Schema.Struct({
   path_with_namespace: TrimmedNonEmptyString,

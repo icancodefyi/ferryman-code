@@ -2,7 +2,7 @@
 // (session-protocol/builders.ts integrate). A branch that never arrives is left out of the merge for good, so a fetch
 // that fails for a moment is tried again before it counts as that. Real runtimes against the stand-in Cloud, whose
 // git proxy can be told to refuse its next fetches.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { createReady, makeRepo, MODEL, tempRoot, until } from "../session-protocol/testHarness.ts";

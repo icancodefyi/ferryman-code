@@ -1,9 +1,9 @@
 // A local HTML document in the Browser surface, on both desktop and web.
 // A blob document is deliberately separate from the authenticated app and its webview
 // profiles: agent-generated scripts never inherit cookies, storage or preload.
-import { Icon, CodeIcon, LinkSquare02Icon, ViewIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, CodeIcon, LinkSquare02Icon, ViewIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { CodeView } from "@caveman-app/ui/markdown/CodeView";
+import { CodeView } from "@ferryman/ui/markdown/CodeView";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { BarButton, BarGroup, QuietButton, SurfaceEmpty } from "../chrome.tsx";
 import { openInEditor, preferredEditor, useEditors } from "../files/editors.ts";

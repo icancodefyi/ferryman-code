@@ -5,8 +5,8 @@
 // never executed: a file the engines open by path is a chat's to take, not a note's.
 import * as fs from "node:fs";
 
-import { ChatAttachment, isProviderSendTurnSupportedImageMimeType } from "@caveman-app/protocol";
-import type { ChiefAttachment, TurnInput } from "@caveman-app/session-protocol";
+import { ChatAttachment, isProviderSendTurnSupportedImageMimeType } from "@ferryman/protocol";
+import type { ChiefAttachment, TurnInput } from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 
 import { resolveAttachmentPath } from "../attachmentStore.ts";

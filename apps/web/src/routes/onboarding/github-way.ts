@@ -4,7 +4,7 @@
 // whose account can't be read (still loading, Cloud unreachable) is handled the same: gh always works, and the step
 // never waits on Cloud.
 
-import type { AccountSummary } from "@caveman-app/session-protocol";
+import type { AccountSummary } from "@ferryman/session-protocol";
 
 /**
  * Whether this account may connect GitHub through Caveman. Cloud's role names as the runtime reads them

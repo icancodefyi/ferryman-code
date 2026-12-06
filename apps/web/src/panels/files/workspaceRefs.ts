@@ -1,6 +1,6 @@
 // Resolve chat paths using the real directory listing, shared by code spans and clicks.
 // A batch of identifiers in one answer makes one request per parent, not one per span.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import type { FileRef } from "./fileRefs.ts";
 import { baseName, dirName, type Entry } from "./tree.ts";
 

@@ -8,12 +8,12 @@
 // The shape never lays out while it morphs: the band and the open notch's body are both there at their own size, and
 // one clip-path travels between the two boxes, with the two inverse corners that join it to the top edge riding along.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { ArrowLeft01Icon, ArrowRight01Icon, Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { setMadeCompanions } from "@caveman-app/ui/mascot/cast";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import { Button } from "@ferryman/ui/components/button";
+import { ArrowLeft01Icon, ArrowRight01Icon, Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { setMadeCompanions } from "@ferryman/ui/mascot/cast";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import {
   useEffect,
   useEffectEvent,

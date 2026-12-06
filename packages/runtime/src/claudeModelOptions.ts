@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), apps/server/src/claudeModelOptions.ts @ ab3a3cd1.
-import type { ModelSelection } from "@caveman-app/protocol";
+import type { ModelSelection } from "@ferryman/protocol";
 import {
   getModelSelectionBooleanOptionValue,
   getModelSelectionStringOptionValue,
   getProviderOptionDescriptors,
-} from "@caveman-app/shared/model";
+} from "@ferryman/shared/model";
 
 import {
   getClaudeCatalogModelCapabilities,

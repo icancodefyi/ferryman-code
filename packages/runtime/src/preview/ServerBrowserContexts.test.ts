@@ -3,7 +3,7 @@ import * as NodeEvents from "node:events";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { INCOGNITO_BROWSER_PROFILE_ID } from "@caveman-app/protocol";
+import { INCOGNITO_BROWSER_PROFILE_ID } from "@ferryman/protocol";
 import { chromium, type Browser, type BrowserContext, type BrowserType } from "playwright-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,8 +1,8 @@
 // Settings > Computers, Sync chats: the one place the sync setting is a switch. Sync is off until the person
 // turns it on, and the prompt never opens by itself (components/SyncPrompt.tsx), so this is always where to do it. It
 // answers the way the prompt's Turn on sync does: Settings.sync_chats, and Remote control with it (syncAnswer).
-import type { CloudStatus } from "@caveman-app/session-protocol";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { CloudStatus } from "@ferryman/session-protocol";
+import { Switch } from "@ferryman/ui/components/switch";
 import { useId } from "react";
 import { useRemoteControl } from "../../components/RemoteControl.tsx";
 import { syncAnswer } from "../../components/SyncPrompt.tsx";

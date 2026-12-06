@@ -1,15 +1,15 @@
-import { pickAccess } from "@caveman-app/ui/components/access-picker";
-import { effortLabel, pickEffort } from "@caveman-app/ui/components/effort";
-import { favoriteAt, favoriteShortcut, homeModels, matchesQuery, modelKey, moveKey, parseModelKey, pickerGroups, resolveFavorites, type PickerEngine } from "@caveman-app/ui/components/model-picker";
+import { pickAccess } from "@ferryman/ui/components/access-picker";
+import { effortLabel, pickEffort } from "@ferryman/ui/components/effort";
+import { favoriteAt, favoriteShortcut, homeModels, matchesQuery, modelKey, moveKey, parseModelKey, pickerGroups, resolveFavorites, type PickerEngine } from "@ferryman/ui/components/model-picker";
 import { expect, test, vi } from "vitest";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { atTrigger, stackWords, chatPickerEngines, chatPickerSection, chiefPlaceholder, chiefSendMode, focusWhenOpened, mergeTurnPick, modelStart, settledPick, turnModelPick, plusTyped, stepEffort, takeFocusRequest, turnOptions, withModelSources, withModelStart } from "./Composer.tsx";
 import { instanceOf } from "../state/runner.ts";
 
 // The drag engine's store reads `window` on load; these helpers never drag.
 vi.mock("../panes/drag.ts", () => ({}));
 import { addVerb, filterAddMenu, type AddSection } from "./ComposerAddMenu.tsx";
-import { Attachment01Icon, FireIcon, PuzzleIcon } from "@caveman-app/ui/icons/huge";
+import { Attachment01Icon, FireIcon, PuzzleIcon } from "@ferryman/ui/icons/huge";
 
 const engines: PickerEngine[] = [
   { id: "claude-agent", label: "Claude Agent", models: [{ id: "opus", label: "Opus 5.5", efforts: ["low", "high"] }, { id: "sonnet", label: "Sonnet 5", efforts: [] }] },

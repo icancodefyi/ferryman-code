@@ -2,13 +2,13 @@
 // it, and the calls to make (Ask, Review, Merge). Highlighting anything anywhere offers Ask / Fix / Comment.
 // Esc goes back to the queue. `embedded`: the same page in a chat's side panel (review/surface.tsx), where the
 // tab is its own and the bar's first button expands to the Review page instead of going back.
-import type { PrDetail, PrDiscussionItem } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, ArrowExpand01Icon, ArrowLeft02Icon, GitMergeIcon, LinkSquare02Icon } from "@caveman-app/ui/icons/huge";
+import type { PrDetail, PrDiscussionItem } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, ArrowExpand01Icon, ArrowLeft02Icon, GitMergeIcon, LinkSquare02Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router";
@@ -31,7 +31,7 @@ import { ThreadsMenu } from "./ThreadsMenu.tsx";
 import { reveal } from "./scroll.ts";
 import { CONNECT_GITHUB, connectGitHub, useReviewSource } from "./source.ts";
 import { isComposing, keysText } from "../../panels/chrome.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 type Tab = "guide" | "discussion" | "files";
 const TABS: ReadonlyArray<{ id: Tab; label: string }> = [
@@ -410,7 +410,7 @@ const ago = (at: string) => {
 };
 
 /** The whole pull request in a terse line or two, on every tab; the bust says who wrote it. */
-function Tldr({ guide }: { guide: import("@caveman-app/session-protocol").PrGuideResult | undefined }) {
+function Tldr({ guide }: { guide: import("@ferryman/session-protocol").PrGuideResult | undefined }) {
   const line = guide?.guide?.tldr;
   if (!line && !guide?.running) return null;
   return (

@@ -4,8 +4,8 @@
 import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { createReady, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";

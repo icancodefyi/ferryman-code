@@ -1,7 +1,7 @@
 // The Automations page's view models: plain functions over the automation.* wire shapes, so every word, cell and
 // number the page shows is tested without a runtime (model.test.ts).
-import type { AutomationDiagnostic, AutomationExplanation, AutomationRunRecord, AutomationRunSummary, AutomationTemplateSummary, Result } from "@caveman-app/session-protocol";
-import { shortModel } from "@caveman-app/ui/components/runner-badge";
+import type { AutomationDiagnostic, AutomationExplanation, AutomationRunRecord, AutomationRunSummary, AutomationTemplateSummary, Result } from "@ferryman/session-protocol";
+import { shortModel } from "@ferryman/ui/components/runner-badge";
 import { rowAge } from "../../state/model.ts";
 import { THIS_COMPUTER } from "../../lib/platform.ts";
 

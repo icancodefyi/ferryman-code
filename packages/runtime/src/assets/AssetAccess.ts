@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/assets/AssetAccess.ts @ ab3a3cd1.
-import type { AssetResource } from "@caveman-app/protocol";
+import type { AssetResource } from "@ferryman/protocol";
 import {
   AssetAttachmentNotFoundError,
   AssetGitHubMediaUrlValidationError,
@@ -17,7 +17,7 @@ import {
   ThreadId,
   ToolActivityNativeAppReference,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   audioMimeTypeFromExtension,
   hostPreviewMimeTypeFromExtension,
@@ -25,19 +25,19 @@ import {
   isWorkspacePreviewEntryPath,
   WORKSPACE_BROWSER_PREVIEW_EXTENSIONS,
   WORKSPACE_IMAGE_PREVIEW_EXTENSIONS,
-} from "@caveman-app/shared/filePreview";
+} from "@ferryman/shared/filePreview";
 import {
   IMAGE_DIMENSIONS_HEADER_BYTES,
   readImageDimensions,
   type ImageDimensions,
-} from "@caveman-app/shared/imageDimensions";
-import { githubMediaFetchUrl, githubMediaFileName } from "@caveman-app/shared/githubMedia";
-import { MCP_APP_MAX_HTML_BYTES } from "@caveman-app/shared/mcpApp";
+} from "@ferryman/shared/imageDimensions";
+import { githubMediaFetchUrl, githubMediaFileName } from "@ferryman/shared/githubMedia";
+import { MCP_APP_MAX_HTML_BYTES } from "@ferryman/shared/mcpApp";
 import {
   isProjectFaviconPath,
   PROJECT_FAVICON_FALLBACK_MARKER,
-} from "@caveman-app/shared/projectFavicon";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/projectFavicon";
+import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@ferryman/shared/toolOutput";
 import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -60,13 +60,13 @@ import { makeIsServerInternalPath } from "../auth/serverInternalPaths.ts";
 import { parseAttachmentFileExtension, resolveAttachmentPathById } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as NativeAppIconResolver from "./NativeAppIconResolver.ts";
 import { extractIcnsPng } from "./icns.ts";
 import { openMediaFile, readMediaFileHeader, type OpenMediaFile } from "./MediaFile.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 export const ASSET_ROUTE_PREFIX = "/api/assets";
 

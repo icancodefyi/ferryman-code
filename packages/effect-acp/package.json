@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/effect-acp",
+  "name": "@ferryman/effect-acp",
   "version": "0.0.0",
   "private": true,
   "type": "module",

@@ -1,14 +1,14 @@
 // Harness engines: T3 Code's other drivers (packages/provider-<id>), one Session Protocol
 // engine per driver. The engine id is the driver kind; its accounts are the driver's
 // instances, the default `<driver>` and further `<driver>-account-*` ones.
-import type { EngineProvider } from "@caveman-app/session-protocol";
-import type { ProviderClientDefinition } from "@caveman-app/engine-core/client";
-import { cursorClient } from "@caveman-app/provider-cursor/client";
+import type { EngineProvider } from "@ferryman/session-protocol";
+import type { ProviderClientDefinition } from "@ferryman/engine-core/client";
+import { cursorClient } from "@ferryman/provider-cursor/client";
 import { antigravityClient } from "../provider/antigravityClient.ts";
-import { piClient } from "@caveman-app/provider-pi/client";
-import { grokClient } from "@caveman-app/provider-grok/client";
-import { museClient } from "@caveman-app/provider-muse/client";
-import { openCodeClient } from "@caveman-app/provider-opencode/client";
+import { piClient } from "@ferryman/provider-pi/client";
+import { grokClient } from "@ferryman/provider-grok/client";
+import { museClient } from "@ferryman/provider-muse/client";
+import { openCodeClient } from "@ferryman/provider-opencode/client";
 import * as Schema from "effect/Schema";
 
 interface Harness {

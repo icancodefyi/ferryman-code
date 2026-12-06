@@ -1,8 +1,8 @@
-import { GitManagerError, PullRequestOperationError, PullRequestUnavailableError, SourceControlProviderKind, type PullRequestActivity, type PullRequestDetail, type PullRequestListEntry, type PullRequestListResult } from "@caveman-app/protocol";
+import { GitManagerError, PullRequestOperationError, PullRequestUnavailableError, SourceControlProviderKind, type PullRequestActivity, type PullRequestDetail, type PullRequestListEntry, type PullRequestListResult } from "@ferryman/protocol";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

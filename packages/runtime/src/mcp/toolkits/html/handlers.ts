@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/toolkits/html/handlers.ts @ ab3a3cd1.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";

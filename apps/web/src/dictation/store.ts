@@ -2,7 +2,7 @@
 // there is one microphone: the box that holds it gets the settled words typed in (its `onFinal`) and shows the words
 // still being heard in grey. The runtime mints the connection (dictation.start) and records the minutes
 // (dictation.end); the audio and the words go between this client and the voice engine only.
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
 import { useSyncExternalStore } from "react";
 import { requestId } from "../state/runtime.tsx";
 import { openDictation, type DictationLink, type Words } from "../call/engine.ts";

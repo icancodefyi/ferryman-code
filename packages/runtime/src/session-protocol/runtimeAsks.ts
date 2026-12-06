@@ -2,7 +2,7 @@
 // appends to the session with its thread's projector state, and the ask.resolved that closes it. While one is open
 // the workspace shows needs_input, as the daemon shows for an engine's ask; an interrupted turn resolves it
 // (projector.ts), and so does the waiting tool call ending.
-import type { AskResponse as AskResponseSchema, SessionEvent } from "@caveman-app/session-protocol";
+import type { AskResponse as AskResponseSchema, SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { emptyThreadState, threadActivity, type DraftEvent, type ThreadState } from "./projector.ts";

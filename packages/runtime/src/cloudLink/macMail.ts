@@ -2,7 +2,7 @@
 // chat here mails a chat on another of the person's Macs (`mac:<its workspace>`), and this Mac takes the mail its own
 // chats get, on channel "mac", numbered per receiving chat. Cloud takes the organization, computer and person from the
 // runtime's token, and carries each mail as the sending Mac's agents key signed it (session-protocol macMail.ts).
-import type { AgentMail } from "@caveman-app/session-protocol/mac-mail";
+import type { AgentMail } from "@ferryman/session-protocol/mac-mail";
 
 import type { Identity } from "./identity.ts";
 import type { LinkState } from "./index.ts";

@@ -6,7 +6,7 @@
 // field, on its page or as it is added. On a Mac every control is as it was.
 import { button, click, mount, settle } from "../settings/browser.fixture.ts";
 
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { createElement, type ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -21,7 +21,7 @@ import { KeyField } from "./ServerSetup.tsx";
 import { CONNECT_ELSEWHERE, KEY_ELSEWHERE } from "./shared.tsx";
 
 // Radix's dialog needs more of a browser than linkedom has (focus scope, scroll lock); the step inside it is what runs.
-vi.mock("@caveman-app/ui/components/dialog", async () => {
+vi.mock("@ferryman/ui/components/dialog", async () => {
   const { createElement: h } = await import("react");
   const pass = (tag: string) => (p: { children?: unknown }) => h(tag, null, p.children as never);
   return {

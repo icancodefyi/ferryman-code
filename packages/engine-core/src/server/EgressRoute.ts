@@ -24,4 +24,4 @@ export class EgressRoute extends Context.Service<
      */
     readonly hasSecrets: (cwd: string) => Effect.Effect<boolean, unknown>;
   }
->()("@caveman-app/engine-core/server/EgressRoute") {}
+>()("@ferryman/engine-core/server/EgressRoute") {}

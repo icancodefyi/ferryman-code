@@ -1,11 +1,11 @@
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { fadeEdges, Keycap, menuEmpty, menuSurface } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { fadeEdges, Keycap, menuEmpty, menuSurface } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
 import type { PluginSummary } from "../routes/plugins/api.ts";
 import { PluginLogo } from "../routes/plugins/PluginLogo.tsx";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /*
  * The composer's "+" / "@" menu, in the look of ⌘K and Arc's command bar

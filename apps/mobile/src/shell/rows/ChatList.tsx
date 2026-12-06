@@ -14,7 +14,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, Text, View } from "react-native";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { Icon } from "../../components/Icon";
 import { PanelEmpty } from "../../components/ui/Empty";
 import { useUsualDevice } from "../../home/model";

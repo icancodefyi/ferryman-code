@@ -2,7 +2,7 @@
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect's Crypto has no createHmac or timingSafeEqual.
 import * as NodeCrypto from "node:crypto";
 
-import type { ScheduledTaskWebhookSignature } from "@caveman-app/protocol";
+import type { ScheduledTaskWebhookSignature } from "@ferryman/protocol";
 
 /** Constant-time string comparison that does not leak length through timing. */
 export function constantTimeEquals(a: string, b: string): boolean {

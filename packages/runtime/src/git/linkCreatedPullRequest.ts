@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/git/linkCreatedPullRequest.ts @ ab3a3cd1.
-import { sourceControlRepositorySelector } from "@caveman-app/shared/sourceControl";
+import { sourceControlRepositorySelector } from "@ferryman/shared/sourceControl";
 import {
   type CommandId,
   pullRequestHostOf,
@@ -7,8 +7,8 @@ import {
   type OrchestrationProjectShell,
   type SourceControlProviderKind,
   type ThreadId,
-} from "@caveman-app/protocol";
-import { parseChangeRequestUrl } from "@caveman-app/shared/changeRequestUrl";
+} from "@ferryman/protocol";
+import { parseChangeRequestUrl } from "@ferryman/shared/changeRequestUrl";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

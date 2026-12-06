@@ -2,7 +2,7 @@
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { PositiveInt, TrimmedNonEmptyString } from "@caveman-app/protocol";
+import { PositiveInt, TrimmedNonEmptyString } from "@ferryman/protocol";
 
 export interface NormalizedBitbucketPullRequestRecord {
   readonly number: number;

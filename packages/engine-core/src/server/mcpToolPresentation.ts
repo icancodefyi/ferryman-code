@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/mcpToolPresentation.ts @ ab3a3cd1.
-import type { ToolActivityIcon, ToolActivitySource } from "@caveman-app/protocol";
-import { resolveCavemanMcpToolDefinition } from "@caveman-app/shared/cavemanMcpToolPresentation";
+import type { ToolActivityIcon, ToolActivitySource } from "@ferryman/protocol";
+import { resolveCavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
 
 export function normalizeMcpText(value: unknown, maxLength = 160): string | undefined {
   if (typeof value !== "string") return undefined;

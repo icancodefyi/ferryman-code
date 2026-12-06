@@ -23,8 +23,8 @@ import {
   type ServerAuthDescriptor,
   type ServerAuthSessionMethod,
   type AuthWebSocketTicketResult,
-} from "@caveman-app/protocol";
-import { encodeOAuthScope } from "@caveman-app/shared/oauthScope";
+} from "@ferryman/protocol";
+import { encodeOAuthScope } from "@ferryman/shared/oauthScope";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";

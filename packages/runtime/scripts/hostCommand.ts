@@ -1,9 +1,9 @@
 // A command a person installed (pnpm, npm), as a build script spawns it. On win32 those are .cmd shims,
 // which Node runs only through cmd.exe, and passing args with `shell: true` prints DEP0190: so the line is
-// escaped here, as @caveman-app/shared shell's resolveSpawnCommand escapes it (cross-spawn's rules), and
+// escaped here, as @ferryman/shared shell's resolveSpawnCommand escapes it (cross-spawn's rules), and
 // handed over as the command with no args. Elsewhere the command runs as is, without a shell.
 //
-//   const pnpm = hostCommand("pnpm", ["--filter", "@caveman-app/web", "build"]);
+//   const pnpm = hostCommand("pnpm", ["--filter", "@ferryman/web", "build"]);
 //   spawnSync(pnpm.file, pnpm.args, { shell: pnpm.shell, stdio: "inherit" });
 
 /** cmd.exe's metacharacters; `"` among them, so cmd never enters a quoted run and every caret applies. */

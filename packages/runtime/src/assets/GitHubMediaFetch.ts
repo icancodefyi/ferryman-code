@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/assets/GitHubMediaFetch.ts @ ab3a3cd1.
 import * as Mime from "effect/http/Mime";
-import { githubMediaFileName } from "@caveman-app/shared/githubMedia";
+import { githubMediaFileName } from "@ferryman/shared/githubMedia";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -13,7 +13,7 @@ import {
   type HttpClientResponse,
 } from "effect/http";
 
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 
 /**
  * Exactly the hosts the credential is for. Everything a redirect leads to — the presigned

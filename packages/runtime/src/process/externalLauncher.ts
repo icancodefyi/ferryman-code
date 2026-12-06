@@ -20,14 +20,14 @@ import {
   type EditorId,
   type FileManagerRevealKind,
   type LaunchEditorInput,
-} from "@caveman-app/protocol";
-import { resolveEditorCommand } from "@caveman-app/shared/editor";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import { resolveEditorCommand } from "@ferryman/shared/editor";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   isCommandAvailable,
   resolveSpawnCommand,
   withPathDirectoryListings,
-} from "@caveman-app/shared/shell";
+} from "@ferryman/shared/shell";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -54,7 +54,7 @@ export {
   ExternalLauncherUnknownEditorError,
   ExternalLauncherUnsupportedEditorError,
   ExternalLauncherUnsupportedTargetError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 export type { LaunchEditorInput };
 interface EditorLaunch {
   readonly editor: EditorId;
@@ -489,7 +489,7 @@ const resolveFileManagerRevealKind = Effect.fn("externalLauncher.resolveFileMana
 // Editor discovery walks PATH for every known editor and runs for every
 // client connect and every `editor.list`. Memoize the discovered set (and the
 // file manager's reveal kind) for a bounded window so repeat calls skip even
-// the per-command cache lookups in @caveman-app/shared/shell. Once the window
+// the per-command cache lookups in @ferryman/shared/shell. Once the window
 // lapses, callers get the last answer at once while one rescan runs behind
 // them (see ../environment/staleWhileRevalidate.ts).
 const EDITOR_DISCOVERY_CACHE_TTL = "60 seconds";

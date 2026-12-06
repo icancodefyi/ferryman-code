@@ -6,8 +6,8 @@
 // person takes with Tab or →. Everything here is synchronous: the lists are
 // in memory, so a keystroke re-ranks within the frame.
 
-import type { EngineCommand, Result } from "@caveman-app/session-protocol";
-import { type IconSvgElement, Analytics01Icon, Archive02Icon, AtIcon, Attachment01Icon, Bookmark01Icon, BrowserIcon, BubbleChatAddIcon, CleanIcon, Copy01Icon, DashboardSquare01Icon, Download04Icon, FileAddIcon, FileTextIcon, FireIcon, FlashIcon, FoldVerticalIcon, GitCompareIcon, GitForkIcon, GitPullRequestIcon, Image01Icon, Key01Icon, KeyboardIcon, Logout01Icon, McpServerIcon, PaintBoardIcon, PencilEdit02Icon, PuzzleIcon, NoteAddIcon, Route01Icon, Search01Icon, Settings01Icon, ShieldKeyIcon, SquareTerminalIcon, Target02Icon, Undo02Icon, UserGroupIcon } from "@caveman-app/ui/icons/huge";
+import type { EngineCommand, Result } from "@ferryman/session-protocol";
+import { type IconSvgElement, Analytics01Icon, Archive02Icon, AtIcon, Attachment01Icon, Bookmark01Icon, BrowserIcon, BubbleChatAddIcon, CleanIcon, Copy01Icon, DashboardSquare01Icon, Download04Icon, FileAddIcon, FileTextIcon, FireIcon, FlashIcon, FoldVerticalIcon, GitCompareIcon, GitForkIcon, GitPullRequestIcon, Image01Icon, Key01Icon, KeyboardIcon, Logout01Icon, McpServerIcon, PaintBoardIcon, PencilEdit02Icon, PuzzleIcon, NoteAddIcon, Route01Icon, Search01Icon, Settings01Icon, ShieldKeyIcon, SquareTerminalIcon, Target02Icon, Undo02Icon, UserGroupIcon } from "@ferryman/ui/icons/huge";
 import type { ThreadRef } from "./thread-refs.ts";
 import { tildify } from "../lib/paths.ts";
 

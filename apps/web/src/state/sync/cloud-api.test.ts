@@ -1,7 +1,7 @@
 // Cloud's copy read over HTTP (cloudApi.events) as a chat's feed reads it, on a fetch that behaves as the platform's
 // does: an aborted request rejects, and its body stops with the abort's reason. A socket that died while a page was out
 // (the laptop slept, the Wi-Fi changed) never answers at all.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ChatFeed, type FeedState } from "./chat-feed.ts";
 import { cloudApi } from "./cloud-api.ts";

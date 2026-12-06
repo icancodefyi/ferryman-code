@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ClaudeModelManifest.ts @ ab3a3cd1.
-import { TrimmedNonEmptyString } from "@caveman-app/protocol";
-import { compareSemverVersions, parseSemver } from "@caveman-app/shared/semver";
+import { TrimmedNonEmptyString } from "@ferryman/protocol";
+import { compareSemverVersions, parseSemver } from "@ferryman/shared/semver";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

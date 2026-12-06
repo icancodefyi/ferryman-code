@@ -1,7 +1,7 @@
-import type { Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Icon, ArrowUpRight01Icon } from "@caveman-app/ui/icons/huge";
+import type { Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Icon, ArrowUpRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type FormEvent } from "react";
 import { offersCredits } from "../../state/cloud.ts";
 import { credentialsOutside } from "../../state/engines.ts";

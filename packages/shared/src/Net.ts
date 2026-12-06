@@ -61,7 +61,7 @@ export interface NetServiceShape {
  * NetService - Service tag for startup networking helpers.
  */
 export class NetService extends Context.Service<NetService, NetServiceShape>()(
-  "@caveman-app/shared/Net/NetService",
+  "@ferryman/shared/Net/NetService",
 ) {}
 
 /** @public Service construction is part of the canonical Effect module API. */

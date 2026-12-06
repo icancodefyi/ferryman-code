@@ -2,7 +2,7 @@
 // (the same as the runtime's DEFAULT_KEYBINDINGS); the runtime's
 // keybindings.get answers with the user's own, which take over. Chords are
 // "mod+shift+b" strings: mod is ⌘ on a Mac and Ctrl elsewhere (chrome.tsx).
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useEffect, useSyncExternalStore } from "react";
 import { useRuntimeClient } from "./runtime.tsx";
 

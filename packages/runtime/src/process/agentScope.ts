@@ -8,9 +8,9 @@ import {
   agentScopeCommand,
   type AgentScopeShape,
   type AgentSystemdScope,
-} from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveCommandPath } from "@caveman-app/shared/shell";
+} from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveCommandPath } from "@ferryman/shared/shell";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

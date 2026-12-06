@@ -2,7 +2,7 @@
 // checkout. The runtime keeps it on the chat (Workspace.preview); the person's Open preview chip, in the chat's Chief's
 // message and on its board, serves it on the chat's port and opens it (session-protocol/previewHandlers.ts). On the
 // shared /mcp, so Claude Agent, Codex and the Caveman engine all see it. Runs nothing itself.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";

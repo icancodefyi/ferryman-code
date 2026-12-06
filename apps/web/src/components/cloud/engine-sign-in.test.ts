@@ -4,7 +4,7 @@
 // keeps its card.
 import { click, deferred, mount, settle } from "../../routes/settings/browser.fixture.ts";
 
-import type { EngineAccount, EngineDescriptor, Workspace } from "@caveman-app/session-protocol";
+import type { EngineAccount, EngineDescriptor, Workspace } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test } from "vitest";

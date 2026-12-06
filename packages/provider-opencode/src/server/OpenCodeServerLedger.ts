@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/OpenCodeServerLedger.ts @ 13aa882c22.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -10,8 +10,8 @@ import * as Schema from "effect/Schema";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
 
 const ProcessIdentity = Schema.Struct({ pid: Schema.Int, startTime: Schema.String });
 type ProcessIdentity = typeof ProcessIdentity.Type;
@@ -40,7 +40,7 @@ export class OpenCodeServerLedger extends Context.Service<
       readonly args: ReadonlyArray<string>;
     }) => Effect.Effect<Effect.Effect<void>>;
   }
->()("@caveman-app/provider-opencode/server/OpenCodeServerLedger") {}
+>()("@ferryman/provider-opencode/server/OpenCodeServerLedger") {}
 
 const ENTRY_DIRECTORY = "opencode-servers";
 const ENTRY_FILE = /^\d+\.json$/;

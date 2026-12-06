@@ -12,10 +12,10 @@
 //
 // Few words: a label names the setting, and its line says what it does in one
 // short sentence, or is left out when the label says it (copy.test.ts).
-import type { Params } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import type { Params } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { createContext, useContext, useEffect, useId, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { Link } from "react-router";
 import { isComposing } from "../../panels/chrome.tsx";

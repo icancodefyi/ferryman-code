@@ -3,7 +3,7 @@
 // screen's glyph with the blue live dot. A click opens it in the side panel,
 // where you can watch or take over. Gone when the agent stops using it.
 
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { BarButton } from "../chrome.tsx";
 import { surfaceDef } from "../registry.ts";
 import { openSurface, usePanel } from "../store.ts";

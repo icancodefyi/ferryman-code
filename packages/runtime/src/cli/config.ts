@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), apps/server/src/cli/config.ts @ ab3a3cd1.
-import * as NetService from "@caveman-app/shared/Net";
+import * as NetService from "@ferryman/shared/Net";
 import {
   OtlpHeadersFromString,
   OtlpProtocol,
   type SignalExport,
-} from "@caveman-app/shared/observability";
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
-import { parsePersistedServerObservabilitySettings } from "@caveman-app/shared/serverSettings";
-import { DesktopBackendBootstrap, PortSchema } from "@caveman-app/protocol";
+} from "@ferryman/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
+import { parsePersistedServerObservabilitySettings } from "@ferryman/shared/serverSettings";
+import { DesktopBackendBootstrap, PortSchema } from "@ferryman/protocol";
 import * as Config from "effect/Config";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

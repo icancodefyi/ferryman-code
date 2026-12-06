@@ -3,7 +3,7 @@
 // snooze holds, when a chat may be snoozed, the snooze presets, and the change an action makes, applied at once
 // so a row moves before the runtime answers.
 
-import type { InboxAction, SnoozeOption, WorkspaceInbox } from "@caveman-app/session-protocol";
+import type { InboxAction, SnoozeOption, WorkspaceInbox } from "@ferryman/session-protocol";
 import { chatStage, chatStatus, leadsWithChildren, type ChatLife, type ChatStatus, type WorkspaceView } from "./model.ts";
 
 const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : Number.NaN);

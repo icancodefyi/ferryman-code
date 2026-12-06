@@ -8,16 +8,16 @@
 // A list page (sections.ts `wide`): it fills the pane, rows on hairlines and no box. It stays a page of its own, not a
 // line on each project's row in Settings > Projects: it also lists the organization's repositories that are no
 // project here, one project can hold several repositories, and Details is a panel the chat's Computer tab shares.
-import type { EnvironmentSummary, Project, ProjectCandidate } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import { clickOrigin } from "@caveman-app/ui/components/dialog";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { modalMotion, overlayMotion } from "@caveman-app/ui/motion";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { EnvironmentSummary, Project, ProjectCandidate } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import { clickOrigin } from "@ferryman/ui/components/dialog";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { cn } from "@ferryman/ui/lib/cn";
+import { modalMotion, overlayMotion } from "@ferryman/ui/motion";
+import { Switch } from "@ferryman/ui/components/switch";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Icon, Search01Icon } from "@caveman-app/ui/icons/huge";
+import { Icon, Search01Icon } from "@ferryman/ui/icons/huge";
 import { useMemo, useState, type ReactNode } from "react";
 import { EnvironmentPanel } from "../../components/environment/EnvironmentPanel.tsx";
 import { Dot, ProposalCard } from "../../components/environment/parts.tsx";

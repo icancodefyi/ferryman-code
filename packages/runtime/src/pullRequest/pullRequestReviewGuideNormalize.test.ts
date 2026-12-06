@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/pullRequest/pullRequestReviewGuideNormalize.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "vitest";
-import type { PullRequestReviewGuideStop } from "@caveman-app/protocol";
-import type { ReviewGuideGenerationResult } from "@caveman-app/engine-core/server/textGeneration";
+import type { PullRequestReviewGuideStop } from "@ferryman/protocol";
+import type { ReviewGuideGenerationResult } from "@ferryman/engine-core/server/textGeneration";
 
 import { normalizeReviewGuide, parseReviewGuideChange } from "./pullRequestReviewGuideNormalize.ts";
 

@@ -19,10 +19,10 @@ import type {
   PullRequestReviewThread,
   PullRequestReviewerCandidate,
   PullRequestState,
-} from "@caveman-app/protocol";
-import { TrimmedNonEmptyString } from "@caveman-app/protocol";
-import { quoteGitPatchPath } from "@caveman-app/shared/gitPatchPath";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+} from "@ferryman/protocol";
+import { TrimmedNonEmptyString } from "@ferryman/protocol";
+import { quoteGitPatchPath } from "@ferryman/shared/gitPatchPath";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 
 /**
  * GitLab's REST enums are decoded as plain strings and normalized here: a GitLab release that

@@ -4,9 +4,9 @@
  *
  * @module usageTestFormats
  */
-import type { UsageProviderKind } from "@caveman-app/protocol";
-import type { TranscriptUsageFormat } from "@caveman-app/engine-core/server/usage";
-import { museUsageFormat } from "@caveman-app/provider-muse/server/usage";
+import type { UsageProviderKind } from "@ferryman/protocol";
+import type { TranscriptUsageFormat } from "@ferryman/engine-core/server/usage";
+import { museUsageFormat } from "@ferryman/provider-muse/server/usage";
 
 import { claudeUsageFormat } from "../provider/Drivers/claudeUsage.ts";
 import { codexUsageFormat } from "../provider/Drivers/codexUsage.ts";

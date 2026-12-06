@@ -1,7 +1,7 @@
 // A call on this client against a fake runtime, microphone, audio graph and voice engine: what the runtime is told,
 // what is left open, and which Chief the screen says the call is with.
-import type { ChiefProfile, VoiceCall } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { ChiefProfile, VoiceCall } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ client: null as unknown }));

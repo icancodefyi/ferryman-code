@@ -5,7 +5,7 @@
 // on any of them revokes everywhere; nothing Cloud makes up or changes approves a device.
 import { execFileSync } from "node:child_process";
 
-import { connect, deviceCode, signCall, signMove, signStatement, type DeviceKey, type DeviceList, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, deviceCode, signCall, signMove, signStatement, type DeviceKey, type DeviceList, type SessionEvent } from "@ferryman/session-protocol";
 import * as Layer from "effect/Layer";
 import { afterEach, expect, test } from "vitest";
 

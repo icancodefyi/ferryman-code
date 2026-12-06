@@ -69,7 +69,7 @@ function stringifyYaml(options?: YamlStringifyOptions): SchemaGetter.Getter<stri
  *
  * ```ts
  * import * as Schema from "effect/Schema"
- * import { fromYamlString } from "@caveman-app/shared/schemaYaml"
+ * import { fromYamlString } from "@ferryman/shared/schemaYaml"
  *
  * const schema = Schema.String.pipe(Schema.decodeTo(Schema.Unknown, fromYamlString))
  * ```

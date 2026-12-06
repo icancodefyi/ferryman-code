@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), packages/provider-cursor/src/server/CursorUsageAccounts.ts @ 13aa882c22.
-import type { ProviderInstanceId } from "@caveman-app/protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import type { ProviderUsageScan } from "@caveman-app/engine-core/server/usage";
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import type { ProviderInstanceId } from "@ferryman/protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import type { ProviderUsageScan } from "@ferryman/engine-core/server/usage";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -52,7 +52,7 @@ export class CursorUsageAccounts extends Context.Service<
     }) => Effect.Effect<ReadonlyArray<ProviderUsageScan>>;
     readonly awaitPersisted: Effect.Effect<void>;
   }
->()("@caveman-app/provider-cursor/server/CursorUsageAccounts") {}
+>()("@ferryman/provider-cursor/server/CursorUsageAccounts") {}
 
 const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;

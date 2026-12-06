@@ -15,19 +15,19 @@
 // chips in its answer). The screenshots its tools returned follow as
 // thumbnails that open the chat's viewer, and the pages they showed
 // (html_render) are drawn whole.
-import { CodeBlock, codeBlockActionClass, CodeBlockActions, CodeBlockContent, CodeBlockLine } from "@caveman-app/ui/ai/code-block";
-import { linkAction, urlTransform } from "@caveman-app/ui/ai/response";
-import { DisclosureContent } from "@caveman-app/ui/ai/disclosure";
-import { useConversation } from "@caveman-app/ui/ai/conversation";
-import { Rolling } from "@caveman-app/ui/ai/rolling";
-import { useSteady } from "@caveman-app/ui/lib/use-steady";
-import { useStreamView } from "@caveman-app/ui/ai/stream-view";
-import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceSubject, TraceTitle } from "@caveman-app/ui/ai/trace";
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon as HugeIcon, ArrowExpand01Icon, ArrowRight01Icon, BulbIcon, Image01Icon } from "@caveman-app/ui/icons/huge";
+import { CodeBlock, codeBlockActionClass, CodeBlockActions, CodeBlockContent, CodeBlockLine } from "@ferryman/ui/ai/code-block";
+import { linkAction, urlTransform } from "@ferryman/ui/ai/response";
+import { DisclosureContent } from "@ferryman/ui/ai/disclosure";
+import { useConversation } from "@ferryman/ui/ai/conversation";
+import { Rolling } from "@ferryman/ui/ai/rolling";
+import { useSteady } from "@ferryman/ui/lib/use-steady";
+import { useStreamView } from "@ferryman/ui/ai/stream-view";
+import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceSubject, TraceTitle } from "@ferryman/ui/ai/trace";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon as HugeIcon, ArrowExpand01Icon, ArrowRight01Icon, BulbIcon, Image01Icon } from "@ferryman/ui/icons/huge";
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { FindCurrent } from "../find/useChatFind.ts";
 import { ACTIONS, summarizeParts } from "../../state/tool-actions.ts";
 import { fileArtifactId } from "../../state/transcript-artifacts.ts";

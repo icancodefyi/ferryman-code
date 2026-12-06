@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/htmlRender/HtmlRender.ts @ ab3a3cd1.
-import type { ThreadId } from "@caveman-app/protocol";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import type { ThreadId } from "@ferryman/protocol";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   clampHtmlRenderHeight,
   HTML_RENDER_COLUMN_WIDTH,
@@ -13,8 +13,8 @@ import {
   htmlRenderThemeFragment,
   injectHtmlRenderBootstrap,
   type HtmlRenderReference,
-} from "@caveman-app/shared/htmlRender";
-import type { ThemeAppearance } from "@caveman-app/shared/themePalettes";
+} from "@ferryman/shared/htmlRender";
+import type { ThemeAppearance } from "@ferryman/shared/themePalettes";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,6 +1,6 @@
 // Where a window reads the person's Caveman account (account.get's answer): its runtime, or, in a browser window with
 // no computer behind it, Caveman Cloud itself on this origin (state/cloud.ts hostedAccount).
-import type { AccountSummary } from "@caveman-app/session-protocol";
+import type { AccountSummary } from "@ferryman/session-protocol";
 import { useMemo } from "react";
 import { hostedAccount } from "./cloud.ts";
 import { useRuntimeClient, useWebWindow } from "./runtime.tsx";

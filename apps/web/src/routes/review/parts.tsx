@@ -1,7 +1,7 @@
 // Small pieces every Review screen shares: who, how big, what state, how its checks stand.
-import type { PrActor, PrCheck, PrSummary } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, CircleIcon, GitMergeIcon, GitPullRequestClosedIcon, GitPullRequestDraftIcon, GitPullRequestIcon, Tick02Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
+import type { PrActor, PrCheck, PrSummary } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, CircleIcon, GitMergeIcon, GitPullRequestClosedIcon, GitPullRequestDraftIcon, GitPullRequestIcon, Tick02Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 import type { MouseEvent, ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { editorClick } from "../../panels/files/FileChip.tsx";

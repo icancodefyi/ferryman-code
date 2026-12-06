@@ -17,14 +17,14 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { spawnAndCollect } from "@caveman-app/engine-core/server/snapshotProbe";
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { OnePasswordSecretProviderConfig, SecretProviderKind } from "@caveman-app/protocol";
+import { spawnAndCollect } from "@ferryman/engine-core/server/snapshotProbe";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import { OnePasswordSecretProviderConfig, SecretProviderKind } from "@ferryman/protocol";
 import {
   isOnePasswordReference,
   ONE_PASSWORD_REFERENCE_PLACEHOLDER,
-} from "@caveman-app/session-protocol";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/session-protocol";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -5,9 +5,9 @@
 // (web/credits.ts). The keys are the runtime's owner's, as its other secrets are: any other principal is forbidden.
 // On a Cloud computer whose person's credentials stay outside it no key is taken (insideComputer.ts): it is refused
 // before the check call, so it is sent nowhere, and searches there run on credits. One an earlier run kept can still be cleared.
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { readCavemanKeys } from "@caveman-app/provider-caveman/server";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { readCavemanKeys } from "@ferryman/provider-caveman/server";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

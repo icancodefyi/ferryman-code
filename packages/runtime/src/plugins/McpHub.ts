@@ -17,11 +17,11 @@
  *
  * @module plugins/McpHub
  */
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { MCP_HUB_PATH } from "@caveman-app/engine-core/server/mcpSession";
-import type { PluginMcpServer, RuntimeHooks } from "@caveman-app/engine-core/server/SessionPlugins";
-import type { ThreadId } from "@caveman-app/protocol";
-import { containsKnownSecret } from "@caveman-app/session-protocol";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import { MCP_HUB_PATH } from "@ferryman/engine-core/server/mcpSession";
+import type { PluginMcpServer, RuntimeHooks } from "@ferryman/engine-core/server/SessionPlugins";
+import type { ThreadId } from "@ferryman/protocol";
+import { containsKnownSecret } from "@ferryman/session-protocol";
 import { McpClient, StdioTransport, StreamableHttpTransport } from "@earendil-works/pi-mcp";
 import type { AuthProvider, McpFetch } from "@earendil-works/pi-mcp";
 import * as Cause from "effect/Cause";

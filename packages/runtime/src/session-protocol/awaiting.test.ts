@@ -1,7 +1,7 @@
 // Workspace.activity.awaiting folded from a thread's own events (awaiting.ts): a turn that ended while a delegate, an
 // awaited background task or a pull request watch still runs is at work, and stops being so when that work settles.
-import type { OrchestrationV2DomainEvent } from "@caveman-app/protocol";
-import type { WorkspaceActivity } from "@caveman-app/session-protocol";
+import type { OrchestrationV2DomainEvent } from "@ferryman/protocol";
+import type { WorkspaceActivity } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 
 import { awaitingOf, foldBackground } from "./awaiting.ts";

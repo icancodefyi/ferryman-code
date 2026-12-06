@@ -9,7 +9,7 @@
  */
 import * as NodePath from "node:path";
 
-import { OrchestrationWorkflowFileError } from "@caveman-app/protocol";
+import { OrchestrationWorkflowFileError } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

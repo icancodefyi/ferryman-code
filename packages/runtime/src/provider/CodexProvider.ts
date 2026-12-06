@@ -13,9 +13,9 @@ import * as Scope from "effect/Scope";
 import * as Types from "effect/Types";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import * as CodexSchema from "@caveman-app/codex-app-server/schema";
-import * as CodexErrors from "@caveman-app/codex-app-server/errors";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import * as CodexSchema from "@ferryman/codex-app-server/schema";
+import * as CodexErrors from "@ferryman/codex-app-server/errors";
 
 import type {
   CodexSettings,
@@ -26,15 +26,15 @@ import type {
   ProviderOptionDescriptor,
   ServerProviderModel,
   ServerProviderSkill,
-} from "@caveman-app/protocol";
-import { PREFERRED_DEFAULT_CODEX_MODELS, ServerSettingsError } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { PREFERRED_DEFAULT_CODEX_MODELS, ServerSettingsError } from "@ferryman/protocol";
 
 import {
   codexModelFamily,
   createModelCapabilities,
   formatCodexModelName,
-} from "@caveman-app/shared/model";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/shared/model";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import { codexAppServerArgs, resolveCodexLaunchArgs } from "./codexLaunchArgs.ts";
 import {
   buildServerProvider,
@@ -43,17 +43,17 @@ import {
   providerModelsFromSettings,
   spawnAndCollect,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import { makeUnavailableUsageLimits } from "@caveman-app/engine-core/server/usageLimits";
+} from "@ferryman/engine-core/server/snapshotProbe";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import { makeUnavailableUsageLimits } from "@ferryman/engine-core/server/usageLimits";
 import {
   codexRateLimitsFailureMessage,
   codexRateLimitsToLimits,
   type CodexRateLimitSnapshot,
   type CodexResetCreditsSummary,
 } from "./codexUsageLimits.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 const isCodexAppServerSpawnError = Schema.is(CodexErrors.CodexAppServerSpawnError);
 const isCodexAppServerProcessExitedError = Schema.is(CodexErrors.CodexAppServerProcessExitedError);

@@ -1,6 +1,6 @@
 // T3 Code's client rules for done, snooze and pin (threadSettled.ts), on Workspace.inbox.
 import { expect, test } from "vitest";
-import type { SnoozeOption } from "@caveman-app/session-protocol";
+import type { SnoozeOption } from "@ferryman/session-protocol";
 import {
   applyInbox,
   archivesAt,

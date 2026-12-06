@@ -1,6 +1,6 @@
-import type { MemoryStatus } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { MemoryStatus } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Switch } from "@ferryman/ui/components/switch";
 import { useCallback, useEffect, useState } from "react";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { MemoryNotes } from "./MemoryNotes.tsx";

@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/OpenCodeRuntime.ts @ 13aa882c22.
 import * as NodeURL from "node:url";
 
-import type { ChatAttachment, ProviderApprovalDecision, RuntimeMode } from "@caveman-app/protocol";
+import type { ChatAttachment, ProviderApprovalDecision, RuntimeMode } from "@ferryman/protocol";
 import {
   createOpencodeClient,
   type Agent,
@@ -33,15 +33,15 @@ import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
-import { isWindowsCommandNotFound } from "@caveman-app/engine-core/server/snapshotProbe";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
+import { isWindowsCommandNotFound } from "@ferryman/engine-core/server/snapshotProbe";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
-import { collectStreamAsString } from "@caveman-app/engine-core/server/snapshotProbe";
-import * as NetService from "@caveman-app/shared/Net";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { compareSemverVersions, parseSemver } from "@caveman-app/shared/semver";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { collectStreamAsString } from "@ferryman/engine-core/server/snapshotProbe";
+import * as NetService from "@ferryman/shared/Net";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { compareSemverVersions, parseSemver } from "@ferryman/shared/semver";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 const encodeUnknownJsonStringExit = Schema.encodeUnknownExit(Schema.fromJsonString(Schema.Unknown));
 const OPENCODE_EMPTY_CONFIG_CONTENT = "{}";
 
@@ -304,7 +304,7 @@ export class OpenCodeRuntime extends Context.Service<
       readonly environment?: NodeJS.ProcessEnv;
     }) => Effect.Effect<ReadonlyArray<OpenCodeSkill>, OpenCodeRuntimeError>;
   }
->()("@caveman-app/provider-opencode/server/OpenCodeRuntime") {}
+>()("@ferryman/provider-opencode/server/OpenCodeRuntime") {}
 
 function parseServerUrlFromOutput(output: string): string | null {
   for (const line of output.split("\n")) {

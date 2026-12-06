@@ -4,8 +4,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { SessionPlugins } from "@caveman-app/engine-core/server/SessionPlugins";
-import { ThreadId } from "@caveman-app/protocol";
+import { SessionPlugins } from "@ferryman/engine-core/server/SessionPlugins";
+import { ThreadId } from "@ferryman/protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

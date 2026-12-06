@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/textGeneration/OpenCode2TextGeneration.fixture.ts @ 9facfc5923.
 /** The free tier refuses deny-all sessions. */
-import type { ProviderReplayEntry } from "@caveman-app/protocol";
+import type { ProviderReplayEntry } from "@ferryman/protocol";
 
 export const OPENCODE2_TITLE_GENERATION: ReadonlyArray<ProviderReplayEntry> = [
   { type: "expect_outbound", label: "event.subscribe", frame: { type: "event.subscribe" } },

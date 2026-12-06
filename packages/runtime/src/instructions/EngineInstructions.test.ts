@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { ThreadId } from "@caveman-app/protocol";
+import { ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 

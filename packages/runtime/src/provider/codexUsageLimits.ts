@@ -12,12 +12,12 @@ import type {
   ServerProviderResetCredits,
   ServerProviderUsageLimits,
   ServerProviderUsageWindow,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
-import type * as CodexErrors from "@caveman-app/codex-app-server/errors";
+import type * as CodexErrors from "@ferryman/codex-app-server/errors";
 
-import { clampPercent, makeUsageLimits } from "@caveman-app/engine-core/server/usageLimits";
+import { clampPercent, makeUsageLimits } from "@ferryman/engine-core/server/usageLimits";
 
 interface CodexRateLimitWindow {
   readonly usedPercent: number;

@@ -1,4 +1,4 @@
-// `pnpm --filter @caveman-app/runtime smoke:computer [out.tgz] --image <computer image> [--name <prefix>]` runs a packed
+// `pnpm --filter @ferryman/runtime smoke:computer [out.tgz] --image <computer image> [--name <prefix>]` runs a packed
 // runtime (pack:computer's caveman-runtime.tgz) inside a real Caveman Cloud computer image, as Cloud's release start
 // check does (Caveman Cloud scripts/deployment-images.mjs smoke computer): a thin image FROM the given one with the tgz
 // unpacked over /opt/caveman/runtime, the way cloud/runner/code/Dockerfile unpacks it, started once with the image's

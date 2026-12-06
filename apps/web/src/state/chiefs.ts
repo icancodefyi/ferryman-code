@@ -3,8 +3,8 @@
 // sidebar's Chiefs section and each Chief's settings read it. One store per
 // client, like the board's (chief.ts).
 
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
-import type { ChiefAvatar, ChiefItem, ChiefProfile, Params, Workspace } from "@caveman-app/session-protocol";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
+import type { ChiefAvatar, ChiefItem, ChiefProfile, Params, Workspace } from "@ferryman/session-protocol";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { requestId, useRuntimeClient } from "./runtime.tsx";
 

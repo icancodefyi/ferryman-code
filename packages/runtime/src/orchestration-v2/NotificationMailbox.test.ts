@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { NodeId } from "@caveman-app/protocol";
+import { NodeId } from "@ferryman/protocol";
 
 import { delegatedCompletionText } from "./NotificationMailbox.ts";
 

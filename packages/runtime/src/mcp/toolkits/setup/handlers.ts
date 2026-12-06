@@ -1,5 +1,5 @@
 // environment_build acts as the calling thread, which must be a setup chat's (environments.ts refuses others).
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import { SetupChats, type SetupChatError } from "../../../session-protocol/environments.ts";

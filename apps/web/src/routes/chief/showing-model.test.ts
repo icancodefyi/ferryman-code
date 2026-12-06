@@ -1,4 +1,4 @@
-import type { ChiefItem } from "@caveman-app/session-protocol";
+import type { ChiefItem } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import type { WorkspaceView } from "../../state/model.ts";
 import { previewChats, proofImages, shownIn } from "./showing-model.ts";

@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), packages/source-control-bitbucket/src/server/BitbucketSourceControlProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { SourceControlProviderError, type ChangeRequest } from "@caveman-app/protocol";
+import { SourceControlProviderError, type ChangeRequest } from "@ferryman/protocol";
 
 import * as BitbucketApi from "./BitbucketApi.ts";
 import type { NormalizedBitbucketPullRequestRecord } from "./bitbucketPullRequests.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
-import type { SourceControlApiDiscoverySpec } from "@caveman-app/source-control-core/server/discovery";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
+import type { SourceControlApiDiscoverySpec } from "@ferryman/source-control-core/server/discovery";
 
 function toChangeRequest(summary: NormalizedBitbucketPullRequestRecord): ChangeRequest {
   return {

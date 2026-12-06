@@ -11,7 +11,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

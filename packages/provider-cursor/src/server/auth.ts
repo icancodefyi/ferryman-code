@@ -4,7 +4,7 @@ import {
   ProviderSetupError,
   type ProviderAuthState,
   type ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -20,7 +20,7 @@ import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 
 import { cursorSdk } from "./sdk.ts";
-import type { ProviderAuthController } from "@caveman-app/engine-core/server/auth";
+import type { ProviderAuthController } from "@ferryman/engine-core/server/auth";
 
 const AUTH_TIMEOUT_MS = 300_000;
 

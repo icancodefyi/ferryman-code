@@ -1,7 +1,7 @@
 // /export: a chat as Markdown, for a file. What was said and done, in order:
 // the person's messages and the engine's answers in full, its tool calls as
 // one line each, plans as checklists. Reasoning and usage stay out.
-import { parseThreadReferences } from "@caveman-app/session-protocol/references";
+import { parseThreadReferences } from "@ferryman/session-protocol/references";
 import { plainCommand } from "./tool-actions.ts";
 import type { TranscriptItem } from "./transcript-model.ts";
 

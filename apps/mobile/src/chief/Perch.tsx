@@ -8,7 +8,7 @@
 // to its head (Thought, drawn in the floating row where its agents capsule rests); on a call, what it says shows in a
 // speech bubble over its head. The bubbles are chrome that floats: they come in with a hair of scale and go with a
 // fade, never a bounce; only the character itself hops.
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 import Animated, {

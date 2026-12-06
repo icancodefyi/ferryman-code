@@ -9,7 +9,7 @@ import {
   ThreadId,
   ProviderSetupError,
   type ProviderInstanceConfigMap,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -20,16 +20,16 @@ import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
-import * as ProviderAuthFlow from "@caveman-app/engine-core/server/providerAuthFlow";
+import * as ProviderAuthFlow from "@ferryman/engine-core/server/providerAuthFlow";
 import type { ProviderAuthController } from "../provider/ProviderAuthService.ts";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const driver = ProviderDriverKind.make("codex");
 const personalId = ProviderInstanceId.make("codex_personal");

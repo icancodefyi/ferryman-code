@@ -7,7 +7,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, expect, test } from "vitest";
 
 import { createReady, makeRepo, MODEL, tempRoot, until } from "./testHarness.ts";

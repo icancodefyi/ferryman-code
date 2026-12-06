@@ -15,8 +15,8 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
 import { query, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import { ProviderSessionId, ThreadId } from "@caveman-app/protocol";
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
+import { ProviderSessionId, ThreadId } from "@ferryman/protocol";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, it } from "vitest";

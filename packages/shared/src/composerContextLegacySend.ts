@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/composerContextLegacySend.ts @ ab3a3cd1.
-import type { ComposerContextRecord, ElementContextDetails } from "@caveman-app/protocol";
+import type { ComposerContextRecord, ElementContextDetails } from "@ferryman/protocol";
 
 import { collectComposerContextReferences } from "./composerContextReferences.ts";
 

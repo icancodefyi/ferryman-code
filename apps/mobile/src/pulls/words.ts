@@ -4,7 +4,7 @@
 // (apps/web/src/routes/review: model.ts GROUP_LABEL and METHOD_LABEL, Discussion.tsx VERDICT, PrPage.tsx's confirm),
 // so a person reads the same thing on both. A refusal is GitHub's own sentence where GitHub refused, and one of ours
 // otherwise: never a status code, and never Cloud's raw answer. Pure: no React, nothing of the platform.
-import type { PrDetail, PrSummary } from "@caveman-app/session-protocol";
+import type { PrDetail, PrSummary } from "@ferryman/session-protocol";
 
 /** A list that is being read for the first time. */
 export const LOADING = "Loading…";

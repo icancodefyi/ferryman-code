@@ -21,12 +21,12 @@ import type {
   VcsStatusResult,
   VcsStatusStreamEvent,
   VcsStatusSubscriptionInput,
-} from "@caveman-app/protocol";
-import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@caveman-app/protocol";
-import { resolveServerBackgroundActivitySettings } from "@caveman-app/shared/backgroundActivitySettings";
-import { mergeGitStatusParts } from "@caveman-app/shared/git";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+} from "@ferryman/protocol";
+import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@ferryman/protocol";
+import { resolveServerBackgroundActivitySettings } from "@ferryman/shared/backgroundActivitySettings";
+import { mergeGitStatusParts } from "@ferryman/shared/git";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";

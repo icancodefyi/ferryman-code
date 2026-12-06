@@ -1,5 +1,5 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, SquareIcon, BrowserIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, SquareIcon, BrowserIcon } from "@ferryman/ui/icons/huge";
 import { BarButton } from "../../../panels/chrome.tsx";
 import { serverKey, serverMeta, type ChatServer } from "../../../state/chat-servers.ts";
 import { Card } from "./Card.tsx";

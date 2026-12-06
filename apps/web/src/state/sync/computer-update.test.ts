@@ -1,6 +1,6 @@
 // Update now (panels/live/OlderImage.tsx) through Cloud's routes from every device: the web tab Cloud serves on its
 // session cookie, the desktop at Cloud's own origin on the bearer its runtime mints (DesktopCloudToken).
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { expect, test } from "vitest";
 import { cloudApi, cookieAuth, CloudError } from "./cloud-api.ts";
 import { DesktopCloudToken } from "./desktop-cloud.ts";

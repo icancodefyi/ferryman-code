@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type Project } from "@caveman-app/session-protocol";
+import { connect, type Project } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { git, makeConfig, makeRepo, startRuntime, tempRoot } from "./testHarness.ts";

@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 
 const [url, tokenFile, workDir, engine = "caveman", model = "openai/gpt-5.4-mini", runsArg = "1"] = process.argv.slice(2);
 if (!url || !tokenFile || !workDir) throw new Error("usage: memory-eval.ts <ws-url> <token-file> <work-dir> <engine> <model> [runs]");

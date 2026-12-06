@@ -6,9 +6,9 @@
 //   filtered        the same tab as the result row's click opens it: only the agents left out
 //   changes-waking  a Cloud chat's Changes opened while Cloud sleeps: one line counting the wait
 //   changes-loaded  the same, Cloud answering a moment later: the changes load by themselves
-import type { BuildersResult, Workspace } from "@caveman-app/session-protocol";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { BuildersResult, Workspace } from "@ferryman/session-protocol";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

@@ -1,7 +1,7 @@
 // Grok replay fixtures, ),
 // apps/server/src/orchestration-v2/testkit/fixtures/index.ts @ 13aa882c22.
 // index.ts merges these: whole scenarios, and variants of shared scenarios by name.
-import { ProviderDriverKind } from "@caveman-app/protocol";
+import { ProviderDriverKind } from "@ferryman/protocol";
 
 import { grokAutoBlockedCommandInput } from "./grok_auto_blocked_command/input.ts";
 import { assertGrokAutoBlockedCommandOutput } from "./grok_auto_blocked_command/output.ts";

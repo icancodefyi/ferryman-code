@@ -30,16 +30,16 @@
  *
  * @module memory/MemoryService
  */
-import { resolveCavemanMcpToolId } from "@caveman-app/shared/cavemanMcpToolPresentation";
+import { resolveCavemanMcpToolId } from "@ferryman/shared/cavemanMcpToolPresentation";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { MEMORY_ROOT, type MemoryPushEvent } from "@caveman-app/engine-core/server/SessionPlugins";
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { repositoryKey } from "@caveman-app/session-protocol";
+import { MEMORY_ROOT, type MemoryPushEvent } from "@ferryman/engine-core/server/SessionPlugins";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { repositoryKey } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

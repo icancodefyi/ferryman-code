@@ -1,8 +1,8 @@
 // Device approval on this device (DESIGN S13): the handshake each connection to a laptop runtime runs (registered on
 // the sync layer's device hooks), and what each Mac last said about this device, for the waiting screen.
-import { deviceHandshake, type DeviceStatusParams, type RuntimeKind } from "@caveman-app/session-protocol/device-client";
-import { queuedCallFields, signMove, type DeviceKey } from "@caveman-app/session-protocol/devices";
-import type { Handshake } from "@caveman-app/session-protocol/client";
+import { deviceHandshake, type DeviceStatusParams, type RuntimeKind } from "@ferryman/session-protocol/device-client";
+import { queuedCallFields, signMove, type DeviceKey } from "@ferryman/session-protocol/devices";
+import type { Handshake } from "@ferryman/session-protocol/client";
 
 import { deviceName, thisDevice } from "./device-key.ts";
 import { registerDeviceHooks } from "./sync/device-hooks.ts";

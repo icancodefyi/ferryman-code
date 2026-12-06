@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/antigravityCallback.test.ts @ 13aa882c22.
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderInstanceId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 

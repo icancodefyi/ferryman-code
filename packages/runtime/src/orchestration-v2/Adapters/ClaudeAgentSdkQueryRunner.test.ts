@@ -10,7 +10,7 @@ import * as NodeStream from "node:stream";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderSessionId, ThreadId } from "@caveman-app/protocol";
+import { ProviderSessionId, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
@@ -20,11 +20,11 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { vi } from "vitest";
 
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import { ProviderEventLoggers } from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import { ProviderEventLoggers } from "@ferryman/engine-core/server/ProviderEventLoggers";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import { StalledMcpServers } from "../../plugins/StalledMcpServers.ts";
 import {

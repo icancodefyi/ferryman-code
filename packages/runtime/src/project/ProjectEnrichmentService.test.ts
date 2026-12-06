@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ProjectEnrichmentService.test.ts @ ab3a3cd1.
 import { assert, it } from "@effect/vitest";
-import type { RepositoryIdentity } from "@caveman-app/protocol";
+import type { RepositoryIdentity } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

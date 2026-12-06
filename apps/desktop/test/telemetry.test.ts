@@ -1,4 +1,4 @@
-import type { TurnFact } from "@caveman-app/session-protocol";
+import type { TurnFact } from "@ferryman/session-protocol";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

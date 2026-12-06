@@ -1,6 +1,6 @@
 // web_search and web_fetch answer only a thread caller whose credential carries `web` (a Caveman-engine session's),
 // for that caller's own thread, and a refusal reaches the model as the server wrote it.
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

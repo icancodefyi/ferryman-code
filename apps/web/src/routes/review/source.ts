@@ -3,7 +3,7 @@
 // Review routes (CONTRACT §12): the queue, a pull request, its diff and discussion, and the changes only a person
 // makes (approve, request changes, comment, merge). The page is the same; the source says what it can offer, and the
 // page draws nothing Cloud would refuse.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { createContext, createElement, useContext, useMemo, type ReactNode } from "react";
 import { GITHUB_CONNECT_PATH } from "../../state/cloud.ts";
 import { useRuntimeClient, useWebWindow, type WebWindowValue } from "../../state/runtime.tsx";

@@ -3,7 +3,7 @@
 // answer. Kept on this device; Plugins offers to bring the rest when a run didn't finish (PR #78 review).
 
 import { useSyncExternalStore } from "react";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { requestId } from "./runtime.tsx";
 import type { Bringing } from "../routes/onboarding/model.ts";
 

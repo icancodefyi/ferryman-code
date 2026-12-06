@@ -1,7 +1,7 @@
 // The later offers (docs/ "When to offer it"): only where a plan unlocks something
 // the person just reached, one at a time, each quiet for 7 days after Not now. Pure: components/Offers.tsx draws it.
 
-import type { AccountSummary, EngineDescriptor } from "@caveman-app/session-protocol";
+import type { AccountSummary, EngineDescriptor } from "@ferryman/session-protocol";
 import { planLabel } from "../routes/settings/account-model.ts";
 import { engineReady } from "../state/engines.ts";
 import { offersUnlock, paidPlan, planColumns } from "./unlock-model.ts";

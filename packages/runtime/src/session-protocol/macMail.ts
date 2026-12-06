@@ -23,10 +23,10 @@
 // through this service.
 import { createHash } from "node:crypto";
 
-import { ProviderInteractionModeLiteral, RuntimeMode } from "@caveman-app/protocol";
-import { callAge, type DeviceKey, type SessionEvent } from "@caveman-app/session-protocol";
-import { MAC_THREAD, mailFrom, signAgentMail, verifyAgentMail, type AgentMail } from "@caveman-app/session-protocol/mac-mail";
-import { threadMessageEnvelope } from "@caveman-app/shared/threadMessageEnvelope";
+import { ProviderInteractionModeLiteral, RuntimeMode } from "@ferryman/protocol";
+import { callAge, type DeviceKey, type SessionEvent } from "@ferryman/session-protocol";
+import { MAC_THREAD, mailFrom, signAgentMail, verifyAgentMail, type AgentMail } from "@ferryman/session-protocol/mac-mail";
+import { threadMessageEnvelope } from "@ferryman/shared/threadMessageEnvelope";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -46,7 +46,7 @@ import type { TrustedAgents } from "./deviceTrust.ts";
 import { resultOf } from "./builders.ts";
 import type { SessionStore, WorkspaceRecord } from "./store.ts";
 
-export { MAC_THREAD } from "@caveman-app/session-protocol/mac-mail";
+export { MAC_THREAD } from "@ferryman/session-protocol/mac-mail";
 export type { CarriedAsk, CarriedSeen } from "../cloudLink/moves.ts";
 
 export class MacMailError extends Schema.TaggedError<MacMailError>()("MacMailError", {

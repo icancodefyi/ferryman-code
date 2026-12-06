@@ -6,8 +6,8 @@ import type {
   OrchestrationV2TurnItem,
   ThreadId,
   ThreadPullRequestLink,
-} from "@caveman-app/protocol";
-import { isOrchestrationV2WorkActive } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { isOrchestrationV2WorkActive } from "@ferryman/protocol";
 
 import { threadPullRequestKeyOf } from "./threadPullRequests.ts";
 

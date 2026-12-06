@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/git/refreshPushedPullRequests.ts @ ab3a3cd1.
-import type { GitRunStackedActionInput, GitRunStackedActionResult } from "@caveman-app/protocol";
+import type { GitRunStackedActionInput, GitRunStackedActionResult } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import * as OrchestratorV2 from "../orchestration-v2/Orchestrator.ts";

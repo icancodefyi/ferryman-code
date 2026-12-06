@@ -5,8 +5,8 @@ import {
   ProviderSessionId,
   ProviderThreadId,
   ThreadId,
-} from "@caveman-app/protocol";
-import { modelSelectionsEqual } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { modelSelectionsEqual } from "@ferryman/shared/model";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -6,8 +6,8 @@ import { revertCodexThread } from "../src/provider/CodexThreadRevert.ts";
 import { buildCodexInitializeParams } from "../src/provider/CodexProvider.ts";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import * as Console from "effect/Console";
 import * as Deferred from "effect/Deferred";
 import * as FileSystem from "effect/FileSystem";
@@ -17,8 +17,8 @@ import * as PlatformError from "effect/PlatformError";
 import * as Effect from "effect/Effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import type * as CodexSchema from "@caveman-app/codex-app-server/schema";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import type * as CodexSchema from "@ferryman/codex-app-server/schema";
 
 import {
   MESSAGE_STEERING_INITIAL_PROMPT,

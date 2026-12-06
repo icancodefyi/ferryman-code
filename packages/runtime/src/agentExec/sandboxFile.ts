@@ -19,7 +19,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { isReservedEnvName } from "@caveman-app/session-protocol";
+import { isReservedEnvName } from "@ferryman/session-protocol";
 
 export interface SandboxFile {
   readonly sessionId: string;

@@ -1,7 +1,7 @@
 // For the tests beside it only (nothing the app runs imports this): Cloud's Review answers as the web's fixture page
 // scripts them (apps/web/src/shell/review-cloud.browser.tsx), and a stand-in Cloud that answers them and records what
 // it was asked.
-import type { PrDetail, PrDiscussionItem, PrSummary } from "@caveman-app/session-protocol";
+import type { PrDetail, PrDiscussionItem, PrSummary } from "@ferryman/session-protocol";
 
 import { CloudError, type PhoneCloud, type PullDiff, type ReviewList } from "../live/cloud";
 

@@ -1,4 +1,4 @@
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

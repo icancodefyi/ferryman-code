@@ -1,4 +1,4 @@
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { chainScrubbers } from "../secrets/EgressScrub.ts";

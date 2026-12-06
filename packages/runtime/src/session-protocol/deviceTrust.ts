@@ -12,7 +12,7 @@
 //   (Unblock) count here no more for a device it allowed again. A later removal is a statement of its own and counts.
 // - Agents keys (macMail.ts): one counts while a trusted Mac key vouched for it ("agents" statements), and neither it
 //   nor that Mac is in R or blocked here. An agents key is never a device: a vouch adds nothing to trust.
-import type { DeviceKind, DevicePublicKey, DeviceStatement } from "@caveman-app/session-protocol";
+import type { DeviceKind, DevicePublicKey, DeviceStatement } from "@ferryman/session-protocol";
 
 /** A device This Mac's own screen allowed. */
 export interface TrustRoot {

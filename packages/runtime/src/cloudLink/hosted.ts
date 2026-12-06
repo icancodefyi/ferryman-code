@@ -4,7 +4,7 @@
 // install, a local stack) gets only the hosts it names itself: its device
 // grant's gateway for credits and Auto. Nothing falls back to a Caveman host,
 // and a Caveman host another Cloud names is not taken.
-import { CREDITS_GATEWAY_URL } from "@caveman-app/provider-caveman/server";
+import { CREDITS_GATEWAY_URL } from "@ferryman/provider-caveman/server";
 
 import { cloudOrigin } from "./identity.ts";
 

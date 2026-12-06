@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/scheduledTasks/Schedule.ts @ ab3a3cd1; the once schedule @ 4ac97be2b6 (#28104).
 // Monthly, every-N-days/weeks, cron and the start/until/maxRuns bounds are ours.
-import { MIN_SCHEDULED_TASK_INTERVAL_MS, type ScheduledTaskSchedule } from "@caveman-app/protocol";
+import { MIN_SCHEDULED_TASK_INTERVAL_MS, type ScheduledTaskSchedule } from "@ferryman/protocol";
 import { Cron } from "croner";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";

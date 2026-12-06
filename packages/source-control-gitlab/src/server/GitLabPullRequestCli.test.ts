@@ -4,7 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Result from "effect/Result";
 import { ChildProcessSpawner } from "effect/process";
-import { VcsProcessExitError } from "@caveman-app/protocol";
+import { VcsProcessExitError } from "@ferryman/protocol";
 
 import * as GitLabCli from "./GitLabCli.ts";
 import * as GitLabPullRequestCli from "./GitLabPullRequestCli.ts";

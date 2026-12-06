@@ -3,7 +3,7 @@
 // 7:44 AM". Nothing else of the account is read here: never dollars, rates, credits, GB or minutes, and where no
 // computer has answered, or the plan has no limits, the page says nothing about the plan.
 // Pure, with only types from the protocol, so account-model.test.ts pins every word.
-import type { AccountSummary } from "@caveman-app/session-protocol";
+import type { AccountSummary } from "@ferryman/session-protocol";
 
 import { clock } from "./models-model";
 

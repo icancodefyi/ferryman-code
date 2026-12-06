@@ -1,6 +1,6 @@
 // What a person reads of a message the runtime wrote for the agent: one quiet line, or a lead's builders' one result
 // row, never the instructions and never the bracket lines older history carries.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { generatedOf, legacyGenerated, resultLine } from "./generated.ts";
 import { SessionModel } from "./transcript.ts";

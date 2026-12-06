@@ -1,7 +1,7 @@
 // Settings > Account on a phone: the plan as a percent used and its reset, one line per limit, in the person's own
 // clock (a time zone is named here so the words are the same on any machine), and nothing where there is no plan to
 // read.
-import type { AccountSummary } from "@caveman-app/session-protocol";
+import type { AccountSummary } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import { planLines } from "./account-model";

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/sourceControl/SourceControlProviderRegistry.test.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";
@@ -19,24 +19,24 @@ import {
   VcsProcessSpawnError,
   VcsProcessTimeoutError,
   VcsRepositoryDetectionError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as ServerSettings from "../serverSettings.ts";
 import * as ServerConfig from "../config.ts";
 import type * as VcsDriver from "../vcs/VcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import * as AzureDevOpsCli from "@caveman-app/source-control-azure-devops/server/AzureDevOpsCli";
-import * as AzureDevOpsPullRequestCli from "@caveman-app/source-control-azure-devops/server/AzureDevOpsPullRequestCli";
-import * as BitbucketApi from "@caveman-app/source-control-bitbucket/server/BitbucketApi";
-import * as BitbucketPullRequestApi from "@caveman-app/source-control-bitbucket/server/BitbucketPullRequestApi";
+import * as AzureDevOpsCli from "@ferryman/source-control-azure-devops/server/AzureDevOpsCli";
+import * as AzureDevOpsPullRequestCli from "@ferryman/source-control-azure-devops/server/AzureDevOpsPullRequestCli";
+import * as BitbucketApi from "@ferryman/source-control-bitbucket/server/BitbucketApi";
+import * as BitbucketPullRequestApi from "@ferryman/source-control-bitbucket/server/BitbucketPullRequestApi";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubPullRequestApi from "@caveman-app/source-control-github/server/GitHubPullRequestApi";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
-import * as GitLabCli from "@caveman-app/source-control-gitlab/server/GitLabCli";
-import * as GitLabPullRequestCli from "@caveman-app/source-control-gitlab/server/GitLabPullRequestCli";
-import * as ForgejoCli from "@caveman-app/source-control-forgejo/server/ForgejoCli";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubPullRequestApi from "@ferryman/source-control-github/server/GitHubPullRequestApi";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
+import * as GitLabCli from "@ferryman/source-control-gitlab/server/GitLabCli";
+import * as GitLabPullRequestCli from "@ferryman/source-control-gitlab/server/GitLabPullRequestCli";
+import * as ForgejoCli from "@ferryman/source-control-forgejo/server/ForgejoCli";
 import * as SourceControlProviderRegistry from "./SourceControlProviderRegistry.ts";
 import * as ServerSourceControlHost from "./ServerSourceControlHost.ts";
 

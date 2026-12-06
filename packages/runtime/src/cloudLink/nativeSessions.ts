@@ -16,7 +16,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import type { Scrubber } from "@caveman-app/session-protocol";
+import type { Scrubber } from "@ferryman/session-protocol";
 
 import { openNoFollow } from "../openNoFollow.ts";
 import { runBytes } from "./tools.ts";

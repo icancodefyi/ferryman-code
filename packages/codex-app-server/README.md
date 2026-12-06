@@ -1,4 +1,4 @@
-# @caveman-app/codex-app-server
+# @ferryman/codex-app-server
 
 Effect client for the `codex app-server` JSON-RPC protocol: typed requests,
 notifications and server requests (`client`), the generated schemas
@@ -51,7 +51,7 @@ Nothing became required, so what 0.161 sends still decodes.
 ## Regenerate
 
 ```sh
-pnpm --filter @caveman-app/codex-app-server generate   # CODEX_BIN overrides `codex`
+pnpm --filter @ferryman/codex-app-server generate   # CODEX_BIN overrides `codex`
 ```
 
 The generator refuses any CLI other than the pinned `codex-cli 0.165.0`
@@ -68,7 +68,7 @@ when it changes. Output is not run through a formatter (T3 used `vp fmt`).
 ## Checks
 
 ```sh
-pnpm --filter @caveman-app/codex-app-server typecheck
-pnpm --filter @caveman-app/codex-app-server test    # includes a live test against the installed codex (skipped if absent)
-pnpm --filter @caveman-app/codex-app-server probe   # initialize, account/read, skills/list against real codex, temp home
+pnpm --filter @ferryman/codex-app-server typecheck
+pnpm --filter @ferryman/codex-app-server test    # includes a live test against the installed codex (skipped if absent)
+pnpm --filter @ferryman/codex-app-server probe   # initialize, account/read, skills/list against real codex, temp home
 ```

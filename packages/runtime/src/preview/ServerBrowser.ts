@@ -45,10 +45,10 @@ import {
   ThreadId,
   SERVER_BROWSER_AUTOMATION_CLIENT_ID,
   type PreviewAppearancePreference,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { normalizePreviewUrl } from "@caveman-app/shared/preview";
-import { resolvePreviewViewport } from "@caveman-app/shared/previewViewport";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { normalizePreviewUrl } from "@ferryman/shared/preview";
+import { resolvePreviewViewport } from "@ferryman/shared/previewViewport";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";

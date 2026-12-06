@@ -18,13 +18,13 @@ import {
   type SourceControlProviderInfo,
   type SourceControlRepositoryCloneUrls,
   type SourceControlRepositoryVisibility,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
-import { sanitizeBranchFragment } from "@caveman-app/shared/git";
+import { sanitizeBranchFragment } from "@ferryman/shared/git";
 import {
   detectSourceControlProviderFromRemoteUrl,
   isSshRemoteUrl,
-} from "@caveman-app/shared/sourceControl";
+} from "@ferryman/shared/sourceControl";
 
 import {
   BitbucketPullRequestListSchema,
@@ -32,13 +32,13 @@ import {
   normalizeBitbucketPullRequestRecord,
   type NormalizedBitbucketPullRequestRecord,
 } from "./bitbucketPullRequests.ts";
-import { collectUint8StreamText } from "@caveman-app/engine-core/server/collectStreamText";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import { readSourceControlHostSettings } from "@caveman-app/source-control-core/client/definition";
+import { collectUint8StreamText } from "@ferryman/engine-core/server/collectStreamText";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import { readSourceControlHostSettings } from "@ferryman/source-control-core/client/definition";
 
 import * as BitbucketClient from "../client/definition.ts";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 
 const DEFAULT_API_BASE_URL = "https://api.bitbucket.org/2.0";
 const DEFAULT_MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
@@ -393,7 +393,7 @@ export class BitbucketApi extends Context.Service<
       readonly force?: boolean;
     }) => Effect.Effect<void, BitbucketApiError>;
   }
->()("@caveman-app/source-control-bitbucket/server/BitbucketApi") {}
+>()("@ferryman/source-control-bitbucket/server/BitbucketApi") {}
 
 function nonEmpty(value: string | undefined): Option.Option<string> {
   const trimmed = value?.trim();

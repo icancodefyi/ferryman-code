@@ -2,7 +2,7 @@
 // and sender.modelcheck.test.ts in apps/web/src/state/sync). A bare test.fails passes whenever its run throws for any
 // reason; this passes only while the run breaks the finding's own property along a trace with the finding's steps and
 // harm, so a regression elsewhere fails the test instead of passing for it.
-import { formatTrace, type Verdict } from "@caveman-app/model-check";
+import { formatTrace, type Verdict } from "@ferryman/model-check";
 
 export interface Expected {
   /** The verdict kind and property (its exact text in the spec) the finding breaks. */

@@ -11,7 +11,7 @@ import type {
   SourceControlProviderKind,
   SourceControlRepositoryCloneUrls,
   SourceControlRepositoryVisibility,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 export interface SourceControlLinkSubject {
   readonly title: string;
@@ -198,4 +198,4 @@ export class SourceControlProvider extends Context.Service<
       readonly force?: boolean;
     }) => Effect.Effect<void, SourceControlProviderError>;
   }
->()("@caveman-app/source-control-core/server/SourceControlProvider") {}
+>()("@ferryman/source-control-core/server/SourceControlProvider") {}

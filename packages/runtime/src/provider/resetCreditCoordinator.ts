@@ -9,7 +9,7 @@
  *
  * @module provider/resetCreditCoordinator
  */
-import type { ProviderConsumeResetCreditOutcome } from "@caveman-app/protocol";
+import type { ProviderConsumeResetCreditOutcome } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

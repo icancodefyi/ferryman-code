@@ -4,7 +4,7 @@
 // the real SessionStore (in-memory SQLite), real WebCrypto keys on the device's side.
 import { KeyObject } from "node:crypto";
 
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import {
   channelKeys,
   ephemeralKey,
@@ -14,7 +14,7 @@ import {
   toBase64url,
   type ChannelKeys,
   type DeviceKey,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as ManagedRuntime from "effect/ManagedRuntime";
 import { afterEach, expect, test, vi } from "vitest";

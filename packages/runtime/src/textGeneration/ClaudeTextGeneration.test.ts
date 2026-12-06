@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), apps/server/src/textGeneration/ClaudeTextGeneration.test.ts @ ab3a3cd1.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it } from "@effect/vitest";
-import { ClaudeSettings, ProviderInstanceId } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { ClaudeSettings, ProviderInstanceId } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { createModelSelection } from "@ferryman/shared/model";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -23,10 +23,10 @@ import {
   SYNTHETIC_CLAUDE_THINKING_MODEL,
 } from "../provider/ClaudeModelCatalog.testFixtures.ts";
 import * as TextGeneration from "./TextGeneration.ts";
-import { sanitizeThreadTitle } from "@caveman-app/engine-core/server/textGenerationUtils";
+import { sanitizeThreadTitle } from "@ferryman/engine-core/server/textGenerationUtils";
 import { makeClaudeTextGeneration } from "./ClaudeTextGeneration.ts";
 import { followedLogins } from "../cloudLink/engineLogins.ts";
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 const decodeClaudeSettings = Schema.decodeSync(ClaudeSettings);
 
 const layerClaudeTextGenerationTest = ServerConfig.ServerConfig.layerTest(process.cwd(), {

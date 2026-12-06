@@ -11,8 +11,8 @@
  * @module provider-caveman/server/sideText
  */
 import type * as Harness from "@caveman-ai/harness";
-import type { ProviderInstanceId } from "@caveman-app/protocol";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
+import type { ProviderInstanceId } from "@ferryman/protocol";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
 import type { Api, Model, MutableModels } from "@earendil-works/pi-ai";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

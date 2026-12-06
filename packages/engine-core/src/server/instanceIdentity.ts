@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/instanceIdentity.ts @ ab3a3cd1.
-import type { ProviderDriverKind, ServerProvider } from "@caveman-app/protocol";
+import type { ProviderDriverKind, ServerProvider } from "@ferryman/protocol";
 
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
-import type { ServerProviderDraft } from "@caveman-app/engine-core/server/snapshotProbe";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
+import type { ServerProviderDraft } from "@ferryman/engine-core/server/snapshotProbe";
 
 /**
  * Stamp instance identity onto a `ServerProvider` snapshot produced by the

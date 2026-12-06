@@ -9,10 +9,10 @@
 // nothing else brings a .env up, so the message waits for that one answer. The first start also carries the one-time
 // offer to use a Claude or compact subscription in Cloud too (CloudOffer), beside the start and never in front of it.
 // A start that failed says so in one sentence of ours, with Try again and Discard.
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { Bubble, Message } from "@caveman-app/ui/ai/message";
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { Bubble, Message } from "@ferryman/ui/ai/message";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Dot, MissingValues, SavedLine, StepList, useOnMac } from "../components/environment/parts.tsx";
@@ -28,7 +28,7 @@ import { waitLine } from "../state/sync/web-window.ts";
 import { buildDone, CLOUD_NEEDS_GITHUB, cloudUnavailable, foldLine, missingValues, savedLine, startWaitsForValues, useEnvironment } from "../state/environment.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector, useSyncHub } from "../state/runtime.tsx";
 import type { CallState } from "../state/sync/wire.ts";
-import { projectSources } from "@caveman-app/session-protocol";
+import { projectSources } from "@ferryman/session-protocol";
 import { cloudSources } from "../state/sources.ts";
 import { SidebarMenuButton } from "../shell/SidebarToggle.tsx";
 import { startFailure } from "./start-failure.ts";

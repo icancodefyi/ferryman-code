@@ -1,18 +1,18 @@
 // Ported from T3 Code (MIT), packages/source-control-azure-devops/src/server/AzureDevOpsSourceControlProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
-import { SourceControlProviderError, type ChangeRequest } from "@caveman-app/protocol";
+import { SourceControlProviderError, type ChangeRequest } from "@ferryman/protocol";
 
 import * as AzureDevOpsCli from "./AzureDevOpsCli.ts";
 import type { NormalizedAzureDevOpsPullRequestRecord } from "./azureDevOpsPullRequests.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   combinedAuthOutput,
   firstSafeAuthLine,
   providerAuth,
   type SourceControlAuthProbeInput,
   type SourceControlCliDiscoverySpec,
-} from "@caveman-app/source-control-core/server/discovery";
+} from "@ferryman/source-control-core/server/discovery";
 
 function parseAzureAuth(input: SourceControlAuthProbeInput) {
   const account = input.stdout.trim().split(/\r?\n/)[0]?.trim();

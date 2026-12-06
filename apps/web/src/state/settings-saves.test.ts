@@ -1,4 +1,4 @@
-import type { Settings } from "@caveman-app/session-protocol";
+import type { Settings } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { SettingsSaves, saveFailure } from "./settings-saves.ts";
 

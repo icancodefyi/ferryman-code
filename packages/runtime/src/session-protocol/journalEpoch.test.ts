@@ -3,8 +3,8 @@
 // journal is rewritten ends with journal_reset before any event of the new one reaches it.
 import * as fs from "node:fs";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

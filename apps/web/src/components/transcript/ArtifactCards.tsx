@@ -2,7 +2,7 @@
 // in the side panel. Files show a mini diff. A pull request opens its review
 // beside the chat (⌘-click: on its host). Images and screenshots are
 // thumbnails of their own (gallery/Gallery.tsx).
-import { ArtifactCard, ArtifactDiffPreview } from "@caveman-app/ui/ai/artifact";
+import { ArtifactCard, ArtifactDiffPreview } from "@ferryman/ui/ai/artifact";
 import { useContext, type MouseEvent } from "react";
 import { useNavigate } from "react-router";
 import { editorClick, FileRefsContext } from "../../panels/files/FileChip.tsx";

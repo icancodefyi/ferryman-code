@@ -1,16 +1,16 @@
 // Ported from T3 Code (MIT), apps/server/src/pullRequest/PullRequestProviderRateLimit.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { assert, it } from "@effect/vitest";
 
-import * as AzureDevOpsCli from "@caveman-app/source-control-azure-devops/server/AzureDevOpsCli";
-import * as BitbucketApi from "@caveman-app/source-control-bitbucket/server/BitbucketApi";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
-import * as GitLabCli from "@caveman-app/source-control-gitlab/server/GitLabCli";
-import { azureDevOpsProviderFailure } from "@caveman-app/source-control-azure-devops/server/AzureDevOpsPullRequestProvider";
-import { bitbucketProviderFailure } from "@caveman-app/source-control-bitbucket/server/BitbucketPullRequestProvider";
-import { gitHubProviderFailure } from "@caveman-app/source-control-github/server/GitHubPullRequestProvider";
-import { gitLabProviderFailure } from "@caveman-app/source-control-gitlab/server/GitLabPullRequestProvider";
+import * as AzureDevOpsCli from "@ferryman/source-control-azure-devops/server/AzureDevOpsCli";
+import * as BitbucketApi from "@ferryman/source-control-bitbucket/server/BitbucketApi";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
+import * as GitLabCli from "@ferryman/source-control-gitlab/server/GitLabCli";
+import { azureDevOpsProviderFailure } from "@ferryman/source-control-azure-devops/server/AzureDevOpsPullRequestProvider";
+import { bitbucketProviderFailure } from "@ferryman/source-control-bitbucket/server/BitbucketPullRequestProvider";
+import { gitHubProviderFailure } from "@ferryman/source-control-github/server/GitHubPullRequestProvider";
+import { gitLabProviderFailure } from "@ferryman/source-control-gitlab/server/GitLabPullRequestProvider";
 
 const cause = new Error("redacted provider failure");
 

@@ -6,8 +6,8 @@ import {
   ProviderInstanceId,
   ServerSettingsError,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import * as Cache from "effect/Cache";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";

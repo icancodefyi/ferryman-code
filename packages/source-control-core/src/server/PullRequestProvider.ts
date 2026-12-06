@@ -37,8 +37,8 @@ import type {
   PullRequestUpdateMethod,
   PullRequestViewerPermissions,
   SourceControlProviderKind,
-} from "@caveman-app/protocol";
-import { SourceControlProviderKind as SourceControlProviderKindSchema } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { SourceControlProviderKind as SourceControlProviderKindSchema } from "@ferryman/protocol";
 
 /**
  * The one failure shape every provider reports, so the service can decide what a failure means

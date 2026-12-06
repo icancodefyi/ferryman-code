@@ -8,8 +8,8 @@ import { gunzipSync } from "node:zlib";
 import * as Effect from "effect/Effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@caveman-app/bug-report";
-import { BugReportOutbox, type ReportEnvironment } from "@caveman-app/bug-report/node";
+import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
+import { BugReportOutbox, type ReportEnvironment } from "@ferryman/bug-report/node";
 
 import type { AccountSession } from "../cloudLink/account.ts";
 import { makeBugReportSender } from "../bugReports/sender.ts";

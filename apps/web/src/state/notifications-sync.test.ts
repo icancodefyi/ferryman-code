@@ -1,6 +1,6 @@
 // Needs-you across computers: a chat on a Cloud computer or another Mac raises the notice, the title count and the
 // badge from Cloud's list as this runtime's own chats do, one notice per transition whichever source reports it.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { mergeNewer, needsYouCount, noticesBetween, titleFor } from "./notifications.ts";
 import type { ChatListSnapshot } from "./sync/chat-list.ts";

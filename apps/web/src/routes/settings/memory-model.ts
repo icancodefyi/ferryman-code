@@ -1,5 +1,5 @@
 // The notes list's grouping and labels, kept out of the component so they are tested.
-import type { MemoryNote } from "@caveman-app/session-protocol";
+import type { MemoryNote } from "@ferryman/session-protocol";
 
 export type ScopeFilter = "all" | "me" | "project";
 

@@ -1,8 +1,8 @@
 // The Chief on Codex: Codex gets the Chief's prompt as its base instructions, the Chief's tools as dynamic tools, no
 // tool, server, hook, skill or memory of its own, a read-only sandbox under approval "never", and each tool call runs
 // as the Chief's thread inside its current app run.
-import type { ChiefProfile } from "@caveman-app/engine-core/server/ChiefSessions";
-import { ThreadId } from "@caveman-app/protocol";
+import type { ChiefProfile } from "@ferryman/engine-core/server/ChiefSessions";
+import { ThreadId } from "@ferryman/protocol";
 import { expect, test } from "vitest";
 
 import {

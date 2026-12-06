@@ -5,9 +5,9 @@
 // (Cursor and the rest) opens its connect form, "An API key" opens the Caveman engine's source picker, and a plan is
 // last, where this person may buy one.
 
-import type { EngineDescriptor, EngineProvider } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
+import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
 import { useState, type ReactNode } from "react";
 import { UnlockButton } from "../../components/UnlockPlans.tsx";
 import type { PlanColumn } from "../../components/unlock-model.ts";

@@ -7,7 +7,7 @@
 // without the log at all (`absent`: an older Cloud); and one that ignores the wait and carries the whole log again at
 // once, numbered as before (`replay`); and a read Cloud answers late (`stall`: the answer it took when the read came,
 // delivered only on `release`, as a Mac that slept with a read out gets it after it wakes).
-import { statementId, verifyStatement } from "@caveman-app/session-protocol";
+import { statementId, verifyStatement } from "@ferryman/session-protocol";
 
 export interface TestDeviceRow {
   readonly seq: number;

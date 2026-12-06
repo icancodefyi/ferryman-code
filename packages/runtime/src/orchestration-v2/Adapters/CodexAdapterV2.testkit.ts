@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.testkit.ts @ ab3a3cd1.
-import * as OtelEnvironment from "@caveman-app/shared/otelEnvironment";
-import { DEFAULT_SIGNAL_EXPORT } from "@caveman-app/shared/observability";
+import * as OtelEnvironment from "@ferryman/shared/otelEnvironment";
+import { DEFAULT_SIGNAL_EXPORT } from "@ferryman/shared/observability";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { type ProviderReplayTranscript } from "@caveman-app/protocol";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import type * as CodexError from "@caveman-app/codex-app-server/errors";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
+import { type ProviderReplayTranscript } from "@ferryman/protocol";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import type * as CodexError from "@ferryman/codex-app-server/errors";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -16,12 +16,12 @@ import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "../../config.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { ProviderAdapterDriverCreateError } from "@caveman-app/engine-core/server/adapterDriver";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { ProviderAdapterDriverCreateError } from "@ferryman/engine-core/server/adapterDriver";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import * as CodexAdapterV2 from "./CodexAdapterV2.ts";
 
 export class CodexReplayTranscriptDecodeError extends Schema.TaggedError<CodexReplayTranscriptDecodeError>()(

@@ -1,7 +1,7 @@
 // Crash reports from the runtime (docs/): an RPC
 // handler's defect and an uncaught exception or rejection, with its stack, to
 // Caveman's crash service (Sentry), scrubbed here by the problem report rules
-// (@caveman-app/bug-report/crash) before anything is written or sent.
+// (@ferryman/bug-report/crash) before anything is written or sent.
 //
 // Every report is written whole and at once into a spool folder (a dying
 // process finishes a write, not a request). Under the desktop app the app
@@ -26,7 +26,7 @@ import {
   CRASH_REDACTION_VERSION,
   scrubCrashEvent,
   telemetryOffByEnv,
-} from "@caveman-app/bug-report/crash";
+} from "@ferryman/bug-report/crash";
 import {
   captureException,
   createStackParser,

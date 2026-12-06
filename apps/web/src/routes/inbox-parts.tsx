@@ -1,7 +1,7 @@
 // The inbox's rows, shared by the Chief's Running rail: a stack header, a
 // queue row weighted by what it asks of you, and the one glyph a quiet row ends on.
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type ReactNode } from "react";
 import { relativeTime } from "../components/Transcript.tsx";
 import { EngineMark } from "../components/transcript/marks.tsx";
@@ -12,7 +12,7 @@ import { rowLine, type InboxRow, type SpendRow, type Stack, type StackId } from 
 import { ContextMeter, Peek } from "./inbox-vitals.tsx";
 import { ChatPrMarks } from "./review/parts.tsx";
 import "./inbox.css";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const age = (since: string) => relativeTime(since).replace(" ago", "").replace("just now", "now");
 

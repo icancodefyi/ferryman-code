@@ -9,8 +9,8 @@ import type {
   EngineDescriptor,
   EngineProvider,
   PrSummary,
-} from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+} from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { createElement, type ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import { expect, test } from "vitest";

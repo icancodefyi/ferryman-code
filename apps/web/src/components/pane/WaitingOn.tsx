@@ -1,5 +1,5 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState } from "react";
 import { MARK } from "../../panels/agents/states.ts";
 import { clock, newestActivity, type AtWork } from "../../state/now.ts";

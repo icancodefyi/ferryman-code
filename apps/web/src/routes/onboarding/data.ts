@@ -1,9 +1,9 @@
 // What the first run asks the runtime for, each in one small hook: GitHub as this runtime sees it, the account's
 // plan and offer, and what Claude Code, Codex and Cursor have to bring over.
 
-import type { AccountSummary, Result } from "@caveman-app/session-protocol";
+import type { AccountSummary, Result } from "@ferryman/session-protocol";
 import { useCallback, useEffect, useState } from "react";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { openSoon } from "../../panels/browser/BrowserBar.tsx";
 import type { ImportSource } from "./model.ts";

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/sourceControl/SourceControlProviderRegistry.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -12,18 +12,18 @@ import * as Stream from "effect/Stream";
 import {
   SourceControlProviderError,
   type SourceControlProviderDiscoveryItem,
-} from "@caveman-app/protocol";
-import { detectSourceControlProviderFromRemoteUrl } from "@caveman-app/shared/sourceControl";
+} from "@ferryman/protocol";
+import { detectSourceControlProviderFromRemoteUrl } from "@ferryman/shared/sourceControl";
 
 import * as BuiltInDrivers from "./builtInDrivers.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   probeSourceControlProvider,
   refineUnknownRemoteProvider,
   type SourceControlProviderDiscoverySpec,
   type UnknownRemoteVerdict,
-} from "@caveman-app/source-control-core/server/discovery";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
+} from "@ferryman/source-control-core/server/discovery";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";

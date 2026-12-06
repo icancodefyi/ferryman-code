@@ -7,7 +7,7 @@ import {
   type UsageDay,
   type UsageProviderKind,
   UsageSummary,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 import * as Schema from "effect/Schema";
 

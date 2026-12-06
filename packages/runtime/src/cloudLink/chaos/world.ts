@@ -31,8 +31,8 @@ import {
   type SessionEvent,
   type SocketFactory,
   type TokenSource,
-} from "@caveman-app/session-protocol";
-import { connectDirect, type RtcPeerConstructor } from "@caveman-app/session-protocol/direct";
+} from "@ferryman/session-protocol";
+import { connectDirect, type RtcPeerConstructor } from "@ferryman/session-protocol/direct";
 import { RTCPeerConnection } from "node-datachannel/polyfill";
 import { WebSocketServer, type WebSocket } from "ws";
 

@@ -7,17 +7,17 @@
 // the checkouts found here) and a GitHub repository (a link or owner/name,
 // above your repositories). Picking a repository that is not a project yet
 // adds it (a GitHub-only one is cloned, or linked to the checkout already here).
-import type { Project, ProjectCandidate, Result } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { clickOrigin } from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { fadeEdges, useFadeEdges } from "@caveman-app/ui/components/menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { modalMotion, overlayMotion } from "@caveman-app/ui/motion";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { Project, ProjectCandidate, Result } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { clickOrigin } from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { fadeEdges, useFadeEdges } from "@ferryman/ui/components/menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { modalMotion, overlayMotion } from "@ferryman/ui/motion";
+import { cn } from "@ferryman/ui/lib/cn";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Add01Icon, Icon, RefreshCwIcon, Search01Icon, Tick02Icon, Folder01Icon, FolderOpenIcon } from "@caveman-app/ui/icons/huge";
+import { Add01Icon, Icon, RefreshCwIcon, Search01Icon, Tick02Icon, Folder01Icon, FolderOpenIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { useSearchParams } from "react-router";
 import { formatChord, isComposing } from "../panels/chrome.tsx";
@@ -26,8 +26,8 @@ import { requestId, useRuntimeClient, useRuntimeSelector } from "../state/runtim
 import { RepoMark } from "./ChiefRepos.tsx";
 import { cloneWay, GH_LOGIN, type CloneWay } from "./clone-error.ts";
 import { ago, answers, candidatesFor, candidateSections, parentLabel, parseAddQuery, readAddField, tildify, type AddFrom } from "./project-candidates.ts";
-import { touchScreen } from "@caveman-app/ui/lib/touch";
-import { resolvePastedPath } from "@caveman-app/shared/path";
+import { touchScreen } from "@ferryman/ui/lib/touch";
+import { resolvePastedPath } from "@ferryman/shared/path";
 
 /** A project's mark, as in the queue: GitHub's when it lives there, else a folder. */
 export function ProjectBadge({ github, size = 14 }: { github: boolean; size?: number }) {

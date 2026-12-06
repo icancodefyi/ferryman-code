@@ -2,12 +2,12 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
-import { NonNegativeInt, TextGenerationError } from "@caveman-app/protocol";
+import { NonNegativeInt, TextGenerationError } from "@ferryman/protocol";
 import type { OpenCodeSettings } from "../settings.ts";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
 

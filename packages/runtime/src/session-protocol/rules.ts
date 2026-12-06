@@ -29,7 +29,7 @@ import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { EngineId, RuleInfo } from "@caveman-app/session-protocol";
+import type { EngineId, RuleInfo } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { openNoFollow } from "../openNoFollow.ts";

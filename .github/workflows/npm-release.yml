@@ -91,7 +91,7 @@ jobs:
       - name: Pack and smoke
         env:
           CAVEMAN_APP_VERSION: ${{ inputs.version }}
-        run: pnpm --filter @caveman-app/runtime pack:npm "$RUNNER_TEMP/npm" --smoke
+        run: pnpm --filter @ferryman/runtime pack:npm "$RUNNER_TEMP/npm" --smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: npm-${{ matrix.platform }}

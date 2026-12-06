@@ -7,7 +7,7 @@
 // control-api's chats_start_test.go.
 import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { relayWire, replyOn } from "../session-protocol/devices.testkit.ts";

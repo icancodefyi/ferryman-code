@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/httpCors.ts @ ab3a3cd1.
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@caveman-app/protocol";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@ferryman/protocol";
 
 export const browserApiCorsAllowedMethods = ["GET", "POST", "OPTIONS"] as const;
 export const browserApiCorsAllowedHeaders = [

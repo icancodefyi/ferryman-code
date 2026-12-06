@@ -10,11 +10,11 @@
 // Around each change, the unchanged lines open on demand (pr.file, read once a reader asks); code that moved shows as
 // a move (moves.ts); a clicked name lights up everywhere it appears and says where it is defined (SymbolNav.tsx);
 // the host's line threads sit under their lines with replies, a resolve and a fix.
-import type { PrDetail, PrDiscussionItem, PrGuideStop } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { FileTypeIcon } from "@caveman-app/ui/icons/file-type";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { PrDetail, PrDiscussionItem, PrGuideStop } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { FileTypeIcon } from "@ferryman/ui/icons/file-type";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   Icon,
   ArrowDownFromLineIcon,
@@ -27,7 +27,7 @@ import {
   LinkSquare02Icon,
   MoreHorizontalIcon,
   Tick02Icon,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { commentKey, type LineComment } from "../../panels/diff/comments.ts";
 import { DiffRows, type Review } from "../../panels/diff/FileDiff.tsx";

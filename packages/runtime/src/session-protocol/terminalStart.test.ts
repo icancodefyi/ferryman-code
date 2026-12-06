@@ -5,8 +5,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { connect } from "@caveman-app/session-protocol";
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import { connect } from "@ferryman/session-protocol";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

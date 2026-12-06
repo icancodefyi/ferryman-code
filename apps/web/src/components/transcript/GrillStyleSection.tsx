@@ -1,7 +1,7 @@
 // The style page's Grill mode section (#/style): the real round card, its
 // answered fold, the finish card and the composer with Grill on, on fixture
 // data. The waiting round answers for real: send it and it folds.
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { useMemo, useState, type ReactNode } from "react";
 import { answerText, type AskReply } from "../../state/grill.ts";
 import { RuntimeFixture, useRuntime } from "../../state/runtime.tsx";

@@ -1,5 +1,5 @@
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
@@ -12,8 +12,8 @@ import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubSourceControlProvider from "@caveman-app/source-control-github/server/GitHubSourceControlProvider";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubSourceControlProvider from "@ferryman/source-control-github/server/GitHubSourceControlProvider";
 
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";

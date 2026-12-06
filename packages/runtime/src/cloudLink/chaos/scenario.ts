@@ -7,7 +7,7 @@
 // - every device's list converges to Cloud's;
 // - no view hangs (each ends in data or a stated reason within a bound);
 // - nothing a device showed was replaced at the same epoch (only an epoch change may replace it).
-import { queuedCallFields, type Client, type SessionEvent } from "@caveman-app/session-protocol";
+import { queuedCallFields, type Client, type SessionEvent } from "@ferryman/session-protocol";
 
 import { createReady, MODEL, until } from "../../session-protocol/testHarness.ts";
 import { eventKey, journalOf, loadWebSync, loseWalTail, PERSON, REPO, rng, sleep, type Device, type Rng, type RuntimeProc, type View, type World } from "./world.ts";

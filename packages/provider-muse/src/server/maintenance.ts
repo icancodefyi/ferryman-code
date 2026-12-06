@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-muse/src/server/maintenance.ts @ 13aa882c22.
-import { ProviderDriverKind, type ServerProvider } from "@caveman-app/protocol";
-import { compareSemverVersions } from "@caveman-app/shared/semver";
+import { ProviderDriverKind, type ServerProvider } from "@ferryman/protocol";
+import { compareSemverVersions } from "@ferryman/shared/semver";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
@@ -13,9 +13,9 @@ import {
   makeProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilities,
   type ProviderMaintenanceCapabilitiesResolver,
-} from "@caveman-app/engine-core/server/maintenanceResolver";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import { parseGenericCliVersion } from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/maintenanceResolver";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import { parseGenericCliVersion } from "@ferryman/engine-core/server/snapshotProbe";
 
 const DRIVER = ProviderDriverKind.make("muse");
 const MUSE_CHANNELS = new Set(["muse-stable", "muse-canary"]);

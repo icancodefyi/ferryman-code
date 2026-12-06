@@ -11,8 +11,8 @@ import * as Path from "effect/Path";
 import * as ServerConfig from "../config.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import * as GitHubChangeRequestTemplate from "@caveman-app/source-control-github/server/gitHubChangeRequestTemplate";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import * as GitHubChangeRequestTemplate from "@ferryman/source-control-github/server/gitHubChangeRequestTemplate";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 const SINGLE_TEMPLATE_PATHS = [
   ".github/pull_request_template.md",

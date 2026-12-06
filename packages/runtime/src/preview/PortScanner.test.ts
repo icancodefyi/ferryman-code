@@ -9,9 +9,9 @@ import {
   CONFIGURED_LOCAL_SERVER_URLS_MAX_ITEMS,
   PREVIEW_URL_MAX_LENGTH,
   type DiscoveredLocalServer,
-} from "@caveman-app/protocol";
-import * as ProcessGroup from "@caveman-app/engine-core/server/processGroup";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as ProcessGroup from "@ferryman/engine-core/server/processGroup";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Cause from "effect/Cause";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as Clock from "effect/Clock";
@@ -31,7 +31,7 @@ import { FetchHttpClient } from "effect/http";
 import * as ProcessRunner from "../processRunner.ts";
 import * as PortScanner from "./PortScanner.ts";
 
-vi.mock("@caveman-app/engine-core/server/processGroup", { spy: true });
+vi.mock("@ferryman/engine-core/server/processGroup", { spy: true });
 
 const processProbeFailure: ProcessRunner.ProcessRunner["Service"]["run"] = (input) =>
   Effect.fail(

@@ -2,7 +2,7 @@
 //: one press turns sync on, or dismiss, and either answer ends it for good. It
 // writes the answer the sync dialog and Settings > Computers write (syncAnswer: sync_chats, and Remote control with it),
 // and it never shows beside the dialog or while a chat runs. Sync stays a setting: Settings > Computers has the switch.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useState } from "react";
 import { useSaveSettings } from "../routes/settings/rows.tsx";
 import { CLOUD_HOSTED, useRuntimeSelector } from "../state/runtime.tsx";

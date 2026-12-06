@@ -6,7 +6,7 @@
  * server provides this one service; everything a provider needs from its
  * environment (directories, server settings, background demand, attachment
  * files) goes through it, so a provider package depends only on
- * `@caveman-app/engine-core` and its own protocol code.
+ * `@ferryman/engine-core` and its own protocol code.
  *
  * @module provider-core/server/host
  */
@@ -15,7 +15,7 @@ import type {
   ChatAttachment,
   ServerSettings,
   ServerSettingsError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as Option from "effect/Option";
@@ -126,4 +126,4 @@ export class ProviderHost extends Context.Service<
       bindingId: string,
     ) => Effect.Effect<ProviderCredentials>;
   }
->()("@caveman-app/engine-core/server/ProviderHost") {}
+>()("@ferryman/engine-core/server/ProviderHost") {}

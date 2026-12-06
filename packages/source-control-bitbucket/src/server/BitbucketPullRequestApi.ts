@@ -20,10 +20,10 @@ import type {
   PullRequestReviewThread,
   PullRequestReviewVerdict,
   PullRequestReviewerCandidateList,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as BitbucketApi from "./BitbucketApi.ts";
-import { parseDiffFileRevisions } from "@caveman-app/source-control-core/server/diffFileRevisions";
+import { parseDiffFileRevisions } from "@ferryman/source-control-core/server/diffFileRevisions";
 import {
   buildChecks,
   buildReviewThreads,
@@ -41,7 +41,7 @@ import {
   type BitbucketPullRequest,
   type BitbucketRawComment,
 } from "./bitbucketPullRequestJson.ts";
-import type { ProviderListCursor } from "@caveman-app/source-control-core/server/PullRequestProvider";
+import type { ProviderListCursor } from "@ferryman/source-control-core/server/PullRequestProvider";
 
 export class BitbucketPullRequestReadError extends Schema.TaggedError<BitbucketPullRequestReadError>()(
   "BitbucketPullRequestReadError",
@@ -294,7 +294,7 @@ export class BitbucketPullRequestApi extends Context.Service<
       readonly resolved: boolean;
     }) => Effect.Effect<void, BitbucketPullRequestApiError>;
   }
->()("@caveman-app/source-control-bitbucket/server/BitbucketPullRequestApi") {}
+>()("@ferryman/source-control-bitbucket/server/BitbucketPullRequestApi") {}
 
 function repositorySegments(
   repository: string,

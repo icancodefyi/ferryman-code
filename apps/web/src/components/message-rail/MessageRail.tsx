@@ -9,11 +9,11 @@
 // A card beside the mark previews the message and the reply, with a bookmark
 // (kept per session in localStorage). Click or Enter scrolls to the message.
 // One tab stop; Up/Down move, B bookmarks.
-import { cn } from "@caveman-app/ui/lib/cn";
-import { useStableCallback } from "@caveman-app/ui/lib/use-stable-callback";
+import { cn } from "@ferryman/ui/lib/cn";
+import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { Icon } from "../transcript/marks.tsx";
-import { Bookmark01Icon } from "@caveman-app/ui/icons/huge";
+import { Bookmark01Icon } from "@ferryman/ui/icons/huge";
 
 export interface RailMessage {
   readonly id: string;

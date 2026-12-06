@@ -3,8 +3,8 @@ import type {
   OrchestrationV2ConversationMessage,
   OrchestrationV2Run,
   ThreadId,
-} from "@caveman-app/protocol";
-import { threadMessageEnvelope } from "@caveman-app/shared/threadMessageEnvelope";
+} from "@ferryman/protocol";
+import { threadMessageEnvelope } from "@ferryman/shared/threadMessageEnvelope";
 import * as Effect from "effect/Effect";
 
 import { messageStaysInRun } from "../mcp/delegationPolicy.ts";

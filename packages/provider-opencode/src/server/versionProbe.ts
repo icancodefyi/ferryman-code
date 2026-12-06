@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/versionProbe.ts @ 13aa882c22; perf from c59ab7d92a, 502ce3cf65.
-import { parseSemver } from "@caveman-app/shared/semver";
+import { parseSemver } from "@ferryman/shared/semver";
 import * as Cache from "effect/Cache";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -10,7 +10,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
-import { parseGenericCliVersion } from "@caveman-app/engine-core/server/snapshotProbe";
+import { parseGenericCliVersion } from "@ferryman/engine-core/server/snapshotProbe";
 
 export interface ProbedOpenCode {
   readonly generation: "v1" | "v2";

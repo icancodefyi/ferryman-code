@@ -30,7 +30,7 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { allowStatementFor, deviceCode, helloPayload, SessionProtocolError, signCall, signMove, signStatement, signStop, statementId, verifyPairAnswer, type DeviceKey, type SessionEvent } from "@caveman-app/session-protocol";
+import { allowStatementFor, deviceCode, helloPayload, SessionProtocolError, signCall, signMove, signStatement, signStop, statementId, verifyPairAnswer, type DeviceKey, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, expect, test } from "vitest";
 
 import { testDevice } from "../session-protocol/devices.testkit.ts";

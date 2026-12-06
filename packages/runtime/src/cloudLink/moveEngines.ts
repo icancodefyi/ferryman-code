@@ -21,8 +21,8 @@ import {
   type RuntimeMode,
   type ServerProvider,
   type ThreadId,
-} from "@caveman-app/protocol";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as DateTime from "effect/DateTime";
 
 import { conversationSummary } from "../orchestration-v2/ContextHandoffService.ts";

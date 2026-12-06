@@ -4,7 +4,7 @@
 // Nothing here wakes anything: a Mac that sleeps or a Cloud that sleeps is said so, in one line.
 //
 // Small on purpose, like seams.ts: Settings reads it, and nothing here loads the connection (link.ts fills it).
-import type { EngineDescriptor, Result } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Result } from "@ferryman/session-protocol";
 
 import { createStore, useSelector } from "../store/core";
 

@@ -2,8 +2,8 @@
 // browser (browser.state `dialog`). The page, and input sent to it, wait until
 // someone answers; only the window in control can.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
 import { useEffect, useState } from "react";
 import type { BrowserState, LiveSource } from "../live/source.ts";
 

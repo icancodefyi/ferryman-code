@@ -2,7 +2,7 @@
 import {
   threadPullRequestsOf,
   threadPullRequestKeysEqual,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 import {
   CommandId,
   OrchestratorMcpFailure,
@@ -12,15 +12,15 @@ import {
   type SourceControlProviderKind,
   type ThreadId,
   type ThreadPullRequestLink,
-} from "@caveman-app/protocol";
-import { changeRequestUrlFor, parseChangeRequestUrl } from "@caveman-app/shared/changeRequestUrl";
-import { sourceControlRepositorySelector } from "@caveman-app/shared/sourceControl";
+} from "@ferryman/protocol";
+import { changeRequestUrlFor, parseChangeRequestUrl } from "@ferryman/shared/changeRequestUrl";
+import { sourceControlRepositorySelector } from "@ferryman/shared/sourceControl";
 import {
   normalizeThreadPullRequestKey,
   resolveThreadPullRequestChains,
   threadPullRequestKeyOf,
   visibleThreadPullRequests,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

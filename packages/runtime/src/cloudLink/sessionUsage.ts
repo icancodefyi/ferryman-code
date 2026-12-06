@@ -3,7 +3,7 @@
 // (`budget_usd`) and is what the session object's `usage` sums; its answer says when the tree parked. A session's tree
 // is the workspace it runs as (an automation's: the workspaces its run's steps were adopted as) and every
 // delegate_task child under them. Only numbers and the model leave, as for This Mac's local usage.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import type { WorkspaceRecord } from "../session-protocol/store.ts";
 import type { SessionUsageEvent } from "./sessions.ts";

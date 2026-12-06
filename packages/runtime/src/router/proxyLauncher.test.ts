@@ -7,7 +7,7 @@ import * as http from "node:http";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { pickEnv } from "@caveman-app/shared/processEnv";
+import { pickEnv } from "@ferryman/shared/processEnv";
 import { afterEach, expect, test } from "vitest";
 
 import { AppProxy, type AppProxyCloud, appProxyEnv, ensureAppProxy, findCavemanBinary, findMcpBinary, findProxyBinary, privateHome, setAppProxyCloud, setAppProxyHome, writeProxyCloud } from "./proxyLauncher.ts";

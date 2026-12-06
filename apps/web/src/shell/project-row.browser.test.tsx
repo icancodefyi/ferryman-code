@@ -4,7 +4,7 @@
 // mark's place and + comes over the name's end; folded, the amber dot says a chat of it waits on you; a right-click or
 // the menu key opens the project's menu, with nothing of a Chief's in it; a long name fades out instead of an
 // ellipsis; and projects reorder by dragging their rows or with Alt+arrows.
-import type { ChiefItem, Project } from "@caveman-app/session-protocol";
+import type { ChiefItem, Project } from "@ferryman/session-protocol";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

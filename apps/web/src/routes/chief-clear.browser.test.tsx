@@ -2,7 +2,7 @@
 // the page to a fresh section headed with today and the time (no note goes to the Chief), what comes next shows under
 // it, the page opens cleared again, and Show earlier brings the earlier conversation back. Without /clear, a note
 // goes as before.
-import type { ChiefProfile } from "@caveman-app/session-protocol";
+import type { ChiefProfile } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

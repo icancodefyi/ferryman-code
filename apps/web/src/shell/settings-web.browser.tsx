@@ -4,8 +4,8 @@
 // answers what the pages ask of it. It checks what it draws, and prints PASS or what is missing.
 // /src/shell/settings-web.browser.html?view=<state> (?light for the light theme). States: opens | computers | general |
 // account | plan | models | models-open | models-empty | on-studio.
-import type { AccountSummary } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { AccountSummary } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

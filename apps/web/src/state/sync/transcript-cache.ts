@@ -1,7 +1,7 @@
 // Opened chats kept on the device by (session, epoch, cursor) (S8): reopening one paints it at once and resumes from
 // its cursor, so a phone on a slow link never downloads a long chat twice. Only a gap-free prefix of the journal is
 // kept; a new epoch replaces it. Bounded by bytes and chats, least recently used out first.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import type { Kv } from "./kv.ts";
 
 const PAGE = 256;

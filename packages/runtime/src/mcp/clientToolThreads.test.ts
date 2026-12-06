@@ -1,5 +1,5 @@
 // Custom tools reach every engine as the `client` MCP server, on the thread whose agent declares them only.
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { claudeClientMcp, claudeMcpQueryOverrides } from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";

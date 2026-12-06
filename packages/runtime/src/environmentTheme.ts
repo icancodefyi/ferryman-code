@@ -22,8 +22,8 @@ import {
   EnvironmentThemeFile,
   EnvironmentThemeId,
   environmentThemeFileHasColors,
-} from "@caveman-app/protocol";
-import { UNPUBLISHABLE_THEME_IDS } from "@caveman-app/shared/themePalettes";
+} from "@ferryman/protocol";
+import { UNPUBLISHABLE_THEME_IDS } from "@ferryman/shared/themePalettes";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";

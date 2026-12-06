@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/project/gitCloneProgress.ts @ ab3a3cd1.
-import type { ProjectCloneStage } from "@caveman-app/protocol";
+import type { ProjectCloneStage } from "@ferryman/protocol";
 
 export interface GitCloneProgressLine {
   readonly stage: ProjectCloneStage;

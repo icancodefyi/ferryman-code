@@ -1,6 +1,6 @@
 // The Settings sections, as words only: Settings.tsx draws them (each id has
 // its page there) and ⌘K finds them without loading any settings code.
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { matches } from "../../lib/search.ts";
 
 export interface SettingsSection {

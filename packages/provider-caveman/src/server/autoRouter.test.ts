@@ -1,6 +1,6 @@
 import * as http from "node:http";
 import type { AddressInfo } from "node:net";
-import type { RoutingCredentialSource } from "@caveman-app/engine-core/server/ProviderHost";
+import type { RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
 import { afterEach, describe, expect, it } from "vitest";
 import { autoPool, CloudAutoRouter, type AutoDecideInput } from "./autoRouter.ts";
 

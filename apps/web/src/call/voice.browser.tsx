@@ -6,8 +6,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
-import { Button } from "@caveman-app/ui/components/button";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import { Button } from "@ferryman/ui/components/button";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { SendKey } from "../components/SendKey.tsx";
 import { MicButton } from "../dictation/MicButton.tsx";
 import type { DictationPhase } from "../dictation/store.ts";

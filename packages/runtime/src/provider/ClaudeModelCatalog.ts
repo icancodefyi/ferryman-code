@@ -7,7 +7,7 @@ import {
   type ProviderOptionDescriptor,
   type ServerProviderModel,
   type ServerProviderUpdateRequiredModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { ModelInfo as ClaudeModelInfo } from "@anthropic-ai/claude-agent-sdk";
 import * as Option from "effect/Option";
 import {
@@ -15,8 +15,8 @@ import {
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
   readCustomModelEntries,
-} from "@caveman-app/shared/model";
-import { compareSemverVersions } from "@caveman-app/shared/semver";
+} from "@ferryman/shared/model";
+import { compareSemverVersions } from "@ferryman/shared/semver";
 
 import {
   type ClaudeCodeCompatibility,
@@ -24,8 +24,8 @@ import {
   decodeClaudeModelAdapter,
   decodeClaudeProfileAdapter,
 } from "./ClaudeModelManifest.ts";
-import * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
-import { modelsDevFacts, releasesOf } from "@caveman-app/engine-core/server/modelsDev";
+import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
+import { modelsDevFacts, releasesOf } from "@ferryman/engine-core/server/modelsDev";
 import { BUNDLED_MODEL_MANIFEST, resolveProviderCatalog } from "./ModelManifest.ts";
 
 const CLAUDE = ProviderDriverKind.make("claudeAgent");

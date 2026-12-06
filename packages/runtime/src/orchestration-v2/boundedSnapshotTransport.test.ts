@@ -22,9 +22,9 @@ import {
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
-import { boundedSnapshotProjection } from "@caveman-app/shared/orchestrationV2BoundedSnapshot";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
+import { boundedSnapshotProjection } from "@ferryman/shared/orchestrationV2BoundedSnapshot";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";

@@ -22,8 +22,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import type { PluginServer } from "@caveman-app/protocol";
-import type { ImportItem, ImportItemRef, ImportSource } from "@caveman-app/session-protocol";
+import type { PluginServer } from "@ferryman/protocol";
+import type { ImportItem, ImportItemRef, ImportSource } from "@ferryman/session-protocol";
 
 import { type CodexConfig, commandLine, readCodexConfig, setupHomes, shownUrl, type SetupHomes } from "../../session-protocol/setupScan.ts";
 import { KEY_FILE } from "../../cloudLink/profile.ts";

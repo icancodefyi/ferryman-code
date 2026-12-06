@@ -15,7 +15,7 @@ import {
   ProviderThreadId,
   ThreadId,
   CommandId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -27,7 +27,7 @@ import {
   makeSubagentConversationArtifacts,
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as AttachmentHistory from "./AttachmentHistory.ts";

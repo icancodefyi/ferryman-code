@@ -3,8 +3,8 @@
 // term.exit. A command's terminal ends with it, so its exit code is the
 // command's. Runs go through panels/terminal/run.ts.
 
-import type { ActionIcon, ProjectAction, Result } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { ActionIcon, ProjectAction, Result } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useCallback, useEffect, useState } from "react";
 import { requestId, useRuntimeClient } from "./runtime.tsx";
 

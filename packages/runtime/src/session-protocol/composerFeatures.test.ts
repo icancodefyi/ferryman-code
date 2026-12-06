@@ -7,7 +7,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -15,7 +15,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 import * as ServerSettings from "../serverSettings.ts";
 import { layerDenyAll } from "../plugins/CredentialBroker.ts";
 import * as PluginRegistry from "../plugins/PluginRegistry.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import { byTaskStart, grillModeRefusal } from "./handlers.ts";
 import { SkillWriter } from "./services.ts";
 import { normalizeSkill, writeSkill } from "./skills.ts";

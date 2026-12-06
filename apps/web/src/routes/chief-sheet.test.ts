@@ -3,7 +3,7 @@
 // compositionend (chrome.tsx isComposing). The sheet is the real ChiefSheet on a runtime that answers chief.list and
 // records chief.update.
 import { document, keydown, mount, settle, type } from "../shell/dom.test-support.ts";
-import type { ChiefProfile } from "@caveman-app/session-protocol";
+import type { ChiefProfile } from "@ferryman/session-protocol";
 import { createElement, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -11,7 +11,7 @@ import { RuntimeFixture, type RuntimeContextValue } from "../state/runtime.tsx";
 import { ChiefSheet } from "./chief-sheet.tsx";
 
 // The sheet's permission picker as a plain box: Radix Select builds DocumentFragments linkedom can't construct.
-vi.mock("@caveman-app/ui/components/select", async () => {
+vi.mock("@ferryman/ui/components/select", async () => {
   const { createElement: h } = await import("react");
   const box = (p: { children?: ReactNode }) => h("div", null, p.children);
   return {

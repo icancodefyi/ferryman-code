@@ -1,7 +1,7 @@
 // "?" anywhere outside a text field (Settings > Keyboard can rebind it), and
 // ⌘K's "Keyboard shortcuts" row: every shortcut as it is bound now, plus the
 // fixed composer and Chief keys the rebinding list leaves out.
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router";
 import { formatChord, IS_DESKTOP, isComposing, isTypingTarget, matchesChord } from "../panels/chrome.tsx";

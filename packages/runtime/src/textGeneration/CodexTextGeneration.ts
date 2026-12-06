@@ -13,25 +13,25 @@ import {
   DEFAULT_TEXT_GENERATION_REASONING_EFFORT,
   type ServerProviderModel,
   TextGenerationError,
-} from "@caveman-app/protocol";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/protocol";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 
 import { resolveAttachmentPath } from "../attachmentStore.ts";
 import * as ServerConfig from "../config.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { codexExecLaunchArgs, resolveCodexLaunchArgs } from "../provider/codexLaunchArgs.ts";
 import { routeCodexTextGeneration } from "../secrets/EngineEgress.ts";
 import { withEngineKey } from "../cloudLink/engineKeys.ts";
-import { EgressRoute } from "@caveman-app/engine-core/server/EgressRoute";
-import type { TextGenerationUsage } from "@caveman-app/engine-core/server/textGeneration";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+import { EgressRoute } from "@ferryman/engine-core/server/EgressRoute";
+import type { TextGenerationUsage } from "@ferryman/engine-core/server/textGeneration";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 import {
   normalizeCliError,
   toJsonSchemaObject,
-} from "@caveman-app/engine-core/server/textGenerationUtils";
-import { codexModelFamily, getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
+} from "@ferryman/engine-core/server/textGenerationUtils";
+import { codexModelFamily, getModelSelectionStringOptionValue } from "@ferryman/shared/model";
 import { getCodexServiceTierOptionValue } from "../codexModelOptions.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const CODEX_TIMEOUT_MS = 180_000;
 const CODEX_MCP_LIST_TIMEOUT_MS = 10_000;
@@ -132,7 +132,7 @@ export const makeCodexTextGeneration = Effect.fn("makeCodexTextGeneration")(func
   getModels: Effect.Effect<ReadonlyArray<ServerProviderModel>> = Effect.succeed([]),
   resolveRuntime?: Effect.Effect<
     import("../orchestration-v2/Adapters/CodexAdapterV2.ts").CodexEffectiveRuntime,
-    import("@caveman-app/protocol").ProviderSetupError,
+    import("@ferryman/protocol").ProviderSetupError,
     Scope.Scope
   >,
 ) {

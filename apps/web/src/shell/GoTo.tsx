@@ -25,12 +25,12 @@ import type {
   ChatSearchHit,
   ChatSearchPassage,
   ChatSearchResult,
-} from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { arriveMotion, overlayMotion, paletteMotion } from "@caveman-app/ui/motion";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { arriveMotion, overlayMotion, paletteMotion } from "@ferryman/ui/motion";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import {
   Icon,
   Archive02Icon,
@@ -44,7 +44,7 @@ import {
   PinIcon,
   PinOffIcon,
   Undo02Icon,
-} from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/icons/huge";
 import {
   useCallback,
   useEffect,
@@ -103,7 +103,7 @@ import { showWhatsNew } from "../whats-new/WhatsNew.tsx";
 import { showOpenSourceCredits } from "../components/OpenSourceCredits.tsx";
 import { baseName } from "../lib/paths.ts";
 import { reportProblem } from "../state/bug-report.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** What a row is: it picks the words its selected row shows at the right ("Open", "Switch to pane"). */
 type Kind = "new" | "chief" | "here" | "open" | "chat" | "page" | "action" | "setting";

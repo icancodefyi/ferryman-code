@@ -3,10 +3,10 @@
 // opens a terminal), a URL-ish query offers the browser first, and anything
 // else searches the workspace's files (fs.search).
 
-import { Popover, PopoverAnchor, PopoverContent } from "@caveman-app/ui/components/popover";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { menuDescription, menuHeading, menuItem } from "@caveman-app/ui/components/menu";
-import { Icon, CornerDownLeftIcon, Search01Icon, BrowserIcon } from "@caveman-app/ui/icons/huge";
+import { Popover, PopoverAnchor, PopoverContent } from "@ferryman/ui/components/popover";
+import { cn } from "@ferryman/ui/lib/cn";
+import { menuDescription, menuHeading, menuItem } from "@ferryman/ui/components/menu";
+import { Icon, CornerDownLeftIcon, Search01Icon, BrowserIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useId, useMemo, useRef, useState, type ComponentType, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useRuntimeClient } from "../state/runtime.tsx";
 import { formatChord, isComposing, Keycap } from "./chrome.tsx";

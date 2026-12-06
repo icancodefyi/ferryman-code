@@ -2,8 +2,8 @@
 // Check for updates), and What's new, the release notes the desktop shows after an update (releases/<version>.md), the
 // parts a phone uses, laid out as the desktop's What's new lays them: your companion with its club raised on a patch
 // of dithered floor, the version and date, the title, then numbered sections between hairlines.
-import { useCompanion } from "@caveman-app/ui/mascot/cast";
-import type { CastCharacter } from "@caveman-app/ui/mascot/poses";
+import { useCompanion } from "@ferryman/ui/mascot/cast";
+import type { CastCharacter } from "@ferryman/ui/mascot/poses";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { resetDemo } from "../../board/script";

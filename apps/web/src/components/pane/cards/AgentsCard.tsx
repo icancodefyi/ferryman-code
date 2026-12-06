@@ -1,6 +1,6 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { RunnerMark, runnerEdge, type Runner } from "@caveman-app/ui/components/runner-badge";
-import { Icon, ArrowRight01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { RunnerMark, runnerEdge, type Runner } from "@ferryman/ui/components/runner-badge";
+import { Icon, ArrowRight01Icon } from "@ferryman/ui/icons/huge";
 import { useState } from "react";
 import { MARK, type Mark } from "../../../panels/agents/states.ts";
 import { clock } from "../../../state/now.ts";

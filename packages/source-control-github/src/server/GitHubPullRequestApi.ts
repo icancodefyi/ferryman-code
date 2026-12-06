@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/source-control-github/src/server/GitHubPullRequestApi.ts @ ab3a3cd1; perf from 0ea5e5a53e.
-import { removeAgentCredits } from "@caveman-app/source-control-core/server/mergeMessage";
+import { removeAgentCredits } from "@ferryman/source-control-core/server/mergeMessage";
 import { KnownWorkflowRuns, makeChecksRevalidator } from "./gitHubConditionalChecks.ts";
 import { runGitHubStackAction, type GitHubStackActionError } from "./githubStackActions.ts";
 import * as Cache from "effect/Cache";
@@ -42,12 +42,12 @@ import {
   type PullRequestThreadCommentsResult,
   type PullRequestUpdateMethod,
   type PullRequestPreview,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 import * as GitHubApi from "./GitHubApi.ts";
 import { readGraphQlPages } from "./githubGraphQl.ts";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import {
   ACTOR_AVATARS_GRAPHQL_QUERY,
   ADD_REACTION_GRAPHQL_MUTATION,
@@ -135,7 +135,7 @@ import {
 import type {
   ProviderChangeRequestSummary,
   ProviderListCursor,
-} from "@caveman-app/source-control-core/server/PullRequestProvider";
+} from "@ferryman/source-control-core/server/PullRequestProvider";
 
 /**
  * Names the read that produced unusable output, so a failure reports the call it came from
@@ -884,7 +884,7 @@ export class GitHubPullRequestApi extends Context.Service<
       readonly body: string;
     }) => Effect.Effect<void, GitHubPullRequestApiError>;
   }
->()("@caveman-app/source-control-github/server/GitHubPullRequestApi") {}
+>()("@ferryman/source-control-github/server/GitHubPullRequestApi") {}
 
 /**
  * The GraphQL API takes owner and name as separate arguments, so `owner/repo` is split here.

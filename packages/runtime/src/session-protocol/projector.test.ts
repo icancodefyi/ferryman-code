@@ -1,9 +1,9 @@
 // message.done names the workspace whose agent wrote a user-role message.
-import type { OrchestrationV2DomainEvent } from "@caveman-app/protocol";
+import type { OrchestrationV2DomainEvent } from "@ferryman/protocol";
 import { DateTime } from "effect";
 import { describe, expect, test } from "vitest";
 
-import type { WorkspaceActivity } from "@caveman-app/session-protocol";
+import type { WorkspaceActivity } from "@ferryman/session-protocol";
 
 import { claudeTurnWebSearches, normalizeClaudeTurnTokenUsage } from "../provider/ClaudeTurnTokenUsage.ts";
 

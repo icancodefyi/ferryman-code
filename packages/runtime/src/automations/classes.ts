@@ -2,7 +2,7 @@
 // here to a model the engine runs, within the provider family of the engine's own model so a class
 // never moves work to another vendor or key. One table for chat subagents and automation steps.
 // A family the table doesn't know resolves no class: the caller keeps the engine's default and says so.
-import type { ServerProvider } from "@caveman-app/protocol";
+import type { ServerProvider } from "@ferryman/protocol";
 
 export const MODEL_CLASSES = ["fast", "base", "frontier"] as const;
 export type ModelClass = (typeof MODEL_CLASSES)[number];

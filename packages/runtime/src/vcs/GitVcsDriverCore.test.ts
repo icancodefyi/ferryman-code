@@ -3,8 +3,8 @@
 import * as NodeFS from "node:fs";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 import { assert, it, describe } from "@effect/vitest";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
@@ -35,8 +35,8 @@ import {
   type ReviewDiffFileContentsInput,
   type ReviewDiffPreviewResult,
   type WorktreeSubmodules,
-} from "@caveman-app/protocol";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+} from "@ferryman/protocol";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 import * as ServerConfig from "../config.ts";
 import { gitCommandDuration } from "../observability/Metrics.ts";
 import {

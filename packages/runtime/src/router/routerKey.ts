@@ -7,8 +7,8 @@
 // of the person's the credential rule leaves on such a computer (cloud-computers CONTRACT §2), so Auto asks with it
 // there and nothing else is brought in. The policy stays in Cloud either way: an ask names what is connected and gets
 // back one model and an effort.
-import type { CreditsCredentialSource, RoutingCredentialSource } from "@caveman-app/engine-core/server/ProviderHost";
-import { gatewayOf } from "@caveman-app/provider-caveman/server";
+import type { CreditsCredentialSource, RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
+import { gatewayOf } from "@ferryman/provider-caveman/server";
 import { accountCall, freshSession, type AccountStore } from "../cloudLink/account.ts";
 import { cloudGateway } from "../cloudLink/hosted.ts";
 import { appProxyTokens } from "./proxyLauncher.ts";

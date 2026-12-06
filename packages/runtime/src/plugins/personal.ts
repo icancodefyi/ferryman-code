@@ -8,7 +8,7 @@
  *
  * @module plugins/personal
  */
-import { ENV_VAR_NAME, HEADER_NAME, PluginServer } from "@caveman-app/protocol";
+import { ENV_VAR_NAME, HEADER_NAME, PluginServer } from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

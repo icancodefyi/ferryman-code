@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/toolOutputImageBytes.ts @ ab3a3cd1.
-import type { OrchestrationV2TurnItem } from "@caveman-app/protocol";
+import type { OrchestrationV2TurnItem } from "@ferryman/protocol";
 import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   readToolOutputImage,
   toolOutputImageBlocks,
-} from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/toolOutput";
 
 const IMAGE_MIME_KEYS = ["mimeType", "mime_type", "media_type", "type"] as const;
 const IMAGE_BODY_KEYS = new Set(["data", "blob", "base64"]);

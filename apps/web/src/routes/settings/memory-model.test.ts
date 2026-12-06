@@ -1,4 +1,4 @@
-import type { MemoryNote } from "@caveman-app/session-protocol";
+import type { MemoryNote } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { groupNotes, repoLabel } from "./memory-model.ts";

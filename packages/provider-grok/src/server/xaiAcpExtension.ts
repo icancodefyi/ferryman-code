@@ -1,16 +1,16 @@
 // Ported from T3 Code (MIT), packages/provider-grok/src/server/xaiAcpExtension.ts @ 13aa882c22.
-import type { ProviderUserInputAnswers, UserInputQuestion } from "@caveman-app/protocol";
+import type { ProviderUserInputAnswers, UserInputQuestion } from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
-import * as EffectAcpErrors from "@caveman-app/effect-acp/errors";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
+import * as EffectAcpErrors from "@ferryman/effect-acp/errors";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
 
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import type { AcpToolCallState } from "@caveman-app/provider-acp/server/runtimeModel";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import type { AcpToolCallState } from "@ferryman/provider-acp/server/runtimeModel";
 
 const xAiStopReasonMissingMetaKey = "xAiStopReasonMissing";
 export const xAiRateLimitedErrorCode = -32003;

@@ -6,9 +6,9 @@ import type {
   ServerProviderAuth,
   ServerProviderModel,
   ServerProviderState,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { CursorSettings } from "../settings.ts";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -21,7 +21,7 @@ import {
   buildServerProvider,
   providerModelsFromSettings,
   type ServerProviderDraft,
-} from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/snapshotProbe";
 import * as CursorSdkCatalog from "./CursorSdkCatalog.ts";
 
 const CURSOR_PRESENTATION = {

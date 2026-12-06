@@ -8,8 +8,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import type { PluginMcpServer } from "@caveman-app/engine-core/server/SessionPlugins";
-import { sequences } from "@caveman-app/model-check";
+import type { PluginMcpServer } from "@ferryman/engine-core/server/SessionPlugins";
+import { sequences } from "@ferryman/model-check";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

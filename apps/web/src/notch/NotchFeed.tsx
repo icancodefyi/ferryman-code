@@ -2,8 +2,8 @@
 // the person does on it, as it counts for the Dock badge (state/notifications.ts). The notch's own page only draws
 // (Notch.tsx): it holds no runtime endpoint. Mounted once in the shell; it renders nothing.
 
-import type { Client } from "@caveman-app/session-protocol/client";
-import { useBody, useCompanion } from "@caveman-app/ui/mascot/cast";
+import type { Client } from "@ferryman/session-protocol/client";
+import { useBody, useCompanion } from "@ferryman/ui/mascot/cast";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { rowLine } from "../routes/inbox-model.ts";

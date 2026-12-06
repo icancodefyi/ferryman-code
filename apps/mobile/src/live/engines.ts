@@ -6,7 +6,7 @@
 //
 // Pure: lists go in, the pickers' shapes and the words come out, so engines.test.ts pins them. Of the app, only
 // types are imported.
-import type { AccountConnection, EngineDescriptor } from "@caveman-app/session-protocol";
+import type { AccountConnection, EngineDescriptor } from "@ferryman/session-protocol";
 
 import type { CatalogEngine, CatalogModel, Level, ModelRef } from "../board/catalog";
 import { ENGINE_ID } from "./start.ts";

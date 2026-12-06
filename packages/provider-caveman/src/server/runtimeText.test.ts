@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest";
 
-import { CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS, CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@caveman-app/engine-core/server/runtimeInstructions";
+import { CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS, CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@ferryman/engine-core/server/runtimeInstructions";
 
 import { cavemanOrchestrationInstructions, isHarnessNote, runtimeInstructionBlocks, runtimeTextChoice } from "./runtimeText.ts";
 

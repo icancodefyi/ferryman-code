@@ -1,6 +1,6 @@
 // An engine with no Chief mode refuses a Chief's thread before its session opens, and fails closed when the host
 // can't place the thread; any other thread, or a host without the Chief, opens as it always did.
-import { ProviderDriverKind, ProviderSessionId, ThreadId } from "@caveman-app/protocol";
+import { ProviderDriverKind, ProviderSessionId, ThreadId } from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

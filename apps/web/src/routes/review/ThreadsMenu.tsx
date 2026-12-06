@@ -1,10 +1,10 @@
 // The bar's comments button (compact Review's): every line thread and comment on the pull request, open ones first, with
 // a search over who said what where. A line thread opens Files at its line; a comment without a line opens Discussion.
-import type { PrDiscussionItem } from "@caveman-app/session-protocol";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Comment01Icon } from "@caveman-app/ui/icons/huge";
+import type { PrDiscussionItem } from "@ferryman/session-protocol";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Comment01Icon } from "@ferryman/ui/icons/huge";
 import { useMemo, useState } from "react";
 import { rowAge } from "../../state/model.ts";
 import { readableBody } from "./model.ts";

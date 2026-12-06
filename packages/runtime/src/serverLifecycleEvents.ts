@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/serverLifecycleEvents.ts @ ab3a3cd1.
-import type { ServerLifecycleStreamEvent } from "@caveman-app/protocol";
+import type { ServerLifecycleStreamEvent } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

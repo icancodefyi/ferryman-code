@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/instanceEnvironment.ts @ ab3a3cd1.
-import type { ProviderInstanceEnvironment } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import type { ProviderInstanceEnvironment } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 
 import { expandHomePath } from "./pathExpansion.ts";

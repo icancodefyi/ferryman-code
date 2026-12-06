@@ -1,5 +1,5 @@
 // A chat that did not start in Cloud: one sentence of ours, and what failed underneath only behind Details.
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { expect, test } from "vitest";
 import { CloudError } from "../state/sync/cloud-api.ts";
 import { COULD_NOT_START, startFailure } from "./start-failure.ts";

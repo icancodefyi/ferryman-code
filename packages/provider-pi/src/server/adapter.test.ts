@@ -19,7 +19,7 @@ import {
   type OrchestrationV2ProviderThread,
   OrchestrationV2UserInputQuestion,
   type OrchestrationV2ProviderTurn,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -40,16 +40,16 @@ import * as TestClock from "effect/testing/TestClock";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { handoffBudget } from "@caveman-app/engine-core/server/handoffBudget";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
-import { toolOutputImages, compactDynamicToolOutput } from "@caveman-app/shared/toolOutput";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { handoffBudget } from "@ferryman/engine-core/server/handoffBudget";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { AgentScope } from "@ferryman/shared/AgentScope";
+import { toolOutputImages, compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 import {
   makePiAdapterV2,
   PiAdapterV2Driver,

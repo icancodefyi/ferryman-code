@@ -1,7 +1,7 @@
 // How the chaos order check reads a reversal from a chat's journal (scenario.ts ranIn and reversals): which ones the
 // runtime caused by design (a held queue), which one is CHAOS-20, and which ones are violations. Journals as the
 // runtime writes them in the runs that found each case, and the reviews' probes.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { judgeOrder, ranIn, reversals, type Holds, type Sent } from "./scenario.ts";
 

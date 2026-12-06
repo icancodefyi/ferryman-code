@@ -1,6 +1,6 @@
 // Names and levels, the plain text an outside agent reads (the question card, the digest, the transcript page, the
 // chat list), the image items a page holds, and chat_wait's once-only memory.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 
 import { NOW, engine, minutesAgo, workspace } from "./fixtures.testkit.ts";

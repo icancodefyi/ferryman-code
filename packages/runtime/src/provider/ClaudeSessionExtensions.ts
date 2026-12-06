@@ -16,8 +16,8 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
 import type { McpServerConfig, SdkPluginConfig, SettingSource } from "@anthropic-ai/claude-agent-sdk";
-import type { ClaudeAgentPluginOptions } from "@caveman-app/engine-core/server/SessionPlugins";
-import type { ThreadId } from "@caveman-app/protocol";
+import type { ClaudeAgentPluginOptions } from "@ferryman/engine-core/server/SessionPlugins";
+import type { ThreadId } from "@ferryman/protocol";
 import type * as Effect from "effect/Effect";
 
 export interface ClaudeSessionExtensions {

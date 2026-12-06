@@ -13,7 +13,7 @@ pull request.
 
 ```bash
 pnpm install
-pnpm --filter @caveman-app/desktop dev   # desktop + local runtime
+pnpm --filter @ferryman/desktop dev   # desktop + local runtime
 pnpm typecheck
 pnpm test
 pnpm lint

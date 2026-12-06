@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/toolkits/environment/handlers.ts @ ab3a3cd1.
-import { OrchestratorMcpFailure, type ServerSettings } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure, type ServerSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Environment from "../../../environment/ServerEnvironment.ts";
 import * as ThreadCommandExecutor from "../../../orchestration-v2/ThreadCommandExecutor.ts";

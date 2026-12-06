@@ -6,8 +6,8 @@
 // /src/shell/sign-in-once.browser.html?view=<state> (?light for the light theme). States: nothing | signed-out |
 // waiting | other-window | code | everywhere | open | used-up | used-up-alone | expiring | expired | off |
 // default-not-ready | cloud | cloud-empty | cloud-read-only | chat (the one line a chat in Cloud shows for each).
-import type { EngineAccount, EngineDescriptor } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

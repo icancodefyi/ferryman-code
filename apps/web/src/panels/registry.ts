@@ -5,7 +5,7 @@
 // import time. A persisted tab whose kind isn't registered (yet) renders a
 // quiet "unavailable" state instead of failing.
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useSyncExternalStore, type ComponentType, type LazyExoticComponent } from "react";
 import { setTabIdentity, type SurfaceKind, type SurfaceParams, type Tab, type TabIdentity } from "./store.ts";
 

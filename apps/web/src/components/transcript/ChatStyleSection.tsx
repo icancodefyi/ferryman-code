@@ -1,7 +1,7 @@
 // The style page's Chat section (#/style): the real transcript, artifact
 // cards, the artifact side panel and the message rail on illustrative items.
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { Conversation } from "@caveman-app/ui/ai/conversation";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { Conversation } from "@ferryman/ui/ai/conversation";
 import { useState } from "react";
 import { SessionModel } from "../../state/transcript.ts";
 import type { ToolItem, TranscriptItem } from "../../state/transcript-model.ts";

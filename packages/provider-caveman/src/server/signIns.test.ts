@@ -1,8 +1,8 @@
 /** Subscription sign-ins: their stored tokens, refreshes shared and stored back, and plan billing (their egress route: egress.test.ts). */
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterEach, vi } from "vitest";

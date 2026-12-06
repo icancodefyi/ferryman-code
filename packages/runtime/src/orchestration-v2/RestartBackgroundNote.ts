@@ -6,12 +6,12 @@ import type {
   OrchestrationV2Run,
   OrchestrationV2RunAttempt,
   OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   latestRootProviderFailure,
   runRanAfter,
-} from "@caveman-app/shared/orchestrationV2ThreadError";
-import { truncateCodeUnits } from "@caveman-app/shared/threadMessageEnvelope";
+} from "@ferryman/shared/orchestrationV2ThreadError";
+import { truncateCodeUnits } from "@ferryman/shared/threadMessageEnvelope";
 
 type Work = OrchestrationV2RestartCancelledBackgroundWork;
 type Attempt = Pick<OrchestrationV2RunAttempt, "id" | "runId">;

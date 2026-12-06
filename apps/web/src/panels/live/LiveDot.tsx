@@ -1,4 +1,4 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 
 /**
  * The agent is using this screen right now: a dot in the one blue ("here", where it works) with a ring pulsing out of

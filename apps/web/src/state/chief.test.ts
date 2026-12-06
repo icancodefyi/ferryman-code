@@ -3,7 +3,7 @@ import type {
   ChiefChangeSet,
   ChiefProfile,
   Result,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { workDocs, workGroups } from "../routes/chief/work-model.ts";

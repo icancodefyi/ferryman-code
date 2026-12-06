@@ -4,8 +4,8 @@
 // so the word slides out of the squircle; the chevron's arms swing upright and close into Stop's square. The kit's
 // `.key` draws them.
 import { useLayoutEffect, useRef, useState } from "react";
-import { Icon, SquareIcon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Icon, SquareIcon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 
 export type SendKeyMode = "idle" | "send" | "stop";
 

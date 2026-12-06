@@ -6,9 +6,9 @@
 // the calls the shell makes.
 // /src/shell/sync-ask.browser.html?view=<state> (?light for the light theme). States: ask | later | reopened |
 // turned-on | device | device-later | done-later | on-settings | to-settings | from-settings | round-trip. It checks what it draws, and prints PASS or what is missing.
-import type { CloudStatus, DeviceList, EngineDescriptor } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { CloudStatus, DeviceList, EngineDescriptor } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";

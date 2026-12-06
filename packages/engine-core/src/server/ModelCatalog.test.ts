@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/ModelCatalog.test.ts @ ab3a3cd1.
 import { assert, describe, it } from "@effect/vitest";
-import type { ServerProviderModel } from "@caveman-app/protocol";
+import type { ServerProviderModel } from "@ferryman/protocol";
 
 import * as ModelCatalog from "./ModelCatalog.ts";
 

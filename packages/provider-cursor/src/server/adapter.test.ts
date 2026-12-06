@@ -12,7 +12,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { CursorSettings } from "../settings.ts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -23,12 +23,12 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import {
   cursorMcpServers,
   cursorRuntimeAgentPolicy,

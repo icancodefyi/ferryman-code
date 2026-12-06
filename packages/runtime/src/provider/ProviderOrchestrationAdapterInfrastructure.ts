@@ -3,11 +3,11 @@ import * as Layer from "effect/Layer";
 
 import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
-import * as CursorAgentSdk from "@caveman-app/provider-cursor/server/CursorAgentSdk";
-import * as CursorSdk from "@caveman-app/provider-cursor/server/CursorSdk";
-import * as CursorKeychain from "@caveman-app/provider-cursor/server/CursorKeychain";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as CursorAgentSdk from "@ferryman/provider-cursor/server/CursorAgentSdk";
+import * as CursorSdk from "@ferryman/provider-cursor/server/CursorSdk";
+import * as CursorKeychain from "@ferryman/provider-cursor/server/CursorKeychain";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import * as EngineEgress from "../secrets/EngineEgress.ts";
 
 export type ProviderOrchestrationAdapterInfrastructure =

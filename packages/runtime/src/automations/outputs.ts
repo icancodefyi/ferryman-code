@@ -3,7 +3,7 @@
 // new ones; a pull request comes from the run's caveman/* branch, pushed after the diff is checked for
 // paths an automation may never change (SEMANTICS §13 rule 4). A manual run records exactly what it would
 // write (a dry run) until automation.run_apply.
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";

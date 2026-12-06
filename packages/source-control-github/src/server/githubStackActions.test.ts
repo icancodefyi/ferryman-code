@@ -9,7 +9,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Redacted from "effect/Redacted";
 import { ChildProcessSpawner } from "effect/process";
 import * as GitHubApi from "./GitHubApi.ts";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import { runGitHubStackAction as runStackAction } from "./githubStackActions.ts";
 
 /**

@@ -15,15 +15,15 @@ import {
   ProviderInstanceId,
   ThreadId,
   type OrchestrationV2DomainEvent,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import { vi } from "vitest";
-import * as ThreadFindText from "@caveman-app/shared/threadFindText";
+import * as ThreadFindText from "@ferryman/shared/threadFindText";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { textForClient } from "../secrets/ClientScrub.ts";

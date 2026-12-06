@@ -1,4 +1,4 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { beforeEach, expect, test, vi } from "vitest";
 import { legacyGenerated } from "./generated.ts";
 import {

@@ -3,7 +3,7 @@
 // worktree, and the server goes when the chat is archived and when the runtime stops.
 import * as fs from "node:fs";
 
-import { connect, type Workspace } from "@caveman-app/session-protocol";
+import { connect, type Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

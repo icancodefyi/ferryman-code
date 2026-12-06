@@ -8,8 +8,8 @@
  */
 // @effect-diagnostics nodeBuiltinImport:off -- Pure synchronous hashing keeps page matching bounded without a runtime dependency.
 import * as NodeCrypto from "node:crypto";
-import type { ThreadId } from "@caveman-app/protocol";
-import type { HtmlRenderReference } from "@caveman-app/shared/htmlRender";
+import type { ThreadId } from "@ferryman/protocol";
+import type { HtmlRenderReference } from "@ferryman/shared/htmlRender";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -53,7 +53,7 @@ export class McpProviderSessions extends Context.Service<
       reported?: HtmlRenderReference,
     ) => Effect.Effect<HtmlRenderReference | undefined>;
   }
->()("@caveman-app/engine-core/server/McpProviderSessions") {}
+>()("@ferryman/engine-core/server/McpProviderSessions") {}
 
 const matchingPageIndex = (
   kept: ReadonlyArray<KeptHtmlRender>,

@@ -7,7 +7,7 @@
  * real CLI. No model call is made, so it needs no login and no caveman-proxy,
  * and it runs in a throwaway CODEX_HOME. Skipped when `codex` is not on PATH.
  *
- *   pnpm --filter @caveman-app/runtime exec vitest run \
+ *   pnpm --filter @ferryman/runtime exec vitest run \
  *     src/orchestration-v2/Adapters/CodexAdapterV2.live.test.ts
  */
 import { spawnSync } from "node:child_process";
@@ -18,11 +18,11 @@ import * as NodePath from "node:path";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { CodexSettings, ProviderSessionId, ThreadId } from "@caveman-app/protocol";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { CodexSettings, ProviderSessionId, ThreadId } from "@ferryman/protocol";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

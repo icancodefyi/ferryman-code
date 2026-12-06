@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/startupAccess.ts @ ab3a3cd1.
 import * as NodeOS from "node:os";
 
-import { QrCode } from "@caveman-app/shared/qrCode";
+import { QrCode } from "@ferryman/shared/qrCode";
 import * as Effect from "effect/Effect";
 import { HttpServer } from "effect/http";
 

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/persistence/Errors.test.ts @ ab3a3cd1.
 import { assert, it } from "@effect/vitest";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";

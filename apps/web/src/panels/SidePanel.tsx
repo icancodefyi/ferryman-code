@@ -18,11 +18,11 @@
 // and in a narrow pane, the panel covers the pane, its bar standing in for
 // the chat's header.
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Add01Icon, ArrowShrink02Icon, Cancel01Icon, PanelRightIcon } from "@caveman-app/ui/icons/huge";
-import type { Workspace } from "@caveman-app/session-protocol";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Add01Icon, ArrowShrink02Icon, Cancel01Icon, PanelRightIcon } from "@ferryman/ui/icons/huge";
+import type { Workspace } from "@ferryman/session-protocol";
 import { Component, memo, Suspense, useEffect, useLayoutEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { useRuntimeClient } from "../state/runtime.tsx";
 import { BarButton, IS_DESKTOP, IS_MAC, isComposing, isTypingTarget, launchChord, matchesChord } from "./chrome.tsx";
@@ -44,7 +44,7 @@ import { liftDrag, registerDropTarget, type DragPayload } from "../panes/drag.ts
 import { ownsFocus } from "../panes/focus.ts";
 import { panes, windowTabs } from "../panes/store.ts";
 import { useTabNav } from "../shell/tab-nav.ts";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { arriveMotion } from "@ferryman/ui/motion";
 
 const MIN_WIDTH = 280;
 /** Room a tab with its name needs; with less a tab for each, the ones not in front fold to their icons. */

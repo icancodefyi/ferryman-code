@@ -3,7 +3,7 @@
 // from the runtime and words them here, as apps/web words them (panels/agents/states.ts builderRow, state/generated.ts).
 //
 // Pure, with only types from the protocol, so builders.test.ts pins every word and the runtime's tests can read it.
-import type { BuilderState, BuildersResult } from "@caveman-app/session-protocol";
+import type { BuilderState, BuildersResult } from "@ferryman/session-protocol";
 
 /** A builder's row: its one state in words, and the one colour that state has. */
 export interface BuilderWords {

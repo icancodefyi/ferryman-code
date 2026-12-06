@@ -2,17 +2,17 @@
 import {
   backgroundWorkHoldsCompletion,
   turnItemUpdateCanEndBackgroundWork,
-} from "@caveman-app/shared/orchestrationV2PendingBackgroundWork";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
-import { visibleThreadPullRequests } from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/orchestrationV2PendingBackgroundWork";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
+import { visibleThreadPullRequests } from "@ferryman/shared/threadPullRequests";
 import {
   CommandId,
   isOrchestrationV2WorkActive,
   type ThreadId,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ThreadShell,
-} from "@caveman-app/protocol";
-import { makeDrainableWorker } from "@caveman-app/shared/DrainableWorker";
+} from "@ferryman/protocol";
+import { makeDrainableWorker } from "@ferryman/shared/DrainableWorker";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -285,7 +285,7 @@ export class ThreadSettlementServiceV2 extends Context.Service<
   }
 >()("t3/orchestration-v2/ThreadSettlementService/ThreadSettlementServiceV2") {}
 
-function autoSettlementConfigured(settings: import("@caveman-app/protocol").ServerSettings): boolean {
+function autoSettlementConfigured(settings: import("@ferryman/protocol").ServerSettings): boolean {
   if (settings.sidebarAutoSettleOnMerge || settings.sidebarAutoSettleAfterDays !== null) {
     return true;
   }
@@ -299,7 +299,7 @@ function autoSettlementConfigured(settings: import("@caveman-app/protocol").Serv
 /** Identity of every settlement input, so unrelated settings edits do not trigger a sweep. */
 /** @internal Exported for tests. */
 export function autoSettlementSettingsKey(
-  settings: import("@caveman-app/protocol").ServerSettings,
+  settings: import("@ferryman/protocol").ServerSettings,
 ): string {
   return JSON.stringify([
     settings.sidebarAutoSettleOnMerge,

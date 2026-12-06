@@ -9,10 +9,10 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { withoutRuntimeEnv } from "@caveman-app/engine-core/server/instanceEnvironment";
-import type { McpClientId, McpClientStatus } from "@caveman-app/session-protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSpawnCommand, SpawnExecutableResolution, type ResolvedSpawnCommand } from "@caveman-app/shared/shell";
+import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
+import type { McpClientId, McpClientStatus } from "@ferryman/session-protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSpawnCommand, SpawnExecutableResolution, type ResolvedSpawnCommand } from "@ferryman/shared/shell";
 import * as Effect from "effect/Effect";
 
 import { withoutParentClaudeSession } from "../provider/Drivers/ClaudeHome.ts";

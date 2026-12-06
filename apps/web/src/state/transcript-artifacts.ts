@@ -7,10 +7,10 @@
 // Results are cached per item object, so a streaming snapshot only rescans
 // the item that changed.
 
-import { fenceAfter, type Fence } from "@caveman-app/ui/ai/fence";
-import { fenceTitle, languageName } from "@caveman-app/ui/ai/highlight";
-import { markdownImages, normalizeImageLinks } from "@caveman-app/ui/ai/markdown-images";
-import { readGeneratedImagePaths } from "@caveman-app/shared/imageGeneration";
+import { fenceAfter, type Fence } from "@ferryman/ui/ai/fence";
+import { fenceTitle, languageName } from "@ferryman/ui/ai/highlight";
+import { markdownImages, normalizeImageLinks } from "@ferryman/ui/ai/markdown-images";
+import { readGeneratedImagePaths } from "@ferryman/shared/imageGeneration";
 import { plainCommand } from "./tool-actions.ts";
 import { isImageGeneration } from "./image-generation.ts";
 import { pageOf } from "./html-render.ts";

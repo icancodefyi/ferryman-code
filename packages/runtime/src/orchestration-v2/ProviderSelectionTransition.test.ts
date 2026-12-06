@@ -5,10 +5,10 @@ import {
   type ModelSelection,
   type OrchestrationV2ProviderCapabilities,
   ProviderInstanceId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
-import { AcpProviderCapabilitiesV2 } from "@caveman-app/provider-acp/server/adapter";
-import { acpSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+import { AcpProviderCapabilitiesV2 } from "@ferryman/provider-acp/server/adapter";
+import { acpSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 
 const selection = (model: string, effort = "medium"): ModelSelection => ({
   instanceId: ProviderInstanceId.make("acp_test"),

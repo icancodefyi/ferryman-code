@@ -1,7 +1,7 @@
 // The ways in, one place for all of them: Add an MCP server, New skill, Add marketplace, Import a folder and Publish to
 // team. The bar's + menu, the empty page and any page open them through usePluginsDialogs(), so each lives once and
 // every way in looks the same. What another agent already has comes in from its own tab (Home.tsx), a switch at a time.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,9 +9,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { Icon, Add01Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { Icon, Add01Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
 import {
   createContext,
   use,

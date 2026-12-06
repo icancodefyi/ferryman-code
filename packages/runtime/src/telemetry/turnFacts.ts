@@ -7,7 +7,7 @@
 // prompt hashes, real ids and paths stay in the state.
 import { createHash } from "node:crypto";
 
-import type { SessionEvent, TurnFact } from "@caveman-app/session-protocol";
+import type { SessionEvent, TurnFact } from "@ferryman/session-protocol";
 
 /** A turn's fact as the fold fills it in (the wire's TurnFact without its outbox seq). */
 export type Fact = { -readonly [K in keyof Omit<TurnFact, "seq">]: TurnFact[K] };

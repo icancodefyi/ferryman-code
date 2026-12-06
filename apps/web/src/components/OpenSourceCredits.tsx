@@ -1,9 +1,9 @@
 // Open-source credits & third-party acknowledgments. Opened from Settings > General,
 // ⌘K, and Help > Open-Source Credits (apps/desktop/src/main.ts dispatches OPEN_EVENT).
-import { Button } from "@caveman-app/ui/components/button";
-import { clickOrigin } from "@caveman-app/ui/components/dialog";
-import { Icon, ArrowUpRight01Icon } from "@caveman-app/ui/icons/huge";
-import { modalMotion, overlayMotion } from "@caveman-app/ui/motion";
+import { Button } from "@ferryman/ui/components/button";
+import { clickOrigin } from "@ferryman/ui/components/dialog";
+import { Icon, ArrowUpRight01Icon } from "@ferryman/ui/icons/huge";
+import { modalMotion, overlayMotion } from "@ferryman/ui/motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";

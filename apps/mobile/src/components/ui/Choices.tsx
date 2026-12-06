@@ -136,7 +136,7 @@ function PairButton({ label, said, size, primary = false, onPress }: { label: st
 
 /**
  * A command set to break only where a reader would: at its spaces and after a "/", never inside a token at a hyphen
- * ("@caveman-app/" may end a line; "react-native-keyboard-controller" never splits).
+ * ("@ferryman/" may end a line; "react-native-keyboard-controller" never splits).
  */
 export function breakable(command: string): string {
   // A word joiner after each hyphen takes away the break the browser and CoreText would make there; a zero-width space

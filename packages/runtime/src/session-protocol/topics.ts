@@ -1,7 +1,7 @@
 // Workspace.topic and Workspace.topic_icon: a chat's group in the sidebar by topic and the group's emoji. The engine
 // thread keeps them (OrchestrationV2ThreadTopic, named by the title writer or set by the person), so the runtime reads
 // them from there (daemon.ts followThread) and sends the person's changes as thread.metadata.update.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 
 /**
  * The emoji a chat has after the person sets its topic to `name`: `icon` when given (null: none); left out, the one it

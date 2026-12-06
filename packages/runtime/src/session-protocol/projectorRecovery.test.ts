@@ -5,8 +5,8 @@
 import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
-import { CommandId, ThreadId } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { CommandId, ThreadId } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/source-control-azure-devops",
+  "name": "@ferryman/source-control-azure-devops",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -47,14 +47,14 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
-    "@caveman-app/source-control-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
+    "@ferryman/source-control-core": "workspace:*",
     "diff": "8.0.3",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/source-control-testing": "workspace:*",
+    "@ferryman/source-control-testing": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

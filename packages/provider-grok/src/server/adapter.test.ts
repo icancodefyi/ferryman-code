@@ -6,20 +6,20 @@ import {
   ProviderInstanceId,
   ProviderSessionId,
   ThreadId,
-} from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Layer from "effect/Layer";
 import * as PlatformError from "effect/PlatformError";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { GrokAdapterV2Driver } from "./adapter.ts";
 
 const plainEnv = (

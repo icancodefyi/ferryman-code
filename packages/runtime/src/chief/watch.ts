@@ -11,7 +11,7 @@
 // the updates it has not heard (drain), in that turn. It also wakes a Chief when one of its scheduled items is
 // due, and moves items as their chats' pull requests move (chief/pullRequests.ts). Forked once with the Session
 // Protocol route (session-protocol/index.ts).
-import type { ChiefMoment, SessionEvent } from "@caveman-app/session-protocol";
+import type { ChiefMoment, SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";

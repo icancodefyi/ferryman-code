@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import type { HandshakeLink } from "@caveman-app/session-protocol/client";
+import type { HandshakeLink } from "@ferryman/session-protocol/client";
 
 import { deviceStatusOf, installDeviceHooks, noteDeviceStatus, waitingCopy } from "./device-approval.ts";
 import { deviceName, loadDeviceKey } from "./device-key.ts";
@@ -87,7 +87,7 @@ test("the sync hub hears which Macs still have to allow this device, in the wait
 
 test("the desktop shell's key is a Mac's, and a browser's own key is not", async () => {
   const { desktopDeviceKey } = await import("./device-key.ts");
-  const { newDeviceKeyPair } = await import("@caveman-app/session-protocol/devices");
+  const { newDeviceKeyPair } = await import("@ferryman/session-protocol/devices");
   const pair = await newDeviceKeyPair();
   const desktop = await desktopDeviceKey({ describe: async () => ({ name: "Studio", public_key: pair.public_key }), sign: async () => new Uint8Array(64) });
   expect(desktop.kind).toBe("mac");
@@ -97,9 +97,9 @@ test("the desktop shell's key is a Mac's, and a browser's own key is not", async
 test("Join your other Mac proves the typed code in its own connection's first hello, follows that Mac's answer, and closes (decision 31)", async () => {
   const { joinMac } = await import("./device-approval.ts");
   const { channelKeys, deviceCode, ephemeralKey, helloPayload, newDeviceKeyPair, pairAnswer, pairingCode, sealFrame, toBase64url, verifyPairProof, webCryptoDeviceKey } = await import(
-    "@caveman-app/session-protocol/devices"
+    "@ferryman/session-protocol/devices"
   );
-  const { SessionProtocolError } = await import("@caveman-app/session-protocol/client");
+  const { SessionProtocolError } = await import("@ferryman/session-protocol/client");
   const studio = await webCryptoDeviceKey({ ...(await newDeviceKeyPair()), name: "Studio", kind: "mac" });
   const runtime = await ephemeralKey();
   const challenge = { nonce: toBase64url(new Uint8Array(32).fill(5)), runtime_id: "rt-a", key: runtime.public_key, runtime_name: "Mac A", hello: 2 };

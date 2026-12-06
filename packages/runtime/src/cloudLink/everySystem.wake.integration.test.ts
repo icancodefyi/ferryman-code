@@ -12,7 +12,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterEach, expect, test } from "vitest";
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { routingCredential } from "../router/routerKey.ts";

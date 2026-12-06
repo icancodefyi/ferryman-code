@@ -2,7 +2,7 @@
 // from Cloud's list, whether or not this window's runtime ever held it, and over the parked record this runtime keeps
 // of a chat it let go; the window's own list only says where its own chats run.
 
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { createContext, useContext } from "react";
 import { livesHere } from "../state/runtime.tsx";
 

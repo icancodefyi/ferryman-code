@@ -1,6 +1,6 @@
 // The Review queue's filter bar, on lib/facets and lib/fuzzy: what the search reads, the facets (what it asks
 // of you, checks, review, repository, author, labels), the sorts. Pure; Queue.tsx renders it.
-import type { PrSummary } from "@caveman-app/session-protocol";
+import type { PrSummary } from "@ferryman/session-protocol";
 import { type ChipGroup, chipGroups, type Facet, type Filters, passes } from "../../lib/facets.ts";
 import { type FieldsMatch, matchFields, queryWords } from "../../lib/fuzzy.ts";
 

@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/checkpointing/Errors.ts @ ab3a3cd1.
-import { NonNegativeInt, ThreadId, type VcsError } from "@caveman-app/protocol";
+import { NonNegativeInt, ThreadId, type VcsError } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 
 import type { ProjectionRepositoryError } from "../persistence/Errors.ts";

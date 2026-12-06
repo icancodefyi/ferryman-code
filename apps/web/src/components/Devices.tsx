@@ -3,13 +3,13 @@
 // Mac's own screen can allow one: these calls are refused through the relay (session-protocol devices.ts). In the
 // desktop app the Allow and Remove are also signed with this Mac's key, so the person's other Macs that take its
 // approvals allow or remove the device too (devices-model.ts).
-import type { Client, DeviceList, DeviceRequest } from "@caveman-app/session-protocol";
-import { deviceCode, normalizePairingCode, type DeviceKey } from "@caveman-app/session-protocol/devices";
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Input } from "@caveman-app/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Switch } from "@caveman-app/ui/components/switch";
+import type { Client, DeviceList, DeviceRequest } from "@ferryman/session-protocol";
+import { deviceCode, normalizePairingCode, type DeviceKey } from "@ferryman/session-protocol/devices";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Input } from "@ferryman/ui/components/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Switch } from "@ferryman/ui/components/switch";
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
 
 import { chosenRuntime } from "../state/cloud.ts";

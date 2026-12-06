@@ -13,8 +13,8 @@ import {
   type OrchestrationV2ProviderSession,
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ThreadProjection,
-} from "@caveman-app/protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+} from "@ferryman/protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -48,8 +48,8 @@ import * as ProjectionStore from "../ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "./ProjectionStoreWithV1.ts";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../testkit/ProviderReplayHarness.ts";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const PROJECT_ID = "project:cutover";
 const ACTIVE_THREAD = "thread:cutover:active";

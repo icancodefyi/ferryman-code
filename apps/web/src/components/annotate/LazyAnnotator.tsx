@@ -6,8 +6,8 @@
 // whole app. Asking again does fetch again (checked in Chromium: a failed
 // import is not kept), so a dropped connection recovers in place; a file that
 // is gone for good never comes, and then a reload is offered.
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
 import { Component, lazy, Suspense, useState, type ComponentProps, type ErrorInfo, type ReactNode } from "react";
 import { isStaleChunk } from "../../lib/stale-chunk.ts";
 import type { Annotator } from "./Annotator.tsx";

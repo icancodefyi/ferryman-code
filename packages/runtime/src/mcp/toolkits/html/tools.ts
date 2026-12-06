@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/mcp/toolkits/html/tools.ts @ ab3a3cd1.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import {
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_LAYOUT_GUIDE,
@@ -8,7 +8,7 @@ import {
   HTML_RENDER_MIN_HEIGHT,
   HTML_RENDER_THEME_GUIDE,
   HTML_RENDER_TOOL_NAME,
-} from "@caveman-app/shared/htmlRender";
+} from "@ferryman/shared/htmlRender";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

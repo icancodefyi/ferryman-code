@@ -1,6 +1,6 @@
 // Web tool keys (the search providers' and Firecrawl's): checked with one call before they are kept; a key the provider refuses is not stored; a
 // limited or unreachable provider keeps the key with a note; Settings sees only whether one is set and its tail.
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { NodeServices } from "@effect/platform-node";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

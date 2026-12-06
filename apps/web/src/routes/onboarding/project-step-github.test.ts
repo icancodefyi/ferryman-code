@@ -1,7 +1,7 @@
 // The project step's GitHub row by who is looking (ProjectStep.tsx Pick): signed out, or a member below admin, is offered
 // the gh CLI way and no Connect through Caveman (its GitHub App needs an admin); an owner or admin keeps Connect first.
 import { render, settle } from "../dom.test-support.ts";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, test, vi } from "vitest";

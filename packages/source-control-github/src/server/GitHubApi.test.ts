@@ -8,15 +8,15 @@ import * as PlatformError from "effect/PlatformError";
 import * as TestClock from "effect/testing/TestClock";
 import * as Tracer from "effect/Tracer";
 import { ChildProcessSpawner } from "effect/process";
-import { VcsProcessSpawnError, VcsProcessTimeoutError } from "@caveman-app/protocol";
+import { VcsProcessSpawnError, VcsProcessTimeoutError } from "@ferryman/protocol";
 import { HttpClient, HttpClientResponse, type HttpClientRequest } from "effect/http";
 
 import * as GitHubApi from "./GitHubApi.ts";
 import * as GitHubCredentials from "./GitHubCredentials.ts";
 import * as GitHubQuota from "./GitHubQuota.ts";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
-import type * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
+import type * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 
 const NOW = Date.parse("2026-10-05T12:00:00.000Z");
 

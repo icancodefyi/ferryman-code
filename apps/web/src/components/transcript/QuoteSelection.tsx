@@ -3,8 +3,8 @@
 // box, to ask about or push back on (T3 Code's AssistantSelectionToolbar; Zed's quote selection), save them as a note
 // on the Chief's Queue, or copy them. Frosted glass over the first selected line, grown out of it; nothing is sent.
 
-import { Icon, BubbleChatAddIcon, Copy01Icon, NoteAddIcon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Icon, BubbleChatAddIcon, Copy01Icon, NoteAddIcon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";

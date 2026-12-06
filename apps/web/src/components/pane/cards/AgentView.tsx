@@ -1,8 +1,8 @@
-import { Conversation } from "@caveman-app/ui/ai/conversation";
-import { RunnerMark, RunnerModel } from "@caveman-app/ui/components/runner-badge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Markdown } from "@caveman-app/ui/markdown/Markdown";
-import { Icon, ArrowLeft01Icon, ArrowRight01Icon, SquareIcon } from "@caveman-app/ui/icons/huge";
+import { Conversation } from "@ferryman/ui/ai/conversation";
+import { RunnerMark, RunnerModel } from "@ferryman/ui/components/runner-badge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Markdown } from "@ferryman/ui/markdown/Markdown";
+import { Icon, ArrowLeft01Icon, ArrowRight01Icon, SquareIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, type ReactNode } from "react";
 import { MARK } from "../../../panels/agents/states.ts";
 import type { AskReply } from "../../../state/grill.ts";

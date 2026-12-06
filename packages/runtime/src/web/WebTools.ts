@@ -9,10 +9,10 @@
 // (estimated on an own key, billed on credits), never an event in the session.
 import * as path from "node:path";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { CREDITS_GATEWAY_URL, gatewayOf, readCavemanKeys } from "@caveman-app/provider-caveman/server";
-import { createScrubber, type Scrubber } from "@caveman-app/session-protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { CREDITS_GATEWAY_URL, gatewayOf, readCavemanKeys } from "@ferryman/provider-caveman/server";
+import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/snapshotProbe.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
-import type { ModelCapabilities } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+import type { ModelCapabilities } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as PlatformError from "effect/PlatformError";

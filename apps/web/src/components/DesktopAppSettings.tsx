@@ -1,6 +1,6 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Switch } from "@caveman-app/ui/components/switch";
+import { Button } from "@ferryman/ui/components/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Switch } from "@ferryman/ui/components/switch";
 import { useEffect, useId, useState } from "react";
 import { SettingRow, SettingsCard } from "../routes/settings/rows.tsx";
 import type { AttachedRuntime, CliStatus, PowerState, TelemetryChoice, UpdateChannel, UpdateState } from "../state/desktop.ts";

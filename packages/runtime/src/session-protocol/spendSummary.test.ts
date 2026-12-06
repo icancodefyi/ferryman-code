@@ -4,7 +4,7 @@
 import { DatabaseSync } from "node:sqlite";
 import * as path from "node:path";
 
-import { connect } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol";
 import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { makeConfig, makeRepo, MODEL, startRuntime, tempRoot } from "./testHarness.ts";

@@ -3,7 +3,7 @@
 // The phone app's web build points at it, and a browser at phone size is driven by hand or by a tool. Run by hand:
 //
 //   CAVEMAN_PHONE_STAGE=<file> vitest run --silent=false src/cloudLink/phoneStage.test.ts
-//   EXPO_PUBLIC_CAVEMAN_CLOUD_URL=<cloud url from the file> pnpm --filter @caveman-app/mobile web
+//   EXPO_PUBLIC_CAVEMAN_CLOUD_URL=<cloud url from the file> pnpm --filter @ferryman/mobile web
 //
 // CAVEMAN_PHONE_STAGE_PORT=<port> keeps Cloud's port across runs, so a web build already made still points at it.
 //

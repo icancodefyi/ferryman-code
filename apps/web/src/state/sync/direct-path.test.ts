@@ -2,7 +2,7 @@
 // WebRTC data channel, reports which path it uses, and the hub's feeds and calls ride it without a reload. A Cloud
 // computer gets the relay only. The fake runtime and RTCPeerConnection are the session-protocol package's
 // (test/directFakes.ts); the switching itself is tested there and, with real WebRTC, in the runtime package.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 import { fakeCloud, runtime, summary, until } from "./fakes.test-support.ts";
 import { SyncHub } from "./hub.ts";

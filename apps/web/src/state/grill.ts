@@ -3,7 +3,7 @@
 // its recommended answer), then writes a decisions doc (grill.finished) the
 // user can build from.
 
-import type { Params, Session } from "@caveman-app/session-protocol";
+import type { Params, Session } from "@ferryman/session-protocol";
 
 export type SessionMode = NonNullable<Session["mode"]>;
 export type AskReply = Params<"ask.respond">["response"];

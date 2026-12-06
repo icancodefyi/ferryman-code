@@ -1,18 +1,18 @@
 // The Chief's queue end to end in a browser: the real runtime (the Chief test's, model scripted), the real web client
 // on it (Vite), driven in Chrome. While the Chief thinks and a chat works, a note queued with Alt+Enter leaves the box,
 // shows in the box's tray, and leaves the tray once the Chief starts it. Opt-in, as it starts Vite and a browser:
-//   CHIEF_BROWSER_CHROME=/path/to/chrome pnpm --filter @caveman-app/runtime exec vitest run src/chief/chief-queue.browser.test.ts
+//   CHIEF_BROWSER_CHROME=/path/to/chrome pnpm --filter @ferryman/runtime exec vitest run src/chief/chief-queue.browser.test.ts
 // CHIEF_BROWSER_OUT=<dir> also keeps a screenshot of each step.
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@caveman-app/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@caveman-app/provider-caveman/testing";
-import { connect } from "@caveman-app/session-protocol";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@ferryman/provider-caveman/testing";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { chromium } from "playwright-core";

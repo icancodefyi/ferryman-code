@@ -12,7 +12,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect } from "@caveman-app/session-protocol/client";
+import { connect } from "@ferryman/session-protocol/client";
 import { expect, test } from "vitest";
 
 import { descendantsOf } from "../testUtils/processTree.ts";

@@ -3,7 +3,7 @@
 // Plan, Grill me and Goal; the chat's settings are the desktop's rows, each a name, its value in grey and a chevron,
 // the choices opening in place. Permissions is always there; a screen adds its own rows above it and below it (a
 // Chief's projects, then after a rule its settings).
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { View } from "react-native";
 import type { Chat } from "../../board/model";
 import { PixelIcon } from "../../components/Pixel";

@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/Drivers/AntigravityDriver.ts @ 13aa882c22.
-import { withAgentDeviceEnvironment } from "@caveman-app/engine-core/server/mcpSession";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { AntigravitySettings, ProviderDriverKind, ProviderSetupError } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
+import { withAgentDeviceEnvironment } from "@ferryman/engine-core/server/mcpSession";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { AntigravitySettings, ProviderDriverKind, ProviderSetupError } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
 import {
   NodeRuntimeUnavailableError,
   nodeRuntimeUnavailableMessage,
-} from "@caveman-app/shared/nodeRuntime";
+} from "@ferryman/shared/nodeRuntime";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -20,9 +20,9 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { HttpClient } from "effect/http";
-import type { AcpError } from "@caveman-app/effect-acp/errors";
+import type { AcpError } from "@ferryman/effect-acp/errors";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   isAntigravityTextGenerationAvailable,
   makeAntigravityTextGeneration,
@@ -47,32 +47,32 @@ import {
   makeAntigravityAcpRuntime,
   type AntigravityAcpRuntimeInput,
 } from "../acp/AntigravityAcpSupport.ts";
-import type * as AcpSessionRuntime from "@caveman-app/provider-acp/server/AcpSessionRuntime";
-import type { AcpAdapterV2RuntimeInput } from "@caveman-app/provider-acp/server/adapter";
-import type { ServerProviderDraft } from "@caveman-app/engine-core/server/snapshotProbe";
+import type * as AcpSessionRuntime from "@ferryman/provider-acp/server/AcpSessionRuntime";
+import type { AcpAdapterV2RuntimeInput } from "@ferryman/provider-acp/server/adapter";
+import type { ServerProviderDraft } from "@ferryman/engine-core/server/snapshotProbe";
 import {
   removeAntigravitySessionFiles,
   retireAntigravityRuntimeTempDirs,
 } from "../acp/AntigravitySessionFiles.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import { makeAntigravityAdapterV2 } from "../../orchestration-v2/Adapters/AntigravityAdapterV2.ts";
-import { makeAcpNativeLoggerFactory } from "@caveman-app/provider-acp/server/nativeLogging";
+import { makeAcpNativeLoggerFactory } from "@ferryman/provider-acp/server/nativeLogging";
 import { ProviderDriverError } from "../Errors.ts";
 import { makeAntigravityProvider } from "../AntigravityProvider.ts";
 import { makeAntigravityUsageProbe } from "../antigravityUsageLimits.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as ModelCatalog from "@caveman-app/engine-core/server/ModelCatalog";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
+} from "@ferryman/engine-core/server/driver";
 import {
   isHostProcessEnvName,
   mergeProviderInstanceEnvironment,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
-import { withInstanceIdentity } from "@caveman-app/engine-core/server/instanceIdentity";
+} from "@ferryman/engine-core/server/instanceEnvironment";
+import { withInstanceIdentity } from "@ferryman/engine-core/server/instanceIdentity";
 import { discoverAntigravitySkills, resolveAntigravityUserHome } from "./AntigravitySkills.ts";
 
 const DRIVER = ProviderDriverKind.make("antigravity");

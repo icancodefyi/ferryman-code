@@ -1,4 +1,4 @@
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { registrationProblem, signedInAccount } from "./signin-model.ts";
 

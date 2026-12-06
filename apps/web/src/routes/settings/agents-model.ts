@@ -1,7 +1,7 @@
 // Settings > Subagents, as words: kept apart from the page so tests read them without a browser.
-import type { Settings, SubagentRole, TaskKind } from "@caveman-app/session-protocol";
-import type { ModelRole } from "@caveman-app/ui/components/model-picker";
-import { TASK_KINDS as KINDS } from "@caveman-app/ui/components/runner-badge";
+import type { Settings, SubagentRole, TaskKind } from "@ferryman/session-protocol";
+import type { ModelRole } from "@ferryman/ui/components/model-picker";
+import { TASK_KINDS as KINDS } from "@ferryman/ui/components/runner-badge";
 import { sectionOf } from "../../state/runner.ts";
 
 /** The roles a lead names in delegate_task, in Settings > Subagents' order. */

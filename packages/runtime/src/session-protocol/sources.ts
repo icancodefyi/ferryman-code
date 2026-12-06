@@ -12,7 +12,7 @@ import type {
   RepositoryLink,
   Workspace,
   WorkspaceCheckout,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { SOURCE_NAME } from "../checkpointing/SourceRoots.ts";

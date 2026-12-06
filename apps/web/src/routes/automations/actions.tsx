@@ -1,9 +1,9 @@
 // What the Automations pages do, each in one place, so a row's menu, an automation's page and a run say and do the
 // same thing. What happened (or why it could not) lands as one notice at the bottom of the window.
-import type { AutomationTemplateSummary, Project } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
+import type { AutomationTemplateSummary, Project } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
 import { useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { refEdit } from "../../components/thread-refs.ts";
@@ -15,7 +15,7 @@ import { requestId, useRuntimeGetter, useRuntimeSelector } from "../../state/run
 import { appliedFor, CONSOLE, consoleUrl, deployedWords, notServed, readApplied, signedOut, type CloudRun, type LocalGateView } from "./cloud.ts";
 import { LIST, message, patch, refresh, rememberApplied, showHooks } from "./data.ts";
 import { agentPath, agentsUsed, automationPath, canRun, checkoutOf, copyName, deleteWords, fileRef, isDraft, legacyToYaml, needsForm, renamedWords, slug, type Automation, type Scope } from "./model.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 // ------------------------------------------------------------ notices
 

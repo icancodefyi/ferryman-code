@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/shared/src/sourceControl.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
-import type { RepositoryIdentity, SourceControlProviderInfo } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
+import type { RepositoryIdentity, SourceControlProviderInfo } from "@ferryman/protocol";
 
 export interface ChangeRequestPresentation {
   readonly icon:

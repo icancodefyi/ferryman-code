@@ -2,7 +2,7 @@
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { persistCodexDynamicImages } from "./CodexDynamicImages.ts";
 import { revertCodexThread, revertCodexThreadFrom } from "../../provider/CodexThreadRevert.ts";
-import { historyResponseItems } from "@caveman-app/engine-core/server/handoffBudget";
+import { historyResponseItems } from "@ferryman/engine-core/server/handoffBudget";
 import { makeProviderTextDeltaCoalescer, STREAMED_TEXT_FLUSH_MS } from "./ProviderTextDeltaCoalescer.ts";
 import { codexImageGenerationToolItem, persistCodexImageGenerationToolItem, type CodexImageGenerationToolItem } from "./CodexImageGeneration.ts";
 import { codexImageViewToolItem } from "./CodexImageView.ts";
@@ -17,7 +17,7 @@ import {
   completeCodexTurnTokenUsage,
   type CodexTurnTokenUsageState,
 } from "../../provider/CodexTurnTokenUsage.ts";
-import type { ManagedServerProvider } from "@caveman-app/engine-core/server/snapshot";
+import type { ManagedServerProvider } from "@ferryman/engine-core/server/snapshot";
 import {
   buildCodexInitializeParams,
   codexAppServerEnvironment,
@@ -39,19 +39,19 @@ import {
   ProviderDriverKind,
   type ProviderSetupError,
   isDelegatedAppThread,
-} from "@caveman-app/protocol";
-import { SKILL_MENTION_PATTERN } from "@caveman-app/shared/skillMention";
-import { AgentScope } from "@caveman-app/shared/AgentScope";
+} from "@ferryman/protocol";
+import { SKILL_MENTION_PATTERN } from "@ferryman/shared/skillMention";
+import { AgentScope } from "@ferryman/shared/AgentScope";
 import { withEngineKey } from "../../cloudLink/engineKeys.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   COMPUTER_USE_TOOL_SOURCE,
   dynamicToolSurface,
   dynamicToolTitle,
-} from "@caveman-app/shared/toolActivity";
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
-import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@caveman-app/shared/model";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+} from "@ferryman/shared/toolActivity";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
+import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@ferryman/shared/model";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import type {
   ChatAttachment,
   OrchestrationV2AppThread,
@@ -79,12 +79,12 @@ import type {
   RuntimeMode,
   RuntimeRequestId,
   ThreadId,
-} from "@caveman-app/protocol";
-import { ProviderSessionId } from "@caveman-app/protocol";
-import * as CodexClient from "@caveman-app/codex-app-server/client";
-import * as CodexErrors from "@caveman-app/codex-app-server/errors";
-import * as CodexRpc from "@caveman-app/codex-app-server/rpc";
-import * as CodexSchema from "@caveman-app/codex-app-server/schema";
+} from "@ferryman/protocol";
+import { ProviderSessionId } from "@ferryman/protocol";
+import * as CodexClient from "@ferryman/codex-app-server/client";
+import * as CodexErrors from "@ferryman/codex-app-server/errors";
+import * as CodexRpc from "@ferryman/codex-app-server/rpc";
+import * as CodexSchema from "@ferryman/codex-app-server/schema";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -111,7 +111,7 @@ import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachme
 import * as PortScanner from "../../preview/PortScanner.ts";
 import { getCodexServiceTierOptionValue } from "../../codexModelOptions.ts";
 import { ServerConfig } from "../../config.ts";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { buildCodexAdditionalContext } from "../../provider/CodexDeveloperInstructions.ts";
 import { CODEX_CHIEF_TURN_POLICY, codexChiefThreadParams, codexChiefToolCall, codexConfigMcpServers } from "./codexChief.ts";
 import {
@@ -137,48 +137,48 @@ import {
   boundProviderEventForLogging,
   shouldPersistProviderEvent,
 } from "../../provider/EventNdjsonLogger.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import { codexAppServerArgs, resolveCodexLaunchArgs } from "../../provider/codexLaunchArgs.ts";
 import { ROUTER_SESSION_HEADER, isRouterModel } from "../../router/cavemanRouter.ts";
 import { followedLogins } from "../../cloudLink/engineLogins.ts";
 import { APP_CODEX_AGENT, codexProxyUrl } from "../../router/proxyLauncher.ts";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import {
   MCP_APP_EXTENSION_ID,
   MCP_APP_MIME_TYPE,
   MCP_APP_OUTPUT_KEY,
   MCP_APP_RESOURCE_SCHEME,
-} from "@caveman-app/shared/mcpApp";
+} from "@ferryman/shared/mcpApp";
 import { snapshotMcpApp } from "../../mcpApps/McpAppSnapshot.ts";
 import { codexReads } from "../../memory/MemoryPush.ts";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
-import { backgroundWorkNotification } from "@caveman-app/engine-core/server/notification";
+} from "@ferryman/engine-core/server/adapterDriver";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
+import { backgroundWorkNotification } from "@ferryman/engine-core/server/notification";
 import {
   makeProviderFailure,
   makeProviderFailureTurnItem,
   makeProviderRetryTurnItem,
-} from "@caveman-app/engine-core/server/failure";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+} from "@ferryman/engine-core/server/failure";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
+} from "@ferryman/engine-core/server/attachmentPrompt";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/engine-core/server/subagentProjection";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 /**
  * A per-session Codex launch (settings, environment, revision) that replaces the

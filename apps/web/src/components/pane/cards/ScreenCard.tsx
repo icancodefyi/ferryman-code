@@ -1,5 +1,5 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowUpRight01Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowUpRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { blobOf, pageHost, type Controller, type LiveSource } from "../../../panels/live/source.ts";
 import { Card } from "./Card.tsx";

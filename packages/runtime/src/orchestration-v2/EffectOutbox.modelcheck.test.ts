@@ -23,7 +23,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   checkAsync,
   FaultPlan,
@@ -31,13 +31,13 @@ import {
   type Action,
   type AsyncSpec,
   type Verdict,
-} from "@caveman-app/model-check";
+} from "@ferryman/model-check";
 import {
   Gates,
   makeVirtualClock,
   openHarness,
   type Harness,
-} from "@caveman-app/model-check/effect";
+} from "@ferryman/model-check/effect";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

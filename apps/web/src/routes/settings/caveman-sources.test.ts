@@ -1,4 +1,4 @@
-import type { EngineAccount, EngineProvider } from "@caveman-app/session-protocol";
+import type { EngineAccount, EngineProvider } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 import { accountsOf, connectedSources, keyChoiceCount, keyChoices, providerBrand, providerFor, sourceName, subscriptions, worstAccount } from "./caveman-sources.ts";
 

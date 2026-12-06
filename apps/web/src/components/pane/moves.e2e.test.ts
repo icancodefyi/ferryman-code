@@ -5,7 +5,7 @@
 // born there. The web's own functions read them here as a browser tab does. Skipped without the file.
 import * as fs from "node:fs";
 
-import type { CloudComputerRow, Workspace } from "@caveman-app/session-protocol";
+import type { CloudComputerRow, Workspace } from "@ferryman/session-protocol";
 import { expect, test, vi } from "vitest";
 
 // The drag engine's store reads `window` on load; nothing here drags.

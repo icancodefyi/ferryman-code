@@ -9,9 +9,9 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import { createScrubber, type Scrubber } from "@caveman-app/session-protocol";
-import { check, formatTrace, type Verdict } from "@caveman-app/model-check";
+} from "@ferryman/protocol";
+import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
+import { check, formatTrace, type Verdict } from "@ferryman/model-check";
 import { describe, expect, it } from "vitest";
 
 import { findProjectedThreadItems } from "../orchestration-v2/ThreadFind.ts";

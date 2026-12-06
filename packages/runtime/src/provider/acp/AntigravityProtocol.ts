@@ -4,15 +4,15 @@ import type {
   ProviderApprovalOption,
   ProviderUserInputAnswers,
   UserInputQuestion,
-} from "@caveman-app/protocol";
-import { isWorkspaceImagePreviewPath } from "@caveman-app/shared/filePreview";
+} from "@ferryman/protocol";
+import { isWorkspaceImagePreviewPath } from "@ferryman/shared/filePreview";
 import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
-import type * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import * as AcpWireSchema from "@caveman-app/effect-acp/schema-v1";
+import type * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import * as AcpWireSchema from "@ferryman/effect-acp/schema-v1";
 
-import type { AcpToolCallState } from "@caveman-app/provider-acp/server/runtimeModel";
+import type { AcpToolCallState } from "@ferryman/provider-acp/server/runtimeModel";
 
 const TOOL_TEXT_LIMIT = 8_000;
 const TOOL_TEXT_TRUNCATED = "[Earlier output truncated]\n\n";

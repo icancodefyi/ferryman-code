@@ -4,10 +4,10 @@ import {
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
   EnvironmentHttpApi,
-} from "@caveman-app/protocol";
-import { isDevProxiedPath } from "@caveman-app/shared/devProxy";
-import { injectMcpAppCookieBootstrap, injectMcpAppThemeBootstrap } from "@caveman-app/shared/mcpApp";
-import { decodeOtlpTraceRecords } from "@caveman-app/shared/observability";
+} from "@ferryman/protocol";
+import { isDevProxiedPath } from "@ferryman/shared/devProxy";
+import { injectMcpAppCookieBootstrap, injectMcpAppThemeBootstrap } from "@ferryman/shared/mcpApp";
+import { decodeOtlpTraceRecords } from "@ferryman/shared/observability";
 import * as ByteSize from "effect/ByteSize";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";

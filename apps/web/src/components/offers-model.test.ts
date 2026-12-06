@@ -1,4 +1,4 @@
-import type { AccountSummary, CodeOffer, EngineDescriptor } from "@caveman-app/session-protocol";
+import type { AccountSummary, CodeOffer, EngineDescriptor } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import offer from "../routes/settings/code-plans-offer.fixture.json";
 import { fullWindow, pickOffer } from "./offers-model.ts";

@@ -12,8 +12,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
-import { connect, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
+import { ProviderInstanceId, ThreadId } from "@ferryman/protocol";
+import { connect, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

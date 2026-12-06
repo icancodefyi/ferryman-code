@@ -12,7 +12,7 @@ import {
   ProviderInstanceId,
   ThreadId,
   type PreviewAutomationStatus,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

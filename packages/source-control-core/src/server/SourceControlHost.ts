@@ -4,7 +4,7 @@
  *
  * Providers run inside a T3 server but must not import it. The server provides this one
  * service; everything a provider needs from its environment (settings, the process runner)
- * goes through it, so a provider package depends only on `@caveman-app/source-control-core` and
+ * goes through it, so a provider package depends only on `@ferryman/source-control-core` and
  * its own API and CLI code. HTTP, the filesystem, and paths come from Effect's platform
  * services directly.
  *
@@ -21,7 +21,7 @@ import type {
   VcsListRemotesResult,
   VcsSwitchRefInput,
   VcsSwitchRefResult,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -151,4 +151,4 @@ export class SourceControlHost extends Context.Service<
       ) => Effect.Effect<VcsSwitchRefResult, GitCommandError>;
     };
   }
->()("@caveman-app/source-control-core/server/SourceControlHost") {}
+>()("@ferryman/source-control-core/server/SourceControlHost") {}

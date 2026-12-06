@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/provider-acp",
+  "name": "@ferryman/provider-acp",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -51,14 +51,14 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/engine-core": "workspace:*",
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/engine-core": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "diff": "8.0.3",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/effect-acp": "workspace:*",
+    "@ferryman/effect-acp": "workspace:*",
     "@effect/platform-node": "catalog:",
     "@effect/vitest": "catalog:",
     "@types/node": "catalog:",

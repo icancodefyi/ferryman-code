@@ -1,8 +1,8 @@
 // A new chat in Cloud from the desktop app: the message never waits for the project's setup, and where Cloud holds
 // the start the chat opens in the app, with no hand-off to a browser.
 import { page, render, settle, window as win } from "./dom.test-support.ts";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { act, createElement } from "react";
 import { createHashRouter, RouterProvider } from "react-router";
 import { expect, test } from "vitest";

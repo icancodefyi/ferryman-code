@@ -3,13 +3,13 @@
 // state the app already has; rows 
 // (MIT, apps/web/src/components/chat/ThreadRelationshipsControl.tsx @ ab3a3cd1).
 
-import type { Workspace } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, SquareIcon, UserGroupIcon } from "@caveman-app/ui/icons/huge";
+import type { Workspace } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, SquareIcon, UserGroupIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { PickLabel, pickCopy, RunnerMark, RunnerModel, runnerEdge, type Runner } from "@caveman-app/ui/components/runner-badge";
+import { PickLabel, pickCopy, RunnerMark, RunnerModel, runnerEdge, type Runner } from "@ferryman/ui/components/runner-badge";
 import { chatClientFor, livesHere, loadedTurn, requestId, useEveryChatSelector, useSession, useRuntimeSelector, useSyncHub } from "../../state/runtime.tsx";
 import { agentsOf } from "../../state/now.ts";
 import { childRunner, runnerFor } from "../../state/runner.ts";

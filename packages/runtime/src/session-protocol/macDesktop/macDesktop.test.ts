@@ -6,7 +6,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type NotificationParams, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type NotificationParams, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";

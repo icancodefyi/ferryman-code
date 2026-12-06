@@ -14,11 +14,11 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Tag } from "@caveman-app/ui/components/tag";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, ListFilterIcon } from "@caveman-app/ui/icons/huge";
+} from "@ferryman/ui/components/dropdown-menu";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Tag } from "@ferryman/ui/components/tag";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, ListFilterIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { type ChipGroup, type Filters, isFiltering, parseFilters, picks, toggled } from "../lib/facets.ts";
 import { pieces, type Range } from "../lib/fuzzy.ts";

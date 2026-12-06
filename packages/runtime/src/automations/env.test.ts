@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { HARNESS_LEVERS } from "@caveman-app/provider-caveman/levers";
+import { HARNESS_LEVERS } from "@ferryman/provider-caveman/levers";
 
 import { envSnapshot, LEVER_EVIDENCE, offlineEnv } from "./env.ts";
 

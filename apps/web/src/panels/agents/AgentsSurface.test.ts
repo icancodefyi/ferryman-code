@@ -1,7 +1,7 @@
 // The side panel's Agents tab: a chat's lead and the agents it started, wherever the chat runs, which computer each runs on, and
 // where each one's Stop goes. Stop is clicked in a mounted tab (linkedom); the rest is read from a static render.
 import { document as doc } from "../../testing/dom.ts";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";

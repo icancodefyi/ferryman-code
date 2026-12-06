@@ -2,13 +2,13 @@
 import type { StoredSdkCredentials } from "@cursor/sdk";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderInstanceId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as Layer from "effect/Layer";
 import { makeCursorCredentialStore } from "./credentialStore.ts";
 

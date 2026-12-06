@@ -6,10 +6,10 @@ import * as NodeOS from "node:os";
 
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";

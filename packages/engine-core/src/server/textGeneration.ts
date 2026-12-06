@@ -5,7 +5,7 @@ import type {
   ModelSelection,
   PullRequestReviewGuide,
   TextGenerationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type * as Effect from "effect/Effect";
 
 import type { TextGenerationPolicy } from "./textGenerationPolicy.ts";

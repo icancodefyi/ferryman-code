@@ -1,17 +1,17 @@
 // What the Plugins pages are about: everywhere (what every project gets), or one project (what its chats get, each
 // switch the project's own). One choice for the whole page, kept across visits; every plugin call reads it (shared.tsx
 // useHere, useSwitchHere), so the list, an install, a switch and a page opened from the list all mean the same place.
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
-import { Icon, ArrowDown01Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import type { Project } from "@caveman-app/session-protocol";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
+import { Icon, ArrowDown01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import type { Project } from "@ferryman/session-protocol";
 import { useSyncExternalStore } from "react";
 import { useRuntimeSelector } from "../../state/runtime.tsx";
 

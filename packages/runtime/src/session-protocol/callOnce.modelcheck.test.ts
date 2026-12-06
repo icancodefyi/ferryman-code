@@ -13,10 +13,10 @@ import {
   type Action,
   type AsyncSpec,
   type Verdict,
-} from "@caveman-app/model-check";
-import { gatesFrom, openHarness, type Harness } from "@caveman-app/model-check/effect";
-import type { Session, Workspace } from "@caveman-app/session-protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+} from "@ferryman/model-check";
+import { gatesFrom, openHarness, type Harness } from "@ferryman/model-check/effect";
+import type { Session, Workspace } from "@ferryman/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

@@ -1,5 +1,5 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowRight01Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowRight01Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 import { useId, useState, type ReactNode } from "react";
 
 // The Overview's card shell and row, shared by the live cards (Now, Plan,

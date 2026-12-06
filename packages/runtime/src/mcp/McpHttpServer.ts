@@ -14,8 +14,8 @@ import * as Stream from "effect/Stream";
 import type * as Types from "effect/Types";
 import { AiError, McpProtocol, McpSchema, McpServer, Tool, Toolkit } from "effect/ai";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
-import { OrchestratorMcpFailure, PreviewAutomationError } from "@caveman-app/protocol";
-import { truncateCodeUnits } from "@caveman-app/shared/threadMessageEnvelope";
+import { OrchestratorMcpFailure, PreviewAutomationError } from "@ferryman/protocol";
+import { truncateCodeUnits } from "@ferryman/shared/threadMessageEnvelope";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 import { parseBearerToken } from "../auth/EnvironmentAuth.ts";

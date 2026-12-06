@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/session-protocol",
+  "name": "@ferryman/session-protocol",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -64,7 +64,7 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@caveman-app/model-check": "workspace:*",
+    "@ferryman/model-check": "workspace:*",
     "@types/node": "catalog:",
     "@types/ws": "catalog:",
     "typescript": "catalog:",

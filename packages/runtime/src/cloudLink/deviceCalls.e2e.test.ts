@@ -1,7 +1,7 @@
 // A send queued in Cloud for a chat on This Mac, end to end (S13, correctness review X-2): the web's own sender and
 // device hooks sign it with the phone's key, the test Cloud keeps and delivers it, and the Mac runs it only because a
 // device it allowed signed exactly that call. An unsigned one, or one past its window, does not run, and says why.
-import { connect, queuedCallFields, type DeviceKey, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, queuedCallFields, type DeviceKey, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 
 import { allowedStream, testDevice } from "../session-protocol/devices.testkit.ts";

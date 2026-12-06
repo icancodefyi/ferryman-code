@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { companionGuide } from "@caveman-app/shared/companion";
+import { companionGuide } from "@ferryman/shared/companion";
 import { afterEach, expect, it } from "vitest";
 
 import { listCompanions } from "./companions.ts";

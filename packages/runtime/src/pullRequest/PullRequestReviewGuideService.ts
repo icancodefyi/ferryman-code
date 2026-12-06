@@ -49,14 +49,14 @@ import {
   TextGenerationError,
   type ThreadId,
   type ThreadPullRequestKey,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type {
   ReviewGuideStackLayer,
   TextGenerationUsage,
-} from "@caveman-app/engine-core/server/textGeneration";
-import { reviewGuideWriterRank } from "@caveman-app/shared/serverSettings";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
-import { sourceControlRepositorySelector } from "@caveman-app/shared/sourceControl";
+} from "@ferryman/engine-core/server/textGeneration";
+import { reviewGuideWriterRank } from "@ferryman/shared/serverSettings";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
+import { sourceControlRepositorySelector } from "@ferryman/shared/sourceControl";
 
 import * as ServerConfig from "../config.ts";
 import * as PullRequestReviewGuides from "../persistence/PullRequestReviewGuides.ts";

@@ -1,5 +1,5 @@
 // The GitHub poller on recorded REST answers (trimmed to the fields GitHub sends that matter here).
-import type { GitHubTrigger } from "@caveman-app/automations";
+import type { GitHubTrigger } from "@ferryman/automations";
 import { describe, expect, it } from "vitest";
 
 import { byOf, mergeWants, pathMatches, pollRepo, route, subjectPayload, wantOf, type GitHubApi, type GitHubDelivery, type RepoCursor, type Want } from "./github.ts";

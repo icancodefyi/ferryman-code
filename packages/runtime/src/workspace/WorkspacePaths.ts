@@ -15,8 +15,8 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 export class WorkspaceRootNotExistsError extends Schema.TaggedError<WorkspaceRootNotExistsError>()(
   "WorkspaceRootNotExistsError",

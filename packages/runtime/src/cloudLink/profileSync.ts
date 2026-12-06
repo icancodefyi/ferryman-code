@@ -11,8 +11,8 @@ import { randomBytes } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { PluginInstall, PluginServer, PluginSettings } from "@caveman-app/protocol";
-import type { Scrubber } from "@caveman-app/session-protocol";
+import type { PluginInstall, PluginServer, PluginSettings } from "@ferryman/protocol";
+import type { Scrubber } from "@ferryman/session-protocol";
 
 import {
   EXECUTABLE_MANIFEST,

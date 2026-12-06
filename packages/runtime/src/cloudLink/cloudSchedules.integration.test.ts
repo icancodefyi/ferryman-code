@@ -7,8 +7,8 @@ import { execFileSync, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { ScheduledTaskId, ThreadId, type ScheduledTask } from "@caveman-app/protocol";
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { ScheduledTaskId, ThreadId, type ScheduledTask } from "@ferryman/protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

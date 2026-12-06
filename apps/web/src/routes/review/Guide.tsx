@@ -6,12 +6,12 @@
 // A short change (Settings > Review, `review_short_lines`) gets no tour: the diff fits on a screen, so the guide is
 // its TL;DR (above the tabs), the one call if it has one, the author's words, and the whole diff right here, from the
 // first frame. Under a tour the author's words fold to one line (AuthorNote.tsx).
-import type { PrDetail, PrGuide, PrGuideResult, PrGuideStop } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Keycap } from "@caveman-app/ui/components/menu";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import { Icon, ArrowDown01Icon, ArrowRight01Icon, ArrowUpRight01Icon, CornerDownRightIcon, PreferenceHorizontalIcon } from "@caveman-app/ui/icons/huge";
+import type { PrDetail, PrGuide, PrGuideResult, PrGuideStop } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Keycap } from "@ferryman/ui/components/menu";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import { Icon, ArrowDown01Icon, ArrowRight01Icon, ArrowUpRight01Icon, CornerDownRightIcon, PreferenceHorizontalIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { SectionHeader } from "../../panels/chrome.tsx";
@@ -24,7 +24,7 @@ import { PixelCheck } from "./PixelCheck.tsx";
 import { isSkimStop, splitPath, type Passage } from "./model.ts";
 import { GuideLines, Prose, Stat } from "./parts.tsx";
 import { reveal } from "./scroll.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const CALL_WORD: Record<NonNullable<PrGuideStop["attention"]>["kind"], string> = {
   tradeoff: "Trade-off",

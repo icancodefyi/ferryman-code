@@ -1,10 +1,10 @@
 // Relay: the decisions recorded on this chat, in the pane's header. A decision is something the person chose that every
 // agent working on the chat should keep to ("we use Postgres, not MySQL"). Only added here, by hand: nothing is guessed
 // from the conversation. They go with every handoff to another agent, even when most of the chat is left out.
-import type { ChatDecision } from "@caveman-app/session-protocol";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { Bookmark01Icon, Cancel01Icon, Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { ChatDecision } from "@ferryman/session-protocol";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { Bookmark01Icon, Cancel01Icon, Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useEffect, useState } from "react";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 

@@ -6,8 +6,8 @@
 // Every member is always present in the desktop app. Only `notch` is absent (a Mac's only). The page's own browser has no
 // `window.cavemanDesktop` at all, so code checks the bridge, not its members.
 
-import type { BugReportPrepared, BugReportRecord } from "@caveman-app/session-protocol";
-import type { DevicePublicKey } from "@caveman-app/session-protocol/devices";
+import type { BugReportPrepared, BugReportRecord } from "@ferryman/session-protocol";
+import type { DevicePublicKey } from "@ferryman/session-protocol/devices";
 
 /** Stable gets releases; Nightly a build from main every day (src/updates/updateChannels.ts). */
 export type UpdateChannel = "stable" | "nightly";

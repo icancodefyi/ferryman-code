@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-acp-registry/src/server/devinAcp.ts @ ab3a3cd1.
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
-import type { AcpToolCallState } from "@caveman-app/provider-acp/server/runtimeModel";
-import type { AcpAdapterV2SubagentUpdate } from "@caveman-app/provider-acp/server/adapter";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
+import type { AcpToolCallState } from "@ferryman/provider-acp/server/runtimeModel";
+import type { AcpAdapterV2SubagentUpdate } from "@ferryman/provider-acp/server/adapter";
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === "object" && value !== null && !Array.isArray(value)

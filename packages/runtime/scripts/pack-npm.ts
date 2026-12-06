@@ -1,4 +1,4 @@
-// `pnpm --filter @caveman-app/runtime pack:npm [out-dir] [--smoke]` writes the `caveman-code` command's npm
+// `pnpm --filter @ferryman/runtime pack:npm [out-dir] [--smoke]` writes the `caveman-code` command's npm
 // packages for this machine, , scripts/build-npm-platform-packages.ts):
 //   caveman-ai-code-<platform>-<arch>-<version>.tgz   @caveman-ai/code-<platform>-<arch>: the web client and
 //       the bundle step's dist (scripts/bundle.ts, minified) with its node_modules as bundled dependencies,

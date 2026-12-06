@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it, expect } from "@effect/vitest";
-import type { TerminalEvent } from "@caveman-app/protocol";
-import * as PtyAdapter from "@caveman-app/shared/PtyAdapter";
+import type { TerminalEvent } from "@ferryman/protocol";
+import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";

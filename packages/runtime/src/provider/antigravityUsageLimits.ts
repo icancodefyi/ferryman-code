@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/antigravityUsageLimits.ts @ 13aa882c22.
-import type { AntigravitySettings, ServerProviderUsageWindow } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import type { AntigravitySettings, ServerProviderUsageWindow } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
@@ -14,7 +14,7 @@ import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } fr
 import {
   makeUnavailableUsageLimits,
   makeUsageLimits,
-} from "@caveman-app/engine-core/server/usageLimits";
+} from "@ferryman/engine-core/server/usageLimits";
 
 const ENDPOINTS = [
   "https://daily-cloudcode-pa.googleapis.com",

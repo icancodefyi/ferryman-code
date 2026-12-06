@@ -1,10 +1,10 @@
 // Ported from T3 Code (MIT), apps/server/src/project/RepositoryIdentityResolver.ts @ ab3a3cd1.
-import type { RepositoryIdentity, SourceControlProviderError } from "@caveman-app/protocol";
-import { repositoryPathFromRemoteUrl } from "@caveman-app/source-control-core/server/SourceControlProvider";
+import type { RepositoryIdentity, SourceControlProviderError } from "@ferryman/protocol";
+import { repositoryPathFromRemoteUrl } from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   detectSourceControlProviderFromGitRemoteUrl,
   normalizeGitRemoteUrl,
-} from "@caveman-app/shared/git";
+} from "@ferryman/shared/git";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
@@ -17,7 +17,7 @@ import * as Path from "effect/Path";
 
 import * as ProcessRunner from "../processRunner.ts";
 import { explicitBareRepositoryEnv } from "../vcs/VcsProcess.ts";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 
 const DEFAULT_REPOSITORY_IDENTITY_CACHE_CAPACITY = 512;
 // Background sweeps resolve every project each minute. A long TTL keeps them

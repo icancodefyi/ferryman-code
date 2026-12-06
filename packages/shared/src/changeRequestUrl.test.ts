@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/changeRequestUrl.test.ts @ ab3a3cd1.
-import { ProjectId } from "@caveman-app/protocol";
+import { ProjectId } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import {

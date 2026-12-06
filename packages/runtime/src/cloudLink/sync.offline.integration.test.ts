@@ -2,7 +2,7 @@
 // and answers none, stops within its journal lease, and resumes by itself once Cloud answers.
 import { execFileSync } from "node:child_process";
 
-import { type SessionEvent } from "@caveman-app/session-protocol";
+import { type SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import {

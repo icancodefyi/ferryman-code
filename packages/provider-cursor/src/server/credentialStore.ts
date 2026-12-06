@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), packages/provider-cursor/src/server/credentialStore.ts @ 13aa882c22.
 import type { SdkCredentialStore } from "@cursor/sdk";
-import { ProviderSetupError, type ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderSetupError, type ProviderInstanceId } from "@ferryman/protocol";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 
 const Credentials = Schema.fromJsonString(
   Schema.Struct({

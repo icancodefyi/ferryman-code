@@ -11,12 +11,12 @@ import * as Semaphore from "effect/Semaphore";
 import * as NodePath from "node:path";
 import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
 import { ChildProcessSpawner } from "effect/process";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { isMissingExecutable } from "@caveman-app/source-control-core/server/discovery";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import { collectUint8StreamText } from "@caveman-app/engine-core/server/collectStreamText";
-import type { SourceControlProviderContext } from "@caveman-app/source-control-core/server/SourceControlProvider";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { isMissingExecutable } from "@ferryman/source-control-core/server/discovery";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import { collectUint8StreamText } from "@ferryman/engine-core/server/collectStreamText";
+import type { SourceControlProviderContext } from "@ferryman/source-control-core/server/SourceControlProvider";
 
 const encodeApiBody = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 // One bound for an API response, whichever of fj or tea carries it.
@@ -152,7 +152,7 @@ export class ForgejoCli extends Context.Service<
       input: ForgejoApiInput,
     ) => Effect.Effect<SourceControlHost.SourceControlProcessOutput, ForgejoCliError>;
   }
->()("@caveman-app/source-control-forgejo/server/ForgejoCli") {}
+>()("@ferryman/source-control-forgejo/server/ForgejoCli") {}
 
 export function parseForgejoRemote(value: string) {
   if (/^(?:https?|ssh):\/\//i.test(value)) {

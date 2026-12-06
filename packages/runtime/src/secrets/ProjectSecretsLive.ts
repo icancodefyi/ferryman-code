@@ -32,7 +32,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { createScrubber, isHiddenSecret, repositoryKey, type Repo, type SecretEntry, type SecretInfo } from "@caveman-app/session-protocol";
+import { createScrubber, isHiddenSecret, repositoryKey, type Repo, type SecretEntry, type SecretInfo } from "@ferryman/session-protocol";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

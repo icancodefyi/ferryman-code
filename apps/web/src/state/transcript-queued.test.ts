@@ -1,6 +1,6 @@
 // A send queued in Caveman Cloud shows in the transcript as the person's message, dimmed, with its status; the
 // runtime's own message for that request id takes its place, so it never shows twice.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { SessionModel } from "./transcript.ts";
 

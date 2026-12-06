@@ -3,9 +3,9 @@
 // chats (runs), and a start link from an app that still named a number of builders is taken without it. What Cloud
 // still needs is said under the box before Send.
 import { buttons, page, press, render, settle } from "./dom.test-support.ts";
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { EngineDescriptor, Project, ProjectSource } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { EngineDescriptor, Project, ProjectSource } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, test, vi } from "vitest";

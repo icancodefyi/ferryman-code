@@ -9,7 +9,7 @@ import {
   ProviderTurnId,
   ThreadId,
   type OrchestrationV2ServerCommand,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -19,8 +19,8 @@ import * as Queue from "effect/Queue";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { checkpointWorkspace } from "@caveman-app/engine-testing/replayWorkspace";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import { checkpointWorkspace } from "@ferryman/engine-testing/replayWorkspace";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import { CodexProviderCapabilitiesV2 } from "./Adapters/CodexAdapterV2.ts";

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { builderPlace, onlyThese } from "./AgentsSurface.tsx";
 import { builderRow, builderState, MARK } from "./states.ts";
 

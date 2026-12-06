@@ -1,6 +1,6 @@
 // The Session Protocol's chief.* methods on the Chiefs (chief/Chief.ts). Capture never waits on
 // a model: the note is on the board when the call returns; its Chief hears it after.
-import type { Result } from "@caveman-app/session-protocol";
+import type { Result } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { type Handler, ProtocolError } from "../session-protocol/handlers.ts";

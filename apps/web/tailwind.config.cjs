@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  presets: [require("@caveman-app/ui/tailwind-preset")],
+  presets: [require("@ferryman/ui/tailwind-preset")],
   content: [
     "./index.html",
     "./notch.html",

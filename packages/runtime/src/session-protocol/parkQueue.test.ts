@@ -3,7 +3,7 @@
 // chat that moved away never starts a turn on the computer it left.
 import * as fs from "node:fs";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterAll, expect, test } from "vitest";
 
 import { createReady, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "./testHarness.ts";

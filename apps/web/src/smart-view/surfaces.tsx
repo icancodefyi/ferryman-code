@@ -2,7 +2,7 @@
 //   chat: a full live chat and composer, with the Chief's note on why, one click from opening it in its own tab;
 //   media: a picture or a clip, by address or from a chat's checkout (read with the person's own client).
 // Registered on import (useSmartView.ts). Neither is in the `+` launcher: a Chief opens them.
-import { Icon, Image01Icon, BubbleChatIcon } from "@caveman-app/ui/icons/huge";
+import { Icon, Image01Icon, BubbleChatIcon } from "@ferryman/ui/icons/huge";
 import { loadable } from "../lib/loadable.ts";
 import { defineSurface } from "../panels/registry.ts";
 // A pull request opens in the review surface: registered here too, so Smart View never depends on who imported it first.

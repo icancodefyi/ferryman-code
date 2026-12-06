@@ -1,15 +1,15 @@
 // Ported from T3 Code (MIT), packages/source-control-gitlab/src/server/GitLabSourceControlProvider.ts @ 13aa882c22.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { SourceControlProviderError, type ChangeRequest } from "@caveman-app/protocol";
-import { detectSourceControlProviderFromRemoteUrl } from "@caveman-app/shared/sourceControl";
+import { SourceControlProviderError, type ChangeRequest } from "@ferryman/protocol";
+import { detectSourceControlProviderFromRemoteUrl } from "@ferryman/shared/sourceControl";
 
 import * as GitLabCli from "./GitLabCli.ts";
 import * as GitLabChangeRequestTemplate from "./gitLabChangeRequestTemplate.ts";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   combinedAuthOutput,
   firstSafeAuthLine,
@@ -19,7 +19,7 @@ import {
   type SourceControlAuthProbeInput,
   type SourceControlCliDiscoverySpec,
   type SourceControlUnknownRemoteRefinementInput,
-} from "@caveman-app/source-control-core/server/discovery";
+} from "@ferryman/source-control-core/server/discovery";
 import { findAuthenticatedGitLabHost, parseGitLabAuthStatusHosts } from "./gitLabAuthStatus.ts";
 
 const decodeLinkSubject = Schema.decodeUnknownEffect(

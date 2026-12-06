@@ -15,7 +15,7 @@ import {
   type VcsError,
   VcsProcessExitError,
   VcsUnsupportedOperationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

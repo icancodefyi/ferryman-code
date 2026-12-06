@@ -6,7 +6,7 @@
 // A change that moves the item to done or needs_you, or makes a review item's pull request ready (Board.pullRequestNews),
 // is handed to the watcher (watch.ts), which wakes the Chief once for it with the rest of that quiet spell's changes,
 // as its update level lets it (chief/updates.ts); an unchanged poll wakes nobody.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as PubSub from "effect/PubSub";
 

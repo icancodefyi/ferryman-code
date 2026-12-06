@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { createScrubber } from "@caveman-app/session-protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it } from "vitest";
 
 import {

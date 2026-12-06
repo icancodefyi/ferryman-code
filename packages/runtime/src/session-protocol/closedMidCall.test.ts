@@ -4,8 +4,8 @@
 // reading the store leaves no subscription to the command's output.
 import * as fs from "node:fs";
 
-import type { OrchestrationV2CommandOutputFrame } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import type { OrchestrationV2CommandOutputFrame } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";

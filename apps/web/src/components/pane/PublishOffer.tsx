@@ -1,8 +1,8 @@
 // The strip on a chat's box once the chat wrote an agent file (`.caveman/agents/*.md`) and its turn is over: publish it
 // to Caveman Cloud, as the chat's copy has it (by its absolute path), or not now. It shows only where this runtime
 // reaches Cloud; a dismissal holds for that chat and file. Publishing is the Agents page's Publish (agent.publish).
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, LinkSquare02Icon, CloudIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, LinkSquare02Icon, CloudIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type ReactNode } from "react";
 import { CONSOLE, consoleUrl, notServed } from "../../routes/automations/cloud.ts";
 import { openExternal } from "../../panels/browser/BrowserBar.tsx";

@@ -3,9 +3,9 @@ import type {
   PullRequestReviewGuideBeforeAfter,
   PullRequestReviewGuideExcerpt,
   PullRequestReviewGuideStop,
-} from "@caveman-app/protocol";
-import type { ReviewGuideGenerationResult } from "@caveman-app/engine-core/server/textGeneration";
-import { unquoteGitPatchPath } from "@caveman-app/shared/gitPatchPath";
+} from "@ferryman/protocol";
+import type { ReviewGuideGenerationResult } from "@ferryman/engine-core/server/textGeneration";
+import { unquoteGitPatchPath } from "@ferryman/shared/gitPatchPath";
 
 /** Longest excerpt kept. The reader wants the lines that carry the idea, not the whole hunk. */
 const MAX_EXCERPT_LINES = 25;

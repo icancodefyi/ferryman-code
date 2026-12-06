@@ -2,10 +2,10 @@
 // flow, the telemetry disclosure the spec asks for, then the account, GitHub as this computer sees it, and the plan.
 // docs/ "1. Sign in".
 
-import type { CloudStatus } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
+import type { CloudStatus } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { BrandMark } from "@ferryman/ui/icons/brand";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRemoteControl } from "../../components/RemoteControl.tsx";
 import { paidPlan } from "../../components/unlock-model.ts";

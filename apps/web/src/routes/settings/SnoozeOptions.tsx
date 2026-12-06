@@ -2,11 +2,11 @@
 // snooze presets, #26208), kept in T3's settings through settings.set's
 // inbox_snooze_options. A wait from the pick or a local time on a day; up to 8.
 
-import type { SnoozeOption } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
+import type { SnoozeOption } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
 import { useState, type FormEvent } from "react";
 import { BarButton } from "../../panels/chrome.tsx";
 import { DEFAULT_SNOOZE_OPTIONS, MAX_SNOOZE_OPTIONS, snoozeOptionFrom, snoozeOptionId, snoozeOptionText, snoozePresets, withSnoozeOption } from "../../state/inbox-state.ts";

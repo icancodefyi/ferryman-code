@@ -1,7 +1,7 @@
 // Grill mode's tools. McpHttpServer serves them on their own endpoint
 // (/mcp/grill), which adapters attach only while a session is in grill mode,
 // so an engine in default mode never sees their schemas.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

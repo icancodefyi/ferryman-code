@@ -7,7 +7,7 @@
 // click shares or opens it at once: Safari drops a share or a tab that comes
 // after a wait.
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { asPng, imageBlob, mediaRef, nameFor } from "../../state/media.ts";
 
 export interface ImageTarget {

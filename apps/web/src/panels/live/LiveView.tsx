@@ -11,9 +11,9 @@
 //   const live = useLive(source, active, useRuntimeClient().connection);
 //   <LiveView source={source} live={live} engine="Caveman" />
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { duration, ease } from "@caveman-app/ui/motion";
-import { Icon, Cursor02Icon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { duration, ease } from "@ferryman/ui/motion";
+import { Icon, Cursor02Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { isComposing, matchesChord } from "../chrome.tsx";
 import { launcherSurfaces } from "../registry.ts";

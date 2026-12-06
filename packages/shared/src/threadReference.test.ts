@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/threadReference.test.ts @ ab3a3cd1.
-import type { ThreadPullRequestLink } from "@caveman-app/protocol";
+import type { ThreadPullRequestLink } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import { resolveThreadReferenceCopyTarget } from "./threadReference.ts";

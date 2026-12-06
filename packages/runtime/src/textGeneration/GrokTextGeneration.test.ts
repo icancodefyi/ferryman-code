@@ -12,15 +12,15 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { createModelSelection } from "@ferryman/shared/model";
 import { expect } from "vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import { GrokSettings } from "@caveman-app/provider-grok/settings";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import { GrokSettings } from "@ferryman/provider-grok/settings";
 
 import * as ServerConfig from "../config.ts";
 import * as TextGeneration from "./TextGeneration.ts";
-import { makeGrokTextGeneration } from "@caveman-app/provider-grok/testing";
-import { execScriptSource, writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { makeGrokTextGeneration } from "@ferryman/provider-grok/testing";
+import { execScriptSource, writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 const decodeGrokSettings = Schema.decodeSync(GrokSettings);
 
 const __dirname = NodePath.dirname(NodeURL.fileURLToPath(import.meta.url));

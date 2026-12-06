@@ -9,8 +9,8 @@ import type {
   SettingSource,
   ToolCall,
 } from "@cursor/sdk";
-import { formatReadToolLabel, formatSearchToolLabel } from "@caveman-app/shared/toolActivity";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { formatReadToolLabel, formatSearchToolLabel } from "@ferryman/shared/toolActivity";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   isOrchestrationV2WorkActive,
   defaultInstanceIdForDriver,
@@ -31,7 +31,7 @@ import {
   type ServerProviderModel,
   type ThreadId,
   type TurnTokenUsage,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { CursorSettings } from "../settings.ts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -44,10 +44,10 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { mcpToolPresentation } from "@caveman-app/engine-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { mcpToolPresentation } from "@ferryman/engine-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
 import { CursorTransportFailure } from "./transportFailure.ts";
 import { cursorContextWindowTokens, cursorSdkModelSelection } from "./sdkModel.ts";
 import {
@@ -55,28 +55,28 @@ import {
   hasCursorSkillMention,
   rewriteCursorSkillMentions,
 } from "./skills.ts";
-import { mergeProviderInstanceEnvironment } from "@caveman-app/engine-core/server/instanceEnvironment";
-import { cavemanOrchestrationPromptForFirstRun } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
+import { cavemanOrchestrationPromptForFirstRun } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+} from "@ferryman/engine-core/server/attachmentPrompt";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 import * as CursorAgentSdk from "./CursorAgentSdk.ts";
 import { isCursorSdkError } from "./sdk.ts";
 export { cursorSdkModelSelection } from "./sdkModel.ts";

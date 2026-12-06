@@ -20,7 +20,7 @@ import {
   type DeviceKey,
   type DeviceKind,
   type ChannelKeys,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import { WebSocketServer } from "ws";
 
 import type { RelaySide } from "../cloudLink/testCloud.ts";

@@ -26,8 +26,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
-import { connect } from "@caveman-app/session-protocol/client";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import { connect } from "@ferryman/session-protocol/client";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { discoverRuntime } from "../../../packages/shared/src/runtimeDiscovery.ts";
 
 export const RUNTIME_HOST = "127.0.0.1";
@@ -141,7 +141,7 @@ export const freePort = (host: string): Promise<number> =>
     });
   });
 
-/** T3's DesktopBackendBootstrap (@caveman-app/protocol), the fields a local runtime needs. */
+/** T3's DesktopBackendBootstrap (@ferryman/protocol), the fields a local runtime needs. */
 export const bootstrapEnvelope = (port: number, token: string, stateDir?: string, agentsKey?: string) => ({
   mode: "desktop" as const,
   noBrowser: true,
@@ -153,7 +153,7 @@ export const bootstrapEnvelope = (port: number, token: string, stateDir?: string
   ...(agentsKey === undefined ? {} : { agentsKey }),
 });
 
-// SERVER_EXIT_CODE_STATE_DIR_OWNED in @caveman-app/protocol (upstream serviceLauncher
+// SERVER_EXIT_CODE_STATE_DIR_OWNED in @ferryman/protocol (upstream serviceLauncher
 // keeps the same copy); importing it would bundle Effect Schema into main.
 // test/runtime.test.ts checks the two agree.
 export const STATE_DIR_OWNED_EXIT_CODE = 78;

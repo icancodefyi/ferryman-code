@@ -8,11 +8,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { Icon, Add01Icon, Cancel01Icon } from "@caveman-app/ui/icons/huge";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { ease } from "@caveman-app/ui/motion";
+} from "@ferryman/ui/components/dropdown-menu";
+import { Icon, Add01Icon, Cancel01Icon } from "@ferryman/ui/icons/huge";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
+import { ease } from "@ferryman/ui/motion";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router";
@@ -33,7 +33,7 @@ import { useSidebarLayout } from "../state/sidebar-layout.ts";
 import { SidebarToggle } from "./SidebarToggle.tsx";
 import { HistoryNav } from "./HistoryNav.tsx";
 import { tabDigit, tabNumber, useTabNav } from "./tab-nav.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** Holding ⌘ this long shows each tab's number (and nothing renders: a class on <html>, styles.css). */
 const KEYS_AFTER_MS = 400;

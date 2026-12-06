@@ -1,7 +1,7 @@
 // A repo's Cloud setup from This Mac (docs/ §3): Caveman Cloud's
 // environments routes, called with the runtime's own token as the member who signed this runtime in, like
 // cloud.computers. Cloud's answers are copied field by field, so a field Cloud adds never reaches a client.
-import type { Environment, EnvironmentBuild, EnvironmentSummary, EnvironmentVersion } from "@caveman-app/session-protocol";
+import type { Environment, EnvironmentBuild, EnvironmentSummary, EnvironmentVersion } from "@ferryman/session-protocol";
 
 import { call, request } from "./computers.ts";
 import type { Identity } from "./identity.ts";

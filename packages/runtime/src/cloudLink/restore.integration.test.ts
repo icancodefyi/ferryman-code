@@ -17,7 +17,7 @@ import * as http from "node:http";
 import * as net from "node:net";
 import * as path from "node:path";
 
-import { connect, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import { afterEach, expect, test } from "vitest";
 import WebSocket from "ws";
 

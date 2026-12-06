@@ -5,8 +5,8 @@ import {
   type ProviderDriverKind,
   type ServerProvider,
   type ServerProviderCompatibilityAdvisory,
-} from "@caveman-app/protocol";
-import { satisfiesSemverRange } from "@caveman-app/shared/semver";
+} from "@ferryman/protocol";
+import { satisfiesSemverRange } from "@ferryman/shared/semver";
 import * as Schema from "effect/Schema";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";

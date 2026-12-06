@@ -7,8 +7,8 @@ import * as http from "node:http";
 import * as net from "node:net";
 import * as path from "node:path";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { connect } from "@caveman-app/session-protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { connect } from "@ferryman/session-protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";

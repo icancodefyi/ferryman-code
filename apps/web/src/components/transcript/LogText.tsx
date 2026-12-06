@@ -7,7 +7,7 @@ import type { FileRef } from "../../panels/files/fileRefs.ts";
 import { useOpenSurface } from "../../panels/navigation.tsx";
 import { logLinks } from "./log-links.ts";
 import { useChatWorkspace, useWorkspaceRoot } from "./root.ts";
-import { inlineCodeClass, Response, selectInlineCode } from "@caveman-app/ui/ai/response";
+import { inlineCodeClass, Response, selectInlineCode } from "@ferryman/ui/ai/response";
 
 const LINK = "underline decoration-current/35 underline-offset-2 transition-colors duration-75 hover:text-foreground hover:decoration-current";
 const mod = () => (typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "⌘" : "Ctrl");

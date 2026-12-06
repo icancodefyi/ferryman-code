@@ -1,4 +1,4 @@
-import type { ChatSummary, RuntimeState } from "@caveman-app/session-protocol";
+import type { ChatSummary, RuntimeState } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { askComputers, prChatParams, prPendingStart, startOnComputer, waitOnline } from "./askWhere.ts";
 import type { RuntimeState as ListedRuntime } from "../../state/sync/wire.ts";

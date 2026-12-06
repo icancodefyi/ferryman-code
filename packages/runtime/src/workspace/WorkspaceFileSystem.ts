@@ -21,9 +21,9 @@ import type {
   ProjectReadFileResult,
   ProjectWriteFileInput,
   ProjectWriteFileResult,
-} from "@caveman-app/protocol";
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

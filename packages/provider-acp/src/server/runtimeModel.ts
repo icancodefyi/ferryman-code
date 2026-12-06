@@ -5,22 +5,22 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
-import * as EffectAcpSchema from "@caveman-app/effect-acp/compat";
-import * as EffectAcpSchemaV1 from "@caveman-app/effect-acp/schema-v1";
+import * as EffectAcpSchema from "@ferryman/effect-acp/compat";
+import * as EffectAcpSchemaV1 from "@ferryman/effect-acp/schema-v1";
 import {
   deriveToolActivityPresentation,
   mergeToolActivityData,
-} from "@caveman-app/shared/toolActivity";
+} from "@ferryman/shared/toolActivity";
 import {
   CAVEMAN_CODE_MCP_TOOL_NAMES,
   isCavemanMcpServer,
   resolveCavemanMcpToolId,
-} from "@caveman-app/shared/cavemanMcpToolPresentation";
+} from "@ferryman/shared/cavemanMcpToolPresentation";
 import type {
   OrchestrationV2ProviderThreadNativeMetadata,
   ThreadTokenUsageSnapshot,
   ToolLifecycleItemType,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

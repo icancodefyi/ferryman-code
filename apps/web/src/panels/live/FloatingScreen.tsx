@@ -4,8 +4,8 @@
 // (apps/web/src/components/preview/ThreadPreviewMiniPlayer.tsx @ 13aa882c22),
 // without its drag and resize.
 
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Cancel01Icon, PanelRightIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Cancel01Icon, PanelRightIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo } from "react";
 import { useRuntimeClient } from "../../state/runtime.tsx";
 import { BarButton } from "../chrome.tsx";

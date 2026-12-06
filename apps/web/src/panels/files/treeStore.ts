@@ -6,7 +6,7 @@
 // forgets the rest. Modelled on T3 Code's useDirectoryEntries (MIT,
 // apps/web/src/components/files/useDirectoryEntries.ts @ ab3a3cd1).
 
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useSyncExternalStore } from "react";
 import { dirName, parentDirs, type Listing } from "./tree.ts";
 

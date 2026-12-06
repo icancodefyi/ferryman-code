@@ -8,7 +8,7 @@
 // it is behind. Until then such a model still runs on the older CLI, which says it doesn't know it and keeps the
 // session within 200K tokens.
 
-import type { ServerProvider } from "@caveman-app/protocol";
+import type { ServerProvider } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 

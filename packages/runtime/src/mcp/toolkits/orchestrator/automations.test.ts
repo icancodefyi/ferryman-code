@@ -1,6 +1,6 @@
 // The automation tools through the MCP server, with the access each declares: what a chat agent sees.
-import { checkProject, parseAgentFile, templates } from "@caveman-app/automations";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@caveman-app/protocol";
+import { checkProject, parseAgentFile, templates } from "@ferryman/automations";
+import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { McpSchema, McpServer } from "effect/ai";

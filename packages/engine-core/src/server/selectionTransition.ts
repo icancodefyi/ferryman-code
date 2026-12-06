@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/selectionTransition.ts @ ab3a3cd1.
-import type { ModelSelection, OrchestrationV2ProviderCapabilities } from "@caveman-app/protocol";
+import type { ModelSelection, OrchestrationV2ProviderCapabilities } from "@ferryman/protocol";
 
 export interface ProviderSelectionTransitionInput {
   readonly current: ModelSelection;

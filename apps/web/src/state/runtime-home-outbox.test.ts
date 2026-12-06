@@ -3,7 +3,7 @@
 // computer id, as its runtime id changes at every wake; a Mac's under its runtime id (sync/outbox.ts runtimeOutbox).
 // The real RuntimeProvider, SyncHub, Session Protocol client and outbox; only the socket, Cloud's /api/v1/auth/me and
 // /api/v1/code/runtimes, and IndexedDB are fakes.
-import type { Client } from "@caveman-app/session-protocol/client";
+import type { Client } from "@ferryman/session-protocol/client";
 import { parseHTML } from "linkedom";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";

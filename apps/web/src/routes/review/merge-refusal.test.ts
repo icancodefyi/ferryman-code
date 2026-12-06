@@ -1,7 +1,7 @@
 // Merge, confirmed in its dialog, when the host refuses it: the person sees why on the Merge button, since the
 // dialog (the real ConfirmDialog) closed itself as it was confirmed.
 import { buttons, click, document, render, settle } from "./dom.test-support.ts";
-import type { PrDetail } from "@caveman-app/session-protocol";
+import type { PrDetail } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { expect, test } from "vitest";
 import { MergeButton } from "./PrPage.tsx";

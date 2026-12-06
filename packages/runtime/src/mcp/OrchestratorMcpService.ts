@@ -75,13 +75,13 @@ import {
   isOrchestrationV2WorkActive,
   resolveProjectProviderInstanceEnabled,
   SECRET_REQUEST_UNSAVED_NOTE,
-} from "@caveman-app/protocol";
-import { getProviderOptionCurrentValue } from "@caveman-app/shared/model";
-import { runRanAfter } from "@caveman-app/shared/orchestrationV2ThreadError";
+} from "@ferryman/protocol";
+import { getProviderOptionCurrentValue } from "@ferryman/shared/model";
+import { runRanAfter } from "@ferryman/shared/orchestrationV2ThreadError";
 import {
   normalizeThreadPullRequestKey,
   visibleThreadPullRequests,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -101,7 +101,7 @@ import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterReg
 import {
   subagentResultForRun,
   delegatedTaskProgress,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 import {
   DispatchModeLimit,
   type DispatchModeRefusal,
@@ -129,7 +129,7 @@ import { accountIdOf, engineIdForInstance, instanceForEngine } from "../session-
 import { BuilderError, Builders, CLOUD_THREAD, NOT_A_LEAD, type BuilderStarted, type BuilderStatus } from "../session-protocol/builders.ts";
 import { MAC_THREAD, MacMail } from "../session-protocol/macMail.ts";
 import { CLOUD_SCHEDULE_ID, CloudSchedules, type CloudSchedule, type CloudScheduleError } from "../session-protocol/cloudSchedules.ts";
-import type { SubagentRunner } from "@caveman-app/session-protocol";
+import type { SubagentRunner } from "@ferryman/session-protocol";
 import {
   ACTIVE_TASK_STATUSES,
   AUTOMATION_STEP_STARTS_NO_THREADS,

@@ -5,9 +5,9 @@
 //   more     after one Show more: 23 chats, Show more and Show less; then 9 newer arrive at once, 5 old leave and 5
 //            arrive, and chats behind the fold and shown ones become active: none moves, hides or comes into view
 //   all      Show more until none are left: all 40 and Show less only, still all after 14 newer chats arrive
-import type { Project, Workspace } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Project, Workspace } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";

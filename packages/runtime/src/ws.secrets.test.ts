@@ -23,13 +23,13 @@ import {
   type TerminalEvent,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
-import { createScrubber } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import { createScrubber } from "@ferryman/session-protocol";
 import {
   makeProviderFailure,
   MAX_PROVIDER_FAILURE_MESSAGE_LENGTH,
-} from "@caveman-app/engine-core/server/failure";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/engine-core/server/failure";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";

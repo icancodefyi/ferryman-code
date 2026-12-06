@@ -3,11 +3,11 @@
 // with a click; the choice and the folds are kept on this computer). Rows warm their pull request on hover, so opening one paints at once. The filter bar (components/FilterBar.tsx,
 // facets in filter.ts) searches and narrows the rows and keeps its state for the session; a pasted pull request
 // URL opens it.
-import type { PrSummary } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { cn } from "@caveman-app/ui/lib/cn";
-import type { MascotPose } from "@caveman-app/ui/mascot/poses";
-import { Icon, ArrowRight01Icon, RefreshCwIcon } from "@caveman-app/ui/icons/huge";
+import type { PrSummary } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { cn } from "@ferryman/ui/lib/cn";
+import type { MascotPose } from "@ferryman/ui/mascot/poses";
+import { Icon, ArrowRight01Icon, RefreshCwIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { EmptyState } from "../../components/EmptyState.tsx";
@@ -24,7 +24,7 @@ import { reveal } from "./scroll.ts";
 import { CONNECT_GITHUB, connectGitHub, useReviewSource } from "./source.ts";
 import { SectionHeader } from "../../panels/chrome.tsx";
 import { PageBar } from "../../shell/PageBar.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const GROUPING_KEY = "review.grouping";
 const FOLDED_KEY = "review.folded-repos";

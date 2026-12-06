@@ -1,4 +1,4 @@
-import type { SecretProviderInfo, SecretSlot } from "@caveman-app/session-protocol";
+import type { SecretProviderInfo, SecretSlot } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import {
   groupSlots,

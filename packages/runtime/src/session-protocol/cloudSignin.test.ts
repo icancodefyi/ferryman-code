@@ -9,8 +9,8 @@ import type { AddressInfo } from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { connect, type CloudStatus, type SessionEvent } from "@caveman-app/session-protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { connect, type CloudStatus, type SessionEvent } from "@ferryman/session-protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Layer from "effect/Layer";
 import { afterEach, expect, test } from "vitest";

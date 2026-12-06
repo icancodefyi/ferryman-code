@@ -10,9 +10,9 @@ import type {
   Todo as OpenCodeTodo,
   ToolPart,
 } from "@opencode-ai/sdk/v2";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
-import { causeErrorTag } from "@caveman-app/shared/observability";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
+import { causeErrorTag } from "@ferryman/shared/observability";
 import {
   defaultInstanceIdForDriver,
   type ModelSelection,
@@ -36,7 +36,7 @@ import {
   type ProviderSessionId,
   type RuntimeRequestId,
   type ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { OpenCodeSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -56,37 +56,37 @@ import * as Semaphore from "effect/Semaphore";
 import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import { mcpToolPresentation } from "@caveman-app/engine-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import { mcpToolPresentation } from "@ferryman/engine-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import {
   structuralProtocolMethod,
   summarizeNativeProtocolPayload,
-} from "@caveman-app/engine-core/server/nativeProtocolLogging";
+} from "@ferryman/engine-core/server/nativeProtocolLogging";
 import {
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
-} from "@caveman-app/engine-core/server/instanceEnvironment";
-import { cavemanOrchestrationSystemPrompt } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
+} from "@ferryman/engine-core/server/instanceEnvironment";
+import { cavemanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "./providerErrorMessage.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
-import { providerMessageTextWithAttachmentPaths } from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
+import { providerMessageTextWithAttachmentPaths } from "@ferryman/engine-core/server/attachmentPrompt";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import {
   ProviderAdapterDriverCreateError,
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
-} from "@caveman-app/engine-core/server/adapterDriver";
+} from "@ferryman/engine-core/server/adapterDriver";
 import {
   makeSubagentChildThread,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 import { openCodeCommandFailed, openCodeToolTurnItem } from "./toolItems.ts";
 
 export { openCodeToolProjectionKind } from "./toolItems.ts";

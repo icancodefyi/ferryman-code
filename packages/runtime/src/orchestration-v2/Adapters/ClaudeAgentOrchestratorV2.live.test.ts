@@ -9,7 +9,7 @@
  * Opt-in, and plan login only (no API key): it runs two short turns on the
  * cheapest model.
  *
- *   CAVEMAN_LIVE_CLAUDE=1 pnpm --filter @caveman-app/runtime exec vitest run \
+ *   CAVEMAN_LIVE_CLAUDE=1 pnpm --filter @ferryman/runtime exec vitest run \
  *     src/orchestration-v2/Adapters/ClaudeAgentOrchestratorV2.live.test.ts
  *
  * The suite runs in a scratch HOME (root vitest config). Only the `claude`
@@ -20,8 +20,8 @@
  * (`--no-session-persistence`), so turn 2 recalls turn 1 from the live
  * process, not from a disk resume.
  */
-import * as OpenCodeRuntime from "@caveman-app/provider-opencode/server/OpenCodeRuntime";
-import * as OpenCodeServerLedger from "@caveman-app/provider-opencode/server/OpenCodeServerLedger";
+import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
+import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 
@@ -39,7 +39,7 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -58,10 +58,10 @@ import * as ModelManifest from "../../provider/ModelManifest.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
 import * as AntigravityInstallation from "../../provider/AntigravityInstallation.ts";
 import * as ProviderInstanceRegistryHydration from "../../provider/ProviderInstanceRegistryHydration.ts";
-import * as SessionPlugins from "@caveman-app/engine-core/server/SessionPlugins";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
+import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import * as ServerSettings from "../../serverSettings.ts";
 import * as VcsDriverRegistry from "../../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../../vcs/VcsProcess.ts";

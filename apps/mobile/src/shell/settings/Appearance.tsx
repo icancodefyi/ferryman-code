@@ -1,8 +1,8 @@
 // Settings > Appearance (apps/web/src/routes/settings/Appearance.tsx and Themes.tsx): light or dark, the desktop's
 // theme gallery with a thumbnail of the app in each theme, and your companion with its skin tone. Text size, the code font and density stay on the desktop: a phone's
 // text follows the system's own size.
-import { CAST, SKIN_TONES, setCompanion, useCompanion } from "@caveman-app/ui/mascot/cast";
-import type { SkinTone } from "@caveman-app/ui/mascot/poses";
+import { CAST, SKIN_TONES, setCompanion, useCompanion } from "@ferryman/ui/mascot/cast";
+import type { SkinTone } from "@ferryman/ui/mascot/poses";
 import { useContext } from "react";
 import { Pressable, Text, useColorScheme, View } from "react-native";
 import { Icon } from "../../components/Icon";

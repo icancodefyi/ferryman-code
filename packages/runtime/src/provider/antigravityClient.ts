@@ -1,8 +1,8 @@
 // Antigravity's client definition, shaped like the harness packages' client.ts
 // (T3 Code keeps Antigravity in apps/server and its icon in apps/web @ 13aa882c22).
 // The settings form is packages/protocol's AntigravitySettings.
-import { AntigravitySettings, ProviderDriverKind } from "@caveman-app/protocol";
-import { defineProviderClient } from "@caveman-app/engine-core/client";
+import { AntigravitySettings, ProviderDriverKind } from "@ferryman/protocol";
+import { defineProviderClient } from "@ferryman/engine-core/client";
 
 export const antigravityClient = defineProviderClient({
   driverKind: ProviderDriverKind.make("antigravity"),

@@ -37,7 +37,7 @@ import {
   type ProviderInstanceId,
   type RunId,
   type RuntimeRequestId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -54,41 +54,41 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as OpenCode2Client from "./OpenCode2Client.ts";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { buildRuntimeInstructions } from "@caveman-app/engine-core/server/runtimeInstructions";
-import { cavemanOrchestrationSystemPrompt } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import { SKILL_MENTION_PATTERN } from "@caveman-app/shared/skillMention";
-import * as KeyedLock from "@caveman-app/shared/KeyedLock";
-import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@caveman-app/shared/model";
-import { causeErrorTag } from "@caveman-app/shared/observability";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
+import { cavemanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { SKILL_MENTION_PATTERN } from "@ferryman/shared/skillMention";
+import * as KeyedLock from "@ferryman/shared/KeyedLock";
+import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@ferryman/shared/model";
+import { causeErrorTag } from "@ferryman/shared/observability";
 
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@caveman-app/engine-core/server/attachmentPrompt";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+} from "@ferryman/engine-core/server/attachmentPrompt";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import {
   backgroundWorkNotification,
   type BackgroundWorkReport,
-} from "@caveman-app/engine-core/server/notification";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+} from "@ferryman/engine-core/server/notification";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import {
   makeProviderFailure,
   makeProviderRetryTurnItem,
-} from "@caveman-app/engine-core/server/failure";
+} from "@ferryman/engine-core/server/failure";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@caveman-app/engine-core/server/subagentProjection";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import { turnScopedSelectionTransition } from "@caveman-app/engine-core/server/selectionTransition";
+} from "@ferryman/engine-core/server/subagentProjection";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import { turnScopedSelectionTransition } from "@ferryman/engine-core/server/selectionTransition";
 import { OPENCODE_PROVIDER, openCodePermissionRequestKind } from "../adapter.ts";
 import { openCodeCommandFailed, openCodeToolTurnItem } from "../toolItems.ts";
 

@@ -1,4 +1,4 @@
-import { ChiefAvatar } from "@caveman-app/session-protocol";
+import { ChiefAvatar } from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import { expect, test } from "vitest";
 

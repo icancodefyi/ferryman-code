@@ -9,7 +9,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 
 /** The runtime's fs.read clamp; a full-page capture fits well inside it. */
 export const MAX_IMAGE_BYTES = 16 * 1024 * 1024;

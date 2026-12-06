@@ -2,7 +2,7 @@
 import {
   canonicalRepositoryKey,
   sourceControlRepositorySelector,
-} from "@caveman-app/shared/sourceControl";
+} from "@ferryman/shared/sourceControl";
 import {
   CommandId,
   type OrchestrationProjectShell,
@@ -10,8 +10,8 @@ import {
   type OrchestrationV2ThreadShell,
   type ThreadId,
   type ThreadLinkedPullRequest,
-} from "@caveman-app/protocol";
-import { makeDrainableWorker } from "@caveman-app/shared/DrainableWorker";
+} from "@ferryman/protocol";
+import { makeDrainableWorker } from "@ferryman/shared/DrainableWorker";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";

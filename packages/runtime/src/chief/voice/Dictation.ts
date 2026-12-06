@@ -4,7 +4,7 @@
 // the audio and the words, which never come here.
 import { randomUUID } from "node:crypto";
 
-import type { DictationConnect } from "@caveman-app/session-protocol";
+import type { DictationConnect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 import { type Handler, ProtocolError } from "../../session-protocol/handlers.ts";

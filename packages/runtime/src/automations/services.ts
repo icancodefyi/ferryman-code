@@ -3,13 +3,13 @@
 // AutomationRunner owns runs (admission, steps, checks, outputs, the budget, the journal). Triggers and
 // the Session Protocol handlers hold both; the runner never reads files, so a run only ever sees the
 // revision it was admitted with (SEMANTICS 8.4).
-import type { AgentInfo, Diagnostic, LoadedAutomation, ParsedAgent, ProjectCheck } from "@caveman-app/automations";
+import type { AgentInfo, Diagnostic, LoadedAutomation, ParsedAgent, ProjectCheck } from "@ferryman/automations";
 import type {
   AutomationRunOutput as RunOutputSchema,
   AutomationRunReason as RunReasonSchema,
   AutomationRunRecord,
   AutomationRunSummary,
-} from "@caveman-app/session-protocol/protocol";
+} from "@ferryman/session-protocol/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -5,11 +5,11 @@ import {
   type ModelSelection,
   type ServerProviderModel,
   TextGenerationError,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import type { MuseSettings } from "../settings.ts";
-import { sanitizeBranchFragment, sanitizeFeatureBranchName } from "@caveman-app/shared/git";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
-import { extractJsonObject } from "@caveman-app/shared/schemaJson";
+import { sanitizeBranchFragment, sanitizeFeatureBranchName } from "@ferryman/shared/git";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
+import { extractJsonObject } from "@ferryman/shared/schemaJson";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -17,15 +17,15 @@ import * as Schema from "effect/Schema";
 
 import { createMuseSdkHost, createMuseSdkHostEffect, type MuseSdkHost } from "./sdk.ts";
 import { museModelCapabilities, resolveMuseReasoningEffort } from "./modelCatalog.ts";
-import type { ProviderTextGeneration } from "@caveman-app/engine-core/server/textGeneration";
+import type { ProviderTextGeneration } from "@ferryman/engine-core/server/textGeneration";
 import {
   chatFindFromReply,
   investigationUnsupported,
   reviewGuideFromChunkReply,
   reviewGuideFromTldrReply,
   withTopic,
-} from "@caveman-app/engine-core/server/textGenerationOperations";
-import { reviewGuideChunks } from "@caveman-app/engine-core/server/reviewGuideChunks";
+} from "@ferryman/engine-core/server/textGenerationOperations";
+import { reviewGuideChunks } from "@ferryman/engine-core/server/reviewGuideChunks";
 import {
   buildBranchNamePrompt,
   buildChatFindPrompt,
@@ -34,13 +34,13 @@ import {
   buildReviewGuideChunkPrompt,
   buildReviewGuideTldrPrompt,
   buildThreadTitlePrompt,
-} from "@caveman-app/engine-core/server/textGenerationPrompts";
+} from "@ferryman/engine-core/server/textGenerationPrompts";
 import {
   sanitizeCommitSubject,
   sanitizePrTitle,
   sanitizeThreadTitle,
   toJsonSchemaObject,
-} from "@caveman-app/engine-core/server/textGenerationUtils";
+} from "@ferryman/engine-core/server/textGenerationUtils";
 
 const SessionStarted = Schema.Struct({ session: Schema.Struct({ sessionId: Schema.String }) });
 const ItemNotification = Schema.Struct({

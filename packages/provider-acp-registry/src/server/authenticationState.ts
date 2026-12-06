@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-acp-registry/src/server/authenticationState.ts @ ab3a3cd1.
-import type { ProviderInstanceEnvironment, ProviderInstanceId } from "@caveman-app/protocol";
+import type { ProviderInstanceEnvironment, ProviderInstanceId } from "@ferryman/protocol";
 import type { AcpRegistrySettings } from "../settings.ts";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -10,7 +10,7 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
-import { writeFileStringAtomically } from "@caveman-app/shared/atomicWrite";
+import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 
 const decodeState = Schema.decodeUnknownEffect(
   Schema.fromJsonString(Schema.Struct({ binding: Schema.String, authenticated: Schema.Boolean })),

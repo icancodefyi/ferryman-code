@@ -16,14 +16,14 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import {
   MAX_TOOL_OUTPUT_IMAGES,
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
-} from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/toolOutput";
 
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
 
 export class PiRpcError extends Schema.TaggedError<PiRpcError>()("PiRpcError", {
   operation: Schema.String,

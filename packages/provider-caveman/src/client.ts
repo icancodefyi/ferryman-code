@@ -6,8 +6,8 @@
  *
  * @module provider-caveman/client
  */
-import { ProviderDriverKind } from "@caveman-app/protocol";
-import { defineProviderClient } from "@caveman-app/engine-core/client";
+import { ProviderDriverKind } from "@ferryman/protocol";
+import { defineProviderClient } from "@ferryman/engine-core/client";
 
 import { CavemanSettings } from "./settings.ts";
 

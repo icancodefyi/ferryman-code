@@ -47,7 +47,7 @@ two can put another device in its place. The words a person reads are all in
 `src/live/words.ts`, from `docs/`.
 
 - One protocol, not a second copy: `src/live/connection.ts` runs
-  `@caveman-app/session-protocol`'s own client, device handshake and sealed
+  `@ferryman/session-protocol`'s own client, device handshake and sealed
   frames. A phone's JavaScript engine has no WebCrypto, so `src/live/webcrypto.ts`
   supplies the part the protocol uses (ECDSA and ECDH on P-256, HKDF and HMAC
   with SHA-256, AES-256-GCM, JWK keys) on the audited noble libraries
@@ -187,8 +187,8 @@ two can put another device in its place. The words a person reads are all in
 
 ```bash
 pnpm install
-pnpm --filter @caveman-app/mobile dev    # scan the QR with Expo Go (SDK 58), same Wi-Fi
-pnpm --filter @caveman-app/mobile web    # or in a browser at phone width
+pnpm --filter @ferryman/mobile dev    # scan the QR with Expo Go (SDK 58), same Wi-Fi
+pnpm --filter @ferryman/mobile web    # or in a browser at phone width
 ```
 
 At 890 by 626 (or 626 by 890) the web build shows the iPhone Duo's inner
@@ -283,12 +283,12 @@ actions, drawn from the very layouts the phone runs. In development, `/?share=li
   - `Peek.tsx`: the sheet a chat named on the screen opens as first.
   - `Stage.tsx`: what a call shows.
 - `src/components/Sprite.tsx`: the mascot cast's characters and poses, drawn
-  in SVG from `@caveman-app/ui/mascot`.
+  in SVG from `@ferryman/ui/mascot`.
 - `src/components/Liquid.tsx`: the Skia shader behind voice mode's orb.
 - `src/components/MomentSheet.tsx`: the card that springs up when a chat has
   something to look at, and opens into a sheet.
 - `src/components/Pixel.tsx`: the kit's pixel glyphs, engine marks and the
-  caveman himself, drawn from `@caveman-app/ui`.
+  caveman himself, drawn from `@ferryman/ui`.
 - `src/native/Toggle.ios.tsx`: the system switch through Expo UI (SwiftUI) on
   iOS, tinted the desktop's primary; `Toggle.tsx` draws it for Android and the
   web. The other controls (the segmented control, Allow and Deny, every "…"

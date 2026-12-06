@@ -1,13 +1,13 @@
 // Ported from T3 Code (MIT), packages/provider-acp-registry/src/server/copilotAcp.ts @ ab3a3cd1.
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import type * as AcpSchema from "@caveman-app/effect-acp/compat";
-import * as AcpErrors from "@caveman-app/effect-acp/errors";
-import type { AcpToolCallState } from "@caveman-app/provider-acp/server/runtimeModel";
+import type * as AcpSchema from "@ferryman/effect-acp/compat";
+import * as AcpErrors from "@ferryman/effect-acp/errors";
+import type { AcpToolCallState } from "@ferryman/provider-acp/server/runtimeModel";
 import type {
   AcpAdapterV2ExtensionContext,
   AcpAdapterV2SubagentUpdate,
-} from "@caveman-app/provider-acp/server/adapter";
+} from "@ferryman/provider-acp/server/adapter";
 
 // Copilot CLI streams subagent text as plain `agent_message_chunk`s on the
 // root session. Only its opt-in raw event feed says who wrote a chunk: each

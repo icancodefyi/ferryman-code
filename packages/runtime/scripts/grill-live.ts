@@ -17,7 +17,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect, type EngineId, type SessionEvent } from "@caveman-app/session-protocol";
+import { connect, type EngineId, type SessionEvent } from "@ferryman/session-protocol";
 
 const [engineArg = "claude-agent", model, effort] = process.argv.slice(2);
 /** GRILL_LIVE_ANSWER_DELAY_S: how long the first round is left unanswered. */

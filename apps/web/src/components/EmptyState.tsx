@@ -1,10 +1,10 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { PixelText } from "@caveman-app/ui/components/pixel-text";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import type { MascotCharacter, MascotPose, SkinTone } from "@caveman-app/ui/mascot/poses";
-import { arriveMotion } from "@caveman-app/ui/motion";
+import { cn } from "@ferryman/ui/lib/cn";
+import { PixelText } from "@ferryman/ui/components/pixel-text";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import type { MascotCharacter, MascotPose, SkinTone } from "@ferryman/ui/mascot/poses";
+import { arriveMotion } from "@ferryman/ui/motion";
 import { useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
-import { RelayMark } from "@caveman-app/ui/mascot/RelayMark";
+import { RelayMark } from "@ferryman/ui/mascot/RelayMark";
 
 /** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
 const RELAY_MARK = true;

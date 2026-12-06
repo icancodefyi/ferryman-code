@@ -3,7 +3,7 @@
 // conversation, a reply is plain words as a chat's under its name with its character at the run's last row, and a note
 // the person sent while a turn ran is a message of its own, in order. Its chats' moments are cards that always stay,
 // grouped under "While you were away" when they came since the person last looked.
-import type { ChiefItem, ChiefMoment } from "@caveman-app/session-protocol";
+import type { ChiefItem, ChiefMoment } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";

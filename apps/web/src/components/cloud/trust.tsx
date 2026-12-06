@@ -6,12 +6,12 @@
 // The cloud.* trust methods are served by the runtime (names in
 // packages/session-protocol/src/protocol.ts). A runtime that does not serve
 // them shows none of this.
-import type { Repo } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Tag } from "@caveman-app/ui/components/tag";
+import type { Repo } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Tag } from "@ferryman/ui/components/tag";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { openSoon } from "../../panels/browser/BrowserBar.tsx";
 import { requestId, useRuntimeClient, useRuntime } from "../../state/runtime.tsx";

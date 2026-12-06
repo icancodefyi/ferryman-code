@@ -4,12 +4,12 @@
 // returns and role; the body is the agent's instructions) from the project's
 // .caveman/agents and .claude/agents, the user's ~/.caveman/agents, enabled Space
 // plugins, then the built-in presets. The first definition of a name wins in that
-// order. One loader: every file parses through @caveman-app/automations.
+// order. One loader: every file parses through @ferryman/automations.
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
-import { parseAgentFile } from "@caveman-app/automations";
-import type { OrchestratorMcpTaskRole } from "@caveman-app/protocol";
+import { parseAgentFile } from "@ferryman/automations";
+import type { OrchestratorMcpTaskRole } from "@ferryman/protocol";
 
 export type AgentTypeSource = "project" | "user" | "plugin" | "builtin";
 

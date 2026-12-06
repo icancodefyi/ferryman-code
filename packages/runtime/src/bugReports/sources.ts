@@ -7,7 +7,7 @@ import { readdirSync, statSync } from "node:fs";
 import { homedir, release, userInfo, version as osVersionName } from "node:os";
 import { join } from "node:path";
 
-import type { LogSource, ReportEnvironment } from "@caveman-app/bug-report/node";
+import type { LogSource, ReportEnvironment } from "@ferryman/bug-report/node";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 

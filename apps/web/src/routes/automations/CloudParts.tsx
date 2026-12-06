@@ -2,11 +2,11 @@
 // what it may do, a new webhook's one-time URL and secret, an approval gate a run waits on, and the Inbox's group of
 // Cloud runs that wait on you. Each view is
 // drawn from props (tested by rendering, cloud-parts.test.ts); the containers beside them read and act.
-import { Button } from "@caveman-app/ui/components/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@caveman-app/ui/components/dialog";
-import { BrandMark } from "@caveman-app/ui/icons/brand";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, LinkSquare02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@ferryman/ui/components/dialog";
+import { BrandMark } from "@ferryman/ui/icons/brand";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, LinkSquare02Icon } from "@ferryman/ui/icons/huge";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useRuntimeSelector } from "../../state/runtime.tsx";
@@ -38,7 +38,7 @@ import {
 } from "./cloud.ts";
 import { ago, defaultBranch, fileRef, problemsOf, subjectLine, subjectView, WHERE_WORD, type Automation, type Where } from "./model.ts";
 import { thisComputer } from "../../lib/platform.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 // ------------------------------------------------------------ where it runs
 

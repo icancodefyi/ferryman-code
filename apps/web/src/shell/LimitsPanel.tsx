@@ -1,8 +1,8 @@
 // Relay: the limits bar. Every subscription window the engines report, in the sidebar above the account row: how much is
 // used, when it resets, and when it runs out at the current pace. Posts the three notices that matter (80%, out within
 // 15 minutes, out) while the app is in the background. History and posted notices are kept on this device only.
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { engineReady } from "../state/engines.ts";

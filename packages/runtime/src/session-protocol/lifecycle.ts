@@ -10,8 +10,8 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { signalProcessGroup } from "@caveman-app/engine-core/server/processGroup";
-import { type PosixShellCommand, posixShellCommand } from "@caveman-app/shared/posixShell";
+import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
+import { type PosixShellCommand, posixShellCommand } from "@ferryman/shared/posixShell";
 
 import * as Effect from "effect/Effect";
 

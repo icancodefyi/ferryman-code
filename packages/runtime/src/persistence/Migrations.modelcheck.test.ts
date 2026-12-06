@@ -16,8 +16,8 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { canonicalKey, crashPoints } from "@caveman-app/model-check";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { canonicalKey, crashPoints } from "@ferryman/model-check";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterAll, assert, describe, it } from "@effect/vitest";
 import * as Cause from "effect/Cause";

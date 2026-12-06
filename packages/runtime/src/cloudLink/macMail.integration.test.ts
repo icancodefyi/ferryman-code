@@ -7,8 +7,8 @@
 import { execFileSync } from "node:child_process";
 import { generateKeyPairSync } from "node:crypto";
 
-import { agentsStatementFor, connect, signMove, signStop, type DeviceKey, type SessionEvent, type Workspace } from "@caveman-app/session-protocol";
-import { signAgentMail, type AgentMail } from "@caveman-app/session-protocol/mac-mail";
+import { agentsStatementFor, connect, signMove, signStop, type DeviceKey, type SessionEvent, type Workspace } from "@ferryman/session-protocol";
+import { signAgentMail, type AgentMail } from "@ferryman/session-protocol/mac-mail";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

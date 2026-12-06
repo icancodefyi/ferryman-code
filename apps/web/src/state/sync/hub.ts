@@ -3,10 +3,10 @@
 // computer is read through the runtime pool while that computer answers and from Cloud's copy while it does not, and
 // its sends go to it directly or through Cloud's queue. When Cloud's list says a chat moved, or a computer slept or
 // woke, every open chat switches source by (epoch, cursor): no reload, nothing shown twice, nothing skipped.
-import type { RuntimeHello, SessionEvent } from "@caveman-app/session-protocol";
-import type { Params } from "@caveman-app/session-protocol";
-import { connect, type Client, type Handshake, type OutboxEntry, type Subscription } from "@caveman-app/session-protocol/client";
-import { DEFAULT_ICE_SERVERS, pathOf, type DirectOptions } from "@caveman-app/session-protocol/direct";
+import type { RuntimeHello, SessionEvent } from "@ferryman/session-protocol";
+import type { Params } from "@ferryman/session-protocol";
+import { connect, type Client, type Handshake, type OutboxEntry, type Subscription } from "@ferryman/session-protocol/client";
+import { DEFAULT_ICE_SERVERS, pathOf, type DirectOptions } from "@ferryman/session-protocol/direct";
 import { ChatFeed, type FeedSink, type FeedState } from "./chat-feed.ts";
 import { ChatListStore } from "./chat-list.ts";
 import { liveRuntimes, runtimeOnline } from "./chats-view.ts";

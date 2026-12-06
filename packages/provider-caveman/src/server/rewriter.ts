@@ -9,9 +9,9 @@
  */
 import * as NodePath from "node:path";
 
-import type { ProviderInstanceId } from "@caveman-app/protocol";
-import type * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
+import type { ProviderInstanceId } from "@ferryman/protocol";
+import type * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import type { MutableModels } from "@earendil-works/pi-ai";

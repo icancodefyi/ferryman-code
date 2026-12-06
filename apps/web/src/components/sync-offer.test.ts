@@ -2,7 +2,7 @@
 // writes the answer the sync dialog writes, dismissing writes the refusal, either is remembered for good, and it never
 // shows in the first session, while a chat runs, or beside the sync dialog.
 import { buttons, click, container, settle } from "../lib/dom.test-support.ts";
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";

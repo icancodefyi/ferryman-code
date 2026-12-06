@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/os-jank.ts @ ab3a3cd1.
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   listLoginShellCandidates,
   mergePathEntries,
@@ -10,7 +10,7 @@ import {
   setWindowsPath,
   WindowsRegistryEnvironment,
   windowsRegistryPath,
-} from "@caveman-app/shared/shell";
+} from "@ferryman/shared/shell";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";

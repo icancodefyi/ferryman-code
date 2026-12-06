@@ -7,9 +7,9 @@ import {
   type AcpRegistryOperationError,
   type ServerProvider,
   type ServerProviderModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { AcpRegistrySettings } from "../settings.ts";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -22,24 +22,24 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { AcpRegistryAdapterV2Driver, type AcpRegistryAdapterV2DriverEnv } from "./adapter.ts";
-import type { ProviderTextGeneration } from "@caveman-app/engine-core/server/textGeneration";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
+import type { ProviderTextGeneration } from "@ferryman/engine-core/server/textGeneration";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
 import { acpAgentEnvironment } from "./agentEnvironment.ts";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { providerModelsFromSettings } from "@caveman-app/engine-core/server/snapshotProbe";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/engine-core/server/driver";
+import { providerModelsFromSettings } from "@ferryman/engine-core/server/snapshotProbe";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
   type ProviderSnapshotSettings,
-} from "@caveman-app/engine-core/server/snapshotSettings";
+} from "@ferryman/engine-core/server/snapshotSettings";
 import {
   type AcpRegistryAvailableCommands,
   type AcpRegistryConfigurationProbe,

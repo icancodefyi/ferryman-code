@@ -5,7 +5,7 @@ import {
   type SecretProviderInfo,
   type SecretSlot,
   type SecretSlotTarget,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 
 /** How a provider signs in, one line. */
 export function providerLine(p: SecretProviderInfo): string {

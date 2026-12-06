@@ -11,24 +11,24 @@ import {
   TextGenerationError,
   type ServerProvider,
   type ServerProviderModel,
-} from "@caveman-app/protocol";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
-import { makeManagedServerProvider } from "@caveman-app/engine-core/server/managedProvider";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
+} from "@ferryman/protocol";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import { ProviderDriverError } from "@ferryman/engine-core/server/errors";
+import { makeManagedServerProvider } from "@ferryman/engine-core/server/managedProvider";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
   type ProviderInstance,
-} from "@caveman-app/engine-core/server/driver";
-import { buildServerProvider, providerModelsFromSettings, type ServerProviderDraft } from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/driver";
+import { buildServerProvider, providerModelsFromSettings, type ServerProviderDraft } from "@ferryman/engine-core/server/snapshotProbe";
 import {
   haveProviderSnapshotSettingsChanged,
   makeProviderSnapshotSettingsSource,
-} from "@caveman-app/engine-core/server/snapshotSettings";
-import * as TextGenerationOperations from "@caveman-app/engine-core/server/textGenerationOperations";
+} from "@ferryman/engine-core/server/snapshotSettings";
+import * as TextGenerationOperations from "@ferryman/engine-core/server/textGenerationOperations";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
@@ -53,7 +53,7 @@ import { investigationTools } from "./investigation.ts";
 import { harnessSideTurn, sideCallModel, streamThrough, type SideCallEngine } from "./sideText.ts";
 
 import type { Api, Model } from "@earendil-works/pi-ai";
-import { loadModelsDevCache, refreshModelsDev } from "@caveman-app/engine-core/server/modelsDev";
+import { loadModelsDevCache, refreshModelsDev } from "@ferryman/engine-core/server/modelsDev";
 import { currentModels, FEATURED_PROVIDERS, inListedOrder, listPriceUsd, providerInfo, providerOrder, signInOf } from "./providers.ts";
 
 const DRIVER_KIND = CAVEMAN_PROVIDER;

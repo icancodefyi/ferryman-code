@@ -20,8 +20,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import type { InstructionSection } from "@caveman-app/engine-core/server/SessionPlugins";
-import type { ThreadId } from "@caveman-app/protocol";
+import type { InstructionSection } from "@ferryman/engine-core/server/SessionPlugins";
+import type { ThreadId } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 

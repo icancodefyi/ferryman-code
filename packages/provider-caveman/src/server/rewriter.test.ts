@@ -1,8 +1,8 @@
 /** message.caveman_version on the Caveman engine: one harness turn on a scripted model, never a network or a paid call. */
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import type * as Harness from "@caveman-ai/harness";
 import { createAssistantMessageEventStream, type Api, type AssistantMessage, type Context, type Model } from "@earendil-works/pi-ai";
 import * as Effect from "effect/Effect";

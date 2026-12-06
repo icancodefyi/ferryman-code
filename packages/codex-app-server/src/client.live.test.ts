@@ -24,7 +24,7 @@ const hasCodex =
   }).status === 0;
 rmSync(probeHome, { recursive: true, force: true });
 
-it.layer(NodeServices.layer)("@caveman-app/codex-app-server live codex", (it) => {
+it.layer(NodeServices.layer)("@ferryman/codex-app-server live codex", (it) => {
   it.effect.skipIf(!hasCodex)("decodes initialize, account/read and skills/list from the real app-server", () =>
     Effect.gen(function* () {
       const home = yield* (yield* FileSystem.FileSystem).makeTempDirectoryScoped({

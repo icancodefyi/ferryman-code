@@ -27,7 +27,7 @@ import {
   type ChatSummary,
   type CopiedEvent,
   type RuntimeState,
-} from "@caveman-app/session-protocol";
+} from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import { WebSocketServer, type WebSocket } from "ws";
 

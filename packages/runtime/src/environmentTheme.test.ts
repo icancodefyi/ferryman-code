@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/environmentTheme.test.ts @ ab3a3cd1.
-import { EnvironmentThemeFile } from "@caveman-app/protocol";
+import { EnvironmentThemeFile } from "@ferryman/protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
@@ -14,7 +14,7 @@ import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
-import { symlinksSupported } from "@caveman-app/shared/testing/symlinks";
+import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 const encodeThemeFile = Schema.encodeSync(Schema.fromJsonString(EnvironmentThemeFile));
 

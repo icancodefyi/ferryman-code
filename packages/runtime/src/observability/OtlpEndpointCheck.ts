@@ -3,8 +3,8 @@ import type {
   OtlpEndpointCheckInput,
   OtlpEndpointCheckResult,
   OtlpSignal,
-} from "@caveman-app/protocol";
-import { layerOtlpSerialization } from "@caveman-app/shared/observability";
+} from "@ferryman/protocol";
+import { layerOtlpSerialization } from "@ferryman/shared/observability";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

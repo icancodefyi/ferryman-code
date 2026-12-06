@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-opencode/src/server/textGeneration.test.ts @ 13aa882c22.
-import { ProviderInstanceId, TextGenerationError } from "@caveman-app/protocol";
+import { ProviderInstanceId, TextGenerationError } from "@ferryman/protocol";
 import { OpenCodeSettings } from "../settings.ts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it } from "@effect/vitest";
@@ -13,14 +13,14 @@ import * as Layer from "effect/Layer";
 import * as Logger from "effect/Logger";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
-import * as NetService from "@caveman-app/shared/Net";
+import * as NetService from "@ferryman/shared/Net";
 import { beforeEach, expect } from "vitest";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
 import * as OpenCodeTextGeneration from "./textGeneration.ts";
-import type { ProviderTextGeneration } from "@caveman-app/engine-core/server/textGeneration";
+import type { ProviderTextGeneration } from "@ferryman/engine-core/server/textGeneration";
 
 const runtimeMock = {
   state: {

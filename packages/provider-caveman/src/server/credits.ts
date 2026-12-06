@@ -21,7 +21,7 @@ import { createProvider } from "@earendil-works/pi-ai/models";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import { compareLines, modelLine, newestOfFamilies } from "@caveman-app/engine-core/server/modelLine";
+import { compareLines, modelLine, newestOfFamilies } from "@ferryman/engine-core/server/modelLine";
 
 /** The key slot and picker prefix of Caveman credits. */
 export const CREDITS_PROVIDER = "caveman";

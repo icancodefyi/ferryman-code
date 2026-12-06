@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/sourceControl.test.ts @ ab3a3cd1.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { describe, expect, it } from "vitest";
 
 import {

@@ -11,11 +11,11 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { promisify } from "node:util";
 
-import { expandHomePath } from "@caveman-app/engine-core/server/pathExpansion";
-import type { ProviderInstanceConfig } from "@caveman-app/protocol";
-import type { ProjectCandidate, ProjectCandidateSource, RepositoryLink } from "@caveman-app/session-protocol";
-import { normalizeGitRemoteUrl, parseOriginUrlFromGitConfig } from "@caveman-app/shared/git";
-import type * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
+import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
+import type { ProviderInstanceConfig } from "@ferryman/protocol";
+import type { ProjectCandidate, ProjectCandidateSource, RepositoryLink } from "@ferryman/session-protocol";
+import { normalizeGitRemoteUrl, parseOriginUrlFromGitConfig } from "@ferryman/shared/git";
+import type * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
 import * as Effect from "effect/Effect";
 
 /** Canonical case on case-insensitive volumes too, which fs.promises.realpath is not. */

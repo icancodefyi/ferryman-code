@@ -1,6 +1,6 @@
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { PixelAppear, PixelIcon, StateMark, type STATE_STRIPS } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { PixelAppear, PixelIcon, StateMark, type STATE_STRIPS } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useState } from "react";
 import { short } from "../lib/short.ts";
 import type { ChatStatus, ChatStatusId } from "../state/model.ts";

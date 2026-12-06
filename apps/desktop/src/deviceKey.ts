@@ -8,7 +8,7 @@ import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, type KeyO
 import { existsSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 
-import { DEVICE_CALL_CONTEXT, DEVICE_CONTEXT, DEVICE_HELLO_V2, DEVICE_STATEMENT_CONTEXT, cleanDeviceName, publicKeyOf, type DevicePublicKey } from "@caveman-app/session-protocol/devices";
+import { DEVICE_CALL_CONTEXT, DEVICE_CONTEXT, DEVICE_HELLO_V2, DEVICE_STATEMENT_CONTEXT, cleanDeviceName, publicKeyOf, type DevicePublicKey } from "@ferryman/session-protocol/devices";
 import { writeFileStaged } from "./stagedWrite.ts";
 
 /** Electron's safeStorage, the part used here. */

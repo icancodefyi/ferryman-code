@@ -1,4 +1,4 @@
-import { parseAutomation } from "@caveman-app/automations";
+import { parseAutomation } from "@ferryman/automations";
 import { describe, expect, it } from "vitest";
 
 import { CHECK_TAIL_BYTES, FAILURES_MAX_BYTES, capFromHead, type AttemptFailure, failureText, next, planOf, replay, type Action, type PlanStep, type RunEvent, type RunPlan, type RunState } from "./machine.ts";

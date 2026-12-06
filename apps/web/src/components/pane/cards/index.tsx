@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import type { Client } from "@caveman-app/session-protocol/client";
-import { hasSeveralSources, projectSources, workspaceSources, type Workspace } from "@caveman-app/session-protocol";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { Client } from "@ferryman/session-protocol/client";
+import { hasSeveralSources, projectSources, workspaceSources, type Workspace } from "@ferryman/session-protocol";
+import { cn } from "@ferryman/ui/lib/cn";
 import { openSurface, usePanel, type SurfaceParams } from "../../../panels/store.ts";
 import { builderState, SUBAGENT_STATE, WORKSPACE_STATE } from "../../../panels/agents/states.ts";
 import { browserSource, computerSource } from "../../../panels/live/source.ts";

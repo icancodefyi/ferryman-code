@@ -13,7 +13,7 @@ import type {
   ModelCapabilities,
   ProviderDriverKind,
   ServerProviderModel,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 
@@ -65,7 +65,7 @@ export class ModelCatalog extends Context.Service<
      */
     readonly refreshInBackground: Effect.Effect<void>;
   }
->()("@caveman-app/engine-core/server/ModelCatalog") {}
+>()("@ferryman/engine-core/server/ModelCatalog") {}
 
 /** A catalog model as the snapshot model it presents. */
 export const catalogServerModel = (

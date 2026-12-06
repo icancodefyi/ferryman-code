@@ -1,5 +1,5 @@
 // One-time runs, calendar repeats, cron, bounds, and their DST and calendar edges.
-import type { ScheduledTaskSchedule } from "@caveman-app/protocol";
+import type { ScheduledTaskSchedule } from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 

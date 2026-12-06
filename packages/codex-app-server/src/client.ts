@@ -81,7 +81,7 @@ export class CodexAppServerClient extends Context.Service<
       ) => Effect.Effect<void, CodexError.CodexAppServerError>,
     ) => Effect.Effect<void>;
   }
->()("@caveman-app/codex-app-server/client/CodexAppServerClient") {}
+>()("@ferryman/codex-app-server/client/CodexAppServerClient") {}
 
 type ServerRequestHandler = (
   payload: unknown,
@@ -99,7 +99,7 @@ const V2TurnStartParamsWithCollaborationMode = CodexSchema.V2TurnStartParams.pip
   }),
 );
 
-export const make = Effect.fn("@caveman-app/codex-app-server/CodexAppServerClient.make")(function* (
+export const make = Effect.fn("@ferryman/codex-app-server/CodexAppServerClient.make")(function* (
   stdio: Stdio.Stdio,
   options: CodexAppServerClientOptions = {},
   terminationError?: Effect.Effect<CodexError.CodexAppServerError>,
@@ -329,7 +329,7 @@ export const layerChildProcess = (
   Layer.effect(CodexAppServerClient, makeChildProcessClient(handle, options));
 
 const makeChildProcessClient = Effect.fn(
-  "@caveman-app/codex-app-server/CodexAppServerClient.makeChildProcessClient",
+  "@ferryman/codex-app-server/CodexAppServerClient.makeChildProcessClient",
 )(function* (handle: ChildProcessSpawner.ChildProcessHandle, options: CodexAppServerClientOptions) {
   // Kept, not dropped: a process that exits at once says why only here.
   let stderrTail = "";

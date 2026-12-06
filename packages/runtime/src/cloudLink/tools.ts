@@ -13,8 +13,8 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { CavemanToolsStream } from "@caveman-app/provider-caveman/server";
-import { AgentScope, type AgentScopeShape } from "@caveman-app/shared/AgentScope";
+import type { CavemanToolsStream } from "@ferryman/provider-caveman/server";
+import { AgentScope, type AgentScopeShape } from "@ferryman/shared/AgentScope";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";

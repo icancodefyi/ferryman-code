@@ -11,10 +11,10 @@ import * as Deferred from "effect/Deferred";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 
-import * as EffectAcpAgent from "@caveman-app/effect-acp/agent";
-import * as AcpError from "@caveman-app/effect-acp/errors";
-import type * as AcpSchema from "@caveman-app/effect-acp/schema";
-import type * as AcpCompat from "@caveman-app/effect-acp/compat";
+import * as EffectAcpAgent from "@ferryman/effect-acp/agent";
+import * as AcpError from "@ferryman/effect-acp/errors";
+import type * as AcpSchema from "@ferryman/effect-acp/schema";
+import type * as AcpCompat from "@ferryman/effect-acp/compat";
 
 import { beginAcpMockPrompt } from "./acpMockCancellationState.ts";
 import { waitForAcpMockCommandPids } from "./acpMockCommandReadiness.ts";

@@ -5,7 +5,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as Redacted from "effect/Redacted";
-import type { PullRequestCheck } from "@caveman-app/protocol";
+import type { PullRequestCheck } from "@ferryman/protocol";
 
 import * as GitHubApi from "./GitHubApi.ts";
 import { KnownWorkflowRuns, makeChecksRevalidator } from "./gitHubConditionalChecks.ts";

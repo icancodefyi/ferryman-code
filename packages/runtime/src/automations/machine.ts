@@ -22,7 +22,7 @@ import {
   type AutomationFile,
   type Computer,
   type ModelClass,
-} from "@caveman-app/automations";
+} from "@ferryman/automations";
 
 export type RunStatus = "queued" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
 export type StepStatus = "pending" | "running" | "waiting" | "succeeded" | "failed" | "skipped" | "cancelled";

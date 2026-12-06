@@ -5,10 +5,10 @@ import {
   getProviderAttachmentLimitError,
   ThreadId,
   type ChatAttachment,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { isSvgAttachment } from "@caveman-app/shared/image";
+import { isSvgAttachment } from "@ferryman/shared/image";
 
 import {
   parseThreadSegmentFromAttachmentId,

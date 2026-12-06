@@ -54,7 +54,7 @@ function resolveImport(fromFile: string, spec: string): string | undefined {
 
 /**
  * Every file under apps/ and packages/ui the runtime's tests can load, as repo-relative paths. `ui` is true when that
- * code imports @caveman-app/ui, which then counts whole.
+ * code imports @ferryman/ui, which then counts whole.
  */
 export function runtimeReach(repoRoot: string = root): { files: Set<string>; ui: boolean } {
   const seeds = new Set<string>();
@@ -84,7 +84,7 @@ export function runtimeReach(repoRoot: string = root): { files: Set<string>; ui:
     files.add(key);
     if (!CODE.test(file)) continue;
     for (const [, spec] of NodeFS.readFileSync(file, "utf8").matchAll(IMPORT)) {
-      if (spec!.startsWith("@caveman-app/ui")) ui = true;
+      if (spec!.startsWith("@ferryman/ui")) ui = true;
       if (!spec!.startsWith(".")) continue;
       const target = resolveImport(file, spec!);
       if (target && GATED.test(toPosix(NodePath.relative(repoRoot, target)))) queue.push(target);

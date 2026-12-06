@@ -4,7 +4,7 @@
 // clock, fetch and the relay URL can be driven by tests. A process that did not
 // run for a while (restored from a memory snapshot, stopped, its host asleep)
 // recovers within a second of running again: see thawed.
-import { PROTOCOL_REVISION } from "@caveman-app/session-protocol";
+import { PROTOCOL_REVISION } from "@ferryman/session-protocol";
 
 import { RUNTIME_CAPABILITIES, RUNTIME_VERSION } from "../runtimeVersion.ts";
 import type { HeartbeatRepo } from "./heartbeatRepos.ts";

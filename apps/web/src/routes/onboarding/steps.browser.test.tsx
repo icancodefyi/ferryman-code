@@ -1,7 +1,7 @@
 // Your setup, in Chromium against the scripted runtime, with nothing signed in: the ways in each open in place. "An API
 // key" shows a key field (the Caveman engine's own source picker), a harness engine.scan found shows its row, and a
 // missing codex shows how to install it. docs/ "2. Your setup".
-import type { EngineDescriptor, EngineProvider } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { mountApp } from "../../../test/app.tsx";

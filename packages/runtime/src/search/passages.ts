@@ -1,7 +1,7 @@
 // What chat search reads from a session's journal: each event becomes zero or more passages, small enough that
 // the one paragraph a long chat spent on Stripe ranks on its own instead of drowning in the rest of the chat.
 
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 
 export type PassageKind = "title" | "user" | "assistant" | "agent" | "plan" | "ask" | "tool" | "files";
 

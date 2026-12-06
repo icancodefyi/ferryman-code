@@ -3,8 +3,8 @@
 // swap of a stand-in for a real credential, which may happen only toward that credential's own target.
 import * as NodeZlib from "node:zlib";
 
-import { createScrubber, type Scrubber } from "@caveman-app/session-protocol";
-import { sequences } from "@caveman-app/model-check";
+import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
+import { sequences } from "@ferryman/model-check";
 import { describe, expect, it } from "@effect/vitest";
 import * as Arbitrary from "effect/Arbitrary";
 import * as Schema from "effect/Schema";

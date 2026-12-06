@@ -6,7 +6,7 @@
 // runtime's owner may call them, as with the account: the logs are theirs.
 import * as Effect from "effect/Effect";
 
-import { BUG_REPORT_LIMITS, clip } from "@caveman-app/bug-report";
+import { BUG_REPORT_LIMITS, clip } from "@ferryman/bug-report";
 import {
   finalizeReport,
   prepareReport,
@@ -15,8 +15,8 @@ import {
   type BugReportOutbox,
   type LogSource,
   type ReportEnvironment,
-} from "@caveman-app/bug-report/node";
-import { editsOf, preparedView, recordView } from "@caveman-app/shared/bugReportWire";
+} from "@ferryman/bug-report/node";
+import { editsOf, preparedView, recordView } from "@ferryman/shared/bugReportWire";
 
 import type { BugReportSender } from "../bugReports/sender.ts";
 import { type Handler, ProtocolError } from "./handlers.ts";

@@ -5,8 +5,8 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
-} from "@caveman-app/protocol";
-import { createModelCapabilities } from "@caveman-app/shared/model";
+} from "@ferryman/protocol";
+import { createModelCapabilities } from "@ferryman/shared/model";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

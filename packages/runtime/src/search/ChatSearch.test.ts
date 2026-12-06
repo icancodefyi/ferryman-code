@@ -1,7 +1,7 @@
 // chat.search on a real SQLite journal: the chat where it happened is found even when it was mostly about
 // something else, by words and (with an embedder) by meaning; restores, forks and secrets keep it honest.
-import { createScrubber, type SessionEvent, type Workspace, type Session } from "@caveman-app/session-protocol";
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
+import { createScrubber, type SessionEvent, type Workspace, type Session } from "@ferryman/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";

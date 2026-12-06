@@ -38,7 +38,7 @@ export class ProviderLatestVersions extends Context.Service<
     ) => Effect.Effect<string | null, E, R>;
     readonly invalidate: (key: string) => Effect.Effect<void>;
   }
->()("@caveman-app/engine-core/server/ProviderLatestVersions") {}
+>()("@ferryman/engine-core/server/ProviderLatestVersions") {}
 
 /** Starts from `seed`, for tests that need a cached entry. */
 export const make = (seed: Iterable<readonly [key: string, version: string | null]> = []) =>

@@ -1,5 +1,5 @@
-import { SessionProtocolError } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { describe, expect, test } from "vitest";
 import { chatServers, serverKey, serverMeta, stopChatServer } from "./chat-servers.ts";
 

@@ -1,7 +1,7 @@
 // A setup chat's one tool (session-protocol/environments.ts). McpHttpServer serves it on its own endpoint
 // (/mcp/setup), which the Caveman adapter attaches only to setup chats' threads, so no other chat sees it. Every
 // other chat gets propose_setup_change (propose.ts) on the shared /mcp.
-import { OrchestratorMcpFailure } from "@caveman-app/protocol";
+import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 

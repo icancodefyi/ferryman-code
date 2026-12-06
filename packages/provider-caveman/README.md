@@ -1,8 +1,8 @@
-# @caveman-app/provider-caveman
+# @ferryman/provider-caveman
 
 The Caveman engine as an engine adapter, the same shape 
 packages (`packages/provider-pi` @ `ab3a3cd1` is the structural reference; the
-Caveman engine is built on Pi). It implements `@caveman-app/engine-core`'s
+Caveman engine is built on Pi). It implements `@ferryman/engine-core`'s
 `ProviderAdapterV2` and `ProviderDriver`, so the runtime registers it beside
 Claude Agent and Codex.
 

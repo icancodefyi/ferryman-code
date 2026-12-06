@@ -1,7 +1,7 @@
 // What step 1 (SignInStep.tsx) makes of cloud.status: who is signed in, and why a signed-in person's computer is not
 // registered with Caveman. Pure, so the screen stays thin (docs/ "1. Sign in").
 
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { needsSignIn, notRegistered } from "../../state/cloud.ts";
 
 type Account = NonNullable<CloudStatus["account"]>;

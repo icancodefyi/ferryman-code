@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/auth/EnvironmentAuthAdmin.test.ts @ ab3a3cd1.
-import { AuthAdministrativeScopes } from "@caveman-app/protocol";
+import { AuthAdministrativeScopes } from "@ferryman/protocol";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";

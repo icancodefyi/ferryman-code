@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), packages/provider-muse/src/server/status.ts @ 13aa882c22.
-import { ServerProviderModel } from "@caveman-app/protocol";
+import { ServerProviderModel } from "@ferryman/protocol";
 import { MuseSettings } from "../settings.ts";
-import { resolveSpawnCommand } from "@caveman-app/shared/shell";
+import { resolveSpawnCommand } from "@ferryman/shared/shell";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -19,7 +19,7 @@ import {
   providerModelsFromSettings,
   spawnAndCollect,
   type ProviderProbeResult,
-} from "@caveman-app/engine-core/server/snapshotProbe";
+} from "@ferryman/engine-core/server/snapshotProbe";
 
 const MUSE_PRESENTATION = {
   displayName: "Muse Code",

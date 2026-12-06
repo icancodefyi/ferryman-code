@@ -8,28 +8,28 @@
 // computer) and what they are for (everywhere, or one project). With a project picked the page is what that project's
 // chats get, a plus installs for it alone, and a switch turns the thing on or off there alone. What waits on the person
 // is one line with one button.
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@caveman-app/ui/components/dropdown-menu";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Tag } from "@caveman-app/ui/components/tag";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+} from "@ferryman/ui/components/dropdown-menu";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Tag } from "@ferryman/ui/components/tag";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 import {
   Icon,
   Add01Icon,
   ArrowDown01Icon,
   MoreHorizontalIcon,
   Tick02Icon,
-} from "@caveman-app/ui/icons/huge";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+} from "@ferryman/ui/icons/huge";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { ConnectMark } from "../../components/ConnectMark.tsx";

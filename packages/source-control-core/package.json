@@ -1,5 +1,5 @@
 {
-  "name": "@caveman-app/source-control-core",
+  "name": "@ferryman/source-control-core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -51,8 +51,8 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-app/protocol": "workspace:*",
-    "@caveman-app/shared": "workspace:*",
+    "@ferryman/protocol": "workspace:*",
+    "@ferryman/shared": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

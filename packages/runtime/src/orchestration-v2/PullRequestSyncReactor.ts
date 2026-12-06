@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/PullRequestSyncReactor.ts @ ab3a3cd1; perf from 8dec2ffef9.
-import { parseChangeRequestUrl, siblingPullRequestUrl } from "@caveman-app/shared/changeRequestUrl";
+import { parseChangeRequestUrl, siblingPullRequestUrl } from "@ferryman/shared/changeRequestUrl";
 import {
   CommandId,
   isOrchestrationV2WorkActive,
@@ -10,14 +10,14 @@ import {
   type ThreadPullRequestLink,
   type ThreadPullRequestSnapshot,
   type ThreadPullRequestStack,
-} from "@caveman-app/protocol";
-import { makeDrainableWorker } from "@caveman-app/shared/DrainableWorker";
+} from "@ferryman/protocol";
+import { makeDrainableWorker } from "@ferryman/shared/DrainableWorker";
 import {
   threadPullRequestKeyOf,
   normalizeThreadPullRequestKey,
   threadPullRequestKeysEqual,
   visibleThreadPullRequests,
-} from "@caveman-app/shared/threadPullRequests";
+} from "@ferryman/shared/threadPullRequests";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -32,7 +32,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
 import * as GitManager from "../git/GitManager.ts";
-import { PullRequestProviderError } from "@caveman-app/source-control-core/server/PullRequestProvider";
+import { PullRequestProviderError } from "@ferryman/source-control-core/server/PullRequestProvider";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Orchestrator from "./Orchestrator.ts";

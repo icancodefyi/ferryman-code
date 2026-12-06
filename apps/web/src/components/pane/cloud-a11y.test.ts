@@ -1,6 +1,6 @@
 // The Cloud computer states a chat shows (moved to Cloud, coming back, asleep, waking) reach a screen reader as they
 // change: their lines sit in live regions that are mounted before the words change.
-import type { Workspace } from "@caveman-app/session-protocol";
+import type { Workspace } from "@ferryman/session-protocol";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";

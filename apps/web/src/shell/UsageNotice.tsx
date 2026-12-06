@@ -1,4 +1,4 @@
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useState } from "react";
 import type { TelemetryChoice } from "../state/desktop.ts";
 

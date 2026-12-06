@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/Adapters/AcpRegistryAdapterV2.testkit.ts @ ab3a3cd1.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { AcpRegistrySettings } from "@caveman-app/provider-acp-registry/settings";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
+import { AcpRegistrySettings } from "@ferryman/provider-acp-registry/settings";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -10,10 +10,10 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
 import {
   type AcpReplayTranscript,
@@ -26,8 +26,8 @@ import {
   ACP_REGISTRY_DEFAULT_INSTANCE_ID,
   ACP_REGISTRY_PROVIDER,
   makeAcpRegistryAdapterV2,
-} from "@caveman-app/provider-acp-registry/testing";
-import * as AcpRegistrySupport from "@caveman-app/provider-acp-registry/server/AcpRegistrySupport";
+} from "@ferryman/provider-acp-registry/testing";
+import * as AcpRegistrySupport from "@ferryman/provider-acp-registry/server/AcpRegistrySupport";
 
 const REPLAY_SETTINGS = Schema.decodeUnknownSync(AcpRegistrySettings)({
   agentId: "replay-agent",

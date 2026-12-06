@@ -2,7 +2,7 @@
 // candidates grouped and filtered by the query, plus whatever the query itself
 // names (a folder path, a git URL, owner/name on GitHub). The dialog splits
 // them in two: folders on this computer, and GitHub repositories.
-import type { ProjectCandidate } from "@caveman-app/session-protocol";
+import type { ProjectCandidate } from "@ferryman/session-protocol";
 import { matches } from "../lib/search.ts";
 import { isTypedPath, parentPath, pathKey, tildify as tildifyPath } from "../lib/paths.ts";
 

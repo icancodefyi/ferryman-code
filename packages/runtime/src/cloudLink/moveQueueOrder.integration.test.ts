@@ -3,7 +3,7 @@
 // ones queued before it, so three ran second, third, first (chaos seed 301: a direct send and a Cloud-queued send both
 // arrive as follow-ups, and ran reversed). Real runtime processes (This Mac and a Cloud computer), protocol clients and
 // Claude Agent adapter; the test Cloud and the no-model CLI.
-import { type SessionEvent } from "@caveman-app/session-protocol";
+import { type SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { createReady, MODEL, until } from "../session-protocol/testHarness.ts";

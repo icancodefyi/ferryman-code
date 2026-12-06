@@ -6,7 +6,7 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 import * as Effect from "effect/Effect";
 
 import { checkPiProviderStatus } from "./status.ts";

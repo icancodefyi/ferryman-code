@@ -5,8 +5,8 @@
 //          a sandboxed frame in a browser.
 // A workspace on This Mac defaults to local; anywhere else, to the agent's.
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@caveman-app/ui/components/tooltip";
-import { Icon, Camera01Icon, HandIcon, BrowserIcon } from "@caveman-app/ui/icons/huge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
+import { Icon, Camera01Icon, HandIcon, BrowserIcon } from "@ferryman/ui/icons/huge";
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { livesHere, requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { BarButton, BarGroup, matchesChord, QuietButton, SurfaceEmpty } from "../chrome.tsx";

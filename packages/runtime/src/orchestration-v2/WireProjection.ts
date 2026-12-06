@@ -5,15 +5,15 @@ import type {
   OrchestrationV2ContextHandoff,
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   compactDynamicToolOutput,
   omitToolOutputImageData,
   toolOutputImages,
   toolOutputIndicatesFailure,
-} from "@caveman-app/shared/toolOutput";
+} from "@ferryman/shared/toolOutput";
 
-import { isImageGeneration, readGeneratedImagePaths } from "@caveman-app/shared/imageGeneration";
+import { isImageGeneration, readGeneratedImagePaths } from "@ferryman/shared/imageGeneration";
 import { isBoundedImagePath } from "../generatedImage.ts";
 
 // A checkpoint over vendored or generated trees can list 15k+ files; the card needs a prefix.

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/source-control-github/src/server/GitHubSourceControlProvider.ts @ ab3a3cd1.
 // Ports T3 Code 84537c4dd9 (#27756): a saved token may name a secret provider reference.
-import { settingsSecretLiteral, SourceControlProviderKind } from "@caveman-app/protocol";
+import { settingsSecretLiteral, SourceControlProviderKind } from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
@@ -17,11 +17,11 @@ import {
   type ChangeRequest,
   type SourceControlProviderDiscoveryItem,
   type SourceControlRepositoryCloneUrls,
-} from "@caveman-app/protocol";
-import { normalizeGitRemoteUrl } from "@caveman-app/shared/git";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
-import { isSshRemoteUrl } from "@caveman-app/shared/sourceControl";
+} from "@ferryman/protocol";
+import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
+import { isSshRemoteUrl } from "@ferryman/shared/sourceControl";
 
 import * as GitHubApi from "./GitHubApi.ts";
 import * as GitHubChangeRequestTemplate from "./gitHubChangeRequestTemplate.ts";
@@ -38,14 +38,14 @@ import {
   resolveGitHubRepository,
   type GitHubRepositoryLocator,
 } from "./gitHubRepositoryResolution.ts";
-import * as SourceControlRateLimit from "@caveman-app/source-control-core/server/SourceControlRateLimit";
+import * as SourceControlRateLimit from "@ferryman/source-control-core/server/SourceControlRateLimit";
 import {
   effectiveGitHubAccount,
   findAuthenticatedGitHubAccount,
   parseGitHubAuthStatus,
   type GitHubAuthStatusAccount,
 } from "./gitHubAuthStatus.ts";
-import * as SourceControlProvider from "@caveman-app/source-control-core/server/SourceControlProvider";
+import * as SourceControlProvider from "@ferryman/source-control-core/server/SourceControlProvider";
 import {
   combinedAuthOutput,
   firstSafeAuthLine,
@@ -54,9 +54,9 @@ import {
   type SourceControlAuthProbeInput,
   type SourceControlCliDiscoverySpec,
   type SourceControlManagedCliDiscoverySpec,
-} from "@caveman-app/source-control-core/server/discovery";
-import * as SourceControlHost from "@caveman-app/source-control-core/server/SourceControlHost";
-import { readSourceControlHostSettings } from "@caveman-app/source-control-core/client/definition";
+} from "@ferryman/source-control-core/server/discovery";
+import * as SourceControlHost from "@ferryman/source-control-core/server/SourceControlHost";
+import { readSourceControlHostSettings } from "@ferryman/source-control-core/client/definition";
 
 import * as GitHubClient from "../client/definition.ts";
 

@@ -7,9 +7,9 @@ import {
   type RunId,
   OrchestratorMcpFailure,
   type OrchestrationV2Command,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
-import { modelSelectionCommandType } from "@caveman-app/shared/model";
+import { modelSelectionCommandType } from "@ferryman/shared/model";
 
 import {
   AUTOMATION_STEP_STARTS_NO_THREADS,

@@ -4,9 +4,9 @@
 // "Choose a model"), and Send asks Cloud for the chat's place and holds the start for the window's one-line wait.
 import { click, press, render, settle, type } from "./dom.test-support.ts";
 import offer from "./settings/code-plans-offer.fixture.json";
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { EngineDescriptor, Project } from "@caveman-app/session-protocol";
-import { TooltipProvider } from "@caveman-app/ui/components/tooltip";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { EngineDescriptor, Project } from "@ferryman/session-protocol";
+import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 import { createElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";

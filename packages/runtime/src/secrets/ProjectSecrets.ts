@@ -18,7 +18,7 @@
  *
  * @module ProjectSecrets
  */
-import { SECRET_NAME_PATTERN, type Repo, type SecretEntry, type SecretInfo, type Scrubber } from "@caveman-app/session-protocol";
+import { SECRET_NAME_PATTERN, type Repo, type SecretEntry, type SecretInfo, type Scrubber } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";

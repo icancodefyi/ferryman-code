@@ -4,8 +4,8 @@
 // video's Annotate takes the frame its player stands on; an image in the box
 // opens from its chip. The recording comes from a MediaRecorder, as an agent's
 // does, and is read through media.read like a file on the computer.
-import type { Client } from "@caveman-app/session-protocol/client";
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { useEffect, useMemo, useState } from "react";
 import { ChatClientScope, RuntimeFixture, useRuntime } from "../../state/runtime.tsx";
 import type { TranscriptItem } from "../../state/transcript-model.ts";

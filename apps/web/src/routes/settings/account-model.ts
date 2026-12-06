@@ -1,4 +1,4 @@
-import { usageWindows, wholePct, type AccountSummary, type CodeGift, type CodeOffer, type CodeSubscription, type CodeUsageWindow } from "@caveman-app/session-protocol";
+import { usageWindows, wholePct, type AccountSummary, type CodeGift, type CodeOffer, type CodeSubscription, type CodeUsageWindow } from "@ferryman/session-protocol";
 
 /** Cloud's roles as Caveman names them (rbac.Describe): Analyst and Finance hold no Code seat. */
 const ROLE_LABELS: Record<string, string> = { owner: "Owner", admin: "Platform admin", engineer: "Developer", viewer: "Analyst", billing: "Finance" };

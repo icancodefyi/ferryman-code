@@ -2,8 +2,8 @@
 // why in the dialog and can be pressed again, and Not now writes nothing and closes it. It never opens by itself, in any
 // session: these tests open it the way Getting started's step does.
 import { alerts, buttons, click, container, settle } from "../lib/dom.test-support.ts";
-import { ErrorCodes, type CloudStatus } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import { ErrorCodes, type CloudStatus } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";

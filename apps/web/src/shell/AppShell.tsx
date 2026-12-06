@@ -1,7 +1,7 @@
-import { cn } from "@caveman-app/ui/lib/cn";
+import { cn } from "@ferryman/ui/lib/cn";
 import { Activity, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavigationType, Outlet, useLocation, useMatch, useNavigate, useNavigationType, useParams } from "react-router";
-import { enter, settleEntrances } from "@caveman-app/ui/motion";
+import { enter, settleEntrances } from "@ferryman/ui/motion";
 import { callChief, useChiefs } from "../state/chiefs.ts";
 import { usePhone } from "../lib/screen.ts";
 import { showingKey, showingTarget } from "../call/showing.ts";

@@ -1,23 +1,23 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/Adapters/GrokAdapterV2.testkit.ts @ 13aa882c22.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { GrokSettings } from "@caveman-app/provider-grok/settings";
+import { GrokSettings } from "@ferryman/provider-grok/settings";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { resolveSelfInvocation } from "@caveman-app/shared/nodeRuntime";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { resolveSelfInvocation } from "@ferryman/shared/nodeRuntime";
 
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
-import { GROK_ACP_CANCEL_META, GROK_ACP_INITIALIZE_META } from "@caveman-app/provider-grok/testing";
-import { makeXAiPromptCompletionRuntime } from "@caveman-app/provider-grok/testing";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
+import { GROK_ACP_CANCEL_META, GROK_ACP_INITIALIZE_META } from "@ferryman/provider-grok/testing";
+import { makeXAiPromptCompletionRuntime } from "@ferryman/provider-grok/testing";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
 import * as ProviderAdapterRegistry from "../ProviderAdapterRegistry.ts";
-import type { ProviderReplayGate } from "@caveman-app/engine-testing/replayGate";
+import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import type { OrchestratorV2ProviderReplayHarness } from "../testkit/ProviderReplayHarness.ts";
 import {
   type AcpReplayTranscript,
@@ -30,7 +30,7 @@ import {
   GROK_DEFAULT_INSTANCE_ID,
   GROK_PROVIDER,
   makeGrokAdapterV2,
-} from "@caveman-app/provider-grok/testing";
+} from "@ferryman/provider-grok/testing";
 
 const DEFAULT_GROK_SETTINGS = Schema.decodeUnknownSync(GrokSettings)({});
 

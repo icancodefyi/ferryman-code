@@ -10,11 +10,11 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
-import type { ThreadId } from "@caveman-app/protocol";
-import type * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import type { Scrubber } from "@caveman-app/session-protocol";
-import { makeAsyncRotatingFileSink } from "@caveman-app/shared/logging";
-import { errorTag } from "@caveman-app/shared/observability";
+import type { ThreadId } from "@ferryman/protocol";
+import type * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import type { Scrubber } from "@ferryman/session-protocol";
+import { makeAsyncRotatingFileSink } from "@ferryman/shared/logging";
+import { errorTag } from "@ferryman/shared/observability";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

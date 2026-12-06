@@ -8,7 +8,7 @@
 // keeps current, when it hangs up, what it costs, and ringing back when handed-off work is ready.
 import { randomUUID } from "node:crypto";
 
-import type { ChiefBoard, ChiefItem, ChiefVoice, SessionEvent, Settings, VoiceCall, VoiceConnect, VoiceShowing } from "@caveman-app/session-protocol";
+import type { ChiefBoard, ChiefItem, ChiefVoice, SessionEvent, Settings, VoiceCall, VoiceConnect, VoiceShowing } from "@ferryman/session-protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as PubSub from "effect/PubSub";

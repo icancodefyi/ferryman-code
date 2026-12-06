@@ -3,8 +3,8 @@
 // listed after its turn ends, so a chat that left `pnpm dev` running says so
 // in its Overview until someone stops it.
 
-import { SessionProtocolError, type Result } from "@caveman-app/session-protocol";
-import type { Client } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError, type Result } from "@ferryman/session-protocol";
+import type { Client } from "@ferryman/session-protocol/client";
 import { useEffect, useState } from "react";
 import { stopAction } from "./actions.ts";
 import { requestId } from "./runtime.tsx";

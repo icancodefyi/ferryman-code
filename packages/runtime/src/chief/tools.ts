@@ -4,9 +4,9 @@
 // runtime's (Chief.ts `admit`), never the model's to keep.
 import { randomUUID } from "node:crypto";
 
-import type { ChiefTool, ChiefToolCall } from "@caveman-app/engine-core/server/ChiefSessions";
-import type { ChiefAttachment, SmartViewItem } from "@caveman-app/session-protocol";
-import { safeUrl, type Admission } from "@caveman-app/session-protocol/smart-view";
+import type { ChiefTool, ChiefToolCall } from "@ferryman/engine-core/server/ChiefSessions";
+import type { ChiefAttachment, SmartViewItem } from "@ferryman/session-protocol";
+import { safeUrl, type Admission } from "@ferryman/session-protocol/smart-view";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

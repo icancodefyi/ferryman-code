@@ -1,4 +1,4 @@
-import { SessionProtocolError, type Client } from "@caveman-app/session-protocol/client";
+import { SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
 import { expect, test } from "vitest";
 import { contain, toBox, toFrame } from "./fit.ts";
 import { browserSource, coalesce, modifiers, thumbButton, type InputEvent } from "./source.ts";

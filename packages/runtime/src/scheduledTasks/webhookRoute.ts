@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/scheduledTasks/webhookRoute.ts @ ab3a3cd1.
-import { EnvironmentHttpApi } from "@caveman-app/protocol";
+import { EnvironmentHttpApi } from "@ferryman/protocol";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

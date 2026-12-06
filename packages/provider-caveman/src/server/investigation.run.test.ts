@@ -13,9 +13,9 @@ import { join } from "node:path";
 
 import { assert, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import type { TextGenerationUsage } from "@caveman-app/engine-core/server/textGeneration";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import type { TextGenerationUsage } from "@ferryman/engine-core/server/textGeneration";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 

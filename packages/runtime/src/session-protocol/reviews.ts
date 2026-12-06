@@ -17,8 +17,8 @@ import {
   type PullRequestReviewGuideResult,
   type PullRequestState,
   type PullRequestSummary,
-} from "@caveman-app/protocol";
-import type { PrActor, PrCheck, PrDetail, PrDiscussionItem, PrGuide, PrGuideResult, PrSummary } from "@caveman-app/session-protocol";
+} from "@ferryman/protocol";
+import type { PrActor, PrCheck, PrDetail, PrDiscussionItem, PrGuide, PrGuideResult, PrSummary } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/preview/PreviewBrowserHost.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";

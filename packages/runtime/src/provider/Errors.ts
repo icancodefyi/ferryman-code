@@ -22,7 +22,7 @@ export class ProviderInstanceNotFoundError extends Schema.TaggedError<ProviderIn
   }
 }
 
-export { ProviderDriverError } from "@caveman-app/engine-core/server/errors";
+export { ProviderDriverError } from "@ferryman/engine-core/server/errors";
 
 /**
  * ProviderWorkspaceMissingError - The session's working directory no longer

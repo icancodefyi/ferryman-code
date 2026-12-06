@@ -5,11 +5,11 @@
 // that no action runs yet are one click from being one. A run starts in the
 // background and lives in its terminal tab; clicking the row shows it.
 
-import type { ActionIcon, ProjectAction } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, Add01Icon, Cancel01Icon, Delete02Icon, PencilEdit02Icon, PlayIcon, SquareIcon, Tick02Icon, type IconSvgElement } from "@caveman-app/ui/icons/huge";
+import type { ActionIcon, ProjectAction } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, Add01Icon, Cancel01Icon, Delete02Icon, PencilEdit02Icon, PlayIcon, SquareIcon, Tick02Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   actionIcon,

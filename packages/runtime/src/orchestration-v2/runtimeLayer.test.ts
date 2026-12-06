@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/runtimeLayer.test.ts @ ab3a3cd1; perf from 965a366e57.
-import { SourceControlProviderKind } from "@caveman-app/protocol";
+import { SourceControlProviderKind } from "@ferryman/protocol";
 import { limitRecoveryCommand } from "./UsageLimitRecoveryWorker.ts";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -34,7 +34,7 @@ import {
   RunId,
   ScheduledTaskId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -61,7 +61,7 @@ import * as ProjectService from "../project/ProjectService.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as McpSessionRegistryTestkit from "../mcp/McpSessionRegistry.testkit.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
@@ -78,12 +78,12 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProjectionStoreWithV1 from "./legacy/ProjectionStoreWithV1.ts";
 import * as PullRequestWatchReactor from "./PullRequestWatchReactor.ts";
 import { PULL_REQUEST_WATCH_WAKE_LIMIT } from "./pullRequestWatch.ts";
-import { PullRequestProviderError } from "@caveman-app/source-control-core/server/PullRequestProvider";
-import * as GitHubApi from "@caveman-app/source-control-github/server/GitHubApi";
-import * as GitHubPullRequestApi from "@caveman-app/source-control-github/server/GitHubPullRequestApi";
-import * as GitHubPullRequestProvider from "@caveman-app/source-control-github/server/GitHubPullRequestProvider";
-import * as GitHubQuota from "@caveman-app/source-control-github/server/GitHubQuota";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import { PullRequestProviderError } from "@ferryman/source-control-core/server/PullRequestProvider";
+import * as GitHubApi from "@ferryman/source-control-github/server/GitHubApi";
+import * as GitHubPullRequestApi from "@ferryman/source-control-github/server/GitHubPullRequestApi";
+import * as GitHubPullRequestProvider from "@ferryman/source-control-github/server/GitHubPullRequestProvider";
+import * as GitHubQuota from "@ferryman/source-control-github/server/GitHubQuota";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -100,7 +100,7 @@ import * as TerminalManager from "../terminal/Manager.ts";
 import * as ResourceCleanupService from "./ResourceCleanupService.ts";
 import * as ThreadLaunchService from "./ThreadLaunchService.ts";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
-import type * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
+import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 const layerPlatformTest = Layer.merge(
   Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),

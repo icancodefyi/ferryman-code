@@ -3,8 +3,8 @@
 // tool.unwatch; a row that is not a command of the chat is refused.
 import * as fs from "node:fs";
 
-import { OrchestrationV2CommandOutputError, type OrchestrationV2CommandOutputFrame } from "@caveman-app/protocol";
-import { connect } from "@caveman-app/session-protocol";
+import { OrchestrationV2CommandOutputError, type OrchestrationV2CommandOutputFrame } from "@ferryman/protocol";
+import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";

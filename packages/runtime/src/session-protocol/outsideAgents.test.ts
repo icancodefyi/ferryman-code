@@ -1,7 +1,7 @@
 // The outside agents' gate (outsideAgents.ts) on a fake runtime: which methods, levels and chats; the parameter
 // guards; the access a chat resolves to; person-only asks from what the runtime stored; the runaway guard; the
 // result and notification filters; names; the registry.
-import type { AccessMode, Workspace } from "@caveman-app/session-protocol";
+import type { AccessMode, Workspace } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import { describe, expect, test } from "vitest";
 

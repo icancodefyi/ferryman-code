@@ -1,5 +1,5 @@
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import { connect, type Client, type Subscription } from "@caveman-app/session-protocol/client";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import { connect, type Client, type Subscription } from "@ferryman/session-protocol/client";
 import { expect, test } from "vitest";
 import { installClock, ModelRuntime, SESSION } from "../../../../../packages/session-protocol/test/modelRuntime.ts";
 import { ChatFeed, type FeedState } from "./chat-feed.ts";

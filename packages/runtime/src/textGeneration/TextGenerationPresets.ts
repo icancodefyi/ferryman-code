@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/textGeneration/TextGenerationPresets.ts @ ab3a3cd1.
-import type { TextGenerationPolicy } from "@caveman-app/engine-core/server/textGenerationPolicy";
+import type { TextGenerationPolicy } from "@ferryman/engine-core/server/textGenerationPolicy";
 
 export const conventionalCommitsTextGenerationPolicy: TextGenerationPolicy = {
   kind: "conventional_commits",

@@ -4,7 +4,7 @@
 // version connected there can still be checked, taken off a setting and removed. On a Mac every control is as it was.
 import { mount, settle } from "./browser.fixture.ts";
 
-import type { EngineDescriptor, Result } from "@caveman-app/session-protocol";
+import type { EngineDescriptor, Result } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 

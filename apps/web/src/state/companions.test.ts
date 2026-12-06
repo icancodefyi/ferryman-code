@@ -1,6 +1,6 @@
-import { companionBody, readCompanion, type CompanionFile } from "@caveman-app/shared/companion";
-import { KIT_CAVEMAN } from "@caveman-app/shared/companionKit";
-import { MASCOT_SPRITES } from "@caveman-app/ui/mascot/sprites";
+import { companionBody, readCompanion, type CompanionFile } from "@ferryman/shared/companion";
+import { KIT_CAVEMAN } from "@ferryman/shared/companionKit";
+import { MASCOT_SPRITES } from "@ferryman/ui/mascot/sprites";
 import { describe, expect, it } from "vitest";
 import { takeCompanionList } from "./companions.ts";
 

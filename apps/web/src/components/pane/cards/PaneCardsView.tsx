@@ -1,6 +1,6 @@
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Switch } from "@caveman-app/ui/components/switch";
-import { Icon, ArrowRight01Icon, type IconSvgElement, SourceCodeIcon, Folder01Icon, GitBranchIcon, GitPullRequestIcon, PlugSocketIcon, McpServerIcon, GitCompareIcon, RadioTowerIcon } from "@caveman-app/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Switch } from "@ferryman/ui/components/switch";
+import { Icon, ArrowRight01Icon, type IconSvgElement, SourceCodeIcon, Folder01Icon, GitBranchIcon, GitPullRequestIcon, PlugSocketIcon, McpServerIcon, GitCompareIcon, RadioTowerIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useId, useState } from "react";
 import { cacheExpiry, type CacheReport } from "../../../state/cache-expiry.ts";
 import { Card, Row } from "./Card.tsx";

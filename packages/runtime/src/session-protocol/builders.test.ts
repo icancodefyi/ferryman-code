@@ -1,5 +1,5 @@
-import * as NodeSqliteClient from "@caveman-app/shared/nodeSqliteClient";
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import * as NodeSqliteClient from "@ferryman/shared/nodeSqliteClient";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

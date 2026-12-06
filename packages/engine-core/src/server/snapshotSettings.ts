@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/snapshotSettings.ts @ ab3a3cd1.
-import type { ServerSettings, ServerSettingsError } from "@caveman-app/protocol";
+import type { ServerSettings, ServerSettingsError } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
 import * as Stream from "effect/Stream";

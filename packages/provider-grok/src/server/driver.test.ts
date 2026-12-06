@@ -2,8 +2,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as FileSystem from "effect/FileSystem";
@@ -15,15 +15,15 @@ import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
-import { resolveLatestProviderVersion } from "@caveman-app/engine-core/server/maintenanceResolver";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
+import { resolveLatestProviderVersion } from "@ferryman/engine-core/server/maintenanceResolver";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { GrokDriver } from "./driver.ts";
 
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import { createModelSelection } from "@caveman-app/shared/model";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import { createModelSelection } from "@ferryman/shared/model";
 
 const plainEnv = (env: Readonly<Record<string, string | Redacted.Redacted<string> | undefined>> | undefined): NodeJS.ProcessEnv =>
   Object.fromEntries(Object.entries(env ?? {}).map(([name, value]) => [name, Redacted.isRedacted(value) ? Redacted.value(value) : value]));

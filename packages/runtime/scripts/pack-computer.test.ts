@@ -8,7 +8,7 @@ import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { connect } from "@caveman-app/session-protocol/client";
+import { connect } from "@ferryman/session-protocol/client";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { packComputer, versionHere } from "./pack-computer.ts";

@@ -2,7 +2,7 @@
 // free way in the Unlock sheet (components/UnlockPlans.tsx FreeWayRow) and the sync switch in Settings
 // (routes/settings/SyncChats.tsx): a card on the page, never a pop-up, and honest about which computers have the app.
 import { buttons, click, container, settle } from "../lib/dom.test-support.ts";
-import type { CloudStatus } from "@caveman-app/session-protocol";
+import type { CloudStatus } from "@ferryman/session-protocol";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";

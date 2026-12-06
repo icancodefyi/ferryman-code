@@ -18,7 +18,7 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as TestClock from "effect/testing/TestClock";
-import { GrokSettings } from "@caveman-app/provider-grok/settings";
+import { GrokSettings } from "@ferryman/provider-grok/settings";
 
 import {
   buildGrokModelCapabilities,
@@ -27,9 +27,9 @@ import {
   checkGrokProviderStatus,
   grokSlashCommandsFromInitialize,
   parseGrokModelsCliOutput,
-} from "@caveman-app/provider-grok/testing";
-import { execScriptSource, writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
-import { grokUsageResponseToLimits, readGrokAccount } from "@caveman-app/provider-grok/testing";
+} from "@ferryman/provider-grok/testing";
+import { execScriptSource, writeFakeCli } from "@ferryman/engine-testing/fakeCli";
+import { grokUsageResponseToLimits, readGrokAccount } from "@ferryman/provider-grok/testing";
 
 const decodeGrokSettings = Schema.decodeSync(GrokSettings);
 const __dirname = NodePath.dirname(NodeURL.fileURLToPath(import.meta.url));

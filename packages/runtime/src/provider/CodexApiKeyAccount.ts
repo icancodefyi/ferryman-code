@@ -25,10 +25,10 @@ import {
   ProviderSetupError,
   type CodexSettings,
   type ProviderInstanceId,
-} from "@caveman-app/protocol";
-import { tokenizeCliArgs } from "@caveman-app/shared/cliArgs";
-import * as CodexErrors from "@caveman-app/codex-app-server/errors";
-import * as ProviderAuthFlow from "@caveman-app/engine-core/server/providerAuthFlow";
+} from "@ferryman/protocol";
+import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
+import * as CodexErrors from "@ferryman/codex-app-server/errors";
+import * as ProviderAuthFlow from "@ferryman/engine-core/server/providerAuthFlow";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

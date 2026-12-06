@@ -9,9 +9,9 @@ import {
   DesktopAppActivationResponse,
   type DesktopAppActivationPlatform,
   type DesktopAppActivationRequest,
-} from "@caveman-app/protocol";
-import { resolveDesktopAppControlAddress } from "@caveman-app/shared/desktopAppControl";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+} from "@ferryman/protocol";
+import { resolveDesktopAppControlAddress } from "@ferryman/shared/desktopAppControl";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";

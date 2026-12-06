@@ -3,8 +3,8 @@
 // which signs in to nothing and writes to Cloud on the person's own session.
 import { button, click, deferred, mount, rendered, settle, type } from "./browser.fixture.ts";
 
-import type { EngineAccount, EngineDescriptor } from "@caveman-app/session-protocol";
-import { SessionProtocolError } from "@caveman-app/session-protocol/client";
+import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import { act, createElement, type ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
@@ -12,7 +12,7 @@ import { afterEach, expect, test, vi } from "vitest";
 // The drag engine's store reads `window` on load; nothing here drags.
 vi.mock("../../panes/drag.ts", () => ({}));
 // Radix's dialog needs more of a browser than linkedom has (focus scope, scroll lock); what is inside it is what runs.
-vi.mock("@caveman-app/ui/components/dialog", async () => {
+vi.mock("@ferryman/ui/components/dialog", async () => {
   const { createElement: h } = await import("react");
   const pass = (tag: string) => (p: { children?: unknown }) => h(tag, null, p.children as never);
   return {
@@ -27,7 +27,7 @@ vi.mock("@caveman-app/ui/components/dialog", async () => {
 });
 
 // A menu opens on a pointer press Radix reads from a real browser: here its items are plain buttons, always there.
-vi.mock("@caveman-app/ui/components/dropdown-menu", async () => {
+vi.mock("@ferryman/ui/components/dropdown-menu", async () => {
   const { createElement: h, Fragment } = await import("react");
   const pass = (p: { children?: unknown }) => h(Fragment, null, p.children as never);
   return {

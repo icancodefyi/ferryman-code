@@ -1,9 +1,9 @@
 // What a server of yours needs before it works, and the one control for each: Sign in for one that signs in through
 // the runtime (OAuth), a paste field for each key it needs. The server's page shows it, and so does the end of an
 // import, so a server brought in is set up without going looking for it.
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
-import { Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
+import { Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useState, type FormEvent } from "react";
 import { openSoon } from "../../panels/browser/BrowserBar.tsx";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";

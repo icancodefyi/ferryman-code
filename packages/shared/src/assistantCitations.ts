@@ -3,7 +3,7 @@ import {
   ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   AssistantCitation,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

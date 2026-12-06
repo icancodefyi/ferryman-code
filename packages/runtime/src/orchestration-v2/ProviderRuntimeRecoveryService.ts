@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ProviderRuntimeRecoveryService.ts @ ab3a3cd1.
-import { runRanAfter } from "@caveman-app/shared/orchestrationV2ThreadError";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+import { runRanAfter } from "@ferryman/shared/orchestrationV2ThreadError";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 import {
   CommandId,
   isProviderNativeSubagentThread,
@@ -12,7 +12,7 @@ import {
   isOrchestrationV2WorkActive,
   type ServerSettings as ServerSettingsValue,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -22,7 +22,7 @@ import * as Schema from "effect/Schema";
 
 import * as EffectOutbox from "./EffectOutbox.ts";
 import * as EventSink from "./EventSink.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { restartContinuationRun } from "./RestartContinuation.ts";
@@ -30,7 +30,7 @@ import { isBufferedProviderNotification } from "./NotificationMailbox.ts";
 import {
   endOrphanedNativeSubagent,
   endRunlessRootTurns,
-} from "@caveman-app/engine-core/server/subagentProjection";
+} from "@ferryman/engine-core/server/subagentProjection";
 import {
   awaitingProviderThreadId,
   cancelledRosterTaskWork,

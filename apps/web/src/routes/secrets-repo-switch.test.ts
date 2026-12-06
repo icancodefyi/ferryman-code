@@ -3,7 +3,7 @@
 // had open or still had running, the page shows only the repository its buttons act on.
 import { button, click, deferred, mount, rendered, settle } from "./settings/browser.fixture.ts";
 
-import { SessionProtocolError } from "@caveman-app/session-protocol";
+import { SessionProtocolError } from "@ferryman/session-protocol";
 import { createElement } from "react";
 import { afterEach, expect, test } from "vitest";
 

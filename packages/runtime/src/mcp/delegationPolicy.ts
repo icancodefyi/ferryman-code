@@ -9,7 +9,7 @@ import {
   type ServerProvider,
   type SubagentSettings,
   type ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 
 import type { AgentType } from "../agents/agentTypes.ts";

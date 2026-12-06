@@ -1,4 +1,4 @@
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { useEffect, useState } from "react";
 import { useUpdateNow } from "../panels/live/OlderImage.tsx";
 import { CLOUD_HOSTED, forgetRuntime, linkNotice, useComputersCloud, useRuntimeLink, useRuntimeSkew } from "../state/runtime.tsx";

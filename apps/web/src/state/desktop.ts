@@ -21,7 +21,7 @@ export type {
   UpdateChannel,
   UpdateReleaseNote,
   UpdateState,
-} from "@caveman-app/desktop/bridge";
+} from "@ferryman/desktop/bridge";
 
 /** The onboarding funnel's steps, as the desktop's allow-list names them (apps/desktop src/telemetry.ts ONBOARDING_STEPS). */
 export type FunnelStep =

@@ -1,6 +1,6 @@
 // Where the app goes when a call shows work (VoiceCall.showing, runtime chief/voice/Call.ts `showItem`): the pull
 // request's Review page, a chat with its changes open, or the chat itself. Pure, so the shell's hook stays small.
-import type { VoiceShowing } from "@caveman-app/session-protocol";
+import type { VoiceShowing } from "@ferryman/session-protocol";
 
 export interface ShowingTarget {
   readonly path: string;

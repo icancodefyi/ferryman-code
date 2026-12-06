@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-acp-registry/src/server/AcpRegistryRuntimeCoordinator.test.ts @ ab3a3cd1.
 import { describe, expect, it } from "@effect/vitest";
-import { ProviderInstanceId } from "@caveman-app/protocol";
+import { ProviderInstanceId } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

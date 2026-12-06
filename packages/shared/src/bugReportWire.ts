@@ -3,14 +3,14 @@
 // bug_report.prepare and bug_report.list answer with, and the edits
 // bug_report.send takes. The runtime answers with these; the desktop answers
 // with the same while the runtime cannot run. The pipeline itself is
-// @caveman-app/bug-report, which other Caveman clients share.
-import { REDACTION_VERSION } from "@caveman-app/bug-report";
+// @ferryman/bug-report, which other Caveman clients share.
+import { REDACTION_VERSION } from "@ferryman/bug-report";
 import {
   preparedCounts,
   type OutboxRecord,
   type PreparedReport,
   type ReportEdits,
-} from "@caveman-app/bug-report/node";
+} from "@ferryman/bug-report/node";
 
 /**
  * A prepared report as a client shows it in the preview (Session Protocol

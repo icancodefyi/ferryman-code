@@ -1,5 +1,5 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { Input } from "@caveman-app/ui/components/input";
+import { Button } from "@ferryman/ui/components/button";
+import { Input } from "@ferryman/ui/components/input";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { Greeting } from "../components/Greeting.tsx";
@@ -24,7 +24,7 @@ import { ShortcutHelp } from "../shell/ShortcutHelp.tsx";
 import { WorkspaceFocus } from "../shell/WorkspaceFocus.tsx";
 import { forgetStaleTour, startTour, tourPending, TOUR_EVENTS } from "../shell/tour-state.ts";
 import { Offers } from "../components/Offers.tsx";
-import { frameMotion } from "@caveman-app/ui/motion";
+import { frameMotion } from "@ferryman/ui/motion";
 import { firstRunPath, showsFirstRun, type FirstRunEnd } from "./onboarding/model.ts";
 
 // The first run's screens load only on a first run, and the tour only when it is asked for.

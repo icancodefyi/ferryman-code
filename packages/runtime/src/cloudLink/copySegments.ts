@@ -7,7 +7,7 @@
 // work in progress until a later copy carries the new one (F-5).
 import { gunzipSync, gzipSync } from "node:zlib";
 
-import { EVENT_COPY_MAX_BYTES, PROTOCOL_REVISION, SEGMENT_MAX_BYTES, SEGMENT_MAX_DECOMPRESSED_BYTES, type SessionEvent } from "@caveman-app/session-protocol";
+import { EVENT_COPY_MAX_BYTES, PROTOCOL_REVISION, SEGMENT_MAX_BYTES, SEGMENT_MAX_DECOMPRESSED_BYTES, type SessionEvent } from "@ferryman/session-protocol";
 
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 import type { BlobRef } from "./blobs.ts";

@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/testkit/CodexReplayFixtures.integration.test.ts @ ab3a3cd1.
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import type { ProviderReplayTranscript } from "@caveman-app/protocol";
-import * as CodexReplay from "@caveman-app/codex-app-server/replay";
+import type { ProviderReplayTranscript } from "@ferryman/protocol";
+import * as CodexReplay from "@ferryman/codex-app-server/replay";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -19,7 +19,7 @@ import {
   THREAD_MERGE_BACK_SIBLINGS_SOURCE_MARKER,
   THREAD_MERGE_BACK_SOURCE_MARKER,
 } from "./fixtures/shared.ts";
-import { readProviderReplayTranscript } from "@caveman-app/engine-testing/replayTranscript";
+import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 
 const PROVIDER_THREAD_RESUME_FIRST_FINAL = "provider thread resume fixture first turn complete";
 const PROVIDER_THREAD_RESUME_SECOND_FINAL = "provider thread resume fixture second turn complete";

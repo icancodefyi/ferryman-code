@@ -2,7 +2,7 @@
 // that moved there (PendingFollow). The window waits for its place to run, then goes there by itself. This is the wait
 // the Cloud-hosted client's front door used to be; now it is one line in the app ("Waking Cloud… 8s", with Cancel).
 // A start is a send, so its place is asked for again while it does not come up; a window that only looks wakes nothing.
-import type { CloudComputerRow } from "@caveman-app/session-protocol";
+import type { CloudComputerRow } from "@ferryman/session-protocol";
 import {
   awaitedStart,
   chosenRuntime,

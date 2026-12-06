@@ -5,14 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { VcsProcessExitError } from "@caveman-app/protocol";
+import { VcsProcessExitError } from "@ferryman/protocol";
 import { expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import { ChildProcessSpawner } from "effect/process";
-import * as TestSourceControlHost from "@caveman-app/source-control-testing/TestSourceControlHost";
+import * as TestSourceControlHost from "@ferryman/source-control-testing/TestSourceControlHost";
 
 import * as GitHubApi from "./GitHubApi.ts";
 import { runGitHubStackAction } from "./githubStackActions.ts";

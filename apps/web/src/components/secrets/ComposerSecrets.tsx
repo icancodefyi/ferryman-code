@@ -1,8 +1,8 @@
-import { Button } from "@caveman-app/ui/components/button";
-import { isReservedEnvName, SECRET_NAME_PATTERN } from "@caveman-app/session-protocol/secrets";
-import { Checkbox } from "@caveman-app/ui/components/checkbox";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, Cancel01Icon, LockPasswordIcon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { isReservedEnvName, SECRET_NAME_PATTERN } from "@ferryman/session-protocol/secrets";
+import { Checkbox } from "@ferryman/ui/components/checkbox";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, Cancel01Icon, LockPasswordIcon } from "@ferryman/ui/icons/huge";
 import { useEffect, useRef, useState } from "react";
 import { isComposing } from "../../panels/chrome.tsx";
 

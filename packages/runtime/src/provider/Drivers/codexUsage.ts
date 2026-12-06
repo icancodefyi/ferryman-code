@@ -5,7 +5,7 @@
  *
  * @module provider/Drivers/codexUsage
  */
-import type { CodexSettings } from "@caveman-app/protocol";
+import type { CodexSettings } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
@@ -16,8 +16,8 @@ import {
   type TranscriptUsageFormat,
   type UsageRecord,
   type UsageSpeed,
-} from "@caveman-app/engine-core/server/usage";
-import type { UsageTokenTotals } from "@caveman-app/protocol";
+} from "@ferryman/engine-core/server/usage";
+import type { UsageTokenTotals } from "@ferryman/protocol";
 
 import * as CodexUsageHistory from "../../usage/CodexUsageHistory.ts";
 import { resolveCodexHomeLayout } from "./CodexHomeLayout.ts";

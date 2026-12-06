@@ -9,11 +9,11 @@
 // routing key (credits first, else a paid-plan router:write key); the Code sign-in
 // and the link token carry no router scope, and v4's own login is never read. When the child ends,
 // its outcome goes back once against the answer's outcome token, to the gateway that issued it.
-import { CREDITS_GATEWAY_URL, cavemanModels, connectedModels, isCustomProvider, readCavemanKeys, slotProvider, type CavemanKeys } from "@caveman-app/provider-caveman/server";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import type { RoutingCredentialSource } from "@caveman-app/engine-core/server/ProviderHost";
-import { ProviderInstanceId, type ServerProvider, type ServerProviderModel, type ServerProviderUsageWindow } from "@caveman-app/protocol";
-import type { SubagentRole, SubagentRunner, TaskKind } from "@caveman-app/session-protocol";
+import { CREDITS_GATEWAY_URL, cavemanModels, connectedModels, isCustomProvider, readCavemanKeys, slotProvider, type CavemanKeys } from "@ferryman/provider-caveman/server";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import type { RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
+import { ProviderInstanceId, type ServerProvider, type ServerProviderModel, type ServerProviderUsageWindow } from "@ferryman/protocol";
+import type { SubagentRole, SubagentRunner, TaskKind } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

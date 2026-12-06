@@ -8,7 +8,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { connect, type NotificationParams, type SessionEvent, type SocketFactory } from "@caveman-app/session-protocol";
+import { connect, type NotificationParams, type SessionEvent, type SocketFactory } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

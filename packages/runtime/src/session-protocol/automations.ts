@@ -28,7 +28,7 @@ import {
   type LoadedAutomation,
   type ProjectCheck,
   type Scope,
-} from "@caveman-app/automations";
+} from "@ferryman/automations";
 import {
   isWebhookDedupeTemplate,
   ProjectId,
@@ -39,9 +39,9 @@ import {
   type ScheduledTask,
   type ScheduledTaskUpsertSchedule,
   type ScheduledTaskWebhookFilter,
-} from "@caveman-app/protocol";
-import type { AccessMode, Automation, AutomationRunSummary, EngineId, Params } from "@caveman-app/session-protocol/protocol";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+} from "@ferryman/protocol";
+import type { AccessMode, Automation, AutomationRunSummary, EngineId, Params } from "@ferryman/session-protocol/protocol";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";

@@ -57,7 +57,7 @@ import {
   refreshAuthorization,
   selectResource,
 } from "@earendil-works/pi-mcp/oauth";
-import * as GitHubCredentials from "@caveman-app/source-control-github/server/GitHubCredentials";
+import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

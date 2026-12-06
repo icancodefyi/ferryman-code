@@ -3,14 +3,14 @@
 // looked; ⌘K, Settings > General and Help > What's New open it any time, over
 // whatever is open (OPEN_EVENT; the desktop's Help menu dispatches it too, and
 // takes /whats-new only while the window is still loading).
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import * as Dialog from "@radix-ui/react-dialog";
-import { clickOrigin } from "@caveman-app/ui/components/dialog";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Markdown } from "@caveman-app/ui/markdown/Markdown";
-import { Mascot } from "@caveman-app/ui/mascot/Mascot";
-import { modalMotion, overlayMotion } from "@caveman-app/ui/motion";
-import { Icon, ArrowUpRight01Icon } from "@caveman-app/ui/icons/huge";
+import { clickOrigin } from "@ferryman/ui/components/dialog";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Markdown } from "@ferryman/ui/markdown/Markdown";
+import { Mascot } from "@ferryman/ui/mascot/Mascot";
+import { modalMotion, overlayMotion } from "@ferryman/ui/motion";
+import { Icon, ArrowUpRight01Icon } from "@ferryman/ui/icons/huge";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { EmptyState } from "../components/EmptyState.tsx";

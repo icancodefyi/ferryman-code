@@ -2,7 +2,7 @@
 // ChatClientScope), not the window's own. What its surfaces set up on that connection (a command's live output, the
 // Computer view's screencast, a terminal's attach) is gone when it drops; they set it up again when `connection`
 // changes. The real SyncHub, runtime pool, ChatClientScope and surface hooks; the box's socket is a fake.
-import type { ConnectionState } from "@caveman-app/session-protocol/client";
+import type { ConnectionState } from "@ferryman/session-protocol/client";
 import { createElement, Fragment, useMemo } from "react";
 import { afterEach, expect, test } from "vitest";
 import { useLiveCommandOutput } from "../components/transcript/LiveOutput.tsx";

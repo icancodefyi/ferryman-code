@@ -1,15 +1,15 @@
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@caveman-app/ui/components/dialog";
-import { SearchField } from "@caveman-app/ui/components/input";
-import { Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
-import type { ThemePalette } from "@caveman-app/session-protocol";
+} from "@ferryman/ui/components/dialog";
+import { SearchField } from "@ferryman/ui/components/input";
+import { Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
+import type { ThemePalette } from "@ferryman/session-protocol";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { palette, themeHalf, type ColorTheme, type ThemeAppearance } from "../../state/themes.ts";
 import { WALLPAPER_CREDIT, WALLPAPERS } from "../../state/wallpaper-catalog.ts";

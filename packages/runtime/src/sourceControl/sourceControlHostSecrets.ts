@@ -16,14 +16,14 @@ import {
   secretSettingsFields,
   type SecretReference,
   type ServerSettings,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
-import * as AzureDevOps from "@caveman-app/source-control-azure-devops/client/definition";
-import * as Bitbucket from "@caveman-app/source-control-bitbucket/client/definition";
-import type { SourceControlClientDefinition } from "@caveman-app/source-control-core/client/definition";
-import * as Forgejo from "@caveman-app/source-control-forgejo/client/definition";
-import * as GitHub from "@caveman-app/source-control-github/client/definition";
-import * as GitLab from "@caveman-app/source-control-gitlab/client/definition";
+import * as AzureDevOps from "@ferryman/source-control-azure-devops/client/definition";
+import * as Bitbucket from "@ferryman/source-control-bitbucket/client/definition";
+import type { SourceControlClientDefinition } from "@ferryman/source-control-core/client/definition";
+import * as Forgejo from "@ferryman/source-control-forgejo/client/definition";
+import * as GitHub from "@ferryman/source-control-github/client/definition";
+import * as GitLab from "@ferryman/source-control-gitlab/client/definition";
 
 import type { SecretResolver } from "../secrets/SecretResolver.ts";
 import { resolveSettingsSecrets } from "../secrets/settingsSecretValue.ts";

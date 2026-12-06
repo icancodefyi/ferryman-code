@@ -1,9 +1,9 @@
 /** The provider registry, the stored-key format (v1 still reads), endpoints, and the add-time test call. */
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as ProviderHost from "@caveman-app/engine-core/server/ProviderHost";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { builtinModels } from "@earendil-works/pi-ai/providers/all";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,7 +15,7 @@ import { cavemanModelRefusal, resolveCavemanModel } from "./adapter.ts";
 import { cavemanModels, readCavemanKeys, setCavemanKey } from "./credentials.ts";
 import { checkCavemanStatus } from "./driver.ts";
 import { classifyProviderError, testCavemanCredential } from "./keyTest.ts";
-import { newestOfFamilies } from "@caveman-app/engine-core/server/modelLine";
+import { newestOfFamilies } from "@ferryman/engine-core/server/modelLine";
 import { currentModels, FEATURED_PROVIDERS, MORE_PROVIDERS, isAddableProvider, isPlanKey, listPriceUsd, providerInfo, signInOf } from "./providers.ts";
 
 const INSTANCE_ID = ProviderInstanceId.make("caveman");

@@ -4,7 +4,7 @@ import * as NodeAssert from "node:assert/strict";
 import {
   CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
   CAVEMAN_CODE_ORCHESTRATION_SECTIONS,
-} from "@caveman-app/engine-core/server/orchestrationInstructions";
+} from "@ferryman/engine-core/server/orchestrationInstructions";
 import { describe, it } from "vitest";
 
 import {

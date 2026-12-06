@@ -23,7 +23,7 @@ import * as path from "node:path";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { CheckpointRef, VcsUnsupportedOperationError } from "@caveman-app/protocol";
+import { CheckpointRef, VcsUnsupportedOperationError } from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";

@@ -1,4 +1,4 @@
-import type { ProviderReplayTranscript } from "@caveman-app/protocol";
+import type { ProviderReplayTranscript } from "@ferryman/protocol";
 import { assert } from "@effect/vitest";
 
 import type { OrchestratorV2ScenarioResult } from "../../OrchestratorScenario.ts";

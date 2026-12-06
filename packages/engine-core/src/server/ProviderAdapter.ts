@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/ProviderAdapter.ts @ ab3a3cd1; perf from 07d38b8d17.
-import type { OrchestrationV2HistoricalMessage } from "@caveman-app/protocol";
+import type { OrchestrationV2HistoricalMessage } from "@ferryman/protocol";
 import {
   ChatAttachment,
   CheckpointId,
@@ -34,7 +34,7 @@ import {
   RunId,
   ThreadId,
   TurnItemId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
@@ -791,4 +791,4 @@ export class ProviderAdapterV2 extends Context.Service<
     /** Stops what prewarmThread started for a chat that will not run here after all. */
     readonly releasePrewarm?: (threadId: ThreadId) => Effect.Effect<void>;
   }
->()("@caveman-app/engine-core/server/ProviderAdapter/ProviderAdapterV2") {}
+>()("@ferryman/engine-core/server/ProviderAdapter/ProviderAdapterV2") {}

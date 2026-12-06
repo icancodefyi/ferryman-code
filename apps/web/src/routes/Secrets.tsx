@@ -1,8 +1,8 @@
-import { detectSecrets, extractKnownSecrets, parseDotenv, SessionProtocolError, type Repo, type SecretEntry, type SecretInfo } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { Textarea } from "@caveman-app/ui/components/textarea";
-import { Icon, Delete02Icon } from "@caveman-app/ui/icons/huge";
+import { detectSecrets, extractKnownSecrets, parseDotenv, SessionProtocolError, type Repo, type SecretEntry, type SecretInfo } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { Textarea } from "@ferryman/ui/components/textarea";
+import { Icon, Delete02Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { EnvImportSheet } from "../components/secrets/ComposerSecrets.tsx";
 import { SecretSheet } from "../components/secrets/SecretSheet.tsx";
@@ -13,7 +13,7 @@ import { requestId, useRuntimeClient, useRuntimeSelector } from "../state/runtim
 import { recentRepos } from "../state/recent-repos.ts";
 import { RepoCloudSecrets, repoOnCloud, type RepoOnCloud } from "../components/cloud/trust.tsx";
 import { SettingRow, SettingsCard, SettingsCardBody } from "./settings/rows.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 type EnvFile = { readonly path: string; readonly names: ReadonlyArray<string> };
 

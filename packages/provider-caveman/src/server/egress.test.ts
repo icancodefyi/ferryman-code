@@ -8,9 +8,9 @@ import * as NodePath from "node:path";
 
 import { assert, describe, it } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import * as EgressRoute from "@caveman-app/engine-core/server/EgressRoute";
-import { ProviderInstanceId } from "@caveman-app/protocol";
-import * as TestProviderHost from "@caveman-app/engine-testing/TestProviderHost";
+import * as EgressRoute from "@ferryman/engine-core/server/EgressRoute";
+import { ProviderInstanceId } from "@ferryman/protocol";
+import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

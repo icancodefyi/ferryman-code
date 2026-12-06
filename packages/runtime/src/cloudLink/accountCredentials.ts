@@ -17,7 +17,7 @@
 // outside the computer. The proxy carries MCP servers only: a host-bound variable has no such route.
 import { randomBytes } from "node:crypto";
 
-import type { SecretEntry } from "@caveman-app/session-protocol";
+import type { SecretEntry } from "@ferryman/session-protocol";
 
 export type AccountCredential =
   | { readonly type: "static_bearer"; readonly match_url: string; readonly token: string }

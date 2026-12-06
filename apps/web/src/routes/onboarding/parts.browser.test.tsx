@@ -1,6 +1,6 @@
 // A first-task row at 390px, in Chromium: a long issue title is cut short inside its row, so Start stays inside the
 // card instead of past its edge (parts.tsx Row).
-import { Button } from "@caveman-app/ui/components/button";
+import { Button } from "@ferryman/ui/components/button";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test } from "vitest";

@@ -7,8 +7,8 @@
 //
 // Only SDP and candidates cross Caveman Cloud. A Cloud computer never gets here (its relayed streams go straight to
 // the server, which refuses direct.offer); nor does a local client or the channel itself.
-import { DIRECT_SDP_MAX, ErrorCodes, Methods, type ErrorReason } from "@caveman-app/session-protocol";
-import { DIRECT_CHANNEL_LABEL, DirectReader, directMessages } from "@caveman-app/session-protocol/direct-wire";
+import { DIRECT_SDP_MAX, ErrorCodes, Methods, type ErrorReason } from "@ferryman/session-protocol";
+import { DIRECT_CHANNEL_LABEL, DirectReader, directMessages } from "@ferryman/session-protocol/direct-wire";
 import * as Schema from "effect/Schema";
 
 import type { RelayStream, StreamSink } from "./relay.ts";

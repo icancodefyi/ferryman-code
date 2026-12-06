@@ -7,7 +7,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 
-import { pickEnv } from "@caveman-app/shared/processEnv";
+import { pickEnv } from "@ferryman/shared/processEnv";
 import * as Effect from "effect/Effect";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 

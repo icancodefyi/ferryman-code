@@ -1,6 +1,6 @@
 // A project with several sources: what a chat can still add, which sources a new chat works in and what it sends,
 // what keeps a start off Cloud, and changed files under their source. A chat in one source is left exactly as it was.
-import type { Project, ProjectSource, Workspace } from "@caveman-app/session-protocol";
+import type { Project, ProjectSource, Workspace } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { chatStage, hasWorkToLand, unmergedWork, type SourceView } from "./model.ts";
 import {

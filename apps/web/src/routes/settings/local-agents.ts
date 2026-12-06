@@ -1,4 +1,4 @@
-import type { EngineDescriptor } from "@caveman-app/session-protocol";
+import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { engineReady } from "../../state/engines.ts";
 
 /** What engine.scan found for one engine; absent before a scan ran. */

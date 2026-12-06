@@ -6,8 +6,8 @@ import type {
   OrchestrationV2ThreadShell,
   Project,
   ThreadId,
-} from "@caveman-app/protocol";
-import { ProviderInstanceId, RuntimeRequestId } from "@caveman-app/protocol";
+} from "@ferryman/protocol";
+import { ProviderInstanceId, RuntimeRequestId } from "@ferryman/protocol";
 import * as DateTime from "effect/DateTime";
 
 import { projectThreadAwarenessV2 } from "./agentAwareness.ts";

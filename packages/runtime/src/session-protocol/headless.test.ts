@@ -1,4 +1,4 @@
-import { parseAgentFile } from "@caveman-app/automations";
+import { parseAgentFile } from "@ferryman/automations";
 import { expect, test } from "vitest";
 
 import { DATA_LINE } from "../automations/steps.ts";

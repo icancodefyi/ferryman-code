@@ -1,18 +1,18 @@
 // The small pieces every Plugins page shares: the bar's On/Off switch, a page's section, the rail's engines and
 // whose-it-is, a document's text, the error line, and the runtime reads (useCall, useAct, useHere).
-import { Response } from "@caveman-app/ui/ai/response";
-import { Switch } from "@caveman-app/ui/components/switch";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Response } from "@ferryman/ui/ai/response";
+import { Switch } from "@ferryman/ui/components/switch";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Button } from "@caveman-app/ui/components/button";
-import { Icon, ArrowDown01Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { Icon, ArrowDown01Icon } from "@ferryman/ui/icons/huge";
 import { ProjectPicker, useLastProject } from "../../components/ProjectPicker.tsx";
 import { credentialsOutside } from "../../state/engines.ts";
 import { useRuntimeClient, useRuntime, useRuntimeSelector } from "../../state/runtime.tsx";
 import { ENGINE_LABEL, type EngineKey, SCOPE_TITLE, type Scope } from "./model.ts";
 import { useScopeProject } from "./scope.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 export const message = (e: unknown) =>
   (e as { error?: { message?: string } })?.error?.message ?? (e instanceof Error ? e.message : String(e));

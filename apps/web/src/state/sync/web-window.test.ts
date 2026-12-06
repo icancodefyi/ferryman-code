@@ -1,8 +1,8 @@
 // A browser window Caveman Cloud serves has no runtime of its own (web-window.ts): its sidebar is Cloud's list of every
 // chat, an open chat rides the pool and follows its computer across a wake, and nothing here wakes a computer but a
 // send. The hub, the list and the feeds are the real ones; Cloud and the runtimes behind the relay are the fakes.
-import type { SessionEvent } from "@caveman-app/session-protocol";
-import type { ConnectionState } from "@caveman-app/session-protocol/client";
+import type { SessionEvent } from "@ferryman/session-protocol";
+import type { ConnectionState } from "@ferryman/session-protocol/client";
 import { afterEach, expect, test } from "vitest";
 import type { CloudRuntime } from "../cloud.ts";
 import type { ChatListSnapshot } from "./chat-list.ts";

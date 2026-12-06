@@ -12,7 +12,7 @@
  *
  * @module source-control-core/server/driver
  */
-import type { SourceControlProviderKind } from "@caveman-app/protocol";
+import type { SourceControlProviderKind } from "@ferryman/protocol";
 import type * as Effect from "effect/Effect";
 
 import type { SourceControlProviderDiscoverySpec } from "./discovery.ts";

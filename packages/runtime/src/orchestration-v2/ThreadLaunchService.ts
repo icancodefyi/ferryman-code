@@ -2,7 +2,7 @@
 import * as WorktreeSetupTracker from "../project/WorktreeSetupTracker.ts";
 import * as ProjectCloneTracker from "../project/ProjectCloneTracker.ts";
 import * as TerminalManager from "../terminal/Manager.ts";
-import { resolveProjectSettings } from "@caveman-app/shared/projectSettings";
+import { resolveProjectSettings } from "@ferryman/shared/projectSettings";
 import {
   CommandId,
   type ChatAttachment,
@@ -19,7 +19,7 @@ import {
   type RuntimeMode,
   type ScheduledTaskId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -36,7 +36,7 @@ import {
   flattenTemporaryWorktreeBranchName,
   isTemporaryWorktreeBranch,
   WORKTREE_BRANCH_PREFIX,
-} from "@caveman-app/shared/git";
+} from "@ferryman/shared/git";
 
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -46,10 +46,10 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as CommandReceiptStore from "./CommandReceiptStore.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import type * as Orchestrator from "./Orchestrator.ts";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
-import { randomUuidV4 } from "@caveman-app/engine-core/server/randomUuid";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
+import { randomUuidV4 } from "@ferryman/engine-core/server/randomUuid";
 import { isSessionProtocolProject } from "./ProjectCommands.ts";
 import { DispatchModeLimit } from "./DispatchModeLimit.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
@@ -85,7 +85,7 @@ export interface ThreadLaunchInitialMessage {
   readonly senderThreadId?: ThreadId;
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
-  readonly context?: import("@caveman-app/protocol").OrchestrationMessageContext | undefined;
+  readonly context?: import("@ferryman/protocol").OrchestrationMessageContext | undefined;
 }
 
 export interface ThreadLaunchInput {

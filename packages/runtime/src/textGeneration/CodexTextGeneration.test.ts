@@ -11,17 +11,17 @@ import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
-import { createModelSelection } from "@caveman-app/shared/model";
+import { createModelSelection } from "@ferryman/shared/model";
 import { describe, expect } from "vitest";
 
-import { CodexSettings, ProviderInstanceId, TextGenerationError } from "@caveman-app/protocol";
+import { CodexSettings, ProviderInstanceId, TextGenerationError } from "@ferryman/protocol";
 
 import * as ServerConfig from "../config.ts";
 import { followedLogins, toolsLoginFiles } from "../cloudLink/engineLogins.ts";
 import { makeProcessProbe, processProbeSource } from "../testUtils/processProbe.ts";
 import * as TextGeneration from "./TextGeneration.ts";
 import { codexTurnUsage, makeCodexTextGeneration } from "./CodexTextGeneration.ts";
-import { writeFakeCli } from "@caveman-app/engine-testing/fakeCli";
+import { writeFakeCli } from "@ferryman/engine-testing/fakeCli";
 const decodeCodexSettings = Schema.decodeSync(CodexSettings);
 
 const DEFAULT_TEST_MODEL_SELECTION = createModelSelection(

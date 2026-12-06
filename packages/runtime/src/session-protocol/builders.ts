@@ -10,8 +10,8 @@
 // delegate_task reaches it through this service, so neither knows how the other is built.
 import { createHash } from "node:crypto";
 
-import type { OrchestratorMcpComputer } from "@caveman-app/protocol";
-import type { BuilderState, BuildersResult, SessionEvent } from "@caveman-app/session-protocol";
+import type { OrchestratorMcpComputer } from "@ferryman/protocol";
+import type { BuilderState, BuildersResult, SessionEvent } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,15 +1,15 @@
-import type { McpClientId, OutsideAgent, OutsideAgentLevel, OutsideAgentList } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { EngineLogo } from "@caveman-app/ui/components/runner-badge";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@caveman-app/ui/components/select";
-import { BrandMark, type BrandName } from "@caveman-app/ui/icons/brand";
-import { Icon, Tick02Icon } from "@caveman-app/ui/icons/huge";
+import type { McpClientId, OutsideAgent, OutsideAgentLevel, OutsideAgentList } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@ferryman/ui/components/select";
+import { BrandMark, type BrandName } from "@ferryman/ui/icons/brand";
+import { Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { useCallback, useEffect, useState } from "react";
 import { unserved } from "../../components/cloud/trust.tsx";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { agentLine, agentMark, installRows, LEVELS, levelOf, levelScope, patchAgent, sortAgents, withAgent, withClient, type InstallRow } from "./caveman-mcp-model.ts";
 import { SettingRow, SettingsCard } from "./rows.tsx";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const message = (e: unknown) => (e as { error?: { message?: string } })?.error?.message ?? (e instanceof Error ? e.message : String(e));
 

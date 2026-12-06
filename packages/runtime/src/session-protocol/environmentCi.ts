@@ -2,7 +2,7 @@
 // the repo's own, not the Cloud setup's. Both of GitHub's kinds of CI count: commit statuses (the combined status)
 // and check runs (Actions and apps). No token, a repo or commit GitHub doesn't show this account, or GitHub not
 // answering within a few seconds: null, never an error. A setup is never judged on a guess.
-import type { EnvironmentCi } from "@caveman-app/session-protocol";
+import type { EnvironmentCi } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
 /** How long GitHub gets to answer both requests. */

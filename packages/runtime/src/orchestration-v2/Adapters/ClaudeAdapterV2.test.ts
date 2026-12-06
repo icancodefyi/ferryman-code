@@ -55,7 +55,7 @@ import {
   RunAttemptId,
   RunId,
   ThreadId,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import { assert, describe, it } from "@effect/vitest";
 import { beforeEach, vi } from "vitest";
 
@@ -83,20 +83,20 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { Tool } from "effect/ai";
-import { formatClaudeResumeCompactionQuestion } from "@caveman-app/shared/claudeCompaction";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
-import { posixShellCommand } from "@caveman-app/shared/posixShell";
-import { pickEnv } from "@caveman-app/shared/processEnv";
-import { getModelSelectionStringOptionValue } from "@caveman-app/shared/model";
-import { SpawnExecutableResolution } from "@caveman-app/shared/shell";
+import { formatClaudeResumeCompactionQuestion } from "@ferryman/shared/claudeCompaction";
+import * as HostProcess from "@ferryman/shared/HostProcess";
+import { posixShellCommand } from "@ferryman/shared/posixShell";
+import { pickEnv } from "@ferryman/shared/processEnv";
+import { getModelSelectionStringOptionValue } from "@ferryman/shared/model";
+import { SpawnExecutableResolution } from "@ferryman/shared/shell";
 
 import { attachmentRelativePath } from "../../attachmentStore.ts";
 import { WorkflowAgentTranscriptReadObserver } from "../workflowAgentTranscript.ts";
 import * as ServerConfig from "../../config.ts";
-import * as McpProviderSession from "@caveman-app/engine-core/server/mcpSession";
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@caveman-app/engine-core/server/orchestrationInstructions";
-import * as McpProviderSessions from "@caveman-app/engine-core/server/McpProviderSessions";
-import * as ChiefSessions from "@caveman-app/engine-core/server/ChiefSessions";
+import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
+import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
+import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import { GRILL_PLUGIN_DIR, GRILL_SKILL_MENTION } from "../../grill/grill.ts";
 import { PreviewControlsToolkit } from "../../mcp/toolkits/previewControls/tools.ts";
 import { HtmlToolkit } from "../../mcp/toolkits/html/tools.ts";
@@ -107,10 +107,10 @@ import { WorktreeToolkit } from "../../mcp/toolkits/worktree/tools.ts";
 import { ThreadToolkit } from "../../mcp/toolkits/thread/tools.ts";
 import { OrchestratorToolkit } from "../../mcp/toolkits/orchestrator/tools.ts";
 import { ClaudeExecutableFileCheck } from "../../provider/Drivers/ClaudeExecutable.ts";
-import * as ProviderEventLoggers from "@caveman-app/engine-core/server/ProviderEventLoggers";
-import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
-import type * as ProviderContinuationRequests from "@caveman-app/engine-core/server/ProviderContinuationRequests";
-import { makeProviderFailure } from "@caveman-app/engine-core/server/failure";
+import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
+import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
+import type * as ProviderContinuationRequests from "@ferryman/engine-core/server/ProviderContinuationRequests";
+import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
 import * as ClaudeAdapterV2 from "./ClaudeAdapterV2.ts";
 import * as StalledMcpServers from "../../plugins/StalledMcpServers.ts";
 import {
@@ -120,7 +120,7 @@ import {
   NO_CLAUDE_SESSION_EXTENSIONS,
   writeClaudeEnvFile,
 } from "../../provider/ClaudeSessionExtensions.ts";
-import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
+import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import { ClaudeOrchestratorReplayHarness } from "./ClaudeAdapterV2.testkit.ts";
 import { provideDeterministicTestRuntime } from "../testkit/DeterministicRuntime.ts";
 import { runOrchestratorV2Scenario } from "../testkit/OrchestratorScenario.ts";

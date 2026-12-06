@@ -5,12 +5,12 @@
 // Open preview asks the runtime to serve the chat's preview (workspace.preview.open: its server, started from the
 // chat's worktree on the chat's port, or the one already running) and opens the address in the person's browser.
 // The runtime stops the server when it sits idle, when the chat is archived and when the app quits.
-import type { ChiefItem } from "@caveman-app/session-protocol";
-import { Button } from "@caveman-app/ui/components/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@caveman-app/ui/components/popover";
-import { Icon, Cancel01Icon, LinkSquare02Icon } from "@caveman-app/ui/icons/huge";
-import { PixelIcon, StateMark } from "@caveman-app/ui/icons/PixelIcon";
-import { cn } from "@caveman-app/ui/lib/cn";
+import type { ChiefItem } from "@ferryman/session-protocol";
+import { Button } from "@ferryman/ui/components/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
+import { Icon, Cancel01Icon, LinkSquare02Icon } from "@ferryman/ui/icons/huge";
+import { PixelIcon, StateMark } from "@ferryman/ui/icons/PixelIcon";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useLayoutEffect, useRef, useState } from "react";
 import { ImageStrip, Lightbox, Thumb } from "../../components/gallery/Gallery.tsx";
 import { openSoon } from "../../panels/browser/BrowserBar.tsx";

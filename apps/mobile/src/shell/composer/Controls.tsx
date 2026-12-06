@@ -14,7 +14,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { type AccessibilityActionEvent, Pressable, Text, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Icon, type IconName } from "../../components/Icon";
-import type { PixelIconName } from "@caveman-app/ui/icons/names";
+import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { ModeGlyph, PixelIcon } from "../../components/Pixel";
 import { effortColor, effortLabel, modelVendor, nameBesideMark, SpeedBolt, VendorMark } from "../../components/ui/EngineLogo";
 import { enter, exit, haptic, morph, press, release, useLoop, useReducedMotion } from "../../motion";

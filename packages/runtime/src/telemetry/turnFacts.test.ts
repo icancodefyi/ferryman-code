@@ -1,6 +1,6 @@
 // The turn fold (docs/): what a turn did, how it ended, and what the person
 // did next, from journal events alone; nothing that could carry content leaves it.
-import type { SessionEvent } from "@caveman-app/session-protocol";
+import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
 import { emptyFoldState, engineToken, fold, powerOfTwo, roughly, settleQuiet, SETTLE_MS, token, type ChatInfo, type FoldState } from "./turnFacts.ts";

@@ -3,11 +3,11 @@
 // closes at once, while the runtime archives them one after another behind it; Undo, at the sidebar's foot for a few
 // seconds, puts every one back as it was. The Archived shelf's Restore is the way back after that.
 
-import { Button } from "@caveman-app/ui/components/button";
-import { DropdownMenuItem } from "@caveman-app/ui/components/dropdown-menu";
-import { arriveMotion } from "@caveman-app/ui/motion";
-import { Icon, CleanIcon } from "@caveman-app/ui/icons/huge";
-import { cn } from "@caveman-app/ui/lib/cn";
+import { Button } from "@ferryman/ui/components/button";
+import { DropdownMenuItem } from "@ferryman/ui/components/dropdown-menu";
+import { arriveMotion } from "@ferryman/ui/motion";
+import { Icon, CleanIcon } from "@ferryman/ui/icons/huge";
+import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { announce } from "../panes/store.ts";
 import type { WorkspaceView } from "../state/model.ts";

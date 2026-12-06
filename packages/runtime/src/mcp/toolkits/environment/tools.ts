@@ -7,7 +7,7 @@ import {
   ServerSettings,
   ServerSettingsPatch,
   ThreadEnvMode,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
 import * as ServerEnvironment from "../../../environment/ServerEnvironment.ts";

@@ -64,4 +64,4 @@ export class PtyAdapter extends Context.Service<
      */
     readonly spawn: (input: PtySpawnInput) => Effect.Effect<PtyProcess, PtySpawnError>;
   }
->()("@caveman-app/shared/PtyAdapter") {}
+>()("@ferryman/shared/PtyAdapter") {}

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/providerCompatibility.test.ts @ ab3a3cd1.
 import { assert, describe, it } from "@effect/vitest";
-import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@caveman-app/protocol";
+import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@ferryman/protocol";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
@@ -12,13 +12,13 @@ import * as Stream from "effect/Stream";
 import * as ServerConfig from "../config.ts";
 import * as ModelManifest from "./ModelManifest.ts";
 import * as ProviderRegistry from "./ProviderRegistry.ts";
-import * as ProviderLatestVersions from "@caveman-app/engine-core/server/ProviderLatestVersions";
+import * as ProviderLatestVersions from "@ferryman/engine-core/server/ProviderLatestVersions";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
-import type { ProviderInstance } from "@caveman-app/engine-core/server/driver";
-import { makeManualOnlyProviderMaintenanceCapabilities } from "@caveman-app/engine-core/server/maintenanceResolver";
+import type { ProviderInstance } from "@ferryman/engine-core/server/driver";
+import { makeManualOnlyProviderMaintenanceCapabilities } from "@ferryman/engine-core/server/maintenanceResolver";
 import { BUILT_IN_DRIVERS } from "./builtInDrivers.ts";
 import * as Schema from "effect/Schema";
-import { satisfiesSemverRange } from "@caveman-app/shared/semver";
+import { satisfiesSemverRange } from "@ferryman/shared/semver";
 import {
   applyProviderCompatibility,
   CAVEMAN_CODE_VERSION,

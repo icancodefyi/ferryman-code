@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), packages/shared/src/terminalLabels.ts @ ab3a3cd1.
-import type { TerminalSummary } from "@caveman-app/protocol";
+import type { TerminalSummary } from "@ferryman/protocol";
 
 function terminalNumber(terminalId: string): string | undefined {
   return /^term(?:inal)?-(\d+)(?:-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})?$/i.exec(

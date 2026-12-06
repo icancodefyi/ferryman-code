@@ -32,12 +32,12 @@ import type {
   PullRequestLabelCandidateList,
   PullRequestState,
   PullRequestThreadComment,
-} from "@caveman-app/protocol";
-import { quoteGitPatchPath } from "@caveman-app/shared/gitPatchPath";
-import { decodeJsonResult } from "@caveman-app/shared/schemaJson";
+} from "@ferryman/protocol";
+import { quoteGitPatchPath } from "@ferryman/shared/gitPatchPath";
+import { decodeJsonResult } from "@ferryman/shared/schemaJson";
 
 import { aliasedGraphQlDocument, type GraphQlDocument } from "./githubGraphQl.ts";
-import { dedupeChecks } from "@caveman-app/source-control-core/server/pullRequestChecks";
+import { dedupeChecks } from "@ferryman/source-control-core/server/pullRequestChecks";
 
 /**
  * Enum-ish GitHub CLI fields are decoded as plain strings and normalized here: a `gh`

@@ -3,7 +3,7 @@
 // SidePanel with effects running (linkedom); xterm draws nothing here, and the chat's computer is a client that
 // starts and ends terminals.
 import { document as doc } from "../../testing/dom.ts";
-import type { SessionEvent, Workspace } from "@caveman-app/session-protocol";
+import type { SessionEvent, Workspace } from "@ferryman/session-protocol";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
@@ -47,7 +47,7 @@ vi.mock("@xterm/xterm", () => ({
   },
 }));
 
-const { TooltipProvider } = await import("@caveman-app/ui/components/tooltip");
+const { TooltipProvider } = await import("@ferryman/ui/components/tooltip");
 const { RuntimeFixture } = await import("../../state/runtime.tsx");
 const { SessionModel } = await import("../../state/transcript.ts");
 const { Transcript } = await import("../../components/Transcript.tsx");

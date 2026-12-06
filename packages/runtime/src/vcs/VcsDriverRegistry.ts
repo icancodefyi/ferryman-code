@@ -8,8 +8,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 
-import type { VcsDriverKind, VcsError, VcsRepositoryIdentity } from "@caveman-app/protocol";
-import { VcsUnsupportedOperationError } from "@caveman-app/protocol";
+import type { VcsDriverKind, VcsError, VcsRepositoryIdentity } from "@ferryman/protocol";
+import { VcsUnsupportedOperationError } from "@ferryman/protocol";
 import * as GitVcsDriver from "./GitVcsDriver.ts";
 import * as VcsProjectConfig from "./VcsProjectConfig.ts";
 import * as VcsDriver from "./VcsDriver.ts";

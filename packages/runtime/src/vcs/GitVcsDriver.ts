@@ -11,8 +11,8 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import { ChildProcessSpawner } from "effect/process";
 
-import { isMissingExecutable } from "@caveman-app/source-control-core/server/discovery";
-import * as HostProcess from "@caveman-app/shared/HostProcess";
+import { isMissingExecutable } from "@ferryman/source-control-core/server/discovery";
+import * as HostProcess from "@ferryman/shared/HostProcess";
 import {
   GitCommandError,
   VcsProcessExitError,
@@ -35,7 +35,7 @@ import {
   type VcsStatusInput,
   type VcsStatusResult,
   type WorktreeSubmodules,
-} from "@caveman-app/protocol";
+} from "@ferryman/protocol";
 import {
   makeGitVcsDriverCore,
   PATCH_RENDER_PREFIX_ARGS,

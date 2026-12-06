@@ -1,12 +1,12 @@
 // A plugin's page: the bar holds its switch, Install or More; the page says what it does, what to try, what still
 // needs you (a sign-in, hooks to trust) and what it includes; the rail its facts (whose, engines, idle cost, source,
 // links). Opened from Browse (?in=browse) its bar leads back there.
-import { Button } from "@caveman-app/ui/components/button";
-import { ConfirmDialog } from "@caveman-app/ui/components/confirm-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@caveman-app/ui/components/dropdown-menu";
-import { Tag } from "@caveman-app/ui/components/tag";
-import { cn } from "@caveman-app/ui/lib/cn";
-import { Icon, ArrowDown01Icon, ArrowRight01Icon, LinkSquare02Icon, MoreHorizontalIcon, SquareLock02Icon } from "@caveman-app/ui/icons/huge";
+import { Button } from "@ferryman/ui/components/button";
+import { ConfirmDialog } from "@ferryman/ui/components/confirm-dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
+import { Tag } from "@ferryman/ui/components/tag";
+import { cn } from "@ferryman/ui/lib/cn";
+import { Icon, ArrowDown01Icon, ArrowRight01Icon, LinkSquare02Icon, MoreHorizontalIcon, SquareLock02Icon } from "@ferryman/ui/icons/huge";
 import { useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Bar, Page, Pane, RailRow, RailSection } from "../../components/ListFrame.tsx";
@@ -22,7 +22,7 @@ import { connectedLine, containmentText, displayName, type EngineKey, HOOK_EVENT
 import { PluginLogo } from "./PluginLogo.tsx";
 import { CONNECT_ELSEWHERE, EngineMarks, ErrorLine, message, OnOff, PaneSection, ScopeWord, useCall, useConnectsElsewhere, useHere, useSwitchHere } from "./shared.tsx";
 import { useSignIn } from "./signIn.ts";
-import { Glyph } from "@caveman-app/ui/icons/Glyph";
+import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 const STATUS_WORD = { me: "Installed for you", project: "Installed for a project", team: "Installed for your team" } as const;
 

@@ -1,4 +1,4 @@
-import type { PrSummary } from "@caveman-app/session-protocol";
+import type { PrSummary } from "@ferryman/session-protocol";
 import { describe, expect, it } from "vitest";
 import { parsePatch } from "../../panels/diff/parsePatch.ts";
 import { agentTask, asksYou, excerptRows, fileKind, groupByRepo, groupQueue, guideDepth, guideLines, isShortChange, needsYou, prDestination, prFromUrl, prPath, readableBody } from "./model.ts";

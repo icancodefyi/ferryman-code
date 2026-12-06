@@ -13,7 +13,7 @@ import { CLAIM_LOOK_MS, claimed, cloudComputerFromEnv, gitProxyEnv, type LinkSta
 import { enroll, KEY_FILE, publicKeyOf, readIdentity, RECORD_FILE, type Identity } from "./identity.ts";
 import { CloudLink } from "./link.ts";
 import { RELAY_READ_LIMIT, type StreamSink } from "./relay.ts";
-import { PROTOCOL_REVISION } from "@caveman-app/session-protocol";
+import { PROTOCOL_REVISION } from "@ferryman/session-protocol";
 import { RUNTIME_CAPABILITIES, RUNTIME_VERSION } from "../runtimeVersion.ts";
 import { startTestCloud, type TestCloud } from "./testCloud.ts";
 
