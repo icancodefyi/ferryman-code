@@ -42,6 +42,12 @@ is built from, and an imported chat has no runs, so it has no handoff at all. No
 about 16,000 characters) and the decisions ride in the handoff, or, with no handoff, on the first turn the new agent takes.
 One run.
 
+### Repo map (scripts/evals/repo-map.mts, 6 December 2026, real app, one run each)
+
+Build time: 3.4 s for the Relay repo (2,571 source files, 39 listed, about 1,520 tokens); 0.34 s for the UPSC site (407
+files, 100 listed, about 1,535 tokens). Delivery: a scratch chat switched from Claude Haiku to OpenCode iceman quoted the
+map's heading and first two files exactly, with no tool calls, 6.9 s. Whether the map saves tokens is not measured yet.
+
 ### Context across a switch
 
 - Fact outside the handoff window: found, at the cost of a lookup (about 20 s extra, OpenCode).
@@ -117,7 +123,7 @@ Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13
 | 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
 | 5 Decisions | Done: built, seen in Chromium, checked in the real app (one run) |
-| 6 Repo map | Not started |
+| 6 Repo map | Built, checked in the real app; value still to be measured in step 7 |
 | 7 Benchmark | Not started. Scripts exist for switching and recall only |
 | 8 First-run setup | Not started |
 | 9 Limits for every agent | Part: Claude is real; Codex untestable here (no subscription); OpenCode only history; Antigravity unreliable |
