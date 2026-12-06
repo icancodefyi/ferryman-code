@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { writeAtomic } from "./chatCardStore.ts";
+import { writeAtomic } from "./atomicFile.ts";
 
 export interface Decision {
   readonly id: string;

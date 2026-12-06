@@ -125,9 +125,7 @@ import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
 import { findAgy, inFolder, listAgySessions } from "../relay/agySessions.ts";
-import { filesFromStatus } from "../relay/chatCard.ts";
 import { newMessages } from "../relay/chatIngest.ts";
-import { cardFor } from "../relay/chatCardStore.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
 import { configureImportedHistory, type PriorMessage } from "../relay/importedHistory.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
@@ -9502,12 +9500,6 @@ export const makeHandlers = Effect.gen(function* () {
       return asLeft ? { heard: heard ?? copy.cursor } : undefined;
     });
 
-  /**
-   * Relay: after a turn, the chat's state card is refreshed on disk (relay/chatCard.ts, chatCardStore.ts). It is built
-   * from the chat's messages alone and written only when they changed, so it can always be rebuilt and never drifts.
-   * Never fails the chat: a card that cannot be written is logged and the chat goes on.
-   */
-  const chatCardsDir = path.join(config.stateDir, "chat-cards");
   // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
   const decisionsDir = path.join(config.stateDir, "chat-decisions");
   configureDecisionStore(decisionsDir);
@@ -9529,22 +9521,6 @@ export const makeHandlers = Effect.gen(function* () {
       return heldFromElsewhere(yield* store.readEvents(record.session.id, 0, record.session.head));
     }).pipe(Effect.orElseSucceed(() => [] as PriorMessage[])),
   );
-
-  const refreshChatCard = (sessionId: string, cursor: number) =>
-    Effect.gen(function* () {
-      const record = yield* store.getBySession(sessionId);
-      if (record === undefined) return;
-      const events = yield* store.readEvents(sessionId, 0, cursor);
-      const messages = transcriptMessages(events).map((m) => ({ role: m.role, text: m.text, at: m.at }));
-      // The files git says changed in the chat's folder: the real state, whoever changed them. A folder that is not a
-      // git repository, or a failed git call, simply has none listed.
-      const worktree = record.internal.worktreePath;
-      const files =
-        worktree && fs.existsSync(worktree)
-          ? filesFromStatus((yield* git(driver, worktree, ["status", "--porcelain", "--untracked-files=all"]).pipe(Effect.map((out) => out.stdout), Effect.orElseSucceed(() => ""))))
-          : [];
-      yield* Effect.try(() => cardFor(chatCardsDir, record.workspace.id, messages, files));
-    });
 
   /**
    * The first turn on an adopted chat's resumed session failed before it did anything (the CLI would not resume it:
@@ -10850,12 +10826,6 @@ export const makeHandlers = Effect.gen(function* () {
     yield* Effect.forever(
       PubSub.take(events).pipe(
         Effect.tap((event) => gateSaw(event).pipe(Effect.catchCause((cause) => Effect.logWarning(`gate: after an event of ${event.session_id}`, cause)))),
-        // Relay: a finished turn refreshes the chat's state card.
-        Effect.tap((event) =>
-          event.type === "turn.done"
-            ? refreshChatCard(event.session_id, event.cursor).pipe(Effect.catchCause((cause) => Effect.logWarning(`card: after the turn of ${event.session_id}`, cause)), Effect.forkIn(scope))
-            : Effect.void,
-        ),
         Effect.flatMap((event) =>
           wanted
             ? copies.mark(event.session_id, urgent(event)).pipe(
