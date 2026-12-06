@@ -129,6 +129,7 @@ import { filesFromStatus } from "../relay/chatCard.ts";
 import { newMessages } from "../relay/chatIngest.ts";
 import { cardFor } from "../relay/chatCardStore.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
+import { configureImportedHistory, type PriorMessage } from "../relay/importedHistory.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -9510,6 +9511,22 @@ export const makeHandlers = Effect.gen(function* () {
   // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
   const decisionsDir = path.join(config.stateDir, "chat-decisions");
   configureDecisionStore(decisionsDir);
+  // Relay: the earlier conversation a chat holds from an import or a sync (not in the thread a handoff is built from).
+  configureImportedHistory((threadId) =>
+    Effect.gen(function* () {
+      const record = (yield* store.listWorkspaces()).find((candidate) => candidate.internal.threadId === threadId);
+      if (record === undefined) return [];
+      const events = yield* store.readEvents(record.session.id, 0, record.session.head);
+      const held: PriorMessage[] = [];
+      for (const event of events) {
+        if (event.type !== "message.done" || event.item_id === undefined) continue;
+        if (!event.item_id.startsWith("import:") && !event.item_id.startsWith("sync:")) continue;
+        const payload = event.payload as { role?: unknown; text?: unknown };
+        if ((payload.role === "user" || payload.role === "assistant") && typeof payload.text === "string") held.push({ role: payload.role, text: payload.text });
+      }
+      return held;
+    }).pipe(Effect.orElseSucceed(() => [] as PriorMessage[])),
+  );
   const refreshChatCard = (sessionId: string, cursor: number) =>
     Effect.gen(function* () {
       const record = yield* store.getBySession(sessionId);

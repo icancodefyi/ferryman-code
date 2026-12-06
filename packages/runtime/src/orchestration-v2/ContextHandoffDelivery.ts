@@ -12,6 +12,7 @@ import {
   renderHistory,
   selectHistory,
 } from "@caveman-app/engine-core/server/handoffBudget";
+import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";
 import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
 /**
@@ -27,6 +28,8 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     readonly deferInline?: boolean;
     /** Relay: the decisions the person recorded on this chat; always carried, ahead of the history. */
     readonly decisions?: ReadonlyArray<string>;
+    /** Relay: the chat's earlier conversation held outside this thread (imported or synced from another agent). */
+    readonly prior?: ReadonlyArray<PriorMessage>;
     readonly alreadyDeliveredItemIds: ReadonlySet<string>;
     readonly inject?: (
       history: ProviderAdapter.ProviderAdapterV2HistoricalContext,
@@ -70,13 +73,19 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     // Relay: the "where we are" note leads the handoff, and only the latest messages follow it, not the whole history
     // (the note carries the first and latest asks). Older ones are marked omitted, so they stay retrievable.
     const { recent: messages, left } = recentForHandoff(allMessages);
-    const note = relayHandoffHeader(allMessages, left.length);
+    const note = relayHandoffHeader([...(input.prior ?? []), ...allMessages], left.length);
     const noteFits = note !== "" && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2);
     const decisionBlock =
       input.decisions === undefined || input.decisions.length === 0
         ? ""
         : `Decisions already made in this chat (keep to them unless the person says otherwise):\n${input.decisions.map((line) => (line.startsWith("(") ? line : `- ${line}`)).join("\n")}`;
-    coverage = [noteFits ? note : "", decisionBlock, coverage].filter((part) => part !== "").join("\n\n");
+    // The earlier conversation goes in when it fits comfortably; it never costs the handoff its place.
+    const priorText = priorBlock(input.prior ?? [], Math.min(PRIOR_CHARS, Math.max(1_000, Math.floor(budget / 4))));
+    const withPrior = [noteFits ? note : "", decisionBlock, priorText, coverage].filter((part) => part !== "").join("\n\n");
+    coverage =
+      priorText !== "" && historyCost([], withPrior) <= budget / 2
+        ? withPrior
+        : [noteFits ? note : "", decisionBlock, coverage].filter((part) => part !== "").join("\n\n");
     const leftIds = noteFits ? new Set(left.map((message) => message.itemId)) : new Set<string>();
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.

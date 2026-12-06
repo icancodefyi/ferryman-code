@@ -523,6 +523,33 @@ describe("handoff delivery", () => {
       assert.isBelow(context.indexOf("Where this chat is"), context.indexOf("Decisions already made"));
     }),
   );
+  it.effect("hands over the earlier conversation an imported chat holds outside its thread", () =>
+    Effect.gen(function* () {
+      const own = [message("item:own-0", "user", "hey"), message("item:own-1", "assistant", "Free usage limit reached.")];
+      const durable: OrchestrationV2ContextHandoff = { ...handoff, history: { ...handoff.history!, messages: own, omittedItems: 0 } };
+      let context = "";
+      yield* deliverContextHandoffs({
+        handoffs: [durable],
+        providerThread,
+        budget: 64_000,
+        prior: [
+          { role: "user", text: "Plan the SEO ranking work and the content clusters for Breathen99." },
+          { role: "assistant", text: "Three clusters: onboarding, pricing, comparisons. Start with onboarding." },
+        ],
+        alreadyDeliveredItemIds: new Set(),
+        inject: (value) => {
+          context = value.context;
+          return Effect.succeed(true);
+        },
+        persist: () => Effect.void,
+      });
+      assert.include(context, "Earlier in this chat, before you joined it");
+      assert.include(context, "Person: Plan the SEO ranking work and the content clusters for Breathen99.");
+      assert.include(context, "Agent: Three clusters: onboarding, pricing, comparisons.");
+      // The note's first ask is the real first ask, not the "hey" this thread started with.
+      assert.include(context, "First ask: Plan the SEO ranking work");
+    }),
+  );
   it.effect("loads the history budget only when a handoff needs delivery", () =>
     Effect.gen(function* () {
       let reads = 0;
