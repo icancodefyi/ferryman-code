@@ -49,6 +49,12 @@ Protocol 249, scanner 99, relay and handoff 83, sidebar and shell 103 (all passi
 untouched upstream (tree, work-card, grill, testcloud, notes), and some runtime test files cannot load because the upstream
 engine package is incomplete. Neither was caused by Relay.
 
+Chromium tests (`*.browser.test.tsx`, `pnpm --filter @caveman-app/web test:browser`) run the whole app against a scripted
+runtime and save screenshots to `$TMPDIR/caveman-browser-proof/`. On this Mac the Playwright version wants Chromium build
+1223, which is not installed; a temporary folder holding a link named `chromium_headless_shell-1223` to a newer cached
+build, passed as `PLAYWRIGHT_BROWSERS_PATH`, makes them run without downloading anything. Relay's own: Decisions (2 tests)
+and the limit notice (1 test), all passing.
+
 ### Bugs that measurement found
 
 1. A chat that had changed model could not move to another provider (the "Set model to" echo counted as running work).
@@ -94,7 +100,7 @@ Counting honestly: 2 of 18 steps done (one of them by decision), 3 built or part
 | 2 Never interrupt a chat | Built, not yet seen on screen: a turn stopped by a usage limit offers "Send your message again on <agent>" for each other signed-in agent that is not used up, with its own limit used; nothing switches automatically. Three bugs that interrupted switching were fixed first |
 | 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
-| 5 Decisions | Not started |
+| 5 Decisions | Built and seen in Chromium: header bookmark with a count, popover to add and remove, carried in every handoff ahead of the history. Waits for the far-back test in the real app (needs a restart) |
 | 6 Repo map | Not started |
 | 7 Benchmark | Not started. Scripts exist for switching and recall only |
 | 8 First-run setup | Not started |
