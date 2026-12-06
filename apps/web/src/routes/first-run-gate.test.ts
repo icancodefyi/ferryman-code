@@ -115,15 +115,15 @@ test("the desktop app's first run is as it was: shown while its runtime starts w
 });
 
 test("a runtime's own page with no link asks for one, as before; with one and no chats it shows the first run", async () => {
-  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Ferryman");
+  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Ferryman Code");
   expect(await opens(runtime({ status: "connected" }))).toBe("first run, sign-in optional");
   expect(await opens(runtime({ status: "connecting" }))).toBe("The app");
 });
 
 test("a browser window with nobody signed in is one line and one button, in plain words", async () => {
   const said = await opens(runtime({ status: "unconfigured" }), web(false, null));
-  expect(said).toBe("RelaySign in to see your chats.Sign in");
-  expect(said).not.toMatch(/Ferryman need|Pick a computer|runtime/);
+  expect(said).toBe("Ferryman CodeSign in to see your chats.Sign in");
+  expect(said).not.toMatch(/Ferryman Code needs|Pick a computer|runtime/);
 });
 
 test("a browser window signed in is the app: no door, no connect screen and no first run, with or without a runtime", async () => {

@@ -17,7 +17,7 @@ export interface Source {
 /** An endpoint of the person's own: named by them, saved as `custom-<slug>`. */
 export const CUSTOM: EngineProvider = { id: "custom", label: "OpenAI-compatible endpoint", group: "local", auth: "optional_key" };
 
-export const providerOf = (a: EngineAccount): string => a.provider ?? a.id.replace(/^ferryman:/, "");
+export const providerOf = (a: EngineAccount): string => a.provider ?? a.id.replace(/^caveman:/, "");
 /** A subscription's entry is `plan:` + its provider; its provider's keys are the bare id. */
 export const sourceKey = (mode: SourceMode, id: string): string => (mode === "plan" ? `plan:${id}` : id);
 export const parseSourceKey = (key: string): { mode: SourceMode; id: string } =>

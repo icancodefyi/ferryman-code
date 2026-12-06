@@ -7,9 +7,9 @@ const names = (q: string) => rank(COMMANDS, q, (c) => c.names, (c) => `cmd:${c.i
 test("the scorer: whole name, then its start, a word's start, anywhere, then letters in order", () => {
   const order = ["review", "reviewer-guide", "code-review", "prereview", "rxexvxiew"].map((t) => score("review", t)?.score ?? -1);
   expect([...order].sort((a, b) => b - a)).toEqual(order);
-  expect(score("comm", "ferryman-commit")?.hits).toEqual([8, 9, 10, 11]);
+  expect(score("comm", "caravel-commit")?.hits).toEqual([8, 9, 10, 11]);
   // Letters in order take the word starts: "cc" lights the two c's that begin words.
-  expect(score("cc", "ferryman-commit")?.hits).toEqual([0, 8]);
+  expect(score("cc", "caravel-commit")?.hits).toEqual([0, 8]);
   expect(score("xyz", "review")).toBeNull();
   expect(score("re", "frontend-design")).toBeNull(); // two scattered letters mid-word: noise
   expect(score("rnt", "frontend-design")).not.toBeNull();
@@ -46,9 +46,9 @@ test("the / trigger: commands only when it opens the message, skills anywhere af
   expect(slashTrigger("/etc/hosts", 10)).toBeNull();
   expect(slashTrigger("Use /etc/hosts now", "Use /et".length)).toBeNull();
   expect(slashTrigger("/rev now", 4)).toEqual({ start: 0, query: "rev", commands: true });
-  const pill = { id: 1, workspace_id: "", skill: "ferryman-commit", title: "ferryman-commit", start: 0, end: 15 };
-  expect(slashTrigger("/ferryman-commit", 15, [pill])).toBeNull();
-  expect(slashTrigger("/ferryman-commit /x", 18, [pill])).toEqual({ start: 16, query: "x", commands: false });
+  const pill = { id: 1, workspace_id: "", skill: "caravel-commit", title: "caravel-commit", start: 0, end: 15 };
+  expect(slashTrigger("/caravel-commit", 15, [pill])).toBeNull();
+  expect(slashTrigger("/caravel-commit /x", 18, [pill])).toEqual({ start: 16, query: "x", commands: false });
 });
 
 test("a message that opens with a command runs it; one no command owns goes as typed", () => {
@@ -63,10 +63,10 @@ test("a message that opens with a command runs it; one no command owns goes as t
 });
 
 const skill = (over: Partial<Parameters<typeof skillsFor>[0][number]>): Parameters<typeof skillsFor>[0][number] => ({
-  name: "ferryman-commit",
+  name: "caravel-commit",
   description: "Write a Conventional Commit",
   scope: "me",
-  path: "/Users/ada/.claude/skills/ferryman-commit/SKILL.md",
+  path: "/Users/ada/.claude/skills/caravel-commit/SKILL.md",
   engines: ["claude-agent"],
   enabled: true,
   idle_tokens_estimate: 12,
@@ -89,32 +89,32 @@ test("a chat offers the skills its engine loads: on, its own repository's, one p
     skill({ name: "off", path: "/h/.claude/skills/off/SKILL.md", enabled: false }),
     skill({ name: "here", path: "/a/.claude/skills/here/SKILL.md", scope: "project", project_id: "p1" }),
     skill({ name: "there", path: "/b/.claude/skills/there/SKILL.md", scope: "project", project_id: "p2" }),
-    skill({ path: "/x/.claude/skills/ferryman-commit/SKILL.md", scope: "project", project_id: "p1" }),
+    skill({ path: "/x/.claude/skills/caravel-commit/SKILL.md", scope: "project", project_id: "p1" }),
   ];
-  expect(skillsFor(all, "claude-agent", "p1").map((s) => s.token)).toEqual(["ferryman-commit", "here"]);
+  expect(skillsFor(all, "claude-agent", "p1").map((s) => s.token)).toEqual(["caravel-commit", "here"]);
   expect(skillsFor(all, "codex", "p1").map((s) => s.token)).toEqual(["codex-only"]);
   expect(skillsFor(all, undefined, "p1")).toEqual([]);
 });
 
 test("sent `$name` reads back as a skill only when it names one", () => {
-  const text = "$ferryman-commit then echo $HOME and $ferryman-commit.";
-  expect(skillMentions(text, new Set(["ferryman-commit"]))).toEqual([{ start: 0, end: 15, token: "ferryman-commit" }]);
+  const text = "$caravel-commit then echo $HOME and $caravel-commit.";
+  expect(skillMentions(text, new Set(["caravel-commit"]))).toEqual([{ start: 0, end: 15, token: "caravel-commit" }]);
   expect(skillMentions("pay $20", new Set(["20"]))).toEqual([]); // starts with a digit: "20" never names a skill here
 });
 
 test("a picked skill is a pill reading /name that sends $name", () => {
   let d = changeDraft(EMPTY_DRAFT, "fix it /cav", 11);
-  const e = refEdit(d.text, 7, 11, { workspace_id: "", title: "ferryman-commit", skill: "ferryman-commit" });
+  const e = refEdit(d.text, 7, 11, { workspace_id: "", title: "caravel-commit", skill: "caravel-commit" });
   d = changeDraft(d, d.text.slice(0, 7) + e.insert, 7 + e.insert.length, e.ref);
-  expect(d.text).toBe("fix it /ferryman-commit ");
-  expect(d.refs[0]).toMatchObject({ start: 7, end: 22, skill: "ferryman-commit" });
-  expect(serializeDraft(d)).toBe("fix it $ferryman-commit ");
+  expect(d.text).toBe("fix it /caravel-commit ");
+  expect(d.refs[0]).toMatchObject({ start: 7, end: 22, skill: "caravel-commit" });
+  expect(serializeDraft(d)).toBe("fix it $caravel-commit ");
 });
 
 test("an engine's own commands: not ones ours answer to, not its skills, one per name, no leading slash", () => {
   const listed = engineCommandsFor(
-    [{ name: "compact" }, { name: "/security-review", description: "Review the branch" }, { name: "ferryman-commit" }, { name: "security-review" }, { name: "Init" }, { name: "pr-comments", hint: "[pr]" }],
-    new Set(["ferryman-commit"]),
+    [{ name: "compact" }, { name: "/security-review", description: "Review the branch" }, { name: "caravel-commit" }, { name: "security-review" }, { name: "Init" }, { name: "pr-comments", hint: "[pr]" }],
+    new Set(["caravel-commit"]),
   );
   expect(listed).toEqual([{ name: "security-review", description: "Review the branch" }, { name: "pr-comments", hint: "[pr]" }]);
 });

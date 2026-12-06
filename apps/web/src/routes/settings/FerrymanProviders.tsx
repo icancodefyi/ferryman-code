@@ -488,7 +488,7 @@ function SourceForm(props: {
               {a.tag ? <TagInput engine="ferryman" account={a} busy={busy} run={(action) => run(async () => (await action(props.client!), null))} /> : null}
               <HealthBadge account={a} />
               {a.kind === "login" ? (
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => signIn(a.id.replace(/^ferryman:/, ""))}>
+                <Button size="sm" variant="ghost" disabled={busy} onClick={() => signIn(a.id.replace(/^caveman:/, ""))}>
                   Sign in again
                 </Button>
               ) : null}

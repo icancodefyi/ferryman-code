@@ -19,7 +19,7 @@ describe("wallpaper themes", () => {
     expect(WALLPAPER_CREDIT.author).toBe("Ahmed Hassan");
     expect(WALLPAPER_CREDIT.licenseUrl).toBe("https://creativecommons.org/licenses/by/4.0/");
     for (const art of WALLPAPERS) {
-      expect(art.image).toMatch(/^https:\/\/download\.ferryman\.so\/code\/wallpapers\/v1\//);
+      expect(art.image).toMatch(/^https:\/\/download\.caveman\.so\/code\/wallpapers\/v1\//);
       expect(art.credit.author).toBeTruthy();
       expect(art.credit.licenseUrl).toMatch(/^https:\/\//);
       for (const url of [

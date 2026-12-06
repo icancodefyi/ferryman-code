@@ -142,7 +142,7 @@ export function SignedOut() {
     <div className="dashboard-scope grid h-full place-items-center bg-background px-6 text-foreground">
       <div className={`flex flex-col items-center gap-4 ${frameMotion}`}>
         <p className="text-[13px] font-semibold tracking-[-0.01em]">
-          Ferryman
+          Ferryman Code
         </p>
         <p className="text-[13px] text-muted-foreground">{SIGN_IN_LINE}</p>
         <Button asChild size="lg">
@@ -187,9 +187,9 @@ function ConnectScreen() {
   return (
     <div className="dashboard-scope grid h-full place-items-center bg-background px-6 text-foreground">
       <div className={`flex w-full max-w-[560px] flex-col items-center gap-6 ${frameMotion}`}>
-        <Greeting line="Ferryman need runtime. Start runtime. Paste link." />
+        <Greeting line="Ferryman Code needs a runtime. Start it, then paste its link." />
         <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.012em]">
-          Connect to Ferryman
+          Connect to Ferryman Code
         </h1>
         <div className="w-full rounded-xl border border-border bg-card p-4 text-[13px] leading-6 text-muted-foreground">
           In a terminal, run

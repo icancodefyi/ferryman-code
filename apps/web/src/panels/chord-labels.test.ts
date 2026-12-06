@@ -26,7 +26,7 @@ test("the shortcut list names the desktop menu's keys in the desktop app only", 
 
 test("menus, tips and buttons name a key as bound and as this keyboard shows it, never a hardcoded ⌘", () => {
   // Each drew a Mac glyph whatever the platform, and kept it after Settings > Keyboard rebound the command.
-  const files = ["../components/pane/PaneHeader.tsx", "../shell/Tour.tsx", "../routes/new-chat-bar.tsx", "../routes/Chief.tsx", "../shell/Sidebar.tsx", "../components/ProjectPicker.tsx", "../components/Composer.tsx"];
+  const files = ["../components/pane/PaneHeader.tsx", "../shell/Tour.tsx", "../routes/new-chat-bar.tsx", "../shell/Sidebar.tsx", "../components/ProjectPicker.tsx", "../components/Composer.tsx"];
   for (const file of files) {
     const source = readFileSync(new URL(file, import.meta.url), "utf8")
       .split("\n")

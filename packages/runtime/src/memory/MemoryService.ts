@@ -197,10 +197,11 @@ export interface MemoryApi {
  * any of them. Plugins and personal servers can't take those names (plugins/load.ts reservedServerName). A
  * runtime toolkit an engine reaches by name (the Chief's) joins here.
  */
-// Legacy prefixes remain readable for stored tool events.
+// Legacy prefixes remain readable for stored tool events, and so do the spellings from before the product was
+// renamed (caveman-code): saved chats hold them.
 const RUNTIME_TOOL_PREFIXES: Readonly<Record<string, ReadonlyArray<string>>> = {
-  "claude-agent": ["mcp__ferryman-code__", "mcp__t3-code__"],
-  codex: ["ferryman-code.", "t3-code."],
+  "claude-agent": ["mcp__ferryman-code__", "mcp__caveman-code__", "mcp__t3-code__"],
+  codex: ["ferryman-code.", "caveman-code.", "t3-code."],
   ferryman: ["mcp__caveman_code__", "mcp__t3_code__"],
 };
 const ANY_RUNTIME_TOOL_PREFIX = Object.values(RUNTIME_TOOL_PREFIXES).flat();

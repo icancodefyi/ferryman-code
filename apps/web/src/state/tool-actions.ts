@@ -199,7 +199,7 @@ export function iconOf(parts: ReadonlyArray<ToolPart>): ToolItem["icon"] {
 // ------------------------------------------------------------- the desktop tool
 
 /** The runtime's `desktop` tool in each engine's spelling: `mcp__ferryman-code__desktop` (Claude Agent), `ferryman-code.desktop` (Codex), `mcp__caveman_code__desktop` (Ferryman). */
-export const isDesktopTool = (name: string): boolean => /^(?:mcp__(?:ferryman|t3)[-_]code__|(?:ferryman|t3)[-_]code[.:/])desktop$/i.test(name);
+export const isDesktopTool = (name: string): boolean => /^(?:mcp__(?:ferryman|caveman|t3)[-_]code__|(?:ferryman|caveman|t3)[-_]code[.:/])desktop$/i.test(name);
 
 /** What each agent-desktop command does, as a line says it; one this does not know reads "Used". */
 const DESKTOP_VERBS: Readonly<Record<string, ActionKey>> = {

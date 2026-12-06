@@ -37,7 +37,7 @@ test("the lid notice sends to where a Cloud computer's engine is connected: Mode
 });
 
 test("Move to is offered in a live chat of every engine that moves, never in a parked, archived or Chief chat", () => {
-  expect([...MOVABLE_ENGINES].sort()).toEqual(["ferryman", "claude-agent", "codex"]);
+  expect([...MOVABLE_ENGINES].sort()).toEqual(["claude-agent", "codex", "ferryman"]);
   for (const engine of MOVABLE_ENGINES) expect(canMove(chat(engine))).toBe(true);
   expect(canMove(chat("cursor"))).toBe(false);
   expect(canMove(chat("claude-agent", { status: "parked" }))).toBe(false);
