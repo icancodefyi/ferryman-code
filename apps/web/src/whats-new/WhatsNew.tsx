@@ -16,7 +16,7 @@ import { useLocation, useNavigate } from "react-router";
 import { EmptyState } from "../components/EmptyState.tsx";
 import { parseRelease, shownReleases, unseenReleases, type Release } from "./notes.ts";
 
-const SEEN_KEY = "caveman.whatsNewSeen";
+const SEEN_KEY = "ferryman.whatsNewSeen";
 // apps/desktop/src/main.ts openWhatsNew dispatches the same name.
 const OPEN_EVENT = "caveman:whats-new";
 /** Let the app paint and settle before the notes come up after an update. */
@@ -40,9 +40,9 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
 
 /** This app's version on the desktop; null in a browser; undefined while asking. */
 function useAppVersion(): string | null | undefined {
-  const [version, setVersion] = useState<string | null | undefined>(window.cavemanDesktop?.updates ? undefined : null);
+  const [version, setVersion] = useState<string | null | undefined>(window.ferrymanDesktop?.updates ? undefined : null);
   useEffect(() => {
-    const updates = window.cavemanDesktop?.updates;
+    const updates = window.ferrymanDesktop?.updates;
     if (!updates) return;
     updates.state().then(
       (s) => setVersion(s?.version ?? null),
@@ -93,7 +93,7 @@ export function WhatsNew() {
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, [shown]);
 
-  // /whats-new (Help > What's New while the window loads, or a caveman-code:// link) lands on the Chief with this flag.
+  // /whats-new (Help > What's New while the window loads, or a ferryman-code:// link) lands on the Chief with this flag.
   useEffect(() => {
     if (!(location.state as { whatsNew?: boolean } | null)?.whatsNew || appVersion === undefined) return;
     showRef.current(unseen());

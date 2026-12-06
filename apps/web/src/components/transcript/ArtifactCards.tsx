@@ -49,7 +49,7 @@ export function Card({ artifact: a, onOpen, openId }: { artifact: Artifact } & C
             onContextMenu={onContextMenu({ path: a.path, exact: true })}
             title={<span className="font-mono text-[12.5px]">{a.title}</span>}
             meta={
-              // No counts from the engine (the Caveman engine's edits carry none): say what happened, not "+0 −0".
+              // No counts from the engine (the Ferryman engine's edits carry none): say what happened, not "+0 −0".
               a.change === "created" || (a.added == null && a.removed == null) ? (
                 a.meta
               ) : (

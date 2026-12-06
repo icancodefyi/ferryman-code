@@ -1,4 +1,4 @@
-// Every chat of this person on every computer, as Caveman Cloud keeps the list (S3): read once, then followed on one
+// Every chat of this person on every computer, as Ferryman Cloud keeps the list (S3): read once, then followed on one
 // stream per device, resumed from the last sequence number it saw, and kept in the device's store so the next launch
 // paints the list at once and asks only for what changed since.
 import { readEvents, SignedOut, type CloudApi } from "./cloud-api.ts";
@@ -274,7 +274,7 @@ export class ChatListStore {
     try {
       heard();
       const response = await this.options.api.stream(this.seq, abort.signal, (this.options.presence ?? alwaysPresent).active());
-      if (!response.body) throw new Error("Caveman sent no stream");
+      if (!response.body) throw new Error("Ferryman sent no stream");
       heard();
       this.setStatus("live");
       const body = response.body.pipeThrough(

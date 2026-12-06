@@ -5,7 +5,7 @@
 // - A chat's changes read the same after the wake, and Undo of a turn made before the sleep puts its files back: both
 //   are the disk's own git.
 // - The chat's pull request is still its pull request, and the pill follows Cloud's word again, checks included.
-// - The Caveman engine's Auto is still offered. The credits key the runtime held went with its memory: the first ask
+// - The Ferryman engine's Auto is still offered. The credits key the runtime held went with its memory: the first ask
 //   after the wake has Cloud mint one for the runtime the computer woke as, never the one it stopped under.
 // - Not one route the rule closes is called, before or after.
 import * as Effect from "effect/Effect";
@@ -39,7 +39,7 @@ const providers = Layer.succeed(ProviderRegistry.ProviderRegistry, {
       ],
     },
     {
-      instanceId: "caveman",
+      instanceId: "ferryman",
       installed: true,
       auth: { status: "authenticated" },
       models: [
@@ -72,12 +72,12 @@ test.skipIf(process.platform === "win32")(
       inner,
       checkout: checkoutOf(inner.state.gitBackend, "every-system-wake-"),
       connections: [CLAUDE_PLAN, OPENAI_KEY],
-      alsoAs: ["caveman"],
+      alsoAs: ["ferryman"],
       provide: providers,
     });
-    const cavemanModels = async (client: typeof asleep.client) =>
+    const ferrymanModels = async (client: typeof asleep.client) =>
       (await client.call("engine.list", {})).engines
-        .find((engine) => engine.id === "caveman")!
+        .find((engine) => engine.id === "ferryman")!
         .models.map((model) => model.id);
 
     // ---- Before the sleep: a committed change with its pull request, a second change not yet kept, and Auto asked once.
@@ -136,7 +136,7 @@ test.skipIf(process.platform === "win32")(
       diff: expect.arrayContaining([["NOTES.md", "added"]]),
       pill: { number: pr.number, url: pr.url, state: "open" },
     });
-    expect((await cavemanModels(asleep.client))[0]).toBe("auto");
+    expect((await ferrymanModels(asleep.client))[0]).toBe("auto");
     const held = await routingCredential.get();
     expect(minted.map((made) => made.runtimeId)).toEqual([asleep.identity.runtimeId]);
     expect(held?.key).toBe(minted[0]!.key);
@@ -204,7 +204,7 @@ test.skipIf(process.platform === "win32")(
 
     // Auto: still offered, and listing it asked Cloud for nothing. The key held before the sleep is gone with the
     // runtime's memory; the first ask has Cloud mint one for the runtime the computer woke as.
-    expect((await cavemanModels(client))[0]).toBe("auto");
+    expect((await ferrymanModels(client))[0]).toBe("auto");
     expect(minted).toHaveLength(1);
     const now = await routingCredential.get();
     expect(minted.map((made) => made.runtimeId)).toEqual([

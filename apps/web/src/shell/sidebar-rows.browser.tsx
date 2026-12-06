@@ -43,7 +43,7 @@ const chat = (title: string, extra: Partial<Workspace> = {}, minutesAgo = n): Wo
     engine: "claude-agent",
     repo: { path: APP.path },
     base_ref: "main",
-    branch: `caveman/c${n}`,
+    branch: `ferryman/c${n}`,
     project_id: APP.id,
     created_at: at(minutesAgo + 60),
     updated_at: at(minutesAgo),
@@ -171,8 +171,8 @@ const runtime = (): RuntimeContextValue =>
     markSeen: () => undefined,
   }) as unknown as RuntimeContextValue;
 
-localStorage.setItem("caveman.sidebarQueue", "0");
-localStorage.removeItem("caveman.closedFolders");
+localStorage.setItem("ferryman.sidebarQueue", "0");
+localStorage.removeItem("ferryman.closedFolders");
 
 const host = document.getElementById("sidebar-rows")!;
 const result = document.getElementById("result")!;

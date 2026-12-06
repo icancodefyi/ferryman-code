@@ -264,7 +264,7 @@ export interface SessionHomes {
 
 /**
  * Where Claude Code and Codex keep sessions: always the user's own homes (`$CLAUDE_CONFIG_DIR` or ~/.claude,
- * `$CODEX_HOME` or ~/.codex), whatever Caveman's instances use, plus any home an instance in Settings points at.
+ * `$CODEX_HOME` or ~/.codex), whatever Ferryman's instances use, plus any home an instance in Settings points at.
  */
 export function sessionHomes(home: string, env: NodeJS.ProcessEnv, instances: Readonly<Record<string, ProviderInstanceConfig>> = {}): SessionHomes {
   const homes = (driver: string, variable: string, fallback: string) =>

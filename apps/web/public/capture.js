@@ -3,7 +3,7 @@
 // Escape closes. The desktop's capture preload is the only bridge.
 const text = document.getElementById("text");
 const note = document.getElementById("note");
-const bridge = window.cavemanCapture;
+const bridge = window.ferrymanCapture;
 const IDLE = "Lands on the Queue at once";
 let busy = false;
 
@@ -23,7 +23,7 @@ text.addEventListener("keydown", async (e) => {
   e.preventDefault();
   const words = text.value.trim();
   if (!words || busy) return;
-  if (!bridge) return say("Open Relay to capture", true);
+  if (!bridge) return say("Open Ferryman to capture", true);
   busy = true;
   say(e.altKey ? "Queueing…" : "Sending…");
   const result = await bridge.send(words, e.altKey ? "queue" : "decide").catch((err) => ({ error: String(err?.message ?? err) }));

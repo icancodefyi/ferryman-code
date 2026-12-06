@@ -147,7 +147,7 @@ describe("server ownership", () => {
             ? []
             : [
                 [
-                  `Server ownership lock at ${lockPath} was deleted or replaced. Another Caveman Code runtime may now share this home. Stop any other runtime using it, then restart this one. Do not delete server-owner.sqlite while a server is running.`,
+                  `Server ownership lock at ${lockPath} was deleted or replaced. Another Ferryman Code runtime may now share this home. Stop any other runtime using it, then restart this one. Do not delete server-owner.sqlite while a server is running.`,
                 ],
               ];
         assert.deepEqual(messages, expected);

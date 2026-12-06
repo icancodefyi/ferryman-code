@@ -52,8 +52,8 @@ async function startTools() {
   });
   cleanups.push(() => tools.kill());
   await until(() => fs.existsSync(socket));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
-  cleanups.push(() => delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS);
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  cleanups.push(() => delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS);
 }
 
 /**

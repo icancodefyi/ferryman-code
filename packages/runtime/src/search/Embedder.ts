@@ -26,7 +26,7 @@ export interface EmbedderService {
 }
 
 /** Absent (the default, and in tests unless one provides it): search is by words only. */
-export class Embedder extends Context.Reference<EmbedderService | undefined>("caveman/search/Embedder", { defaultValue: () => undefined }) {}
+export class Embedder extends Context.Reference<EmbedderService | undefined>("ferryman/search/Embedder", { defaultValue: () => undefined }) {}
 
 const QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: ";
 

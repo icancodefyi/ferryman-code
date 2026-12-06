@@ -1,5 +1,5 @@
 // The project step's GitHub row by who is looking (ProjectStep.tsx Pick): signed out, or a member below admin, is offered
-// the gh CLI way and no Connect through Caveman (its GitHub App needs an admin); an owner or admin keeps Connect first.
+// the gh CLI way and no Connect through Ferryman (its GitHub App needs an admin); an owner or admin keeps Connect first.
 import { render, settle } from "../dom.test-support.ts";
 import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { createElement } from "react";
@@ -19,8 +19,8 @@ Object.assign(globalThis, {
 });
 
 const engine = {
-  id: "caveman",
-  label: "Caveman",
+  id: "ferryman",
+  label: "Ferryman",
   version: "1",
   auth: { state: "signed_in", accounts: [] },
 } as unknown as EngineDescriptor;
@@ -76,16 +76,16 @@ test("a member: the gh way only", async () => {
   expect(names(host)).not.toContain("Connect");
 });
 
-test("an admin or an owner: Connect through Caveman stays, with the gh copy beside it", async () => {
+test("an admin or an owner: Connect through Ferryman stays, with the gh copy beside it", async () => {
   for (const role of ["admin", "owner"]) {
     const host = await row({ signed_in: true, role, email: "a@b.c" });
-    expect(host.textContent).toContain("Through Caveman, or run gh auth login in a terminal");
+    expect(host.textContent).toContain("Through Ferryman, or run gh auth login in a terminal");
     expect(names(host)).toContain("Connect");
     expect(names(host)).not.toContain("Copy command");
   }
 });
 
-test("a member with a gh login is not offered to use it through Caveman; an admin is", async () => {
+test("a member with a gh login is not offered to use it through Ferryman; an admin is", async () => {
   const gh = { login: "octocat", source: "gh" };
   const member = await row({ signed_in: true, role: "member", email: "a@b.c" }, gh);
   expect(member.textContent).toContain("From the GitHub CLI");

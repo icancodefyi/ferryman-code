@@ -2,7 +2,7 @@
 // plan or a compact plan once; Cloud keeps the ordered list and the secrets, for this Mac and every Cloud computer.
 //
 // - The list: `GET runtime/model-connections` as the runtime's enroller, read again when it is a few seconds old and
-//   kept (it holds no secret) for when Cloud cannot be reached. Not signed in to Caveman: nothing is connected, and
+//   kept (it holds no secret) for when Cloud cannot be reached. Not signed in to Ferryman: nothing is connected, and
 //   everything works as it did before connections.
 // - Use: once the person connected an engine's plan, that engine's chats here run on their connections, in Cloud's
 //   order. The CLI holds a stand-in (modelConnections.ts), as on a Cloud computer; the egress scrub
@@ -181,7 +181,7 @@ export class MacConnections {
     hearAnswers(input.link, this.connections);
   }
 
-  /** Whether this Mac is signed in to Caveman: without that nothing here applies. */
+  /** Whether this Mac is signed in to Ferryman: without that nothing here applies. */
   get signedIn(): boolean {
     return this.#identity() !== undefined;
   }
@@ -271,7 +271,7 @@ export class MacConnections {
    * The person's connections as Cloud last gave them, with what this Mac heard since. A list already known answers
    * at once and is read again behind when it is older than `maxAgeMs`: a Cloud that hangs never holds engine.list.
    * `waitMs`: how long an old list waits for that read first (a launch: a plan connected on another device a moment
-   * ago must run it, and a Cloud that hangs holds it no longer than this). Not signed in to Caveman: none.
+   * ago must run it, and a Cloud that hangs holds it no longer than this). Not signed in to Ferryman: none.
    */
   async list(maxAgeMs = LIST_REUSE_MS, waitMs = 0): Promise<ModelConnectionList> {
     const identity = this.#identity();
@@ -328,7 +328,7 @@ export class MacConnections {
 
   /**
    * The connection `engine`'s next chat here runs on: the first in the person's order that serves it and whose
-   * credential can be had now. Undefined when the engine runs on this Mac's own login: not signed in to Caveman, its
+   * credential can be had now. Undefined when the engine runs on this Mac's own login: not signed in to Ferryman, its
    * plan not connected, the scrub not running, or nothing to be had (Cloud out of reach and nothing kept). `waitMs`:
    * how long an old list waits for Cloud first (`list`).
    */
@@ -465,7 +465,7 @@ export class MacConnections {
     this.#changed();
   }
 
-  /** What the egress scrub uses while this Mac is signed in to Caveman; undefined otherwise. */
+  /** What the egress scrub uses while this Mac is signed in to Ferryman; undefined otherwise. */
   plane(): LocalPlane | undefined {
     if (this.#identity() === undefined) return undefined;
     return {
@@ -552,7 +552,7 @@ export class MacConnections {
   /**
    * `env` for a launch of `engine` on the person's connections: the stand-in of the first that serves it, and for
    * Codex the runtime's own home with a stand-in sign-in. Undefined when this launch runs on this Mac's own login as
-   * before: not signed in to Caveman, no plan connected (or none that can be had now), the scrub not running, or an
+   * before: not signed in to Ferryman, no plan connected (or none that can be had now), the scrub not running, or an
    * account in a folder of its own.
    */
   async launch(
@@ -607,7 +607,7 @@ export class MacConnections {
     if (identity === undefined)
       throw new CloudError(
         409,
-        "Sign in to Caveman first, in Settings > Account.",
+        "Sign in to Ferryman first, in Settings > Account.",
         "not_signed_in",
       );
     return identity;

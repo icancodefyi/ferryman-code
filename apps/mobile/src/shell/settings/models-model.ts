@@ -28,7 +28,7 @@ export type Tone = "ok" | "quiet" | "warn" | "bad";
 
 export interface AgentRow {
   readonly id: string;
-  /** "Claude Agent", "Codex", "Caveman": the protocol's own name for it. */
+  /** "Claude Agent", "Codex", "Ferryman": the protocol's own name for it. */
   readonly name: string;
   readonly status: string;
   readonly tone: Tone;
@@ -129,7 +129,7 @@ interface Standing {
 const isPlan = (connection: AccountConnection) =>
   connection.kind === "claude_plan" || connection.kind === "chatgpt_plan";
 
-/** Where a plan or key kept by Caveman stands (the desktop's connectionState): turned off wins, then ended, then used up, then ending within the week. */
+/** Where a plan or key kept by Ferryman stands (the desktop's connectionState): turned off wins, then ended, then used up, then ending within the week. */
 function standing(connection: AccountConnection, now: number, timeZone?: string): Standing {
   if (connection.off) return { is: "off", text: TURNED_OFF, reconnect: false };
   const plan = isPlan(connection);
@@ -156,11 +156,11 @@ function standing(connection: AccountConnection, now: number, timeZone?: string)
   return { is: "ready", text: "", reconnect: false };
 }
 
-/** A plan or key kept by Caveman (EngineAccount.where `everywhere` or `cloud`), not one a computer keeps for itself. */
+/** A plan or key kept by Ferryman (EngineAccount.where `everywhere` or `cloud`), not one a computer keeps for itself. */
 const kept = (account: EngineAccount) =>
   account.where === "everywhere" || account.where === "cloud";
 
-/** The computer that answered can run the agent now, on a plan or key kept by Caveman or on its own sign-in. */
+/** The computer that answered can run the agent now, on a plan or key kept by Ferryman or on its own sign-in. */
 const runs = (agent: Agent) => agent.auth.state === "signed_in" || agent.auth.state === "api_key";
 
 /** Menus say "Claude Agent", never "Claude Code", whatever a computer calls it. */
@@ -185,7 +185,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
  * One agent's row: the desktop's status for the same agent, word for word (its connections-model.ts agentStatus),
  * with the Mac that answered named where the desktop says "this Mac". A sign-in in progress first, then the plan or
  * key that needs the person (ended, ending within the week, used up, turned off), then where what it runs on works.
- * A Mac lists its own sign-ins; Cloud lists only what Caveman keeps, so an agent signed in on a Mac alone reads "Not
+ * A Mac lists its own sign-ins; Cloud lists only what Ferryman keeps, so an agent signed in on a Mac alone reads "Not
  * signed in" while only Cloud answers.
  *
  * A phone connects nothing: where the desktop's row has a button, `onMac` has the page say once where it is done,
@@ -282,8 +282,8 @@ export const agentRows = (
  */
 export const SCRIPTED_AGENTS: ReadonlyArray<Agent> = [
   {
-    id: "caveman",
-    label: "Caveman",
+    id: "ferryman",
+    label: "Ferryman",
     auth: {
       state: "api_key",
       accounts: [

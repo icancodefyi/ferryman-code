@@ -76,7 +76,7 @@ const isAcpProcessExitedError = Schema.is(EffectAcpErrors.AcpProcessExitedError)
 export interface AntigravityExecutable {
   readonly executablePath: string;
   readonly harnessPath: string;
-  /** "agy-cli": the user's own Antigravity CLI, launched as `agy acp` (Relay). */
+  /** "agy-cli": the user's own Antigravity CLI, launched as `agy acp` (Ferryman). */
   readonly source: "override" | "managed" | "path" | "agy-cli";
   readonly version: string | null;
   readonly managedVersionDirectory: string | null;
@@ -325,7 +325,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
           "The custom Antigravity executable or its localharness_external sibling is missing or not executable.",
         );
       }
-      // Relay: the user's own Antigravity CLI first. Google's terms allow wrapping the unmodified harness in a
+      // Ferryman: the user's own Antigravity CLI first. Google's terms allow wrapping the unmodified harness in a
       // third-party UI over ACP (`agy acp`), and it reuses the login `agy` already keeps, so nothing is downloaded.
       const agy = yield* findAgyCli(processEnvironment);
       if (agy) return agy;
@@ -427,7 +427,7 @@ export const makeAntigravityInstallation = Effect.fn("AntigravityInstallation.ma
                   }),
                 )
               : spawner,
-          clientInfo: { name: "caveman-code", version: "0.0.0" },
+          clientInfo: { name: "ferryman-code", version: "0.0.0" },
         });
         const initialized = yield* runtime.initialize();
         if (

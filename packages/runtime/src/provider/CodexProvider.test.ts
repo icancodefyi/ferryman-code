@@ -215,14 +215,14 @@ it("carries the model/list description, and leaves a blank one out", () => {
 it.effect("starts the app-server with the host environment and never the runtime's own variables", () =>
   Effect.gen(function* () {
     // The runtime's own config and tokens sit in its process env; the instance env is the host's.
-    const saved = { token: process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN, vite: process.env.VITE_DEV_SERVER_URL };
-    process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN = "runtime-dev-token-sentinel";
+    const saved = { token: process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN, vite: process.env.VITE_DEV_SERVER_URL };
+    process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN = "runtime-dev-token-sentinel";
     process.env.VITE_DEV_SERVER_URL = "http://vite-sentinel";
     try {
       const environment = codexAppServerEnvironment({
         ...process.env,
         HOST_ONLY_VARIABLE: "kept",
-        CAVEMAN_CODE_OTLP_HEADERS: "authorization=otlp-sentinel",
+        FERRYMAN_CODE_OTLP_HEADERS: "authorization=otlp-sentinel",
       });
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       // The real spawn path: extendEnv merges process.env back in, the sentinels must stay out.
@@ -243,7 +243,7 @@ it.effect("starts the app-server with the host environment and never the runtime
       }
     } finally {
       for (const [name, value] of [
-        ["CAVEMAN_CODE_DEV_AUTH_TOKEN", saved.token],
+        ["FERRYMAN_CODE_DEV_AUTH_TOKEN", saved.token],
         ["VITE_DEV_SERVER_URL", saved.vite],
       ] as const) {
         if (value === undefined) delete process.env[name];

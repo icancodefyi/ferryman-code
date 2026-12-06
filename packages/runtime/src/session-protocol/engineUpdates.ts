@@ -35,7 +35,7 @@ export function modelsNeedingUpdate(provider: ServerProvider | undefined): Array
       efforts: [],
       needs_version: m.minVersion,
       description: updating(provider)
-        ? `Needs ${cli} ${m.minVersion}. Caveman Code is updating it now.`
+        ? `Needs ${cli} ${m.minVersion}. Ferryman Code is updating it now.`
         : `Needs ${cli} ${m.minVersion} or newer (this computer has ${provider.version ?? "an older one"}). Run ${UPDATE_COMMAND[provider.driver] ?? "its update"}.`,
     }));
 }

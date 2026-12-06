@@ -90,11 +90,11 @@ import {
   type ClaudeRecordingQueryMode,
 } from "./claudeReplayRecordingConfig.ts";
 
-// Caveman Code's own recordings run on the cheapest model with no settings
+// Ferryman Code's own recordings run on the cheapest model with no settings
 // files, so the user's hooks, plugins and CLAUDE.md stay out of the fixture.
 // They still use the user's own `claude` and its login, and save no session
 // transcript under the user's ~/.claude.
-const CAVEMAN_RECORDING = {
+const FERRYMAN_RECORDING = {
   model: "claude-haiku-4-5",
   extraQueryOptions: { settingSources: [], persistSession: false },
 } as const;
@@ -105,7 +105,7 @@ const CLAUDE_RECORDINGS = {
     defaultTranscriptFile: "fixtures/claude_live_simple/claude_transcript.ndjson",
     queryMode: "streaming",
     enableTools: true,
-    ...CAVEMAN_RECORDING,
+    ...FERRYMAN_RECORDING,
   },
   // Ask mode (on-request approvals, workspace writes): the Write call asks and
   // the recording approves it.
@@ -116,7 +116,7 @@ const CLAUDE_RECORDINGS = {
     enableTools: true,
     runtimePolicyOverride: DENIED_WRITE_POLICY,
     permissionDecision: "accept",
-    ...CAVEMAN_RECORDING,
+    ...FERRYMAN_RECORDING,
   },
   // Stop lands while the 30-second command runs (CLI 2.1.300 refuses a
   // standalone `sleep 30` outright, so this uses the mid-tool prompt).
@@ -126,16 +126,16 @@ const CLAUDE_RECORDINGS = {
     queryMode: "interrupt",
     enableTools: true,
     interruptAfter: "tool_use",
-    ...CAVEMAN_RECORDING,
+    ...FERRYMAN_RECORDING,
   },
   claude_space_plugin: {
     prompts: [CLAUDE_SPACE_PLUGIN_PROMPT],
     defaultTranscriptFile: "fixtures/claude_space_plugin/claude_transcript.ndjson",
     queryMode: "streaming",
     enableTools: true,
-    model: CAVEMAN_RECORDING.model,
+    model: FERRYMAN_RECORDING.model,
     extraQueryOptions: {
-      ...CAVEMAN_RECORDING.extraQueryOptions,
+      ...FERRYMAN_RECORDING.extraQueryOptions,
       plugins: [{ type: "local", path: CLAUDE_SPACE_PLUGIN_DIR }],
     },
   },
@@ -404,7 +404,7 @@ function readArgValue(name: string): string | undefined {
 }
 
 function selectedQueryMode(defaultMode: ClaudeRecordingQueryMode): ClaudeRecordingQueryMode {
-  const raw = readArgValue("--query-mode") ?? process.env.CAVEMAN_CLAUDE_REPLAY_QUERY_MODE;
+  const raw = readArgValue("--query-mode") ?? process.env.FERRYMAN_CLAUDE_REPLAY_QUERY_MODE;
   if (raw === undefined) {
     return defaultMode;
   }
@@ -429,7 +429,7 @@ function selectedQueryMode(defaultMode: ClaudeRecordingQueryMode): ClaudeRecordi
   );
 }
 
-const scenario = readArgValue("--scenario") ?? process.env.CAVEMAN_CLAUDE_REPLAY_SCENARIO ?? "simple";
+const scenario = readArgValue("--scenario") ?? process.env.FERRYMAN_CLAUDE_REPLAY_SCENARIO ?? "simple";
 const recording = CLAUDE_RECORDINGS[scenario as keyof typeof CLAUDE_RECORDINGS];
 const encodeUnknownJsonString = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
 
@@ -473,13 +473,13 @@ function runFileSystem<A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem>)
 }
 
 function selectedPrompts(): ReadonlyArray<string> {
-  if (process.env.CAVEMAN_CLAUDE_REPLAY_PROMPTS !== undefined) {
-    return process.env.CAVEMAN_CLAUDE_REPLAY_PROMPTS.split("\n---\n").filter(
+  if (process.env.FERRYMAN_CLAUDE_REPLAY_PROMPTS !== undefined) {
+    return process.env.FERRYMAN_CLAUDE_REPLAY_PROMPTS.split("\n---\n").filter(
       (prompt) => prompt.length > 0,
     );
   }
-  if (process.env.CAVEMAN_CLAUDE_REPLAY_PROMPT !== undefined) {
-    return [process.env.CAVEMAN_CLAUDE_REPLAY_PROMPT];
+  if (process.env.FERRYMAN_CLAUDE_REPLAY_PROMPT !== undefined) {
+    return [process.env.FERRYMAN_CLAUDE_REPLAY_PROMPT];
   }
   return recording.prompts;
 }
@@ -526,11 +526,11 @@ async function makeToolCallReadOnlyRecordingWorkspace(): Promise<string> {
 }
 
 const cwd =
-  process.env.CAVEMAN_CLAUDE_REPLAY_CWD ??
+  process.env.FERRYMAN_CLAUDE_REPLAY_CWD ??
   (scenario === "tool_call_read_only"
     ? await makeToolCallReadOnlyRecordingWorkspace()
     : await makeCheckpointWorkspace(`claude-agent-sdk-record-${scenario}`));
-const shouldRemoveCwd = process.env.CAVEMAN_CLAUDE_REPLAY_CWD === undefined;
+const shouldRemoveCwd = process.env.FERRYMAN_CLAUDE_REPLAY_CWD === undefined;
 
 const expectedAbsentWorkspacePaths =
   "expectedAbsentWorkspacePaths" in recording ? recording.expectedAbsentWorkspacePaths : [];
@@ -603,13 +603,13 @@ try {
     modelSelection: {
       ...CLAUDE_MODEL_SELECTION,
       model:
-        process.env.CAVEMAN_CLAUDE_REPLAY_MODEL ??
+        process.env.FERRYMAN_CLAUDE_REPLAY_MODEL ??
         ("model" in recording ? recording.model : CLAUDE_MODEL_SELECTION.model),
     },
     cwd,
-    ...(process.env.CAVEMAN_CLAUDE_REPLAY_SESSION_ID === undefined
+    ...(process.env.FERRYMAN_CLAUDE_REPLAY_SESSION_ID === undefined
       ? {}
-      : { sessionId: process.env.CAVEMAN_CLAUDE_REPLAY_SESSION_ID }),
+      : { sessionId: process.env.FERRYMAN_CLAUDE_REPLAY_SESSION_ID }),
     queryMode,
     ...("enableTools" in recording && recording.enableTools === true ? { enableTools: true } : {}),
     ...(queryPolicy.tools === undefined ? {} : { tools: queryPolicy.tools }),

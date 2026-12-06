@@ -1,4 +1,4 @@
-// The session mailbox in Caveman Cloud (Caveman Cloud Caveman Cloud API), for a tree of
+// The session mailbox in Ferryman Cloud (Ferryman Cloud Ferryman Cloud API), for a tree of
 // workspaces that spans computers: a lead on one, builders on Cloud computers of their own. Every call carries the
 // runtime's token; Cloud takes the organization and computer from it, lets a runtime speak only for workspaces on
 // its own computer and to workspaces in the same tree, and makes each write idempotent by request_id within the tree.
@@ -158,7 +158,7 @@ export const waitTreeMail = (
 };
 
 /**
- * Cloud's long wait for tree mail to any workspace on this computer (Caveman Cloud mail_api.go MailWait without a
+ * Cloud's long wait for tree mail to any workspace on this computer (Ferryman Cloud mail_api.go MailWait without a
  * workspace): answers once there is some to take with takeTreeMail, or after `timeout_ms` (Cloud caps 25 s).
  */
 export const waitTreeComputer = (identity: Identity, state: LinkState, timeoutMs: number, fetchImpl?: typeof fetch) => waitComputerMail(identity, state, TREE_CHANNEL, timeoutMs, fetchImpl);

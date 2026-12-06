@@ -63,9 +63,9 @@ describe("sending", () => {
     const submit = peer.hold("turn.submit");
     await userEvent.keyboard("Ship it{Enter}");
     await submit.call;
-    submit.refuse("engine_unavailable", "Caveman is not signed in.");
+    submit.refuse("engine_unavailable", "Ferryman is not signed in.");
     await expect.element(messageBox()).toHaveValue("Ship it");
-    await expect.element(page.getByText("Caveman is not signed in.")).toBeVisible();
+    await expect.element(page.getByText("Ferryman is not signed in.")).toBeVisible();
   });
 });
 
@@ -143,7 +143,7 @@ describe("while a turn runs", () => {
     const { peer } = await openChat();
     peer.emit(
       "ws-1",
-      { type: "turn.started", turn_id: "t2", payload: { engine: "caveman" } },
+      { type: "turn.started", turn_id: "t2", payload: { engine: "ferryman" } },
       {
         type: "message.done",
         turn_id: "t2",

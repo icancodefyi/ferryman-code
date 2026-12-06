@@ -1141,7 +1141,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerServerSettings())),
   );
 
-  it.effect("loads an old settings file that still has features Caveman Code dropped", () =>
+  it.effect("loads an old settings file that still has features Ferryman Code dropped", () =>
     Effect.gen(function* () {
       const serverConfig = yield* ServerConfig.ServerConfig;
       const fileSystem = yield* FileSystem.FileSystem;
@@ -1808,7 +1808,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerSettings));
   });
 
-  // Trimmed from T3 to the hosts and drivers Caveman Code ships (GitHub,
+  // Trimmed from T3 to the hosts and drivers Ferryman Code ships (GitHub,
   // Codex). No shipped driver declares a secret config field yet, so provider
   // config secrets are covered by T3's own case only when one exists.
   it.effect("uses the same secret lifecycle for provider environment and host tokens", () =>
@@ -1967,7 +1967,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerServerSettings())),
   );
   // T3 ran these on Antigravity with a config apiKey too. No shipped driver
-  // (Codex, Claude Agent, ACP registry, Caveman) declares a secret config
+  // (Codex, Claude Agent, ACP registry, Ferryman) declares a secret config
   // field, so the per-instance secret here is the sensitive environment entry.
   it.effect("rolls back provider secret changes when the settings file commit fails", () =>
     Effect.gen(function* () {

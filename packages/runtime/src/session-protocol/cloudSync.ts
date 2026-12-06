@@ -43,7 +43,7 @@ export const makeCloudSyncHandlers = (allowed: (principal: string | undefined) =
         : undefined;
     const needMac = <A>(principal: string | undefined, use: (side: NonNullable<typeof mac>) => Effect.Effect<A, unknown>) =>
       !allowed(principal)
-        ? Effect.fail(fail("forbidden", "Only the person this computer belongs to can change what it keeps with Caveman"))
+        ? Effect.fail(fail("forbidden", "Only the person this computer belongs to can change what it keeps with Ferryman"))
         : mac === undefined
           ? Effect.fail(fail(computer ? "invalid_state" : "unsupported", computer ? "A Cloud computer takes these from This Mac" : "This runtime has no Settings to sync"))
           : use(mac).pipe(Effect.mapError(asProtocol));
@@ -94,7 +94,7 @@ export const makeCloudSyncHandlers = (allowed: (principal: string | undefined) =
         : mac.signOut.pipe(
             Effect.as(undefined),
             Effect.catch((error) =>
-              Effect.logWarning("Could not delete everything Caveman Cloud holds for you", error).pipe(Effect.as(error instanceof Error ? error.message : String(error))),
+              Effect.logWarning("Could not delete everything Ferryman Cloud holds for you", error).pipe(Effect.as(error instanceof Error ? error.message : String(error))),
             ),
           );
     return { handlers, deleteCloudCopies };

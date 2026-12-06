@@ -1,4 +1,4 @@
-// The kept Caveman sign-in at rest: sealed like a repository secret (never in
+// The kept Ferryman sign-in at rest: sealed like a repository secret (never in
 // the clear on disk, so an engine's shell reads only ciphertext), its tokens
 // scrubbed from what agents and transcripts see, its Cloud URL left readable,
 // and a sign-in an earlier build kept unsealed moved in on first read.
@@ -21,10 +21,10 @@ import { ProjectSecrets } from "../secrets/ProjectSecrets.ts";
 import * as ProjectSecretsLive from "../secrets/ProjectSecretsLive.ts";
 import { makeAccountHandlers, makeAccountStore } from "./account.ts";
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-account-store-"));
+const base = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-account-store-"));
 afterAll(() => fs.rmSync(base, { recursive: true, force: true }));
 
-const SESSION = { cloud_url: "https://app.caveman.example", access_token: "cave_access_0123456789abcdef0123", refresh_token: "cave_refresh_0123456789abcdef0123", routing_key: "cave_router_secret_0123456789abcdef", routing_expires_at: "2099-01-01T00:00:00Z", gateway_url: "https://gateway.caveman.example" };
+const SESSION = { cloud_url: "https://app.ferryman.example", access_token: "cave_access_0123456789abcdef0123", refresh_token: "cave_refresh_0123456789abcdef0123", routing_key: "cave_router_secret_0123456789abcdef", routing_expires_at: "2099-01-01T00:00:00Z", gateway_url: "https://gateway.ferryman.example" };
 
 const inStateDir = <A>(stateDir: string, body: Effect.Effect<A, unknown, ProjectSecrets | ServerSecretStore.ServerSecretStore>) =>
   Effect.runPromise(

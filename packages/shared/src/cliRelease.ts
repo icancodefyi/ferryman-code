@@ -9,7 +9,7 @@
 const CLI_RELEASE_REPOSITORY = "acme/example-app";
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 /** Overrides the download origin for mirrors and air-gapped installs. */
-export const CLI_RELEASE_BASE_URL_ENV = "CAVEMAN_CODE_RELEASE_BASE_URL";
+export const CLI_RELEASE_BASE_URL_ENV = "FERRYMAN_CODE_RELEASE_BASE_URL";
 
 /**
  * The archives a release attaches. Kept in step with the build_linux_cli

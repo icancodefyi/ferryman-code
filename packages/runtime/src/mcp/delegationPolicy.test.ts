@@ -43,12 +43,12 @@ describe("child model selection", () => {
   });
 
   it("under an Auto lead, a class anchors on the engine's first model of a family the table knows (as steps do)", () => {
-    const auto = provider("caveman-auto", "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5", "anthropic/claude-opus-5-5");
-    expect(anchorModel(auto, "caveman-auto")).toBe("anthropic/claude-sonnet-5-5");
+    const auto = provider("ferryman-auto", "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5", "anthropic/claude-opus-5-5");
+    expect(anchorModel(auto, "ferryman-auto")).toBe("anthropic/claude-sonnet-5-5");
     expect(anchorModel(auto, "auto")).toBe("anthropic/claude-sonnet-5-5");
     expect(anchorModel(auto, "anthropic/claude-opus-5-5")).toBe("anthropic/claude-opus-5-5");
-    expect(defaultChildModel({ provider: auto, parentModel: "caveman-auto", agentType: { model: "fast" } })).toBe("anthropic/claude-haiku-5-5");
-    expect(resolveChildSelection({ provider: auto, parentModel: "caveman-auto[1m]", sameEngine: true, wanted: "frontier" })).toBe("anthropic/claude-opus-5-5");
+    expect(defaultChildModel({ provider: auto, parentModel: "ferryman-auto", agentType: { model: "fast" } })).toBe("anthropic/claude-haiku-5-5");
+    expect(resolveChildSelection({ provider: auto, parentModel: "ferryman-auto[1m]", sameEngine: true, wanted: "frontier" })).toBe("anthropic/claude-opus-5-5");
     expect(defaultChildModel({ provider: auto, parentModel: "auto", agentType: { model: "haiku" } })).toBe("anthropic/claude-haiku-5-5");
   });
 });

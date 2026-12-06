@@ -209,7 +209,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       // Per-instance capabilities cache: keyed on binary + resolved HOME so
       // account-specific probes never share auth metadata across instances.
       // Account metadata comes from the `claude` binary only. The runtime
- // never reads Claude's login files (Caveman Code product rule), so upstream
+ // never reads Claude's login files (Ferryman Code product rule), so upstream
       // last-good fallback, which checks the logged-in organization in them
       // before reusing an account, is left out: a failed probe is just retried.
       const capabilitiesProbeCache = yield* Cache.makeWith(

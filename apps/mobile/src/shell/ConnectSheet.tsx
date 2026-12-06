@@ -393,7 +393,7 @@ const TILE = 40;
 
 /**
  * A logo on the one tile every connection wears (GitHub's): 40pt, the raised grey, a hairline edge, rounded 10, and the
- * vendor's real mark at 22 in its own colours (the black-and-white ones in the text's ink). Caveman's own wear
+ * vendor's real mark at 22 in its own colours (the black-and-white ones in the text's ink). Ferryman's own wear
  * their pixel drawing, a vendor with no mark to copy the pixel Plugins glyph, and an MCP server the connector glyph.
  */
 function LogoTile({ logo, size = TILE }: { logo: Entry["logo"]; size?: number }) {

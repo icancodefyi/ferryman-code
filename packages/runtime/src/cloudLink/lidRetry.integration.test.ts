@@ -260,7 +260,7 @@ test("a Mac killed while the lid's move is on its way runs the chat again at the
     return now.computer.kind === "this_mac" && now.status !== "parked";
   }, 60_000);
   // Resumed placement is visible before the synced journal has recovered. No send may bypass that guard.
-  await expect(mac.client.call("turn.submit", { request_id: "t-too-early", session_id: w.session_id, kind: "followup", input: { text: "before recovery" } })).rejects.toThrow(/waiting for Caveman/);
+  await expect(mac.client.call("turn.submit", { request_id: "t-too-early", session_id: w.session_id, kind: "followup", input: { text: "before recovery" } })).rejects.toThrow(/waiting for Ferryman/);
   expect((await mac.client.call("workspace.get", { workspace_id: w.id })).epoch).toBe(beforeEpoch);
   releaseEpoch();
   await until(async () => ((await mac.client.call("workspace.get", { workspace_id: w.id })).epoch ?? 0) > beforeEpoch, 60_000);

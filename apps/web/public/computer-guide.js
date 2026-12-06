@@ -1,27 +1,27 @@
 // The guide panel's page (computer-guide.html): draws the state the desktop's main process sends
 // (apps/desktop/src/computerGuide.ts) and sends back the person's choices. The tile is a real drag: main starts a
-// native drag of Relay.app, which System Settings' list takes. In a browser (no bridge), ?step= shows one state.
+// native drag of Ferryman.app, which System Settings' list takes. In a browser (no bridge), ?step= shows one state.
 (() => {
-  const bridge = window.cavemanGuide;
+  const bridge = window.ferrymanGuide;
   const $ = (id) => document.getElementById(id);
   const card = $("card");
 
   const COPY = {
     accessibility: (name) => ({
       title: `Allow ${name}`,
-      lead: "Drag <b>Relay</b> into the list, then switch it on.",
+      lead: "Drag <b>Ferryman</b> into the list, then switch it on.",
       sub: "macOS asks for Touch ID or your password. Agents then use your apps in the background and never move your pointer.",
       pane: name,
     }),
     screen_recording: () => ({
       title: "Allow Screen Recording",
-      lead: "Drag <b>Relay</b> into the list, then switch it on.",
+      lead: "Drag <b>Ferryman</b> into the list, then switch it on.",
       sub: "So you can watch an agent work in the Computer tab, and it can take a screenshot when reading isn't enough.",
       pane: "Screen & System Audio Recording",
     }),
     reopen: () => ({
-      title: "Reopen Relay",
-      lead: "macOS turns on Screen Recording once Relay reopens.",
+      title: "Reopen Ferryman",
+      lead: "macOS turns on Screen Recording once Ferryman reopens.",
       sub: "Agents that are working stop; your chats stay where they are. Until then agents read apps without screenshots.",
     }),
     done: () => ({

@@ -17,7 +17,7 @@ test("a Cloud chat shows the sign-in card only while its Claude Agent or Codex i
     // This Mac's chats sign in in Settings, not in the chat.
     expect(needsEngineSignIn(on("this_mac", id), engine(id, "signed_out"))).toBe(false);
   }
-  expect(needsEngineSignIn(on("caveman_cloud", "caveman"), engine("caveman", "signed_out"))).toBe(false);
+  expect(needsEngineSignIn(on("caveman_cloud", "ferryman"), engine("ferryman", "signed_out"))).toBe(false);
   expect(needsEngineSignIn(on("caveman_cloud", "claude-agent"), undefined)).toBe(false);
 });
 

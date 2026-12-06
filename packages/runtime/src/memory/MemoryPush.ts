@@ -5,7 +5,7 @@
  * - **file**: the agent read or edited a file the note names;
  * - **failure**: a command failed the way the note describes;
  * - **prompt**: the person's message names what the note is about (engines
- *   without their own per-turn recall: Codex and the Caveman engine);
+ *   without their own per-turn recall: Codex and the Ferryman engine);
  * - **compact**: after compaction, the notes this session saved or was shown,
  *   which the summary may have dropped.
  *
@@ -280,7 +280,7 @@ export function keepAsk(message: string): string | undefined {
 
 /**
  * In front of a message with a keepAsk, for engines with no trained memory of
- * their own (Codex, the Caveman engine): their brief's save paragraph sits far
+ * their own (Codex, the Ferryman engine): their brief's save paragraph sits far
  * from the turn, and Codex saved nothing on "Remember: …" in two live runs
  * (2026-10-17). The agent still writes the note; the runtime makes it told
  * when it restates the person's sentence.

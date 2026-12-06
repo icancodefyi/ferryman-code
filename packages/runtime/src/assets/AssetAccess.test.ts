@@ -69,7 +69,7 @@ const screenshotItem = {
   ordinal: 1,
   status: "completed" as const,
   title: null,
-  toolName: "mcp__caveman-code__device_screenshot",
+  toolName: "mcp__ferryman-code__device_screenshot",
   input: { deviceId: "phone" },
   output: {
     content: [

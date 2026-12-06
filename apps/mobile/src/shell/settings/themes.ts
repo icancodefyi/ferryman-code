@@ -1,7 +1,7 @@
 // The desktop's theme gallery (apps/web/src/state/themes.ts, BUILT_IN_THEMES), copied as data: each theme's published
 // colours, and the same palette() that derives the surfaces a theme doesn't name. The phone draws each tile's
 // thumbnail from these. Keep it in step with the desktop's list. Wearing a theme on the phone waits on theme.ts
-// taking a palette; until then a pick is kept in Settings like the desktop's, and the phone stays Caveman.
+// taking a palette; until then a pick is kept in Settings like the desktop's, and the phone stays Ferryman.
 
 export type ThemeAppearance = "dark" | "light";
 
@@ -68,7 +68,7 @@ type Core = Pick<ThemePalette, "panel" | "text" | "dim" | "accent" | "red" | "or
 
 /**
  * A palette from a theme's published colours. The surfaces it doesn't name
- * come from its panel and text the way the Caveman deck builds its own: a
+ * come from its panel and text the way the Ferryman deck builds its own: a
  * shell a step darker (dark) or greyer (light), cards a step up, hairlines.
  */
 function palette(c: Core): ThemePalette {
@@ -89,11 +89,11 @@ const ROSE_DAWN = palette({ shell: "#f2e9e1", panel: "#faf4ed", raised: "#fffaf3
 const AYU_LIGHT = palette({ shell: "#f3f4f5", panel: "#fcfcfc", text: "#5c6166", dim: "#8a9199", accent: "#fa8d3e", red: "#f07171", orange: "#fa8d3e", yellow: "#f2ae49", green: "#86b300", cyan: "#4cbf99", blue: "#399ee6", purple: "#a37acc", pink: "#ed9366" });
 
 /** The look with no theme: globals.css as written. */
-export const CAVEMAN_THEME_ID = "caveman";
+export const FERRYMAN_THEME_ID = "ferryman";
 
 /** Built-in themes, in gallery order. Colours are each theme's published palette. */
 export const BUILT_IN_THEMES: readonly ColorTheme[] = [
-  { id: CAVEMAN_THEME_ID, name: "Caveman", family: "Caveman" },
+  { id: FERRYMAN_THEME_ID, name: "Ferryman", family: "Ferryman" },
   {
     id: "catppuccin-mocha",
     name: "Catppuccin Mocha",
@@ -229,8 +229,8 @@ export const BUILT_IN_THEMES: readonly ColorTheme[] = [
   },
 ];
 
-/** The Caveman look's own colours (globals.css deck tokens), for its tile: Settings/Themes.tsx CAVEMAN_PREVIEW. */
-export const CAVEMAN_PREVIEW: Record<ThemeAppearance, ThemePalette> = {
+/** The Ferryman look's own colours (globals.css deck tokens), for its tile: Settings/Themes.tsx FERRYMAN_PREVIEW. */
+export const FERRYMAN_PREVIEW: Record<ThemeAppearance, ThemePalette> = {
   dark: palette({ shell: "#09090a", panel: "#121213", raised: "#1a1a1b", hover: "#222224", border: "#232426", text: "#e3e4e6", dim: "#959597", accent: "#e3e4e6", red: "#e5636a", orange: "#e69500", yellow: "#f0a12e", green: "#3ecf7a", cyan: "#8cbcfb", blue: "#1a8cf5", purple: "#9a7ce8", pink: "#d45d94" }),
   light: palette({ shell: "#f5f5f5", panel: "#ffffff", raised: "#ffffff", hover: "#f3f3f3", border: "#e7e7e7", text: "#1f1f21", dim: "#5c5c5e", accent: "#1f1f21", red: "#c8323b", orange: "#c07f00", yellow: "#995b13", green: "#1fa06b", cyan: "#519dfa", blue: "#0077e6", purple: "#9a7ce8", pink: "#d45d94" }),
 };
@@ -238,7 +238,7 @@ export const CAVEMAN_PREVIEW: Record<ThemeAppearance, ThemePalette> = {
 /** The half a theme shows for the light or dark asked for; a theme with one half always wears it (Monokai is dark). */
 export function themeHalf(theme: ColorTheme, wanted: ThemeAppearance): ThemePalette {
   const own = theme[wanted] ?? theme[wanted === "dark" ? "light" : "dark"];
-  return own ?? CAVEMAN_PREVIEW[wanted];
+  return own ?? FERRYMAN_PREVIEW[wanted];
 }
 
 /** The only half a theme has, if it has one. */

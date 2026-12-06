@@ -54,9 +54,9 @@ async function mount(respond: () => Promise<void>) {
         { value: { status: "connected", client, connection: 1 } as unknown as RuntimeContextValue },
         createElement(AskCard, {
           ask,
-          engine: "caveman",
-          engineLabel: "Caveman",
-          engineIsCaveman: true,
+          engine: "ferryman",
+          engineLabel: "Ferryman",
+          engineIsFerryman: true,
           onAnswer,
         }),
       ),
@@ -78,7 +78,7 @@ test("a Decline that does not reach the agent says so", async () => {
   expect(card.calls).toEqual(["ask.respond"]);
   expect(unhandled.map(String)).toEqual([]);
   expect(card.host.querySelector("[role=alert]")?.textContent).toBe(
-    "Your answer didn't reach Caveman. Save or decline again.",
+    "Your answer didn't reach Ferryman. Save or decline again.",
   );
   await card.unmount();
 });
@@ -96,7 +96,7 @@ test("a saved secret whose answer does not reach the agent says so", async () =>
   expect(card.calls).toEqual(["secret.set", "ask.respond"]);
   expect(unhandled.map(String)).toEqual([]);
   expect(card.host.querySelector("[role=alert]")?.textContent).toBe(
-    "STRIPE_SECRET_KEY is saved, but your answer didn't reach Caveman. Send it again or decline.",
+    "STRIPE_SECRET_KEY is saved, but your answer didn't reach Ferryman. Send it again or decline.",
   );
   await card.unmount();
 });
@@ -119,7 +119,7 @@ test("a saved secret whose answer does not reach the agent goes again without pa
   // The value is in the repository and gone from the field: the card says so, and its button sends the answer alone.
   expect(input.value).toBe("");
   expect(card.host.querySelector("[role=alert]")?.textContent).toBe(
-    "STRIPE_SECRET_KEY is saved, but your answer didn't reach Caveman. Send it again or decline.",
+    "STRIPE_SECRET_KEY is saved, but your answer didn't reach Ferryman. Send it again or decline.",
   );
   const again = card.host.querySelector<HTMLButtonElement>("button[type=submit]")!;
   expect(again.disabled, "the empty field leaves only Decline").toBe(false);

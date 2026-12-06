@@ -53,7 +53,7 @@ const failure = (promise: Promise<unknown>) =>
   );
 /** A repository on disk as a file URL: file:///C:/… on Windows, where `file://${path}` is no URL. */
 const fileUrl = (file: string) => pathToFileURL(file).href;
-const idFor = (repo: string) => `caveman-repo:${createHash("sha256").update(fs.realpathSync(repo)).digest("hex").slice(0, 16)}`;
+const idFor = (repo: string) => `ferryman-repo:${createHash("sha256").update(fs.realpathSync(repo)).digest("hex").slice(0, 16)}`;
 const listed = async () => (await client.call("project.list", {})).projects;
 const workspace = (request_id: string, repo: { path: string } | { url: string }) =>
   createReady(client, { request_id, repo, engine: "claude-agent", options: { model: MODEL } });
@@ -115,14 +115,14 @@ test("create adds a repository's top level once; the list holds ours, oldest fir
   expect(pb.name).toBe("Bee");
   const ids = (await listed()).map((p) => p.id);
   expect(ids.indexOf(pa.id)).toBeLessThan(ids.indexOf(pb.id));
-  expect(ids.every((id) => id.startsWith("caveman-repo:"))).toBe(true);
+  expect(ids.every((id) => id.startsWith("ferryman-repo:"))).toBe(true);
 });
 
 test("update renames; unknown, blank and T3 ids are not_found for update and remove", async () => {
   const p = await client.call("project.create", { request_id: "r1", path: makeRepo(root, { "README.md": "r\n" }) });
   const renamed = await client.call("project.update", { request_id: "r2", project_id: p.id, name: "Renamed" });
   expect(renamed).toMatchObject({ id: p.id, name: "Renamed", created_at: p.created_at });
-  for (const id of ["nope", "   ", "caveman-repo:nope"]) {
+  for (const id of ["nope", "   ", "ferryman-repo:nope"]) {
     expect((await failure(client.call("project.update", { request_id: `u:${id}`, project_id: id, name: "x" }))).reason).toBe("not_found");
     expect((await failure(client.call("project.remove", { request_id: `x:${id}`, project_id: id }))).reason).toBe("not_found");
   }
@@ -174,7 +174,7 @@ test("update keeps the user's instructions and hidden paths; search and the file
     "fixtures/big.json": "{}\n",
     "secrets/prod.env": "X=1\n",
     "notes/plan.md": "plan\n",
-    ".cavemanignore": "# committed\nnotes/\n",
+    ".ferrymanignore": "# committed\nnotes/\n",
   });
   const w = await workspace("hide", { path: repo });
   const id = w.project_id!;
@@ -185,7 +185,7 @@ test("update keeps the user's instructions and hidden paths; search and the file
   const updated = await client.call("project.update", { request_id: "h1", project_id: id, instructions: "Use pnpm.", ignorePaths: ["/secrets/", " *.json ", ""] });
   expect(updated).toMatchObject({ id, instructions: "Use pnpm.", ignorePaths: ["/secrets/", "*.json"] });
   expect((await listed()).find((p) => p.id === id)).toMatchObject({ instructions: "Use pnpm.", ignorePaths: ["/secrets/", "*.json"] });
-  expect(await searched()).toEqual(expect.arrayContaining(["src/app.ts", ".cavemanignore"]));
+  expect(await searched()).toEqual(expect.arrayContaining(["src/app.ts", ".ferrymanignore"]));
   for (const gone of ["fixtures/big.json", "secrets/prod.env", "notes/plan.md"]) expect(await searched()).not.toContain(gone);
   const top = (await client.call("fs.list", { workspace_id: w.id, path: "", include_ignored: true })).entries.map((e) => e.path);
   expect(top).toEqual(expect.arrayContaining(["src", "fixtures"]));
@@ -202,7 +202,7 @@ test("update keeps the user's instructions and hidden paths; search and the file
   expect((await failure(client.call("project.update", { request_id: "h4", project_id: id }))).reason).toBe("invalid_params");
 });
 
-test("create takes a file as the folder it is in; refuses what is no folder, and Caveman's own worktrees", async () => {
+test("create takes a file as the folder it is in; refuses what is no folder, and Ferryman's own worktrees", async () => {
   const repo = makeRepo(root, { "src/index.ts": "export {};\n" });
   expect(await client.call("project.create", { request_id: "file1", path: path.join(repo, "src", "index.ts") })).toMatchObject({ path: fs.realpathSync(repo) });
   for (const bad of ["relative/path", path.join(root, "missing")]) {
@@ -239,7 +239,7 @@ test("a folder in no repository is a project whose chats run in it; init_git giv
   expect((await failure(client.call("project.init_git", { request_id: "plain-init2", project_id: project.id }))).reason).toBe("invalid_state");
   const next = await workspace("plain-w2", { path: plain });
   expect(next.project_id).toBe(project.id);
-  expect(next.branch).toMatch(/^caveman\//);
+  expect(next.branch).toMatch(/^ferryman\//);
   expect(next.root_path).not.toBe(fs.realpathSync(plain));
   expect(fs.readFileSync(path.join(next.root_path!, "notes.md"), "utf8")).toBe("lecture 1\n");
 });
@@ -323,7 +323,7 @@ test("branches: the checkout's own first, then the rest; a query narrows them; a
 
   // The worktree New chat makes ahead is no base.
   await client.call("workspace.prewarm", { request_id: "branches-warm", repo: { path: repo } });
-  await until(() => git(repo, "branch", "--list", "caveman/chat-*").trim() !== "");
+  await until(() => git(repo, "branch", "--list", "ferryman/chat-*").trim() !== "");
   expect((await client.call("project.branches", { project_id: project.id })).branches.map((b) => b.name).sort()).toEqual(["feat/launch-page", "fix/footer", "main"]);
 
   // The checkout switched since: the picker opening reads it as it is now.
@@ -344,7 +344,7 @@ test("branches: the checkout's own first, then the rest; a query narrows them; a
   fs.mkdirSync(plain);
   const folder = await client.call("project.create", { request_id: "branches-plain", path: plain });
   expect(await client.call("project.branches", { project_id: folder.id })).toEqual({ branches: [], more: false });
-  expect((await failure(client.call("project.branches", { project_id: "caveman-repo:0000000000000000" }))).reason).toBe("not_found");
+  expect((await failure(client.call("project.branches", { project_id: "ferryman-repo:0000000000000000" }))).reason).toBe("not_found");
 });
 
 test("workspace.create puts the workspace and its thread in the repository's project", async () => {
@@ -613,8 +613,8 @@ test("discover offers the repositories sessions ran in and their siblings; a url
 
 test("a chat's Actions: [run] first, then actions.toml from its checkout, then the person's own, and package.json's other scripts", async () => {
   const repo = makeRepo(root, {
-    ".caveman/computer.toml": `[run]\ncommand = "pnpm dev"\n`,
-    ".caveman/actions.toml": `[test]\ncommand = "pnpm test"\nicon = "test"\n\n[typecheck]\ncommand = "pnpm typecheck"\n`,
+    ".ferryman/computer.toml": `[run]\ncommand = "pnpm dev"\n`,
+    ".ferryman/actions.toml": `[test]\ncommand = "pnpm test"\nicon = "test"\n\n[typecheck]\ncommand = "pnpm typecheck"\n`,
     "package.json": JSON.stringify({ scripts: { dev: "vite", test: "vitest", typecheck: "tsc", lint: "eslint .", postinstall: "x" } }),
     "pnpm-lock.yaml": "",
   });
@@ -640,9 +640,9 @@ test("a chat's Actions: [run] first, then actions.toml from its checkout, then t
 
   // The chat's own checkout is read each time: an edit on its branch shows, a bad file says why and keeps the rest.
   const checkout = (await client.call("workspace.get", { workspace_id: w.id })).root_path!;
-  fs.writeFileSync(path.join(checkout, ".caveman/actions.toml"), `[test]\ncommand = "pnpm test"\nflavour = "x"\n`);
+  fs.writeFileSync(path.join(checkout, ".ferryman/actions.toml"), `[test]\ncommand = "pnpm test"\nflavour = "x"\n`);
   const broken = await listActions();
-  expect(broken.error).toBe('.caveman/actions.toml:3: unknown key "test.flavour"');
+  expect(broken.error).toBe('.ferryman/actions.toml:3: unknown key "test.flavour"');
   expect(broken.actions.map((a) => a.source)).toEqual(["run", "personal"]);
 
   expect((await client.call("project.update", { request_id: "act-4", project_id: w.project_id!, actions: [] })).actions).toBeUndefined();

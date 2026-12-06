@@ -40,7 +40,7 @@ function world(cloudUrl = "https://cloud.customer.example") {
   };
 }
 
-describe("a Cloud computer's Caveman credits key", () => {
+describe("a Cloud computer's Ferryman credits key", () => {
   it("made for the runtime the computer stopped under is not handed out after a wake under a new identity, though the same process resumed holding it", async () => {
     const w = world();
     let runtime = "runtime-before";
@@ -88,7 +88,7 @@ describe("a Cloud computer's Caveman credits key", () => {
     expect(w.remembered).toEqual(["cave_live_computer_1"]);
   });
 
-  it("runs on Caveman's own gateway for the hosted Cloud, whatever it names, and on none for a Cloud that names none", async () => {
+  it("runs on Ferryman's own gateway for the hosted Cloud, whatever it names, and on none for a Cloud that names none", async () => {
     const hosted = world(HOSTED_CLOUD);
     hosted.credits.connect(hosted.cloud);
     expect(await hosted.credits.get()).toEqual({ key: "cave_live_computer_1" });

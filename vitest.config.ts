@@ -7,7 +7,7 @@ import * as NodeURL from "node:url";
 
 // Tests never write into the developer's real home or user config dirs.
 const scratchHome = NodeFS.mkdtempSync(
-  NodePath.join(NodeFS.realpathSync(NodeOS.tmpdir()), "caveman-test-home-"),
+  NodePath.join(NodeFS.realpathSync(NodeOS.tmpdir()), "ferryman-test-home-"),
 );
 
 export default defineConfig({
@@ -25,8 +25,8 @@ export default defineConfig({
       XDG_STATE_HOME: NodePath.join(scratchHome, ".local", "state"),
       APPDATA: NodePath.join(scratchHome, "AppData", "Roaming"),
       LOCALAPPDATA: NodePath.join(scratchHome, "AppData", "Local"),
-      // Tests never fetch models.dev; a test that needs its facts sets them (provider-caveman modelsDev.ts).
-      CAVEMAN_MODELS_DEV_URL: "off",
+      // Tests never fetch models.dev; a test that needs its facts sets them (provider-ferryman modelsDev.ts).
+      FERRYMAN_MODELS_DEV_URL: "off",
     },
     setupFiles: [
       NodeURL.fileURLToPath(

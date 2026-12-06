@@ -1,5 +1,5 @@
 // The `client` MCP server's JSON-RPC (platform CONTRACT §3.5): initialize, tools/list and tools/call over a thread's
-// custom tools. The app serves it at /mcp/client (clientToolsEndpoint.ts); `caveman-runtime agent exec` serves the same
+// custom tools. The app serves it at /mcp/client (clientToolsEndpoint.ts); `ferryman-runtime agent exec` serves the same
 // handler on a loopback port of its own (agentExec/clientServer.ts), so every host speaks one server.
 import * as Effect from "effect/Effect";
 

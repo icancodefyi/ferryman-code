@@ -1,4 +1,4 @@
-// The 14 tools of `caveman-code mcp`, in their fixed order (docs/ §3), and the
+// The 14 tools of `ferryman-code mcp`, in their fixed order (docs/ §3), and the
 // server's instructions. Definitions only: bridge.ts runs them, server.ts registers them in this order, so the list a
 // client caches never changes shape.
 import * as Schema from "effect/Schema";
@@ -16,12 +16,12 @@ const images = Schema.Array(Schema.String).annotate({
 const answer = { success: Schema.String, failure: Schema.String, failureMode: "return" as const };
 
 export const INSTRUCTIONS = [
-  "Caveman Code runs coding agents in chats, one task per chat, each in its own worktree; you operate it as an outside agent.",
+  "Ferryman Code runs coding agents in chats, one task per chat, each in its own worktree; you operate it as an outside agent.",
   "Start with `chats` to see what is going on.",
   "Name chats and projects by id or by title.",
   "Use `chat_wait` instead of polling: it returns as soon as a chat finishes, fails, asks something or opens a pull request.",
   "The project defaults to the one holding your working folder.",
-  "Approvals, secrets and grill rounds are the person's to answer: when a chat waits on one, tell your user it waits for them in Caveman Code.",
+  "Approvals, secrets and grill rounds are the person's to answer: when a chat waits on one, tell your user it waits for them in Ferryman Code.",
 ].join(" ");
 
 const Chats = Tool.make("chats", {
@@ -56,7 +56,7 @@ const Projects = Tool.make("projects", {
 
 const Engines = Tool.make("engines", {
   description:
-    "Connected engines (Claude Agent, Codex, Caveman, ...): their models and efforts, the access modes each honours, the default, and which ones you can start chats on at your level.",
+    "Connected engines (Claude Agent, Codex, Ferryman, ...): their models and efforts, the access modes each honours, the default, and which ones you can start chats on at your level.",
   parameters: Tool.EmptyParams,
   ...answer,
 })
@@ -78,7 +78,7 @@ const ChatStart = Tool.make("chat_start", {
         description: "ask: Supervised. auto: edits go through. review: the engine's own review approves routine actions. full: no approvals. Never above your level.",
       }),
     ),
-    title: optionalKey(text("A title; else Caveman Code names it.")),
+    title: optionalKey(text("A title; else Ferryman Code names it.")),
     images: optionalKey(images),
   }),
   ...answer,

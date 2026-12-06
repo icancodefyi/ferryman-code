@@ -15,11 +15,11 @@ import { OnCloudSettings } from "./OnCloud.tsx";
 import { SettingRow, SettingsCard, SettingsCardBody } from "./rows.tsx";
 
 /**
- * Settings > Account: the person's Caveman account through the sign-in the
+ * Settings > Account: the person's Ferryman account through the sign-in the
  * runtime keeps (in a browser window with no computer behind it, from Cloud
  * itself): who they are, their organization and its members (read-only),
- * with the Code plan one row away in Settings > Plan, and what Caveman holds
- * for them behind one row. Member admin, SSO and domains live in Caveman
+ * with the Code plan one row away in Settings > Plan, and what Ferryman holds
+ * for them behind one row. Member admin, SSO and domains live in Ferryman
  * Cloud.
  */
 export function AccountSettings() {
@@ -45,9 +45,9 @@ export function AccountSettings() {
   return (
     <div className="flex flex-col gap-8">
       <SettingsCard
-        title="Caveman account"
+        title="Ferryman account"
         // A browser window is signed in to be here at all: while Cloud has not answered it says nothing of signing in.
-        description={account?.signed_in || (web && account === null) ? undefined : isHostedCloud(cloudUrl) ? "Sign in to see your plan, credits and team here, and to use Caveman credits." : "Sign in to see your organization and team here."}
+        description={account?.signed_in || (web && account === null) ? undefined : isHostedCloud(cloudUrl) ? "Sign in to see your plan, credits and team here, and to use Ferryman credits." : "Sign in to see your organization and team here."}
       >
         {account?.signed_in ? (
           <SettingRow
@@ -75,10 +75,10 @@ export function AccountSettings() {
       {account?.signed_in && account.members ? (
         <SettingsCard
           title="Team"
-          description="Invites, roles, SSO and domains are managed in Caveman Platform."
+          description="Invites, roles, SSO and domains are managed in Ferryman Platform."
           actions={
             <Button variant="outline" onClick={() => openExternal(`${cloudUrl}/team`)}>
-              Manage in Caveman Platform
+              Manage in Ferryman Platform
             </Button>
           }
         >
@@ -91,15 +91,15 @@ export function AccountSettings() {
         </SettingsCard>
       ) : null}
 
-      {/* What Caveman holds is read through a computer: a browser window with none does not offer it. */}
-      {account?.signed_in && client ? <HeldByCaveman /> : null}
+      {/* What Ferryman holds is read through a computer: a browser window with none does not offer it. */}
+      {account?.signed_in && client ? <HeldByFerryman /> : null}
 
       {/* The Platform console's pages, one click away from the account they belong to. */}
       <CloudConsoleView base={cloudUrl} />
 
       {account?.signed_in && !web ? (
         <SettingsCard>
-          <SettingRow label="Sign out" description="Sign this computer out of Caveman.">
+          <SettingRow label="Sign out" description="Sign this computer out of Ferryman.">
             <Button variant="outline" disabled={remote.busy} onClick={unlink.open}>
               Sign out
             </Button>
@@ -112,10 +112,10 @@ export function AccountSettings() {
 }
 
 /**
- * What Caveman holds for the person and who read it: one row, closed until it is asked for. A link to it
- * (/settings/account#held, where the old Held by Caveman page lands) opens it.
+ * What Ferryman holds for the person and who read it: one row, closed until it is asked for. A link to it
+ * (/settings/account#held, where the old Held by Ferryman page lands) opens it.
  */
-function HeldByCaveman() {
+function HeldByFerryman() {
   const { hash } = useLocation();
   const [open, setOpen] = useState(hash === "#held");
   useEffect(() => {
@@ -124,7 +124,7 @@ function HeldByCaveman() {
   return (
     <>
       <SettingsCard>
-        <SettingRow label="Held by Caveman" description="What Caveman holds for you, and who read it.">
+        <SettingRow label="Held by Ferryman" description="What Ferryman holds for you, and who read it.">
           <Button variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? "Hide" : "Show"}
           </Button>
@@ -151,7 +151,7 @@ export function SignIn({ remote }: { remote: ReturnType<typeof useRemoteControl>
         <SettingRow label="Not signed in" description="Your engines run on your own keys and logins.">
           {!web ? (
             <Button disabled={remote.busy} onClick={() => void remote.signIn()}>
-              Sign in to Caveman
+              Sign in to Ferryman
             </Button>
           ) : null}
         </SettingRow>

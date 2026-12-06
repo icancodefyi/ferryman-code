@@ -45,17 +45,17 @@ export const isHostProcessEnvName = (name: string): boolean =>
   HOST_PROCESS_ENV.has(name.toUpperCase()) || name.startsWith("LC_");
 
 /**
- * Variables only the runtime reads: its config and tokens (CAVEMAN_CODE_*,
+ * Variables only the runtime reads: its config and tokens (FERRYMAN_CODE_*,
  * among them the dev auth token and OTLP headers), the desktop's launch
- * plumbing (CAVEMAN_RUNTIME_*, ELECTRON_RUN_AS_NODE) and the dev server's
+ * plumbing (FERRYMAN_RUNTIME_*, ELECTRON_RUN_AS_NODE) and the dev server's
  * URL (VITE_DEV_SERVER_URL; a user's own VITE_* stay). The Session Protocol
  * token is a file, never a variable. On a Cloud computer, where the computers
  * service mounted the runtime's Cloud identity and checkout
- * (CAVEMAN_CLOUD_LINK_DIR, CAVEMAN_WORKSPACE_ROOT). Not the session's own MCP
- * endpoint and credential the runtime hands an engine (CAVEMAN_CODE_MCP_*,
- * CAVEMAN_CODE_ACP_MCP_*, CAVEMAN_CODE_PI_*): those are set for that engine.
+ * (FERRYMAN_CLOUD_LINK_DIR, FERRYMAN_WORKSPACE_ROOT). Not the session's own MCP
+ * endpoint and credential the runtime hands an engine (FERRYMAN_CODE_MCP_*,
+ * FERRYMAN_CODE_ACP_MCP_*, FERRYMAN_CODE_PI_*): those are set for that engine.
  */
-const RUNTIME_ONLY_ENV = /^(?:CAVEMAN_CODE_(?!(?:MCP|ACP_MCP|PI)_)\w*|CAVEMAN_RUNTIME_\w*|CAVEMAN_CLOUD_LINK_DIR|CAVEMAN_WORKSPACE_ROOT|VITE_DEV_SERVER_URL|ELECTRON_RUN_AS_NODE)$/i;
+const RUNTIME_ONLY_ENV = /^(?:FERRYMAN_CODE_(?!(?:MCP|ACP_MCP|PI)_)\w*|FERRYMAN_RUNTIME_\w*|FERRYMAN_CLOUD_LINK_DIR|FERRYMAN_WORKSPACE_ROOT|VITE_DEV_SERVER_URL|ELECTRON_RUN_AS_NODE)$/i;
 
 /**
  * An engine CLI's environment: the host's, like a CLI run by hand, never the

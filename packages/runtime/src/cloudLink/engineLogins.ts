@@ -1,5 +1,5 @@
 // Sign-ins that follow the person. A claude.ai or compact
-// sign-in made on a Cloud computer is sealed in Caveman Cloud for that person and used on all their Cloud computers.
+// sign-in made on a Cloud computer is sealed in Ferryman Cloud for that person and used on all their Cloud computers.
 // This Mac's own login is never read or uploaded: nothing here runs off a Cloud computer.
 //
 // - Capture: the sign-in is made where the agent can neither read nor write it (signInHere.ts, security ruling S-R3):
@@ -116,7 +116,7 @@ export const followedCloudOver = (send: (method: string, route: string, body?: u
   const none = (error: unknown) => error instanceof CloudError && error.status === 404;
   const access = (answer: unknown): LoginAccess => {
     // A 304 or empty answer says nothing: never read as "signed out".
-    if (answer === undefined || answer === null || typeof (answer as LoginAccess).version !== "number") throw new Error("Caveman sent no sign-in");
+    if (answer === undefined || answer === null || typeof (answer as LoginAccess).version !== "number") throw new Error("Ferryman sent no sign-in");
     return answer as LoginAccess;
   };
   return {
@@ -173,7 +173,7 @@ export const toolsLoginFiles = (socket: string | undefined): LoginFiles => ({
     return read.code === 0 ? read.stdout.toString("utf8") : undefined;
   },
   write: async (file, text) => {
-    const script = 'set -e; umask 077; d=$(dirname -- "$1"); mkdir -p -- "$d"; t="$d/.caveman-login.$$"; cat > "$t"; chmod 600 "$t"; mv -f -- "$t" "$1"';
+    const script = 'set -e; umask 077; d=$(dirname -- "$1"); mkdir -p -- "$d"; t="$d/.ferryman-login.$$"; cat > "$t"; chmod 600 "$t"; mv -f -- "$t" "$1"';
     const wrote = await runBytes(socket, "/", ["sh", "-c", script, "sh", file], Buffer.from(text, "utf8"));
     if (wrote.code !== 0) throw new Error(`could not write the sign-in's stand-ins (${wrote.stderr.trim().slice(0, 200)})`);
   },
@@ -183,7 +183,7 @@ export const toolsLoginFiles = (socket: string | undefined): LoginFiles => ({
 });
 
 /** In every stand-in this runtime makes, in any run: how a stand-in is told from a real token. */
-export const STAND_IN_MARK = "caveman-stand-in";
+export const STAND_IN_MARK = "ferryman-stand-in";
 
 /** Whether `token` is a stand-in (this run's or an earlier one's), never a real token. */
 export const isStandIn = (token: unknown): boolean => typeof token === "string" && token.includes(STAND_IN_MARK);
@@ -293,15 +293,15 @@ export const REFRESH_MIN_MS = 5 * 60_000;
 const STAND_IN_EXPIRES_S = 365 * 24 * 3600;
 
 /** codex's refresh URL (CODEX_REFRESH_TOKEN_URL_OVERRIDE): an egress route the scrub answers itself, never forwarded. */
-export const CODEX_LOGIN_REFRESH = "caveman-login:codex-refresh";
+export const CODEX_LOGIN_REFRESH = "ferryman-login:codex-refresh";
 
 const gone = (error: unknown) => error instanceof CloudError && (error.status === 401 || error.status === 403 || error.status === 404 || error.status === 409);
 const expired = (error: unknown) => error instanceof CloudError && error.status === 409;
 
 /** Whose sign-in each engine's is, as a person names it. */
 const PLAN: Record<FollowedEngine, string> = { "claude-agent": "Claude", codex: "ChatGPT" };
-/** What a launch says when Caveman did not say what it runs on, or did not hand that over: nothing started. */
-export const NOT_STARTED = "Can't reach Caveman, so this didn't start. Try again in a moment.";
+/** What a launch says when Ferryman did not say what it runs on, or did not hand that over: nothing started. */
+export const NOT_STARTED = "Can't reach Ferryman, so this didn't start. Try again in a moment.";
 /** What a launch that can't run on its followed sign-in says. The API key is never used instead (engineKeys.ts). */
 export const followedMissMessage = (engine: FollowedEngine, why: FollowedMiss) => (why === "needs_sign_in" ? `Your ${PLAN[engine]} sign-in expired. Reconnect it in ${CONNECT_WHERE}.` : NOT_STARTED);
 

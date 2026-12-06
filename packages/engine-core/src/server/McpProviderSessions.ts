@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/McpProviderSessions.ts @ ab3a3cd1.
 /**
- * The Caveman Code MCP credential each thread's provider session should expose to its
+ * The Ferryman Code MCP credential each thread's provider session should expose to its
  * agent. The session manager writes it before a session starts; adapters read
  * it when they build provider launch options.
  *

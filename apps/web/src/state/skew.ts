@@ -2,7 +2,7 @@
 // sentence that says what to do. Features never gate on versions; they gate on runtime.hello's capabilities.
 import { versionSkew, type RuntimeHello, type VersionSkew } from "@ferryman/session-protocol";
 
-/** A runtime this window talks to whose Relay does not work with this client's. */
+/** A runtime this window talks to whose Ferryman does not work with this client's. */
 export interface SkewedRuntime {
   readonly skew: VersionSkew;
   /** Its computer, as Cloud's list or this window names it. */
@@ -42,10 +42,10 @@ export function skewSentence(s: SkewedRuntime, desktop: boolean): string {
   const self = desktop ? "this app" : "this page";
   if (s.skew === "runtime_older") {
     return s.kind === "cloud"
-      ? `${s.name} runs an older Relay than ${self} needs; it updates the next time it wakes, or now.`
-      : `${s.name} runs an older Relay than ${self} needs; update Relay on it.`;
+      ? `${s.name} runs an older Ferryman than ${self} needs; it updates the next time it wakes, or now.`
+      : `${s.name} runs an older Ferryman than ${self} needs; update Ferryman on it.`;
   }
   return desktop
-    ? `${s.name} runs a newer Relay than this app; update the app to keep working with it.`
-    : `${s.name} runs a newer Relay than this page; reload it, or use the Relay app.`;
+    ? `${s.name} runs a newer Ferryman than this app; update the app to keep working with it.`
+    : `${s.name} runs a newer Ferryman than this page; reload it, or use the Ferryman app.`;
 }

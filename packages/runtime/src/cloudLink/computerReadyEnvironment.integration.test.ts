@@ -137,10 +137,10 @@ const mark = (checkout: string, marker: Record<string, unknown> = {}) => {
     "origin",
     "https://github.com/acme/widgets.git",
   );
-  fs.appendFileSync(path.join(checkout, ".git/info/exclude"), ".caveman/snapshot.json\n");
-  fs.mkdirSync(path.join(checkout, ".caveman"), { recursive: true });
+  fs.appendFileSync(path.join(checkout, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+  fs.mkdirSync(path.join(checkout, ".ferryman"), { recursive: true });
   fs.writeFileSync(
-    path.join(checkout, ".caveman/snapshot.json"),
+    path.join(checkout, ".ferryman/snapshot.json"),
     JSON.stringify({
       hash: "h",
       commit: git("rev-parse", "HEAD"),
@@ -160,7 +160,7 @@ onComputer(
   "setup is baked in: a chat's worktree gets what setup installed from the clone and never runs it; a changed lockfile runs it once, there",
   async () => {
     const checkout = makeRepo(tempRoot("ready-env-"), {
-      ".caveman/computer.toml":
+      ".ferryman/computer.toml":
         '[setup]\nrun = ["echo ran >> setup-ran.txt"]\ncache = ["node_modules"]\ninputs = ["package.json"]\n',
       "package.json": "{}\n",
       ".gitignore": "setup-ran.txt\nnode_modules\n",
@@ -196,7 +196,7 @@ onComputer(
       "module.exports = 1;\n",
     );
     // The build git-excludes its marker: the worktree was decided on the clone's.
-    expect(fs.existsSync(path.join(second.at, ".caveman/snapshot.json"))).toBe(false);
+    expect(fs.existsSync(path.join(second.at, ".ferryman/snapshot.json"))).toBe(false);
     expect([ranIn(checkout), ranIn(second.at)]).toEqual([0, 0]);
 
     // A chat cut from the branch whose lockfile changed since the build: the caches come first, then setup runs once, there.
@@ -245,7 +245,7 @@ onComputer(
     fs.mkdirSync(path.dirname(bare), { recursive: true });
     execFileSync("git", ["init", "--bare", "-q", "-b", "main", bare]);
     const author = makeRepo(tempRoot("ready-env-author-"), {
-      ".caveman/computer.toml": [
+      ".ferryman/computer.toml": [
         "[setup]",
         'run = ["echo ran >> setup-ran.txt"]',
         'cache = ["node_modules"]',
@@ -317,7 +317,7 @@ onComputer(
     expect(alive(first!)).toBe(true);
     // The build's marker is as the build left it.
     expect(
-      JSON.parse(fs.readFileSync(path.join(checkout, ".caveman/snapshot.json"), "utf8")).commit,
+      JSON.parse(fs.readFileSync(path.join(checkout, ".ferryman/snapshot.json"), "utf8")).commit,
     ).toBe(built);
 
     // The computer sleeps and wakes. What start left running went with the runtime, and this boot starts it again;

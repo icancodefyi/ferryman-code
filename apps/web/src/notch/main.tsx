@@ -9,7 +9,7 @@ import { Notch, type NotchBridge } from "./Notch.tsx";
 declare global {
   interface Window {
     /** The notch's preload bridge (apps/desktop src/notch-preload.ts). */
-    cavemanNotch?: NotchBridge;
+    ferrymanNotch?: NotchBridge;
   }
 }
 
@@ -18,6 +18,6 @@ const mount = (bridge: NotchBridge, forceOpen = false) =>
     <Notch bridge={bridge} forceOpen={forceOpen} />,
   );
 
-if (window.cavemanNotch) mount(window.cavemanNotch);
+if (window.ferrymanNotch) mount(window.ferrymanNotch);
 else
   void import("./demo.ts").then(({ demo }) => mount(...demo(new URLSearchParams(location.search))));

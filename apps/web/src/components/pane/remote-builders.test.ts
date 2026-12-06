@@ -150,7 +150,7 @@ async function mountPane(workspaceId: string) {
     raw: new Map(),
     projects: [],
     engines: [
-      { id: "caveman", label: "Caveman", auth: { state: "api_key" }, capabilities: {}, models: [] },
+      { id: "ferryman", label: "Ferryman", auth: { state: "api_key" }, capabilities: {}, models: [] },
     ],
     settings: null,
     refresh: async () => undefined,

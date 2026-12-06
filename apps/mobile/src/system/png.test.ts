@@ -46,7 +46,7 @@ describe("gridPng", () => {
 });
 
 describe("cellsOf", () => {
-  it("paints frame 0 of the caveman's idle sheet and nothing past it", () => {
+  it("paints frame 0 of the ferryman's idle sheet and nothing past it", () => {
     const grid = cellsOf(MASCOT_SPRITES.body.idle.paths, { outline: "#000000" });
     const filled = grid.filter(Boolean).length;
     expect(filled).toBeGreaterThan(100);

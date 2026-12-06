@@ -184,7 +184,7 @@ export function PhotoStrip({ scope, fill, onSeeAll, onPhotos }: { scope: string;
   } else if (lib.access === "ask") {
     tiles = <WideTile title="Show your recent photos here" width={wide} fill={fill} onPress={() => void askForPhotos()} />;
   } else if (lib.access === "denied") {
-    tiles = <WideTile title="Photos are off for Caveman Code" line="Turn them on in Settings" width={wide} fill={fill} onPress={openPhotoSettings} />;
+    tiles = <WideTile title="Photos are off for Ferryman Code" line="Turn them on in Settings" width={wide} fill={fill} onPress={openPhotoSettings} />;
   } else if (lib.access === "unavailable") {
     tiles = <WideTile title="Choose photos" line="Your recent photos can't be read here" width={wide} fill={fill} onPress={onPhotos} />;
   } else if (!lib.photos.length) {

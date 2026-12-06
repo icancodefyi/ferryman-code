@@ -147,7 +147,7 @@ export function AnnotateStyleSection() {
       { kind: "assistant", id: "annotate-reply", text: media.clip ? `Recorded it. The bar fills, then the total sits under its button:\n\n![checkout run](${CLIP_PATH})` : "Recorded it.", streaming: false, at },
     ];
   }, [media]);
-  const transcript = <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={noop} cavemanVersion={null} workspaceId={CHAT} />;
+  const transcript = <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId={CHAT} />;
   return (
     <section id="annotate" aria-labelledby="annotate-h" className="border-t border-border py-10">
       <h2 id="annotate-h" className="text-[14px] font-medium">Marking up a picture</h2>

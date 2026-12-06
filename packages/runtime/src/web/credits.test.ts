@@ -1,4 +1,4 @@
-// Search on Caveman credits: Cloud's gateway route, asked with the credits key and the client header, answered in
+// Search on Ferryman credits: Cloud's gateway route, asked with the credits key and the client header, answered in
 // the providers' own shape; a refused key, spent credits and an outage each say so.
 import { describe, expect, it } from "vitest";
 
@@ -22,8 +22,8 @@ describe("runCreditsSearch", () => {
     expect(calls[0]!.url).toBe(`https://gateway.test${CREDITS_SEARCH_PATH}`);
     const headers = new Headers(calls[0]!.init.headers);
     expect(headers.get("authorization")).toBe("Bearer cave_live_credits_0123456789");
-    expect(headers.get("x-caveman-client")).toMatch(/^caveman-code\//);
-    expect(headers.get("x-caveman-session")).toBe("thread-1");
+    expect(headers.get("x-ferryman-client")).toMatch(/^ferryman-code\//);
+    expect(headers.get("x-ferryman-session")).toBe("thread-1");
     expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ query: "node read file", count: 3, freshness: "month", domains: ["nodejs.org"] });
     expect(out).toEqual({
       results: [{ url: "https://nodejs.org/api/fs.html", title: "fs", date: "2026-09-08", excerpts: ["readFile reads a file."] }],

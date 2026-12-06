@@ -1,4 +1,4 @@
-// delegate_task's Auto against a fake Caveman Cloud on a local port: the pool, the answer's mapping,
+// delegate_task's Auto against a fake Ferryman Cloud on a local port: the pool, the answer's mapping,
 // every fallback, the time box, and outcomes posted once. Never a real Cloud or key.
 import * as http from "node:http";
 
@@ -75,7 +75,7 @@ test("the person's pin: a named role's, then the brief's task kind, then general
 test("the pool is exactly the ready connected instances x their models, a spent login left out", () => {
   const signedIn = (type?: string) => ({ auth: { status: "authenticated", ...(type ? { type } : {}) } }) as Partial<ServerProvider>;
   const providers = [
-    provider("claudeAgent", ["claude-opus-5-5", "claude-sonnet-5-5[1m]", "caveman-auto"], signedIn("max")),
+    provider("claudeAgent", ["claude-opus-5-5", "claude-sonnet-5-5[1m]", "ferryman-auto"], signedIn("max")),
  // A second Codex login on a compact plan; the first is a key whose weekly window is spent.
     provider("codex", ["gpt-6.1-sol"], { usageLimits: full("2026-10-20T00:00:00.000Z") } as Partial<ServerProvider>),
     provider("codex-account-ab12", ["gpt-6.1-sol", "gpt-6-luna"]),
@@ -91,8 +91,8 @@ test("the pool is exactly the ready connected instances x their models, a spent 
     provider("opencode-account-2", ["x"], { probePending: true } as Partial<ServerProvider>),
     provider("muse", ["muse-1"], { status: "error" } as Partial<ServerProvider>),
     provider("antigravity", ["gemini-3-pro"], { enabled: false }),
-    // The Caveman engine: only its connected set (credits, a key, a local and a custom endpoint), never Auto itself.
-    provider("caveman", ["auto", "caveman/anthropic/claude-sonnet-5-5", "openai~2/gpt-6-luna", "openai/o1-legacy", "ollama/qwen3", "custom-lab/m1"], signedIn("api_key")),
+    // The Ferryman engine: only its connected set (credits, a key, a local and a custom endpoint), never Auto itself.
+    provider("ferryman", ["auto", "ferryman/anthropic/claude-sonnet-5-5", "openai~2/gpt-6-luna", "openai/o1-legacy", "ollama/qwen3", "custom-lab/m1"], signedIn("api_key")),
     // An ACP registry agent, and one the orchestrator can't run a child on.
     provider("gemini", ["gemini-3-flash"]),
     provider("no-adapter", ["m"]),
@@ -101,7 +101,7 @@ test("the pool is exactly the ready connected instances x their models, a spent 
     providers,
     capable: (p) => p.instanceId !== "no-adapter",
     hidden: (instanceId, slug) => instanceId === "claudeAgent" && slug === "claude-opus-5-5",
-    cavemanConnected: ["caveman/anthropic/claude-sonnet-5-5", "openai~2/gpt-6-luna", "ollama/qwen3", "custom-lab/m1"],
+    ferrymanConnected: ["ferryman/anthropic/claude-sonnet-5-5", "openai~2/gpt-6-luna", "ollama/qwen3", "custom-lab/m1"],
     chatGptLogin: (id) => id === "codex-account-ab12",
     now,
   });
@@ -114,15 +114,15 @@ test("the pool is exactly the ready connected instances x their models, a spent 
     entry("grok/grok-5", "grok-5", "xai", "grok", "subscription"),
     entry("opencode/anthropic/claude-haiku-5-5", "claude-haiku-5-5", "anthropic", "opencode"),
     entry("pi/pi-model", "pi-model", "pi", "pi"),
-    entry("caveman/caveman/anthropic/claude-sonnet-5-5", "claude-sonnet-5-5", "caveman", "caveman", "credits"),
+    entry("ferryman/ferryman/anthropic/claude-sonnet-5-5", "claude-sonnet-5-5", "ferryman", "ferryman", "credits"),
     entry("gemini/gemini-3-flash", "gemini-3-flash", "acp", "acp"),
     entry("codex-account-ab12/gpt-6-luna", "gpt-6-luna", "openai", "codex", "subscription"),
-    entry("caveman/openai~2/gpt-6-luna", "gpt-6-luna", "openai", "caveman", "api_key"),
-    entry("caveman/ollama/qwen3", "qwen3", "ollama", "caveman"),
-    entry("caveman/custom-lab/m1", "m1", "custom-lab", "caveman"),
+    entry("ferryman/openai~2/gpt-6-luna", "gpt-6-luna", "openai", "ferryman", "api_key"),
+    entry("ferryman/ollama/qwen3", "qwen3", "ollama", "ferryman"),
+    entry("ferryman/custom-lab/m1", "m1", "custom-lab", "ferryman"),
   ]);
   // Each id maps back to its instance and the instance's own slug.
-  expect(targets.get("caveman/openai~2/gpt-6-luna")).toEqual({ instanceId: "caveman", model: "openai~2/gpt-6-luna" });
+  expect(targets.get("ferryman/openai~2/gpt-6-luna")).toEqual({ instanceId: "ferryman", model: "openai~2/gpt-6-luna" });
   expect(targets.get("claudeAgent/claude-sonnet-5-5[1m]")).toEqual({ instanceId: "claudeAgent", model: "claude-sonnet-5-5[1m]" });
 });
 
@@ -143,8 +143,8 @@ test("billing is said only where it is known", () => {
   expect(billing("claudeAgent", "anthropic_api_key")).toBe("api_key");
   expect(billing("codex", "amazonBedrock")).toBe("api_key");
   expect(billing("grok", "cached_token")).toBe("subscription");
-  expect(billing("caveman", "api_key", "lmstudio/m")).toBeUndefined();
-  expect(billing("caveman", "api_key", "chatgpt/openai/m")).toBe("subscription");
+  expect(billing("ferryman", "api_key", "lmstudio/m")).toBeUndefined();
+  expect(billing("ferryman", "api_key", "chatgpt/openai/m")).toBe("subscription");
 });
 
 test("a pool over Cloud's cap is shared fairly across instances, the same every time", () => {
@@ -180,7 +180,7 @@ test("a full window stops only what it covers: a model-scoped weekly its model, 
 describe("plans before credits", () => {
   const plan = (instanceId: string, slugs: ReadonlyArray<string>, extra: Partial<ServerProvider> = {}) =>
     provider(instanceId, slugs, { auth: { status: "authenticated", type: "max" }, ...extra } as Partial<ServerProvider>);
-  const credits = provider("caveman", ["caveman/anthropic/claude-opus-5-5", "caveman/anthropic/claude-sonnet-5-5", "caveman/zai/glm-5.3"], {
+  const credits = provider("ferryman", ["ferryman/anthropic/claude-opus-5-5", "ferryman/anthropic/claude-sonnet-5-5", "ferryman/zai/glm-5.3"], {
     auth: { status: "authenticated", type: "api_key" },
   } as Partial<ServerProvider>);
   const opusWeekFull = {
@@ -189,12 +189,12 @@ describe("plans before credits", () => {
 
   test("a lead's credits Opus finds the Claude plan that runs Opus, the next login when the first is out of Opus", () => {
     const providers = [plan("claudeAgent", ["claude-opus-5-5", "claude-sonnet-5-5"], opusWeekFull), plan("claudeAgent-account-2", ["claude-opus-5-5"]), credits];
-    expect(planServing({ providers, capable: () => true, now }, "caveman/anthropic/claude-opus-5-5")).toEqual({ instanceId: "claudeAgent-account-2", model: "claude-opus-5-5" });
-    expect(planServing({ providers, capable: () => true, now }, "caveman/anthropic/claude-sonnet-5-5")).toEqual({ instanceId: "claudeAgent", model: "claude-sonnet-5-5" });
+    expect(planServing({ providers, capable: () => true, now }, "ferryman/anthropic/claude-opus-5-5")).toEqual({ instanceId: "claudeAgent-account-2", model: "claude-opus-5-5" });
+    expect(planServing({ providers, capable: () => true, now }, "ferryman/anthropic/claude-sonnet-5-5")).toEqual({ instanceId: "claudeAgent", model: "claude-sonnet-5-5" });
     // A plan with only the standard window doesn't stand for the long-context variant.
-    expect(planServing({ providers, capable: () => true, now }, "caveman/anthropic/claude-opus-5-5[1m]")).toBeUndefined();
+    expect(planServing({ providers, capable: () => true, now }, "ferryman/anthropic/claude-opus-5-5[1m]")).toBeUndefined();
     // Nothing of the person's runs GLM: credits stay its payer.
-    expect(planServing({ providers, capable: () => true, now }, "caveman/zai/glm-5.3")).toBeUndefined();
+    expect(planServing({ providers, capable: () => true, now }, "ferryman/zai/glm-5.3")).toBeUndefined();
     expect([...planModels({ providers, capable: () => true, now })].toSorted()).toEqual(["claude-opus-5-5", "claude-sonnet-5-5"]);
   });
 
@@ -207,27 +207,27 @@ describe("plans before credits", () => {
       credits,
     ];
     const input = { providers, capable: (p: ServerProvider) => p.instanceId !== "claudeAgent-account-3", hidden: (id: string) => id === "claudeAgent-account-4", now };
-    expect(planServing(input, "caveman/anthropic/claude-opus-5-5")).toBeUndefined();
+    expect(planServing(input, "ferryman/anthropic/claude-opus-5-5")).toBeUndefined();
   });
 
   test("only the credits key slot is credits", () => {
-    expect(onCredits(credits, "caveman/anthropic/claude-opus-5-5")).toBe(true);
+    expect(onCredits(credits, "ferryman/anthropic/claude-opus-5-5")).toBe(true);
     expect(onCredits(credits, "anthropic/claude-opus-5-5")).toBe(false);
-    expect(onCredits(plan("claudeAgent", []), "caveman/anthropic/claude-opus-5-5")).toBe(false);
+    expect(onCredits(plan("claudeAgent", []), "ferryman/anthropic/claude-opus-5-5")).toBe(false);
   });
 
   test("the pool has one entry per harness and model, on its best billing; a login out of Opus still offers Sonnet", () => {
     const providers = [
       plan("claudeAgent", ["claude-opus-5-5", "claude-sonnet-5-5"], opusWeekFull),
       plan("claudeAgent-account-2", ["claude-opus-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5[1m]"]),
-      provider("caveman", ["anthropic/claude-opus-5-5", "caveman/anthropic/claude-opus-5-5"], { auth: { status: "authenticated", type: "api_key" } } as Partial<ServerProvider>),
+      provider("ferryman", ["anthropic/claude-opus-5-5", "ferryman/anthropic/claude-opus-5-5"], { auth: { status: "authenticated", type: "api_key" } } as Partial<ServerProvider>),
     ];
     const { pool, targets } = routePool({ providers, capable: () => true, now });
     expect(pool.map((e) => [e.id, e.billing])).toEqual([
       ["claudeAgent/claude-sonnet-5-5", "subscription"],
       ["claudeAgent-account-2/claude-opus-5-5", "subscription"],
-      // The Caveman engine's Opus once, on Cloud's harness order (credits before a key).
-      ["caveman/caveman/anthropic/claude-opus-5-5", "credits"],
+      // The Ferryman engine's Opus once, on Cloud's harness order (credits before a key).
+      ["ferryman/ferryman/anthropic/claude-opus-5-5", "credits"],
       // A long-context variant is its own entry, from whichever login lists it (round-robin puts it second).
       ["claudeAgent-account-2/claude-sonnet-5-5[1m]", "subscription"],
     ]);
@@ -235,7 +235,7 @@ describe("plans before credits", () => {
   });
 });
 
-describe("against a fake Caveman Cloud", () => {
+describe("against a fake Ferryman Cloud", () => {
   let server: http.Server;
   let link: RouteLink;
   const seen: Array<{ readonly url: string; readonly auth: string | undefined; readonly body: Record<string, unknown> }> = [];
@@ -444,9 +444,9 @@ describe("against a fake Caveman Cloud", () => {
   });
 
   describe("signed in to a company's own Cloud", () => {
-    // Its device grant named the fake Cloud's gateway; the link keeps its default, Caveman's credits gateway.
+    // Its device grant named the fake Cloud's gateway; the link keeps its default, Ferryman's credits gateway.
     let session: AccountSession;
-    let caveman: { readonly url: string; readonly seen: Array<string>; readonly close: () => Promise<void> };
+    let ferryman: { readonly url: string; readonly seen: Array<string>; readonly close: () => Promise<void> };
     beforeAll(async () => {
       const hits: Array<string> = [];
       const server = http.createServer((req, res) => {
@@ -455,9 +455,9 @@ describe("against a fake Caveman Cloud", () => {
         res.writeHead(401).end();
       });
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-      caveman = { url: `http://127.0.0.1:${(server.address() as { port: number }).port}`, seen: hits, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+      ferryman = { url: `http://127.0.0.1:${(server.address() as { port: number }).port}`, seen: hits, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
     });
-    afterAll(() => caveman.close());
+    afterAll(() => ferryman.close());
 
     const runner: SubagentRunner = { engine: "codex", instance_id: "codex", model: "gpt-6-luna", pick: { by: "auto", kind: "review" } };
     /** A delegation Auto routed on the company's Cloud; `meanwhile` runs before its child ends. */
@@ -474,46 +474,46 @@ describe("against a fake Caveman Cloud", () => {
           yield* auto.finish(`thread-${commandId}`, "completed");
         }).pipe(
           Effect.provide(layer.pipe(Layer.provide(NodeSqliteClient.layer({ filename: ":memory:" })))),
-          Effect.provideService(SubagentRouteLink, { url: caveman.url, fetch: globalThis.fetch, timeoutMs: 300 }),
+          Effect.provideService(SubagentRouteLink, { url: ferryman.url, fetch: globalThis.fetch, timeoutMs: 300 }),
         ),
       );
     beforeEach(() => {
       session = { cloud_url: "https://cloud.customer.example", gateway_url: link.url, access_token: "cave_login_fake", routing_key: "cave_router_company", routing_expires_at: "2099-01-01T00:00:00Z" };
       setRouterKey(makeRouterKey({ store: { load: async () => session, save: async () => {} }, credits: async () => undefined }));
       reply = (url) => (url === "/v1/route" ? { status: 200, body: { model: "gpt-6-luna", pool_id: "codex/gpt-6-luna", outcome_token: "tok-company" } } : { status: 202 });
-      caveman.seen.length = 0;
+      ferryman.seen.length = 0;
     });
     afterEach(() => setRouterKey(undefined));
 
-    test("a child's outcome goes back to the gateway that issued its token, and Caveman's gateway never sees the company's key", async () => {
+    test("a child's outcome goes back to the gateway that issued its token, and Ferryman's gateway never sees the company's key", async () => {
       const before = seen.length;
       await delegated("cmd-company", () => {});
       expect(seen.slice(before).map((s) => [s.url, s.auth, s.url === "/v1/route" ? undefined : s.body])).toEqual([
         ["/v1/route", "Bearer cave_router_company", undefined],
         ["/v1/route/outcomes", "Bearer cave_router_company", { outcome_token: "tok-company", outcome_kind: "completed" }],
       ]);
-      expect(caveman.seen).toEqual([]);
+      expect(ferryman.seen).toEqual([]);
     });
 
     test("a refused key re-minted for another gateway: the retry asks there, and the outcome goes back to that gateway", async () => {
       // The first gateway refuses the key; the re-mint's credential names the company Cloud's gateway.
       const credential = { get: async () => ({ key: "cave_router_reminted", url: link.url }), rejected: async () => {} };
-      const answer = await askRoute({ ...link, url: caveman.url, credential }, "cave_router_refused", body, targets);
+      const answer = await askRoute({ ...link, url: ferryman.url, credential }, "cave_router_refused", body, targets);
       expect(answer).toMatchObject({ kind: "pick", outcome: { token: "tok-company", url: link.url } });
-      expect(caveman.seen).toEqual(["/v1/route Bearer cave_router_refused"]);
+      expect(ferryman.seen).toEqual(["/v1/route Bearer cave_router_refused"]);
       expect(seen.at(-1)).toMatchObject({ url: "/v1/route", auth: "Bearer cave_router_reminted" });
     });
 
-    /** Run against Caveman's gateway as the link's default. */
+    /** Run against Ferryman's gateway as the link's default. */
     const onCompanyCloud = <A>(program: Effect.Effect<A, never, SubagentAuto>) =>
       Effect.runPromise(
         program.pipe(
           Effect.provide(layer.pipe(Layer.provide(NodeSqliteClient.layer({ filename: ":memory:" })))),
-          Effect.provideService(SubagentRouteLink, { url: caveman.url, fetch: globalThis.fetch, timeoutMs: 300 }),
+          Effect.provideService(SubagentRouteLink, { url: ferryman.url, fetch: globalThis.fetch, timeoutMs: 300 }),
         ),
       );
 
-    test("a key another delegation's refusal takes back while this one picks never goes to Caveman's gateway", async () => {
+    test("a key another delegation's refusal takes back while this one picks never goes to Ferryman's gateway", async () => {
       // The company gateway refuses the key; its re-mint is held open so this delegation asks inside that window.
       let minting!: () => void;
       const minted = new Promise<void>((resolve) => (minting = resolve));
@@ -534,27 +534,27 @@ describe("against a fake Caveman Cloud", () => {
       }));
       expect(answer).toEqual({ kind: "fallback", reason: "cloud_unlinked" });
       expect(seen.slice(before).map((s) => `${s.url} ${s.auth}`)).toEqual(["/v1/route Bearer cave_router_company"]);
-      expect(caveman.seen).toEqual([]);
+      expect(ferryman.seen).toEqual([]);
     });
 
     test("signed in to another Cloud while a delegation picks, the company's key never goes to that Cloud's gateway", async () => {
       const answer = await onCompanyCloud(Effect.gen(function* () {
         const auto = yield* SubagentAuto;
         const { key } = yield* auto.connected;
-        session = { cloud_url: "https://other.example", gateway_url: caveman.url, access_token: "cave_login_other", routing_key: "cave_router_other", routing_expires_at: "2099-01-01T00:00:00Z" };
+        session = { cloud_url: "https://other.example", gateway_url: ferryman.url, access_token: "cave_login_other", routing_key: "cave_router_other", routing_expires_at: "2099-01-01T00:00:00Z" };
         return yield* auto.ask(key!, body, targets);
       }));
       expect(answer).toEqual({ kind: "fallback", reason: "cloud_unlinked" });
-      expect(caveman.seen).toEqual([]);
+      expect(ferryman.seen).toEqual([]);
     });
 
     test("signed in to another Cloud before the child ends, its outcome goes nowhere and no key leaves for a gateway it is not for", async () => {
       const before = seen.length;
       await delegated("cmd-moved", () => {
-        session = { cloud_url: "https://other.example", gateway_url: caveman.url, access_token: "cave_login_other", routing_key: "cave_router_other", routing_expires_at: "2099-01-01T00:00:00Z" };
+        session = { cloud_url: "https://other.example", gateway_url: ferryman.url, access_token: "cave_login_other", routing_key: "cave_router_other", routing_expires_at: "2099-01-01T00:00:00Z" };
       });
       expect(seen.slice(before).map((s) => s.url)).toEqual(["/v1/route"]);
-      expect(caveman.seen).toEqual([]);
+      expect(ferryman.seen).toEqual([]);
     });
   });
 
@@ -569,6 +569,6 @@ describe("against a fake Caveman Cloud", () => {
         return { connected: yield* auto.connected, posted: seen.length - before };
       }).pipe(Effect.provide(layer.pipe(Layer.provide(NodeSqliteClient.layer({ filename: ":memory:" })))), Effect.provideService(SubagentRouteLink, link)),
     );
-    expect(result).toEqual({ connected: { key: undefined, caveman: undefined }, posted: 0 });
+    expect(result).toEqual({ connected: { key: undefined, ferryman: undefined }, posted: 0 });
   });
 });

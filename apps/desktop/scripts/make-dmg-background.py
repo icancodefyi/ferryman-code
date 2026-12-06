@@ -22,7 +22,7 @@ APP = (180, 190)           # the app icon's centre, as package.mjs places it
 APPLICATIONS = (460, 190)  # the Applications link's centre
 ICON = 128
 TUNIC = '#eb9e3d'
-CAPTION = 'Drag Caveman Code into Applications'
+CAPTION = 'Drag Ferryman Code into Applications'
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'resources')

@@ -1,15 +1,15 @@
 // The default engine and the full harness, live, on a real `node packages/runtime/src/bin.ts` in a scratch home: one
 // credential is the only thing connected, a chat is created with no engine named, and two turns of a small bug fix
 // run on it. `--via endpoint` connects an OpenAI-compatible endpoint of the person's own (Chat Completions, no model
-// named either); `--via credits` holds the key as Caveman credits with CAVEMAN_CREDITS_GATEWAY_URL at the relay
-// (the gateway's routes: OpenAI models on the Responses API) and New chats' model set to `caveman/openai/<model>`. A recording relay in front of the endpoint
+// named either); `--via credits` holds the key as Ferryman credits with FERRYMAN_CREDITS_GATEWAY_URL at the relay
+// (the gateway's routes: OpenAI models on the Responses API) and New chats' model set to `ferryman/openai/<model>`. A recording relay in front of the endpoint
 // keeps every request body (never its authorization header), so the evidence shows what the engine sent: the tools it
 // declared, the then_run and edits[] calls it made, and whether turn 2's first request continues turn 1's last one
 // byte for byte. Claude Agent is scripts/smoke-claude.mjs, so no login is read; the key is read from a file and only
 // ever goes to the endpoint.
 //
 //   node packages/runtime/scripts/engine-default-live.ts --base-url <OpenAI-compatible /v1> --key-file <file>
-//     --model <id> --engine-bin <caveman-engine> --out <dir> [--via endpoint|credits]
+//     --model <id> --engine-bin <ferryman-engine> --out <dir> [--via endpoint|credits]
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
@@ -84,7 +84,7 @@ log(`relay on 127.0.0.1:${relayPort} -> ${upstream}`);
 
 // ------------------------------------------------------------ scratch home and repository
 
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-engine-default-live-"));
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-engine-default-live-"));
 const home = path.join(scratch, "home");
 const runtimeHome = path.join(scratch, "runtime");
 const stateDir = path.join(runtimeHome, "userdata");
@@ -94,9 +94,9 @@ fs.chmodSync(fakeClaude, 0o755);
 fs.writeFileSync(path.join(stateDir, "settings.json"), JSON.stringify({ providerInstances: { claudeAgent: { driver: "claudeAgent", config: { binaryPath: fakeClaude } } } }));
 
 if (via === "credits") {
-  // Caveman credits as a runtime that turned them on holds them (written unsealed; the runtime seals it on first read).
-  const slot = createHash("sha256").update(`${"caveman".length}:cavemancaveman`).digest("hex");
-  fs.writeFileSync(path.join(stateDir, "secrets", `provider-auth-${slot}.bin`), JSON.stringify({ version: 2, providers: { caveman: { key } } }), { mode: 0o600 });
+  // Ferryman credits as a runtime that turned them on holds them (written unsealed; the runtime seals it on first read).
+  const slot = createHash("sha256").update(`${"ferryman".length}:ferrymanferryman`).digest("hex");
+  fs.writeFileSync(path.join(stateDir, "secrets", `provider-auth-${slot}.bin`), JSON.stringify({ version: 2, providers: { ferryman: { key } } }), { mode: 0o600 });
 }
 
 const repo = path.join(scratch, "slugs");
@@ -159,17 +159,17 @@ try {
     HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
     XDG_DATA_HOME: path.join(home, ".local", "share"),
-    CAVEMAN_CODE_HOME: runtimeHome,
-    CAVEMAN_CODE_NO_BROWSER: "1",
-    // The app's pinned caveman-engine, as the packaged app carries it in runtime/bin.
-    CAVEMAN_ENGINE_BIN: engineBin,
-    ...(via === "credits" ? { CAVEMAN_CREDITS_GATEWAY_URL: `http://127.0.0.1:${relayPort}` } : {}),
+    FERRYMAN_CODE_HOME: runtimeHome,
+    FERRYMAN_CODE_NO_BROWSER: "1",
+    // The app's pinned ferryman-engine, as the packaged app carries it in runtime/bin.
+    FERRYMAN_ENGINE_BIN: engineBin,
+    ...(via === "credits" ? { FERRYMAN_CREDITS_GATEWAY_URL: `http://127.0.0.1:${relayPort}` } : {}),
     GIT_AUTHOR_NAME: "live",
     GIT_AUTHOR_EMAIL: "live@example.invalid",
     GIT_COMMITTER_NAME: "live",
     GIT_COMMITTER_EMAIL: "live@example.invalid",
   };
-  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "CAVEMAN_PROXY_BIN", "CAVEMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "NODE_ENV", "CAVEMAN_ENGINE_REQUIRED"]) delete env[name];
+  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "FERRYMAN_PROXY_BIN", "FERRYMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "NODE_ENV", "FERRYMAN_ENGINE_REQUIRED"]) delete env[name];
   runtime = spawn(process.execPath, [bin, "--port", String(port)], { env, stdio: ["pipe", "pipe", "pipe"] });
   fs.writeFileSync(path.join(out, "runtime.pid"), String(runtime.pid));
   for (const stream of [runtime.stdout!, runtime.stderr!]) stream.on("data", (chunk) => {
@@ -181,17 +181,17 @@ try {
   const token = () => fs.readFileSync(path.join(stateDir, "session-protocol.token"), "utf8");
   const client = connect(`ws://127.0.0.1:${port}/session/v1`, token, () => {});
 
-  const engineSettings = () => client.call("settings.get", {}).then((s) => ({ default_engine: s.default_engine, default_engine_chosen: s.default_engine_chosen, caveman_model: s.engines.caveman?.model }));
+  const engineSettings = () => client.call("settings.get", {}).then((s) => ({ default_engine: s.default_engine, default_engine_chosen: s.default_engine_chosen, caveman_model: s.engines.ferryman?.model }));
   if (via === "credits") {
-    // Credits were held from the start: the Caveman engine could already run, so it was already the default.
+    // Credits were held from the start: the Ferryman engine could already run, so it was already the default.
     summary.settings_before = await engineSettings();
-    // Settings > General > New chats: the model a Caveman-engine chat starts on (the default engine is not touched).
-    await client.call("settings.set", { request_id: "s1", settings: { engines: { caveman: { model: `caveman/openai/${modelId}` } } } });
+    // Settings > General > New chats: the model a Ferryman-engine chat starts on (the default engine is not touched).
+    await client.call("settings.set", { request_id: "s1", settings: { engines: { ferryman: { model: `ferryman/openai/${modelId}` } } } });
   } else {
     summary.settings_before = await engineSettings();
     const added = await client.call("engine.account.add", {
       request_id: "a1",
-      engine: "caveman",
+      engine: "ferryman",
       provider: "custom-bench",
       key,
       endpoint: { name: "Bench proxy", base_url: `http://127.0.0.1:${relayPort}/v1`, models: [modelId] },

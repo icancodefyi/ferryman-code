@@ -48,7 +48,7 @@ export function Notices() {
       role={n.tone === "error" ? "alert" : "status"}
       className="fixed bottom-5 left-1/2 z-50 flex max-w-[560px] -translate-x-1/2 items-center gap-3 rounded-[12px] border border-border bg-popover py-1.5 pl-3 pr-1.5 text-[13px] shadow-overlay animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-snap"
     >
-      <Glyph name={n.tone === "error" ? "state-failed" : "engine-caveman"} />
+      <Glyph name={n.tone === "error" ? "state-failed" : "engine-ferryman"} />
       <span className={cn("min-w-0 py-1", n.tone === "error" ? "text-destructive" : "text-foreground")}>{n.text}</span>
       {n.action ? (
         <Button size="sm" variant="secondary" onClick={() => (n.action!.run(), setNotice(null))}>
@@ -74,7 +74,7 @@ export const runPath = (id: string, runId: string) => `/automations/${encodeURIC
 /** The text Build with agent types into a new chat, after the automations skill: the person finishes the sentence. */
 export const DESCRIBE_TEXT = "Write an automation for this project that ";
 /** The text "New agent" types into a new chat, after the automations skill (it writes agent files too). */
-export const DESCRIBE_AGENT_TEXT = "Write an agent for this project, one file in .caveman/agents/, that ";
+export const DESCRIBE_AGENT_TEXT = "Write an agent for this project, one file in .ferryman/agents/, that ";
 
 /** The Cloud this runtime signs in to: where console links go. */
 export function useConsoleBase(): string {
@@ -83,8 +83,8 @@ export function useConsoleBase(): string {
 
 /** Why a Cloud action didn't happen, in one sentence that says what to do. */
 export function cloudProblem(e: unknown): string {
-  if (notServed(e)) return "This version of Relay can't reach Cloud automations yet. Update it, then try again.";
-  if (signedOut(e)) return "Caveman needs you to sign in again.";
+  if (notServed(e)) return "This version of Ferryman can't reach Cloud automations yet. Update it, then try again.";
+  if (signedOut(e)) return "Ferryman needs you to sign in again.";
   return message(e);
 }
 
@@ -271,12 +271,12 @@ export function useActions() {
         const agents = named.flatMap((g) => {
           const t = types.find((x) => x.name === g.name);
           if (t && t.source !== "project") return [];
-          return t?.path ? [t.path] : g.from?.startsWith("agents/") ? [`.caveman/${g.from}`] : t ? [agentPath(g.name)] : [];
+          return t?.path ? [t.path] : g.from?.startsWith("agents/") ? [`.ferryman/${g.from}`] : t ? [agentPath(g.name)] : [];
         });
         const read = async (path: string) => ({ path, text: (await c.call("automation.file_read", { project_id: checkoutOf(a), path })).text });
         const list = [await read(a.path), ...(await Promise.all([...new Set(agents)].map((p) => read(p).catch(() => null)))).filter((f) => f !== null)];
         // A second time, the branch and its chat from the first: the new commit lands on the same pull request.
-        const branch = `caveman/automation-${ref.name}`;
+        const branch = `ferryman/automation-${ref.name}`;
         const open = getRuntime().workspaces.find((w) => w.projectId === a.project_id && w.branch === branch && w.state !== "archived");
         let id = open?.id;
         if (!id) {
@@ -313,7 +313,7 @@ export function useActions() {
     describeAgent: (projectId: string | null) => startDescribing(projectId, DESCRIBE_AGENT_TEXT),
 
     /**
-     * Deploy to Cloud: the project's `.caveman/` files go to Cloud, which keeps the `host: cloud` ones as automations.
+     * Deploy to Cloud: the project's `.ferryman/` files go to Cloud, which keeps the `host: cloud` ones as automations.
      * What Cloud made of each (its revision, held for approval or not, what changed) stays on the page; a new
      * webhook's URL and secret show once, and only in memory. True when sent.
      */

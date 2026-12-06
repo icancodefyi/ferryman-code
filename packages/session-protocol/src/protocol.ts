@@ -1,5 +1,5 @@
 // Session Protocol v1: the wire contract between clients (web, desktop,
-// `caveman code`, Cloud's relay) and the runtime on a computer.
+// `ferryman code`, Cloud's relay) and the runtime on a computer.
 // Semantics live in ../README.md. Every key on the wire is snake_case.
 // Within v1 only additive changes: new methods, new event types, new
 // optional fields. Clients ignore event types and fields they do not know.
@@ -44,7 +44,7 @@ export const RefOrCheckpoint = Schema.String.check(
 ).annotate({ identifier: "RefOrCheckpoint" });
 
 export const EngineId = Schema.Union([
-  Schema.Literals(["caveman", "claude-agent", "codex"]),
+  Schema.Literals(["ferryman", "claude-agent", "codex"]),
   // T3 Code harnesses (packages/provider-<id>): one engine per driver, its accounts the driver's instances.
   Schema.Literals(["cursor", "opencode", "muse", "grok", "pi", "antigravity"]),
   Schema.TemplateLiteral(["acp:", Schema.String]),
@@ -70,7 +70,7 @@ export const SecretName = Schema.String.check(Schema.isPattern(SECRET_NAME_PATTE
 /**
  * A repository's secret as clients see it: never its value. Secrets belong to
  * the repository, not a computer: `repository` is `host/owner/name` from the
- * checkout's origin (the key Caveman Cloud stores them under, so every
+ * checkout's origin (the key Ferryman Cloud stores them under, so every
  * computer working on it gets the same names), or `local:<path>` for a
  * repository with no origin. The runtime injects them into every process it
  * starts for that repository and scrubs them from everything bound for a
@@ -118,7 +118,7 @@ export type SubagentRole = typeof SubagentRole.Type;
 
 /**
  * What the runtime's task classifier (ask_r4, runtime/src/askModel) reads a task as, from its words alone: the
- * eight classes Caveman Cloud's router uses. Settings > Subagents pins a model per kind, for delegated agents and,
+ * eight classes Ferryman Cloud's router uses. Settings > Subagents pins a model per kind, for delegated agents and,
  * with new_chat_by_task, for new chats.
  */
 export const TaskKind = Schema.Literals([
@@ -135,7 +135,7 @@ export type TaskKind = typeof TaskKind.Type;
 
 /**
  * Who runs a delegated agent and who chose it. `pick.by`: the lead named the harness or model,
- * the person's pin for the role (Settings > Subagents, or the agent type's own model), Caveman Cloud's
+ * the person's pin for the role (Settings > Subagents, or the agent type's own model), Ferryman Cloud's
  * Auto, or the lead's selection. `fallback`: Auto was on but could not answer (not paying, Cloud
  * not linked, an error or timeout, or routing paused for quota), so the lead's selection ran.
  */
@@ -153,7 +153,7 @@ export const SubagentRunner = Schema.Struct({
     /** The kind of task the classifier read the brief as, when that kind's pin (subagent_task_pins) picked it. */
     task: optionalKey(TaskKind),
     fallback: optionalKey(Schema.Literals(["not_paying", "cloud_unlinked", "cloud_error", "quota"])),
-    /** How many connected options (account × model) Auto sent Caveman Cloud to pick from. */
+    /** How many connected options (account × model) Auto sent Ferryman Cloud to pick from. */
     options: optionalKey(Count),
   }),
 }).annotate({ identifier: "SubagentRunner" });
@@ -236,7 +236,7 @@ export type PullRequest = typeof PullRequest.Type;
 /**
  * How to serve what a chat built, from its own checkout (its agent's register_preview), so the person can try it in
  * their browser with one click (workspace.preview.open). `command` runs in the chat's worktree on the chat's own port:
- * `{port}` in it, and PORT and CAVEMAN_PORT, say which. The runtime owns the server it starts: one per chat, stopped
+ * `{port}` in it, and PORT and FERRYMAN_PORT, say which. The runtime owns the server it starts: one per chat, stopped
  * when it sits idle, when the chat is archived, and when the runtime quits, as a whole process group.
  */
 export const WorkspacePreview = Schema.Struct({
@@ -315,7 +315,7 @@ export const WorkspaceCheckout = Schema.Struct({
   name: Schema.String,
   /** Where the source is, as Workspace.repo says it for the primary. */
   repo: Repo,
-  /** Its repository on its git host, when it has one: what Caveman Cloud and a pull request know it by. */
+  /** Its repository on its git host, when it has one: what Ferryman Cloud and a pull request know it by. */
   repository: optionalKey(RepositoryLink),
   /** Empty for a plain folder. */
   base_ref: Schema.String,
@@ -387,7 +387,7 @@ export const Workspace = Schema.Struct({
    * (a client then reads `status`, as it did).
    */
   builder: optionalKey(BuilderState),
-  /** Ports allocated to this workspace from .caveman/computer.toml [run].ports, by name. */
+  /** Ports allocated to this workspace from .ferryman/computer.toml [run].ports, by name. */
   ports: optionalKey(Schema.Record(Schema.String, Count)),
   /**
    * Absolute worktree root, only for This Mac (Copy absolute path, Reveal in
@@ -442,13 +442,13 @@ export const Workspace = Schema.Struct({
   /** Done, snoozed, pinned and read: kept by the runtime, never bumping `updated_at`. */
   inbox: optionalKey(WorkspaceInbox),
   /**
-   * An outside agent started this chat through `caveman-code mcp`:
-   * its name, as Settings > Caveman MCP lists it. Absent for the person's own chats.
+   * An outside agent started this chat through `ferryman-code mcp`:
+   * its name, as Settings > Ferryman MCP lists it. Absent for the person's own chats.
    */
   started_by: optionalKey(Schema.Struct({ agent: Schema.String })),
   /**
    * The chat on another of the person's Macs whose mail this chat's latest turn runs (`mac:` mail, docs/agent-messaging.md):
-   * its session in Caveman Cloud. That chat tells the person about the work; this one stays quiet. Absent otherwise.
+   * its session in Ferryman Cloud. That chat tells the person about the work; this one stays quiet. Absent otherwise.
    */
   asked_by_session_id: optionalKey(Id),
   /**
@@ -459,7 +459,7 @@ export const Workspace = Schema.Struct({
   epoch: optionalKey(Count),
   /** The cursor of the session's newest event, as of this answer. */
   head: optionalKey(Cursor),
-  /** How far Caveman Cloud's copy of the journal stands (its last cursor in `epoch`); null when this chat does not sync. */
+  /** How far Ferryman Cloud's copy of the journal stands (its last cursor in `epoch`); null when this chat does not sync. */
   synced_through: optionalKey(Schema.NullOr(Cursor)),
   created_at: IsoDateTime,
   updated_at: IsoDateTime,
@@ -497,7 +497,7 @@ export type ProjectAction = typeof ProjectAction.Type;
 
 /**
  * One source of a project (Project.sources): a repository, or on a Mac a plain folder. A source belongs to one
- * project. Only a repository on a git host Caveman Cloud can fetch goes to a Cloud computer.
+ * project. Only a repository on a git host Ferryman Cloud can fetch goes to a Cloud computer.
  */
 export const ProjectSource = Schema.Struct({
   /** repo: a git repository. folder: a plain folder on this Mac, in no repository; it never leaves this Mac. */
@@ -580,7 +580,7 @@ export const Project = Schema.Struct({
   /**
    * Paths hidden from file search, @ mentions, the file panel and the agents'
    * file tools, in gitignore syntax, on top of the repository's committed
-   * .cavemanignore. Hidden, not secured: a shell command can still read them.
+   * .ferrymanignore. Hidden, not secured: a shell command can still read them.
    */
   ignorePaths: optionalKey(Strings),
   /** Permissions for its new chats, over Settings.default_access; absent = the environment default. */
@@ -593,12 +593,12 @@ export const Project = Schema.Struct({
    * EngineId. A configured Auto gives way to it too; default_models and Settings come first otherwise.
    */
   engine_default_models: optionalKey(Schema.Record(Schema.String, Schema.String)),
-  /** The user's own actions for this repository, private to this computer; the team's are in .caveman/actions.toml (actions.list). */
+  /** The user's own actions for this repository, private to this computer; the team's are in .ferryman/actions.toml (actions.list). */
   actions: optionalKey(Schema.Array(ProjectAction)),
   /**
    * The repositories that share its plugins: everyone working in any of them
    * gets the plugins installed for the project. Its own `repository` first.
-   * Kept in Caveman Cloud when signed in (a repository belongs to at most one
+   * Kept in Ferryman Cloud when signed in (a repository belongs to at most one
    * project there), else on this computer.
    */
   repos: optionalKey(Schema.Array(RepositoryLink)),
@@ -652,7 +652,7 @@ export const ProjectCandidate = Schema.Struct({
 }).annotate({ identifier: "ProjectCandidate" });
 export type ProjectCandidate = typeof ProjectCandidate.Type;
 
-/** Where the runtime's GitHub login comes from: Caveman Cloud's lease, this computer's `gh`, or GH_TOKEN in its environment. */
+/** Where the runtime's GitHub login comes from: Ferryman Cloud's lease, this computer's `gh`, or GH_TOKEN in its environment. */
 export const GitHubLoginSource = Schema.Literals(["cloud", "gh", "env"]);
 export type GitHubLoginSource = typeof GitHubLoginSource.Type;
 
@@ -689,7 +689,7 @@ export const Session = Schema.Struct({
   mode: optionalKey(SessionMode),
   /** The permissions it runs with; absent on a session from before the runtime reported them. */
   access: optionalKey(AccessMode),
-  /** Moves (ADR 0126): it copies its history to Caveman Cloud after each turn, so it can continue on another computer. */
+  /** Moves (ADR 0126): it copies its history to Ferryman Cloud after each turn, so it can continue on another computer. */
   follow: optionalKey(Schema.Literal(true)),
   /** Moves: the runtime it last moved here from (Continue on This Mac goes back to it). */
   moved_from: optionalKey(Schema.Struct({ runtime_id: Id })),
@@ -729,7 +729,7 @@ const UsageLimits = Schema.Array(
 export const ConnectionKind = Schema.Literals(["claude_plan", "chatgpt_plan", "copilot", "supergrok", "api_key", "gateway"]).annotate({ identifier: "ConnectionKind" });
 export type ConnectionKind = typeof ConnectionKind.Type;
 
-/** An account that is a connection kept in Caveman Cloud, as Cloud last said it. Never a credential. */
+/** An account that is a connection kept in Ferryman Cloud, as Cloud last said it. Never a credential. */
 export const AccountConnection = Schema.Struct({
   kind: ConnectionKind,
   /**
@@ -740,7 +740,7 @@ export const AccountConnection = Schema.Struct({
   used_up_until: optionalKey(IsoDateTime),
   /** When it ends (a Claude plan's token lasts a year): clients ask to reconnect a month before. */
   expires_at: optionalKey(IsoDateTime),
-  /** This Caveman Cloud switched connections of this kind off: it is listed and not used. */
+  /** This Ferryman Cloud switched connections of this kind off: it is listed and not used. */
   off: optionalKey(Schema.Literal(true)),
 }).annotate({ identifier: "AccountConnection" });
 export type AccountConnection = typeof AccountConnection.Type;
@@ -758,7 +758,7 @@ export const EngineAccount = Schema.Struct({
   /** The account new chats on this engine run on. */
   active: Schema.Boolean,
   /**
-   * Where the account works. `everywhere`: a connection kept sealed in Caveman Cloud, which runs this engine on this
+   * Where the account works. `everywhere`: a connection kept sealed in Ferryman Cloud, which runs this engine on this
    * computer and on every Cloud computer of the person's. `cloud`: such a connection that this computer does not run
    * on (it serves their Cloud computers). `this_mac`: a login or key kept on this computer only. Absent from a
    * runtime before connections: this computer.
@@ -766,7 +766,7 @@ export const EngineAccount = Schema.Struct({
   where: optionalKey(Schema.Literals(["everywhere", "cloud", "this_mac"])),
   /** An `everywhere` or `cloud` account's state. */
   connection: optionalKey(AccountConnection),
-  /** Caveman engine: whose key it is (engine.providers id). */
+  /** Ferryman engine: whose key it is (engine.providers id). */
   provider: optionalKey(Schema.String),
   health: optionalKey(KeyHealth),
   /** Two or three letters that tell this account apart wherever its agents show (engine.account.tag). */
@@ -778,7 +778,7 @@ export type EngineAccount = typeof EngineAccount.Type;
 
 export const EngineDescriptor = Schema.Struct({
   id: EngineId,
-  /** "Caveman", "Claude Agent", "Codex", or the ACP agent's name. */
+  /** "Ferryman", "Claude Agent", "Codex", or the ACP agent's name. */
   label: Schema.String,
   capabilities: Schema.Struct({
     structured: Schema.Boolean,
@@ -801,7 +801,7 @@ export const EngineDescriptor = Schema.Struct({
     /** A turn of just `/compact` compacts the engine's own context (Claude Agent's /compact, Codex's thread/compact). */
     compact: optionalKey(Schema.Boolean),
     /**
-     * Its Anthropic and OpenAI traffic goes through the app's caveman-proxy, compression on (OpenCode:
+     * Its Anthropic and OpenAI traffic goes through the app's ferryman-proxy, compression on (OpenCode:
      * those two providers on OpenCode 2; its others go direct). False: the harness talks only to its
      * vendor's own service (Cursor, Muse), so nothing on this computer can shorten it.
      */
@@ -833,7 +833,7 @@ export const EngineDescriptor = Schema.Struct({
   ),
   /**
    * The model a new chat starts on when neither its project (Project.default_models) nor Settings > General
-   * (Settings.engines[id].model) names one: Auto while Caveman can route this engine, else the engine's own default.
+   * (Settings.engines[id].model) names one: Auto while Ferryman can route this engine, else the engine's own default.
    * Clients apply the project and the setting first, as workspace.create does.
    */
   default_model: optionalKey(Schema.String),
@@ -855,9 +855,9 @@ export const EngineDescriptor = Schema.Struct({
     /**
      * This engine's plan can be connected once for every computer (README: Sign in once): Claude Agent's Claude plan,
      * Codex's ChatGPT plan. `available`: engine.account.add `everywhere` connects it from this computer. `off`: this
-     * Caveman Cloud switched that kind off, so the engine runs on this computer's own login. `manage`: connected and
+     * Ferryman Cloud switched that kind off, so the engine runs on this computer's own login. `manage`: connected and
      * removed from the person's own device (a Cloud computer takes no sign-in). Absent: this computer is not signed in
-     * to Caveman, or the engine has no such connection; everything is as before connections.
+     * to Ferryman, or the engine has no such connection; everything is as before connections.
      */
     everywhere: optionalKey(Schema.Literals(["available", "off", "manage"])),
     /**
@@ -886,11 +886,11 @@ export const EngineCommand = Schema.Struct({
 }).annotate({ identifier: "EngineCommand" });
 export type EngineCommand = typeof EngineCommand.Type;
 
-/** A provider the Caveman engine takes (engine.providers): what Models & keys needs to add its key. */
+/** A provider the Ferryman engine takes (engine.providers): what Models & keys needs to add its key. */
 export const EngineProvider = Schema.Struct({
   id: Schema.String,
   label: Schema.String,
-  /** featured and more: catalog providers; local: endpoint presets (Ollama, LM Studio, Ollama Cloud); credits: Caveman credits (Settings > Account). */
+  /** featured and more: catalog providers; local: endpoint presets (Ollama, LM Studio, Ollama Cloud); credits: Ferryman credits (Settings > Account). */
   group: Schema.Literals(["featured", "more", "local", "credits"]),
   /** Where Models & keys lists a featured provider or preset. A subscription sign-in (sign_in_plan) also shows under Subscriptions. */
   section: optionalKey(Schema.Literals(["keys", "plans", "gateways"])),
@@ -930,7 +930,7 @@ export const EngineProvider = Schema.Struct({
 export type EngineProvider = typeof EngineProvider.Type;
 
 /**
- * A provider the Caveman engine's web tools take a person's own key for: the web_search
+ * A provider the Ferryman engine's web tools take a person's own key for: the web_search
  * providers, and Firecrawl, which reads the pages web_fetch can't on its own.
  */
 export const WebSearchProvider = Schema.Literals(["brave", "perplexity", "exa", "keenable", "firecrawl"]).annotate({ identifier: "WebSearchProvider" });
@@ -938,7 +938,7 @@ export type WebSearchProvider = typeof WebSearchProvider.Type;
 
 /**
  * Each web provider's key (set or not, its last four characters, and whether the provider refused it at search or
- * read time), whether Caveman credits are on, and whether Firecrawl Local is installed on the runtime's computer
+ * read time), whether Ferryman credits are on, and whether Firecrawl Local is installed on the runtime's computer
  * (web_fetch then reads pages with it; absent from older runtimes).
  */
 export const WebKeys = Schema.Struct({
@@ -1105,7 +1105,7 @@ export const PluginInfo = Schema.Struct({
   unmeasured_servers: optionalKey(Strings),
   /** Per MCP server that has listed its tools through the hub: their schemas at 4 bytes a token, an estimate. */
   server_idle_tokens_estimate: optionalKey(Schema.Record(Schema.String, Count)),
-  /** Its MCP servers that speak SSE: only Claude Agent and ACP agents reach those (Codex and the Caveman engine have no SSE). */
+  /** Its MCP servers that speak SSE: only Claude Agent and ACP agents reach those (Codex and the Ferryman engine have no SSE). */
   sse_servers: optionalKey(Strings),
   /**
    * Each hook in the plugin's hooks/hooks.json and its manifest's `hooks`, as
@@ -1235,7 +1235,7 @@ export const PluginDetail = Schema.Struct({
       unavailable: optionalKey(Schema.String),
       /** A shared install's server: the sign-in in use is the team's account an admin connected, not the person's own. */
       shared: optionalKey(Schema.Boolean),
-      /** Who connected the team's account, as Caveman Cloud names them. */
+      /** Who connected the team's account, as Ferryman Cloud names them. */
       shared_by: optionalKey(Schema.String),
     }),
   ),
@@ -1243,7 +1243,7 @@ export const PluginDetail = Schema.Struct({
   rules: Strings,
   /** Which of its parts reach each engine. */
   engines: Schema.Array(Schema.Struct({ engine: EngineId, gets: Strings, misses: Strings })),
-  /** Where it comes from: a git URL at a commit, a folder, or the Caveman catalog. */
+  /** Where it comes from: a git URL at a commit, a folder, or the Ferryman catalog. */
   source: Schema.String,
   commit: optionalKey(Schema.String),
 }).annotate({ identifier: "PluginDetail" });
@@ -1255,12 +1255,12 @@ export const MarketplaceInfo = Schema.Struct({
   name: Schema.String,
   display_name: Schema.String,
   /**
-   * caveman: shipped in the app. team: added by your org in Caveman Cloud.
+   * ferryman: shipped in the app. team: added by your org in Ferryman Cloud.
    * personal: ~/.agents/plugins/marketplace.json. repo: declared by the open
    * repository. added: a git repository or folder you added.
    */
-  kind: Schema.Literals(["caveman", "team", "personal", "repo", "added"]),
-  /** A git URL, an absolute folder path, or `caveman` for the built-in catalog. */
+  kind: Schema.Literals(["ferryman", "team", "personal", "repo", "added"]),
+  /** A git URL, an absolute folder path, or `ferryman` for the built-in catalog. */
   source: Schema.String,
   /** A git marketplace: the branch, tag or commit Update follows; absent means HEAD. */
   ref: optionalKey(Schema.String),
@@ -1272,7 +1272,7 @@ export const MarketplaceInfo = Schema.Struct({
   problems: Strings,
   /**
    * Whether a project or team install of its plugins reaches teammates: yes
-   * (the Caveman catalog, a team marketplace), add_to_team (a git marketplace
+   * (the Ferryman catalog, a team marketplace), add_to_team (a git marketplace
    * only this person has: an org admin installs with `add_to_team`, which adds
    * it to the team first), no (a folder on this computer).
    */
@@ -1406,7 +1406,7 @@ const SubagentSettings = Schema.Struct({
   /** Delegated agents working at once under one chat (1-64). Default 8. */
   subagent_max_concurrent: optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 64 }))),
   /**
-   * auto: Caveman Cloud picks the harness and model from what is connected, by the agent's role; without a
+   * auto: Ferryman Cloud picks the harness and model from what is connected, by the agent's role; without a
    * linked Cloud (or when it can't answer) it runs as auto-by-role. auto-by-role: the person's role pin or agent
    * type model wins, else agents inherit the lead's selection. Default auto.
    */
@@ -1604,7 +1604,7 @@ const ReviewSettings = Schema.Struct({
   review_chat_tldr: optionalKey(Schema.Boolean),
   /**
    * A pull request a chat here opens gets its guide as one comment on the host, edited as the guide is rewritten,
-   * so reviewers without Caveman Code read it there (pr.post_guide posts one by hand). Default on.
+   * so reviewers without Ferryman Code read it there (pr.post_guide posts one by hand). Default on.
    */
   review_post: optionalKey(Schema.Boolean),
   /** The model that writes guides; null (patch) or absent = Auto: the cheapest guide model, a subscription before a key. */
@@ -1690,7 +1690,7 @@ export const MemoryStatus = Schema.Struct({
 export const AgentTypeInfo = Schema.Struct({
   name: Schema.String,
   description: Schema.String,
-  /** builtin: investigator, builder, reviewer. user: ~/.caveman/agents. plugin: an enabled plugin. project: the project's .caveman/agents or .claude/agents. */
+  /** builtin: investigator, builder, reviewer. user: ~/.ferryman/agents. plugin: an enabled plugin. project: the project's .ferryman/agents or .claude/agents. */
   source: Schema.Literals(["builtin", "user", "plugin", "project"]),
   model: optionalKey(Schema.String),
   tools: optionalKey(Strings),
@@ -1698,7 +1698,7 @@ export const AgentTypeInfo = Schema.Struct({
   engine: optionalKey(EngineId),
   /** The values it decides (its final `decision:` line), which automation steps branch on. */
   decides: optionalKey(Strings),
-  /** Its file, repo-relative for project agents (`.caveman/agents/<name>.md`); absent for built-ins. */
+  /** Its file, repo-relative for project agents (`.ferryman/agents/<name>.md`); absent for built-ins. */
   path: optionalKey(Schema.String),
 }).annotate({ identifier: "AgentTypeInfo" });
 export type AgentTypeInfo = typeof AgentTypeInfo.Type;
@@ -1769,11 +1769,11 @@ export const ChiefModelPick = Schema.Struct({ engine: Schema.String, model: Sche
 export type ChiefModelPick = typeof ChiefModelPick.Type;
 
 /**
- * A Chief's pixel character, from the mascot cast (the app's ui mascot/cast.ts): caveman, cavewoman, elder, kid,
+ * A Chief's pixel character, from the mascot cast (the app's ui mascot/cast.ts): ferryman, cavewoman, elder, kid,
  * one of the animals (mammoth to petrock, the CastCharacter list), or `custom:<id>` for a companion someone made. `tone`: its skin (the animals show none).
  */
 export const ChiefAvatar = Schema.Struct({
-  character: Schema.String.check(Schema.isPattern(/^(caveman|cavewoman|elder|kid|mammoth|sabertooth|wolf|bear|rhino|sloth|glyptodon|bison|elk|boar|beaver|owl|bat|dino|trike|ptero|petrock|custom:[a-z0-9][a-z0-9-]{0,39})$/)),
+  character: Schema.String.check(Schema.isPattern(/^(ferryman|cavewoman|elder|kid|mammoth|sabertooth|wolf|bear|rhino|sloth|glyptodon|bison|elk|boar|beaver|owl|bat|dino|trike|ptero|petrock|custom:[a-z0-9][a-z0-9-]{0,39})$/)),
   tone: Schema.Literals(["light", "medium-light", "medium", "medium-dark", "dark"]),
 }).annotate({ identifier: "ChiefAvatar" });
 export type ChiefAvatar = typeof ChiefAvatar.Type;
@@ -2085,7 +2085,7 @@ export type DictationConnect = typeof DictationConnect.Type;
 /** Whether you can call the Chief now (chief.get `voice`), and with what. Never a cost. */
 export const ChiefVoice = Schema.Struct({
   /**
-   * ready; no_key: neither Caveman credits nor a key of the person's own for the voice engine (Settings > Chief >
+   * ready; no_key: neither Ferryman credits nor a key of the person's own for the voice engine (Settings > Chief >
    * Calls); cap: today's limit is reached; off: no calls on this runtime.
    */
   state: Schema.Literals(["ready", "no_key", "cap", "off"]),
@@ -2099,11 +2099,11 @@ export const ChiefVoice = Schema.Struct({
   voices: Schema.Array(Schema.Struct({ id: Schema.String, label: Schema.String, hint: Schema.String })),
   /** A stored key's last four characters, when there is one. */
   key_hint: optionalKey(Schema.String),
-  /** Who pays for calls and dictation: key, the person's own key for the engine; credits, their Caveman credits (Cloud runs the engine). Absent: nothing does. */
+  /** Who pays for calls and dictation: key, the person's own key for the engine; credits, their Ferryman credits (Cloud runs the engine). Absent: nothing does. */
   paid_by: optionalKey(Schema.Literals(["key", "credits"])),
   /**
-   * Caveman credits, when the person has them and no key of their own here. on: calls and dictation run on them
-   * (Caveman Cloud relays the engine on Caveman's key). unavailable: Cloud answered that it doesn't offer voice on
+   * Ferryman credits, when the person has them and no key of their own here. on: calls and dictation run on them
+   * (Ferryman Cloud relays the engine on Ferryman's key). unavailable: Cloud answered that it doesn't offer voice on
    * credits yet, so `state` is no_key until the runtime restarts or the person signs in again. Absent: their own key
    * pays, or they have no credits.
    */
@@ -2117,7 +2117,7 @@ export type ChiefVoice = typeof ChiefVoice.Type;
 export const ComputerApp = Schema.Struct({ name: Schema.String, bundle_id: optionalKey(Schema.String) }).annotate({ identifier: "ComputerApp" });
 export type ComputerApp = typeof ComputerApp.Type;
 
-/** A macOS privacy permission Caveman Code holds or lacks (System Settings > Privacy & Security). */
+/** A macOS privacy permission Ferryman Code holds or lacks (System Settings > Privacy & Security). */
 export const ComputerPermission = Schema.Literals(["granted", "denied", "unknown"]).annotate({ identifier: "ComputerPermission" });
 
 /**
@@ -2130,7 +2130,7 @@ export const ComputerAccess = Schema.Struct({
   reason: optionalKey(Schema.String),
   accessibility: ComputerPermission,
   screen_recording: ComputerPermission,
-  /** Apps no agent may use, whatever is allowed: terminals, password managers, Caveman Code itself, macOS security prompts. */
+  /** Apps no agent may use, whatever is allowed: terminals, password managers, Ferryman Code itself, macOS security prompts. */
   blocked: Strings,
   /** The agent-desktop version that runs computer use here. */
   version: optionalKey(Schema.String),
@@ -2140,8 +2140,8 @@ export type ComputerAccess = typeof ComputerAccess.Type;
 export const Settings = Schema.Struct({
   /**
    * The engine new chats, the Chief's chats and new automations start on. Until the person chooses one
-   * (default_engine_chosen), the runtime's own: the Caveman engine wherever it can run on this computer (an API key,
-   * a sign-in, Caveman credits or an endpoint it runs on is connected), else Claude Agent.
+   * (default_engine_chosen), the runtime's own: the Ferryman engine wherever it can run on this computer (an API key,
+   * a sign-in, Ferryman credits or an endpoint it runs on is connected), else Claude Agent.
    */
   default_engine: EngineId,
   /**
@@ -2170,11 +2170,11 @@ export const Settings = Schema.Struct({
   model_defaults: optionalKey(Schema.Record(Schema.String, ModelStart)),
   /** Remote control: this runtime keeps its Cloud link open so the user's other devices reach it. Absent = off. */
   remote_control: optionalKey(Schema.Boolean),
-  /** Caveman Cloud's app origin for Remote control's sign-in. Absent = https://app.caveman.so; a local stack sets http://127.0.0.1:<port>. */
+  /** Ferryman Cloud's app origin for Remote control's sign-in. Absent = https://app.caveman.so; a local stack sets http://127.0.0.1:<port>. */
   cloud_url: optionalKey(Schema.String),
-  /** True when CAVEMAN_CLOUD_URL pins cloud_url (an IT team's choice): Settings shows it, settings.set cannot change it. Absent = not pinned. */
+  /** True when FERRYMAN_CLOUD_URL pins cloud_url (an IT team's choice): Settings shows it, settings.set cannot change it. Absent = not pinned. */
   cloud_url_managed: optionalKey(Schema.Boolean),
-  /** A Caveman co-author trailer on commits and a "Made with Caveman Code" footer on pull requests. Absent = on. */
+  /** A Ferryman co-author trailer on commits and a "Made with Ferryman Code" footer on pull requests. Absent = on. */
   git_co_author: optionalKey(Schema.Boolean),
   /** Absent = default. */
   text_size: optionalKey(TextSize),
@@ -2184,7 +2184,7 @@ export const Settings = Schema.Struct({
   density: optionalKey(Density),
   /** Absent = enter. */
   send_shortcut: optionalKey(SendShortcut),
-  /** A built-in theme id ("catppuccin-mocha") or a custom theme's id. Absent = the Caveman look. */
+  /** A built-in theme id ("catppuccin-mocha") or a custom theme's id. Absent = the Ferryman look. */
   color_theme: optionalKey(Schema.String),
   /** Imported themes, kept with the runtime so every client of it has them. */
   custom_themes: optionalKey(CustomThemes),
@@ -2194,7 +2194,7 @@ export const Settings = Schema.Struct({
    */
   cursor_keychain_usage: optionalKey(Schema.Boolean),
   /**
-   * After a completed Caveman engine, Claude Agent or Codex turn, the engine guesses the person's next message: the empty composer
+   * After a completed Ferryman engine, Claude Agent or Codex turn, the engine guesses the person's next message: the empty composer
    * shows it and Tab takes it. Each guess is one more request carrying the whole chat, on the engine's plan. Absent = off.
    */
   prompt_suggestions: optionalKey(Schema.Boolean),
@@ -2203,20 +2203,20 @@ export const Settings = Schema.Struct({
   /** A failed Cloud build starts the setup chat by itself (it proposes; a person publishes). Default on. */
   cloud_auto_fix: optionalKey(Schema.Boolean),
   /**
-   * Moves (ADR 0126): Caveman-engine chats copy their history and work in progress to Caveman Cloud after each turn
+   * Moves (ADR 0126): Ferryman-engine chats copy their history and work in progress to Ferryman Cloud after each turn
    * and move to a Cloud computer when the lid closes. Absent = not asked yet: on where this account has Cloud
    * computers, but nothing is copied until the person answers the chat's one-time notice (Keep on sets true).
    */
   move_to_cloud: optionalKey(Schema.Boolean),
   /**
-   * Sync (Caveman Cloud ADR 0135): this Mac's chats, every engine's, copy to Caveman Cloud as they run, so the person's
+   * Sync (Ferryman Cloud ADR 0135): this Mac's chats, every engine's, copy to Ferryman Cloud as they run, so the person's
    * other devices list and read them while this Mac sleeps. Absent = not asked yet: on where cloud.status `sync.available`,
    * but nothing is copied until the person answers the one-time notice. A Cloud computer's chats always sync.
    */
   sync_chats: optionalKey(Schema.Boolean),
   /**
-   * Claude Agent and Codex chats move to a Cloud computer when the lid closes, as Caveman chats do, running there on
-   * the person's Cloud login for that engine (a key in Caveman Cloud's vault, or a sign-in made on a Cloud computer).
+   * Claude Agent and Codex chats move to a Cloud computer when the lid closes, as Ferryman chats do, running there on
+   * the person's Cloud login for that engine (a key in Ferryman Cloud's vault, or a sign-in made on a Cloud computer).
    * Absent = on wherever that login exists; false keeps them on this Mac (the lid pauses them). Moving one by hand
    * (Move to) needs no setting.
    */
@@ -2366,9 +2366,9 @@ export const McpServerInfo = Schema.Struct({
   /** For a server that signs in: whether the runtime has a working sign-in. */
   status: optionalKey(Schema.Literals(["connected", "needs_sign_in", "signing_in", "error"])),
   problem: optionalKey(Schema.String),
-  /** Who holds a working sign-in: Caveman Cloud (it works on Cloud computers too) or only this computer. */
+  /** Who holds a working sign-in: Ferryman Cloud (it works on Cloud computers too) or only this computer. */
   held_by: optionalKey(Schema.Literals(["cloud", "this_computer"])),
-  /** Held by this computer only because Caveman Cloud cannot sign in to the server: why, in a sentence. */
+  /** Held by this computer only because Ferryman Cloud cannot sign in to the server: why, in a sentence. */
   held_reason: optionalKey(Schema.String),
   /** The tools it last listed through the runtime's MCP hub; absent until it has. */
   tools: optionalKey(Strings),
@@ -2463,7 +2463,7 @@ export const AutomationTrigger = Schema.Union([
   /**
    * A request to its URL. `path` (with its secret token) works on any origin
    * that reaches this runtime; `url` is a public one, null while this computer
-   * has none (a webhook relay through Caveman Cloud is not built yet).
+   * has none (a webhook relay through Ferryman Cloud is not built yet).
    */
   Schema.Struct({
     type: Schema.Literal("webhook"),
@@ -2475,18 +2475,18 @@ export const AutomationTrigger = Schema.Union([
     /** Repeats it drops and bursts it folds into one run; absent, each request runs. */
     dedupe: optionalKey(WebhookDedupe),
   }),
-  /** A comment of yours mentioning @caveman on an issue or pull request of `repo` (owner/name), checked every minute. */
+  /** A comment of yours mentioning @ferryman on an issue or pull request of `repo` (owner/name), checked every minute. */
   Schema.Struct({ type: Schema.Literal("github_mention"), repo: Schema.String }),
-  /** An automation file's `on:`: the kinds it declares (manual always) and each trigger in words ("Issue labelled caveman"). */
+  /** An automation file's `on:`: the kinds it declares (manual always) and each trigger in words ("Issue labelled ferryman"). */
   Schema.Struct({ type: Schema.Literal("file"), kinds: Schema.Array(Schema.Literals(["manual", "schedule", "github", "webhook", "slack", "linear", "jira"])), words: Strings }),
 ]).annotate({ identifier: "AutomationTrigger" });
 
-/** Me: `.caveman/local/automations/`, yours, live on save. Project: `.caveman/automations/`, triggers from the default branch. */
+/** Me: `.ferryman/local/automations/`, yours, live on save. Project: `.ferryman/automations/`, triggers from the default branch. */
 export const AutomationScope = Schema.Literals(["me", "project"]).annotate({ identifier: "AutomationScope" });
 const AutomationComputer = Schema.Literals(["none", "code", "readonly", "full"]);
 /** Where automation.file_read and file_write may reach: the automation and agent folders only. */
 export const AutomationFilePath = Schema.String.check(
-  Schema.isPattern(/^(?!.*(?:^|\/)\.\.(?:\/|$))\.caveman\/(?:automations|local\/automations|agents)\/[^\0]+$/),
+  Schema.isPattern(/^(?!.*(?:^|\/)\.\.(?:\/|$))\.ferryman\/(?:automations|local\/automations|agents)\/[^\0]+$/),
 ).annotate({ identifier: "AutomationFilePath" });
 
 /** A file by its repo-relative path; in automation.check, unsaved editor text that overrides the file on disk. */
@@ -2527,7 +2527,7 @@ export const AutomationTemplateSummary = Schema.Struct({
   /** From its triggers: GitHub, Schedule, Webhook, Slack, Linear, Jira. */
   chips: Strings,
   scope: AutomationScope,
-  /** Where its triggers fire: This Mac, or Caveman Cloud once applied. */
+  /** Where its triggers fire: This Mac, or Ferryman Cloud once applied. */
   host: Schema.Literals(["this-mac", "cloud"]),
   /** The files Create writes, repo-relative. */
   paths: Strings,
@@ -2571,7 +2571,7 @@ export type AutomationRunSummary = typeof AutomationRunSummary.Type;
 /** An output a run writes, or (a manual run before apply) would write: `preview` is the text. */
 export const AutomationRunOutput = Schema.Struct({
   /**
-   * slack.message, linear.comment and jira.comment are posted by Caveman Cloud (host: cloud). chief: handed to the
+   * slack.message, linear.comment and jira.comment are posted by Ferryman Cloud (host: cloud). chief: handed to the
    * Chief the file names, else one that works in the project (its routine's row, and a news run's wake), by hand too.
    */
   kind: Schema.Literals(["github.comment", "github.pull_request", "slack.message", "linear.comment", "jira.comment", "chief"]),
@@ -2729,7 +2729,7 @@ export const CloudAuthorityDiff = Schema.Struct({
 }).annotate({ identifier: "CloudAuthorityDiff" });
 export type CloudAuthorityDiff = typeof CloudAuthorityDiff.Type;
 
-/** One automation file Caveman Cloud took in (automation.apply): the revision it made, and whether it waits for the owner. */
+/** One automation file Ferryman Cloud took in (automation.apply): the revision it made, and whether it waits for the owner. */
 export const CloudAutomationApplied = Schema.Struct({
   id: Id,
   name: Schema.String,
@@ -2743,14 +2743,14 @@ export const CloudAutomationApplied = Schema.Struct({
   reason: optionalKey(Schema.String),
   authority_diff: CloudAuthorityDiff,
   /**
-   * The webhook trigger Cloud made for it just now: its path on Caveman Cloud and the secret a sender signs each body
-   * with (`X-Caveman-Signature: sha256=<hex HMAC-SHA256>`). Cloud returns the secret this once; nothing keeps it.
+   * The webhook trigger Cloud made for it just now: its path on Ferryman Cloud and the secret a sender signs each body
+   * with (`X-Ferryman-Signature: sha256=<hex HMAC-SHA256>`). Cloud returns the secret this once; nothing keeps it.
    */
   hook: optionalKey(Schema.Struct({ id: Id, path: Schema.String, secret: Schema.String })),
 }).annotate({ identifier: "CloudAutomationApplied" });
 export type CloudAutomationApplied = typeof CloudAutomationApplied.Type;
 
-/** One run of a Cloud-hosted automation, as Caveman Cloud records it (automation.cloud_runs). */
+/** One run of a Cloud-hosted automation, as Ferryman Cloud records it (automation.cloud_runs). */
 export const CloudAutomationRun = Schema.Struct({
   id: Id,
   automation_id: Id,
@@ -2779,7 +2779,7 @@ export const CloudAutomationRun = Schema.Struct({
   ),
 }).annotate({ identifier: "CloudAutomationRun" });
 
-/** A Cloud-hosted automation as Caveman Cloud holds it (automation.cloud_list): what is deployed before anyone applies here. */
+/** A Cloud-hosted automation as Ferryman Cloud holds it (automation.cloud_list): what is deployed before anyone applies here. */
 export const CloudAutomation = Schema.Struct({
   id: Id,
   name: Schema.String,
@@ -2796,7 +2796,7 @@ export const CloudAutomation = Schema.Struct({
 export type CloudAutomation = typeof CloudAutomation.Type;
 export type CloudAutomationRun = typeof CloudAutomationRun.Type;
 
-/** An agent file published to the org's Caveman Cloud (agent.published): its name and newest version. */
+/** An agent file published to the org's Ferryman Cloud (agent.published): its name and newest version. */
 export const CloudAgent = Schema.Struct({
   id: Id,
   name: Schema.String,
@@ -2831,7 +2831,7 @@ export const Automation = Schema.Struct({
   /** file: an automation file (id `file:<project_id>:<scope>:<name>`); app: a single prompt saved in the app before files. */
   source: optionalKey(Schema.Literals(["file", "app"])),
   scope: optionalKey(AutomationScope),
-  /** A file's `host`: this-mac fires here; cloud fires in Caveman Cloud once applied (automation.apply), never here. */
+  /** A file's `host`: this-mac fires here; cloud fires in Ferryman Cloud once applied (automation.apply), never here. */
   host: optionalKey(Schema.Literals(["this-mac", "cloud"])),
   /** The file, repo-relative. */
   path: optionalKey(Schema.String),
@@ -2858,7 +2858,7 @@ export const Automation = Schema.Struct({
   triggers_off_reason: optionalKey(Schema.String),
   /** The default branch its Project triggers read (e.g. main). */
   default_branch: optionalKey(Schema.String),
-  /** Where its triggers fire: this Mac (Caveman Code polls) or GitHub Actions (the repo has the Caveman workflow). */
+  /** Where its triggers fire: this Mac (Ferryman Code polls) or GitHub Actions (the repo has the Ferryman workflow). */
   runs_on: optionalKey(Schema.Literals(["this_mac", "github_actions"])),
   /** Its triggers can name a GitHub issue or pull request, so a manual run may take one as its subject. */
   takes_subject: optionalKey(Schema.Literals(["issue", "pull_request", "issue_or_pull_request"])),
@@ -2893,9 +2893,9 @@ export const ConnectorInfo = Schema.Struct({
   added: Schema.Boolean,
   status: optionalKey(Schema.Literals(["connected", "needs_sign_in", "signing_in", "error"])),
   problem: optionalKey(Schema.String),
-  /** Who holds a working sign-in: Caveman Cloud (it works on Cloud computers too) or only this computer. */
+  /** Who holds a working sign-in: Ferryman Cloud (it works on Cloud computers too) or only this computer. */
   held_by: optionalKey(Schema.Literals(["cloud", "this_computer"])),
-  /** Held by this computer only because Caveman Cloud cannot sign in to the server: why, in a sentence. */
+  /** Held by this computer only because Ferryman Cloud cannot sign in to the server: why, in a sentence. */
   held_reason: optionalKey(Schema.String),
   /** Why it cannot be connected yet; absent when it can. */
   unavailable: optionalKey(Schema.String),
@@ -3055,7 +3055,7 @@ export const MailMessage = Schema.Struct({
   id: Id,
   /** `spawn` only on mail stored before builders started through delegate_task. */
   verb: Schema.Literals(["spawn", "task", "note", "ask", "handoff"]),
-  /** Who stands behind it. Only `human` counts as a person's consent; `agent` is a peer session, `system` is Caveman. */
+  /** Who stands behind it. Only `human` counts as a person's consent; `agent` is a peer session, `system` is Ferryman. */
   /** api and automation: Cloud mail for a session an API key or an automation started (the caller's, never a person's consent beyond its own asks). */
   authority: Schema.Literals(["human", "agent", "system", "api", "automation"]),
   /** Optional topic within the tree, for filtering. */
@@ -3229,7 +3229,7 @@ export const ErrorCodes = {
   /** turn.submit text carries a credential or a stored secret's value; store it with secret.set instead. */
   secret_in_input: -32014,
   /**
-   * Caveman Cloud refused the person's sign-in (a Cloud 401): sign in to Caveman again. Not
+   * Ferryman Cloud refused the person's sign-in (a Cloud 401): sign in to Ferryman again. Not
    * `unauthorized`, which is this client's own runtime token and makes the client reconnect.
    */
   cloud_unauthorized: -32015,
@@ -3241,7 +3241,7 @@ export const ErrorCodes = {
    */
   journal_reset: -32017,
   /**
-   * Driving This Mac through Caveman Cloud needs this device allowed on the Mac once (device.hello). The call did not
+   * Driving This Mac through Ferryman Cloud needs this device allowed on the Mac once (device.hello). The call did not
    * run; a client waiting for the Mac's answer sends it again once device.status says approved. A device.hello answered
    * with it was refused for good, and the message says why: a Mac that names its owner takes only its owner's devices,
    * so another person's device is told so and never asks its screen.
@@ -3278,7 +3278,7 @@ export const RpcError = Schema.Struct({
       /** unsupported: the missing EngineDescriptor capability. */
       capability: optionalKey(Schema.String),
       /**
-       * A call the runtime made to Caveman Cloud for the person (cloud.*), refused by Cloud: Cloud's own error code
+       * A call the runtime made to Ferryman Cloud for the person (cloud.*), refused by Cloud: Cloud's own error code
        * (`cave_code_computer_limit_person_total`, …), so a client can offer the way past it (Settings > Computers).
        */
       cloud_code: optionalKey(Schema.String),
@@ -3363,7 +3363,7 @@ export const SessionEvent = Schema.Union([
       attachments: optionalKey(Schema.Array(Attachment)),
       /**
        * Another thread's agent wrote this user-role message, not the person; workspace_id when that thread is a workspace.
-       * `agent`: an outside agent (`caveman-code mcp`) wrote it, and `title` is its name.
+       * `agent`: an outside agent (`ferryman-code mcp`) wrote it, and `title` is its name.
        */
       from: optionalKey(S({ workspace_id: optionalKey(Id), title: Schema.String, agent: optionalKey(Schema.Literal(true)) })),
       /** How a user-role message reached the engine when it was not a turn of its own: steered into the running turn, or sent from the queue. */
@@ -3482,7 +3482,7 @@ export const SessionEvent = Schema.Union([
     "compaction.done",
     S({ status: Schema.Literals(["completed", "failed"]), before_tokens: optionalKey(Count), after_tokens: optionalKey(Count) }),
   ),
-  /** The router moved the engine's calls to this model. Never the router's reasons: the policy stays in Caveman Cloud. */
+  /** The router moved the engine's calls to this model. Never the router's reasons: the policy stays in Ferryman Cloud. */
   event("model.routed", S({ model: Schema.String })),
   /**
    * The whole queue after any client changed it (turn.submit queued, queue.edit,
@@ -3515,7 +3515,7 @@ export const SessionEvent = Schema.Union([
       web_searches: optionalKey(Count),
       /** null when nothing is known (a subscription). list_price = computed, not billed. */
       cost: Schema.NullOr(S({ usd: Schema.Number, basis: Schema.Literals(["billed", "list_price"]) })),
-      /** Who pays: a per-token key (Caveman engine, Codex on an API key) or a subscription plan (Claude Agent, Codex on ChatGPT). Absent on older events. */
+      /** Who pays: a per-token key (Ferryman engine, Codex on an API key) or a subscription plan (Claude Agent, Codex on ChatGPT). Absent on older events. */
       billing: optionalKey(Schema.Literals(["api_key", "plan"])),
       /** From the turn's start to its first streamed text or reasoning, and to its end. Measured on this computer. */
       ttft_ms: optionalKey(Count),
@@ -3613,7 +3613,7 @@ export type SessionEvent = typeof SessionEvent.Type;
 export type SessionEventType = SessionEvent["type"];
 
 // ------------------------------------------------------------- outside agents
-// Agents Caveman Code did not launch, operating it through `caveman-code mcp`.
+// Agents Ferryman Code did not launch, operating it through `ferryman-code mcp`.
 
 /**
  * How much an outside agent may do. read: look only. supervised: start, message and stop its own chats, which run
@@ -3623,13 +3623,13 @@ export type SessionEventType = SessionEvent["type"];
 export const OutsideAgentLevel = Schema.Literals(["read", "supervised", "full"]).annotate({ identifier: "OutsideAgentLevel" });
 export type OutsideAgentLevel = typeof OutsideAgentLevel.Type;
 
-/** One outside agent, by the name it connects as (Settings > Caveman MCP). */
+/** One outside agent, by the name it connects as (Settings > Ferryman MCP). */
 export const OutsideAgent = Schema.Struct({
   name: Schema.String,
   level: OutsideAgentLevel,
   /** Disconnected by the person: `outside_agent.become` is refused under this name until they allow it again. */
   blocked: Schema.Boolean,
-  /** Its connections open now (one per `caveman-code mcp` process). */
+  /** Its connections open now (one per `ferryman-code mcp` process). */
   connected: Count,
   first_seen_at: IsoDateTime,
   last_seen_at: IsoDateTime,
@@ -3639,17 +3639,17 @@ export const OutsideAgent = Schema.Struct({
 }).annotate({ identifier: "OutsideAgent" });
 export type OutsideAgent = typeof OutsideAgent.Type;
 
-/** An MCP client Settings > Caveman MCP installs `caveman-code` into with one click (outside_agent.install). */
+/** An MCP client Settings > Ferryman MCP installs `ferryman-code` into with one click (outside_agent.install). */
 export const McpClientId = Schema.Literals(["claude-code", "codex", "grok", "cursor", "vscode", "grok-bot"]).annotate({ identifier: "McpClientId" });
 export type McpClientId = typeof McpClientId.Type;
 
-/** Whether a client is on this computer, and whether its config already holds the `caveman-code` server. */
+/** Whether a client is on this computer, and whether its config already holds the `ferryman-code` server. */
 export const McpClientStatus = Schema.Struct({ id: McpClientId, found: Schema.Boolean, installed: Schema.Boolean }).annotate({ identifier: "McpClientStatus" });
 export type McpClientStatus = typeof McpClientStatus.Type;
 
 export const OutsideAgentList = Schema.Struct({
   agents: Schema.Array(OutsideAgent),
-  /** The command an MCP client runs to connect (argv): the `caveman-code` launcher's full path and `mcp`. */
+  /** The command an MCP client runs to connect (argv): the `ferryman-code` launcher's full path and `mcp`. */
   command: Schema.Array(Schema.String),
   /** Each client outside_agent.install knows, in McpClientId's order. A runtime from before it sends none. */
   clients: optionalKey(Schema.Array(McpClientStatus)),
@@ -3735,7 +3735,7 @@ const BrowserInputEvent = Schema.Union([
   S({ type: Schema.Literal("dialog"), accept: Schema.Boolean, text: optionalKey(Schema.String) }),
 ]).annotate({ identifier: "BrowserInputEvent" });
 const AgentPointer = S({ workspace_id: Id, x: Schema.Number, y: Schema.Number, phase: Schema.Literals(["move", "click", "type"]), seq: Count });
-/** One decision a person recorded on a chat (Relay). */
+/** One decision a person recorded on a chat (Ferryman). */
 export const ChatDecision = S({ id: Id, text: Schema.String, at: Schema.String });
 export type ChatDecision = typeof ChatDecision.Type;
 const ws = { workspace_id: Id };
@@ -3838,7 +3838,7 @@ export const BugReportPrepared = S({
   }),
 }).annotate({ identifier: "BugReportPrepared" });
 export type BugReportPrepared = typeof BugReportPrepared.Type;
-/** A report on this computer: waiting to send, sent (and what Caveman says of it since), or refused for good. */
+/** A report on this computer: waiting to send, sent (and what Ferryman says of it since), or refused for good. */
 export const BugReportRecord = S({
   report_id: Id,
   title: Schema.String,
@@ -4042,7 +4042,7 @@ export const PrGuideResult = S({
 }).annotate({ identifier: "PrGuideResult" });
 export type PrGuideResult = typeof PrGuideResult.Type;
 
-/** A Remote control sign-in waiting for the person to approve `user_code` in Caveman Cloud. */
+/** A Remote control sign-in waiting for the person to approve `user_code` in Ferryman Cloud. */
 export const CloudSignin = Schema.Struct({
   user_code: Schema.String,
   verification_uri: Schema.String,
@@ -4093,11 +4093,11 @@ export type CodeAutoTopupCatalog = typeof CodeAutoTopupCatalog.Type;
  * credits fall below `below_usd`, never past `month_limit_usd` (nor
  * `ceiling_usd`) in a calendar month (UTC). `charged_micros`: this month's
  * succeeded and in-flight charges, pre-tax; `charging`: one is in flight now.
- * `paused`: why Cloud stopped charging (null while it charges); only Caveman
+ * `paused`: why Cloud stopped charging (null while it charges); only Ferryman
  * clears `disputed`. `confirm_url`: the open invoice's page while paused for
  * `authentication_required`, where the cardholder confirms the payment.
  * `next_ceiling`: what unlocks the next limit and how much counts toward it so
- * far; null at the top, or under a limit Caveman set by hand.
+ * far; null at the top, or under a limit Ferryman set by hand.
  */
 export const CodeAutoTopup = Schema.Struct({
   enabled: Schema.Boolean,
@@ -4115,7 +4115,7 @@ export const CodeAutoTopup = Schema.Struct({
 export type CodeAutoTopup = typeof CodeAutoTopup.Type;
 
 /**
- * The Code plans a Caveman Cloud sells, as its plan catalog says (GET
+ * The Code plans a Ferryman Cloud sells, as its plan catalog says (GET
  * /api/v1/code/plans): the app shows these and no numbers of its own. Every
  * paid plan is listed, cheapest first; `on_sale` is false for a retired one an
  * organization may still hold. `purchasable` is false where this Cloud takes
@@ -4216,9 +4216,9 @@ export const CodeUsageWindow = Schema.Struct({
 export type CodeUsageWindow = typeof CodeUsageWindow.Type;
 
 /**
- * Settings -> Account: the person's Caveman account through the sign-in
+ * Settings -> Account: the person's Ferryman account through the sign-in
  * cloud.signin keeps in the runtime's secret store. `credits` is null when
- * this Caveman Cloud sells no Code plans. Plan usage is a percent and a reset,
+ * this Ferryman Cloud sells no Code plans. Plan usage is a percent and a reset,
  * never dollars; the money here is the person's own
  * (credits they bought, pay as you go), in list-price micro-dollars.
  */
@@ -4242,7 +4242,7 @@ export const AccountSummary = Schema.Struct({
         subscription: optionalKey(CodeSubscription),
         /** The organization has a Stripe customer, so account.billing can open its billing portal. */
         customer_linked: optionalKey(Schema.Boolean),
-        /** Paid checkouts not yet turned into credits: owed until Caveman grants or refunds them. */
+        /** Paid checkouts not yet turned into credits: owed until Ferryman grants or refunds them. */
         fulfillment_pending: optionalKey(Schema.Number),
         /** Cloud computers against the plan: kept and awake memory now, the plan's limits, and the share of this month's plan their time took (absent on a plan with no usage of its own). */
         computers: optionalKey(
@@ -4265,19 +4265,19 @@ export const AccountSummary = Schema.Struct({
   /** The plans this Cloud sells; null when it lists none (an older Cloud, or no Code plans). */
   offer: optionalKey(Schema.NullOr(CodeOffer)),
   members: optionalKey(Schema.Array(Schema.Struct({ email: Schema.String, name: optionalKey(Schema.String), role: Schema.String, status: Schema.String }))),
-  /** The Caveman engine holds a Caveman credits key (account.credits): its picker lists the plan's models. */
+  /** The Ferryman engine holds a Ferryman credits key (account.credits): its picker lists the plan's models. */
   credits_on: optionalKey(Schema.Boolean),
   /** Why the account could not be read (Cloud unreachable, the sign-in ended). */
   error: optionalKey(Schema.String),
 }).annotate({ identifier: "AccountSummary" });
 export type AccountSummary = typeof AccountSummary.Type;
 
-/** cloud.profile.status: what syncs to Caveman Cloud, and where each item runs on a Cloud computer. */
+/** cloud.profile.status: what syncs to Ferryman Cloud, and where each item runs on a Cloud computer. */
 export const CloudProfileStatus = Schema.Struct({
   state: Schema.Literals(["off", "pending", "ok", "error", "paused"]),
   /**
    * two_way: this Mac sends its skills and plugins and takes your other computers' (every computer shares one
-   * profile); push_only: Caveman cannot take shared writes yet, so this Mac only sends.
+   * profile); push_only: Ferryman cannot take shared writes yet, so this Mac only sends.
    */
   mode: optionalKey(Schema.Literals(["two_way", "push_only"])),
   /** Where what a sync replaced or removed on this Mac is kept, 30 days. */
@@ -4309,7 +4309,7 @@ export const CloudProfileStatus = Schema.Struct({
   ),
 }).annotate({ identifier: "CloudProfileStatus" });
 
-/** One thing Caveman Cloud holds for you, by name. */
+/** One thing Ferryman Cloud holds for you, by name. */
 export const CloudHolding = Schema.Struct({
   kind: Schema.Literals(["profile", "repository_secrets", "server_keys", "connection"]),
   id: Schema.String,
@@ -4346,16 +4346,16 @@ export const CloudStatus = Schema.Struct({
   signin: optionalKey(CloudSignin),
   /** Why the last sign-in ended without enrolling (expired, refused, Cloud unreachable). Cleared by the next one. */
   signin_error: optionalKey(Schema.String),
-  /** This Mac is signed in, so its usage (tokens and cost, nothing else) goes to the Caveman account. */
+  /** This Mac is signed in, so its usage (tokens and cost, nothing else) goes to the Ferryman account. */
   usage_reported: optionalKey(Schema.Boolean),
   /**
    * Moves (ADR 0126), on This Mac: `on`, the link runs for moving chats to Cloud (even with Remote control off) and
-   * Caveman-engine chats copy to Cloud after each turn; `ask`, Cloud computers are offered and the person has not
+   * Ferryman-engine chats copy to Cloud after each turn; `ask`, Cloud computers are offered and the person has not
    * answered the one-time notice yet, so nothing is copied. Absent: off.
    */
   moves: optionalKey(Schema.Literals(["ask", "on"])),
   /**
-   * Sync (Caveman Cloud ADR 0135): `available`, this Cloud keeps a copy of the person's chats for their other devices;
+   * Sync (Ferryman Cloud ADR 0135): `available`, this Cloud keeps a copy of the person's chats for their other devices;
    * `on`, this runtime's chats copy there now (always on a Cloud computer; on This Mac with Settings.sync_chats).
    * `ask`: This Mac, sync is on offer and the person has not answered the one-time notice (Settings.sync_chats unset):
    * a client shows it once in a chat. Absent while the runtime is not signed in to a Cloud.
@@ -4384,7 +4384,7 @@ export const SetupItem = Schema.Struct({
 }).annotate({ identifier: "SetupItem" });
 export type SetupItem = typeof SetupItem.Type;
 
-/** A Caveman Cloud computer of the signed-in person's organization (Cloud's /code/computers row). */
+/** A Ferryman Cloud computer of the signed-in person's organization (Cloud's /code/computers row). */
 export const CloudComputerRow = Schema.Struct({
   id: Id,
   name: Schema.String,
@@ -4410,7 +4410,7 @@ export type CloudComputerRow = typeof CloudComputerRow.Type;
 
 // ------------------------------------------------- Cloud environments (E2)
 // A repo's Cloud setup: one per repository per organization, built and proven
-// by Caveman Cloud.
+// by Ferryman Cloud.
 
 /** One step of a Cloud build: clone, services, setup, check, snapshot, restore_check. */
 export const EnvironmentBuildStep = Schema.Struct({
@@ -4434,7 +4434,7 @@ export const EnvironmentBuild = Schema.Struct({
   gaps: Strings,
   started_at: Schema.NullOr(Schema.String),
   finished_at: Schema.NullOr(Schema.String),
-  /** Who started it from this runtime: the person (a save or Rebuild), Caveman in the background, or a setup chat. */
+  /** Who started it from this runtime: the person (a save or Rebuild), Ferryman in the background, or a setup chat. */
   by: optionalKey(Schema.Literals(["person", "background", "setup_chat"])),
 }).annotate({ identifier: "EnvironmentBuild" });
 export type EnvironmentBuild = typeof EnvironmentBuild.Type;
@@ -4444,11 +4444,11 @@ export const Environment = Schema.Struct({
   repo: Schema.String,
   branch: Schema.String,
   state: Schema.Literals(["not_set_up", "setting_up", "ready", "ready_with_gaps", "failed"]),
-  /** repo: the branch's .caveman/computer.toml; cloud: the organization's Cloud copy; none: neither. */
+  /** repo: the branch's .ferryman/computer.toml; cloud: the organization's Cloud copy; none: neither. */
   source: Schema.Literals(["repo", "cloud", "none"]),
   config: Schema.NullOr(Schema.String),
   config_version: optionalKey(Count),
-  /** A person's name, or "Caveman". */
+  /** A person's name, or "Ferryman". */
   updated_by: Schema.NullOr(Schema.String),
   updated_at: Schema.NullOr(Schema.String),
   /** Values its computers read, by name. */
@@ -4477,7 +4477,7 @@ export const EnvironmentEvidence = Schema.Struct({
   note: Schema.String,
 }).annotate({ identifier: "EnvironmentEvidence" });
 
-/** A project's setup chat: a Caveman-engine chat that repairs its Cloud setup with test builds (environment.fix). */
+/** A project's setup chat: a Ferryman-engine chat that repairs its Cloud setup with test builds (environment.fix). */
 export const SetupChat = Schema.Struct({
   workspace_id: Id,
   session_id: Id,
@@ -4505,7 +4505,7 @@ export type SetupProposal = typeof SetupProposal.Type;
 export const EnvironmentVersion = Schema.Struct({
   version: Count,
   config: Schema.String,
-  /** A person's name, or "Caveman". */
+  /** A person's name, or "Ferryman". */
   updated_by: Schema.NullOr(Schema.String),
   updated_at: Schema.String,
 }).annotate({ identifier: "EnvironmentVersion" });
@@ -4566,11 +4566,11 @@ export const DeviceEntry = S({
   device_id: Id,
   name: Schema.String,
   code: Schema.String,
-  /** The Caveman Cloud person it drives this Mac as. */
+  /** The Ferryman Cloud person it drives this Mac as. */
   user_id: Id,
   added_at: IsoDateTime,
   last_seen_at: optionalKey(IsoDateTime),
-  /** Connected through Caveman Cloud right now. */
+  /** Connected through Ferryman Cloud right now. */
   connected: Schema.Boolean,
   /** `mac`: one of the person's Macs, whose approvals this Mac takes too. Absent: a device. */
   role: optionalKey(DeviceRole),
@@ -4578,9 +4578,9 @@ export const DeviceEntry = S({
   allowed_by: optionalKey(DeviceSigner),
   /** Allowed on this Mac's screen and signed for the person's other Macs; absent or false: this Mac only. */
   shared: optionalKey(Schema.Boolean),
-  /** Signed for the person's other Macs, but Caveman Cloud would not carry it (why, as Cloud said): this Mac only. */
+  /** Signed for the person's other Macs, but Ferryman Cloud would not carry it (why, as Cloud said): this Mac only. */
   not_shared: optionalKey(Schema.String),
-  /** Signed for the person's other Macs and not sent yet: it waits on this Mac until Caveman Cloud takes it (m-j). */
+  /** Signed for the person's other Macs and not sent yet: it waits on this Mac until Ferryman Cloud takes it (m-j). */
   waiting: optionalKey(Schema.Boolean),
 }).annotate({ identifier: "DeviceEntry" });
 export type DeviceEntry = typeof DeviceEntry.Type;
@@ -4613,15 +4613,15 @@ export const DeviceList = S({
       code: Schema.String,
       at: IsoDateTime,
       removed_by: optionalKey(DeviceSigner),
-      /** Removed on this screen and signed, but Caveman Cloud would not carry the removal (why): this Mac only. */
+      /** Removed on this screen and signed, but Ferryman Cloud would not carry the removal (why): this Mac only. */
       not_shared: optionalKey(Schema.String),
-      /** Removed on this screen and signed, and not sent yet: the person's other Macs do not have the removal until Caveman Cloud takes it (m-j). */
+      /** Removed on this screen and signed, and not sent yet: the person's other Macs do not have the removal until Ferryman Cloud takes it (m-j). */
       waiting: optionalKey(Schema.Boolean),
     }),
   ),
   /**
    * The person whose Macs share approvals with this one (what a statement this Mac's screen signs names). Absent: this
-   * Mac shares none (no Caveman Cloud sign-in that names its person).
+   * Mac shares none (no Ferryman Cloud sign-in that names its person).
    */
   family: optionalKey(S({ organization_id: Id, user_id: Id })),
   /** This Mac's pairing code is live (device.pair.start) until then: the first hello that tries it uses it up. Never the code. */
@@ -4727,7 +4727,7 @@ export type TurnFact = typeof TurnFact.Type;
 // The coding agents on this computer keep their own past sessions; a chat can be started from one of them. The page
 // that offers them reads this (project.chat_import_scan) and brings one in (project.chat_import).
 
-/** Where a chat can come from: the coding agents Relay knows how to read. */
+/** Where a chat can come from: the coding agents Ferryman knows how to read. */
 export const ChatImportSourceId = Schema.Literals(["claudeAgent", "codex", "opencode", "antigravity"]).annotate({
   identifier: "ChatImportSourceId",
 });
@@ -4794,7 +4794,7 @@ export const Methods = {
        */
       pull_request: optionalKey(S({ number: Count, repo: optionalKey(Schema.String) })),
       /**
-       * On a Cloud computer: the workspace Caveman Cloud placed for this chat (the id its `POST workspaces`
+       * On a Cloud computer: the workspace Ferryman Cloud placed for this chat (the id its `POST workspaces`
        * answered), which the chat's registration with Cloud takes up, and no other; "" when the client knows Cloud
        * placed none for it (a further run of one start). Absent: not said (an older client, a chat started on the
        * computer directly), and Cloud matches it as before. Ignored on This Mac.
@@ -4816,7 +4816,7 @@ export const Methods = {
        */
       project_id: optionalKey(Id),
       /**
-       * Relay: work directly in `repo`'s own checkout, with no worktree or branch of its own (the person's "My folder"
+       * Ferryman: work directly in `repo`'s own checkout, with no worktree or branch of its own (the person's "My folder"
        * choice in New chat). The agent's edits land in the folder as it is; archiving the chat never removes it.
        * Not with `branch`, `pull_request` or `sources`. Absent or false: a worktree on a branch of its own, as before.
        */
@@ -4829,7 +4829,7 @@ export const Methods = {
    * agent is told with the chat's next message. A chat that already works in several gets it beside the others at
    * once, a turn running or not. A chat in one source becomes a chat in several (Workspace.source and checkouts): its
    * folder stays where it is and now holds both worktrees, so its engine is restarted in it; refused (invalid_state)
-   * while a turn runs. On a Cloud computer the source must already be one of the workspace's checkouts in Caveman
+   * while a turn runs. On a Cloud computer the source must already be one of the workspace's checkouts in Ferryman
    * Cloud (a person adds it there; a computer cannot widen its own reach). A source it already works in answers the
    * workspace as it is.
    */
@@ -4854,7 +4854,7 @@ export const Methods = {
   "workspace.get": m(ws, Workspace),
   /** The chat's title, here and on its engine thread (an agent's own rename reaches it too). */
   /**
-   * Relay: the decisions recorded on a chat, oldest first. Only a person's explicit action adds one (nothing is guessed
+   * Ferryman: the decisions recorded on a chat, oldest first. Only a person's explicit action adds one (nothing is guessed
    * from the conversation); every handoff to another agent carries them.
    */
   "workspace.decisions": m({ ...ws }, S({ decisions: Schema.Array(ChatDecision) })),
@@ -4894,7 +4894,7 @@ export const Methods = {
   ),
 
   /**
-   * Outside agents. `become`: the first call of `caveman-code mcp` on
+   * Outside agents. `become`: the first call of `ferryman-code mcp` on
    * an owner connection, which from then on is that agent's, for good (principal `agent:<agent_id>`), with the level
    * the person gave its name, lowered to `at_most`. Owner connections only, once each; refused for a blocked name.
    */
@@ -4906,10 +4906,10 @@ export const Methods = {
     },
     S({ name: Schema.String, level: OutsideAgentLevel }),
   ),
-  /** Settings > Caveman MCP: every agent that has connected, the command that connects one, and the clients. Owner only. */
+  /** Settings > Ferryman MCP: every agent that has connected, the command that connects one, and the clients. Owner only. */
   "outside_agent.list": m({}, OutsideAgentList),
   /**
-   * Adds the `caveman-code` server to a client's own config (its CLI, or its config file written in place), the
+   * Adds the `ferryman-code` server to a client's own config (its CLI, or its config file written in place), the
    * command outside_agent.list says; again replaces it. Answers the client's status after; `unavailable` with the
    * reason it couldn't (not on this computer, its CLI failed, a config it won't rewrite). Owner only.
    */
@@ -5052,7 +5052,7 @@ export const Methods = {
    * Fuzzy path search over tracked and untracked, non-ignored files: "Search files" and quick open.
    * With include_directories, also ranks non-ignored directories (including empty ones) together with files
    * before applying the limit. Directory paths end in "/"; omitted or false keeps results file-only.
-   * Project hidden paths and .cavemanignore apply to both kinds.
+   * Project hidden paths and .ferrymanignore apply to both kinds.
    */
   "fs.search": m(
     { ...ws, query: Schema.String, limit: optionalKey(Count), include_directories: optionalKey(Schema.Boolean) },
@@ -5359,7 +5359,7 @@ export const Methods = {
   /**
    * The engine's guess at the person's next message in this workspace's chat (Settings.prompt_suggestions): a
    * suggestion.live frame to this connection now and at each change, until suggestion.unwatch.
-   * The Caveman engine, Claude Agent and Codex make one after a completed turn; it clears when the chat sends again.
+   * The Ferryman engine, Claude Agent and Codex make one after a completed turn; it clears when the chat sends again.
    * Nothing of it is stored.
    */
   "suggestion.watch": m({ ...ws }, Empty),
@@ -5421,7 +5421,7 @@ export const Methods = {
   /** Whether agents can use apps on this computer, and the macOS permissions that takes. */
   "computer.access": m({}, ComputerAccess),
   /**
-   * Opens System Settings at the first missing permission, with a guide that shows which app to allow (Caveman Code).
+   * Opens System Settings at the first missing permission, with a guide that shows which app to allow (Ferryman Code).
    * This computer's own screen only (forbidden elsewhere). Answers at once; computer.access reads the result.
    */
   "computer.access.guide": m({ ...req }, Empty),
@@ -5507,7 +5507,7 @@ export const Methods = {
   "engine.commands": m({ ...ws }, S({ commands: Schema.Array(EngineCommand), pending: optionalKey(Schema.Boolean) })),
   /**
    * Settings -> Engines: adds an account. `key` is sent once and never
-   * returned; the result shows labels only. Caveman engine: one key per
+   * returned; the result shows labels only. Ferryman engine: one key per
    * `provider`, kept in the runtime's secret store. Codex: an OpenAI API key,
    * signed in by Codex inside the account's own app-managed CODEX_HOME.
    * Claude Agent takes no key: `sign_in` says how to log in with the user's
@@ -5518,17 +5518,17 @@ export const Methods = {
     {
       ...req,
       engine: EngineId,
-      /** Caveman engine: whose key it is, an engine.providers id or `custom-<slug>` for an endpoint of the person's own. */
+      /** Ferryman engine: whose key it is, an engine.providers id or `custom-<slug>` for an endpoint of the person's own. */
       provider: optionalKey(Schema.String),
       key: optionalKey(Schema.NonEmptyString),
       /**
        * Harness engines that take a key (Cursor, Grok, ...): read the key from a secret manager instead of `key`,
-       * when the account starts, never stored. Not Claude Agent, the Caveman engine or Codex.
+       * when the account starts, never stored. Not Claude Agent, the Ferryman engine or Codex.
        */
       key_ref: optionalKey(SecretRef),
-      /** Caveman engine: the provider's other settings (EngineProvider.fields), by name. Harness engines: the new account's settings (binary path, server URL). */
+      /** Ferryman engine: the provider's other settings (EngineProvider.fields), by name. Harness engines: the new account's settings (binary path, server URL). */
       fields: optionalKey(Schema.Record(Schema.String, Schema.String)),
-      /** Caveman engine, local and custom providers: an OpenAI-compatible endpoint and the model ids it serves. */
+      /** Ferryman engine, local and custom providers: an OpenAI-compatible endpoint and the model ids it serves. */
       endpoint: optionalKey(S({ name: Schema.String, base_url: Schema.String, models: Strings })),
       /** Codex: run it on the person's own ChatGPT login (their `codex login`) instead of an API key. */
       chatgpt: optionalKey(Schema.Boolean),
@@ -5542,11 +5542,11 @@ export const Methods = {
        * Connect once for every computer (README: Sign in once): Claude Agent's Claude plan, or with `chatgpt` Codex's
        * ChatGPT plan. The runtime runs the official CLI's own sign-in (`claude setup-token`, `codex login` in a
        * private home it deletes afterwards), which opens the provider's page in the browser; `sign_in` carries that
-       * page (`command` is empty: nothing is typed in a terminal). The result goes to Caveman Cloud, sealed for the
+       * page (`command` is empty: nothing is typed in a terminal). The result goes to Ferryman Cloud, sealed for the
        * person; engine.account.complete (`account_id: "connecting"`) waits for it. The sign-in is the runtime's, one
        * per engine, and every client sees it (EngineDescriptor.auth.connecting, whose `request_id` is this call's): a
        * call while one is open is answered that one's page and starts nothing. Refused where this computer is not
-       * signed in to Caveman (`invalid_state`), where Cloud switched the kind off (`unsupported`) and on a Cloud
+       * signed in to Ferryman (`invalid_state`), where Cloud switched the kind off (`unsupported`) and on a Cloud
        * computer.
        */
       everywhere: optionalKey(Schema.Boolean),
@@ -5573,14 +5573,14 @@ export const Methods = {
        * `code`: a one-time code to enter on that page (Codex's device code).
        */
       sign_in: optionalKey(S({ command: Schema.String, message: Schema.String, url: optionalKey(Schema.String), code: optionalKey(Schema.String) })),
-      /** Caveman engine: the test call made before the key was kept. A key the provider refused is not kept. */
+      /** Ferryman engine: the test call made before the key was kept. A key the provider refused is not kept. */
       test: optionalKey(KeyTestResult),
     }),
   ),
-  /** Caveman engine: tests a stored key again with one tiny call and records its health. */
+  /** Ferryman engine: tests a stored key again with one tiny call and records its health. */
   "engine.account.test": m({ ...req, engine: EngineId, account_id: Id }, S({ accounts: Schema.Array(EngineAccount), test: KeyTestResult })),
   /**
-   * Caveman engine: a provider's own sign-in, which hands back an API key
+   * Ferryman engine: a provider's own sign-in, which hands back an API key
    * (OpenRouter) or a subscription's tokens (ChatGPT, GitHub Copilot,
    * SuperGrok). `provider` is the provider, or the slot of an account signing
    * in again. Open `url` in a browser and, with `code`, enter it there; the
@@ -5618,11 +5618,11 @@ export const Methods = {
       url: optionalKey(Schema.String),
     }),
   ),
-  /** The providers an engine takes keys for (Caveman engine), for Settings > Models & keys. */
+  /** The providers an engine takes keys for (Ferryman engine), for Settings > Models & keys. */
   "engine.providers": m({ engine: EngineId }, S({ providers: Schema.Array(EngineProvider) })),
   /**
-   * Settings > Models & keys > Web search: the Caveman engine's web tool keys, never their
-   * values. `credits`: Caveman credits are on, so searches run on them, at cost, when no own key answers. web.keys.* is
+   * Settings > Models & keys > Web search: the Ferryman engine's web tool keys, never their
+   * values. `credits`: Ferryman credits are on, so searches run on them, at cost, when no own key answers. web.keys.* is
    * owner only, as secret.* (forbidden otherwise).
    */
   "web.keys.status": m({}, WebKeys),
@@ -5677,7 +5677,7 @@ export const Methods = {
   "secret_slot.set": m({ ...req, target: SecretSlotTarget, ref: Schema.NullOr(SecretRef) }, SecretProviders),
   /**
    * Removes an account: deletes its key, or (Codex) signs out and deletes its managed home. A user's own CLI login is
-   * never signed out. A connection (`where: everywhere` or `cloud`) is removed from Caveman Cloud, so from every
+   * never signed out. A connection (`where: everywhere` or `cloud`) is removed from Ferryman Cloud, so from every
    * computer of the person's, and ended at its provider where the provider can. `account_id: "connecting:<request_id>"`
    * gives up a connection being made, when `request_id` is the engine.account.add that started it
    * (EngineDescriptor.auth.connecting). A bare `"connecting"` or another call's id ends nothing and answers the
@@ -5685,7 +5685,7 @@ export const Methods = {
    */
   "engine.account.remove": m({ ...req, engine: EngineId, account_id: Id }, S({ accounts: Schema.Array(EngineAccount) })),
   /**
-   * Uses an account first. A connection moves to the front of the person's order in Caveman Cloud, on every computer.
+   * Uses an account first. A connection moves to the front of the person's order in Ferryman Cloud, on every computer.
    * One of this computer's own accounts becomes the one new workspaces run on while no connection serves the engine.
    * A workspace keeps the account it started on.
    */
@@ -5709,9 +5709,9 @@ export const Methods = {
    * never environment values, headers or auth files.
    */
   "setup.scan": m({ repo_path: optionalKey(Schema.String) }, S({ items: Schema.Array(SetupItem) })),
-  /** Subagent types delegate_task can start: the built-ins, ~/.caveman/agents and enabled Space plugins, plus a project's own with project_id. */
+  /** Subagent types delegate_task can start: the built-ins, ~/.ferryman/agents and enabled Space plugins, plus a project's own with project_id. */
   "agent.types": m({ project_id: optionalKey(Id) }, S({ types: Schema.Array(AgentTypeInfo) })),
-  /** Runs one agent on a task as a one-step manual run (`caveman-runtime agent run <name> "<task>"`). */
+  /** Runs one agent on a task as a one-step manual run (`ferryman-runtime agent run <name> "<task>"`). */
   "agent.run": m(
     { ...req, project_id: Id, agent: Schema.String, task: Schema.NonEmptyString, model: optionalKey(Schema.String), computer: optionalKey(AutomationComputer) },
     S({ run_id: Id }),
@@ -5724,7 +5724,7 @@ export const Methods = {
   "keybindings.set": m({ ...req, command: Schema.String, key: Schema.NullOr(Schema.String) }, S({ keybindings: Schema.Array(Keybinding) })),
   /**
    * The companions people made (Settings > Appearance > Companion): the folder they live in
-   * (`~/.caveman/companions`, made with its README, the guide a chat follows) and each
+   * (`~/.ferryman/companions`, made with its README, the guide a chat follows) and each
    * `<id>.json` there as written (`problem` instead of `text` for one too big to read). The client
    * checks and draws them (@ferryman/shared/companion).
    */
@@ -5733,7 +5733,7 @@ export const Methods = {
     S({ folder: Schema.String, files: Schema.Array(S({ id: Schema.String, text: optionalKey(Schema.String), problem: optionalKey(Schema.String) })) }),
   ),
   /**
-   * Enrolls this runtime (This Mac) with Caveman Cloud: `token` is the access
+   * Enrolls this runtime (This Mac) with Ferryman Cloud: `token` is the access
    * token of the person's Cloud sign-in (code:write), used for this one call
    * and never stored or returned. The link runs while Settings.remote_control is on.
    */
@@ -5744,7 +5744,7 @@ export const Methods = {
   /** The Cloud link: off (remote_control off), not_enrolled, connecting, connected, unauthorized (revoked or refused), replaced (another instance of this runtime holds the relay). */
   "cloud.status": m({}, CloudStatus),
   /**
-   * A short-lived bearer for Caveman Cloud's relay and chat routes (/api/v1/code/chats*), minted from this runtime's
+   * A short-lived bearer for Ferryman Cloud's relay and chat routes (/api/v1/code/chats*), minted from this runtime's
    * Cloud sign-in, so the desktop opens Cloud chats in the app. Never the sign-in's refresh token. Only for a local
    * client (forbidden through the relay); invalid_state while the runtime is not signed in to a Cloud.
    */
@@ -5752,7 +5752,7 @@ export const Methods = {
   /**
    * Device approval (DESIGN S13), answered on a relayed connection to This Mac after its device.challenge: the device's
    * key, a fresh ECDH key (`key`, the raw P-256 point, base64url) and its signature (ECDSA P-256 SHA-256, r||s,
-   * base64url) over "caveman-device-v1" + "\n" + runtime_id + "\n" + nonce + "\n" + the challenge's key + "\n" + `key`.
+   * base64url) over "ferryman-device-v1" + "\n" + runtime_id + "\n" + nonce + "\n" + the challenge's key + "\n" + `key`.
    * `pending`: This Mac asks the person (device.request); device.status follows. Once approved every frame the device
    * sends is sealed (devices.ts sealFrame). Not served on a Cloud computer or to a local client (invalid_state).
    */
@@ -5763,7 +5763,7 @@ export const Methods = {
       public_key: DevicePublicKeyJwk,
       key: Schema.String,
       signature: Schema.String,
-      /** Answering a challenge that offered `hello: 2`: the signature is over "caveman-device-v2", the same fields, then `kind` and the cleaned `name`. */
+      /** Answering a challenge that offered `hello: 2`: the signature is over "ferryman-device-v2", the same fields, then `kind` and the cleaned `name`. */
       kind: optionalKey(DeviceRole),
       /**
        * A Mac's desktop app joining this Mac as one of the person's Macs (decision 31): devices.ts pairProof of the code
@@ -5794,7 +5794,7 @@ export const Methods = {
   /**
    * Add a Mac (decision 31): a new one-time code another of the person's Macs types into its desktop app to join this
    * one (device.hello `pair`); its request then asks as a Mac. One live code at a time, in memory only, for 10 minutes and
-   * one try; a new one replaces it. Local clients only; invalid_state until this Mac's Caveman sign-in names its person.
+   * one try; a new one replaces it. Local clients only; invalid_state until this Mac's Ferryman sign-in names its person.
    */
   "device.pair.start": m({ ...req }, S({ code: Schema.String, expires_at: IsoDateTime })),
   /** Whether another device drives This Mac under Settings.keep_awake_remote's rule, for the desktop's idle-sleep hold. Local clients only. */
@@ -5812,7 +5812,7 @@ export const Methods = {
    */
   "device.vouch": m({ ...req, statement: SignedDeviceStatement }, S({ vouched: Schema.Boolean })),
   /**
-   * The lid is closing (S12): every synced chat's copy is flushed now, and each working one is handed to Caveman Cloud,
+   * The lid is closing (S12): every synced chat's copy is flushed now, and each working one is handed to Ferryman Cloud,
    * which continues it on a Cloud computer at once (`handed_off`); one Cloud cannot continue stops its turn here
    * (`paused`). Answers within `budget_ms` (default 2500). Chats that do not sync are the caller's (session.move,
    * turn.interrupt). Only for a client on this computer.
@@ -5840,7 +5840,7 @@ export const Methods = {
     }),
   ),
   /**
-   * Signs This Mac in to Caveman Cloud (Settings.cloud_url) with Cloud's
+   * Signs This Mac in to Ferryman Cloud (Settings.cloud_url) with Cloud's
    * device flow: show `user_code`, open `verification_uri_complete`, and the
    * runtime enrolls itself once the person approves (cloud.changed follows).
    * The person's Cloud credential never reaches a client and is never stored.
@@ -5849,7 +5849,7 @@ export const Methods = {
    * approving `account`. Switching it off cancels a sign-in still waiting.
    * `provider`: the approve page signs a signed-out person in with GitHub or
    * Google straight away (a Cloud that does not know it shows its usual page).
-   * `email`: prefills Caveman Cloud's sign-in; never a password.
+   * `email`: prefills Ferryman Cloud's sign-in; never a password.
    * `intent`: what the person picked in the app, so a signed-out approve page
    * opens Cloud's sign-in ("signin") or its new-account form ("signup") without
    * asking again.
@@ -5865,14 +5865,14 @@ export const Methods = {
     CloudSignin,
   ),
   /**
-   * Forgets the Cloud link here, revokes this runtime in Cloud, signs the kept Caveman sign-in out, and turns Remote control off.
+   * Forgets the Cloud link here, revokes this runtime in Cloud, signs the kept Ferryman sign-in out, and turns Remote control off.
    * `delete_cloud_copies` (default true): first deletes what Cloud holds for you (cloud.holdings): the profile, the secrets of
    * repositories and servers you made available on Cloud computers, and your Cloud connections.
    */
   /** `cloud_copies_error`: what Cloud still holds after delete_cloud_copies (the sign-out itself went through). */
   "cloud.signout": m({ ...req, delete_cloud_copies: optionalKey(Schema.Boolean) }, S({ cloud_copies_error: optionalKey(Schema.String) })),
   /**
-   * What syncs to Caveman Cloud by itself while signed in: settings, spaces, MCP server definitions and home skills,
+   * What syncs to Ferryman Cloud by itself while signed in: settings, spaces, MCP server definitions and home skills,
    * never a secret value. `pending`: signed in, not synced yet. `paused`: you removed it from Cloud (cloud.profile.sync
    * turns it back on). On a Cloud computer: its last pull (an `error` keeps the last good one in use). Each item says
    * where it runs on a Cloud computer, or why it was left out (`skipped`).
@@ -5881,7 +5881,7 @@ export const Methods = {
   /** Syncs now (This Mac pushes, a Cloud computer pulls); turns a paused sync back on. */
   "cloud.profile.sync": m({ ...req }, CloudProfileStatus),
   /**
-   * "Available on Cloud computers" for one repository's secrets. Off by default. On: its values go to Caveman Cloud's
+   * "Available on Cloud computers" for one repository's secrets. Off by default. On: its values go to Ferryman Cloud's
    * vault now and follow every secret.set, delete and import; off: Cloud's copies are deleted now. A repository that
    * is not on is never named to Cloud. With `names` (and available true), only those names go and follow their changes,
    * while the repository's switch stays as it was (Add from this Mac); `names` in the answer are the ones available.
@@ -5895,9 +5895,9 @@ export const Methods = {
    * vault and only that server's process on your Cloud computers gets them; off: Cloud's copies are deleted now.
    */
   "cloud.server.set_available": m({ ...req, name: Schema.String, available: Schema.Boolean }, S({ available: Schema.Boolean, names: Strings })),
-  /** Everything Caveman Cloud holds for you, by name (never a value). */
+  /** Everything Ferryman Cloud holds for you, by name (never a value). */
   "cloud.holdings": m({}, S({ items: Schema.Array(CloudHolding) })),
-  /** Removes one item (`kind` and `id`, as cloud.holdings lists them), or everything (`all`), from Caveman Cloud. */
+  /** Removes one item (`kind` and `id`, as cloud.holdings lists them), or everything (`all`), from Ferryman Cloud. */
   "cloud.holdings.remove": m(
     { ...req, all: optionalKey(Schema.Boolean), kind: optionalKey(CloudHolding.fields.kind), id: optionalKey(Schema.String) },
     S({ removed: Count }),
@@ -5906,7 +5906,7 @@ export const Methods = {
   "cloud.access_log": m({ limit: optionalKey(Count) }, S({ entries: Schema.Array(CloudAccess) })),
   /**
    * The organization's computers, read through this runtime's Cloud sign-in as the person who
-   * signed it in. `available`: this Caveman Cloud runs Cloud computers, so cloud.workspace.create
+   * signed it in. `available`: this Ferryman Cloud runs Cloud computers, so cloud.workspace.create
    * may ask for one. Fails `invalid_state` while this runtime is not signed in.
    */
   "cloud.computers": m({}, S({ available: Schema.Boolean, computers: Schema.Array(CloudComputerRow) })),
@@ -5914,12 +5914,12 @@ export const Methods = {
   "cloud.computer.set": m({ ...req, computer_id: Id, state: Schema.Literals(["running", "suspended"]) }, CloudComputerRow),
   /**
    * Deletes one of the person's Cloud computers (one this runtime's enroller made): the chats on it are archived, their
-   * history kept in Caveman, and its disk goes, uncommitted work included. Answers the row, now deleted.
+   * history kept in Ferryman, and its disk goes, uncommitted work included. Answers the row, now deleted.
    */
   "cloud.computer.delete": m({ ...req, computer_id: Id }, CloudComputerRow),
   /**
-   * A chat Caveman Cloud places on one of the person's Cloud computers for `repo` (a GitHub URL or
-   * owner/name the computer clones); it runs the Caveman engine, Claude Agent or Codex. With `start`
+   * A chat Ferryman Cloud places on one of the person's Cloud computers for `repo` (a GitHub URL or
+   * owner/name the computer clones); it runs the Ferryman engine, Claude Agent or Codex. With `start`
    * Cloud also queues the chat's start, and the chat opens at once on any of the person's devices.
    * `open_url` is the Cloud-hosted client.
    */
@@ -5931,13 +5931,13 @@ export const Methods = {
       engine: EngineId,
       title: Schema.NonEmptyString,
       /**
-       * The other repositories of `repo`'s project the chat works in (GitHub owner/name each): Caveman Cloud keeps
+       * The other repositories of `repo`'s project the chat works in (GitHub owner/name each): Ferryman Cloud keeps
        * them on the workspace and the computer may fetch them, and no others. One outside the project, or one the
        * person cannot read, is refused (invalid_params) naming it. Absent: a chat in `repo` alone.
        */
       checkouts: optionalKey(Schema.Array(S({ repo: Schema.NonEmptyString, base_branch: optionalKey(Schema.String) }))),
       /**
-       * The chat's start, queued in Caveman Cloud with its placement: the request id its Cloud computer's runtime
+       * The chat's start, queued in Ferryman Cloud with its placement: the request id its Cloud computer's runtime
        * runs workspace.create under, and that call's params without `placed_workspace_id` (Cloud names the workspace
        * it placed). The computer starts the chat when it links, with no window waiting for it. Absent: Cloud places
        * the chat and the client starts it once the computer answers.
@@ -5949,7 +5949,7 @@ export const Methods = {
       computer_id: Id,
       open_url: Schema.String,
       /**
-       * With `start`, when this Caveman Cloud queued it: the chat's session and the queued call as Cloud holds it
+       * With `start`, when this Ferryman Cloud queued it: the chat's session and the queued call as Cloud holds it
        * (GET /api/v1/code/chats/{session_id}/calls/{request_id}). Absent from a Cloud that only placed the chat (one
        * from before queued starts): the client then starts it itself, as before.
        */
@@ -6007,9 +6007,9 @@ export const Methods = {
     },
     BugReportRecord,
   ),
-  /** This computer's reports, newest first. `refresh`: ask Caveman what became of the sent ones first. */
+  /** This computer's reports, newest first. `refresh`: ask Ferryman what became of the sent ones first. */
   "bug_report.list": m({ refresh: optionalKey(Schema.Boolean) }, S({ reports: Schema.Array(BugReportRecord) })),
-  /** Deletes a report and its logs: from Caveman when it was sent, and from this computer. */
+  /** Deletes a report and its logs: from Ferryman when it was sent, and from this computer. */
   "bug_report.delete": m({ ...req, report_id: Id }, S({ deleted: Schema.Boolean })),
   /** Settings -> Account: who is signed in, the organization, its Code plan, credits and members (read-only). */
   "account.get": m({}, AccountSummary),
@@ -6022,9 +6022,9 @@ export const Methods = {
    * renewal for a smaller plan).
    */
   /**
-   * Caveman credits on the Caveman engine: on mints a credits key for the
+   * Ferryman credits on the Ferryman engine: on mints a credits key for the
    * signed-in person in Cloud and keeps it in the runtime's secret store, so
-   * the engine's picker lists the plan's models (run through Caveman's
+   * the engine's picker lists the plan's models (run through Ferryman's
    * gateway, paid from the plan and credits); off forgets it.
    */
   "account.credits": m({ ...req, enabled: Schema.Boolean }, S({ enabled: Schema.Boolean })),
@@ -6067,10 +6067,10 @@ export const Methods = {
   "account.gift_send": m({ ...req, code: Schema.String, email: Schema.String }, CodeGift),
   /**
    * Plugins in every marketplace, installed or not, in display order (the
-   * marketplace's entry order; the Caveman catalog first). `marketplace` keeps
+   * marketplace's entry order; the Ferryman catalog first). `marketplace` keeps
    * one marketplace's; `query` matches name, description, developer and
    * category; `cwd` (a project path) adds what that repository declares and its
-   * project's installs. `featured`: ids the Caveman catalog features, in order.
+   * project's installs. `featured`: ids the Ferryman catalog features, in order.
    * `categories`: every category present, in first-seen order.
    */
   "plugin.list": m(
@@ -6079,7 +6079,7 @@ export const Methods = {
       plugins: Schema.Array(PluginSummary),
       featured: optionalKey(Strings),
       categories: optionalKey(Strings),
-      /** Caveman Cloud could not be read: team and project installs are the last ones it answered. */
+      /** Ferryman Cloud could not be read: team and project installs are the last ones it answered. */
       cloud_problem: optionalKey(Schema.String),
     }),
   ),
@@ -6091,9 +6091,9 @@ export const Methods = {
    * the marketplace's pinned commit (a remote entry: at the commit its ref
    * names now); a folder marketplace's is read in place. `policy` (project and
    * team; default `default`) and `connection` (personal unless a team or
-   * project admin connects one shared account) go to Caveman Cloud with the
+   * project admin connects one shared account) go to Ferryman Cloud with the
    * install; team installs need org admin (forbidden otherwise), project
-   * and team installs need Caveman Cloud (unsupported unlinked, except a
+   * and team installs need Ferryman Cloud (unsupported unlinked, except a
    * project, which is kept on this computer). `needs_connect`: its servers
    * that still need a sign-in, for the connect step.
    */
@@ -6109,7 +6109,7 @@ export const Methods = {
       connection: optionalKey(Schema.Literals(["personal", "shared"])),
       /**
        * A project or team install from a marketplace teammates do not have
-       * (MarketplaceInfo.shareable add_to_team): add it to the team in Caveman
+       * (MarketplaceInfo.shareable add_to_team): add it to the team in Ferryman
        * Cloud first (org admins; forbidden otherwise). Without it such an
        * install is invalid_params.
        */
@@ -6140,11 +6140,11 @@ export const Methods = {
   ),
   /**
    * Removes the team's account for one of a shared install's servers (org
-   * admins; Caveman Cloud revokes its tokens). Members then sign in with
+   * admins; Ferryman Cloud revokes its tokens). Members then sign in with
    * their own until an admin connects it again.
    */
   "plugin.disconnect": m({ ...req, id: Id, server: Schema.String, cwd: optionalKey(Schema.String) }, S({})),
-  /** Every marketplace: the Caveman catalog, your team's, your own, the open repositories' and the ones you added. */
+  /** Every marketplace: the Ferryman catalog, your team's, your own, the open repositories' and the ones you added. */
   "marketplace.list": m({ cwd: optionalKey(Schema.String) }, S({ marketplaces: Schema.Array(MarketplaceInfo) })),
   /**
    * Adds a marketplace: `owner/name[@ref]` on GitHub, a git URL (`#ref` or
@@ -6251,7 +6251,7 @@ export const Methods = {
     { project_id: Id, files: optionalKey(Schema.Array(AutomationSourceFile)) },
     S({ diagnostics: Schema.Array(AutomationDiagnostic) }),
   ),
-  /** What will happen when it runs here, as rows and as the text `caveman-runtime automation explain` prints. */
+  /** What will happen when it runs here, as rows and as the text `ferryman-runtime automation explain` prints. */
   "automation.explain": m(
     { project_id: Id, name: Schema.String, scope: AutomationScope, step: optionalKey(Schema.String) },
     S({ explanation: AutomationExplanation, text: Schema.String }),
@@ -6370,7 +6370,7 @@ export const Methods = {
   /** Writes a manual run's dry-run outputs: all of them, or the one whose `key` is given. */
   "automation.run_apply": m({ ...req, run_id: Id, key: optionalKey(Schema.String) }, S({ outputs: Schema.Array(AutomationRunOutput) })),
   /**
-   * Sends the repository's `host: cloud` automations (and the agent files they name) to Caveman Cloud as the person
+   * Sends the repository's `host: cloud` automations (and the agent files they name) to Ferryman Cloud as the person
    * signed in here; Cloud answers with each one's revision and how it moves authority. `repo_root`: a checkout on
    * this computer; else `project_id`'s. Files with errors are refused before anything is sent.
    */
@@ -6382,34 +6382,34 @@ export const Methods = {
       automations: Schema.Array(CloudAutomationApplied),
       /** Files that stayed here, each with why (a This Mac automation, a Me file). */
       skipped: Schema.Array(S({ path: Schema.String, reason: Schema.String })),
-      /** The authority diff in words, as `caveman-runtime apply` prints it. */
+      /** The authority diff in words, as `ferryman-runtime apply` prints it. */
       text: Schema.String,
     }),
   ),
-  /** The org's Cloud-hosted automations, as Caveman Cloud holds them. */
+  /** The org's Cloud-hosted automations, as Ferryman Cloud holds them. */
   "automation.cloud_list": m({}, S({ automations: Schema.Array(CloudAutomation) })),
   /**
-   * Answers a Cloud run's approval gate as the person signed in here: Caveman Cloud passes it to the run's session
+   * Answers a Cloud run's approval gate as the person signed in here: Ferryman Cloud passes it to the run's session
    * as `user.approval` (allow approves, deny rejects). `session_id` from automation.cloud_runs; else it is looked up.
    */
   "automation.cloud_answer": m(
     { ...req, run_id: Id, session_id: optionalKey(Id), ask_id: Id, decision: Schema.Literals(["allow", "deny"]), message: optionalKey(Schema.String) },
     Empty,
   ),
-  /** Runs of the org's Cloud-hosted automations (all, or one automation's), newest first, from Caveman Cloud. */
+  /** Runs of the org's Cloud-hosted automations (all, or one automation's), newest first, from Ferryman Cloud. */
   "automation.cloud_runs": m(
     { automation_id: optionalKey(Id), limit: optionalKey(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 200 }))) },
     S({ runs: Schema.Array(CloudAutomationRun) }),
   ),
   /**
-   * Publishes an agent file (`.caveman/agents/<name>.md`, repo-relative with `project_id`, or absolute) to the org's
-   * Caveman Cloud as a new version; the same text again keeps the version (`unchanged`). The file is checked first.
+   * Publishes an agent file (`.ferryman/agents/<name>.md`, repo-relative with `project_id`, or absolute) to the org's
+   * Ferryman Cloud as a new version; the same text again keeps the version (`unchanged`). The file is checked first.
    */
   "agent.publish": m(
     { ...req, path: Schema.String, project_id: optionalKey(Id) },
     S({ agent_id: Id, name: Schema.String, version: Count, unchanged: Schema.Boolean }),
   ),
-  /** The org's agents on Caveman Cloud, each with its newest version. */
+  /** The org's agents on Ferryman Cloud, each with its newest version. */
   "agent.published": m({}, S({ agents: Schema.Array(CloudAgent) })),
   /** A new secret token in a webhook automation's URL; the old URL stops working at once. */
   "automation.rotate_url": m({ ...req, id: Id }, Automation),
@@ -6442,13 +6442,13 @@ export const Methods = {
    * to any of the user's servers that signs in, by name. An OAuth server
    * answers `signing_in` with `authorization_url` for the client to open in
    * the person's browser. Unlinked, the runtime takes the redirect on a
-   * loopback port and keeps the tokens; signed in to Caveman Cloud (and on
+   * loopback port and keeps the tokens; signed in to Ferryman Cloud (and on
    * every Cloud computer) the page is Cloud's, Cloud keeps the tokens and the
    * runtime's hub leases them. mcp.list and connector.list show `connected`
    * once it is; `needs_sign_in` with a `problem` means reconnect.
    */
   "connector.connect": m(
-    /** `move_to_cloud`: a sign-in only this Mac holds is made again with Caveman Cloud, then this Mac's copy is forgotten. */
+    /** `move_to_cloud`: a sign-in only this Mac holds is made again with Ferryman Cloud, then this Mac's copy is forgotten. */
     { ...req, id: Schema.String, move_to_cloud: optionalKey(Schema.Boolean) },
     S({
       status: Schema.Literals(["connected", "needs_sign_in", "signing_in", "error"]),
@@ -6498,7 +6498,7 @@ export const Methods = {
    */
   "rule.save": m({ ...req, path: Schema.String, text: Schema.String }, RuleInfo),
   /**
-   * What Claude Code, Codex and Cursor on this computer have that Caveman can
+   * What Claude Code, Codex and Cursor on this computer have that Ferryman can
    * bring in: marketplaces, enabled plugins, skills, MCP servers and
    * instruction files, each with what importing does. Reads; never writes,
    * never reads a secret value.
@@ -6534,7 +6534,7 @@ export const Methods = {
   ),
   /**
    * Record a skill: the session becomes a SKILL.md (Claude skill format),
-   * written where skill.save writes. Written by the Caveman engine with the
+   * written where skill.save writes. Written by the Ferryman engine with the
    * user's key; without one, engine_unavailable.
    */
   "skill.record": m(
@@ -6607,7 +6607,7 @@ export const Methods = {
    * Adds a git repository as a project. Exactly one of `path` (any folder
    * inside a repository on this computer, or a folder in none, which becomes
    * a `no_git` project; a file stands for the folder it is in), `url` (a git URL, a web URL or owner/name on GitHub)
-   * or `new_folder: true` (makes the empty folder ~/Caveman/new-project, or new-project-2, new-project-3 ... the first
+   * or `new_folder: true` (makes the empty folder ~/Ferryman/new-project, or new-project-2, new-project-3 ... the first
    * name not already on disk, never touching one that is, and adds it as a `no_git` project; `name` still names the
    * project). A `url` whose repository already has a checkout
    * here (a project, or one project.discover found) adds that checkout;
@@ -6648,7 +6648,7 @@ export const Methods = {
    * answers that chat with `imported: false`.
    */
   /**
-   * Relay: brings a chat up to date with the agent session it continues (docs/chat-system.md). A chat that runs in its
+   * Ferryman: brings a chat up to date with the agent session it continues (docs/chat-system.md). A chat that runs in its
    * folder on Claude Code, Codex, OpenCode or Antigravity is read again from the agent's own session, and the messages
    * the chat does not hold yet (a turn taken in that agent's CLI or app) are added after the last one it does. Read-only
    * on the agent's side. `synced`: up to date (`added` says how many came in); `not_linked`: the chat has no source
@@ -6707,8 +6707,8 @@ export const Methods = {
   /**
    * A chat's Actions tab, read from its own checkout each time, so an
    * action an agent adds on the branch shows in that chat: `run` is
-   * [run].command from .caveman/computer.toml, `repo` the tables of
-   * .caveman/actions.toml in file order, `personal` the project's own
+   * [run].command from .ferryman/computer.toml, `repo` the tables of
+   * .ferryman/actions.toml in file order, `personal` the project's own
    * (Project.actions). `suggestions`: package.json scripts that no action
    * runs yet, with the lockfile's package manager. `error`: why
    * actions.toml was not read, with its line.
@@ -6738,7 +6738,7 @@ export const Methods = {
   /**
    * Adds a repository (`owner/name` on GitHub, `host/owner/name`, or a git
    * URL) to the project's `repos`, so the project's plugins reach it. In
-   * Caveman Cloud a repository belongs to at most one project: one already in
+   * Ferryman Cloud a repository belongs to at most one project: one already in
    * another is invalid_state.
    */
   "project.add_repo": m({ ...req, project_id: Id, repository: Schema.NonEmptyString }, Project),
@@ -6746,7 +6746,7 @@ export const Methods = {
   "project.remove_repo": m({ ...req, project_id: Id, repository: Schema.NonEmptyString }, Project),
   /**
    * Adds a source to the project (Project.sources). Exactly one of `repository` (as project.add_repo takes it: the
-   * repository joins `repos` too, so in Caveman Cloud it belongs to this project and no other) or `path`: a folder
+   * repository joins `repos` too, so in Ferryman Cloud it belongs to this project and no other) or `path`: a folder
    * on this Mac. A `path` inside a git checkout adds that checkout's repository and remembers the checkout as where
    * it sits here (a checkout with no origin on a git host is kept on this Mac only); a `path` in no repository adds
    * a plain folder, on a Mac only. `focus`: the part of a repository the project is about, from its top level.
@@ -6759,7 +6759,7 @@ export const Methods = {
   /** Takes a source out of the project by its name (and its repository out of `repos`); its own repository or folder stays. Chats that work in it keep their checkout. */
   "project.remove_source": m({ ...req, project_id: Id, name: Schema.NonEmptyString }, Project),
   /**
-   * GitHub as this runtime sees it: Caveman Cloud's leased GitHub login when signed in and connected there, else this
+   * GitHub as this runtime sees it: Ferryman Cloud's leased GitHub login when signed in and connected there, else this
    * computer's `gh` login or GH_TOKEN (This Mac only). `login` is the GitHub username, null when there is no login
    * anywhere or GitHub refused it; `problem` then says what to do. The token itself never leaves the runtime.
    */
@@ -6778,15 +6778,15 @@ export const Methods = {
    */
   "github.issues": m({ project_id: Id, limit: optionalKey(Count) }, S({ issues: Schema.Array(GitHubIssue) })),
   /**
-   * Connects GitHub to Caveman Cloud: `url` is the page to open in the browser, and github.status reports
-   * `source: "cloud"` once the person is done there. Not signed in to Caveman Cloud: invalid_state.
+   * Connects GitHub to Ferryman Cloud: `url` is the page to open in the browser, and github.status reports
+   * `source: "cloud"` once the person is done there. Not signed in to Ferryman Cloud: invalid_state.
    */
   "github.connect": m({ ...req }, S({ url: Schema.String })),
   /**
    * Git on this computer, which adding a project, cloning and every chat's worktree need: `ready` and its `version`,
    * else `problem` (what is wrong, in the person's words) and `install` (a page to open, a command to run, or `runs`
    * when git.install starts it). A Mac without Apple's Command Line Tools has only a stub that asks to install them; a
-   * Windows without Git for Windows has no git, nor the bash Claude Code and the Caveman engine run commands in.
+   * Windows without Git for Windows has no git, nor the bash Claude Code and the Ferryman engine run commands in.
    */
   "git.installed": m(
     {},
@@ -6800,8 +6800,8 @@ export const Methods = {
   /** Starts git.installed's `install` when it `runs`: on a Mac, Apple's Command Line Tools installer, which then asks the person. Anything else is invalid_state. */
   "git.install": m({ ...req }, Empty),
   /**
-   * The "Caveman version" of one assistant message: the same content rewritten
-   * short in caveman speak, by a cheap side request. Not written to the session.
+   * The "Ferryman version" of one assistant message: the same content rewritten
+   * short in ferryman speak, by a cheap side request. Not written to the session.
    */
   /** The repository's secrets: names and metadata, never values. */
   "secret.list": m(
@@ -6851,7 +6851,7 @@ export const Methods = {
   "message.caveman_version": m({ ...ses, item_id: Id }, S({ text: Schema.String })),
   /**
    * Settings -> Spend. Only measured figures come from usage events; inferred
-   * (what it would have cost without Caveman) and verified (an A/B on the
+   * (what it would have cost without Ferryman) and verified (an A/B on the
    * user's own work) are separate and null until measured. Never a guess.
    */
   "memory.status": m({}, MemoryStatus),
@@ -6894,8 +6894,8 @@ export const Methods = {
           cache_write_tokens: Count,
           /**
            * Web searches in the row; absent when none. An engine's own searches (Claude Agent) are a count only, their
-           * price already in the turn's cost; the Caveman engine's are priced in the row: list price on the person's
-           * own key (estimated), billed on Caveman credits.
+           * price already in the turn's cost; the Ferryman engine's are priced in the row: list price on the person's
+           * own key (estimated), billed on Ferryman credits.
            */
           web_searches: optionalKey(Count),
           /** null when no event carried a cost (a subscription, or a model with no public price). */
@@ -6913,7 +6913,7 @@ export const Methods = {
           /**
            * dream: memory dreams (retired 2026-10-17); only spend rows recorded before then carry it.
            * chief: the Chief's own turns (the chats it starts count as chats).
-           * web: the Caveman engine's web searches (grouped by engine or project; by workspace they count in
+           * web: the Ferryman engine's web searches (grouped by engine or project; by workspace they count in
            * their chat's row, `web_searches` saying how many).
            */
           bucket: optionalKey(Schema.Literals(["dream", "chief", "web"])),
@@ -6940,9 +6940,9 @@ export const Methods = {
    * A Chief (README: The Chief): `chief_id`'s; else one that works in `project_id` (the one with the fewest projects,
    * every project counting as most, then the oldest); else the Chief with the latest activity. With no Chief at all
    * it makes the first, "Chief", in every project; no project is needed. An unknown `project_id`: not_found. Its
-   * workspace (kind chief), its profile, whether it can think (`no_key`: no Caveman engine key or credits, so
+   * workspace (kind chief), its profile, whether it can think (`no_key`: no Ferryman engine key or credits, so
    * notes are captured but not triaged), and the whole board (every Chief's items, each with its `chief_id`).
-   * `picker`: what its model picker offers, from what is connected (the Caveman engine's connected models and
+   * `picker`: what its model picker offers, from what is connected (the Ferryman engine's connected models and
    * Auto; a Claude plan's Claude models, with its quiet route label and tooltip). `model`: its pick
    * (`chief.model`), null on Auto. A `chief_id` that is no Chief's: not_found.
    */
@@ -7096,7 +7096,7 @@ export const Methods = {
    * Calls (README: The Chief, Calls). Start one: the runtime checks it is yours, the voice engine has a key, today's
    * limit is not reached and no call is on (busy), then answers how to connect. Nothing is billed until the client
    * connects. `answer`: the ring back you are answering (chief.voice.ringing), so the Chief leads with it.
-   * Refusals: forbidden, invalid_state (no key, the cap, busy, or not_offered: Caveman Cloud doesn't offer voice on
+   * Refusals: forbidden, invalid_state (no key, the cap, busy, or not_offered: Ferryman Cloud doesn't offer voice on
    * credits yet; the message starts with which), engine_unavailable (the voice engine could not be reached or refused,
    * its message scrubbed).
    */
@@ -7138,7 +7138,7 @@ export const Methods = {
    * Dictation (README: Dictation): talk into any box and the words land in it. Start one: the runtime checks it is
    * yours and the voice engine has a key (the one calls use), then answers how to connect. `workspace_id`: the chat
    * whose box it is, for its spend (absent: a new chat's box). Refusals: forbidden, invalid_state (a message starting
-   * `no_key:`, or `not_offered:` while Caveman Cloud doesn't offer voice on credits), engine_unavailable (the voice
+   * `no_key:`, or `not_offered:` while Ferryman Cloud doesn't offer voice on credits), engine_unavailable (the voice
    * engine could not be reached or refused, its message scrubbed).
    */
   "dictation.start": m({ ...req, workspace_id: optionalKey(Id) }, S({ dictation_id: Id, connect: DictationConnect })),
@@ -7151,9 +7151,9 @@ export const Methods = {
   // ----------------------------------------------- Cloud environments (E2)
   /**
    * The project's Cloud setup, through this runtime's Cloud sign-in. `environment` is null for a project with no
-   * GitHub remote. `available` is false while signed out, on a Cloud computer, or against a Caveman Cloud without
+   * GitHub remote. `available` is false while signed out, on a Cloud computer, or against a Ferryman Cloud without
    * environments; `reason` says which. `builds`: the builds this runtime saw for it, newest first. `fix`: whether
-   * Fix it can start a setup chat (it needs a Caveman engine key or credits), else why not.
+   * Fix it can start a setup chat (it needs a Ferryman engine key or credits), else why not.
    */
   "environment.get": m(
     { project_id: Id },
@@ -7178,7 +7178,7 @@ export const Methods = {
   "environment.save": m({ ...req, project_id: Id, config: Schema.String, secret_names: optionalKey(Strings) }, S({ environment: Environment, build_id: Id })),
   /**
    * Set it up now (Settings, Environments; a new Cloud chat): a repo nobody set up gets the draft made here saved and
-   * built, or a build when its branch has .caveman/computer.toml. One already set up, or building, is left as it is.
+   * built, or a build when its branch has .ferryman/computer.toml. One already set up, or building, is left as it is.
    * `evidence`: what the draft was made from, when one was. Refused in Cloud's words (`forbidden`) when the person may
    * not change the repo's Cloud setup.
    */
@@ -7191,7 +7191,7 @@ export const Methods = {
    * gets ready meanwhile. Background prepare sets the repo up if nobody has, and Cloud keeps a computer standing on
    * its snapshot, so Send claims it instead of restoring one. A hint: at most one Cloud call per project every 20 s,
    * and `warm` false, never an error, when there is nothing to keep warm (no snapshot yet, signed out, no GitHub
-   * remote, a Caveman Cloud without warm hints).
+   * remote, a Ferryman Cloud without warm hints).
    */
   "environment.warm": m({ ...req, project_id: Id }, S({ warm: Schema.Boolean })),
   /**
@@ -7233,14 +7233,14 @@ export const Methods = {
   /** A build's whole log (at most 1 MiB). */
   "environment.build.log": m({ build_id: Id }, S({ text: Schema.String })),
   /**
-   * Fix it, or Ask Caveman to change it (`ask`): starts the project's setup chat, a Caveman-engine chat that may
-   * edit only .caveman/computer.toml and run test builds (environment_build), for at most 20 minutes or 5 builds,
+   * Fix it, or Ask Ferryman to change it (`ask`): starts the project's setup chat, a Ferryman-engine chat that may
+   * edit only .ferryman/computer.toml and run test builds (environment_build), for at most 20 minutes or 5 builds,
    * and proposes the setup once one passes (the person publishes it). A running one is returned as is (`ask` joins it). It is not listed in
-   * workspace.list; environment.get names it. Fails `invalid_state` without a Caveman engine key or credits.
+   * workspace.list; environment.get names it. Fails `invalid_state` without a Ferryman engine key or credits.
    */
   "environment.fix": m({ ...req, project_id: Id, ask: optionalKey(Schema.String) }, S({ workspace_id: Id, session_id: Id })),
   /**
-   * Add to repo: a pull request holding only .caveman/computer.toml with the Cloud copy, through the project's source
+   * Add to repo: a pull request holding only .ferryman/computer.toml with the Cloud copy, through the project's source
    * control. With `build_id`: the setup chat's proposal with that build (a repo whose branch owns its file can't take a
    * publish), refused `invalid_state` when the fix changed since.
    */
@@ -7252,7 +7252,7 @@ export const Methods = {
    * or a new one), `this_mac` (on a Cloud computer, back to the Mac it came from; on This Mac, here), a runtime by id,
    * or one of the person's computers by id (a Cloud computer is woken). Every engine moves: a Claude Agent or Codex
    * chat carries its CLI's own session and runs there on the person's Cloud login for that engine. On the chat's own
-   * computer it parks at the turn boundary, copies the last of it to Caveman Cloud and hands it over (`lid`: the lid
+   * computer it parks at the turn boundary, copies the last of it to Ferryman Cloud and hands it over (`lid`: the lid
    * closed). On This Mac for a chat that moved away, it asks for it back: `pending` until the chat's computer lets it
    * go, then it continues here.
    */
@@ -7294,12 +7294,12 @@ export const Methods = {
   /**
    * Whether the chat can move to `to`, without moving it: fails with the reason it can't (`invalid_state`; with
    * `data.capability` `engine_login` when a Claude Agent or Codex chat has no Cloud login for its engine there, the
-   * fix in the message). `login`: which login its engine runs on there (a key in Caveman Cloud's vault, a sign-in made
-   * on that computer, or a sign-in that follows the person to their Cloud computers); null for the Caveman engine, or
-   * when Caveman Cloud does not say. `preflight` (agent-continuity.md §7.11's MovePreflight, in part): `work.left`, the
+   * fix in the message). `login`: which login its engine runs on there (a key in Ferryman Cloud's vault, a sign-in made
+   * on that computer, or a sign-in that follows the person to their Cloud computers); null for the Ferryman engine, or
+   * when Ferryman Cloud does not say. `preflight` (agent-continuity.md §7.11's MovePreflight, in part): `work.left`, the
    * secret-shaped files git does not ignore (.env*, *.pem, *.key, id_rsa*, *.tfvars and the like) that stay on the
    * computer the chat leaves, as its last copy found them (decision 24). `context` (decision 28): `native`, its
-   * engine's own session resumes there (always, for the Caveman engine); `handoff`, a new session there is handed the
+   * engine's own session resumes there (always, for the Ferryman engine); `handoff`, a new session there is handed the
    * conversation (a budgeted selection of whole items, the rest readable with thread_read), `why`: `no_session` (its
    * engine has none of it yet), `over_cap` (its session file grew past what a copy carries), `other_account` (another
    * Mac, whose CLI runs on that Mac's own login). Omitted by a runtime from before them.
@@ -7316,7 +7316,7 @@ export const Methods = {
       ),
     }),
   ),
-  /** On the computer a chat moved to: rebuilds it from its copy in Caveman Cloud and its work in progress, and continues it here. */
+  /** On the computer a chat moved to: rebuilds it from its copy in Ferryman Cloud and its work in progress, and continues it here. */
   "session.adopt": m({ ...req, ...ses }, S({ workspace: Workspace, session: Session })),
   /**
    * On This Mac, after a chat came back from Cloud: the agent and tool config Cloud changed (.claude, .mcp.json,
@@ -7437,7 +7437,7 @@ export const Notifications = {
   }),
   "computer.pointer": AgentPointer,
   /**
-   * Show the person where to allow Caveman Code in System Settings: the desktop app opens its guide panel over it
+   * Show the person where to allow Ferryman Code in System Settings: the desktop app opens its guide panel over it
    * (for one `permission`, or the ones still missing). Sent to this computer's own windows when an agent's card asked.
    */
   "computer.guide": S({ permission: optionalKey(Schema.Literals(["accessibility", "screen_recording"])) }),

@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Relay for macOS and Windows",
-  "author": "Caveman",
-  "productName": "Relay",
+  "description": "Ferryman for macOS and Windows",
+  "author": "Ferryman Code",
+  "productName": "Ferryman Code",
   "main": "dist-electron/main.cjs",
   "exports": {
     "./bridge": {

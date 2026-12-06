@@ -105,7 +105,7 @@ export function Files(props: FilesProps) {
     return set;
   }, [detail.files, sent]);
   useEffect(() => setSent(new Map()), [detail.files]);
-  const [local, setLocal] = useLocalSet(`caveman.review.parts.${prKey(address)}@${head}`);
+  const [local, setLocal] = useLocalSet(`ferryman.review.parts.${prKey(address)}@${head}`);
   const viewed = useCallback((p: Part) => partViewed(p, hostViewed, local), [hostViewed, local]);
   const left = linesLeft(parts, viewed);
   const viewedCount = parts.filter(viewed).length;

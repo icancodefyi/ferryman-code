@@ -1,4 +1,4 @@
-/* Copied once from Caveman Cloud cloud/web/tailwind.config.js (2026-10-15).
+/* Copied once from Ferryman Cloud cloud/web/tailwind.config.js (2026-10-15).
    The app owns it now; content paths live in each app's config. */
 const motion = require("./src/styles/motion.json");
 
@@ -154,7 +154,7 @@ module.exports = {
           5: "hsl(var(--chart-5))",
           other: "hsl(var(--chart-other, 0 0% 54%))"
         },
-        // Caveman Code identity palette (styles/pixel.css, STYLE.md). Identity
+        // Ferryman Code identity palette (styles/pixel.css, STYLE.md). Identity
         // only: mascot, engine tiles, pixel art. Never state, never chrome.
         id: {
           outline: "hsl(var(--id-outline) / <alpha-value>)",

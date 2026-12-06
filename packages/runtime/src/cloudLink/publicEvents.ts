@@ -1,4 +1,4 @@
-// The one place Session Protocol events become an org workload's public events (Caveman Cloud CONTRACT §3.4:
+// The one place Session Protocol events become an org workload's public events (Ferryman Cloud CONTRACT §3.4:
 // session.status, user.message, agent.message, agent.thinking, agent.tool_use, agent.tool_result,
 // requires_action, agent.subagent, session.usage, session.output, session.error, automation.step, pull_request).
 // Only sessions whose origin is `api` or `automation` are mapped; a person's chat never is. The mapper is pure and
@@ -271,9 +271,9 @@ export const outputEvent = (at: string, fileId: string, path: string, size: numb
 });
 
 /**
- * What happened to the session's computer when its tools run on a Caveman sandbox (tier linux on the harness pool):
+ * What happened to the session's computer when its tools run on a Ferryman sandbox (tier linux on the harness pool):
  * made, attached, woke, released or lost, with its id, size, image, network and keep, how long it took to run
- * commands (`ready_ms`), and `slept_without_memory` (Caveman Cloud tier-linux design §3.2).
+ * commands (`ready_ms`), and `slept_without_memory` (Ferryman Cloud tier-linux design §3.2).
  */
 export const sandboxEvent = (at: string, data: { readonly action: string; readonly computer_id: string }): PublicEvent => ({
   type: "session.sandbox",

@@ -160,7 +160,7 @@ it.effect("production mcp layer lists worktree tools over http", () =>
       expect(raw).not.toMatch(/grill/i);
       const grillTools = (yield* listTools(McpHttpServer.GRILL_MCP_PATH)).tools;
       expect(grillTools.map((tool) => tool.name)).toEqual(["grill_round", "grill_finish"]);
-      // The web tools too: the Caveman adapter attaches /mcp/web for credentials with the `web` capability.
+      // The web tools too: the Ferryman adapter attaches /mcp/web for credentials with the `web` capability.
       expect(toolNames).not.toContain("web_search");
       const webTools = (yield* listTools(WEB_MCP_PATH)).tools;
       expect(webTools.map((tool) => tool.name)).toEqual(["web_search", "web_fetch"]);
@@ -188,7 +188,7 @@ it.effect("production mcp layer lists worktree tools over http", () =>
       // A web call answers with its text as the only content (no structuredContent copy), for a credential with `web`.
       const webCredential = yield* McpSessionRegistry.issueActiveMcpCredential({
         threadId: ThreadId.make("thread-web"),
-        providerInstanceId: ProviderInstanceId.make("caveman"),
+        providerInstanceId: ProviderInstanceId.make("ferryman"),
         capabilities: new Set(["orchestration", "web"]),
       });
       const webAuth = webCredential!.config.authorizationHeader;

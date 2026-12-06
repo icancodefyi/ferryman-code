@@ -175,9 +175,9 @@ describe("projector grill mode", () => {
     const tool = (id: string, toolName: string, input: unknown = {}) =>
       ({ type: "turn-item.updated", payload: { id, runId: "r1", type: "dynamic_tool", toolName, input, status: "completed" } }) as never;
     const shown = [
-      tool("c1", "mcp__caveman-grill__grill_round"),
-      tool("c2", "ToolSearch", { query: "select:mcp__caveman-grill__grill_round,mcp__caveman-grill__grill_finish" }),
-      tool("x1", "caveman-grill.grill_finish"),
+      tool("c1", "mcp__ferryman-grill__grill_round"),
+      tool("c2", "ToolSearch", { query: "select:mcp__ferryman-grill__grill_round,mcp__ferryman-grill__grill_finish" }),
+      tool("x1", "ferryman-grill.grill_finish"),
       tool("v1", "mcp__caveman_grill__grill_round"),
       tool("k1", "mcp__linear__list_issues"),
       tool("k2", "ToolSearch", { query: "select:mcp__linear__list_issues" }),
@@ -193,7 +193,7 @@ describe("projector grill mode", () => {
     const state = emptyThreadState();
     const tool = (id: string, toolName: string, input: unknown, status: string) =>
       ({ type: "turn-item.updated", payload: { id, runId: "r1", type: "dynamic_tool", toolName, input, status } }) as never;
-    const grillQuery = { query: "select:mcp__caveman-grill__grill_round,mcp__caveman-grill__grill_finish" };
+    const grillQuery = { query: "select:mcp__ferryman-grill__grill_round,mcp__ferryman-grill__grill_finish" };
     const shown = [
       // Claude shows the call as the model begins it, input still empty.
       tool("g1", "ToolSearch", {}, "inProgress"),
@@ -263,31 +263,31 @@ describe("projector own tools on other threads", () => {
 
   test("thread_send names its target on tool.started, by its workspace when it has one, and its result on tool.done", () => {
     const state = emptyThreadState();
-    const send = (status: string, output?: unknown) => projectEvent(state, tool("t1", "mcp__caveman-code__thread_send", { threadId: "caveman:checkout", message: "Land it" }, status, output), threadCtx).events;
-    expect(send("inProgress")).toMatchObject([{ type: "tool.started", payload: { name: "mcp__caveman-code__thread_send", threads: [{ workspace_id: "w-checkout", title: "Fix checkout" }] } }]);
+    const send = (status: string, output?: unknown) => projectEvent(state, tool("t1", "mcp__ferryman-code__thread_send", { threadId: "caveman:checkout", message: "Land it" }, status, output), threadCtx).events;
+    expect(send("inProgress")).toMatchObject([{ type: "tool.started", payload: { name: "mcp__ferryman-code__thread_send", threads: [{ workspace_id: "w-checkout", title: "Fix checkout" }] } }]);
     const done = send("completed", { threadId: "caveman:checkout", messageId: "m1" }).find((e) => e.type === "tool.done")!;
     expect(done.payload).toMatchObject({ status: "completed", threads: [{ workspace_id: "w-checkout", title: "Fix checkout" }] });
     // A delegated child's thread has no workspace: its title alone.
-    const child = projectEvent(emptyThreadState(), tool("t2", "caveman-code.thread_read", { threadId: "child-1" }, "completed"), threadCtx).events;
+    const child = projectEvent(emptyThreadState(), tool("t2", "ferryman-code.thread_read", { threadId: "child-1" }, "completed"), threadCtx).events;
     expect(child[0]!.payload).toMatchObject({ threads: [{ title: "Review stage 3a" }] });
     expect((child[0]!.payload as { threads: ReadonlyArray<object> }).threads[0]).not.toHaveProperty("workspace_id");
   });
 
   test("the threads thread_launch and create_threads made are named on tool.done; an unknown thread and other tools name none", () => {
-    const launched = projectEvent(emptyThreadState(), tool("l1", "mcp__caveman-code__thread_launch", { title: "Fix login", message: "Go" }, "completed", { threadId: "caveman:new-a" }), threadCtx).events;
+    const launched = projectEvent(emptyThreadState(), tool("l1", "mcp__ferryman-code__thread_launch", { title: "Fix login", message: "Go" }, "completed", { threadId: "caveman:new-a" }), threadCtx).events;
     expect(launched[0]!.payload).not.toHaveProperty("threads");
     expect(launched.find((e) => e.type === "tool.done")!.payload).toMatchObject({ threads: [{ workspace_id: "w-a", title: "Fix login" }] });
     const created = projectEvent(
       emptyThreadState(),
-      tool("c1", "mcp__caveman-code__create_threads", { threads: [{ prompt: "A" }, { prompt: "B" }] }, "completed", { threads: [{ threadId: "caveman:new-a" }, { threadId: "caveman:new-b" }] }),
+      tool("c1", "mcp__ferryman-code__create_threads", { threads: [{ prompt: "A" }, { prompt: "B" }] }, "completed", { threads: [{ threadId: "caveman:new-a" }, { threadId: "caveman:new-b" }] }),
       threadCtx,
     ).events;
     expect(created.find((e) => e.type === "tool.done")!.payload).toMatchObject({ threads: [{ title: "Fix login" }, { title: "Fix logout" }] });
     // A failed launch made nothing; a thread the runtime no longer knows, and a tool on no thread, name none.
-    const failed = projectEvent(emptyThreadState(), tool("l2", "mcp__caveman-code__thread_launch", { title: "X" }, "failed", { isError: true, error: "nope" }), threadCtx).events;
+    const failed = projectEvent(emptyThreadState(), tool("l2", "mcp__ferryman-code__thread_launch", { title: "X" }, "failed", { isError: true, error: "nope" }), threadCtx).events;
     expect(failed.find((e) => e.type === "tool.done")!.payload).not.toHaveProperty("threads");
-    expect(projectEvent(emptyThreadState(), tool("u1", "mcp__caveman-code__thread_wait", { threadId: "gone" }, "completed"), threadCtx).events[0]!.payload).not.toHaveProperty("threads");
-    expect(projectEvent(emptyThreadState(), tool("o1", "mcp__caveman-code__list_scheduled_tasks", { threadId: "caveman:checkout" }, "completed"), threadCtx).events[0]!.payload).not.toHaveProperty("threads");
+    expect(projectEvent(emptyThreadState(), tool("u1", "mcp__ferryman-code__thread_wait", { threadId: "gone" }, "completed"), threadCtx).events[0]!.payload).not.toHaveProperty("threads");
+    expect(projectEvent(emptyThreadState(), tool("o1", "mcp__ferryman-code__list_scheduled_tasks", { threadId: "caveman:checkout" }, "completed"), threadCtx).events[0]!.payload).not.toHaveProperty("threads");
   });
 });
 
@@ -412,26 +412,26 @@ describe("projector usage", () => {
 });
 
 describe("projector route lines", () => {
-  test("the Caveman engine's own route reaches the wire as model.routed, and its usage names the routed model", () => {
+  test("the Ferryman engine's own route reaches the wire as model.routed, and its usage names the routed model", () => {
     const state = emptyThreadState();
     const routed = { type: "turn-item.updated", payload: { id: "route-1", runId: "r1", type: "system_notice", status: "completed", message: "Routed to openai/gpt-6-luna", routedModel: "openai/gpt-6-luna" } } as never;
-    const events = [run("r1", "caveman", "n1"), routed, routed, spent("t1", "n1")].flatMap((event) => projectEvent(state, event, ctx).events);
+    const events = [run("r1", "ferryman", "n1"), routed, routed, spent("t1", "n1")].flatMap((event) => projectEvent(state, event, ctx).events);
     expect(events.filter((e) => e.type === "model.routed")).toMatchObject([{ turn_id: "r1", payload: { model: "openai/gpt-6-luna" } }]);
-    expect(events.find((e) => e.type === "usage")).toMatchObject({ payload: { engine: "caveman", model: "openai/gpt-6-luna" } });
+    expect(events.find((e) => e.type === "usage")).toMatchObject({ payload: { engine: "ferryman", model: "openai/gpt-6-luna" } });
     expect(events.some((e) => e.type === "notification")).toBe(false);
   });
 
   test("usage names the model the engine says the turn ran on, over Auto's selection, and prices it", () => {
     const state = emptyThreadState();
-    const auto = { type: "run.created", payload: { id: "r1", status: "running", modelSelection: { model: "auto" }, providerInstanceId: "caveman", rootNodeId: "n1" } } as never;
+    const auto = { type: "run.created", payload: { id: "r1", status: "running", modelSelection: { model: "auto" }, providerInstanceId: "ferryman", rootNodeId: "n1" } } as never;
     const spentOn = { type: "provider-turn.updated", payload: { id: "t1", nodeId: "n1", turnTokenUsage: { inputTokens: 1_000_000, outputTokens: 0, model: "openai/gpt-5-nano" } } } as never;
     const events = [auto, spentOn].flatMap((event) => projectEvent(state, event, { ...ctx, billing: () => "api_key" as const }).events);
     expect(events.find((e) => e.type === "usage")).toMatchObject({ payload: { model: "openai/gpt-5-nano", cost: { usd: 0.05, basis: "list_price" } } });
   });
 
-  test("a Caveman turn the engine says ran on the person's plan (Sign in with ChatGPT) is the plan's, unpriced", () => {
+  test("a Ferryman turn the engine says ran on the person's plan (Sign in with ChatGPT) is the plan's, unpriced", () => {
     const state = emptyThreadState();
-    const auto = { type: "run.created", payload: { id: "r1", status: "running", modelSelection: { model: "auto" }, providerInstanceId: "caveman", rootNodeId: "n1" } } as never;
+    const auto = { type: "run.created", payload: { id: "r1", status: "running", modelSelection: { model: "auto" }, providerInstanceId: "ferryman", rootNodeId: "n1" } } as never;
     const onPlan = { type: "provider-turn.updated", payload: { id: "t1", nodeId: "n1", turnTokenUsage: { inputTokens: 1_000_000, outputTokens: 0, model: "openai/gpt-5-nano", billing: "plan" } } } as never;
     const events = [auto, onPlan].flatMap((event) => projectEvent(state, event, { ...ctx, billing: () => "api_key" as const }).events);
     expect(events.find((e) => e.type === "usage")).toMatchObject({ payload: { model: "openai/gpt-5-nano", billing: "plan", cost: null } });
@@ -529,7 +529,7 @@ describe("projector usage pricing and timing", () => {
     const state = emptyThreadState();
  // The daemon's billing over server settings where the compact toggle made its own instance.
     const billing = usageBilling({ codex: { config: {} }, "codex-account-chatgpt": { config: { chatGptLogin: true } } });
-    expect([billing("caveman", "caveman"), billing("claudeAgent", "claude-agent"), billing("codex-other", "codex")]).toEqual(["api_key", "plan", "api_key"]);
+    expect([billing("ferryman", "ferryman"), billing("claudeAgent", "claude-agent"), billing("codex-other", "codex")]).toEqual(["api_key", "plan", "api_key"]);
     const codexRun = (id: string, instance: string, node: string) =>
       ({ type: "run.created", payload: { id, status: "running", modelSelection: { model: "gpt-6.1-sol" }, providerInstanceId: instance, rootNodeId: node } }) as never;
     const delta = (runId: string) => ({ type: "message.updated", payload: { id: `m-${runId}`, runId, role: "assistant", text: "hi", streaming: true } }) as never;
@@ -582,23 +582,23 @@ test("a usage limit shows once: the notice, not the CLI's own limit text and a f
   expect(run("r2", "failed")).toMatchObject([{ type: "turn.done", payload: { status: "failed", error: "Claude API rate limit reached. Try again later." } }]);
 });
 
-test("a Caveman plan or credits limit is one engine.status notice that says until when, not a failure banner too", () => {
+test("a Ferryman plan or credits limit is one engine.status notice that says until when, not a failure banner too", () => {
   const state = emptyThreadState();
   const ctx = { at: "2026-10-23T12:00:00.000Z", displayText: () => undefined };
   const project = (event: unknown) => projectEvent(state, event as OrchestrationV2DomainEvent, ctx).events;
-  const run = (id: string, status: string) => project({ type: "run.updated", payload: { id, status, modelSelection: { model: "caveman/anthropic/claude-opus-5-5" }, providerInstanceId: "caveman", rootNodeId: null } });
+  const run = (id: string, status: string) => project({ type: "run.updated", payload: { id, status, modelSelection: { model: "ferryman/anthropic/claude-opus-5-5" }, providerInstanceId: "ferryman", rootNodeId: null } });
   const failed = (id: string, runId: string, failure: object) => project({ type: "turn-item.updated", payload: { id, runId, parentItemId: null, type: "error", status: "failed", startedAt: null, failure } });
   run("r1", "running");
-  const window = { message: "Your Caveman plan's 5-hour usage window is used up.", class: "usage_limit", code: "cave_code_credits_exhausted", retryable: true, resetAt: "2026-10-23T15:00:00.000Z" };
+  const window = { message: "Your Ferryman plan's 5-hour usage window is used up.", class: "usage_limit", code: "cave_code_credits_exhausted", retryable: true, resetAt: "2026-10-23T15:00:00.000Z" };
   expect(failed("e1", "r1", window)).toEqual([
-    expect.objectContaining({ type: "engine.status", turn_id: "r1", payload: { engine: "caveman", rate_limit: { limited: true, resets_at: "2026-10-23T15:00:00.000Z" }, message: window.message } }),
+    expect.objectContaining({ type: "engine.status", turn_id: "r1", payload: { engine: "ferryman", rate_limit: { limited: true, resets_at: "2026-10-23T15:00:00.000Z" }, message: window.message } }),
   ]);
   // The same item again says nothing more, and the turn ends without repeating it.
   expect(failed("e1", "r1", window)).toEqual([]);
   expect(run("r1", "failed").map((e) => [e.type, e.payload])).toEqual([["turn.done", { status: "failed", failure: { class: "usage_limit", code: "cave_code_credits_exhausted" } }]]);
   // Out of credits: no reset time.
   run("r2", "running");
-  const [none] = failed("e2", "r2", { message: "No Caveman plan usage or credits are left for this model.", class: "usage_limit", code: "cave_code_credits_exhausted", retryable: false });
+  const [none] = failed("e2", "r2", { message: "No Ferryman plan usage or credits are left for this model.", class: "usage_limit", code: "cave_code_credits_exhausted", retryable: false });
   expect(none).toMatchObject({ type: "engine.status", payload: { rate_limit: { limited: true } } });
   expect((none!.payload as { rate_limit: object }).rate_limit).not.toHaveProperty("resets_at");
   // Any other usage limit keeps its failure banner.
@@ -628,14 +628,14 @@ test("turn.started names the login it runs on: the person's own claude, a furthe
   expect(started("claudeAgent")).toMatchObject({ engine: "claude-agent", account_id: "claudeAgent:default" });
   expect(started("claudeAgent-account-1a2b3c4d")).toMatchObject({ engine: "claude-agent", account_id: "claudeAgent-account-1a2b3c4d" });
   expect(started("codex-account-chatgpt-5e6f7a8b")).toMatchObject({ engine: "codex", account_id: "codex-account-chatgpt-5e6f7a8b" });
-  // The Caveman engine's accounts are keys, named by its models: none on the turn.
-  expect(started("caveman")).not.toHaveProperty("account_id");
+  // The Ferryman engine's accounts are keys, named by its models: none on the turn.
+  expect(started("ferryman")).not.toHaveProperty("account_id");
 });
 
 test("turn.started carries the effort the turn runs at, from the model's own effort option", () => {
   const started = (modelSelection: object) =>
     projectEvent(emptyThreadState(), { type: "run.created", payload: { id: "r1", status: "running", modelSelection, providerInstanceId: "codex", rootNodeId: "n1" } } as never, ctx).events[0]!.payload as { model: string; effort?: string };
-  // Codex (and Grok, Muse) name it reasoningEffort; Claude and the Caveman engine name it effort.
+  // Codex (and Grok, Muse) name it reasoningEffort; Claude and the Ferryman engine name it effort.
   expect(started({ model: "gpt-6-luna", options: [{ id: "reasoningEffort", value: "low" }] })).toMatchObject({ model: "gpt-6-luna", effort: "low" });
   expect(started({ model: "claude-sonnet-5-5", options: [{ id: "thinking", value: true }, { id: "effort", value: "high" }] })).toMatchObject({ effort: "high" });
   // Pi names it thinking, OpenCode variant.
@@ -1177,7 +1177,7 @@ describe("a Chief's no-op lines", () => {
     const state = emptyThreadState();
     const ctx = { at: "2026-11-11T00:00:00.000Z", displayText: () => undefined, quietReply: CHIEF_QUIET };
     const project = (event: unknown) => projectEvent(state, event as OrchestrationV2DomainEvent, ctx).events;
-    const run = (id: string, status: string) => project({ type: "run.updated", payload: { id, status, modelSelection: { model: "m" }, providerInstanceId: "caveman", rootNodeId: null } });
+    const run = (id: string, status: string) => project({ type: "run.updated", payload: { id, status, modelSelection: { model: "m" }, providerInstanceId: "ferryman", rootNodeId: null } });
     const wake = (runId: string) => project({ type: "turn-item.updated", payload: { type: "notification", id: `n-${runId}`, runId, parentItemId: null, outcome: "updated", summary: "Fix changed" } });
     const note = (runId: string, messageId: string) => project({ type: "turn-item.updated", payload: { type: "user_message", runId, messageId, text: "did the login fix merge?", attachments: [], parentItemId: null } });
     const tool = (runId: string, id: string, toolName: string, status = "completed") => project({ type: "turn-item.updated", payload: { id, runId, type: "dynamic_tool", toolName, input: {}, status } });
@@ -1235,7 +1235,7 @@ describe("a Chief's no-op lines", () => {
   test("any other thread streams and shows everything", () => {
     const state = emptyThreadState();
     const plain = { at: "2026-11-11T00:00:00.000Z", displayText: () => undefined };
-    projectEvent(state, { type: "run.updated", payload: { id: "r1", status: "running", modelSelection: { model: "m" }, providerInstanceId: "caveman", rootNodeId: null } } as unknown as OrchestrationV2DomainEvent, plain);
+    projectEvent(state, { type: "run.updated", payload: { id: "r1", status: "running", modelSelection: { model: "m" }, providerInstanceId: "ferryman", rootNodeId: null } } as unknown as OrchestrationV2DomainEvent, plain);
     projectEvent(state, { type: "turn-item.updated", payload: { type: "notification", id: "n1", runId: "r1", parentItemId: null, outcome: "updated", summary: "x" } } as unknown as OrchestrationV2DomainEvent, plain);
     expect(projectEvent(state, { type: "message.updated", payload: { id: "c1", role: "assistant", text: "Noted.", runId: "r1", streaming: true } } as unknown as OrchestrationV2DomainEvent, plain).events.map((e) => e.type)).toEqual(["message.delta"]);
   });

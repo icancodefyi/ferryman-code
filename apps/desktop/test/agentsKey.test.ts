@@ -24,7 +24,7 @@ const keychain = (available = true): SealedStorage & { sealed: number } => {
 };
 
 test("the agents key is made once, sealed on disk, and is a P-256 key", () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-agents-key-")), "agents-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-agents-key-")), "agents-key.bin");
   const storage = keychain();
   const pem = new DesktopAgentsKey(file, storage).pem()!;
   expect(pem).toContain("PRIVATE KEY");
@@ -41,7 +41,7 @@ test("the agents key is made once, sealed on disk, and is a P-256 key", () => {
 });
 
 test("no keychain, no agents key: the runtime then sends and takes no mail between Macs", () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-agents-key-")), "agents-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-agents-key-")), "agents-key.bin");
   expect(new DesktopAgentsKey(file, keychain(false)).pem()).toBeUndefined();
 });
 
@@ -51,7 +51,7 @@ test("the key rides the bootstrap descriptor only when there is one", () => {
 });
 
 test("first launch, no key sealed yet: the runtime's first start gets the agents key once the keychain can seal", async () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-agents-key-")), "agents-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-agents-key-")), "agents-key.bin");
   // Electron's safeStorage seals nothing before `ready`, which comes after the app has spawned its runtime.
   let ready = false;
   let markReady!: () => void;

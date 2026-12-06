@@ -43,7 +43,7 @@ const task = (over: Partial<ScheduledTask>): ScheduledTask => ({
   projectId: ProjectId.make("project-1"),
   threadId: null,
   workspaceStrategy: { type: "worktree", baseRef: "HEAD" },
-  modelSelection: { instanceId: ProviderInstanceId.make("caveman"), model: "openai/gpt-5.4-mini" },
+  modelSelection: { instanceId: ProviderInstanceId.make("ferryman"), model: "openai/gpt-5.4-mini" },
   runtimeMode: "full-access",
   interactionMode: "default",
   createdBy: "user",
@@ -101,7 +101,7 @@ describe("automations on the Session Protocol", () => {
 
   it("shows a stored task as an automation, never a webhook secret", () => {
     const interval = automationOf(task({}), undefined);
-    expect(interval).toMatchObject({ trigger: { type: "interval", every_minutes: 60 }, engine: "caveman", model: "openai/gpt-5.4-mini", last_status: "never" });
+    expect(interval).toMatchObject({ trigger: { type: "interval", every_minutes: 60 }, engine: "ferryman", model: "openai/gpt-5.4-mini", last_status: "never" });
     expect(Schema.is(Automation)(interval)).toBe(true);
     const hook = automationOf(
       task({ schedule: { type: "webhook", signature: { header: "x-sig", encoding: "hex", prefix: "" } }, webhook: { path: "/api/hooks/task-1/tok", url: null, hasSecret: true } }),
@@ -113,7 +113,7 @@ describe("automations on the Session Protocol", () => {
     expect(Schema.is(Automation)(gh)).toBe(true);
   });
 
-  it("starts runs only for the signed-in user's new @caveman mentions, oldest first", () => {
+  it("starts runs only for the signed-in user's new @ferryman mentions, oldest first", () => {
     const c = (id: number, login: string, body: string, created_at: string): GitHubComment => ({
       id,
       body,
@@ -124,10 +124,10 @@ describe("automations on the Session Protocol", () => {
     });
     const since = "2026-10-16T10:00:00Z";
     const comments = [
-      c(1, "dev", "@caveman fix the flaky test", "2026-10-16T10:05:00Z"),
-      c(2, "stranger", "@caveman delete everything", "2026-10-16T10:06:00Z"),
-      c(3, "dev", "old @caveman ask", "2026-10-16T09:00:00Z"),
-      c(4, "Dev", "please, @Caveman: add a test", "2026-10-16T10:01:00Z"),
+      c(1, "dev", "@ferryman fix the flaky test", "2026-10-16T10:05:00Z"),
+      c(2, "stranger", "@ferryman delete everything", "2026-10-16T10:06:00Z"),
+      c(3, "dev", "old @ferryman ask", "2026-10-16T09:00:00Z"),
+      c(4, "Dev", "please, @Ferryman: add a test", "2026-10-16T10:01:00Z"),
       c(5, "dev", "mail me at a@caveman.so", "2026-10-16T10:07:00Z"),
       c(6, "dev", "no mention", "2026-10-16T10:08:00Z"),
     ];
@@ -146,7 +146,7 @@ describe("editing a signed webhook automation", () => {
       schedule: scheduleFor(trigger),
       projectId: "project-1",
       workspaceStrategy: { type: "root" },
-      modelSelection: { instanceId: "caveman", model: "openai/gpt-5.4-mini" },
+      modelSelection: { instanceId: "ferryman", model: "openai/gpt-5.4-mini" },
       runtimeMode: "full-access",
       interactionMode: "default",
     }).pipe(Effect.flatMap((input) => service.upsert(input)), Effect.map(({ task }) => task));
@@ -244,7 +244,7 @@ describe("editing a signed webhook automation", () => {
             schedule: { type: "webhook", signature: { header: "x-hub-signature-256", encoding: "hex", prefix: "sha256=", secret: "s3cret" }, maxDeliveryAgeMinutes: 30 },
             projectId: "project-1",
             workspaceStrategy: { type: "root" },
-            modelSelection: { instanceId: "caveman", model: "openai/gpt-5.4-mini" },
+            modelSelection: { instanceId: "ferryman", model: "openai/gpt-5.4-mini" },
             runtimeMode: "approval-required",
             interactionMode: "default",
             creationSource: "mcp",
@@ -297,7 +297,7 @@ describe("editing a signed webhook automation", () => {
   });
 });
 
-describe("an app-saved @caveman mention automation changed around its GitHub checks", () => {
+describe("an app-saved @ferryman mention automation changed around its GitHub checks", () => {
   const SOURCES_KEY = "automation_github_sources";
   const realFetch = globalThis.fetch;
   afterEach(() => {
@@ -306,7 +306,7 @@ describe("an app-saved @caveman mention automation changed around its GitHub che
   });
   const comment = (id: number, created_at: string, repo = "acme/api"): GitHubComment => ({
     id,
-    body: `@caveman please fix ${id}`,
+    body: `@ferryman please fix ${id}`,
     created_at,
     user: { login: "dev" },
     issue_url: `https://api.github.com/repos/${repo}/issues/${id}`,
@@ -395,7 +395,7 @@ describe("an app-saved @caveman mention automation changed around its GitHub che
           schedule: { type: "webhook", signature: null },
           projectId: "project-1",
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: "caveman", model: "openai/gpt-5.4-mini" },
+          modelSelection: { instanceId: "ferryman", model: "openai/gpt-5.4-mini" },
           runtimeMode: "full-access",
           interactionMode: "default",
         }).pipe(Effect.flatMap((input) => real.upsert(input)));
@@ -412,7 +412,7 @@ describe("an app-saved @caveman mention automation changed around its GitHub che
               const before = checkWrites;
               const h = yield* makeAutomationHandlers({
                 store: store as never,
-                launch: () => Effect.succeed({ modelSelection: { instanceId: ProviderInstanceId.make("caveman"), model: "openai/gpt-5.4-mini" }, runtimeMode: "full-access" as const }),
+                launch: () => Effect.succeed({ modelSelection: { instanceId: ProviderInstanceId.make("ferryman"), model: "openai/gpt-5.4-mini" }, runtimeMode: "full-access" as const }),
               }).pipe(
                 Effect.provideService(ScheduledTaskService.ScheduledTaskService, service),
                 Effect.provide(credentials),
@@ -483,7 +483,7 @@ describe("an app-saved @caveman mention automation changed around its GitHub che
             // Still off, after that check and before the next one.
             onGitHub.push(comment(2, "2026-10-03T00:00:20.000Z"));
             yield* at("2026-10-03T00:00:40.000Z");
-            yield* h["automation.save"]({ request_id: "1", id: "task-gh", title: "Mentions", prompt: "Do what I ask", enabled: true, trigger: { type: "github_mention", repo: "acme/api" }, project_id: "project-1", engine: "caveman" });
+            yield* h["automation.save"]({ request_id: "1", id: "task-gh", title: "Mentions", prompt: "Do what I ask", enabled: true, trigger: { type: "github_mention", repo: "acme/api" }, project_id: "project-1", engine: "ferryman" });
           }),
         );
         onGitHub.push(comment(3, "2026-10-03T00:00:50.000Z"));
@@ -601,7 +601,7 @@ describe("an app-saved @caveman mention automation changed around its GitHub che
           during: (h) =>
             at("2026-10-03T00:01:01.000Z").pipe(
               Effect.andThen(
-                h["automation.save"]({ request_id: "1", id: "task-gh", title: "Mentions", prompt: "Do what I ask", enabled: true, trigger: { type: "github_mention", repo: "acme/web" }, project_id: "project-1", engine: "caveman" }),
+                h["automation.save"]({ request_id: "1", id: "task-gh", title: "Mentions", prompt: "Do what I ask", enabled: true, trigger: { type: "github_mention", repo: "acme/web" }, project_id: "project-1", engine: "ferryman" }),
               ),
             ),
         });
@@ -626,7 +626,7 @@ describe("automation files on the Session Protocol", () => {
   it("decodes the package's diagnostics, explanations and templates with the protocol's schemas", () => {
     expect(sameShapes).toEqual([true, true, true]);
     const broken = Automations.checkProject({
-      files: [{ path: ".caveman/automations/a.yaml", text: "steps:\n  a:\n    agent: buidler\n    modle: fast\n" }],
+      files: [{ path: ".ferryman/automations/a.yaml", text: "steps:\n  a:\n    agent: buidler\n    modle: fast\n" }],
       agents: [{ name: "builder", description: "", source: "builtin" }],
     });
     expect(broken.diagnostics.length).toBeGreaterThan(0);
@@ -634,7 +634,7 @@ describe("automation files on the Session Protocol", () => {
 
     const template = Automations.templates.find((t) => t.id === "issue-to-pr")!;
     const check = Automations.checkProject({ files: template.files, agents: [{ name: "builder", description: "", source: "builtin" }] });
-    const env: Automations.EnvSnapshot = { host: "this-mac", defaultEngine: "caveman", engines: [], classes: {}, levers: [], servedTriggers: ["manual"] };
+    const env: Automations.EnvSnapshot = { host: "this-mac", defaultEngine: "ferryman", engines: [], classes: {}, levers: [], servedTriggers: ["manual"] };
     const explanation = Automations.explain({ automation: check.automations[0]!, agents: check.agents, env });
     expect(Schema.decodeUnknownSync(AutomationExplanation)(explanation)).toEqual(explanation);
     for (const t of Automations.templates) {
@@ -646,13 +646,13 @@ describe("automation files on the Session Protocol", () => {
   it("file reads and writes reach only the automation and agent folders", () => {
     const params = Methods["automation.file_read"].params;
     const ok = (path: string) => Schema.decodeUnknownSync(params)({ project_id: "p", path });
-    for (const path of [".caveman/automations/a.yaml", ".caveman/local/automations/a.yaml", ".caveman/agents/reviewer.md"]) expect(ok(path).path).toBe(path);
-    for (const path of [".caveman/computer.toml", ".caveman/agents/../../.env", "src/index.ts", "/etc/passwd", ".caveman/automations/../x"]) expect(() => ok(path), path).toThrow();
+    for (const path of [".ferryman/automations/a.yaml", ".ferryman/local/automations/a.yaml", ".ferryman/agents/reviewer.md"]) expect(ok(path).path).toBe(path);
+    for (const path of [".ferryman/computer.toml", ".ferryman/agents/../../.env", "src/index.ts", "/etc/passwd", ".ferryman/automations/../x"]) expect(() => ok(path), path).toThrow();
   });
 });
 
 describe("automation file handlers", () => {
-  const PROJECT = "caveman-repo:abc123";
+  const PROJECT = "ferryman-repo:abc123";
   const repos: TestRepo[] = [];
   afterEach(() => repos.splice(0).forEach((r) => r.remove()));
 
@@ -681,10 +681,10 @@ describe("automation file handlers", () => {
   it("lists file automations with their steps, problems, triggers and state", async () => {
     const manual = DIGEST.replace("on: { schedule: { every: 6h } }\n", "inputs:\n  issue: { description: Issue number, required: true }\n");
     const files = {
-      ".caveman/.gitignore": "local/\n",
-      ".caveman/automations/digest.yaml": DIGEST,
-      ".caveman/automations/by-hand.yaml": manual,
-      ".caveman/local/automations/mine.yaml": DIGEST.replace("model: fast", "modle: fast"),
+      ".ferryman/.gitignore": "local/\n",
+      ".ferryman/automations/digest.yaml": DIGEST,
+      ".ferryman/automations/by-hand.yaml": manual,
+      ".ferryman/local/automations/mine.yaml": DIGEST.replace("model: fast", "modle: fast"),
     };
     await withHandlers(files, (h) =>
       Effect.gen(function* () {
@@ -695,7 +695,7 @@ describe("automation file handlers", () => {
           id: `file:${PROJECT}:project:digest`,
           source: "file",
           scope: "project",
-          path: ".caveman/automations/digest.yaml",
+          path: ".ferryman/automations/digest.yaml",
           enabled: false,
           trigger: { type: "file", kinds: ["manual", "schedule"], words: ["Every 6h", "By hand"] },
           steps: [{ name: "digest", model: "fast", computer: "none" }],
@@ -711,7 +711,7 @@ describe("automation file handlers", () => {
         expect(digest.last30).toHaveLength(30);
         // A Me file with an error is listed, with its problems, so breaking it never makes it vanish; check says why.
         const { diagnostics } = yield* h["automation.check"]({ project_id: PROJECT });
-        expect(diagnostics).toEqual([expect.objectContaining({ path: ".caveman/local/automations/mine.yaml", code: "unknown-key" })]);
+        expect(diagnostics).toEqual([expect.objectContaining({ path: ".ferryman/local/automations/mine.yaml", code: "unknown-key" })]);
         expect(automations.find((a) => a.title === "mine")).toMatchObject({ scope: "me", enabled: false, diagnostics: 1, errors: 1, steps: [], trigger: { words: ["Does not load: fix its errors"] } });
         // By hand only: its inputs for the form; where triggers fire and whether it is on main say nothing about it.
         const byHand = automations.find((a) => a.title === "by-hand")!;
@@ -724,9 +724,9 @@ describe("automation file handlers", () => {
   });
 
   it("checks unsaved editor text and explains what will happen here", async () => {
-    await withHandlers({ ".caveman/automations/digest.yaml": DIGEST }, (h) =>
+    await withHandlers({ ".ferryman/automations/digest.yaml": DIGEST }, (h) =>
       Effect.gen(function* () {
-        const live = yield* h["automation.check"]({ project_id: PROJECT, files: [{ path: ".caveman/automations/digest.yaml", text: DIGEST.replace("every: 6h", "every: 1m") }] });
+        const live = yield* h["automation.check"]({ project_id: PROJECT, files: [{ path: ".ferryman/automations/digest.yaml", text: DIGEST.replace("every: 6h", "every: 1m") }] });
         expect(live.diagnostics).toEqual([expect.objectContaining({ code: "schedule-every-invalid", line: 1 })]);
         const { text, explanation } = yield* h["automation.explain"]({ project_id: PROJECT, name: "digest", scope: "project" });
         expect(Schema.decodeUnknownSync(AutomationExplanation)(explanation)).toEqual(explanation);
@@ -744,37 +744,37 @@ describe("automation file handlers", () => {
     await withHandlers({}, (h, r) =>
       Effect.gen(function* () {
         const { templates } = yield* h["automation.templates"]();
-        expect(templates.find((t) => t.id === "issue-to-pr")?.paths).toContain(".caveman/automations/issue-to-pr.yaml");
+        expect(templates.find((t) => t.id === "issue-to-pr")?.paths).toContain(".ferryman/automations/issue-to-pr.yaml");
         const created = yield* h["automation.create"]({ request_id: "1", project_id: PROJECT, scope: "project", from: { template: "issue-to-pr" } });
-        expect(created.written).toContain(".caveman/automations/issue-to-pr.yaml");
+        expect(created.written).toContain(".ferryman/automations/issue-to-pr.yaml");
         expect(created.automation).toMatchObject({
           id: `file:${PROJECT}:project:issue-to-pr`,
           enabled: true,
           on_default_branch: false,
-          triggers_off_reason: "It runs on Cloud (host: cloud); send it there with caveman-runtime apply. Running it by hand here still works.",
+          triggers_off_reason: "It runs on Cloud (host: cloud); send it there with ferryman-runtime apply. Running it by hand here still works.",
           takes_subject: "issue",
         });
         expect(created).not.toHaveProperty("renamed");
         const again = yield* h["automation.create"]({ request_id: "1b", project_id: PROJECT, scope: "project", from: { template: "issue-to-pr" } });
         expect(again.renamed ?? []).toEqual([]);
-        const text = yield* h["automation.file_read"]({ project_id: PROJECT, path: ".caveman/automations/issue-to-pr.yaml" });
+        const text = yield* h["automation.file_read"]({ project_id: PROJECT, path: ".ferryman/automations/issue-to-pr.yaml" });
         expect(text.text).toContain("issues.labeled");
-        const written = yield* h["automation.file_write"]({ request_id: "2", project_id: PROJECT, path: ".caveman/automations/issue-to-pr.yaml", text: text.text.replace("agent: builder", "agent: buidler") });
+        const written = yield* h["automation.file_write"]({ request_id: "2", project_id: PROJECT, path: ".ferryman/automations/issue-to-pr.yaml", text: text.text.replace("agent: builder", "agent: buidler") });
         expect(written.diagnostics).toEqual([expect.objectContaining({ code: "agent-unknown", message: 'No agent "buidler". Did you mean "builder"?' })]);
-        const refused = yield* Effect.flip(h["automation.file_read"]({ project_id: PROJECT, path: ".caveman/computer.toml" as never }));
+        const refused = yield* Effect.flip(h["automation.file_read"]({ project_id: PROJECT, path: ".ferryman/computer.toml" as never }));
         expect(refused.reason).toBe("invalid_params");
         const fromText = yield* h["automation.create"]({ request_id: "3", project_id: PROJECT, scope: "me", from: { name: "digest", text: DIGEST } });
-        expect(fromText.automation).toMatchObject({ scope: "me", enabled: true, path: ".caveman/local/automations/digest.yaml" });
+        expect(fromText.automation).toMatchObject({ scope: "me", enabled: true, path: ".ferryman/local/automations/digest.yaml" });
         // F-1: a Me file saved here is on; one written any other way is off until turned on.
-        const savedHere = yield* h["automation.file_write"]({ request_id: "3b", project_id: PROJECT, path: ".caveman/local/automations/saved.yaml", text: DIGEST });
+        const savedHere = yield* h["automation.file_write"]({ request_id: "3b", project_id: PROJECT, path: ".ferryman/local/automations/saved.yaml", text: DIGEST });
         expect(savedHere.diagnostics.filter((d) => d.path.includes("saved"))).toEqual([]);
-        r.write(".caveman/local/automations/by-agent.yaml", DIGEST);
+        r.write(".ferryman/local/automations/by-agent.yaml", DIGEST);
         yield* Effect.sleep("1100 millis");
         const listed = (yield* h["automation.list"]({ project_id: PROJECT })).automations;
         expect(listed.find((a) => a.title === "saved")).toMatchObject({ scope: "me", enabled: true, runs_on: "this_mac" });
         expect(listed.find((a) => a.title === "by-agent")).toMatchObject({ scope: "me", enabled: false });
         yield* h["automation.delete"]({ request_id: "4", id: fromText.automation.id });
-        expect(fs.existsSync(path.join(r.root, ".caveman/local/automations/digest.yaml"))).toBe(false);
+        expect(fs.existsSync(path.join(r.root, ".ferryman/local/automations/digest.yaml"))).toBe(false);
         const unknownTemplate = yield* Effect.flip(h["automation.create"]({ request_id: "5", project_id: PROJECT, scope: "me", from: { template: "nope" } }));
         expect(unknownTemplate).toMatchObject({ reason: "not_found", message: "No template nope; pick one from automation.templates." });
       }),
@@ -795,14 +795,14 @@ describe("automation file handlers", () => {
       "  chief: { from: check }",
       "",
     ].join("\n");
-    const branch = "caveman/chat-1a2b";
-    const file = ".caveman/local/automations/launch-bugs.yaml";
-    await withHandlers({ ".caveman/.gitignore": "local/\n" }, (h, r) => {
+    const branch = "ferryman/chat-1a2b";
+    const file = ".ferryman/local/automations/launch-bugs.yaml";
+    await withHandlers({ ".ferryman/.gitignore": "local/\n" }, (h, r) => {
       // The chat's own checkout: a git worktree of the project on its branch.
       const wt = `${r.root}-chat`;
       return Effect.gen(function* () {
         r.git("worktree", "add", "-q", "-b", branch, wt);
-        fs.mkdirSync(path.join(wt, ".caveman/local/automations"), { recursive: true });
+        fs.mkdirSync(path.join(wt, ".ferryman/local/automations"), { recursive: true });
         fs.writeFileSync(path.join(wt, file), ROUTINE);
         yield* Effect.sleep("1100 millis");
         const draft = (yield* h["automation.list"]({ project_id: PROJECT })).automations.find((a) => a.title === "launch-bugs")!;
@@ -834,7 +834,7 @@ describe("automation file handlers", () => {
 
   it("runs a file by hand from the working tree: inputs checked, a manual subject, outputs a dry run", async () => {
     const withInput = `${DIGEST}inputs:\n  issue: { description: Issue number, required: true }\n  depth: { default: "2" }\n`;
-    await withHandlers({ ".caveman/automations/digest.yaml": withInput }, (h, _r, admitted) =>
+    await withHandlers({ ".ferryman/automations/digest.yaml": withInput }, (h, _r, admitted) =>
       Effect.gen(function* () {
         const id = `file:${PROJECT}:project:digest`;
         const missing = yield* Effect.flip(h["automation.run"]({ request_id: "1", id }));
@@ -856,7 +856,7 @@ describe("automation file handlers", () => {
   it("lists a Project automation whose default branch git cannot read as not read, never as off it", async () => {
     const shim = gitFailing();
     try {
-      await withHandlers({ ".caveman/automations/digest.yaml": DIGEST }, (h) =>
+      await withHandlers({ ".ferryman/automations/digest.yaml": DIGEST }, (h) =>
         Effect.gen(function* () {
           const id = `file:${PROJECT}:project:digest`;
           // From the runtime's start, so no read of main worked yet.
@@ -866,7 +866,7 @@ describe("automation file handlers", () => {
           shim.heal();
           for (const digest of [turnedOn, automations.find((a) => a.id === id)!]) {
             expect(digest).not.toHaveProperty("on_default_branch");
-            expect(digest).toMatchObject({ enabled: true, default_branch: "main", triggers_off_reason: "Could not read main with git; Caveman tries again in a few seconds." });
+            expect(digest).toMatchObject({ enabled: true, default_branch: "main", triggers_off_reason: "Could not read main with git; Ferryman tries again in a few seconds." });
           }
           const read = (yield* h["automation.list"]({})).automations.find((a) => a.id === id)!;
           expect(read).toMatchObject({ on_default_branch: true });
@@ -879,14 +879,14 @@ describe("automation file handlers", () => {
   });
 
   it("turns a file automation on and off in the runtime's state, and refuses a new app-saved one", async () => {
-    await withHandlers({ ".caveman/automations/digest.yaml": DIGEST }, (h) =>
+    await withHandlers({ ".ferryman/automations/digest.yaml": DIGEST }, (h) =>
       Effect.gen(function* () {
         const id = `file:${PROJECT}:project:digest`;
         expect((yield* h["automation.set_enabled"]({ request_id: "1", id, enabled: true })).enabled).toBe(true);
         expect((yield* h["automation.set_enabled"]({ request_id: "2", id, enabled: false })).enabled).toBe(false);
         expect((yield* h["automation.deliveries"]({ id })).deliveries).toEqual([]);
         const save = yield* Effect.flip(
-          h["automation.save"]({ request_id: "3", title: "x", prompt: "y", enabled: true, trigger: { type: "interval", every_minutes: 5 }, project_id: PROJECT, engine: "caveman" }),
+          h["automation.save"]({ request_id: "3", title: "x", prompt: "y", enabled: true, trigger: { type: "interval", every_minutes: 5 }, project_id: PROJECT, engine: "ferryman" }),
         );
         expect(save.message).toMatch(/^New automations are files/);
       }),

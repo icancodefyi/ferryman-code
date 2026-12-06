@@ -239,7 +239,7 @@ describe("runMigrations", () => {
         });
         assert.strictEqual(
           refused.message,
-          `This database was last used by a newer Caveman Code (migration ${newerMigrationId}); this runtime is ${RUNTIME_VERSION} (migration ${latestMigrationId}) and won't open it. Update Caveman Code; nothing was changed.`,
+          `This database was last used by a newer Ferryman Code (migration ${newerMigrationId}); this runtime is ${RUNTIME_VERSION} (migration ${latestMigrationId}) and won't open it. Update Ferryman Code; nothing was changed.`,
         );
         // What the desktop reads: the exit code, and the name a log line starts with.
         assert.strictEqual(refused[Runtime.errorExitCode], SERVER_EXIT_CODE_DATABASE_NEWER);
@@ -263,7 +263,7 @@ describe("runMigrations", () => {
       assert.strictEqual(error.databaseVersion, "0.4.3-nightly.20261109.12");
       assert.include(
         error.message,
-        `This database was last used by Caveman Code 0.4.3-nightly.20261109.12 (migration ${newerMigrationId}); this runtime is ${RUNTIME_VERSION}`,
+        `This database was last used by Ferryman Code 0.4.3-nightly.20261109.12 (migration ${newerMigrationId}); this runtime is ${RUNTIME_VERSION}`,
       );
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );

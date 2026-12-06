@@ -1,9 +1,9 @@
 // Agents smoke against a real `node packages/runtime/src/bin.ts` in a scratch home: a lead chat
-// on the Caveman engine delegates three tasks (delegate_task, async) and each child's harness and
-// model comes from Auto through a stand-in for Caveman Cloud's /v1/route. The model is a scripted
+// on the Ferryman engine delegates three tasks (delegate_task, async) and each child's harness and
+// model comes from Auto through a stand-in for Ferryman Cloud's /v1/route. The model is a scripted
 // OpenAI-compatible endpoint (an endpoint of the person's own, `custom-agents`), Claude Agent is
-// scripts/smoke-claude.mjs, and Caveman credits use a test key against the same stand-in gateway
-// (CAVEMAN_CREDITS_GATEWAY_URL), so no model is called, no login is read and nothing leaves the
+// scripts/smoke-claude.mjs, and Ferryman credits use a test key against the same stand-in gateway
+// (FERRYMAN_CREDITS_GATEWAY_URL), so no model is called, no login is read and nothing leaves the
 // machine. Then the same delegation with Cloud failing (500), refusing the key (401), paused for
 // quota and keeping the caller's default, a role pin in Settings > Subagents, a lead pin, and the depth
 // limit. Every child's runner (subagent.started, the child Workspace) and every outcome sent back
@@ -43,7 +43,7 @@ const keep = process.argv.includes("--keep");
 const onlyChief = process.argv.includes("--only-chief");
 const port = argPort("--port") ?? (await freePort());
 const modelPort = argPort("--model-port") ?? (await freePort());
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-agents-smoke-"));
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-agents-smoke-"));
 const home = path.join(scratch, "home");
 const runtimeHome = path.join(scratch, "runtime");
 const stateDir = path.join(runtimeHome, "userdata");
@@ -51,17 +51,17 @@ fs.mkdirSync(home, { recursive: true });
 fs.mkdirSync(path.join(stateDir, "secrets"), { recursive: true, mode: 0o700 });
 fs.chmodSync(fakeClaude, 0o755);
 fs.writeFileSync(path.join(stateDir, "settings.json"), JSON.stringify({ providerInstances: { claudeAgent: { driver: "claudeAgent", config: { binaryPath: fakeClaude } } } }));
-// Caveman credits as a runtime that turned them on holds them: a credits key in the Caveman engine's
+// Ferryman credits as a runtime that turned them on holds them: a credits key in the Ferryman engine's
 // credential slot (written unsealed; the runtime seals it on first read). Only the stand-in takes it.
 const CREDITS_KEY = "cave_agents_smoke_0123456789";
-const slot = createHash("sha256").update(`${"caveman".length}:cavemancaveman`).digest("hex");
+const slot = createHash("sha256").update(`${"ferryman".length}:ferrymanferryman`).digest("hex");
 const seedCredits = () =>
-  fs.writeFileSync(path.join(stateDir, "secrets", `provider-auth-${slot}.bin`), JSON.stringify({ version: 2, providers: { caveman: { key: CREDITS_KEY } } }), { mode: 0o600 });
+  fs.writeFileSync(path.join(stateDir, "secrets", `provider-auth-${slot}.bin`), JSON.stringify({ version: 2, providers: { ferryman: { key: CREDITS_KEY } } }), { mode: 0o600 });
 seedCredits();
 // Auto asks Cloud only for a person signed in to it (src/router/routerKey.ts): a sign-in to the stand-in, which is
 // that Cloud too, kept where an earlier build kept it unsealed (the runtime seals it on first read).
 const CLOUD_URL = `http://127.0.0.1:${modelPort}`;
-fs.writeFileSync(path.join(stateDir, "secrets", "caveman-account-session.bin"), JSON.stringify({ cloud_url: CLOUD_URL, access_token: "cave_agents_smoke_access_0123456789" }), { mode: 0o600 });
+fs.writeFileSync(path.join(stateDir, "secrets", "ferryman-account-session.bin"), JSON.stringify({ cloud_url: CLOUD_URL, access_token: "cave_agents_smoke_access_0123456789" }), { mode: 0o600 });
 
 const repo = path.join(scratch, "repo");
 fs.mkdirSync(repo);
@@ -141,14 +141,14 @@ function leadToolCalls(prompt: string, toolName: string): Array<{ name: string; 
     ];
   if (verb === "fanslow")
     return [
-      { name: toolName, args: { task: "CHILD-S1: a long job.", title: "Slow one", role: "general", target: { providerInstanceId: "caveman", model: "custom-agents/child-m" } } },
-      { name: toolName, args: { task: "CHILD-S2: another long job.", title: "Slow two", role: "general", target: { providerInstanceId: "caveman", model: "custom-agents/child-m" } } },
+      { name: toolName, args: { task: "CHILD-S1: a long job.", title: "Slow one", role: "general", target: { providerInstanceId: "ferryman", model: "custom-agents/child-m" } } },
+      { name: toolName, args: { task: "CHILD-S2: another long job.", title: "Slow two", role: "general", target: { providerInstanceId: "ferryman", model: "custom-agents/child-m" } } },
     ];
   if (verb === "agent") return [{ name: toolName, args: { task: `CHILD-${b}: look at the last commit.`, title: `CHILD-${b}`, agent: a } }];
-  if (verb === "iso") return [{ name: toolName, args: { task: `CHILD-${b}: work in your own checkout.`, title: `CHILD-${b}`, role: "implementation", isolation: "worktree", target: { providerInstanceId: "caveman", model: a } } }];
+  if (verb === "iso") return [{ name: toolName, args: { task: `CHILD-${b}: work in your own checkout.`, title: `CHILD-${b}`, role: "implementation", isolation: "worktree", target: { providerInstanceId: "ferryman", model: a } } }];
   if (verb === "one") return [{ name: toolName, args: { task: `CHILD-${b}: report done.`, title: `CHILD-${b}`, role: a } }];
-  if (verb === "pin") return [{ name: toolName, args: { task: `CHILD-${b}: report done.`, title: `CHILD-${b}`, role: "general", target: { providerInstanceId: "caveman", model: a } } }];
-  if (verb === "nest") return [{ name: toolName, args: { task: "CHILD-N1: NEST-CHILD delegate one more level.", title: "Nest 1", role: "general", target: { providerInstanceId: "caveman", model: "custom-agents/child-m" } } }];
+  if (verb === "pin") return [{ name: toolName, args: { task: `CHILD-${b}: report done.`, title: `CHILD-${b}`, role: "general", target: { providerInstanceId: "ferryman", model: a } } }];
+  if (verb === "nest") return [{ name: toolName, args: { task: "CHILD-N1: NEST-CHILD delegate one more level.", title: "Nest 1", role: "general", target: { providerInstanceId: "ferryman", model: "custom-agents/child-m" } } }];
   return undefined;
 }
 
@@ -233,9 +233,9 @@ function answer(body: Asked): { text?: string; calls?: Array<{ name: string; arg
     // A child: NEST-CHILD delegates once more (depth 2), NEST-GRAND tries a third level.
     if (last?.role === "tool") return { text: `${tag} done after delegating: ${textOf(last.content).slice(0, 160)}` };
     if (all.includes("NEST-CHILD") && delegate && !all.includes("CHILD-N2"))
-      return { calls: [{ name: delegate, args: { task: "CHILD-N2: NEST-GRAND try a third level.", title: "Nest 2", role: "general", mode: "wait", target: { providerInstanceId: "caveman", model: "custom-agents/child-m" } } }] };
+      return { calls: [{ name: delegate, args: { task: "CHILD-N2: NEST-GRAND try a third level.", title: "Nest 2", role: "general", mode: "wait", target: { providerInstanceId: "ferryman", model: "custom-agents/child-m" } } }] };
     if (all.includes("NEST-GRAND") && delegate)
-      return { calls: [{ name: delegate, args: { task: "CHILD-N3: must be refused.", title: "Nest 3", role: "general", target: { providerInstanceId: "caveman", model: "custom-agents/child-m" } } }] };
+      return { calls: [{ name: delegate, args: { task: "CHILD-N3: must be refused.", title: "Nest 3", role: "general", target: { providerInstanceId: "ferryman", model: "custom-agents/child-m" } } }] };
     // CHILD-APPROVE writes a file, which a Supervised child must ask the person for.
     if (tag === "CHILD-APPROVE" && last?.role !== "tool") return { calls: [{ name: "write_file", args: { path: "approved.txt", content: "ok\n" } }] };
     return { text: `${tag} done on ${body.model}` };
@@ -355,7 +355,7 @@ const standIn = http.createServer((req, res) => {
       if (slow && asked.messages.at(-1)?.role !== "tool") return void slowGate.then(() => (res.destroyed ? undefined : sse(res, asked.model, answer(asked))));
       return sse(res, asked.model, answer(asked));
     }
-    // Caveman credits' Claude models: the gateway's Anthropic route.
+    // Ferryman credits' Claude models: the gateway's Anthropic route.
     if (req.method === "POST" && url.split("?")[0] === "/v1/messages") {
       const asked = fromMessages(body as Parameters<typeof fromMessages>[0]);
       record(url, asked);
@@ -379,16 +379,16 @@ try {
     HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
     XDG_DATA_HOME: path.join(home, ".local", "share"),
-    CAVEMAN_CODE_HOME: runtimeHome,
-    CAVEMAN_CODE_NO_BROWSER: "1",
-    CAVEMAN_CREDITS_GATEWAY_URL: `http://127.0.0.1:${modelPort}`,
+    FERRYMAN_CODE_HOME: runtimeHome,
+    FERRYMAN_CODE_NO_BROWSER: "1",
+    FERRYMAN_CREDITS_GATEWAY_URL: `http://127.0.0.1:${modelPort}`,
     GIT_AUTHOR_NAME: "smoke",
     GIT_AUTHOR_EMAIL: "smoke@example.invalid",
     GIT_COMMITTER_NAME: "smoke",
     GIT_COMMITTER_EMAIL: "smoke@example.invalid",
   };
-  // CAVEMAN_CLOUD_URL: a pin to another Cloud reads the stand-in's sign-in as none.
-  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "CAVEMAN_PROXY_BIN", "CAVEMAN_MCP_BIN", "CAVEMAN_CLOUD_URL", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete env[name];
+  // FERRYMAN_CLOUD_URL: a pin to another Cloud reads the stand-in's sign-in as none.
+  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "FERRYMAN_PROXY_BIN", "FERRYMAN_MCP_BIN", "FERRYMAN_CLOUD_URL", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete env[name];
   runtime = spawn(process.execPath, [bin, "--port", String(port)], { env, stdio: ["pipe", "pipe", "pipe"] });
   fs.writeFileSync(pidFile, String(runtime.pid));
   runtime.stdout!.on("data", (chunk) => (output += chunk));
@@ -401,7 +401,7 @@ try {
   // An endpoint of the person's own: the lead's and children's model.
   const added = await client.call("engine.account.add", {
     request_id: "a1",
-    engine: "caveman",
+    engine: "ferryman",
     provider: "custom-agents",
     endpoint: { name: "Agents smoke", base_url: `http://127.0.0.1:${modelPort}/v1`, models: ["lead-m", "child-m"] },
   });
@@ -413,10 +413,10 @@ try {
   }, 90_000);
   for (const e of await engines())
     log(`engine ${e.id}: auth=${e.auth.state} accounts=${e.auth.accounts.map((a) => `${a.id}${a.tag ? `[${a.tag}]` : ""}`).join(",")} models=${e.models.map((m) => m.id).slice(0, 12).join(",")}`);
-  const caveman = (await engines()).find((e) => e.id === "caveman") ?? fail("no caveman engine");
-  const lead = caveman.models.find((m) => m.id.endsWith("/lead-m"))?.id ?? fail("the custom endpoint's lead model is not listed");
-  const childM = caveman.models.find((m) => m.id.endsWith("/child-m"))?.id ?? fail("no child model");
-  check(caveman.models.some((m) => m.id.startsWith("caveman/")), "Caveman credits models are listed on the test key");
+  const ferryman = (await engines()).find((e) => e.id === "ferryman") ?? fail("no ferryman engine");
+  const lead = ferryman.models.find((m) => m.id.endsWith("/lead-m"))?.id ?? fail("the custom endpoint's lead model is not listed");
+  const childM = ferryman.models.find((m) => m.id.endsWith("/child-m"))?.id ?? fail("no child model");
+  check(ferryman.models.some((m) => m.id.startsWith("ferryman/")), "Ferryman credits models are listed on the test key");
 
   const settings = (await client.call("settings.get", {})) as Record<string, unknown>;
   log(`subagent settings in force: ${JSON.stringify(Object.fromEntries(Object.entries(settings).filter(([k]) => k.startsWith("subagent_"))))}`);
@@ -425,7 +425,7 @@ try {
   let n = 0;
   /** A lead chat that runs `prompt`, then every subagent it started, until their turns end. */
   async function delegate(name: string, prompt: string, expectChildren: number) {
-    const ws = await client.call("workspace.create", { request_id: `ws-${name}`, repo: { path: repo }, title: `Lead ${name}`, engine: "caveman", options: { model: lead } });
+    const ws = await client.call("workspace.create", { request_id: `ws-${name}`, repo: { path: repo }, title: `Lead ${name}`, engine: "ferryman", options: { model: lead } });
     const events: Array<SessionEvent> = [];
     await client.attach(ws.session_id, 0, (e) => events.push(e));
     await client.call("turn.submit", { request_id: `t-${name}-${++n}`, session_id: ws.session_id, kind: "followup", input: { text: prompt } });
@@ -465,10 +465,10 @@ try {
   const auto = await delegate("auto", "LEAD:fan these out", 3);
   const asked = routeAsks.slice(asks0);
   check(asked.length === 3, `Auto asked /v1/route once per child (${asked.length})`);
-  check(asked.every((a) => a.auth === `Bearer ${CREDITS_KEY}`), "Auto asks with the Caveman credits key");
+  check(asked.every((a) => a.auth === `Bearer ${CREDITS_KEY}`), "Auto asks with the Ferryman credits key");
   const pool = asked[0]?.pool ?? [];
   log(`  pool (${pool.length}): ${pool.map((e) => `${e.id}{${e.harness},${e.host},${e.billing ?? "-"}}`).join(" ")}`);
-  check(pool.some((e) => e.harness === "claude-agent") && pool.some((e) => e.harness === "caveman"), "the pool spans the connected harnesses");
+  check(pool.some((e) => e.harness === "claude-agent") && pool.some((e) => e.harness === "ferryman"), "the pool spans the connected harnesses");
   check(!pool.some((e) => e.id.endsWith("/auto")), "the pool never offers a router (auto) as a model");
   check(asked.map((a) => a.task.kind).sort().join() === "implementation,research,review", "each ask names the child's role");
   check(asked.every((a) => typeof a.task.brief === "string" && a.task.brief.includes("CHILD-")), "each ask carries the task as its brief");
@@ -476,8 +476,8 @@ try {
   const review = runnerOf(auto.children, "Review commit");
   const impl = runnerOf(auto.children, "Implement nothing");
   check(research?.engine === "claude-agent" && research.pick.by === "auto" && research.pick.kind === "research", `research child runs on Claude Agent, picked by Auto (${JSON.stringify(research)})`);
-  check(review?.engine === "caveman" && review.model === childM && review.pick.by === "auto" && review.pick.kind === "review", `review child runs on the endpoint's child model, picked by Auto (${JSON.stringify(review)})`);
-  check(impl?.engine === "caveman" && impl.model.startsWith("caveman/") && impl.pick.by === "auto", `implementation child runs on Caveman credits, picked by Auto (${JSON.stringify(impl)})`);
+  check(review?.engine === "ferryman" && review.model === childM && review.pick.by === "auto" && review.pick.kind === "review", `review child runs on the endpoint's child model, picked by Auto (${JSON.stringify(review)})`);
+  check(impl?.engine === "ferryman" && impl.model.startsWith("ferryman/") && impl.pick.by === "auto", `implementation child runs on Ferryman credits, picked by Auto (${JSON.stringify(impl)})`);
   check([research, review, impl].every((r) => r?.pick.options !== undefined && r.pick.options === pool.length), "each runner says how many options Auto picked among");
   check(auto.children.every((c) => JSON.stringify(c.event) === JSON.stringify(c.child.runner)), "subagent.started carries the same runner as the child Workspace");
   check(calls.some((c) => c.tag === "CHILD-V" && c.model === "child-m"), "the review child's model calls reached the endpoint's child model");
@@ -510,7 +510,7 @@ try {
 
   // 3. A role pin (Settings > Subagents) outranks Auto; the lead's own pin outranks the role pin.
   route = "pick";
-  await client.call("settings.set", { request_id: "pin-1", settings: { subagent_role_pins: { review: { engine: "caveman", instance_id: "caveman", model: childM } } } });
+  await client.call("settings.set", { request_id: "pin-1", settings: { subagent_role_pins: { review: { engine: "ferryman", instance_id: "ferryman", model: childM } } } });
   const asksBeforePin = routeAsks.length;
   {
     const run = await delegate("rolepin", "LEAD:one review PIN", 1);
@@ -539,12 +539,12 @@ try {
     const child = iso.children[0]?.child;
     log(`  isolated child: root=${child?.root_path} branch=${child?.branch} lead root=${iso.ws.root_path}`);
     check(child?.root_path !== undefined && child.root_path !== iso.ws.root_path && fs.existsSync(child.root_path), "isolation: worktree gives the child a checkout of its own");
-    check(child?.branch.startsWith("caveman/") === true, `on a branch named as the app names chats (${child?.branch})`);
+    check(child?.branch.startsWith("ferryman/") === true, `on a branch named as the app names chats (${child?.branch})`);
   }
 
   // 4. Depth: a child may delegate once more (depth 2); a third level is refused.
   {
-    const ws = await client.call("workspace.create", { request_id: "ws-nest", repo: { path: repo }, title: "Lead nest", engine: "caveman", options: { model: lead } });
+    const ws = await client.call("workspace.create", { request_id: "ws-nest", repo: { path: repo }, title: "Lead nest", engine: "ferryman", options: { model: lead } });
     const events: Array<SessionEvent> = [];
     await client.attach(ws.session_id, 0, (e) => events.push(e));
     await client.call("turn.submit", { request_id: "t-nest", session_id: ws.session_id, kind: "followup", input: { text: "LEAD:nest" } });
@@ -563,13 +563,13 @@ try {
   // decides starts a chat in the project, and the board follows that chat to done.
   {
     // A project the Chief can start chats in: the repo, as a chat there makes it.
-    if (onlyChief) await client.call("workspace.create", { request_id: "ws-project", repo: { path: repo }, title: "Project", engine: "caveman", options: { model: childM } });
+    if (onlyChief) await client.call("workspace.create", { request_id: "ws-project", repo: { path: repo }, title: "Project", engine: "ferryman", options: { model: childM } });
     const projects = await client.call("project.list", {});
     const project = projects.projects.find((p) => p.path === repo || p.name === path.basename(repo));
     chiefProject = project?.name ?? path.basename(repo);
     log(`  projects: ${JSON.stringify(projects.projects.map((p) => ({ id: p.id, name: p.name })))}`);
     // Its chats start on the default engine and model. The Chief stays on Auto: its fast floor, the cheapest connected model.
-    await client.call("settings.set", { request_id: "chief-engine", settings: { default_engine: "caveman", engines: { caveman: { model: childM } } } });
+    await client.call("settings.set", { request_id: "chief-engine", settings: { default_engine: "ferryman", engines: { ferryman: { model: childM } } } });
     const boards: Array<unknown> = [];
     client.on("chief.board.updated", (b) => boards.push(b));
     // The repo's project's own Chief.
@@ -616,14 +616,14 @@ try {
     check(floor.length > 0 && floor.every((m) => m === "claude-haiku-5-5"), `on Auto the Chief runs on its fast floor (${[...new Set(floor)].join(",")})`);
 
     // 6. The Chief's picker: pinned to the endpoint's model, its next turn runs there.
-    await client.call("chief.update", { request_id: "chief-pin", chief_id: got.chief!.id, model: { engine: "caveman", model: childM } });
+    await client.call("chief.update", { request_id: "chief-pin", chief_id: got.chief!.id, model: { engine: "ferryman", model: childM } });
     const pinnedFrom = calls.length;
     const note = await client.call("chief.capture", { request_id: "cd-2", chief_id: got.chief!.id, text: "Just tell me you are there", mode: "decide" });
     check(await eventually(() => calls.slice(pinnedFrom).some((c) => c.model === "child-m" && c.last.includes(note.item.id)), 60_000), "a pinned Chief's next turn runs on its pick");
     check(!calls.slice(pinnedFrom).some((c) => c.path.startsWith("/v1/messages")), "and not on the fast floor");
 
     // Another project's work is that project's Chief's: a chat_start there is refused, and nothing starts.
-    await client.call("workspace.create", { request_id: "ws-repo2", repo: { path: repo2 }, title: "Repo two", engine: "caveman", options: { model: childM } });
+    await client.call("workspace.create", { request_id: "ws-repo2", repo: { path: repo2 }, title: "Repo two", engine: "ferryman", options: { model: childM } });
     const set = await client.call("chief.capture", { request_id: "cs-1", chief_id: got.chief!.id, text: "CHIEFSET rename the flag in both repos", mode: "decide" });
     check(await eventually(() => chiefEvents.some((e) => e.type === "tool.done" && JSON.stringify(e.payload).includes("is not your project")), 60_000), "a chat in another project is refused: it has its own Chief");
     check(((await items()).find((i) => i.id === set.item.id)?.workspace_ids.length ?? 0) === 0, "nothing starts there");
@@ -632,10 +632,10 @@ try {
   // 7. Peers: one chat's agent asks another (thread_send, expectReply); the receiver gets the envelope, its
   // final message goes back, and the asker wakes with it.
   {
-    const peerB = await client.call("workspace.create", { request_id: "ws-peer-b", repo: { path: repo }, title: "Peer B", engine: "caveman", options: { model: childM } });
+    const peerB = await client.call("workspace.create", { request_id: "ws-peer-b", repo: { path: repo }, title: "Peer B", engine: "ferryman", options: { model: childM } });
     const bEvents: Array<SessionEvent> = [];
     await client.attach(peerB.session_id, 0, (e) => bEvents.push(e));
-    const peerA = await client.call("workspace.create", { request_id: "ws-peer-a", repo: { path: repo }, title: "Peer A", engine: "caveman", options: { model: lead } });
+    const peerA = await client.call("workspace.create", { request_id: "ws-peer-a", repo: { path: repo }, title: "Peer A", engine: "ferryman", options: { model: lead } });
     const aEvents: Array<SessionEvent> = [];
     await client.attach(peerA.session_id, 0, (e) => aEvents.push(e));
     const from = calls.length;
@@ -646,13 +646,13 @@ try {
     if (!asked) log(`  peer A said: ${aEvents.filter((e) => e.type === "message.done" || e.type === "tool.done").map((e) => JSON.stringify(e.payload).slice(0, 200)).join(" | ")}`);
     check(asked, "a question from one chat's agent reaches the other chat");
     check(envelope.includes('<thread_message from="Peer A"') && envelope.includes('expects_reply="true"'), "it arrives in the envelope naming its sender, as a question");
-    check(/thread_send\(threadId="caveman:[^"]+", inReplyTo="[^"]+"\)|your final message this turn is sent back/.test(envelope), "the envelope says how to reply in one call");
+    check(/thread_send\(threadId="ferryman:[^"]+", inReplyTo="[^"]+"\)|your final message this turn is sent back/.test(envelope), "the envelope says how to reply in one call");
     check(await eventually(() => calls.slice(from).some((c) => c.model === "lead-m" && c.last.includes("PEERA")), 60_000), "the receiver's final message goes back and wakes the asker");
     const fromB = bEvents.find((e) => e.type === "message.done" && e.payload.role === "user");
     check(fromB?.type === "message.done" && fromB.payload.from?.workspace_id === peerA.id, `the receiver's transcript shows the message as from Peer A (${JSON.stringify(fromB?.payload).slice(0, 200)})`);
 
     // 8. The person points a new chat at Peer B (@ or a drag): the agent gets B's digest with the message, no read needed.
-    const peerC = await client.call("workspace.create", { request_id: "ws-peer-c", repo: { path: repo }, title: "Peer C", engine: "caveman", options: { model: lead } });
+    const peerC = await client.call("workspace.create", { request_id: "ws-peer-c", repo: { path: repo }, title: "Peer C", engine: "ferryman", options: { model: lead } });
     const refFrom = calls.length;
     await client.call("turn.submit", { request_id: "t-peer-c", session_id: peerC.session_id, kind: "followup", input: { text: `What did ${formatThreadReference(peerB.id, "Peer B")} answer? REFCHECK` } });
     const seen = await eventually(() => calls.slice(refFrom).some((c) => c.model === "lead-m" && c.last.includes("REFCHECK")), 60_000);
@@ -665,12 +665,12 @@ try {
 
   // 9. Grill mode: its tools load only while it is on; a round is the person's card; finishing says where the decisions are.
   {
-    const ws = await client.call("workspace.create", { request_id: "ws-grill", repo: { path: repo }, title: "Griller", engine: "caveman", options: { model: childM } });
+    const ws = await client.call("workspace.create", { request_id: "ws-grill", repo: { path: repo }, title: "Griller", engine: "ferryman", options: { model: childM } });
     const events: Array<SessionEvent> = [];
     await client.attach(ws.session_id, 0, (e) => events.push(e));
     const done = () => events.filter((e) => e.type === "turn.done").length;
-    const caveman = (await engines()).find((e) => e.id === "caveman");
-    check(caveman?.capabilities.grill_mode === true, "the Caveman engine offers grill mode");
+    const ferryman = (await engines()).find((e) => e.id === "ferryman");
+    check(ferryman?.capabilities.grill_mode === true, "the Ferryman engine offers grill mode");
     let mark = grillTools.length;
     await client.call("turn.submit", { request_id: "t-grill-1", session_id: ws.session_id, kind: "followup", input: { text: "GRILL:check which tools you have" } });
     await until("the default turn", () => done() >= 1, 60_000);
@@ -707,7 +707,7 @@ try {
   // 11. A Supervised lead's agent asks the person for a write: its own chat needs them (the lead cannot answer approvals).
   {
     route = "pick";
-    const ws = await client.call("workspace.create", { request_id: "ws-approve", repo: { path: repo }, title: "Lead supervised", engine: "caveman", options: { model: lead, access: "ask" } });
+    const ws = await client.call("workspace.create", { request_id: "ws-approve", repo: { path: repo }, title: "Lead supervised", engine: "ferryman", options: { model: lead, access: "ask" } });
     const events: Array<SessionEvent> = [];
     await client.attach(ws.session_id, 0, (e) => events.push(e));
     await client.call("turn.submit", { request_id: "t-approve", session_id: ws.session_id, kind: "followup", input: { text: "LEAD:pin custom-agents/child-m APPROVE" } });
@@ -738,7 +738,7 @@ try {
     let release: () => void = () => undefined;
     slowGate = new Promise<void>((r) => (release = r));
     await client.call("settings.set", { request_id: "conc-1", settings: { subagent_max_concurrent: 1 } });
-    const ws = await client.call("workspace.create", { request_id: "ws-slow", repo: { path: repo }, title: "Lead slow", engine: "caveman", options: { model: lead } });
+    const ws = await client.call("workspace.create", { request_id: "ws-slow", repo: { path: repo }, title: "Lead slow", engine: "ferryman", options: { model: lead } });
     const events: Array<SessionEvent> = [];
     await client.attach(ws.session_id, 0, (e) => events.push(e));
     await client.call("turn.submit", { request_id: "t-slow", session_id: ws.session_id, kind: "followup", input: { text: "LEAD:fanslow" } });

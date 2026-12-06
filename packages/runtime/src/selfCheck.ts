@@ -1,5 +1,5 @@
-// `caveman-runtime self-check`: this build of the runtime loads where it is, before anything depends on it. Caveman Cloud's
-// computer image runs it in its release start check (cloud/runner/code/caveman-computer check, when manifest.json names
+// `ferryman-runtime self-check`: this build of the runtime loads where it is, before anything depends on it. Ferryman Cloud's
+// computer image runs it in its release start check (cloud/runner/code/ferryman-computer check, when manifest.json names
 // "self-check"), on the image's node and libc: a native addon, glibc or libstdc++ that fails there would otherwise pass
 // the release and fail every computer that wakes. It loads the server's module graph without running it, then every
 // native package through the entry the runtime loads it with, and confirms from the process report that each native
@@ -64,7 +64,7 @@ const real = (file: string): string => {
 };
 
 /** The line the check's process writes on stderr before it loads a package: the last one names a load that crashed it. */
-const LOADING = "caveman-runtime: self-check: loading ";
+const LOADING = "ferryman-runtime: self-check: loading ";
 
 class SelfCheckFailure extends Error {}
 const failure = (what: string, cause: unknown) =>
@@ -127,10 +127,10 @@ export async function runSelfCheck(): Promise<void> {
   const entry = process.argv[1];
   if (process.argv[3] === CHILD || entry === undefined) {
     try {
-      finish(0, `caveman-runtime: self-check ok: ${await check()}`);
+      finish(0, `ferryman-runtime: self-check ok: ${await check()}`);
     } catch (error) {
       if (!(error instanceof SelfCheckFailure)) throw error;
-      finish(1, `caveman-runtime: self-check failed: ${error.message}`);
+      finish(1, `ferryman-runtime: self-check failed: ${error.message}`);
     }
     return;
   }
@@ -149,10 +149,10 @@ export async function runSelfCheck(): Promise<void> {
   try {
     [code, signal] = (await once(child, "close")) as [number | null, NodeJS.Signals | null];
   } catch (error) {
-    finish(1, `caveman-runtime: self-check failed: its process: ${error instanceof Error ? error.message : String(error)}`);
+    finish(1, `ferryman-runtime: self-check failed: its process: ${error instanceof Error ? error.message : String(error)}`);
     return;
   }
   // The child wrote its own line; what this passed on of its stderr goes out before the exit.
   if (signal === null) process.stderr.write("", () => process.exit(code ?? 1));
-  else finish(1, `caveman-runtime: self-check failed: ${loading === undefined ? `its process: killed by ${signal}` : `${loading}: killed the process by ${signal} as it loaded`}`);
+  else finish(1, `ferryman-runtime: self-check failed: ${loading === undefined ? `its process: killed by ${signal}` : `${loading}: killed the process by ${signal} as it loaded`}`);
 }

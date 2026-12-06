@@ -1,4 +1,4 @@
-// `/?system` on the web build: everything the iPhone shows of Caveman outside the app, at its real size, from the
+// `/?system` on the web build: everything the iPhone shows of Ferryman outside the app, at its real size, from the
 // app's own state as it runs (docs/). The Lock Screen with the Live Activity in
 // each mood, the Dynamic Island compact, minimal and expanded, the widgets on a Home Screen, the quick actions menu
 // and the Lock Screen widgets. The Live Activity and the widgets are the very layouts the phone runs (swiftui.tsx);
@@ -180,7 +180,7 @@ function AppIcon({ size = 64, label = true }: { size?: number; label?: boolean }
   return (
     <View style={{ alignItems: "center", gap: 5, width: 76 }}>
       {APP_ICON ? <Image source={APP_ICON} style={{ width: size, height: size, borderRadius: size * 0.225 }} /> : <View style={{ width: size, height: size, borderRadius: size * 0.225, backgroundColor: "#1c1c1e" }} />}
-      {label ? <Text style={{ color: "#fff", fontFamily: SANS, fontSize: 12 }}>Caveman Code</Text> : null}
+      {label ? <Text style={{ color: "#fff", fontFamily: SANS, fontSize: 12 }}>Ferryman Code</Text> : null}
     </View>
   );
 }
@@ -240,7 +240,7 @@ export function SystemPage() {
   return (
     <ScrollView testID="system-page" style={{ flex: 1, backgroundColor: "#0b0b0c" }} contentContainerStyle={{ paddingBottom: 60 }}>
       <View style={{ paddingHorizontal: 20, paddingTop: 28, gap: 4 }}>
-        <Text style={{ color: "#e3e4e6", fontFamily: SANS, fontSize: 28, fontWeight: "700" }}>Caveman on the iPhone</Text>
+        <Text style={{ color: "#e3e4e6", fontFamily: SANS, fontSize: 28, fontWeight: "700" }}>Ferryman on the iPhone</Text>
         <Text style={{ color: "#959597", fontFamily: SANS, fontSize: 15, lineHeight: 21 }}>The Live Activity, the Dynamic Island, the widgets and the quick actions, drawn from the layouts the phone runs and the board as it is right now.</Text>
       </View>
 

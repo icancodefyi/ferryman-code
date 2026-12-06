@@ -10,7 +10,7 @@ import { AgentsSettings } from "./settings/Agents.tsx";
 import { AppearanceSettings } from "./settings/Appearance.tsx";
 import { ArchivedSettings } from "./settings/Archived.tsx";
 import { ReportsSettings } from "./settings/Reports.tsx";
-import { CavemanMcpSettings } from "./settings/CavemanMcp.tsx";
+import { FerrymanMcpSettings } from "./settings/FerrymanMcp.tsx";
 import { ChiefSettings } from "./settings/Chief.tsx";
 import { ReviewSettings } from "./settings/Review.tsx";
 import { ComputersSettings } from "./settings/Computers.tsx";
@@ -55,7 +55,7 @@ const BODIES: Readonly<Record<SettingsSectionId, ComponentType>> = {
   chief: ChiefSettings,
   agents: AgentsSettings,
   memory: MemorySettings,
-  "caveman-mcp": CavemanMcpSettings,
+  "ferryman-mcp": FerrymanMcpSettings,
   import: ImportSettings,
   projects: ProjectsSettings,
   "import-chats": ImportChatsSettings,
@@ -66,7 +66,7 @@ const BODIES: Readonly<Record<SettingsSectionId, ComponentType>> = {
   environments: EnvironmentsSettings,
 };
 
-/** Settings > Devices: reaching this computer through Caveman, and the devices allowed to. */
+/** Settings > Devices: reaching this computer through Ferryman, and the devices allowed to. */
 function DevicesSettings() {
   return (
     <>

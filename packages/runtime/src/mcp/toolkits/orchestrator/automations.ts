@@ -1,4 +1,4 @@
-// Automation tools for any chat agent: it writes .caveman/ files with its own edit tools, then checks,
+// Automation tools for any chat agent: it writes .ferryman/ files with its own edit tools, then checks,
 // explains and runs them here (docs/ §14). Checks read the caller's own checkout (its worktree),
 // so an unsaved-to-git file the agent just wrote is what gets checked. A run starts threads, so an agent
 // another agent started may not start one (delegationPolicy.ts), as with scheduled tasks, and it works unattended,
@@ -36,14 +36,14 @@ import { loadCaller } from "../../threadAccess.ts";
 
 const dependencies = [McpInvocationContext.McpInvocationContext, ThreadManagementService.ThreadManagementService];
 
-/** Omitted inside a Caveman Code thread, which means its own checkout. */
+/** Omitted inside a Ferryman Code thread, which means its own checkout. */
 const ProjectParam = Schema.optionalKey(Schema.String);
 const ScopeParam = Schema.optionalKey(Schema.Literals(["me", "project"]));
 const NameParam = Schema.String.annotate({ description: "File name without .yaml." });
 const Text = Schema.Struct({ text: Schema.String });
 
 export const AutomationCheckTool = Tool.make("automation_check", {
-  description: "List and check this checkout's .caveman automations and agents. files: unsaved text by path.",
+  description: "List and check this checkout's .ferryman automations and agents. files: unsaved text by path.",
   parameters: Schema.Struct({ projectId: ProjectParam, files: Schema.optionalKey(Schema.Array(Schema.Struct({ path: Schema.String, text: Schema.String }))) }),
   success: Text,
   failure: OrchestratorMcpFailure,
@@ -111,10 +111,10 @@ const failure = (code: OrchestratorMcpFailure["code"], message: string) => new O
 const target = (projectId: string | undefined) =>
   Effect.gen(function* () {
     const files = yield* Effect.serviceOption(AutomationProjects);
-    if (Option.isNone(files)) return yield* failure("capability_denied", "This runtime does not serve automation files; update Caveman Code.");
+    if (Option.isNone(files)) return yield* failure("capability_denied", "This runtime does not serve automation files; update Ferryman Code.");
     const { caller } = yield* loadCaller();
     const project = projectId ?? caller?.projectId;
-    if (project === undefined) return yield* failure("target_required", "Pass projectId: this MCP client is not running inside a Caveman Code thread.");
+    if (project === undefined) return yield* failure("target_required", "Pass projectId: this MCP client is not running inside a Ferryman Code thread.");
     const root =
       projectId === undefined && caller?.worktreePath ? caller.worktreePath : yield* files.value.rootOf(ProjectId.make(project)).pipe(Effect.mapError((e) => failure("invalid_request", e.message)));
     return { files: files.value, projectId: project as string, root };
@@ -131,7 +131,7 @@ const pick = (automations: ReadonlyArray<LoadedAutomation>, name: string, scope:
       "invalid_request",
       broken
         ? `${name} has errors and does not load; call automation_check and fix them.`
-        : `No automation ${name}${names.length > 0 ? `; there is ${names.join(", ")}` : "; write .caveman/automations/<name>.yaml first"}.`,
+        : `No automation ${name}${names.length > 0 ? `; there is ${names.join(", ")}` : "; write .ferryman/automations/<name>.yaml first"}.`,
     ),
   );
 };
@@ -193,14 +193,14 @@ export const automationRun = (input: {
     const extra = Object.keys(given).find((key) => !(key in declared));
     if (extra !== undefined) return yield* failure("invalid_request", `${input.name} has no input ${extra}; its inputs are ${Object.keys(declared).join(", ") || "none"}.`);
     const runner = yield* Effect.serviceOption(AutomationRunner);
-    if (Option.isNone(runner)) return yield* failure("capability_denied", "This runtime cannot run automations yet; update Caveman Code.");
+    if (Option.isNone(runner)) return yield* failure("capability_denied", "This runtime cannot run automations yet; update Ferryman Code.");
     // A subject is fetched like a trigger's (F-6); without the triggers service only a run about nothing can start.
     const triggers = yield* Effect.serviceOption(AutomationTriggers);
     const trigger = Option.isSome(triggers)
       ? yield* triggers.value.manualTrigger({ root, automation: revision.automation, subject: input.subject }).pipe(Effect.mapError((e) => failure("invalid_request", e.message)))
       : input.subject === undefined
         ? { kind: "manual" as const, subject: `manual:${ulid()}`, trusted: true, receivedAt: new Date().toISOString() }
-        : yield* failure("capability_denied", "This runtime cannot run an automation on an issue; update Caveman Code.");
+        : yield* failure("capability_denied", "This runtime cannot run an automation on an issue; update Ferryman Code.");
     // A draft ref (`<project>@<branch>`) runs under the project itself, as automation.run does.
     const result = yield* runner.value.admit({ projectId: splitProjectRef(projectId).projectId, revision, trigger, inputs: given, apply: input.apply ?? false });
     if ("refused" in result) return yield* failure("orchestration_error", result.message);

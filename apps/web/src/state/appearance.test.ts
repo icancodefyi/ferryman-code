@@ -53,7 +53,7 @@ describe("applyAppearance", () => {
     expect(html.dataset.density).toBeUndefined();
   });
 
-  it("spreads a colour theme over the deck tokens, wears a one-sided theme's side, and clears it all for Caveman", () => {
+  it("spreads a colour theme over the deck tokens, wears a one-sided theme's side, and clears it all for Ferryman", () => {
     const { html, classes, props } = fakeHtml();
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     applyAppearance({ theme: "light", color_theme: "catppuccin-mocha" });
@@ -70,7 +70,7 @@ describe("applyAppearance", () => {
 
     // The desktop is told the theme's own side, never one read back from prefers-color-scheme (that would loop).
     const setTheme = vi.fn();
-    vi.stubGlobal("window", { cavemanDesktop: { setTheme } });
+    vi.stubGlobal("window", { ferrymanDesktop: { setTheme } });
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     applyAppearance({ theme: "system", color_theme: "monokai" });
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -78,7 +78,7 @@ describe("applyAppearance", () => {
     applyAppearance({ theme: "system", color_theme: "nord" });
     expect(setTheme.mock.calls).toEqual([["dark"], ["dark"], ["system"]]);
 
-    applyAppearance({ theme: "dark", color_theme: "caveman" });
+    applyAppearance({ theme: "dark", color_theme: "ferryman" });
     expect([...props.keys()].filter((k) => k !== "--font-jetbrains")).toEqual([]);
     expect(html.dataset.theme).toBeUndefined();
   });

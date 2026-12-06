@@ -35,10 +35,10 @@ function chips(
     items: model.snapshot().items,
     engineLabel: "Claude Agent",
     engine: "claude-agent",
-    engineIsCaveman: false,
+    engineIsFerryman: false,
     running: false,
     onAnswer: () => undefined,
-    cavemanVersion: null,
+    ferrymanVersion: null,
     workspaceId: "W-1",
     root,
   });

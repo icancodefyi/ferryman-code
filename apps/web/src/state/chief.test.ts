@@ -18,7 +18,7 @@ const at = "2026-11-06T10:00:00.000Z";
 const home: ChiefProfile = {
   id: "ch-home",
   name: "Chief",
-  avatar: { character: "caveman", tone: "medium" },
+  avatar: { character: "ferryman", tone: "medium" },
   model: null,
   access: null,
   project_ids: [],

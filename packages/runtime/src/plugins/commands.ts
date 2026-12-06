@@ -1,10 +1,10 @@
 /**
  * A plugin's commands (`commands/*.md`) on every engine. Claude Agent runs
  * them itself from the plugin copy, as `/<plugin>:<command>` (subfolders
- * become `plugin:dir:name`, verified on the CLI). Codex and the Caveman engine
+ * become `plugin:dir:name`, verified on the CLI). Codex and the Ferryman engine
  * have no plugin commands, so a message that starts with one is sent to them
  * as the command's text, the way Claude Code expands it (`$ARGUMENTS`, `$1`
- * to `$9`), framed as the Caveman SDK frames an invoked plugin command. The
+ * to `$9`), framed as the Ferryman SDK frames an invoked plugin command. The
  * transcript keeps what was typed.
  *
  * @module plugins/commands

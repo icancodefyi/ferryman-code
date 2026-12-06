@@ -97,7 +97,7 @@ export interface CodexServer {
   readonly headers: ReadonlySet<string>;
   /** `enabled = false`: Codex keeps it but leaves it off. */
   readonly enabled?: boolean;
-  /** Why it cannot come over as Codex runs it: a setting Caveman Code cannot carry, or a value of the wrong type. */
+  /** Why it cannot come over as Codex runs it: a setting Ferryman Code cannot carry, or a value of the wrong type. */
   readonly problem?: string;
 }
 
@@ -117,18 +117,18 @@ const tables = (value: unknown) => new Map(isTable(value) ? Object.entries(value
 const strings = (value: unknown): value is ReadonlyArray<string> => Array.isArray(value) && value.every((v) => typeof v === "string");
 
 /**
- * Settings Caveman Code cannot carry, where dropping one would run the server differently from Codex or with
+ * Settings Ferryman Code cannot carry, where dropping one would run the server differently from Codex or with
  * less care (docs: learn.compact.com/docs/extend/mcp, read 2026-10-22). Timeouts, `required`, `scopes` and
  * a tool's `output_token_limit` change neither and are not carried.
  */
 const UNCARRIED: ReadonlyArray<readonly [string, string]> = [
-  ["cwd", "it starts in a folder of its own (cwd), which Caveman Code can't set yet"],
+  ["cwd", "it starts in a folder of its own (cwd), which Ferryman Code can't set yet"],
   ["experimental_environment", "it starts in Codex's remote environment, which only Codex has"],
-  ["http_headers_helper", "a command on this computer makes its headers (http_headers_helper), which Caveman Code can't run yet"],
-  ["oauth", "it signs in with an OAuth client of its own (oauth), which Caveman Code can't use yet"],
+  ["http_headers_helper", "a command on this computer makes its headers (http_headers_helper), which Ferryman Code can't run yet"],
+  ["oauth", "it signs in with an OAuth client of its own (oauth), which Ferryman Code can't use yet"],
   ["enabled_tools", "Codex gives it only some of its tools (enabled_tools); here it would get all of them"],
   ["disabled_tools", "Codex hides some of its tools (disabled_tools); here it would show all of them"],
-  ["default_tools_approval_mode", "Codex sets how its tools are approved (default_tools_approval_mode), which Caveman Code can't carry yet"],
+  ["default_tools_approval_mode", "Codex sets how its tools are approved (default_tools_approval_mode), which Ferryman Code can't carry yet"],
 ];
 
 function codexServer(name: string, raw: unknown): CodexServer {
@@ -167,7 +167,7 @@ function codexServer(name: string, raw: unknown): CodexServer {
   if (uncarried !== undefined) return { ...server, problem: uncarried };
   if (raw.auth === "chatgpt") return { ...server, problem: "it signs in with your ChatGPT session, which only Codex holds" };
   const perTool = Object.values(isTable(raw.tools) ? raw.tools : {}).some((tool) => isTable(tool) && tool.approval_mode !== undefined);
-  if (perTool) return { ...server, problem: "Codex sets how some of its tools are approved (tools.<tool>.approval_mode), which Caveman Code can't carry yet" };
+  if (perTool) return { ...server, problem: "Codex sets how some of its tools are approved (tools.<tool>.approval_mode), which Ferryman Code can't carry yet" };
   return server;
 }
 
@@ -222,7 +222,7 @@ async function skills(dir: string, source: "claude" | "codex", loaded: Engines):
 
 export async function scanSetup(homes: SetupHomes, options: ScanOptions): Promise<SetupItem[]> {
   const claude: Engines = ["claude-agent"];
-  // An API-key Codex runs in a home Caveman Code manages and never reads ~/.codex.
+  // An API-key Codex runs in a home Ferryman Code manages and never reads ~/.codex.
   const codex: Engines = options.codexOwnHome ? ["codex"] : [];
   const items: SetupItem[] = [];
 
@@ -251,14 +251,14 @@ export async function scanSetup(homes: SetupHomes, options: ScanOptions): Promis
   items.push(...(await skills(path.join(homes.codexHome, "skills"), "codex", codex)));
 
   if (options.repoPath) {
-    // Each CLI reads its own file natively; the Caveman engine is given AGENTS.md, else CLAUDE.md
+    // Each CLI reads its own file natively; the Ferryman engine is given AGENTS.md, else CLAUDE.md
     // (instructions/EngineInstructions.ts), and Codex is told the same fallback (CODEX_THREAD_CONFIG).
     // Both are shown so the user sees what the repo says.
     const found = async (file: string) => ((at) => fs.access(at).then(() => at, () => undefined))(path.join(options.repoPath!, file));
     const agents = await found("AGENTS.md");
     const claudeMd = await found("CLAUDE.md");
-    if (agents) items.push({ kind: "instructions", name: "AGENTS.md", source: "repo", detail: agents, loaded_by: ["caveman", "codex"] });
-    if (claudeMd) items.push({ kind: "instructions", name: "CLAUDE.md", source: "repo", detail: claudeMd, loaded_by: agents ? ["claude-agent"] : ["caveman", "claude-agent", "codex"] });
+    if (agents) items.push({ kind: "instructions", name: "AGENTS.md", source: "repo", detail: agents, loaded_by: ["ferryman", "codex"] });
+    if (claudeMd) items.push({ kind: "instructions", name: "CLAUDE.md", source: "repo", detail: claudeMd, loaded_by: agents ? ["claude-agent"] : ["ferryman", "claude-agent", "codex"] });
   }
   // The same server listed twice (user and project scope) shows once.
   const seen = new Set<string>();

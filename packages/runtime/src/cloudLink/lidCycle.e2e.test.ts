@@ -1,7 +1,7 @@
-// The lid, end to end, against a REAL local Caveman Cloud (moves.e2e.kit.ts): "close my laptop and it continues on
+// The lid, end to end, against a REAL local Ferryman Cloud (moves.e2e.kit.ts): "close my laptop and it continues on
 // Cloud; open it and it comes back", every way it can go. Each case has its own Mac (a real runtime process enrolled
 // through a proxy, so the test can cut its network; asleep is SIGSTOP, awake SIGCONT, gone SIGKILL), its own chat on
-// the real Caveman engine with a scripted model, and the Cloud computers Cloud picks for it (real runtime processes
+// the real Ferryman engine with a scripted model, and the Cloud computers Cloud picks for it (real runtime processes
 // enrolled by SQL, the computers service's part). The lid is the desktop's own onLidClose.
 //
 // The cases: (a) idle at the lid, then the phone's message while the Mac sleeps; (b) mid-turn; (c) mid-approval;
@@ -16,13 +16,13 @@
 // both ways); (o) a working chat the lid keeps on its Mac, never moved while the Mac sleeps (A-6); (p) the lid's
 // switch off while the chat's move lock is held past the lid's budget: kept here at once, never moved once the lock is
 // free (F-3); (q) a file the Mac's git ignores, at a path the Cloud computer's work commits: kept byte for byte through
-// the return, Cloud's held (F-2); (r) a Caveman chat where Cloud's computers cannot run one (no Caveman credits reach
+// the return, Cloud's held (F-2); (r) a Ferryman chat where Cloud's computers cannot run one (no Ferryman credits reach
 // them, as in production today): kept on its Mac, saying why, never moved while it sleeps; (s) a chat on its way to a
 // Cloud computer made for another chat, which comes back to the Mac meanwhile: the computer stays and takes it (M-5).
 // Each checks one owner (Cloud's code_workspaces.computer_id), one session id, cursors 1..n, no message answered twice,
 // and a reason in every chat that did not move.
 //
-// Skipped unless CAVEMAN_E2E_MOVES=1 with the env moves.e2e.test.ts names. CAVEMAN_E2E_RESULTS names the file
+// Skipped unless FERRYMAN_E2E_MOVES=1 with the env moves.e2e.test.ts names. FERRYMAN_E2E_RESULTS names the file
 // moves.e2e writes its evidence to; this file's (each case's timings, with the Mac's load) goes beside it as
 // <name>.lid-cycle.json, so a run of both keeps each.
 import { execFileSync } from "node:child_process";
@@ -42,7 +42,7 @@ import { api, cloudComputer, contiguous, labFunding, MODEL, out, person, proxy, 
 const results: Record<string, unknown> = {};
 afterAll(() => {
   stopAll();
-  if (process.env.CAVEMAN_E2E_RESULTS) fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS.replace(/(\.json)?$/, ".lid-cycle.json"), JSON.stringify(results, null, 1));
+  if (process.env.FERRYMAN_E2E_RESULTS) fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS.replace(/(\.json)?$/, ".lid-cycle.json"), JSON.stringify(results, null, 1));
 });
 const load = () => os.loadavg().map((n) => n.toFixed(2)).join(" ");
 const lid = (mac: Runtime) => onLidClose(mac.client, () => `lid:${randomUUID()}`);
@@ -86,7 +86,7 @@ beforeAll(async () => {
   git(seed, "push", "-q", "origin", "HEAD:main");
   gitEnv.GIT_CONFIG_VALUE_0 = `https://github.com/octocat/${name}`;
   effects = path.join(root, "effects.log");
-  results.stack = { cloud: process.env.CAVEMAN_E2E_CLOUD_URL, label: "lab-only: Mac host processes + OrbStack containers; sleep = SIGSTOP; not fleet" };
+  results.stack = { cloud: process.env.FERRYMAN_E2E_CLOUD_URL, label: "lab-only: Mac host processes + OrbStack containers; sleep = SIGSTOP; not fleet" };
 }, 120_000);
 
 /** A Mac of its own for one case: enrolled through its own proxy, moves on, with a clone of the repository. */
@@ -149,7 +149,7 @@ const reasonIn = (events: ReadonlyArray<SessionEvent>) =>
 
 /** A chat on the Mac whose first turn answered and whose copy follows in Cloud (it may move). */
 async function startChat(m: Mac, title: string, text: string, access: "auto" | "ask" | "full" = "auto") {
-  const w = await m.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: m.repo }, title, engine: "caveman", options: { model: MODEL, access }, task: { text } });
+  const w = await m.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: m.repo }, title, engine: "ferryman", options: { model: MODEL, access }, task: { text } });
   await waitReply(m, w.session_id, new RegExp(`${text} \\(on mac\\)$`));
   await idleOn(m, w.session_id);
   await until(() => sql(`SELECT follow FROM code_sessions WHERE id = '${w.session_id}'`) === "t" && journal(w.session_id).cursor > 0, 60_000);
@@ -236,7 +236,7 @@ test.skipIf(!REAL_STACK)("(d) no network at the lid: the chat pauses with its re
   await idleOn(m, w.session_id);
   const events = await transcript(m, w.session_id);
   expect(reasonIn(events)).toHaveLength(1);
-  expect(reasonIn(events)[0]).toMatch(/reach Caveman: /);
+  expect(reasonIn(events)[0]).toMatch(/reach Ferryman: /);
   expect(owner(w.session_id)).toBe(m.computerId);
   const cut = Date.now();
   await sleep(5_000);
@@ -280,7 +280,7 @@ test.skipIf(!REAL_STACK)("(e) woken after more than 20 s: the chat comes back by
   expect(owner(w.session_id)).toBe(m.computerId);
 }, 420_000);
 
-// Finding R4, formal/OneHolder.tla's AskFirst and NothingOverwritten. With CAVEMAN_ASK_FIRST=off in this run's
+// Finding R4, formal/OneHolder.tla's AskFirst and NothingOverwritten. With FERRYMAN_ASK_FIRST=off in this run's
 // environment this case fails: Bring it back replaces the Mac's edit without a question.
 test.skipIf(!REAL_STACK)("(f) the worktree edited while away: it stays on Cloud and says so; Bring it back asks first, naming what changed here, and on yes lands Cloud's work, keeps the Mac's edits on a ref and says where (R4)", async () => {
   const m = await mac();
@@ -302,7 +302,7 @@ test.skipIf(!REAL_STACK)("(f) the worktree edited while away: it stays on Cloud 
   await until(async () => (await transcript(m, w.session_id)).some((e) => e.type === "notification" && e.payload.title === "It stays on Cloud for now"), 150_000);
   expect(owner(w.session_id)).toBe(there.computerId);
   // Bring it back: asked first, naming what would be set aside and where it would be kept. Nothing moves on the question.
-  const kept = `refs/caveman/kept/${w.session_id}`;
+  const kept = `refs/ferryman/kept/${w.session_id}`;
   const asked = await m.client.call("session.move", { request_id: "f-ask", session_id: w.session_id, to: "this_mac" });
   expect(asked).toMatchObject({ pending: false, needs_confirmation: { files: ["mac-edit.txt"], total: 1, commits: 0, kept_ref: kept } });
   await sleep(3_000);
@@ -571,7 +571,7 @@ test.skipIf(!REAL_STACK)("(l) secret-shaped files git does not ignore: the Cloud
   expect(held.paths).toEqual([".env.local"]);
   expect(held.commit).toMatch(/^[0-9a-f]{40}$/);
   expect(held.files).toEqual([expect.objectContaining({ path: ".env.local", change: "changed", secret: true, diff: expect.stringContaining("+NEW_FLAG=from-cloud") })]);
-  expect(git(root, "show", `refs/caveman/held/${w.session_id}:.env.local`)).toBe("TOKEN=head-version\nNEW_FLAG=from-cloud\n");
+  expect(git(root, "show", `refs/ferryman/held/${w.session_id}:.env.local`)).toBe("TOKEN=head-version\nNEW_FLAG=from-cloud\n");
   expect(fs.existsSync(path.join(root, ".env.cloud"))).toBe(false);
   const said = await transcript(m, w.session_id);
   expect(said.some((e) => e.type === "notification" && /stayed on the Cloud computer/.test(e.payload.title) && (e.payload.body ?? "").includes(".env.cloud"))).toBe(true);
@@ -749,7 +749,7 @@ test.skipIf(!REAL_STACK)("(q) a secret-shaped file this Mac's git ignores, at a 
   // Cloud's waits on the held ref for the person, and the chat's note names it.
   const held = await m.client.call("session.move.held", { session_id: w.session_id });
   expect(held.paths).toContain(".env.development");
-  expect(git(root, "show", `refs/caveman/held/${w.session_id}:.env.development`)).toBe(("STRIPE_KEY=sk_" + "test_from_cloud\n"));
+  expect(git(root, "show", `refs/ferryman/held/${w.session_id}:.env.development`)).toBe(("STRIPE_KEY=sk_" + "test_from_cloud\n"));
   const events = await transcript(m, w.session_id);
   expect(events.some((e) => e.type === "notification" && (e.payload.body ?? "").includes("this Mac kept its own versions") && (e.payload.body ?? "").includes(".env.development"))).toBe(true);
   holds(events, w.session_id);
@@ -757,14 +757,14 @@ test.skipIf(!REAL_STACK)("(q) a secret-shaped file this Mac's git ignores, at a 
   results.q = { backSeconds: Math.round((Date.now() - at) / 1000), held: held.paths, load: load() };
 }, 300_000);
 
-test.skipIf(!REAL_STACK)("(r) a Caveman chat where Cloud's computers cannot run Caveman chats (no Caveman credits reach them): the lid keeps it on its Mac, saying why, as the move check and Move to say, and Cloud never moves it while the Mac sleeps (AUDIT-W4-FINAL-CLOUD)", async (ctx) => {
+test.skipIf(!REAL_STACK)("(r) a Ferryman chat where Cloud's computers cannot run Ferryman chats (no Ferryman credits reach them): the lid keeps it on its Mac, saying why, as the move check and Move to say, and Cloud never moves it while the Mac sleeps (AUDIT-W4-FINAL-CLOUD)", async (ctx) => {
   await signedIn();
-  // Only against a Cloud that says so, as production does today; a lab whose computers get a Caveman key moves it.
+  // Only against a Cloud that says so, as production does today; a lab whose computers get a Ferryman key moves it.
   const listed = await api(me.access_token, "/api/v1/code/computers?mine=true");
   if (listed.body.caveman_on_computers !== false) return ctx.skip();
   const m = await mac();
-  const w = await startChat(m, "Caveman stays", "ask r1");
-  const why = "Caveman chats don't move to Cloud computers yet: your Caveman credits don't reach them";
+  const w = await startChat(m, "Ferryman stays", "ask r1");
+  const why = "Ferryman chats don't move to Cloud computers yet: your Ferryman credits don't reach them";
   await expect(m.client.call("session.move.check", { session_id: w.session_id, to: "cloud" })).rejects.toThrow(why);
   await expect(m.client.call("session.move", { request_id: "r-hand", session_id: w.session_id, to: "cloud" })).rejects.toThrow(why);
   await m.client.call("turn.submit", { request_id: "r2", session_id: w.session_id, kind: "followup", input: { text: "hang r2" } });
@@ -829,7 +829,7 @@ test.skipIf(!REAL_STACK)("(s) a chat on its way to a Cloud computer made for ano
 const effectsRan = () => (fs.existsSync(effects) ? fs.readFileSync(effects, "utf8").split("\n").filter(Boolean) : []);
 const percentile = (sorted: ReadonlyArray<number>, p: number) => sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)] ?? 0;
 
-// Finding R11, formal/NothingLost.tla's WriteAhead and NoSilentRerun. With CAVEMAN_TOOL_GATE=off in this run's
+// Finding R11, formal/NothingLost.tla's WriteAhead and NoSilentRerun. With FERRYMAN_TOOL_GATE=off in this run's
 // environment (the gate before each tool off, as before it existed) this case fails: the turn that carries on is told
 // nothing of the command, and runs it a second time.
 test.skipIf(!REAL_STACK)("(t) a Cloud computer that dies right after a command took effect, and comes back on an empty disk: the turn that carries on is told the command may or may not have finished, and it runs once (R11)", async () => {
@@ -854,7 +854,7 @@ test.skipIf(!REAL_STACK)("(t) a Cloud computer that dies right after a command t
   boxes.set(there.computerId, back);
   const events = await waitReply(back, w.session_id, /crash t2 \(on cloud\)$/, 240_000);
   expect(contiguous(events)).toBe(true);
-  const told = events.flatMap((e) => (e.type === "message.done" && e.payload.role === "user" && e.payload.text.startsWith("[Caveman Code]") ? [e.payload.text] : [])).at(-1) ?? "";
+  const told = events.flatMap((e) => (e.type === "message.done" && e.payload.role === "user" && e.payload.text.startsWith("[Ferryman Code]") ? [e.payload.text] : [])).at(-1) ?? "";
   results.t = { ran: effectsRan().slice(before), told: told.split("\n").filter((line) => line.startsWith("- ") || /may or may not/.test(line)), copyAtDeath, load: load() };
   // Told, step by step, and so not run a second time.
   expect(told).toContain("this may or may not have finished: check before doing it again");
@@ -873,9 +873,9 @@ test.skipIf(!REAL_STACK)("(u) what the gate before each tool costs: a command in
   await signedIn();
   const repo = path.join(tempRoot("lid-mac-"), "repo");
   execFileSync("git", ["clone", "-q", gitEnv.GIT_CONFIG_VALUE_0!, repo]);
-  const rt = await runtime("mac", { ...gitEnv, MOVES_CLOUD_URL: net.url, MOVES_BEARER: me.access_token, MOVES_EFFECTS: effects, CAVEMAN_GATE_TIMINGS: timings });
+  const rt = await runtime("mac", { ...gitEnv, MOVES_CLOUD_URL: net.url, MOVES_BEARER: me.access_token, MOVES_EFFECTS: effects, FERRYMAN_GATE_TIMINGS: timings });
   const make = async (title: string, text: string) => {
-    const w = await rt.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: repo }, title, engine: "caveman", options: { model: MODEL, access: "full" }, task: { text } });
+    const w = await rt.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: repo }, title, engine: "ferryman", options: { model: MODEL, access: "full" }, task: { text } });
     await waitReply(rt, w.session_id, new RegExp(`${text} \\(on mac\\)$`));
     await idleOn(rt, w.session_id);
     return w;
@@ -909,7 +909,7 @@ test.skipIf(!REAL_STACK)("(u) what the gate before each tool costs: a command in
 
 // formal/OneHolder.tla's Adopt guard (AskFirst and edits => asked), where no question could be put: the Mac asked for
 // the chat back by itself while its folder was unchanged, and the person edited it before the chat arrived. With
-// CAVEMAN_ASK_FIRST=off this case fails: the return lands over the edit.
+// FERRYMAN_ASK_FIRST=off this case fails: the return lands over the edit.
 test.skipIf(!REAL_STACK)("(w) the worktree edited after the Mac asked for its chat back by itself: the return never lands over the edit; the chat stays on Cloud, saying so, and the edit is as the person left it (R4)", async () => {
   const m = await mac();
   const w = await startChat(m, "Edited as it returned", "ask w1");
@@ -945,7 +945,7 @@ test.skipIf(!REAL_STACK)("(w) the worktree edited after the Mac asked for its ch
   results.w = { stayedSecondsAfterWake: Math.round((Date.now() - woke) / 1000), load: load() };
 }, 420_000);
 
-// formal/OneHolder.tla's LidOpens and Recheck. With CAVEMAN_LID_RECHECK=off in this run's environment this case
+// formal/OneHolder.tla's LidOpens and Recheck. With FERRYMAN_LID_RECHECK=off in this run's environment this case
 // fails: the Mac takes the message in and answers it, in a chat that lives on a Cloud computer by then.
 test.skipIf(!REAL_STACK)("(v) a chat Cloud moved while the Mac slept: a message sent on the Mac the moment it wakes is not taken in there; the Mac asks Cloud first and hears the chat lives on Cloud", async () => {
   const m = await mac();

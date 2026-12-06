@@ -94,7 +94,7 @@ import { attachmentRelativePath } from "../../attachmentStore.ts";
 import { WorkflowAgentTranscriptReadObserver } from "../workflowAgentTranscript.ts";
 import * as ServerConfig from "../../config.ts";
 import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
 import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import { GRILL_PLUGIN_DIR, GRILL_SKILL_MENTION } from "../../grill/grill.ts";
@@ -360,10 +360,10 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
     assert.deepEqual(options.supportedDialogKinds, ["resume_return"]);
   });
 
-  it("runs Auto through the app's caveman-proxy, keyed to the chat, in flag settings", () => {
+  it("runs Auto through the app's ferryman-proxy, keyed to the chat, in flag settings", () => {
     const environment = { ANTHROPIC_CUSTOM_HEADERS: "x-cave-tags: repo=app", PATH: "/usr/bin" };
     const options = ClaudeAdapterV2.makeClaudeQueryOptions({
-      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "caveman-auto" },
+      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "ferryman-auto" },
       nativeThreadId: "native-auto",
       routerSession: "caveman:chat-1",
       resume: false,
@@ -371,14 +371,14 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
       settings: AUTO_COMPACT_CLAUDE_SETTINGS,
       environment,
     });
-    assert.equal(options.model, "caveman-auto[1m]");
+    assert.equal(options.model, "ferryman-auto[1m]");
     assert.isUndefined(options.effort);
     assert.deepEqual(options.env, environment);
     const settings = options.settings as { env?: Record<string, string>; autoCompactWindow?: number; showThinkingSummaries?: boolean };
     assert.deepEqual(settings.env, {
-      ANTHROPIC_BASE_URL: "http://127.0.0.1:8787/w/caveman-code-claude",
+      ANTHROPIC_BASE_URL: "http://127.0.0.1:8787/w/ferryman-code-claude",
       ANTHROPIC_CUSTOM_HEADERS: "x-cave-tags: repo=app\nx-cave-session: caveman:chat-1",
-      ANTHROPIC_CUSTOM_MODEL_OPTION: "caveman-auto[1m]",
+      ANTHROPIC_CUSTOM_MODEL_OPTION: "ferryman-auto[1m]",
       ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES:
         "effort,max_effort,xhigh_effort,thinking,adaptive_thinking,interleaved_thinking",
       _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL: "1",
@@ -401,7 +401,7 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
   it("runs Auto on a Cloud computer whose Cloud routes it with Auto as Claude Code's own model and no proxy, ahead of any proxy", () => {
     const environment = { PATH: "/usr/bin" };
     const options = ClaudeAdapterV2.makeClaudeQueryOptions({
-      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "caveman-auto" },
+      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "ferryman-auto" },
       nativeThreadId: "native-auto",
       routerSession: "caveman:chat-1",
       resume: false,
@@ -409,10 +409,10 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
       environment,
       cloudAuto: true,
     });
-    assert.equal(options.model, "caveman-auto[1m]");
+    assert.equal(options.model, "ferryman-auto[1m]");
     // The egress scrub keeps its own base URL: the request goes to Cloud's data plane, which picks the model.
     assert.deepEqual((options.settings as { env?: Record<string, string> }).env, {
-      ANTHROPIC_CUSTOM_MODEL_OPTION: "caveman-auto[1m]",
+      ANTHROPIC_CUSTOM_MODEL_OPTION: "ferryman-auto[1m]",
       ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES:
         "effort,max_effort,xhigh_effort,thinking,adaptive_thinking,interleaved_thinking",
       _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL: "1",
@@ -433,7 +433,7 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
   it("keeps the settings files' headers on Auto, and never routes Claude Code set up for another endpoint", () => {
     const auto = (environment: NodeJS.ProcessEnv, settingsFilesEnv: Record<string, string>) =>
       ClaudeAdapterV2.makeClaudeQueryOptions({
-        modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "caveman-auto" },
+        modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "ferryman-auto" },
         nativeThreadId: "native-auto",
         routerSession: "caveman:chat-1",
         resume: false,
@@ -460,12 +460,12 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
     ] as const) {
       const options = auto(environment, files);
       assert.isUndefined(env(options));
-      assert.notEqual(options.model, "caveman-auto[1m]");
+      assert.notEqual(options.model, "ferryman-auto[1m]");
     }
 
     // An endpoint in flag settings (the person's --settings) beats the files' too.
     const flagged = ClaudeAdapterV2.makeClaudeQueryOptions({
-      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "caveman-auto" },
+      modelSelection: { instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID, model: "ferryman-auto" },
       nativeThreadId: "native-auto",
       routerSession: "caveman:chat-1",
       resume: false,
@@ -475,7 +475,7 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
       sdkSettings: { env: { ANTHROPIC_BASE_URL: "https://gateway.corp" } },
     });
     assert.deepEqual(env(flagged), { ANTHROPIC_BASE_URL: "https://gateway.corp" });
-    assert.notEqual(flagged.model, "caveman-auto[1m]");
+    assert.notEqual(flagged.model, "ferryman-auto[1m]");
   });
 
   it("passes every --add-dir launch directory to Claude", () => {
@@ -861,14 +861,14 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
 });
 
 describe("ClaudeAdapterV2 MCP query overrides", () => {
-  const CAVEMAN_CODE_MCP_SERVERS = {
-    "caveman-code": {
+  const FERRYMAN_CODE_MCP_SERVERS = {
+    "ferryman-code": {
       type: "http",
       url: "http://127.0.0.1:43123/mcp",
       headers: {
         Authorization: "Bearer secret-claude-token",
       },
-      timeout: ClaudeAdapterV2.CLAUDE_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_MS,
+      timeout: ClaudeAdapterV2.CLAUDE_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_MS,
     },
   } as const;
 
@@ -904,7 +904,7 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
     assert.deepEqual(overrides, { allowedTools: ["Read"] });
   });
 
-  it("pre-approves all caveman-code tools when attaching an MCP session without an allowlist", () => {
+  it("pre-approves all ferryman-code tools when attaching an MCP session without an allowlist", () => {
     const threadId = ThreadId.make("thread-claude-mcp-no-allowlist");
     const mcpSession = mcpSessionFor(threadId);
     const overrides = ClaudeAdapterV2.claudeMcpQueryOverrides({
@@ -913,28 +913,28 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
     });
 
     assert.deepEqual(overrides, {
-      allowedTools: [ClaudeAdapterV2.CLAUDE_CAVEMAN_CODE_MCP_TOOL_WILDCARD, ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS],
-      mcpServers: CAVEMAN_CODE_MCP_SERVERS,
+      allowedTools: [ClaudeAdapterV2.CLAUDE_FERRYMAN_CODE_MCP_TOOL_WILDCARD, ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS],
+      mcpServers: FERRYMAN_CODE_MCP_SERVERS,
     });
   });
 
-  it("extends an explicit allowlist with the caveman-code wildcard", () => {
+  it("extends an explicit allowlist with the ferryman-code wildcard", () => {
     const threadId = ThreadId.make("thread-claude-mcp-with-allowlist");
     const mcpSession = mcpSessionFor(threadId);
     const overrides = ClaudeAdapterV2.claudeMcpQueryOverrides({
       mcpSession,
       readOnlySandbox: false,
-      allowedTools: ["Read", "mcp__caveman-code__*"],
+      allowedTools: ["Read", "mcp__ferryman-code__*"],
     });
 
     assert.deepEqual(overrides, {
       // The grill tools by name, never a wildcard a Space plugin's servers could match.
-      allowedTools: ["Read", "mcp__caveman-code__*", "mcp__caveman-grill__grill_round", "mcp__caveman-grill__grill_finish"],
-      mcpServers: CAVEMAN_CODE_MCP_SERVERS,
+      allowedTools: ["Read", "mcp__ferryman-code__*", "mcp__ferryman-grill__grill_round", "mcp__ferryman-grill__grill_finish"],
+      mcpServers: FERRYMAN_CODE_MCP_SERVERS,
     });
   });
 
-  it("pre-approves only read-only caveman-code tools in a read-only sandbox", () => {
+  it("pre-approves only read-only ferryman-code tools in a read-only sandbox", () => {
     const threadId = ThreadId.make("thread-claude-mcp-read-only");
     const mcpSession = mcpSessionFor(threadId);
     const overrides = ClaudeAdapterV2.claudeMcpQueryOverrides({
@@ -946,15 +946,15 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
     assert.deepEqual(overrides, {
       allowedTools: [
         ...ClaudeAdapterV2.CLAUDE_READ_ONLY_ALLOWED_TOOLS,
-        ...ClaudeAdapterV2.CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS,
+        ...ClaudeAdapterV2.CLAUDE_READ_ONLY_FERRYMAN_CODE_MCP_ALLOWED_TOOLS,
         ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS,
       ],
-      mcpServers: CAVEMAN_CODE_MCP_SERVERS,
+      mcpServers: FERRYMAN_CODE_MCP_SERVERS,
     });
-    assert.isFalse(overrides.allowedTools?.includes(ClaudeAdapterV2.CLAUDE_CAVEMAN_CODE_MCP_TOOL_WILDCARD));
+    assert.isFalse(overrides.allowedTools?.includes(ClaudeAdapterV2.CLAUDE_FERRYMAN_CODE_MCP_TOOL_WILDCARD));
   });
 
-  it("pre-approves only read-only caveman-code tools in a read-only sandbox without an allowlist", () => {
+  it("pre-approves only read-only ferryman-code tools in a read-only sandbox without an allowlist", () => {
     const threadId = ThreadId.make("thread-claude-mcp-read-only-no-allowlist");
     const mcpSession = mcpSessionFor(threadId);
     const overrides = ClaudeAdapterV2.claudeMcpQueryOverrides({
@@ -963,7 +963,7 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
     });
 
     assert.deepEqual(overrides.allowedTools, [
-      ...ClaudeAdapterV2.CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS,
+      ...ClaudeAdapterV2.CLAUDE_READ_ONLY_FERRYMAN_CODE_MCP_ALLOWED_TOOLS,
       ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS,
     ]);
   });
@@ -1036,11 +1036,11 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
       ...Object.values(MemoryToolkit.tools),
     ]
       .filter((tool) => Context.get(tool.annotations, Tool.Readonly))
-      .map((tool) => `mcp__caveman-code__${tool.name}`)
+      .map((tool) => `mcp__ferryman-code__${tool.name}`)
       .sort();
 
     assert.deepEqual(
-      [...ClaudeAdapterV2.CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS].sort(),
+      [...ClaudeAdapterV2.CLAUDE_READ_ONLY_FERRYMAN_CODE_MCP_ALLOWED_TOOLS].sort(),
       readOnlyToolNames,
     );
   });
@@ -1065,15 +1065,15 @@ describe("ClaudeAdapterV2 native protocol logging", () => {
       allowedTools: ["Read"],
     });
     assert.deepEqual(overrides, {
-      allowedTools: ["Read", "mcp__caveman-code__*", ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS],
+      allowedTools: ["Read", "mcp__ferryman-code__*", ...ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS],
       mcpServers: {
-        "caveman-code": {
+        "ferryman-code": {
           type: "http",
           url: "http://127.0.0.1:43123/mcp",
           headers: {
             Authorization: "Bearer secret-claude-token",
           },
-          timeout: ClaudeAdapterV2.CLAUDE_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_MS,
+          timeout: ClaudeAdapterV2.CLAUDE_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_MS,
         },
       },
     });
@@ -1644,8 +1644,8 @@ describe("ClaudeAdapterV2 warm start", () => {
         assert.equal(h.opens.length, 1, "the turn started a CLI of its own");
         assert.deepEqual(h.closed, []);
         // The chat's own credential reaches the warm CLI as the turn takes it.
-        assert.deepEqual(Object.keys(h.mcpServerChanges[0] ?? {}), ["caveman-code"]);
-        assert.equal((h.mcpServerChanges[0] as { "caveman-code": { headers: Record<string, string> } })["caveman-code"].headers.Authorization, "Bearer chat-credential");
+        assert.deepEqual(Object.keys(h.mcpServerChanges[0] ?? {}), ["ferryman-code"]);
+        assert.equal((h.mcpServerChanges[0] as { "ferryman-code": { headers: Record<string, string> } })["ferryman-code"].headers.Authorization, "Bearer chat-credential");
 
         // Its approvals reach the session that took it.
         const canUseTool = h.opens[0]!.canUseTool!;
@@ -1684,7 +1684,7 @@ describe("ClaudeAdapterV2 warm start", () => {
           releaseMcp: Effect.sync(() => void released.push("taken chat")),
         });
         assert.equal(yield* Queue.take(h.opened), 0);
-        assert.equal((h.opens[0]!.mcpServers as Record<string, { headers: Record<string, string> }>)["caveman-code"]?.headers.Authorization, "Bearer chat-credential");
+        assert.equal((h.opens[0]!.mcpServers as Record<string, { headers: Record<string, string> }>)["ferryman-code"]?.headers.Authorization, "Bearer chat-credential");
         // The turn takes it as it is: the same servers, nothing sent again, the credential kept.
         yield* h.firstTurn(h.runtimePolicy);
         assert.equal(h.opens.length, 1);
@@ -1762,7 +1762,7 @@ describe("ClaudeAdapterV2 warm start", () => {
         assert.equal(h.opens.length, 1, "the turn started a CLI of its own");
         assert.deepEqual(h.closed, []);
         // It started with the chat's own servers (its credential was there): none sent again.
-        assert.deepEqual(Object.keys(h.opens[0]!.mcpServers ?? {}), ["caveman-code"]);
+        assert.deepEqual(Object.keys(h.opens[0]!.mcpServers ?? {}), ["ferryman-code"]);
         assert.deepEqual(h.mcpServerChanges, []);
       }).pipe(Effect.provide(Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer, NodeServices.layer, NodeCrypto.layer))),
     ),
@@ -2642,7 +2642,7 @@ describe("ClaudeAdapterV2 the desktop tool", () => {
     Effect.scoped(
       Effect.gen(function* () {
         const { runtime, call } = yield* open("approval-required");
-        // A screenshot goes as the caveman-code allow rule says: no card.
+        // A screenshot goes as the ferryman-code allow rule says: no card.
         assert.deepEqual(yield* Effect.promise(() => call("tool-look", { action: "screenshot" })), {});
         const requests = yield* runtime.events.pipe(
           Stream.filter((event) => event.type === "runtime_request.updated"),
@@ -3686,7 +3686,7 @@ function makeFakeClaudeCli(answerSetServers = true) {
 }
 
 describe("ClaudeAdapterV2 MCP credential channel", () => {
-  const cavemanMcpServer = {
+  const ferrymanMcpServer = {
     type: "http" as const,
     url: "http://127.0.0.1:43123/mcp",
     headers: { Authorization: "Bearer dummy-mcp-credential" },
@@ -3705,11 +3705,11 @@ describe("ClaudeAdapterV2 MCP credential channel", () => {
           ...ClaudeAdapterV2.makeClaudeQueryOptions({
             modelSelection: CLAUDE_TEST_MODEL_SELECTION,
             nativeThreadId: "native-thread-claude-mcp-channel",
-            title: "Existing Caveman Code title",
+            title: "Existing Ferryman Code title",
             resume: false,
             cwd: null,
             environment: { PATH: "/usr/bin" },
-            mcpServers: { "caveman-code": cavemanMcpServer, ...extraServers },
+            mcpServers: { "ferryman-code": ferrymanMcpServer, ...extraServers },
           }),
           pathToClaudeCodeExecutable: "/opt/claude/cli.js",
           spawnClaudeCodeProcess: cli.spawn,
@@ -3760,11 +3760,11 @@ describe("ClaudeAdapterV2 MCP credential channel", () => {
 
       assert.deepInclude(cli.controlRequests, {
         subtype: "mcp_set_servers",
-        servers: { "caveman-code": cavemanMcpServer },
+        servers: { "ferryman-code": ferrymanMcpServer },
       });
       assert.deepInclude(
         cli.controlRequests.find((request) => Reflect.get(request, "subtype") === "initialize"),
-        { title: "Existing Caveman Code title" },
+        { title: "Existing Ferryman Code title" },
       );
       const spawned = JSON.stringify(cli.spawns);
       assert.notInclude(spawned, "--title");
@@ -3780,7 +3780,7 @@ describe("ClaudeAdapterV2 MCP credential channel", () => {
         type: "stdio",
         command: "/usr/bin/env",
         args: ["-u", "NODE_OPTIONS", process.execPath, "/rt/sandboxLaunch.mjs", "{}", "node", "srv.mjs"],
-        env: { CAVEMAN_PLUGIN_ENV_DD_API_KEY: "dummy-plugin-credential" },
+        env: { FERRYMAN_PLUGIN_ENV_DD_API_KEY: "dummy-plugin-credential" },
       };
       const cli = makeFakeClaudeCli();
       const session = yield* openWith(cli, { backend__datadog: plugin });
@@ -3788,7 +3788,7 @@ describe("ClaudeAdapterV2 MCP credential channel", () => {
 
       assert.deepInclude(cli.controlRequests, {
         subtype: "mcp_set_servers",
-        servers: { "caveman-code": cavemanMcpServer, backend__datadog: plugin },
+        servers: { "ferryman-code": ferrymanMcpServer, backend__datadog: plugin },
       });
       assert.notInclude(JSON.stringify(cli.spawns), "dummy-plugin-credential");
     }),
@@ -3998,17 +3998,17 @@ describe("ClaudeAdapterV2 session extensions (Spaces)", () => {
   it("hands the workspace's [env] to the CLI's commands in CLAUDE_ENV_FILE, not to the CLI", async () => {
     const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "claude-env-file-"));
     try {
-      const env = { CAVEMAN_PORT_WEB: "42100", QUOTED: "it's $HOME", "BAD NAME": "x" };
+      const env = { FERRYMAN_PORT_WEB: "42100", QUOTED: "it's $HOME", "BAD NAME": "x" };
       const file = await writeClaudeEnvFile(dir, env);
       assert.isDefined(file);
       // Skipped on Windows: no POSIX mode bits (the profile's ACL keeps the file).
       if (process.platform !== "win32") assert.equal(NodeFS.statSync(file!).mode & 0o777, 0o600);
       // The same content is the same file; other content a new one (a live CLI with the old one is replaced).
       assert.equal(await writeClaudeEnvFile(dir, env), file);
-      assert.notEqual(await writeClaudeEnvFile(dir, { CAVEMAN_PORT_WEB: "42101" }), file);
+      assert.notEqual(await writeClaudeEnvFile(dir, { FERRYMAN_PORT_WEB: "42101" }), file);
       assert.isUndefined(await writeClaudeEnvFile(dir, {}));
       // What Claude does before each Bash command: run the file in the command's shell (Git Bash on Windows).
-      const shell = posixShellCommand('. "$1"; echo "$CAVEMAN_PORT_WEB|$QUOTED"', ["sh", file!]);
+      const shell = posixShellCommand('. "$1"; echo "$FERRYMAN_PORT_WEB|$QUOTED"', ["sh", file!]);
       const seen = execFileSync(shell.command, [...shell.args], {
         encoding: "utf8",
         env: { ...pickEnv(process.env, ["PATH"]), HOME: "/home/test" },
@@ -4023,7 +4023,7 @@ describe("ClaudeAdapterV2 session extensions (Spaces)", () => {
       assert.deepEqual(extensions.env, { CLAUDE_ENV_FILE: file });
       // Git's settings (the runtime's commit hooks) stay in the file, except on a Cloud computer, where the CLI's
       // tools container cannot read it: there they go on the CLI.
-      const git = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.hooksPath", GIT_CONFIG_VALUE_0: "~/.caveman/git-hooks" };
+      const git = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.hooksPath", GIT_CONFIG_VALUE_0: "~/.ferryman/git-hooks" };
       assert.deepEqual(claudeEnvSplit({ ...env, ...git }, false), { cli: {}, file: { ...env, ...git } });
       assert.deepEqual(claudeEnvSplit({ ...env, ...git }, true), { cli: git, file: env });
     } finally {
@@ -4045,11 +4045,11 @@ describe("ClaudeAdapterV2 session extensions (Spaces)", () => {
         : "";
     };
     const runtimeServer = { type: "http" as const, url: "http://127.0.0.1:1/mcp" };
-    assert.notInclude(append(), CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS);
-    assert.notInclude(append({ "space-docs": spaceMcpServer }), CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS);
+    assert.notInclude(append(), FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS);
+    assert.notInclude(append({ "space-docs": spaceMcpServer }), FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS);
     assert.include(
-      append({ "space-docs": spaceMcpServer, "caveman-code": runtimeServer }),
-      CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
+      append({ "space-docs": spaceMcpServer, "ferryman-code": runtimeServer }),
+      FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
     );
   });
 
@@ -5589,7 +5589,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       let statusQueries = 0;
       const harness = yield* makeWakeHarnessWithOptions({ compressionRetrieveExpected: expected, mcpServerStatus: () => Effect.sync(() => {
         statusQueries++;
-        return [{ name: "caveman", source: "dynamic", status: "failed" as const, error: "probe failed to connect" }];
+        return [{ name: "ferryman", source: "dynamic", status: "failed" as const, error: "probe failed to connect" }];
       }) });
       yield* harness.runtime.startTurn(makeClaudeTestTurnInput({
         threadId: harness.threadId,
@@ -5601,11 +5601,11 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       }));
       for (const [index, servers] of [
         [],
-        [{ name: "caveman", status: "connected", source: "user" }],
-        [{ name: "caveman", status: "connected", source: "project" }],
-        [{ name: "caveman", status: "failed", source: "dynamic" }],
-        [{ name: "caveman", status: "connected", source: "dynamic" }],
-        [{ name: "caveman", status: "connected", source: "dynamic" }],
+        [{ name: "ferryman", status: "connected", source: "user" }],
+        [{ name: "ferryman", status: "connected", source: "project" }],
+        [{ name: "ferryman", status: "failed", source: "dynamic" }],
+        [{ name: "ferryman", status: "connected", source: "dynamic" }],
+        [{ name: "ferryman", status: "connected", source: "dynamic" }],
       ].entries()) {
         yield* harness.offerAndWait(claudeSdkFrame({
           type: "system", subtype: "init", uuid: `retrieve-${index}`, session_id: WAKE_NATIVE_SESSION,
@@ -5905,15 +5905,15 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         });
 
         yield* turn(1, "default");
-        assert.deepEqual(Object.keys(harness.getOpenedOptions()?.mcpServers ?? {}), ["kept", "caveman-code"]);
+        assert.deepEqual(Object.keys(harness.getOpenedOptions()?.mcpServers ?? {}), ["kept", "ferryman-code"]);
         // Another chat's start times out on the server this one has, and the one this one left out is retried.
         stalled = [stalledNow("kept", kept)];
         // Grill mode sends this CLI its servers again: it keeps the one it has, and the one it left out stays out.
         yield* turn(2, "grill");
         assert.lengthOf(harness.mcpServerChanges, 1);
-        assert.deepEqual(Object.keys(harness.mcpServerChanges[0]!), ["kept", "caveman-code", "caveman-grill"]);
+        assert.deepEqual(Object.keys(harness.mcpServerChanges[0]!), ["kept", "ferryman-code", "ferryman-grill"]);
         yield* turn(3, "default");
-        assert.deepEqual(Object.keys(harness.mcpServerChanges[1]!), ["kept", "caveman-code"]);
+        assert.deepEqual(Object.keys(harness.mcpServerChanges[1]!), ["kept", "ferryman-code"]);
         assert.equal(harness.processQueues.length, 1);
       }).pipe(
         Effect.provide(
@@ -5935,12 +5935,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           authorizationHeader: "Bearer stalled-runtime-token",
           browserToolsAvailable: false,
         };
-        const runtimeServer = ClaudeAdapterV2.claudeMcpQueryOverrides({ mcpSession, readOnlySandbox: false }).mcpServers!["caveman-code"]!;
-        const persons = { type: "stdio" as const, command: "/plugins/my-caveman-code/server" };
-        // The runtime's own caveman-code timed out at an earlier start, in a chat whose person has a server of that name too.
-        const fake = fakeStalledServers(() => [stalledNow("caveman-code", runtimeServer)]);
+        const runtimeServer = ClaudeAdapterV2.claudeMcpQueryOverrides({ mcpSession, readOnlySandbox: false }).mcpServers!["ferryman-code"]!;
+        const persons = { type: "stdio" as const, command: "/plugins/my-ferryman-code/server" };
+        // The runtime's own ferryman-code timed out at an earlier start, in a chat whose person has a server of that name too.
+        const fake = fakeStalledServers(() => [stalledNow("ferryman-code", runtimeServer)]);
         const harness = yield* makeWakeHarnessWithOptions({
-          sessionExtensions: () => Effect.succeed({ ...NO_CLAUDE_SESSION_EXTENSIONS, mcpServers: { "caveman-code": persons } }),
+          sessionExtensions: () => Effect.succeed({ ...NO_CLAUDE_SESSION_EXTENSIONS, mcpServers: { "ferryman-code": persons } }),
         }).pipe(Effect.provideService(StalledMcpServers.StalledMcpServers, fake.service));
         yield* (yield* McpProviderSessions.McpProviderSessions).set({ ...mcpSession, threadId: harness.threadId });
         const now = yield* DateTime.now;
@@ -5956,7 +5956,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           }),
         );
         const opened = harness.getOpenedOptions()?.mcpServers as Record<string, { readonly url?: string }> | undefined;
-        assert.equal(opened?.["caveman-code"]?.url, "http://127.0.0.1:43125/mcp");
+        assert.equal(opened?.["ferryman-code"]?.url, "http://127.0.0.1:43125/mcp");
         assert.deepEqual(fake.leftOutTold, []);
       }).pipe(
         Effect.provide(
@@ -6052,10 +6052,10 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         yield* harness.offerAndWait(turnOneResult);
         yield* Queue.take(harness.terminalReceipts);
 
-        yield* harness.runtime.startTurn(turn(2, { ...normal, model: "caveman-auto" }));
+        yield* harness.runtime.startTurn(turn(2, { ...normal, model: "ferryman-auto" }));
         assert.lengthOf(harness.processQueues, 2);
         assert.equal(closes, 1);
-        assert.equal(harness.getOpenedOptions()?.model, "caveman-auto[1m]");
+        assert.equal(harness.getOpenedOptions()?.model, "ferryman-auto[1m]");
         assert.include(
           (harness.getOpenedOptions()?.settings as { env?: Record<string, string> }).env,
           { ANTHROPIC_CUSTOM_HEADERS: `x-cave-session: ${harness.threadId}` },
@@ -6515,7 +6515,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           assert.isTrue(yield* harness.hasPendingBackgroundWork);
 
           // The workspace's env changed (a secret added): the process keeps the turn.
-          extensions = { ...extensions, env: { CAVEMAN_SECRET_NAMES: "OPENROUTER_API_KEY" } };
+          extensions = { ...extensions, env: { FERRYMAN_SECRET_NAMES: "OPENROUTER_API_KEY" } };
           yield* harness.runtime.startTurn(turn(2));
           yield* settle;
           assert.strictEqual(harness.getOpenedOptions(), originalOptions);
@@ -10229,7 +10229,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     // The grill skill is user-only, so only the native expansion starts it: it is the command,
     // the user's words its arguments, and the other skill an inline /name the model can start.
     assert.deepEqual(content(`${GRILL_SKILL_MENTION} Grill me on auth; follow $tdd`, true), [
-      { type: "text", text: "/caveman-grill:grill Grill me on auth; follow /tdd" },
+      { type: "text", text: "/ferryman-grill:grill Grill me on auth; follow /tdd" },
     ]);
     // Without grill mode, the last skill is the command as before, the whole request comes
     // first, and the grill mention only leaves.
@@ -10280,7 +10280,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         // Default mode: no grill server, and the user-only skill's plugin costs nothing until invoked.
         yield* turn(1, "default", "Hello");
         const opened = harness.getOpenedOptions()!;
-        assert.deepEqual(Object.keys(opened.mcpServers ?? {}), ["caveman-code"]);
+        assert.deepEqual(Object.keys(opened.mcpServers ?? {}), ["ferryman-code"]);
         for (const tool of ClaudeAdapterV2.CLAUDE_GRILL_MCP_TOOLS) assert.include(opened.allowedTools ?? [], tool);
         assert.deepInclude(opened.plugins ?? [], { type: "local", path: GRILL_PLUGIN_DIR });
         assert.equal(lastText(0), "Hello");
@@ -10288,12 +10288,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         // Entering grill mode attaches the server on the live process and runs the skill natively.
         yield* turn(2, "grill", `${GRILL_SKILL_MENTION} Add a dark mode toggle`);
         assert.lengthOf(harness.mcpServerChanges, 1);
-        assert.deepEqual(Object.keys(harness.mcpServerChanges[0]!), ["caveman-code", "caveman-grill"]);
-        assert.deepInclude(harness.mcpServerChanges[0]!["caveman-grill"] as object, {
+        assert.deepEqual(Object.keys(harness.mcpServerChanges[0]!), ["ferryman-code", "ferryman-grill"]);
+        assert.deepInclude(harness.mcpServerChanges[0]!["ferryman-grill"] as object, {
           url: "http://127.0.0.1:43123/mcp/grill",
           timeout: 24 * 60 * 60 * 1_000,
         });
-        assert.equal(lastText(1), "/caveman-grill:grill Add a dark mode toggle");
+        assert.equal(lastText(1), "/ferryman-grill:grill Add a dark mode toggle");
 
         // Still in grill mode: nothing changes and the skill is not sent again.
         yield* turn(3, "grill", "Keep going");
@@ -10306,7 +10306,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         yield* turn(4, "default", `${GRILL_SKILL_MENTION} Build it`);
         assert.equal(lastText(3), "Build it");
         assert.lengthOf(harness.mcpServerChanges, 2);
-        assert.deepEqual(Object.keys(harness.mcpServerChanges[1]!), ["caveman-code"]);
+        assert.deepEqual(Object.keys(harness.mcpServerChanges[1]!), ["ferryman-code"]);
         assert.equal(harness.processQueues.length, 1);
       }).pipe(
         Effect.provide(
@@ -14510,7 +14510,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
 
   // A mod that holds a tool behind a focused pane must fail the turn, not hang it.
   it.effect.each([
-    { case: "fails a turn whose mod requests focus for a pane Caveman Code cannot show", focus: true },
+    { case: "fails a turn whose mod requests focus for a pane Ferryman Code cannot show", focus: true },
     { case: "keeps a turn running beside a passive mod pane", focus: false },
   ] as const)("$case", ({ focus }) =>
     Effect.scoped(

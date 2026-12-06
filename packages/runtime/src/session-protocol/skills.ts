@@ -102,7 +102,7 @@ export async function writeSkill(input: { readonly dir: string; readonly within:
  * Skill folders the engines read on their own, and who reads each: Claude
  * Agent through settingSources user and project, Codex through its home
  * (only on the person's own Codex home, as setup.scan says) and .agents.
- * The Caveman engine reads plugin skills and, on This Mac only, the
+ * The Ferryman engine reads plugin skills and, on This Mac only, the
  * repository's own folders (PluginRegistry repoSkillRoots) and ~/.agents/skills;
  * on a Cloud computer the checkout is the agent's to write and the engine reads
  * beside runtime.key.
@@ -114,23 +114,23 @@ interface SkillRoot {
 }
 function rootsFor(homes: SetupHomes, home: string, codexOwnHome: boolean, onComputer: boolean): { readonly home: ReadonlyArray<Required<SkillRoot>>; readonly repo: ReadonlyArray<SkillRoot> } {
   const codex: ReadonlyArray<EngineId> = ["codex"];
-  const caveman: ReadonlyArray<EngineId> = onComputer ? [] : ["caveman"];
+  const ferryman: ReadonlyArray<EngineId> = onComputer ? [] : ["ferryman"];
   return {
     home: [
       { root: homes.claudeDir, dir: "skills", engines: ["claude-agent"] },
-      // Codex reads it itself; the runtime gives it to Claude Agent (as a plugin) and the Caveman engine (PluginRegistry homeSkillRoots).
-      { root: home, dir: ".agents/skills", engines: ["codex", "claude-agent", "caveman"] },
+      // Codex reads it itself; the runtime gives it to Claude Agent (as a plugin) and the Ferryman engine (PluginRegistry homeSkillRoots).
+      { root: home, dir: ".agents/skills", engines: ["codex", "claude-agent", "ferryman"] },
       ...(codexOwnHome ? [{ root: homes.codexHome, dir: "skills", engines: codex }] : []),
     ],
     repo: [
-      { dir: ".claude/skills", engines: ["claude-agent", ...caveman] },
-      { dir: ".agents/skills", engines: ["codex", ...caveman] },
+      { dir: ".claude/skills", engines: ["claude-agent", ...ferryman] },
+      { dir: ".agents/skills", engines: ["codex", ...ferryman] },
     ],
   };
 }
 
-/** Plugin skills reach Claude Agent (plugin copy), Codex (skills index) and the Caveman engine (skill roots); ACP agents get MCP only. */
-const PLUGIN_ENGINES: ReadonlyArray<EngineId> = ["claude-agent", "codex", "caveman"];
+/** Plugin skills reach Claude Agent (plugin copy), Codex (skills index) and the Ferryman engine (skill roots); ACP agents get MCP only. */
+const PLUGIN_ENGINES: ReadonlyArray<EngineId> = ["claude-agent", "codex", "ferryman"];
 
 /** A skill's line in the skills index, at 4 bytes a token, the same estimate plugin.list makes. */
 const indexTokens = (s: { readonly name: string; readonly description: string; readonly path: string }) =>
@@ -189,7 +189,7 @@ export async function listSkills(input: {
   readonly codexOwnHome: boolean;
   readonly projects: ReadonlyArray<{ readonly id: string; readonly root: string }>;
   readonly plugins: ReadonlyArray<{ readonly plugin: LoadedPlugin; readonly enabled: boolean }>;
-  /** A Cloud computer: the Caveman engine does not read the repository's own skills there. */
+  /** A Cloud computer: the Ferryman engine does not read the repository's own skills there. */
   readonly onComputer?: boolean;
 }): Promise<Array<typeof SkillInfo.Type>> {
   const roots = rootsFor(input.homes, input.home, input.codexOwnHome, input.onComputer === true);

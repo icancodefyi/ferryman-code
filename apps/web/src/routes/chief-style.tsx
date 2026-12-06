@@ -24,7 +24,7 @@ const ws = (id: string, title: string, repo: string, state: WorkspaceView["state
   state,
   asleep: false,
   detail: null,
-  engine: { id: "caveman", label: "Caveman" },
+  engine: { id: "ferryman", label: "Ferryman" },
   computer: { kind: "this_mac", label: "This Mac" },
   parentId: null,
   sessionId: null,
@@ -36,11 +36,11 @@ const ws = (id: string, title: string, repo: string, state: WorkspaceView["state
 });
 
 const WORKSPACES: WorkspaceView[] = [
-  ws("renum", "Renumber migration 0391 to 0394", "Caveman Cloud", "working", 2, { computer: { kind: "caveman_cloud", label: "Cloud computer" } }),
-  ws("gemini", "Gemini wrap drops tool results", "caveman-v4", "needs_input", 1),
-  ws("rail", "Chief rail UI", "caveman-code", "working", 6, { engine: { id: "claude-agent", label: "Claude Agent" } }),
-  ws("hub", "Plugins page copy", "caveman-code", "completed", 12, { unread: true, engine: { id: "codex", label: "Codex" } }),
-  ws("broker", "Broker credit windows", "Caveman Cloud", "completed", 40),
+  ws("renum", "Renumber migration 0391 to 0394", "Ferryman Cloud", "working", 2, { computer: { kind: "caveman_cloud", label: "Cloud computer" } }),
+  ws("gemini", "Gemini wrap drops tool results", "ferryman-v4", "needs_input", 1),
+  ws("rail", "Chief rail UI", "ferryman-code", "working", 6, { engine: { id: "claude-agent", label: "Claude Agent" } }),
+  ws("hub", "Plugins page copy", "ferryman-code", "completed", 12, { unread: true, engine: { id: "codex", label: "Codex" } }),
+  ws("broker", "Broker credit windows", "Ferryman Cloud", "completed", 40),
 ];
 
 const item = (id: string, text: string, state: ChiefItem["state"], rank: number, over: Partial<ChiefItem> = {}): ChiefItem => ({
@@ -67,7 +67,7 @@ const ITEMS: ChiefItem[] = [
   item("new", "the settings toggle looks off on 1x screens", "unsorted", 6, { source: "capture" }),
 ];
 
-const PROJECTS: Record<string, string> = { cloud: "Caveman Cloud", v4: "caveman-v4", bench: "caveman-bench" };
+const PROJECTS: Record<string, string> = { cloud: "Ferryman Cloud", v4: "ferryman-v4", bench: "ferryman-bench" };
 
 const tool = (id: string, name: string, input: unknown, result: unknown, status: ToolItem["status"] = "done"): ToolItem => ({
   kind: "tool",
@@ -208,12 +208,12 @@ export function ChiefStyleSection() {
             <Conversation className="min-w-0" contentClassName="pb-6 pl-14 pr-6 pt-4">
               <Transcript
                 items={TRANSCRIPT}
-                engine="caveman"
+                engine="ferryman"
                 engineLabel="Chief"
-                engineIsCaveman
+                engineIsFerryman
                 running={false}
                 onAnswer={() => undefined}
-                cavemanVersion={null}
+                ferrymanVersion={null}
                 toolCards={(tools) => (tools.every(isChiefTool) ? <ChiefToolCards tools={tools} /> : null)}
               />
             </Conversation>
@@ -243,7 +243,7 @@ export function ChiefStyleSection() {
         <div className="mt-4 overflow-hidden rounded-xl border border-border">
           <Conversation className="min-w-0" contentClassName="pb-6 pl-14 pr-6 pt-4">
             <div className="mx-auto max-w-[760px]">
-              <Transcript items={EXPLAINING} engine="caveman" engineLabel="Chief" engineIsCaveman running={false} onAnswer={() => undefined} cavemanVersion={null} inlineRefs={explainedRefs} />
+              <Transcript items={EXPLAINING} engine="ferryman" engineLabel="Chief" engineIsFerryman running={false} onAnswer={() => undefined} ferrymanVersion={null} inlineRefs={explainedRefs} />
             </div>
           </Conversation>
         </div>

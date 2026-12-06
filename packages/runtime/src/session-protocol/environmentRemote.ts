@@ -61,7 +61,7 @@ export function cloneFailure(repo: string, stderr: string): ProtocolError {
   if (/repository not found|not found|does not appear to be a git repository|could not read username|terminal prompts disabled|returned error: 40[34]/i.test(stderr)) {
     return new ProtocolError({
       reason: "not_found",
-      message: `GitHub has no repository ${repo} that this account can read: it doesn't exist, or it's private and the account (or the Caveman GitHub app) has no access to it.`,
+      message: `GitHub has no repository ${repo} that this account can read: it doesn't exist, or it's private and the account (or the Ferryman GitHub app) has no access to it.`,
     });
   }
   if (/authentication failed|invalid username or password|returned error: 401|permission denied/i.test(stderr)) {
@@ -83,7 +83,7 @@ export function draftFromGitHub(input: {
   readonly offered?: Readonly<Record<string, ReadonlyArray<string>>>;
 }): Effect.Effect<EnvironmentDraft, ProtocolError> {
   const { repo, git } = input;
-  if (!CLONE_URL.test(input.cloneUrl)) return Effect.fail(new ProtocolError({ reason: "invalid_params", message: `${repo} has no clone URL Caveman can use.` }));
+  if (!CLONE_URL.test(input.cloneUrl)) return Effect.fail(new ProtocolError({ reason: "invalid_params", message: `${repo} has no clone URL Ferryman can use.` }));
   // No prompt to hang on (a private repo without access fails instead), and LFS pointers stay pointers.
   const env = { GIT_TERMINAL_PROMPT: "0", GIT_LFS_SKIP_SMUDGE: "1" };
   const run = (step: string, cwd: string, args: ReadonlyArray<string>, options: { stdin?: string; timeoutMs?: number } = {}) =>

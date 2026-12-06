@@ -28,7 +28,7 @@ function show(active: boolean) {
   flushSync(() => root.render(<MemoryRouter><RuntimeContext.Provider value={runtime}><TooltipProvider>
     <Activity key={generation} mode={active ? "visible" : "hidden"}>
       <section data-chat="a" className="flex h-[360px] flex-col border border-border">
-        <Conversation contentClassName="p-5"><Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running onAnswer={() => undefined} cavemanVersion={null} /></Conversation>
+        <Conversation contentClassName="p-5"><Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running onAnswer={() => undefined} ferrymanVersion={null} /></Conversation>
       </section>
     </Activity>
     {!active && <section data-chat="b">Another chat</section>}
@@ -152,7 +152,7 @@ async function run() {
   };
   function FeedChat() {
     const { view, historyVersion } = useSession("switch-feed");
-    return view ? <Conversation><Transcript items={view.items} historyVersion={historyVersion} running={view.running} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} onAnswer={() => undefined} cavemanVersion={null} /></Conversation> : <p>Loading</p>;
+    return view ? <Conversation><Transcript items={view.items} historyVersion={historyVersion} running={view.running} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} onAnswer={() => undefined} ferrymanVersion={null} /></Conversation> : <p>Loading</p>;
   }
   const feedShow = (visible: boolean) => flushSync(() => feedRoot.render(<MemoryRouter><RuntimeContext.Provider value={{ ...runtime, client }}><TooltipProvider><Activity mode={visible ? "visible" : "hidden"}><div className="flex h-[360px] flex-col"><FeedChat /></div></Activity></TooltipProvider></RuntimeContext.Provider></MemoryRouter>));
   feedShow(true);

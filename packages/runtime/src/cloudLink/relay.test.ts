@@ -52,7 +52,7 @@ test("an OPEN whose payload is not the relay's OpenInfo is refused at the wire, 
     '{"organization_id":"org-1","user_id":"u","subprotocol":1}',
   ];
   for (const payload of bad) relay.send(frame(1, randomBytes(16), payload));
-  const good = { organization_id: "org-1", user_id: "user-1", subprotocol: "caveman.session.v1" };
+  const good = { organization_id: "org-1", user_id: "user-1", subprotocol: "ferryman.session.v1" };
   relay.send(frame(1, randomBytes(16), JSON.stringify(good)));
   await expect.poll(() => infos.length + closes.length).toBe(bad.length + 1);
 

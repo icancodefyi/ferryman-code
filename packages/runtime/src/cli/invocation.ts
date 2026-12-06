@@ -23,7 +23,7 @@ export type CliRunner = "npx" | "pnpm dlx" | "bunx";
  *   bunx     ~/.bun/install/cache/... or $TMPDIR/bunx-<uid>-<spec>/...
  *
  * Global installs and repo checkouts match none of these and return null.
- * Detection is best-effort; callers must fail closed to a plain `caveman-runtime` command.
+ * Detection is best-effort; callers must fail closed to a plain `ferryman-runtime` command.
  */
 function detectCliRunner(entryPath: string): CliRunner | null {
   const path = entryPath.replaceAll("\\", "/");
@@ -108,7 +108,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
   return { kind: "npm-global", prefix } satisfies ServerInstallation;
 }).pipe(Effect.orElseSucceed(() => null));
 
-/** The npm package of the `caveman-code` command (scripts/pack-npm.ts). */
+/** The npm package of the `ferryman-code` command (scripts/pack-npm.ts). */
 const NPM_PACKAGE = "@caveman-ai/code";
 
 /**
@@ -134,7 +134,7 @@ export function formatCliCommand(input: {
 }): string {
   const runner = detectCliRunner(input.entryPath);
   if (runner === null) {
-    return `caveman-runtime ${input.subcommand}`;
+    return `ferryman-runtime ${input.subcommand}`;
   }
   return `${runner} ${suggestedPackageSpec(input.version)} ${input.subcommand}`;
 }
@@ -156,12 +156,12 @@ const shellWord = (value: string) =>
 /**
  * The launcher a person can type to run this install when `t3` is not on
  * PATH: the desktop app's `t3` shim, which the app and the shim itself name in
- * `CAVEMAN_CODE_CLI_PATH`, or a standalone binary's own path. Script installs (a
+ * `FERRYMAN_CODE_CLI_PATH`, or a standalone binary's own path. Script installs (a
  * repo checkout) have no single launcher and keep plain `t3`.
  */
 const resolveInstallLauncher = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
-  const shim = (yield* HostProcess.Environment).CAVEMAN_CODE_CLI_PATH?.trim();
+  const shim = (yield* HostProcess.Environment).FERRYMAN_CODE_CLI_PATH?.trim();
   if (shim && (yield* fs.exists(shim).pipe(Effect.orElseSucceed(() => false)))) {
     return Option.some(shim);
   }
@@ -179,9 +179,9 @@ const resolveHostCliCommand = (subcommand: string, args: ReadonlyArray<string> =
   Effect.gen(function* () {
     const withArgs = (prefix: string) => [prefix, ...args.map(shellWord)].join(" ");
     const command = yield* resolveCliCommand(subcommand);
-    if (command !== `caveman-runtime ${subcommand}`)
+    if (command !== `ferryman-runtime ${subcommand}`)
       return { command: withArgs(command), launcher: false };
-    if (yield* isCommandAvailable("caveman-runtime"))
+    if (yield* isCommandAvailable("ferryman-runtime"))
       return { command: withArgs(command), launcher: false };
     const launcher = yield* resolveInstallLauncher;
     return Option.isSome(launcher)

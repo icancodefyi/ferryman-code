@@ -137,7 +137,7 @@ it.layer(layerTest)("GrokDriver", (it) => {
       reportedPrefix: "/opt/homebrew",
       brewArgs: [["--prefix"]],
       latestVersion: undefined,
-      // The manual-update hint names the binary Caveman Code runs.
+      // The manual-update hint names the binary Ferryman Code runs.
       reportsInstallPath: true,
       update: () => null,
     },
@@ -223,10 +223,10 @@ it.layer(layerTest)("GrokDriver", (it) => {
 
   it.effect("keeps the runtime's own variables off the Grok it runs for text generation", () => {
     const runtimeOnly = {
-      CAVEMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
-      CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
-      CAVEMAN_CLOUD_LINK_DIR: "/cloud/link",
-      CAVEMAN_WORKSPACE_ROOT: "/cloud/workspace",
+      FERRYMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
+      FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
+      FERRYMAN_CLOUD_LINK_DIR: "/cloud/link",
+      FERRYMAN_WORKSPACE_ROOT: "/cloud/workspace",
     };
     const launches: Array<{ readonly args: ReadonlyArray<string>; readonly env: NodeJS.ProcessEnv }> =
       [];

@@ -5,7 +5,7 @@
 // for the claude CLI), so no model is called and no login is read.
 //
 // The browser part runs T3's headless shell; a copy installed by the browser
-// test (CAVEMAN_TEST_BROWSER_HOME) is linked in, else the runtime downloads it.
+// test (FERRYMAN_TEST_BROWSER_HOME) is linked in, else the runtime downloads it.
 //
 //   node packages/runtime/scripts/smoke.ts
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -21,7 +21,7 @@ import { connect, type SessionEvent } from "@ferryman/session-protocol";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const bin = path.join(here, "..", "src", "bin.ts");
 const fakeClaude = path.join(here, "smoke-claude.mjs");
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-smoke-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-smoke-"));
 const home = path.join(scratch, "home");
 const runtimeHome = path.join(scratch, "runtime");
 const stateDir = path.join(runtimeHome, "userdata");
@@ -32,7 +32,7 @@ fs.writeFileSync(
   path.join(stateDir, "settings.json"),
   JSON.stringify({ providerInstances: { claudeAgent: { driver: "claudeAgent", config: { binaryPath: fakeClaude } } } }),
 );
-const browserShells = path.join(process.env.CAVEMAN_TEST_BROWSER_HOME ?? path.join(os.tmpdir(), "caveman-runtime-test-browser"), "tools", "chrome-headless-shell");
+const browserShells = path.join(process.env.FERRYMAN_TEST_BROWSER_HOME ?? path.join(os.tmpdir(), "ferryman-runtime-test-browser"), "tools", "chrome-headless-shell");
 if (fs.existsSync(browserShells)) {
   fs.mkdirSync(path.join(runtimeHome, "tools"), { recursive: true });
   fs.symlinkSync(browserShells, path.join(runtimeHome, "tools", "chrome-headless-shell"));
@@ -42,8 +42,8 @@ fs.mkdirSync(repo);
 const git = (...args: Array<string>) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
 git("init", "-q", "-b", "main");
 fs.writeFileSync(path.join(repo, "README.md"), "smoke\n");
-fs.mkdirSync(path.join(repo, ".caveman"));
-fs.writeFileSync(path.join(repo, ".caveman", "computer.toml"), '[run]\nports = ["web"]\n\n[env]\nSMOKE_ENV = "from-computer-toml"\n');
+fs.mkdirSync(path.join(repo, ".ferryman"));
+fs.writeFileSync(path.join(repo, ".ferryman", "computer.toml"), '[run]\nports = ["web"]\n\n[env]\nSMOKE_ENV = "from-computer-toml"\n');
 git("add", ".");
 git("-c", "user.name=smoke", "-c", "user.email=smoke@example.invalid", "commit", "-qm", "init");
 
@@ -71,7 +71,7 @@ const port = await freePort();
 
 let runtime: ChildProcess | undefined;
 async function startRuntime() {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), CAVEMAN_CODE_HOME: runtimeHome, CAVEMAN_CODE_NO_BROWSER: "1", GIT_AUTHOR_NAME: "smoke", GIT_AUTHOR_EMAIL: "smoke@example.invalid", GIT_COMMITTER_NAME: "smoke", GIT_COMMITTER_EMAIL: "smoke@example.invalid" };
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), FERRYMAN_CODE_HOME: runtimeHome, FERRYMAN_CODE_NO_BROWSER: "1", GIT_AUTHOR_NAME: "smoke", GIT_AUTHOR_EMAIL: "smoke@example.invalid", GIT_COMMITTER_NAME: "smoke", GIT_COMMITTER_EMAIL: "smoke@example.invalid" };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.CODEX_HOME;
   const child = spawn(process.execPath, [bin, "--port", String(port)], { env, stdio: ["pipe", "pipe", "pipe"] });
@@ -126,11 +126,11 @@ try {
   log(`claude-agent models: ${claude.models.map((m) => `${m.id}${m.efforts.length ? ` [${m.efforts.join("|")}${m.default_effort ? ` default ${m.default_effort}` : ""}]` : ""}${m.legacy ? " legacy" : ""}`).join(", ") || "(none yet)"}`);
   // An engine without approvals cannot ask: asking for it is refused, never silently run with full access.
   const reasonOf = (promise: Promise<unknown>) => promise.then(() => "ok", (error: { error?: { data?: { reason?: string } } }) => error.error?.data?.reason);
-  const caveman = engines.find((e) => e.id === "caveman");
-  if (caveman) {
-    const refused = await reasonOf(client.call("workspace.create", { request_id: "smoke-ask", repo: { path: repo }, engine: "caveman", options: { access: "ask" } }));
-    log(`workspace.create caveman access=ask -> ${refused}`);
-    if (caveman.access_modes?.join() !== "full" || refused !== "unsupported") fail("caveman accepted an access mode it cannot honour");
+  const ferryman = engines.find((e) => e.id === "ferryman");
+  if (ferryman) {
+    const refused = await reasonOf(client.call("workspace.create", { request_id: "smoke-ask", repo: { path: repo }, engine: "ferryman", options: { access: "ask" } }));
+    log(`workspace.create ferryman access=ask -> ${refused}`);
+    if (ferryman.access_modes?.join() !== "full" || refused !== "unsupported") fail("ferryman accepted an access mode it cannot honour");
   }
   const bogus = await reasonOf(client.call("workspace.create", { request_id: "smoke-bogus", repo: { path: repo }, engine: "claude-agent", options: { model: "claude-sonnet-4-6", effort: "bogus" } }));
   log(`workspace.create effort=bogus -> ${bogus}`);
@@ -226,7 +226,7 @@ try {
   // Its Bash commands get the workspace env (CLAUDE_ENV_FILE); the CLI gets neither it nor the runtime's own.
   if (envReply !== `smoke ok: port=${workspace.ports?.web} env=from-computer-toml cli=unset runtime=unset`) fail(`the engine did not get the workspace env: ${envReply}`);
   log(`engine env: ${envReply}`);
-  // No Caveman key in this scratch home: the honest answer is engine_unavailable, never a fake.
+  // No Ferryman key in this scratch home: the honest answer is engine_unavailable, never a fake.
   const assistantItem = after.find((e) => e.type === "message.done" && e.payload.role === "assistant")?.item_id;
   const version = await reopened
     .call("message.caveman_version", { session_id: workspace.session_id, item_id: assistantItem! })

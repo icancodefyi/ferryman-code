@@ -185,7 +185,7 @@ test("cloud.signin: the runtime runs the device flow, enrolls, and keeps the cre
   const output = captureOutput();
   const cloud = await fakeCloud();
   const config = await makeConfig();
-  // The Caveman engine's key store, for Caveman credits.
+  // The Ferryman engine's key store, for Ferryman credits.
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
   cleanups.push(runtime.close);
   const client = connect(runtime.url, runtime.token);
@@ -266,7 +266,7 @@ test("cloud.signin: the runtime runs the device flow, enrolls, and keeps the cre
     ["/api/v1/code/credits/auto", { enabled: true, month_limit_usd: 2000, amount_usd: 300, below_usd: 100 }, true],
     ["/api/v1/code/credits/auto/card", {}, true],
   ]);
-  // Caveman credits on the Caveman engine: a credits key minted for this person, kept as the engine's key, never shown.
+  // Ferryman credits on the Ferryman engine: a credits key minted for this person, kept as the engine's key, never shown.
   expect(account.credits_on).toBe(false);
   // Two enables at once (a double click, two clients) mint one key.
   expect(
@@ -304,7 +304,7 @@ test("cloud.signin: the runtime runs the device flow, enrolls, and keeps the cre
 
 // Cloud keeps a synced chat's registration on the computer that synced it, past a sign-out: the next sign-in must be
 // that computer again, or every such chat reads as moved away from this Mac.
-test("signing out and in again keeps This Mac the same computer in Caveman: its synced chats stay here and take sends", { timeout: 240_000 }, async () => {
+test("signing out and in again keeps This Mac the same computer in Ferryman: its synced chats stay here and take sends", { timeout: 240_000 }, async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const config = await makeConfig();
@@ -454,7 +454,7 @@ test("cloud.signin: a refused registration (403) keeps the account with no runti
   const status = await client.call("cloud.status", {});
   // Signed in as ada, with no computer registered: no runtime, no link, no sync, and why it is off.
   expect(status.account).toEqual({ email: "ada@example.com", organization_name: "Analytical Engines" });
-  expect(status).toMatchObject({ state: "off", signin_error: "Your role in your Caveman organization cannot turn on remote control (Engineer, Admin or Owner can)." });
+  expect(status).toMatchObject({ state: "off", signin_error: "Your role in your Ferryman organization cannot turn on remote control (Engineer, Admin or Owner can)." });
   for (const key of ["runtime_id", "computer_id", "cloud_url", "signin", "sync", "capabilities", "usage_reported"] as const) expect(status).not.toHaveProperty(key);
   expect((await client.call("settings.get", {})).remote_control).toBe(false);
   expect(fs.existsSync(path.join(linkDir, KEY_FILE))).toBe(false);
@@ -511,7 +511,7 @@ test("cloud.signin: a re-sign-in whose registration is refused leaves the comput
   await until(async () => (await client.call("cloud.status", {})).signin_error !== undefined, 15_000);
   const status = await client.call("cloud.status", {});
   // The status keeps reporting the computer it has, with the reason beside it.
-  expect(status).toMatchObject({ runtime_id: before.runtime_id, computer_id: before.computer_id, account: before.account, signin_error: "Your role in your Caveman organization cannot turn on remote control (Engineer, Admin or Owner can)." });
+  expect(status).toMatchObject({ runtime_id: before.runtime_id, computer_id: before.computer_id, account: before.account, signin_error: "Your role in your Ferryman organization cannot turn on remote control (Engineer, Admin or Owner can)." });
   expect(status.signin).toBeUndefined();
   expect(fs.readFileSync(path.join(linkDir, RECORD_FILE), "utf8")).toBe(record);
   expect(fs.readFileSync(path.join(linkDir, KEY_FILE)).equals(key)).toBe(true);
@@ -536,7 +536,7 @@ test("cloud.signin: Cloud unreachable while registering the computer keeps the a
   await until(async () => (await client.call("cloud.status", {})).account !== undefined, 15_000);
   const status = await client.call("cloud.status", {});
   expect(status.account?.email).toBe("ada@example.com");
-  expect(status.signin_error).toMatch(/^Caveman did not register this computer: /);
+  expect(status.signin_error).toMatch(/^Ferryman did not register this computer: /);
   expect(status.runtime_id).toBeUndefined();
   expect((await client.call("settings.get", {})).remote_control).toBe(false);
   expect(await client.call("account.get", {})).toMatchObject({ signed_in: true });
@@ -672,7 +672,7 @@ test("cloud.signin: Cloud's failures keep their reason; an approve page on anoth
 
 test("cloud.signin: a credits key is its Cloud's; signing in to another drops it there and asks the first nothing", { timeout: 90_000 }, async () => {
   const first = await fakeCloud({ gateway: "https://gateway.first.example" });
-  // A company Cloud whose grant names Caveman's gateway (left at a default): not taken, so it gets no credits.
+  // A company Cloud whose grant names Ferryman's gateway (left at a default): not taken, so it gets no credits.
   const second = await fakeCloud({ gateway: "https://gateway.caveman.so" });
   const config = await makeConfig();
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
@@ -701,12 +701,12 @@ test("cloud.signin: a credits key is its Cloud's; signing in to another drops it
   expect(second.state.creditsKeyIds).toEqual([]);
 });
 
-test("CAVEMAN_CLOUD_URL pins the Cloud: Settings shows it and cannot change it, and the sign-in goes there only", { timeout: 90_000 }, async () => {
+test("FERRYMAN_CLOUD_URL pins the Cloud: Settings shows it and cannot change it, and the sign-in goes there only", { timeout: 90_000 }, async () => {
   const pinned = await fakeCloud({ gateway: "https://gateway.pinned.example" });
   const other = await fakeCloud();
-  const before = process.env.CAVEMAN_CLOUD_URL;
-  process.env.CAVEMAN_CLOUD_URL = `${pinned.url}/`;
-  cleanups.push(() => (before === undefined ? delete process.env.CAVEMAN_CLOUD_URL : (process.env.CAVEMAN_CLOUD_URL = before)));
+  const before = process.env.FERRYMAN_CLOUD_URL;
+  process.env.FERRYMAN_CLOUD_URL = `${pinned.url}/`;
+  cleanups.push(() => (before === undefined ? delete process.env.FERRYMAN_CLOUD_URL : (process.env.FERRYMAN_CLOUD_URL = before)));
   const config = await makeConfig();
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
   cleanups.push(runtime.close);
@@ -715,7 +715,7 @@ test("CAVEMAN_CLOUD_URL pins the Cloud: Settings shows it and cannot change it, 
 
   expect(await client.call("settings.get", {})).toMatchObject({ cloud_url: pinned.url, cloud_url_managed: true });
   await expect(client.call("settings.set", { request_id: "other", settings: { cloud_url: other.url } })).rejects.toMatchObject({ error: { data: { reason: "forbidden" } } });
-  await expect(client.call("settings.set", { request_id: "hosted", settings: { cloud_url: "https://app.caveman.so" } })).rejects.toThrow(/CAVEMAN_CLOUD_URL/);
+  await expect(client.call("settings.set", { request_id: "hosted", settings: { cloud_url: "https://app.caveman.so" } })).rejects.toThrow(/FERRYMAN_CLOUD_URL/);
   // The pinned Cloud itself, however written, and any other setting, save as usual; the pin is never saved.
   await client.call("settings.set", { request_id: "same", settings: { cloud_url: `${pinned.url}/`, remote_control: true } });
   await expect(client.call("cloud.enroll", { request_id: "enroll", cloud_url: other.url, token: "cave_access_other_0123456789" })).rejects.toMatchObject({ error: { data: { reason: "forbidden" } } });
@@ -729,13 +729,13 @@ test("CAVEMAN_CLOUD_URL pins the Cloud: Settings shows it and cannot change it, 
   expect(pinned.state.creditsKeyIds).toHaveLength(1);
   expect(other.state.calls).toEqual([]);
 
-  delete process.env.CAVEMAN_CLOUD_URL;
+  delete process.env.FERRYMAN_CLOUD_URL;
   const unpinned = await client.call("settings.get", {});
   expect(unpinned.cloud_url_managed).toBeUndefined();
   expect(unpinned.cloud_url).toBeUndefined();
 
   // Pinned to something that is no Cloud URL: the sign-in fails here and nothing goes anywhere.
-  process.env.CAVEMAN_CLOUD_URL = "app.customer.example";
-  await expect(client.call("cloud.signin", { request_id: "s2" })).rejects.toThrow(/Could not start the Caveman sign-in/);
+  process.env.FERRYMAN_CLOUD_URL = "app.customer.example";
+  await expect(client.call("cloud.signin", { request_id: "s2" })).rejects.toThrow(/Could not start the Ferryman sign-in/);
   expect([pinned.state.codes.length, other.state.calls.length]).toEqual([1, 0]);
 });

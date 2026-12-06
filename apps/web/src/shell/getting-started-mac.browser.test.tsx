@@ -128,7 +128,7 @@ test("on a Mac the first step is a button that opens the download, in three step
   const done = await mount();
   await expect.element(page.getByText("0 of 3", { exact: true })).toBeVisible();
   await expect
-    .element(page.getByRole("button", { name: "Download Relay for Mac" }))
+    .element(page.getByRole("button", { name: "Download Ferryman for Mac" }))
     .toBeVisible();
   done();
 });
@@ -142,13 +142,13 @@ test("on any other computer with no Mac of theirs the card is the web app's own 
   await expect.element(page.getByText("Allow this browser")).not.toBeInTheDocument();
   await expect.element(page.getByText(/Mac/)).not.toBeInTheDocument();
   await expect
-    .element(page.getByRole("button", { name: "Download Relay for Mac" }))
+    .element(page.getByRole("button", { name: "Download Ferryman for Mac" }))
     .not.toBeInTheDocument();
   await page.viewport(1440, 900);
   await commands.saveProof("cav105-windows-nomac-after-1440");
   done();
   // A phone opens the card folded; the proof shows the steps.
-  localStorage.setItem("caveman.macSteps", "open");
+  localStorage.setItem("ferryman.macSteps", "open");
   const phone = await mount({ title: "Getting started", width: 390, height: 844 });
   await commands.saveProof("cav105-windows-nomac-after-390");
   phone();
@@ -162,13 +162,13 @@ test("on any other computer with a Mac of theirs signed in, the Mac steps stay, 
   // The Mac is signed in, so the first step shows ticked: the download is never offered to press here.
   await expect.element(page.getByText("2 of 3", { exact: true })).toBeVisible();
   await expect
-    .element(page.getByRole("button", { name: "Download Relay for Mac" }))
+    .element(page.getByRole("button", { name: "Download Ferryman for Mac" }))
     .not.toBeInTheDocument();
   await page.viewport(1440, 900);
   await commands.saveProof("cav105-windows-withmac-after-1440");
   done();
   // A phone opens the card folded; the proof shows the steps.
-  localStorage.setItem("caveman.macSteps", "open");
+  localStorage.setItem("ferryman.macSteps", "open");
   const phone = await mount({
     macs: [MAC_OF_THEIRS(true)],
     allowed: false,
@@ -187,7 +187,7 @@ test("on a Mac the card is unchanged", async () => {
   await commands.saveProof("cav105-mac-after-1440");
   done();
   // A phone opens the card folded; the proof shows the steps.
-  localStorage.setItem("caveman.macSteps", "open");
+  localStorage.setItem("ferryman.macSteps", "open");
   const phone = await mount({ width: 390, height: 844 });
   await commands.saveProof("cav105-mac-after-390");
   phone();

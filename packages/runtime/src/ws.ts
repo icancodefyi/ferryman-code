@@ -1298,7 +1298,7 @@ const layerWsRpc = (
       const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
       const providerAuth = yield* ProviderAuthService.ProviderAuthService;
  // T3 downloaded a managed Codex binary for compact-managed instances.
-      // Caveman Code runs the user's installed CLI and installs no engines, but
+      // Ferryman Code runs the user's installed CLI and installs no engines, but
       // Antigravity's ACP server, on the user's request (providerInstallation.ts).
       const providerInstallation = yield* makeProviderInstallation();
       const config = yield* ServerConfig.ServerConfig;

@@ -49,7 +49,7 @@ function writePicture(name: unknown, png: unknown): { file: string } | { error: 
   const image = nativeImage.createFromBuffer(bytes);
   if (image.isEmpty()) return { error: "That isn't an image the app can open." };
   // A folder per picture keeps the person's file name (Preview's title) without two clashing.
-  const dir = join(app.getPath("temp"), "caveman-code-images", randomUUID());
+  const dir = join(app.getPath("temp"), "ferryman-code-images", randomUUID());
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${pictureStem(name)}.png`);
   writeFileSync(file, image.toPNG());

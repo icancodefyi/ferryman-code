@@ -182,7 +182,7 @@ describe("ServerLoggerLive", () => {
       const [request] = requests;
       assert.strictEqual(request?.url, "https://collector.example.com/v1/logs");
       assert.include(request?.body ?? "", "server logger under test");
-      assert.include(request?.body ?? "", "caveman-code-runtime");
+      assert.include(request?.body ?? "", "ferryman-code-runtime");
       assert.include(request?.body ?? "", "service.runtime");
     }),
   );
@@ -207,9 +207,9 @@ describe("ServerLoggerLive", () => {
 
       assert.lengthOf(requests, 1);
       const body = requests[0]?.body ?? "";
-      assert.include(body, '"stringValue":"caveman-code-runtime"');
+      assert.include(body, '"stringValue":"ferryman-code-runtime"');
       assert.include(body, "deployment.environment.name");
-      assert.include(body, '"key":"service.namespace","value":{"stringValue":"caveman-code"}');
+      assert.include(body, '"key":"service.namespace","value":{"stringValue":"ferryman-code"}');
       assert.notInclude(body, "renamed");
     }),
   );

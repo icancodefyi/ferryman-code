@@ -36,12 +36,12 @@ if (
   try {
     if (!process.env.APPIMAGE && process.platform !== "win32") {
       const cacheRoot = process.platform === "linux" ? process.env.XDG_CACHE_HOME || join(NodeOS.homedir(), ".cache") : NodeOS.tmpdir();
-      NodeModule.enableCompileCache(join(cacheRoot, "caveman-code", "compile-cache"));
+      NodeModule.enableCompileCache(join(cacheRoot, "ferryman-code", "compile-cache"));
     }
   } catch {}
 
-  // `caveman code` comes as the argument `code`: from the npm package's launcher (scripts/npm-launcher.mjs),
-  // the desktop app's `caveman-code` (apps/desktop/src/cli.ts) and a person alike, never from argv[1]'s name.
+  // `ferryman code` comes as the argument `code`: from the npm package's launcher (scripts/npm-launcher.mjs),
+  // the desktop app's `ferryman-code` (apps/desktop/src/cli.ts) and a person alike, never from argv[1]'s name.
   const command = process.argv[2];
   // Guard sockets before either dispatch path can load outbound-capable modules.
   const { ignoreMacosTypeOfServiceEinval } = await import("./outboundHttp.ts");
@@ -59,7 +59,7 @@ if (
       process.exitCode = 2;
     }
   } else if (command === "self-check") {
-    // `self-check`: the module graph and every native package load here, then exit (selfCheck.ts). Caveman Cloud's
+    // `self-check`: the module graph and every native package load here, then exit (selfCheck.ts). Ferryman Cloud's
     // computer image runs it in its release start check; `check` is the automation CLI's.
     const { runSelfCheck } = await import("./selfCheck.ts");
     await runSelfCheck();
@@ -77,13 +77,13 @@ if (
     const { runAutomationCli } = await import("./cli/automation.ts");
     runAutomationCli();
   } else if (command === "code") {
-    // `caveman code`: plain Node that owns its signals (see cli/code.ts).
+    // `ferryman code`: plain Node that owns its signals (see cli/code.ts).
     const { runCodeCommand } = await import("./cli/code.ts");
     await runCodeCommand(process.argv.slice(3));
   } else {
-    // Crash reports, where the desktop app or a Caveman Cloud computer passed a DSN (observability/CrashReports.ts):
+    // Crash reports, where the desktop app or a Ferryman Cloud computer passed a DSN (observability/CrashReports.ts):
     // the reporter loads only then.
-    if (process.env.CAVEMAN_CRASH_DSN) {
+    if (process.env.FERRYMAN_CRASH_DSN) {
       const { startCrashReports } = await import("./observability/CrashReports.ts");
       startCrashReports();
     }

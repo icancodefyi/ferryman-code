@@ -6,7 +6,7 @@ The head is in profile, facing left: a long bone beak and a tunic crest
 sweeping back make one long line, the green bead a band at the crest's base.
 No skin: a skin tone never touches it."""
 from pixelgrid import at, dots, flip, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'Q': 'ginger-hi', 'q': 'ginger'}
 # Big eyes: an eye is 'e' over 'O', so a blink leaves the lower pixel as the shut lid.

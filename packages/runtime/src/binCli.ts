@@ -25,14 +25,14 @@ import { traceCommand } from "./cli/trace.ts";
 const layerCliRuntime = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer);
 
 export const makeCli = () =>
-  Command.make("caveman-runtime", { ...sharedServerCommandFlags }).pipe(
-    Command.withDescription("Run the Caveman Code runtime."),
+  Command.make("ferryman-runtime", { ...sharedServerCommandFlags }).pipe(
+    Command.withDescription("Run the Ferryman Code runtime."),
     Command.withHandler(runDefaultServerCommand),
     Command.withSubcommands([
       Command.make("help").pipe(
         Command.withDescription("Show command help."),
         Command.withHandler(() =>
-          Effect.fail(new CliError.ShowHelp({ commandPath: ["caveman-runtime"], errors: [] })),
+          Effect.fail(new CliError.ShowHelp({ commandPath: ["ferryman-runtime"], errors: [] })),
         ),
       ),
       acpMcpBridgeCommand,

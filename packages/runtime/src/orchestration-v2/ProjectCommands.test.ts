@@ -251,8 +251,8 @@ describe("planProjectCommand", () => {
     assert.equal(move._tag, "ProjectWorkspaceConflictError");
   });
 
-  // Ours: a T3 project and a Caveman Code project may share a root; each namespace keeps one per root.
-  it("holds one active project per root within T3's and within Caveman Code's", () => {
+  // Ours: a T3 project and a Ferryman Code project may share a root; each namespace keeps one per root.
+  it("holds one active project per root within T3's and within Ferryman Code's", () => {
     const t3 = row({ projectId: ProjectId.make("project-t3"), workspaceRoot: "/tmp/shared" });
     const ours = row({ projectId: projectIdFor("/tmp/shared"), workspaceRoot: "/tmp/shared" });
     const create = (id: ProjectId): ProjectCommand => ({

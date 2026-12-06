@@ -1,5 +1,5 @@
-// `caveman-runtime apply`: a repository's Cloud automations (`host: cloud`) and the agent files they name, sent
-// to Caveman Cloud, which makes a revision of each and says how it moves authority (CONTRACT §5). The same
+// `ferryman-runtime apply`: a repository's Cloud automations (`host: cloud`) and the agent files they name, sent
+// to Ferryman Cloud, which makes a revision of each and says how it moves authority (CONTRACT §5). The same
 // files go whether the person runs the CLI with a `code:run` key or the app sends them as the signed-in person;
 // what Cloud answers is printed the same way. Files with errors never leave this computer.
 import * as path from "node:path";
@@ -12,7 +12,7 @@ import type { CloudAuthorityDiff, CloudAutomationApplied } from "@ferryman/sessi
 export interface ApplyBody {
   readonly repo: string;
   readonly commit_sha: string;
-  /** Repo-relative path to text: each `host: cloud` automation and every `.caveman/agents/*.md` it names. */
+  /** Repo-relative path to text: each `host: cloud` automation and every `.ferryman/agents/*.md` it names. */
   readonly files: Readonly<Record<string, string>>;
 }
 
@@ -69,7 +69,7 @@ export function applyPlanFrom(input: {
       continue;
     }
     const used = new Set(agentsUsed(automation.file));
-    const agentPaths = check.agents.filter((a) => used.has(a.name) && a.path?.startsWith(".caveman/agents/") === true).map((a) => a.path!);
+    const agentPaths = check.agents.filter((a) => used.has(a.name) && a.path?.startsWith(".ferryman/agents/") === true).map((a) => a.path!);
     const paths = new Set([automation.path, ...agentPaths]);
     for (const d of check.diagnostics) if (d.severity === "error" && paths.has(d.path)) errors.push(d);
     files[automation.path] = automation.text;
@@ -88,13 +88,13 @@ export function applyPlanFrom(input: {
   if (errors.length > 0) {
     throw new ApplyError("invalid", `Nothing was sent: fix these first.\n${renderDiagnostics(errors)}`);
   }
-  if (!Object.keys(files).some((p) => p.startsWith(".caveman/automations/"))) {
-    throw new ApplyError("nothing", "No automation here runs on Cloud. Add host: cloud to one in .caveman/automations/, then apply again.");
+  if (!Object.keys(files).some((p) => p.startsWith(".ferryman/automations/"))) {
+    throw new ApplyError("nothing", "No automation here runs on Cloud. Add host: cloud to one in .ferryman/automations/, then apply again.");
   }
   return { body: { repo: input.repo, commit_sha: input.commitSha, files }, skipped };
 }
 
-/** The plan for a checkout: its `.caveman/` working tree, its origin's `owner/name`, its HEAD. */
+/** The plan for a checkout: its `.ferryman/` working tree, its origin's `owner/name`, its HEAD. */
 export async function applyPlanOf(root: string, registry: ReadonlyArray<ParsedAgent>): Promise<ApplyPlan> {
   const [sources, remote, head] = await Promise.all([
     readWorkingTree(root),
@@ -102,8 +102,8 @@ export async function applyPlanOf(root: string, registry: ReadonlyArray<ParsedAg
     git(root, ["rev-parse", "HEAD"]).catch(() => ""),
   ]);
   const repo = repoSlug(remote);
-  if (repo === undefined) throw new ApplyError("no_repo", "This repository has no GitHub origin, so Caveman cannot tell which repository the automations belong to. Add one with git remote add origin.");
-  if (head.trim() === "") throw new ApplyError("no_repo", "This repository has no commits yet; commit the .caveman/ files, then apply.");
+  if (repo === undefined) throw new ApplyError("no_repo", "This repository has no GitHub origin, so Ferryman cannot tell which repository the automations belong to. Add one with git remote add origin.");
+  if (head.trim() === "") throw new ApplyError("no_repo", "This repository has no commits yet; commit the .ferryman/ files, then apply.");
   return applyPlanFrom({ sources, registry, repo, commitSha: head.trim() });
 }
 
@@ -165,7 +165,7 @@ const STATE_WORDS: Readonly<Record<CloudAutomationApplied["state"], string>> = {
 const stateWords = (a: CloudAutomationApplied) =>
   a.state === "pending_approval" && a.reason === "not_owner" ? "waiting for its owner's approval, because you are not its owner" : STATE_WORDS[a.state];
 
-const SIGNING = "Sign each body with it: X-Caveman-Signature: sha256=<hex HMAC-SHA256 of the body>. Caveman shows it this once; keep it where the sender reads it.";
+const SIGNING = "Sign each body with it: X-Ferryman-Signature: sha256=<hex HMAC-SHA256 of the body>. Ferryman shows it this once; keep it where the sender reads it.";
 
 /** A new webhook's one-time secrets, for a terminal that printed an apply's text (which never holds them). */
 export function renderHookSecrets(automations: ReadonlyArray<CloudAutomationApplied>): string | undefined {
@@ -174,8 +174,8 @@ export function renderHookSecrets(automations: ReadonlyArray<CloudAutomationAppl
 }
 
 /**
- * What `caveman-runtime apply` prints: each automation, its state, a new webhook's URL, then each change of authority.
- * `origin`: Caveman Cloud's, for the webhook's URL. `secrets`: the webhook's one-time secret too (a terminal's own
+ * What `ferryman-runtime apply` prints: each automation, its state, a new webhook's URL, then each change of authority.
+ * `origin`: Ferryman Cloud's, for the webhook's URL. `secrets`: the webhook's one-time secret too (a terminal's own
  * print, never a text the runtime hands on or keeps).
  */
 export function renderApplied(input: {
@@ -204,7 +204,7 @@ export function renderApplied(input: {
     }
   }
   if (input.automations.some((a) => a.state === "pending_approval" && a.reason !== "not_owner")) {
-    lines.push("", "The owner approves a widening revision on the Automations page in Caveman Platform; until then the active one keeps running.");
+    lines.push("", "The owner approves a widening revision on the Automations page in Ferryman Platform; until then the active one keeps running.");
   }
   if (input.skipped.length > 0) {
     lines.push("", "Stayed here:");

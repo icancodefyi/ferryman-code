@@ -59,7 +59,7 @@ let values: Values = {
   notify_needs_input: true,
   notify_turn_done: true,
   live_activity: true,
-  color_theme: "caveman",
+  color_theme: "ferryman",
   chief_max_concurrent: 0,
   chief_ask_above_chats: 3,
   chief_ask_wait_minutes: 15,

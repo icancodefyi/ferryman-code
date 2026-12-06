@@ -1,6 +1,6 @@
 import { usageWindows, wholePct, type AccountSummary, type CodeGift, type CodeOffer, type CodeSubscription, type CodeUsageWindow } from "@ferryman/session-protocol";
 
-/** Cloud's roles as Caveman names them (rbac.Describe): Analyst and Finance hold no Code seat. */
+/** Cloud's roles as Ferryman names them (rbac.Describe): Analyst and Finance hold no Code seat. */
 const ROLE_LABELS: Record<string, string> = { owner: "Owner", admin: "Platform admin", engineer: "Developer", viewer: "Analyst", billing: "Finance" };
 export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
 
@@ -113,7 +113,7 @@ export const billingFingerprint = (credits: AccountSummary["credits"]) => {
 export type AutoTopup = NonNullable<NonNullable<AccountSummary["credits"]>["auto_topup"]>;
 export type AutoTopupCatalog = NonNullable<CodeOffer["auto_topup"]>;
 
-/** Where Caveman answers, as Cloud's own app names it (cloud/web SUPPORT_EMAIL): the Code app had no address of its own. */
+/** Where Ferryman answers, as Cloud's own app names it (cloud/web SUPPORT_EMAIL): the Code app had no address of its own. */
 export const SUPPORT_EMAIL = "contact@caveman.so";
 
 /** Stripe's card brands as people write them. */
@@ -166,7 +166,7 @@ const unlock = (next: { readonly month_usd: number; readonly after_paid_usd: num
 /**
  * Beside the limit field: the most the organization can set now, and what unlocks more with how much counts so far,
  * "Up to $10,000 a month for now. $50,000 after $2,000 paid for 30 days · $350 so far." Before anything is set, the
- * catalog's starting ceiling and the next one. At the top, or under a limit Caveman set by hand, only the first.
+ * catalog's starting ceiling and the next one. At the top, or under a limit Ferryman set by hand, only the first.
  */
 export function ceilingLine(a: AutoTopup | undefined, catalog: AutoTopupCatalog): string {
   if (a) return `Up to ${dollars(a.ceiling_usd)} a month for now.${a.next_ceiling ? ` ${unlock(a.next_ceiling)} · ${dollars(a.next_ceiling.paid_usd)} so far.` : ""}`;
@@ -258,10 +258,10 @@ const OWNER_FIXES = "An owner of your organization can fix it.";
 
 /**
  * Pay as you go in a line, from Cloud's view. Paused says why in plain words and leads to its one fix: confirm the
- * payment on the invoice's page, a new card, or Caveman for a dispute (only Caveman clears it). On, the month so far,
+ * payment on the invoice's page, a new card, or Ferryman for a dispute (only Ferryman clears it). On, the month so far,
  * what one charge adds below what, and the card (Owner and Finance only). Done for the month when the next charge
  * would pass the limit (or the ceiling, after a refund lowered it): it starts again on the 1st (UTC), or sooner with
- * a higher limit. Off while it is off, except a dispute, which stays until Caveman clears it.
+ * a higher limit. Off while it is off, except a dispute, which stays until Ferryman clears it.
  */
 export function paygStatus(a: AutoTopup | undefined, canManage: boolean): PaygStatus {
   const off: PaygStatus = { state: "off", line: PAYG_OFF, attention: false };
@@ -306,14 +306,14 @@ export function paygStatus(a: AutoTopup | undefined, canManage: boolean): PaygSt
 
 const mailto = (subject: string, body: string) => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-/** "Ask for a higher limit": an email to Caveman naming the organization and its limit now; Caveman raises it by hand, the same day. */
+/** "Ask for a higher limit": an email to Ferryman naming the organization and its limit now; Ferryman raises it by hand, the same day. */
 export function higherLimitMail(organization: string | undefined, a: AutoTopup | undefined, catalog: AutoTopupCatalog): string {
   const org = organization ?? "our organization";
   const now = a ? a.ceiling_usd : startingCeiling(catalog);
   return mailto(`Higher Pay as you go limit for ${org}`, `Organization: ${org}\nUp to now: ${dollars(now)} a month\nLimit we need: $\n`);
 }
 
-/** A dispute pauses Pay as you go until Caveman clears it: the email says which organization. */
+/** A dispute pauses Pay as you go until Ferryman clears it: the email says which organization. */
 export const disputeMail = (organization: string | undefined) => {
   const org = organization ?? "our organization";
   return mailto(`Pay as you go paused for a dispute: ${org}`, `Organization: ${org}\n`);
@@ -368,7 +368,7 @@ export function resetsLabel(iso: string | undefined, now = new Date()): string |
 
 /**
  * Free, which the offer never lists (Cloud sells it without a checkout): no included usage, the person's own keys
- * and logins, Caveman models and computers from credits.
+ * and logins, Ferryman models and computers from credits.
  */
 export const FREE_PLAN: OfferPlan = { plan: "free", label: "Free", usd_month: 0, usd_year: 0, per_seat: false, up_to_usd: 0, on_sale: true };
 
@@ -451,7 +451,7 @@ export interface PlanCard {
 export function planCard(p: OfferPlan, offer: CodeOffer): PlanCard {
   const fit = PLAN_FIT[p.plan];
   if (p.plan === "free") {
-    return { ...(fit ? { fit } : {}), lead: { figure: "Your own keys", rest: "and logins" }, rows: ["Caveman models from credits, at list price", "Cloud from credits"] };
+    return { ...(fit ? { fit } : {}), lead: { figure: "Your own keys", rest: "and logins" }, rows: ["Ferryman models from credits, at list price", "Cloud from credits"] };
   }
   const more = usageComparison(p, offer);
   const rows: string[] = [];

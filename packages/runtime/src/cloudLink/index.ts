@@ -1,6 +1,6 @@
-// The runtime's link to Caveman Cloud. On This Mac it runs while Remote
+// The runtime's link to Ferryman Cloud. On This Mac it runs while Remote
 // control is on (Settings.remote_control, else on with sync) and the runtime
-// is enrolled; on a Cloud computer (CAVEMAN_CLOUD_LINK_DIR set by the
+// is enrolled; on a Cloud computer (FERRYMAN_CLOUD_LINK_DIR set by the
 // computers service) it always runs. Each client the relay attaches becomes a
 // Session Protocol connection into this runtime's own server, as a local
 // client's would; on This Mac only once the device behind it was allowed
@@ -32,9 +32,9 @@ import type { OpenInfo, RelayStream, StreamSink } from "./relay.ts";
 
 /**
  * This runtime's version as its heartbeat tells Cloud (CONTRACT §5.4): the app's that started it (the desktop's
- * CAVEMAN_APP_VERSION, or a Cloud computer's image setting it), else the runtime package's own.
+ * FERRYMAN_APP_VERSION, or a Cloud computer's image setting it), else the runtime package's own.
  */
-export const runtimeVersion = (env: NodeJS.ProcessEnv = process.env): string => env.CAVEMAN_APP_VERSION?.trim() || packageJson.version;
+export const runtimeVersion = (env: NodeJS.ProcessEnv = process.env): string => env.FERRYMAN_APP_VERSION?.trim() || packageJson.version;
 
 export interface CloudComputerInfo {
   /** Where the computers service mounted runtime.json and runtime.key. */
@@ -43,25 +43,25 @@ export interface CloudComputerInfo {
   readonly computerId: string;
   /** The snapshot checkout on the volume: the workspace root, not a new worktree. */
   readonly workspaceRoot: string;
-  /** A warm pod's bootstrap file (CAVEMAN_RUNTIME_LINK_BOOTSTRAP): the runtime asks Cloud for its identity with it (bootstrap.ts). */
+  /** A warm pod's bootstrap file (FERRYMAN_RUNTIME_LINK_BOOTSTRAP): the runtime asks Cloud for its identity with it (bootstrap.ts). */
   readonly bootstrap?: string;
 }
 
 /**
  * Set on a Cloud computer. A mount without a readable identity stops the runtime rather than run as This Mac,
- * except on a warm pod (CAVEMAN_RUNTIME_LINK_WAIT=1, from the computer image's entrypoint): its runtime starts
+ * except on a warm pod (FERRYMAN_RUNTIME_LINK_WAIT=1, from the computer image's entrypoint): its runtime starts
  * before the pod is claimed, with nothing in the link dir yet, and waits there for its identity (`claimed`).
  */
 export function cloudComputerFromEnv(env: NodeJS.ProcessEnv): CloudComputerInfo | undefined {
-  const linkDir = env.CAVEMAN_CLOUD_LINK_DIR;
+  const linkDir = env.FERRYMAN_CLOUD_LINK_DIR;
   if (!linkDir) return undefined;
-  const workspaceRoot = env.CAVEMAN_WORKSPACE_ROOT || "/workspace";
+  const workspaceRoot = env.FERRYMAN_WORKSPACE_ROOT || "/workspace";
   let identity: Identity;
   try {
     identity = loadIdentity(linkDir);
   } catch (error) {
-    if (env.CAVEMAN_RUNTIME_LINK_WAIT === "1" && unwritten(error)) return warmComputer(linkDir, workspaceRoot, env.CAVEMAN_RUNTIME_LINK_BOOTSTRAP || undefined);
-    throw new Error(`CAVEMAN_CLOUD_LINK_DIR=${linkDir} holds no usable runtime.json and runtime.key: ${(error as Error).message}`, { cause: error });
+    if (env.FERRYMAN_RUNTIME_LINK_WAIT === "1" && unwritten(error)) return warmComputer(linkDir, workspaceRoot, env.FERRYMAN_RUNTIME_LINK_BOOTSTRAP || undefined);
+    throw new Error(`FERRYMAN_CLOUD_LINK_DIR=${linkDir} holds no usable runtime.json and runtime.key: ${(error as Error).message}`, { cause: error });
   }
   return { linkDir, computerId: identity.computerId, workspaceRoot };
 }
@@ -147,7 +147,7 @@ export const afterClaim = (computer: CloudComputerInfo | undefined) =>
     return <A, E, R>(task: Effect.Effect<A, E, R>) => Effect.andThen(once, task);
   });
 
-export class CloudComputer extends Context.Reference<CloudComputerInfo | undefined>("caveman/cloudLink/CloudComputer", {
+export class CloudComputer extends Context.Reference<CloudComputerInfo | undefined>("ferryman/cloudLink/CloudComputer", {
   defaultValue: () => cloudComputerFromEnv(process.env),
 }) {}
 
@@ -191,7 +191,7 @@ export interface LinkState {
   /** The chats this computer holds at once and how many it has now, for the heartbeat (capacity.ts); undefined until measured. */
   capacity?: (() => { readonly chats: number; readonly used: number } | undefined) | undefined;
 }
-export class CloudLinkState extends Context.Reference<LinkState>("caveman/cloudLink/State", { defaultValue: () => ({}) }) {}
+export class CloudLinkState extends Context.Reference<LinkState>("ferryman/cloudLink/State", { defaultValue: () => ({}) }) {}
 
 /**
  * git config for Cloud's git proxy, passed as GIT_CONFIG_* environment (never

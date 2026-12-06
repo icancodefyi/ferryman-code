@@ -15,7 +15,7 @@ export type Mark =
   | { readonly kind: ShapeKind; readonly color: string; readonly width: number; readonly from: Point; readonly to: Point }
   | TextMark;
 
-/** The inks, red first: what a marked-up screenshot is read in. Orange is the Caveman's tunic. */
+/** The inks, red first: what a marked-up screenshot is read in. Orange is the Ferryman's tunic. */
 export const INKS = [
   { label: "Red", value: "#e5484d" },
   { label: "Orange", value: "#eb9e3d" },

@@ -38,11 +38,11 @@ const key = {
 };
 const accounts = (...list: unknown[]) => list as unknown as EngineDescriptor["auth"]["accounts"];
 
-test("Cloud runs the Caveman engine, Claude Agent and Codex, never an ACP agent", () => {
-  expect([...CLOUD_ENGINES]).toEqual(["caveman", "claude-agent", "codex"]);
+test("Cloud runs the Ferryman engine, Claude Agent and Codex, never an ACP agent", () => {
+  expect([...CLOUD_ENGINES]).toEqual(["ferryman", "claude-agent", "codex"]);
   expect(cloudStartNeed(agent("cursor", "Cursor"), NOW)).toEqual({
     kind: "unsupported",
-    line: "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Caveman.",
+    line: "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.",
   });
   expect(cloudStartNeed(agent("acp:gemini", "Gemini"), NOW)?.kind).toBe("unsupported");
 });
@@ -126,9 +126,9 @@ test("a sign-in that ended asks to reconnect; plans the admin turned off, with n
   ).toBeNull();
 });
 
-test("nothing is asked where the client cannot know: the Caveman engine, and a Cloud from before plans connected once", () => {
-  expect(cloudStartNeed(agent("caveman", "Caveman", { state: "api_key" }), NOW)).toBeNull();
-  // auth.everywhere absent: not signed in to Caveman, or a Cloud that signs each chat in where it runs.
+test("nothing is asked where the client cannot know: the Ferryman engine, and a Cloud from before plans connected once", () => {
+  expect(cloudStartNeed(agent("ferryman", "Ferryman", { state: "api_key" }), NOW)).toBeNull();
+  // auth.everywhere absent: not signed in to Ferryman, or a Cloud that signs each chat in where it runs.
   expect(
     cloudStartNeed(agent("claude-agent", "Claude Agent", { accounts: accounts(own) }), NOW),
   ).toBeNull();

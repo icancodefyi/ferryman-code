@@ -33,7 +33,7 @@ export class DesktopAppSshUnsupportedError extends Schema.TaggedError<DesktopApp
   {},
 ) {
   override get message(): string {
-    return "`caveman-runtime app` only controls a desktop app on the same machine. It cannot run over SSH.";
+    return "`ferryman-runtime app` only controls a desktop app on the same machine. It cannot run over SSH.";
   }
 }
 
@@ -42,7 +42,7 @@ export class DesktopAppPlatformUnsupportedError extends Schema.TaggedError<Deskt
   { platform: Schema.String },
 ) {
   override get message(): string {
-    return `\`caveman-runtime app\` is not supported on ${this.platform}.`;
+    return `\`ferryman-runtime app\` is not supported on ${this.platform}.`;
   }
 }
 
@@ -56,7 +56,7 @@ export class DesktopAppUnreachableError extends Schema.TaggedError<DesktopAppUnr
   },
 ) {
   override get message(): string {
-    return "Could not reach the Caveman Code desktop app. Start or update the desktop app on this machine, then run `caveman-runtime app` again. A running Caveman Code server is not enough.";
+    return "Could not reach the Ferryman Code desktop app. Start or update the desktop app on this machine, then run `ferryman-runtime app` again. A running Ferryman Code server is not enough.";
   }
 }
 
@@ -70,7 +70,7 @@ export class DesktopAppRequestFailedError extends Schema.TaggedError<DesktopAppR
   },
 ) {
   override get message(): string {
-    return `Caveman Code could not open ${this.workspaceRoot} (${this.code}).`;
+    return `Ferryman Code could not open ${this.workspaceRoot} (${this.code}).`;
   }
 }
 
@@ -175,7 +175,7 @@ function sendDesktopAppActivationRequest(input: {
 }
 
 const appEnvironment = Config.all({
-  t3Home: Config.String("CAVEMAN_CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  t3Home: Config.String("FERRYMAN_CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   sshConnection: Config.String("SSH_CONNECTION").pipe(Config.option),
   sshTty: Config.String("SSH_TTY").pipe(Config.option),
 });
@@ -245,7 +245,7 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
     });
   }
 
-  yield* Console.log(`Opened ${workspaceRoot} in Caveman Code.`);
+  yield* Console.log(`Opened ${workspaceRoot} in Ferryman Code.`);
 });
 
 export const appCommand = Command.make("app", {
@@ -255,6 +255,6 @@ export const appCommand = Command.make("app", {
     Argument.optional,
   ),
 }).pipe(
-  Command.withDescription("Open a project in the running Caveman Code desktop app."),
+  Command.withDescription("Open a project in the running Ferryman Code desktop app."),
   Command.withHandler(runAppCommand),
 );

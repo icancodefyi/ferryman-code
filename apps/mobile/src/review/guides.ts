@@ -32,7 +32,7 @@ const written = (minutesAgo: number) => new Date(Date.now() - minutesAgo * MINUT
 const headFor = (files: readonly DiffFile[]) => headOf(files.map((f) => ({ path: f.path, add: f.additions, del: f.deletions })));
 const HAIKU = "Claude Haiku 5.5 · single pass";
 
-// ---------------------------------------------------------------- Push for the Chief (caveman-code, chief-push)
+// ---------------------------------------------------------------- Push for the Chief (ferryman-code, chief-push)
 
 const APNS = added(
   "src/push/apns.ts",
@@ -218,7 +218,7 @@ vi.mock("./devices", () => ({ devicesOf: () => [], forgetDevice: vi.fn() }));
 
 const night = { from: 22 * 60, to: 7 * 60 };
 const at = (h: number, m = 0) => new Date(2026, 10, 6, h, m);
-const settings = { quiet: night, apns: { teamId: "T", keyId: "K", pem: "" }, topic: "so.caveman.code" };
+const settings = { quiet: night, apns: { teamId: "T", keyId: "K", pem: "" }, topic: "so.ferryman.code" };
 const approval = { kind: "approval", command: "pnpm db:migrate", summary: "", at: 0 } as const;
 const question = { kind: "question", question: "Keep the flag?", options: [], summary: "", at: 0 } as const;
 
@@ -361,7 +361,7 @@ function pushGuide(): Reviewed {
   return { files, guide };
 }
 
-// ---------------------------------------------------------------- Dark mode for Runs (caveman-code, dark-runs)
+// ---------------------------------------------------------------- Dark mode for Runs (ferryman-code, dark-runs)
 
 const RUNS_PAGE = file(
   "src/runs/RunsPage.tsx",
@@ -587,7 +587,7 @@ function darkRunsGuide(): Reviewed {
   return { files, guide };
 }
 
-// ---------------------------------------------------------------- Relay backoff (Caveman Cloud #612, tessa)
+// ---------------------------------------------------------------- Ferryman backoff (Ferryman Cloud #612, tessa)
 
 const RECONNECT = file(
   "relay/reconnect.go",
@@ -941,7 +941,7 @@ function pricingGuide(): Reviewed {
   };
 }
 
-// ---------------------------------------------------------------- Usage chart tooltips (Caveman Cloud, usage-tooltips)
+// ---------------------------------------------------------------- Usage chart tooltips (Ferryman Cloud, usage-tooltips)
 
 const TOOLTIP = added(
   "web/src/usage/tooltip.ts",
@@ -1141,7 +1141,7 @@ const HERO_MD = file(
     `
  ---
 -title: "The fastest, smartest, most powerful way to run AI agents"
--subtitle: "Caveman Code is a beautiful, blazing-fast agent workspace that brings all your favourite coding agents together in one stunning app."
+-subtitle: "Ferryman Code is a beautiful, blazing-fast agent workspace that brings all your favourite coding agents together in one stunning app."
 -tagline: "Unleash your productivity."
 -badge: "New"
 -cta: "Start your free trial today"
@@ -1151,7 +1151,7 @@ const HERO_MD = file(
 +cta_href: "/download"
  ---
 -
--Caveman Code is the **ultimate** command centre for your agents.
+-Ferryman Code is the **ultimate** command centre for your agents.
 -Seamlessly manage, monitor and ship with **unparalleled** ease.
 -Join thousands of developers who are already building faster.
 +Your agents keep working when you walk away. When one needs a yes, it asks your phone.
@@ -1360,11 +1360,11 @@ export const PUSH_BACK: Readonly<Record<string, string>> = {
 // ---------------------------------------------------------------- the record
 
 const BUILT: Record<string, () => Reviewed> = {
-  "caveman-code@chief-push": pushGuide,
-  "caveman-code@dark-runs": darkRunsGuide,
-  "Caveman Cloud@relay-backoff": relayGuide,
+  "ferryman-code@chief-push": pushGuide,
+  "ferryman-code@dark-runs": darkRunsGuide,
+  "Ferryman Cloud@relay-backoff": relayGuide,
   "marketing@cloud-beta-line": pricingGuide,
-  "Caveman Cloud@usage-tooltips": tooltipsGuide,
+  "Ferryman Cloud@usage-tooltips": tooltipsGuide,
   "marketing@hero-phone": heroGuide,
 };
 

@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
 version: 1
 host: cloud
-description: Turn issues labelled caveman into reviewed draft pull requests
+description: Turn issues labelled ferryman into reviewed draft pull requests
 
 on:
-  github: { event: issues.labeled, label: caveman }
+  github: { event: issues.labeled, label: ferryman }
 
 budget: $6
 

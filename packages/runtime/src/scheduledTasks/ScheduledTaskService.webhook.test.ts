@@ -1535,7 +1535,7 @@ it.effect("a delivery's trusted placeholders reach its run as the user's own wor
       const { task } = yield* service.upsert(
         yield* webhookTaskInput({ prompt: "Do this: {{body.comment.body}}" }),
       );
-      const bodyText = JSON.stringify({ comment: { body: "@caveman run /review" } });
+      const bodyText = JSON.stringify({ comment: { body: "@ferryman run /review" } });
       yield* service.triggerWebhook(
         requestFor(task, {
           body: new TextEncoder().encode(bodyText),
@@ -1545,7 +1545,7 @@ it.effect("a delivery's trusted placeholders reach its run as the user's own wor
       );
       assert.equal(
         (yield* Queue.take(launches)).initialMessage!.text,
-        "Do this: @caveman run /review",
+        "Do this: @ferryman run /review",
       );
     }),
   ),
@@ -1568,7 +1568,7 @@ it.effect(
             }),
           );
           // The second comment joins the first one's window and replaces its payload.
-          for (const comment of ["@caveman run /lint", "@caveman run /review"]) {
+          for (const comment of ["@ferryman run /lint", "@ferryman run /review"]) {
             const bodyText = JSON.stringify({ issue: 7, comment: { body: comment } });
             yield* service.triggerWebhook(
               requestFor(task, {
@@ -1582,7 +1582,7 @@ it.effect(
           yield* drainPendingDispatch(workers);
           assert.equal(
             (yield* Queue.take(launches)).initialMessage!.text,
-            "Do this: @caveman run /review",
+            "Do this: @ferryman run /review",
           );
         }),
       { workers },

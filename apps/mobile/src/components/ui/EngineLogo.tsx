@@ -1,7 +1,7 @@
 // Who runs a chat or an agent, drawn the way the desktop draws it (packages/ui/src/components/runner-badge.tsx and
 // model-picker.tsx's VendorMark): every harness shows its vendor's real logo (Claude Agent the Claude spark in its
 // clay, never the Claude Code mascot; Codex the OpenAI mark in ink; Cursor, Grok, Pi, OpenCode, Muse, Antigravity
-// theirs), the Caveman engine keeps its pixel bust, and any other ACP agent its pixel AC tile. Beside the logo goes
+// theirs), the Ferryman engine keeps its pixel bust, and any other ACP agent its pixel AC tile. Beside the logo goes
 // the model's short name ("Opus 5.5") and a four-step effort pip, never a word; the harness accent is only ever a
 // thin rule. Text stays in the chrome tiers. Words always say "Claude Agent".
 import { engineIcon } from "@ferryman/ui/icons/names";
@@ -21,7 +21,7 @@ export function harnessId(engine: string): string {
 
 /** What each harness is called, wherever a word names it. */
 export const HARNESS_NAME: Record<string, string> = {
-  caveman: "Caveman",
+  ferryman: "Ferryman",
   "claude-agent": "Claude Agent",
   codex: "Codex",
   cursor: "Cursor",
@@ -43,7 +43,7 @@ const BRAND: Partial<Record<string, BrandName>> = {
   antigravity: "antigravity",
 };
 
-/** The harness's vendor mark; undefined for Caveman (its bust) and other ACP agents (their tile). */
+/** The harness's vendor mark; undefined for Ferryman (its bust) and other ACP agents (their tile). */
 export function engineBrand(engine: string): BrandName | undefined {
   return BRAND[harnessId(engine)];
 }
@@ -56,15 +56,15 @@ export function EngineLogo({ engine, size = 16, label, color, colour = true }: {
   const { c } = useTheme();
   const brand = engineBrand(engine);
   if (brand) return <BrandMark name={brand} size={size} label={label} color={color} mono={!colour} />;
-  // The Caveman engine's bust in one ink too (`text`, or the ink it's given: `link` in a thread pill), so its warm
+  // The Ferryman engine's bust in one ink too (`text`, or the ink it's given: `link` in a thread pill), so its warm
   // tunic never sits beside the amber of needs-you.
   return <PixelIcon name={engineIcon(harnessId(engine))} size={size} label={label} mono={!colour} ink={colour ? undefined : (color ?? c.text)} />;
 }
 
 /** The harness accent (pixel.css --runner-*): a delegated agent's 3px rule and its 8% running wash. Never text. */
 const ACCENT: Record<"dark" | "light", Record<string, string>> = {
-  dark: { caveman: "#eb9d3d", "claude-agent": "#cc785c", codex: "#d9dbdd", cursor: "#bda575", opencode: "#fbbb84", muse: "#0081fa", grok: "#7087a9", pi: "#5ebaab", antigravity: "#8e74dc", acp: "#4fadd8" },
-  light: { caveman: "#b36619", "claude-agent": "#cc785c", codex: "#35373b", cursor: "#816837", opencode: "#c16515", muse: "#0081fa", grok: "#445c7e", pi: "#267366", antigravity: "#5c3db8", acp: "#23789f" },
+  dark: { ferryman: "#eb9d3d", "claude-agent": "#cc785c", codex: "#d9dbdd", cursor: "#bda575", opencode: "#fbbb84", muse: "#0081fa", grok: "#7087a9", pi: "#5ebaab", antigravity: "#8e74dc", acp: "#4fadd8" },
+  light: { ferryman: "#b36619", "claude-agent": "#cc785c", codex: "#35373b", cursor: "#816837", opencode: "#c16515", muse: "#0081fa", grok: "#445c7e", pi: "#267366", antigravity: "#5c3db8", acp: "#23789f" },
 };
 
 export function runnerAccent(engine: string, dark: boolean): string {
@@ -134,7 +134,7 @@ export function shortModel(label: string | undefined, id?: string): string {
   return name.replace(/^(anthropic:?\s*)?(claude|openai)\s+/i, "").trim();
 }
 
-/** The Caveman engine's connections and their vendors' marks (model-picker.tsx PROVIDERS). */
+/** The Ferryman engine's connections and their vendors' marks (model-picker.tsx PROVIDERS). */
 const PROVIDER_BRAND: Record<string, BrandName> = {
   anthropic: "claude",
   openai: "openai",
@@ -153,11 +153,11 @@ const PROVIDER_BRAND: Record<string, BrandName> = {
 };
 
 /**
- * Whose model this is, for its mark: Claude Agent runs Claude, Codex OpenAI; a Caveman engine model is
- * `provider/model`, so its first slot with a mark. Caveman's own (Auto, credits with no vendor) has none.
+ * Whose model this is, for its mark: Claude Agent runs Claude, Codex OpenAI; a Ferryman engine model is
+ * `provider/model`, so its first slot with a mark. Ferryman's own (Auto, credits with no vendor) has none.
  */
 export function modelVendor(engine: string, model = ""): BrandName | undefined {
-  if (harnessId(engine) !== "caveman") return engineBrand(engine);
+  if (harnessId(engine) !== "ferryman") return engineBrand(engine);
   return model
     .split("/")
     .slice(0, -1)

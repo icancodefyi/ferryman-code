@@ -3,7 +3,7 @@ import { DIM, FAINT, GLYPHS, INK, PIXEL_PALETTE, SHADE } from "./glyphs";
 import { PIXEL_ICON_NAMES } from "./names";
 import { box, cut, narrow, OWN_TOYS, px, SPARK, squash, stretch, toyFor } from "./toys";
 
-const drawn = PIXEL_ICON_NAMES.filter((n) => n !== "engine-caveman") as Exclude<(typeof PIXEL_ICON_NAMES)[number], "engine-caveman">[];
+const drawn = PIXEL_ICON_NAMES.filter((n) => n !== "engine-ferryman") as Exclude<(typeof PIXEL_ICON_NAMES)[number], "engine-ferryman">[];
 const known = new Set([INK, SHADE, DIM, FAINT, SPARK, ...Object.keys(PIXEL_PALETTE)]);
 const cells = (d: string) => [...d.matchAll(/M(-?\d+) (-?\d+)h(\d+)/g)].flatMap((m) => Array.from({ length: Number(m[3]) }, (_, i) => [Number(m[1]) + i, Number(m[2])] as const));
 const rest = (name: (typeof drawn)[number]) => new Set(px(GLYPHS[name]).map(([x, y, ch]) => `${x},${y},${ch}`));

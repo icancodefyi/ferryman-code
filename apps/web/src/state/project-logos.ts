@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRuntimeClient } from "./runtime.tsx";
 
-const KEY = "caveman.projectLogos";
+const KEY = "ferryman.projectLogos";
 /** Images kept, oldest first out. Each is at most 64 KiB (about 87 KB as a data: URL); a pick is a few. */
 const MAX = 48;
 /** A read that failed is asked again after this, on the next render that needs it. */

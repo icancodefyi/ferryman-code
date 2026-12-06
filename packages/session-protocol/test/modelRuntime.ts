@@ -272,7 +272,7 @@ export class ModelRuntime {
         session: {
           id: SESSION,
           workspace_id: "w1",
-          engine: "caveman",
+          engine: "ferryman",
           state: "live",
           head,
           created_at: at,

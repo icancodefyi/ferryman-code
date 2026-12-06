@@ -13,7 +13,7 @@ const MB = 1024 * 1024;
 const layer = Observability.layer.pipe(
   Layer.provide(
     Layer.mergeAll(
-      ServerConfig.layerTest(process.cwd(), { prefix: "caveman-observability-test-" }),
+      ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-observability-test-" }),
       ResourceAttribution.layer,
       // OTLP export is off in the test config; the layer still names its client.
       FetchHttpClient.layer,

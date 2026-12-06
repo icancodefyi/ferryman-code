@@ -53,14 +53,14 @@ test("an intent closes where the journal says how its step ended, never on an ev
   ]);
   expect(intentsAfter([deploy], ev("turn.done", { status: "interrupted" }))).toEqual([deploy]);
   // The next turn's start closes what is left: that turn was told.
-  expect(intentsAfter([deploy], ev("turn.started", { engine: "caveman" }))).toEqual([
+  expect(intentsAfter([deploy], ev("turn.started", { engine: "ferryman" }))).toEqual([
     { ...deploy, closed: 15 },
   ]);
   // The journal can run behind the gate: this turn's own start, journaled after its first tool's intent, closes nothing.
   expect(
     intentsAfter(
       [deploy],
-      ev("turn.started", { engine: "caveman" }, undefined, "2026-11-09T10:00:01.000Z"),
+      ev("turn.started", { engine: "ferryman" }, undefined, "2026-11-09T10:00:01.000Z"),
     ),
   ).toEqual([deploy]);
   // Nothing open: the same list back, so nothing is written.
@@ -97,7 +97,7 @@ const head: SegmentHead = {
 test("an intent's segment carries its head alone, and the copy's last head is what a chat lands with", () => {
   cursor = 0;
   const events = [
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("message.done", { role: "user", text: "ship it" }),
   ];
   const first = planSegments({
@@ -137,7 +137,7 @@ test("an intent's segment carries its head alone, and the copy's last head is wh
 test("where a chat lands: every intent the copy holds no result for is said to have maybe finished, each step once", () => {
   cursor = 0;
   const copy = [
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("message.done", { role: "user", text: "ship it" }),
     ev("tool.started", { name: "bash", title: "pnpm test", kind: "command", input: {} }, "t-test"),
     ev("tool.done", { status: "completed" }, "t-test"),
@@ -178,7 +178,7 @@ test("where a chat lands: every intent the copy holds no result for is said to h
   // A copy that holds the person's message and no event of its turn: the message runs again, told what may have run.
   expect(rerunNote("ship it", [])).toBe("ship it");
   const rerun = rerunNote("ship it", [deploy], true);
-  expect(rerun).toMatch(/^\[Caveman Code\] This computer was rebuilt/);
+  expect(rerun).toMatch(/^\[Ferryman Code\] This computer was rebuilt/);
   expect(rerun).toContain("- pnpm deploy --prod");
   expect(rerun).toContain("The person asked:\nship it");
   expect(intentsParagraph([])).toBeUndefined();
@@ -205,5 +205,5 @@ test("a tool the gate holds has not run: a park finds a boundary there, and wait
 
 test("the switch a test turns off to show the finding", () => {
   expect(toolGateOn({})).toBe(true);
-  expect(toolGateOn({ CAVEMAN_TOOL_GATE: "off" })).toBe(false);
+  expect(toolGateOn({ FERRYMAN_TOOL_GATE: "off" })).toBe(false);
 });

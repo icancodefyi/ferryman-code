@@ -27,7 +27,7 @@ export const REPORT_EVENT = "caveman:report-problem";
 declare global {
   interface Window {
     /** A report the desktop asked for before this page listened (apps/desktop src/main.ts openReport). */
-    cavemanPendingReport?: ReportRequest | null;
+    ferrymanPendingReport?: ReportRequest | null;
   }
 }
 

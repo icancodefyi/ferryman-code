@@ -14,10 +14,10 @@ import { builderBranch, makeBuilderRoute, NO_SUCH_COMPUTER, NOT_A_LEAD, resultOf
 import type { SessionStore, WorkspaceRecord } from "./store.ts";
 
 test("a builder's branch is named as a chat's, the same for a retry of one delegation and apart for another", () => {
-  expect(builderBranch("Part one: the API", "k1")).toMatch(/^caveman\/part-one-the-api-[0-9a-f]{6}$/);
+  expect(builderBranch("Part one: the API", "k1")).toMatch(/^ferryman\/part-one-the-api-[0-9a-f]{6}$/);
   expect(builderBranch("Part one: the API", "k1")).toBe(builderBranch("Part one: the API", "k1"));
   expect(builderBranch("Part one: the API", "k2")).not.toBe(builderBranch("Part one: the API", "k1"));
-  expect(builderBranch("???", "k1")).toMatch(/^caveman\/builder-/);
+  expect(builderBranch("???", "k1")).toMatch(/^ferryman\/builder-/);
 });
 
 test("what a lead reads of a builder's turn: how it ended and its last answer", () => {
@@ -256,11 +256,11 @@ test("a builder on the lead's engine gets the lead's model unless one is asked f
   const route = await run(routeOf());
   await start(route, { requestKey: "same", where: "cloud" });
   await start(route, { requestKey: "picked", where: "cloud", model: "claude-opus-5-5" });
-  await start(route, { requestKey: "other", where: "cloud", engine: "caveman" });
+  await start(route, { requestKey: "other", where: "cloud", engine: "ferryman" });
   expect(cloud.sent.map((s) => [s.body.engine, s.body.model, s.body.where, s.body.computer_id])).toEqual([
     ["claude-agent", LEAD_MODEL, "cloud", undefined],
     ["claude-agent", "claude-opus-5-5", "cloud", undefined],
-    ["caveman", undefined, "cloud", undefined],
+    ["ferryman", undefined, "cloud", undefined],
   ]);
 });
 
@@ -271,11 +271,11 @@ test("a named computer is refused with where, an ACP engine is refused before Cl
   expect(both).toMatchObject({ refused: { reason: "invalid_request", message: "Name computerId or where, not both." } });
   const acp = await start(route, { engine: "acp:gemini", computerId: "cc-2" });
   expect(acp).toMatchObject({ refused: { reason: "invalid_request" } });
-  expect((acp as { refused: BuilderError }).refused.message).toContain("caveman, claude-agent, codex");
+  expect((acp as { refused: BuilderError }).refused.message).toContain("ferryman, claude-agent, codex");
   // This Mac's own Cloud computer: T3's child here, as with no computer named.
   expect(await start(route, { computerId: "mac-1" })).toEqual({ started: undefined });
   expect(cloud.sent).toHaveLength(0);
-  // A thread that is no Caveman Code chat is T3's too: delegate_task refuses what it cannot honour.
+  // A thread that is no Ferryman Code chat is T3's too: delegate_task refuses what it cannot honour.
   expect(await start(route, { parentThreadId: "thread-t3", computerId: "cc-2" })).toEqual({ started: undefined });
   // A builder starts none.
   expect(await start(await run(routeOf({ lead: { parent: "lead-0" } })), { computerId: "cc-2" })).toMatchObject({ refused: { reason: "invalid_request" } });
@@ -332,27 +332,27 @@ test("a lead's computers: the person's Cloud computers by state, never a laptop 
     ["booting", "starting", true],
     ["broken", "failed", false],
   ]);
-  expect(got.computers[0]).toEqual({ id: "awake", name: "awake", kind: "cloud", os: "linux", state: "awake", driverKinds: ["caveman", "claudeAgent", "codex"], canRunBuilder: true });
+  expect(got.computers[0]).toEqual({ id: "awake", name: "awake", kind: "cloud", os: "linux", state: "awake", driverKinds: ["ferryman", "claudeAgent", "codex"], canRunBuilder: true });
   expect(route.thisComputer()).toBe("mac-1");
   // Asked again soon: the same list, without asking Cloud again.
   await run(route.computers("caveman:lead"));
   expect(cloud.sent.filter((s) => s.path.startsWith("runtime/computers"))).toEqual([{ path: "runtime/computers?mine=true", body: {} }]);
 
   expect(await run(route.computers("thread-t3"))).toEqual({ computers: [], note: NOT_A_LEAD });
-  expect((await run((await run(routeOf({ signedIn: false }))).computers("caveman:lead"))).note).toMatch(/^Signed out of Caveman Cloud/);
+  expect((await run((await run(routeOf({ signedIn: false }))).computers("caveman:lead"))).note).toMatch(/^Signed out of Ferryman Cloud/);
   standInCloud({ computers: () => Response.json({ computers: [], cloud_computers: false }) });
-  expect((await run((await run(routeOf())).computers("caveman:lead"))).note).toBe("This Caveman Cloud runs no Cloud computers.");
+  expect((await run((await run(routeOf())).computers("caveman:lead"))).note).toBe("This Ferryman Cloud runs no Cloud computers.");
   standInCloud({ computers: () => Response.json({ error: { code: "cave_unavailable", message: "down" } }, { status: 503 }) });
   const down = await run((await run(routeOf())).computers("caveman:lead"));
   expect(down.computers).toEqual([]);
-  expect(down.note).toMatch(/^Caveman Cloud did not list its computers/);
+  expect(down.note).toMatch(/^Ferryman Cloud did not list its computers/);
 });
 
 test("Cloud that does not answer leaves only this computer, quickly", async () => {
   vi.stubGlobal("fetch", () => new Promise<Response>(() => undefined));
   const route = await run(routeOf());
   const began = Date.now();
-  expect(await run(route.computers("caveman:lead"))).toEqual({ computers: [], note: "Caveman Cloud did not answer in time." });
+  expect(await run(route.computers("caveman:lead"))).toEqual({ computers: [], note: "Ferryman Cloud did not answer in time." });
   expect(Date.now() - began).toBeLessThan(5_000);
 });
 
@@ -429,7 +429,7 @@ test("Cloud's refusals go by its error code: what the agent asked wrong is inval
   expect(await refusal(403, { error: { code: "cave_code_computer_not_yours", message: "never on someone else's" } })).toMatchObject({ reason: "invalid_request" });
   // Not the agent's to fix: the lead's Cloud session gone, this runtime refused, a limit.
   expect(await refusal(404, { error: { code: "cave_not_found", message: "Session not found." } })).toMatchObject({ reason: "unavailable", message: "Session not found." });
-  expect(await refusal(403, { error: { code: "cave_forbidden", message: "This caller may not act on Caveman Code." } })).toMatchObject({ reason: "unavailable" });
+  expect(await refusal(403, { error: { code: "cave_forbidden", message: "This caller may not act on Ferryman Code." } })).toMatchObject({ reason: "unavailable" });
   expect(await refusal(409, { error: { code: "cave_code_builder_limit", message: "This lead already has the most active builders a lead may have (8)." } })).toMatchObject({ reason: "limit_reached" });
   // Without Cloud's JSON (no code): by its status, as before.
   expect(await refusal(404, {})).toMatchObject({ reason: "invalid_request" });
@@ -458,7 +458,7 @@ test("Cloud's list of computers: one request for callers at once, kept 30 s, a f
     // Down: said so, and asked again after a few seconds, not every call.
     clock.skew += 2_000;
     answer = async () => Response.json({ error: { code: "cave_unavailable", message: "down" } }, { status: 503 });
-    expect((await list()).note).toBe("Caveman Cloud did not list its computers: down");
+    expect((await list()).note).toBe("Ferryman Cloud did not list its computers: down");
     clock.skew += 4_000;
     await list();
     expect(asked).toBe(2);
@@ -467,7 +467,7 @@ test("Cloud's list of computers: one request for callers at once, kept 30 s, a f
     // No answer in time: said so at once for the next few seconds, and Cloud's late answer is the list after.
     let release = () => {};
     answer = () => new Promise<Response>((resolve) => (release = () => resolve(Response.json({ computers: [computer("late", {})], cloud_computers: true }))));
-    const slow = { computers: [], note: "Caveman Cloud did not answer in time." };
+    const slow = { computers: [], note: "Ferryman Cloud did not answer in time." };
     expect(await list()).toEqual(slow);
     const began = Date.now();
     expect(await list()).toEqual(slow);

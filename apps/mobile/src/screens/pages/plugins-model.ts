@@ -8,10 +8,10 @@ import { keep } from "./keep";
 export type Scope = "me" | "project" | "team";
 
 /** Who loads a thing: the harnesses by their own names (plugins/model.ts ENGINE_LABEL). Words say Claude Agent. */
-export type EngineKey = "caveman" | "claude-agent" | "codex" | "acp";
-export const ENGINE_LABEL: Record<EngineKey, string> = { caveman: "Caveman", "claude-agent": "Claude Agent", codex: "Codex", acp: "ACP agents" };
+export type EngineKey = "ferryman" | "claude-agent" | "codex" | "acp";
+export const ENGINE_LABEL: Record<EngineKey, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex", acp: "ACP agents" };
 
-/** A plugin's logo: a vendor's mark, a pixel drawing for Caveman's own, or its initial on its brand colour. */
+/** A plugin's logo: a vendor's mark, a pixel drawing for Ferryman's own, or its initial on its brand colour. */
 export type Logo = { brand: BrandName } | { pixel: PixelIconName } | { initial: string; color: string };
 
 export interface Hook {
@@ -51,7 +51,7 @@ export const STARTING_PLUGINS: readonly Plugin[] = [
     name: "Grill me",
     line: "Questions before code, until the plan holds",
     about: "Before any code, it asks about the plan one question at a time, until every branch of it is decided. Turn it on for a chat with Grill mode in the composer's + menu.",
-    developer: "Caveman",
+    developer: "Ferryman",
     category: "Workflow",
     logo: { pixel: "grill-mode" },
     featured: true,
@@ -68,7 +68,7 @@ export const STARTING_PLUGINS: readonly Plugin[] = [
     name: "Release notes",
     line: "What changed, written for the people using it",
     about: "Reads the pull requests merged since the last release and writes what changed for the people using the app, in plain words.",
-    developer: "Caveman",
+    developer: "Ferryman",
     category: "Writing",
     logo: { pixel: "record-skill" },
     featured: true,
@@ -117,7 +117,7 @@ export const STARTING_PLUGINS: readonly Plugin[] = [
     name: "Prettier on edit",
     line: "Formats each file an agent edits",
     about: "After an agent edits a file, it runs Prettier on it, so every change lands formatted.",
-    developer: "Caveman",
+    developer: "Ferryman",
     category: "Code",
     logo: { brand: "prettier" },
     installed: true,

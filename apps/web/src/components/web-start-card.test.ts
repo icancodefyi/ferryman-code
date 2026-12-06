@@ -133,7 +133,7 @@ test("the free way beside the plans: a download on a Mac, the plain line elsewhe
 const status = (sync: CloudStatus["sync"]) =>
   ({ state: "connected", ...(sync ? { sync } : {}) }) as CloudStatus;
 
-test("the sync switch: shown only where Caveman offers sync, off until turned on", () => {
+test("the sync switch: shown only where Ferryman offers sync, off until turned on", () => {
   expect(syncSwitch(null)).toBeNull();
   expect(syncSwitch(status(undefined))).toBeNull();
   expect(syncSwitch(status({ available: false, on: false }))).toBeNull();

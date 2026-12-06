@@ -223,7 +223,7 @@ function Column({ columns, index, raised, yearly, current, disabled, onUnlock }:
 
 type Slot = { icon: PixelIconName; title: (c: PlanColumn) => string; desc: (c: PlanColumn) => string };
 const SLOTS: Slot[] = [
-  { icon: "engine-caveman", title: (c) => usageSlot(c).title, desc: (c) => usageSlot(c).desc },
+  { icon: "engine-ferryman", title: (c) => usageSlot(c).title, desc: (c) => usageSlot(c).desc },
   { icon: "computer-cloud", title: () => "Cloud computers", desc: () => "Work goes on with your laptop shut." },
   { icon: "computer-vpc", title: (c) => (c.cpus === null ? "Bigger computers" : `${c.cpus} CPUs, ${c.gib} GB`), desc: () => "The biggest Cloud computer you can run." },
   { icon: "chief", title: () => "Chief, always on", desc: () => "Runs on your plan's usage. No key to paste." },
@@ -309,7 +309,7 @@ const holds = (account: AccountSummary | null, plan: string) => heldPlan(account
 /** Why this person can't buy here, or null when they can: a Cloud that takes no payments, or a member without billing. */
 function cannotBuy(account: AccountSummary | null): string | null {
   if (!account?.offer) return null;
-  if (!account.offer.purchasable) return "This Caveman server takes no payments.";
+  if (!account.offer.purchasable) return "This Ferryman server takes no payments.";
   if (!canManageBilling(account.role)) return `Only an owner or billing admin of ${account.organization_name ?? "your organization"} can buy a plan.`;
   return null;
 }
@@ -381,7 +381,7 @@ export function UnlockPlans({ open, onOpenChange, onUnlocked, source }: { open: 
           setStage("unlocking");
           if (reported.current !== chosen) {
             reported.current = chosen;
-            // A plan bought runs this computer's Caveman engine at once: Cloud mints its credits key, then the engines
+            // A plan bought runs this computer's Ferryman engine at once: Cloud mints its credits key, then the engines
             // are read again. If that fails, Your setup and Settings > Plan offer it again. (On the hosted client before a
             // computer is picked there is no engine here: the plan is the organization's, and that is all.)
             void (client && !source ? client.call("account.credits", { request_id: requestId(), enabled: true }).then(() => refresh()) : Promise.resolve())
@@ -441,7 +441,7 @@ export function UnlockPlans({ open, onOpenChange, onUnlocked, source }: { open: 
             </span>
             <div className="min-w-0">
               <DialogTitle className="text-[17px] font-semibold leading-[22px] tracking-[-0.01em]">Unlock more</DialogTitle>
-              <DialogDescription className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">Every plan unlocks Cloud computers and the Caveman engine. Bigger plans go further.</DialogDescription>
+              <DialogDescription className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">Every plan unlocks Cloud computers and the Ferryman engine. Bigger plans go further.</DialogDescription>
             </div>
             <label className="ml-auto mt-1 flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap text-[12px] text-muted-foreground">
               <Switch checked={yearly} onCheckedChange={setYearly} aria-label="Pay yearly" />
@@ -456,7 +456,7 @@ export function UnlockPlans({ open, onOpenChange, onUnlocked, source }: { open: 
             </div>
           ) : (
             <p className="mt-6 text-[13px] text-muted-foreground">
-              {failed ?? (account === null ? "Loading the plans…" : !account.signed_in ? "Sign in to Caveman to see the plans." : (account.error ?? "Caveman lists no plans right now."))}
+              {failed ?? (account === null ? "Loading the plans…" : !account.signed_in ? "Sign in to Ferryman to see the plans." : (account.error ?? "Ferryman lists no plans right now."))}
             </p>
           )}
           {CLOUD_HOSTED && held === null ? <FreeWayRow /> : null}
@@ -490,7 +490,7 @@ export function UnlockPlans({ open, onOpenChange, onUnlocked, source }: { open: 
                 : stage === "checkout"
                   ? opened
                     ? `Checkout for ${column?.label ?? "your plan"} is open in your browser. This unlocks the moment you're done.`
-                    : `Waiting for Caveman to confirm ${column?.label ?? "your plan"}.`
+                    : `Waiting for Ferryman to confirm ${column?.label ?? "your plan"}.`
                   : "One moment."}
             </DialogDescription>
           </div>

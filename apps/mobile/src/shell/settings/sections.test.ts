@@ -15,7 +15,7 @@ describe("the Settings list", () => {
       "appearance",
       "chief",
       "models",
-      "caveman-mcp",
+      "ferryman-mcp",
       "computers",
       "about",
     ]);
@@ -24,7 +24,7 @@ describe("the Settings list", () => {
   it("is only what is real on a person's own board: nothing that would set what no computer hears", () => {
     expect(ids(false)).toEqual(["account", "appearance", "models", "computers", "about"]);
     expect(groupsFor(false).map((g) => g.label)).toEqual(["You", "App", "Work", null]);
-    for (const id of ["general", "notifications", "chief", "caveman-mcp"])
+    for (const id of ["general", "notifications", "chief", "ferryman-mcp"])
       expect(
         listed(
           SECTIONS.find((s) => s.id === id)!,

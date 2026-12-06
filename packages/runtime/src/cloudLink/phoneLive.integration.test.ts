@@ -130,8 +130,8 @@ test("a phone signs in, finds its person's Mac, waits for that Mac's Allow with 
   expect(await signIn(mine, front)).toEqual({ email: "ada@example.com" });
   expect(await asPhone(() => mine.account())).toEqual({ email: "ada@example.com" });
   // The sign-in rests in the Keychain and nowhere else; the relay bearer is never kept.
-  expect([...secrets.entries.keys()]).toEqual(["caveman.cloud.session"]);
-  expect(secrets.entries.get("caveman.cloud.session")).not.toContain("cvdt_");
+  expect([...secrets.entries.keys()]).toEqual(["ferryman.cloud.session"]);
+  expect(secrets.entries.get("ferryman.cloud.session")).not.toContain("cvdt_");
 
   const { computers } = await asPhone(() => mine.computers());
   expect(computers).toMatchObject([{ kind: "laptop", name: "Studio", online: true }]);
@@ -153,10 +153,10 @@ test("a phone signs in, finds its person's Mac, waits for that Mac's Allow with 
   expect(listed.devices).toEqual([]);
   // The key was made on the phone and is in its Keychain; Cloud saw none of it.
   expect([...secrets.entries.keys()].sort()).toEqual([
-    "caveman.cloud.session",
-    "caveman.device.key",
+    "ferryman.cloud.session",
+    "ferryman.device.key",
   ]);
-  const kept = JSON.parse(secrets.entries.get("caveman.device.key")!) as { d: string; x: string };
+  const kept = JSON.parse(secrets.entries.get("ferryman.device.key")!) as { d: string; x: string };
   expect(kept.x).toBe(own.public_key.x);
   expect(JSON.stringify(front.state.seen)).not.toContain(kept.d);
 
@@ -653,14 +653,14 @@ test("what the phone says while a computer is away or its sign-in runs out: an o
   // fifteen minutes. The phone refreshes the sign-in (the next one kept in the Keychain), mints another bearer from it
   // and is back by itself; the Mac knows its key and does not ask again.
   const minted = w.front.state.bearers.size;
-  const session = secrets.entries.get("caveman.cloud.session");
+  const session = secrets.entries.get("ferryman.cloud.session");
   w.front.lapseAccess();
   w.front.lapseBearers();
   await until(() => seen.some((state) => state.phase === "connecting" && state.again), 20_000);
   await phaseIs(connection, "open");
   expect(w.front.state.bearers.size).toBe(minted + 1);
-  expect(secrets.entries.get("caveman.cloud.session")).not.toBe(session);
-  expect(secrets.entries.get("caveman.cloud.session")).not.toContain("cvdt_");
+  expect(secrets.entries.get("ferryman.cloud.session")).not.toBe(session);
+  expect(secrets.entries.get("ferryman.cloud.session")).not.toContain("cvdt_");
   expect((await w.local.call("device.list", {})).requests).toEqual([]);
   expect((await asPhone(() => mine.computers())).computers).toMatchObject([{ name: "Studio" }]);
 
@@ -749,13 +749,13 @@ test("what the phone says while a computer is away or its sign-in runs out: an o
     w.front.state.attaches.filter((attach) => attach.runtime_id === box.runtime_id).length,
   ).toBe(tried);
 
-  // Signed out of Caveman from elsewhere (or the month ran out): the connection ends there, the sign-in leaves the
+  // Signed out of Ferryman from elsewhere (or the month ran out): the connection ends there, the sign-in leaves the
   // Keychain, and nothing is tried again. The phone's key stays: signing in again does not ask the Mac again.
   const attaches = () => w.front.state.attaches.length;
   w.front.revoke();
   await phaseIs(connection, "signed-out");
   expect(await asPhone(() => mine.account())).toBeNull();
-  expect([...secrets.entries.keys()]).toEqual(["caveman.device.key"]);
+  expect([...secrets.entries.keys()]).toEqual(["ferryman.device.key"]);
   const settled = attaches();
   await new Promise((resolve) => setTimeout(resolve, 1_500));
   expect(attaches()).toBe(settled);
@@ -961,7 +961,7 @@ test.skipIf(process.platform === "win32")(
       expect(computerStatus(asleep)).toMatchObject({ state: "asleep", label: "Asleep" });
       expect(computerStatus(asleep).notes).toHaveLength(1);
       expect(computerStatus(asleep).notes[0]).toMatch(
-        /^Caveman lost this computer's disk on [A-Z][a-z]{2} \d+\. Its chats continued from their last copy\.$/,
+        /^Ferryman lost this computer's disk on [A-Z][a-z]{2} \d+\. Its chats continued from their last copy\.$/,
       );
       expect(computerStatus(awake)).toMatchObject({
         state: "online",
@@ -969,7 +969,7 @@ test.skipIf(process.platform === "win32")(
         notes: [UPDATES_ON_WAKE],
       });
       // The chat list names runtimes, and a sleeping Cloud computer has none: a Cloud that keeps its computers' rows from
-      // the sign-in (before Caveman Cloud the spec) lists the phone only what runs, and starts no chat in Cloud for it.
+      // the sign-in (before Ferryman Cloud the spec) lists the phone only what runs, and starts no chat in Cloud for it.
       const older = await startPhoneCloud(cloud, { computersRoute: false });
       cleanups.push(older.close);
       const before0165 = phone(older, "Old iPhone");

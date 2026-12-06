@@ -23,7 +23,7 @@ export function sectionKey(
   // Credentials, query strings and fragments never belong in a storage key.
   return JSON.stringify([url.origin, url.pathname, chief, session]);
 }
-const key = (scope: string) => `caveman.chief.cleared.v2.${scope}`;
+const key = (scope: string) => `ferryman.chief.cleared.v2.${scope}`;
 
 function decode(raw: string | null, legacyEpoch?: number): Cleared | null {
   const parsed: unknown = JSON.parse(raw ?? "null");

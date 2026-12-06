@@ -13,7 +13,7 @@
  *   PostToolUse hook, subagent writes refused in PreToolUse.
  * - Codex: the copy as a writable root and the brief after its instructions;
  *   writes ingested from its fileChange items.
- * - The Caveman engine: the brief through EngineInstructions; its file tools
+ * - The Ferryman engine: the brief through EngineInstructions; its file tools
  *   reach the copy, and each write is ingested as it lands.
  * - Every engine: the turn-end sweep commits anything else in the copy as
  *   quarantined drafts. Subagent sessions get a read-only pointer.
@@ -22,7 +22,7 @@
  *   reads), PostToolUseFailure (a failed command) and SessionStart after a
  *   compaction, beside its own per-turn recall. Codex: steered into its turn
  *   from its command and file-change items, put back into its history after a
- *   compaction, and its message's notes in front of each turn. The Caveman
+ *   compaction, and its message's notes in front of each turn. The Ferryman
  *   engine: on its tool results (RuntimeHooks), and in front of each turn.
  *
  * Thread memory is no new store: agents search past threads with
@@ -30,7 +30,7 @@
  *
  * @module memory/MemoryService
  */
-import { resolveCavemanMcpToolId } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { resolveFerrymanMcpToolId } from "@ferryman/shared/ferrymanMcpToolPresentation";
 import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import * as fs from "node:fs";
@@ -65,8 +65,8 @@ export interface MemorySettings {
 /** on unless the user turns it off. */
 export const DEFAULT_MEMORY_SETTINGS: MemorySettings = { enabled: true };
 
-type Engine = "claude" | "codex" | "caveman" | "other";
-const ENGINE: Record<string, Engine> = { "claude-agent": "claude", codex: "codex", caveman: "caveman" };
+type Engine = "claude" | "codex" | "ferryman" | "other";
+const ENGINE: Record<string, Engine> = { "claude-agent": "claude", codex: "codex", ferryman: "ferryman" };
 
 /** A note as the Memory panel shows it. */
 export interface MemoryNote {
@@ -121,10 +121,10 @@ export class Memory extends Context.Service<
     /** Codex: the copy as a writable root, and its file changes ingested. */
     readonly codex: (threadId: string) => Effect.Effect<CodexMemory | undefined>;
     /**
-     * The Caveman engine: the copy its file tools may reach, and each write ingested (no onWrite for a
+     * The Ferryman engine: the copy its file tools may reach, and each write ingested (no onWrite for a
      * subagent, which only reads it); postToolUse gives notes for a tool's result (RuntimeHooks).
      */
-    readonly caveman: (threadId: string) => Effect.Effect<
+    readonly ferryman: (threadId: string) => Effect.Effect<
       | {
           readonly dir: string;
           readonly onWrite?: (event: AbsoluteCopyEvent) => string | undefined;
@@ -132,7 +132,7 @@ export class Memory extends Context.Service<
         }
       | undefined
     >;
-    /** Notes the person's message names, and where to save what it asks to keep, for engines without their own per-turn recall (Codex, the Caveman engine). */
+    /** Notes the person's message names, and where to save what it asks to keep, for engines without their own per-turn recall (Codex, the Ferryman engine). */
     readonly prompt: (threadId: string, text: string) => Effect.Effect<string | undefined>;
     /** A write an engine made under the thread's copy, by absolute path: why it was not saved, when it wasn't. */
     readonly ingest: (threadId: string, event: AbsoluteCopyEvent) => Effect.Effect<string | undefined>;
@@ -155,7 +155,7 @@ export class Memory extends Context.Service<
     readonly run: Effect.Effect<void>;
     readonly api: MemoryApi;
   }
->()("caveman/memory/Memory") {}
+>()("ferryman/memory/Memory") {}
 
 export interface AbsoluteCopyEvent extends Omit<CopyEvent, "file"> {
   readonly path: string;
@@ -192,22 +192,22 @@ export interface MemoryApi {
 }
 
 /**
- * How each engine names the runtime's own server's tools: Claude Agent `mcp__caveman-code__<tool>`, Codex
- * `caveman-code.<tool>`, the Caveman engine `mcp__caveman_code__<tool>` (non-word characters as `_`); any other engine,
+ * How each engine names the runtime's own server's tools: Claude Agent `mcp__ferryman-code__<tool>`, Codex
+ * `ferryman-code.<tool>`, the Ferryman engine `mcp__caveman_code__<tool>` (non-word characters as `_`); any other engine,
  * any of them. Plugins and personal servers can't take those names (plugins/load.ts reservedServerName). A
  * runtime toolkit an engine reaches by name (the Chief's) joins here.
  */
 // Legacy prefixes remain readable for stored tool events.
 const RUNTIME_TOOL_PREFIXES: Readonly<Record<string, ReadonlyArray<string>>> = {
-  "claude-agent": ["mcp__caveman-code__", "mcp__t3-code__"],
-  codex: ["caveman-code.", "t3-code."],
-  caveman: ["mcp__caveman_code__", "mcp__t3_code__"],
+  "claude-agent": ["mcp__ferryman-code__", "mcp__t3-code__"],
+  codex: ["ferryman-code.", "t3-code."],
+  ferryman: ["mcp__caveman_code__", "mcp__t3_code__"],
 };
 const ANY_RUNTIME_TOOL_PREFIX = Object.values(RUNTIME_TOOL_PREFIXES).flat();
 /** The runtime's own tool a call names, as `engine` names it; undefined for every other tool. */
 export const runtimeTool = (name: string, engine?: string): string | undefined => {
   const prefix = ((engine === undefined ? undefined : RUNTIME_TOOL_PREFIXES[engine]) ?? ANY_RUNTIME_TOOL_PREFIX).find((p) => name.startsWith(p));
-  return prefix === undefined ? undefined : (resolveCavemanMcpToolId(name) ?? name.slice(prefix.length));
+  return prefix === undefined ? undefined : (resolveFerrymanMcpToolId(name) ?? name.slice(prefix.length));
 };
 /** The runtime server's tools that bring outside content: its browser (preview_*) and pull-request reads. */
 const RUNTIME_OUTSIDE = /^(?:preview_|list_thread_pull_requests$|read_pull_request_guide$)/;
@@ -227,7 +227,7 @@ const threadIdsIn = (result: unknown) => [...(JSON.stringify(result ?? null) ?? 
 /**
  * Does a tool call bring outside content into the session (docs/memory.md "What
  * taints a session")? Web and browser tools; every MCP server's tools, named
- * `mcp__<server>__<tool>` (Claude Agent, the Caveman engine) or
+ * `mcp__<server>__<tool>` (Claude Agent, the Ferryman engine) or
  * `<server>.<tool>` (Codex), but the runtime's own (RUNTIME_TOOL_PREFIXES).
  */
 export const taints = (tool: { readonly kind: string; readonly name: string }, engine?: string): boolean => {
@@ -472,7 +472,7 @@ export const make = (options: MakeOptions) =>
         }
         const brief = lines.length === 0 ? "" : `<memory>\nWhat the person told you to keep (their user/ notes; memory_sql has the rest):\n${lines.join("\n")}\n</memory>`;
         const ctx = { kind: "live", session: `session:${threadId}`, repoId: "", knownRepos: [], teamStores: [], userMessages: [], brokerSecrets: [], instructionFiles: "" } satisfies RenderContext;
-        const entry = { threadId, engine: "caveman" as const, subagent: false, copyDir: "", brief, copy: undefined, ctx, record, store };
+        const entry = { threadId, engine: "ferryman" as const, subagent: false, copyDir: "", brief, copy: undefined, ctx, record, store };
         threads.set(threadId, entry);
         return entry;
       });
@@ -543,7 +543,7 @@ export const make = (options: MakeOptions) =>
             engine,
             subagent,
             copyDir,
-            brief: SUBAGENT_POINTER(engine === "caveman" ? MEMORY_ROOT : copyDir),
+            brief: SUBAGENT_POINTER(engine === "ferryman" ? MEMORY_ROOT : copyDir),
             copy: undefined,
             ctx: undefined as unknown as RenderContext,
             record,
@@ -565,9 +565,9 @@ export const make = (options: MakeOptions) =>
             .map((s) => s.text)
             .join("\n"),
           fileExists: (relative) => fs.existsSync(path.join(worktree, relative)),
-          // The Caveman engine maps MEMORY_ROOT to the copy, so its chats on a repo share the brief's bytes; the others need the real path.
-          copyLabel: engine === "caveman" ? MEMORY_ROOT : copyDir,
-          engine: engine === "claude" ? "claude" : engine === "codex" ? "codex" : "caveman",
+          // The Ferryman engine maps MEMORY_ROOT to the copy, so its chats on a repo share the brief's bytes; the others need the real path.
+          copyLabel: engine === "ferryman" ? MEMORY_ROOT : copyDir,
+          engine: engine === "claude" ? "claude" : engine === "codex" ? "codex" : "ferryman",
         };
         const forkFrom = record.session.forked_from ? (yield* sessions.getBySession(record.session.forked_from.session_id))?.internal.threadId : undefined;
         const copy = startSession(store, ctx, copyDir, forkFrom === undefined ? undefined : `session:${forkFrom}`);
@@ -892,7 +892,7 @@ export const make = (options: MakeOptions) =>
       Effect.sync(() => {
         const refused = refusals.get(threadId);
         refusals.delete(threadId);
-        return refused && `[Caveman Code] Not saved to memory, and put back at the turn's end: ${refused.join("; ")}.`;
+        return refused && `[Ferryman Code] Not saved to memory, and put back at the turn's end: ${refused.join("; ")}.`;
       });
     const codex = (threadId: string) =>
       thread(threadId).pipe(
@@ -922,8 +922,8 @@ export const make = (options: MakeOptions) =>
         ),
       );
 
-    /** The Caveman engine's tool results (its tools under Claude's names) as pushes: reads, edits, and a command's reads or failure. */
-    const cavemanNote = (threadId: string, worktree: string) => async (tool: string, input: unknown, output: unknown) => {
+    /** The Ferryman engine's tool results (its tools under Claude's names) as pushes: reads, edits, and a command's reads or failure. */
+    const ferrymanNote = (threadId: string, worktree: string) => async (tool: string, input: unknown, output: unknown) => {
       if (typeof output !== "string") return undefined;
       const name = claudeToolName(tool);
       const fields = (input ?? {}) as Record<string, unknown>;
@@ -935,11 +935,11 @@ export const make = (options: MakeOptions) =>
       for (const event of events) texts.push(await runPromise(push(threadId, "session", event)));
       return joinNotes(texts);
     };
-    const caveman = (threadId: string) =>
+    const ferryman = (threadId: string) =>
       thread(threadId).pipe(
         Effect.map((entry) => {
           if (entry === undefined) return undefined;
-          const postToolUse = cavemanNote(threadId, entry.record.internal.worktreePath ?? entry.record.internal.repoPath ?? process.cwd());
+          const postToolUse = ferrymanNote(threadId, entry.record.internal.worktreePath ?? entry.record.internal.repoPath ?? process.cwd());
           return entry.subagent
             ? { dir: entry.copyDir, postToolUse }
             : { dir: entry.copyDir, onWrite: (event: AbsoluteCopyEvent) => runSync(ingestEvent(threadId, event)), postToolUse };
@@ -1222,7 +1222,7 @@ export const make = (options: MakeOptions) =>
       brief,
       claude,
       codex,
-      caveman,
+      ferryman,
       prompt: (threadId, text) =>
         Effect.gen(function* () {
           const notes = yield* push(threadId, "session", { kind: "prompt", text });

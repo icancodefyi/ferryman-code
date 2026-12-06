@@ -148,7 +148,7 @@ export const planConnected = (engine: Pick<EngineDescriptor, "id" | "auth">): bo
  * - `connect`: no login of its own here and none connected: a row of its own offers it;
  * - `off`: the admin turned the kind off;
  * - `manage`: a Cloud computer, which takes no sign-in;
- * - undefined: nothing to offer (not signed in to Caveman, another engine, or already connected).
+ * - undefined: nothing to offer (not signed in to Ferryman, another engine, or already connected).
  */
 export function planOffer(
   engine: Pick<EngineDescriptor, "id" | "auth">,
@@ -190,7 +190,7 @@ export const connectingLine = (here: string = thisComputer) =>
  * An agent's status and its one button, from what the computer reports (EngineDescriptor.auth): a sign-in in
  * progress first, then the plan or key that needs the person (ended, ending within the week, used up, turned off),
  * then where what it runs on works. `canConnect`: this window can start a plan's sign-in (the Mac's own, signed in to
- * Caveman); where it cannot, no button that would be refused is offered.
+ * Ferryman); where it cannot, no button that would be refused is offered.
  */
 export function agentStatus(
   engine: Pick<EngineDescriptor, "id" | "auth">,

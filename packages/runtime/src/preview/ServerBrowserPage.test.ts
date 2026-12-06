@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { presentAsChrome } from "./ServerBrowserContexts.ts";
 import * as ServerBrowserPage from "./ServerBrowserPage.ts";
 
-// The headless shell is a host prerequisite (`caveman-runtime browser setup`, or
+// The headless shell is a host prerequisite (`ferryman-runtime browser setup`, or
 // `playwright-core install chromium-headless-shell`); without it this suite is
 // skipped, not passed.
 describe.skipIf(!NodeFS.existsSync(chromium.executablePath()))("server browser element refs", () => {

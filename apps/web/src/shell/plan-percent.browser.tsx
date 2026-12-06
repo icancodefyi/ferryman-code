@@ -224,7 +224,7 @@ const FREE = credits("free", [], {
 });
 const account: AccountSummary = {
   signed_in: true,
-  email: "ada@caveman.test",
+  email: "ada@ferryman.test",
   role: "owner",
   organization_name: "Analytical Engines",
   credits: FREE,

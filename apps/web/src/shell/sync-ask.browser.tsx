@@ -84,12 +84,12 @@ const CASES: Record<string, Case> = {
 const picked = CASES[view] ?? CASES.ask!;
 
 // No first-run flag: an installation from before it, whose chats let it skip the first run, is asked too.
-localStorage.removeItem("caveman.firstRunDone");
-localStorage.removeItem("caveman.tourPending");
-if (picked.said) localStorage.setItem("caveman.syncAsk", picked.said);
-else localStorage.removeItem("caveman.syncAsk");
-if (picked.card) localStorage.setItem("caveman.gettingStarted", picked.card);
-else localStorage.removeItem("caveman.gettingStarted");
+localStorage.removeItem("ferryman.firstRunDone");
+localStorage.removeItem("ferryman.tourPending");
+if (picked.said) localStorage.setItem("ferryman.syncAsk", picked.said);
+else localStorage.removeItem("ferryman.syncAsk");
+if (picked.card) localStorage.setItem("ferryman.gettingStarted", picked.card);
+else localStorage.removeItem("ferryman.gettingStarted");
 
 let synced = false;
 const changed = new Set<(status: CloudStatus) => void>();
@@ -144,8 +144,8 @@ const client = {
 } as unknown as Client;
 
 const ENGINE = {
-  id: "caveman",
-  label: "Caveman",
+  id: "ferryman",
+  label: "Ferryman",
   capabilities: {},
   models: [{ id: "auto", label: "Auto", efforts: [] }],
   auth: { state: "signed_out", accounts: [] },

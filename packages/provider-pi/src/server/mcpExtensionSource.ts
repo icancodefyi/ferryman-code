@@ -3,15 +3,15 @@
  * Do not import t3code modules from the string body. The Pi process resolves
  * `@earendil-works/pi-coding-agent` and `typebox` from the user's pi install.
  */
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@ferryman/engine-core/server/runtimeInstructions";
 
-export const PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME = "pi-caveman-mcp-extension.ts";
+export const PI_FERRYMAN_CODE_MCP_EXTENSION_FILENAME = "pi-ferryman-mcp-extension.ts";
 
-export const CAVEMAN_CODE_MCP_URL_ENV = "CAVEMAN_CODE_MCP_URL";
-export const CAVEMAN_CODE_MCP_BEARER_ENV = "CAVEMAN_CODE_MCP_BEARER_TOKEN";
-export const CAVEMAN_CODE_PI_RUNTIME_MODE_ENV = "CAVEMAN_CODE_PI_RUNTIME_MODE";
-export const CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV = "CAVEMAN_CODE_PI_MCP_EXTENSION_PATH";
+export const FERRYMAN_CODE_MCP_URL_ENV = "FERRYMAN_CODE_MCP_URL";
+export const FERRYMAN_CODE_MCP_BEARER_ENV = "FERRYMAN_CODE_MCP_BEARER_TOKEN";
+export const FERRYMAN_CODE_PI_RUNTIME_MODE_ENV = "FERRYMAN_CODE_PI_RUNTIME_MODE";
+export const FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV = "FERRYMAN_CODE_PI_MCP_EXTENSION_PATH";
 
 /**
  * Pi tools whose confirmations the bridge raises as file-change approvals.
@@ -19,17 +19,17 @@ export const CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV = "CAVEMAN_CODE_PI_MCP_EXTEN
  */
 export const PI_FILE_CHANGE_TOOLS = ["edit", "write"] as const;
 
-export const PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE = `\
+export const PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE = `\
 import { stripFrontmatter, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { Type } from "typebox";
 
-const URL_ENV = ${JSON.stringify(CAVEMAN_CODE_MCP_URL_ENV)};
-const TOKEN_ENV = ${JSON.stringify(CAVEMAN_CODE_MCP_BEARER_ENV)};
-const RUNTIME_MODE_ENV = ${JSON.stringify(CAVEMAN_CODE_PI_RUNTIME_MODE_ENV)};
-const EXTENSION_PATH_ENV = ${JSON.stringify(CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV)};
-const ORCHESTRATION_INSTRUCTIONS = ${JSON.stringify(CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim())};
+const URL_ENV = ${JSON.stringify(FERRYMAN_CODE_MCP_URL_ENV)};
+const TOKEN_ENV = ${JSON.stringify(FERRYMAN_CODE_MCP_BEARER_ENV)};
+const RUNTIME_MODE_ENV = ${JSON.stringify(FERRYMAN_CODE_PI_RUNTIME_MODE_ENV)};
+const EXTENSION_PATH_ENV = ${JSON.stringify(FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV)};
+const ORCHESTRATION_INSTRUCTIONS = ${JSON.stringify(FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim())};
 const PULL_REQUEST_INSTRUCTIONS = ${JSON.stringify(PULL_REQUEST_LINKING_INSTRUCTIONS.trim())};
 const PROTOCOL = "2025-06-18";
 const READ_ONLY_TOOLS = new Set(["read", "grep", "find", "ls"]);
@@ -223,7 +223,7 @@ function createMcpClient(endpoint: string, token: string) {
         {
           protocolVersion: PROTOCOL,
           capabilities: {},
-          clientInfo: { name: "caveman-code-pi-mcp", version: "1.0.0" },
+          clientInfo: { name: "ferryman-code-pi-mcp", version: "1.0.0" },
         },
         signal,
       );
@@ -249,7 +249,7 @@ function createMcpClient(endpoint: string, token: string) {
   };
 }
 
-export default async function cavemanMcpExtension(pi: ExtensionAPI) {
+export default async function ferrymanMcpExtension(pi: ExtensionAPI) {
   // RPC has no trust prompt, so Pi skips an untrusted folder's protected resources. Session
   // replacement reruns this factory without project_trust, and the app drops notices outside a turn,
   // so check each session's first turn. An explicit --no-approve is deliberate and stays quiet.
@@ -261,7 +261,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
     if (typeof ctx.isProjectTrusted !== "function") return;
     if (ctx.isProjectTrusted() || process.argv.some((arg) => arg === "--no-approve" || arg === "-na")) return;
     ctx.ui.notify(
-      \`Pi did not load project settings, extensions, skills, prompts, MCP servers or system prompt files for \${ctx.cwd} because the folder is not trusted. To load them, run the configured Pi binary there with the same PI_CODING_AGENT_DIR (if set), trust the folder or its parent with /trust, then start a new thread in that same worktree. To trust every project, add --approve to Pi's launch arguments in Caveman Code settings; to keep them off without this notice, add --no-approve.\`,
+      \`Pi did not load project settings, extensions, skills, prompts, MCP servers or system prompt files for \${ctx.cwd} because the folder is not trusted. To load them, run the configured Pi binary there with the same PI_CODING_AGENT_DIR (if set), trust the folder or its parent with /trust, then start a new thread in that same worktree. To trust every project, add --approve to Pi's launch arguments in Ferryman Code settings; to keep them off without this notice, add --no-approve.\`,
       "warning",
     );
   });
@@ -319,7 +319,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
     if (changed) return replacement;
   });
 
-  // Pi deliberately leaves permission policy to extensions. Caveman Code's injected
+  // Pi deliberately leaves permission policy to extensions. Ferryman Code's injected
   // bridge uses Pi's public blocking tool hook so the shared runtime modes
   // keep their normal meaning without replacing or shadowing Pi's runtime.
   // Only Pi's own search is known to be read-only. An extension that replaces
@@ -333,7 +333,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
     const extensionPath = env(EXTENSION_PATH_ENV);
     if (extensionPath === undefined || !readOnlyMcpTools.has(name) || typeof pi.getAllTools !== "function") return false;
     // A user extension may own the same name. Only our registered HTTP bridge
-    // may inherit the canonical Caveman Code server's read-only annotation.
+    // may inherit the canonical Ferryman Code server's read-only annotation.
     return pi.getAllTools().some((tool) => tool.name === name &&
       typeof tool.sourceInfo?.path === "string" &&
       NodePath.resolve(tool.sourceInfo.path) === NodePath.resolve(extensionPath));
@@ -354,7 +354,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
       { signal: ctx.signal },
     );
     if (!approved) {
-      return { block: true, reason: \`\${event.toolName} was declined in Caveman Code.\` };
+      return { block: true, reason: \`\${event.toolName} was declined in Ferryman Code.\` };
     }
   });
 
@@ -362,14 +362,14 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
   // Read once, then out of the environment: Pi's bash tool and every process it starts
   // inherit process.env, and this bearer is the runtime's. A reload of the extension in the
   // same Pi process finds it on globalThis.
-  const bearer = globalThis as { __cavemanCodeMcpBearer?: string };
-  const token = bearer.__cavemanCodeMcpBearer ?? env(TOKEN_ENV);
-  bearer.__cavemanCodeMcpBearer = token;
+  const bearer = globalThis as { __ferrymanCodeMcpBearer?: string };
+  const token = bearer.__ferrymanCodeMcpBearer ?? env(TOKEN_ENV);
+  bearer.__ferrymanCodeMcpBearer = token;
   delete process.env[TOKEN_ENV];
   if (endpoint === undefined || token === undefined) {
     pi.on("session_start", async (_event, ctx) => {
       ctx.ui.notify(
-        "caveman-code MCP unavailable: CAVEMAN_CODE_MCP_URL or CAVEMAN_CODE_MCP_BEARER_TOKEN is missing.",
+        "ferryman-code MCP unavailable: FERRYMAN_CODE_MCP_URL or FERRYMAN_CODE_MCP_BEARER_TOKEN is missing.",
         "warning",
       );
     });
@@ -389,7 +389,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
   const registerTools = () => {
     // Preserve public names for saved loadouts and tool selectors. Hidden
     // canonical names reserve ownership against Pi's configured MCP servers.
-    const prefixes = supportsExposure ? ["mcp__caveman-code__", "mcp__caveman_code__"] : ["mcp__caveman-code__"];
+    const prefixes = supportsExposure ? ["mcp__ferryman-code__", "mcp__caveman_code__"] : ["mcp__ferryman-code__"];
     readOnlyMcpTools.clear();
     for (const tool of catalog) {
       const name = tool.name;
@@ -412,12 +412,12 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
             );
             const content = mcpModelContent(result);
             if (isMcpToolError(result) && !content.some((part) => part.type === "text" && part.text.length > 0)) {
-              content.push({ type: "text", text: "MCP tool caveman-code/" + name + " returned an error" });
+              content.push({ type: "text", text: "MCP tool ferryman-code/" + name + " returned an error" });
             }
             return {
               content,
               structuredContent: mcpScriptResult(result),
-              details: { server: "caveman-code", tool: name },
+              details: { server: "ferryman-code", tool: name },
               ...(isMcpToolError(result) ? { isError: true } : {}),
             };
           },
@@ -442,7 +442,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
   };
 
   // CLI extensions load before builtins, and Pi keeps the first registration
-  // of a tool name. Register now so the bridge owns the Caveman Code namespace even when
+  // of a tool name. Register now so the bridge owns the Ferryman Code namespace even when
   // mcp.json configures it; retry a failed connection at session_start.
   await ensureStarted().catch(() => undefined);
 
@@ -455,12 +455,12 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
     if (exposureChanged) registerTools();
     const active = pi.getActiveTools();
     // Completion gateways can silently drop calls to undeclared tools named
-    // in history or guidance. Eagerly load Caveman Code schemas, including after tree
+    // in history or guidance. Eagerly load Ferryman Code schemas, including after tree
     // restores, while retaining deferred exposure for Pi's allowlist rules.
     // Pi still applies --tools/--exclude-tools to this active loadout.
     const required = [
       ...(hasToolSearch ? ["tool_search"] : []),
-      ...(ctx.model?.api === "openai-completions" ? catalog.map((tool) => "mcp__caveman-code__" + tool.name) : []),
+      ...(ctx.model?.api === "openai-completions" ? catalog.map((tool) => "mcp__ferryman-code__" + tool.name) : []),
     ];
     const missing = required.filter((name) => !active.includes(name));
     if (missing.length > 0) pi.setActiveTools([...active, ...missing]);
@@ -475,7 +475,7 @@ export default async function cavemanMcpExtension(pi: ExtensionAPI) {
       await ensureStarted();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      ctx.ui.notify(\`caveman-code MCP unavailable: \${message}\`, "warning");
+      ctx.ui.notify(\`ferryman-code MCP unavailable: \${message}\`, "warning");
     }
   });
 

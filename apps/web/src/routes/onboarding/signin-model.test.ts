@@ -17,23 +17,23 @@ test("an account with a live enrollment is signed in, and its computer has nothi
   expect(registrationProblem(live)).toBeNull();
 });
 
-test("an account Caveman kept without registering this computer is signed in, with the reason beside it", () => {
+test("an account Ferryman kept without registering this computer is signed in, with the reason beside it", () => {
   const refused = status({
     account,
     signin_error:
-      "Your role in your Caveman organization cannot turn on remote control (Engineer, Admin or Owner can).",
+      "Your role in your Ferryman organization cannot turn on remote control (Engineer, Admin or Owner can).",
   });
   expect(signedInAccount(refused)).toEqual(account);
   expect(registrationProblem(refused)).toBe(
-    "Your role in your Caveman organization cannot turn on remote control (Engineer, Admin or Owner can).",
+    "Your role in your Ferryman organization cannot turn on remote control (Engineer, Admin or Owner can).",
   );
   // After a restart the reason is gone but the account is kept: the line still says Remote control is off.
   expect(registrationProblem(status({ account }))).toBe(
-    "Remote control is off because Caveman did not register this computer.",
+    "Remote control is off because Ferryman did not register this computer.",
   );
 });
 
-test("nobody is signed in without an account, while a sign-in waits for approval, or when Caveman refused this computer", () => {
+test("nobody is signed in without an account, while a sign-in waits for approval, or when Ferryman refused this computer", () => {
   expect(signedInAccount(null)).toBeNull();
   expect(signedInAccount(status({}))).toBeNull();
   expect(signedInAccount(status({ state: "not_enrolled", signin }))).toBeNull();

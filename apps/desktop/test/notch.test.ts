@@ -99,7 +99,7 @@ const open = (
 ) => {
   const logs: string[] = [];
   const notch = new NotchWindow(
-    "relay-code://app/notch.html",
+    "ferryman-code://app/notch.html",
     "/notch-preload.cjs",
     (line) => logs.push(line),
     () => undefined,

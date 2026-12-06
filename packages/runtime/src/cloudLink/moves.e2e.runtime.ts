@@ -1,8 +1,8 @@
 // Test-only: one runtime process for moves.e2e.test.ts, the real runtime with
-// the real Caveman engine on a scripted model (no network, no paid call), as
+// the real Ferryman engine on a scripted model (no network, no paid call), as
 // This Mac (MOVES_ROLE=mac: enrolled with MOVES_BEARER) or as a Cloud
-// computer's runtime (MOVES_ROLE=cloud: CAVEMAN_CLOUD_LINK_DIR and
-// CAVEMAN_WORKSPACE_ROOT set, as the computers service sets them). Writes
+// computer's runtime (MOVES_ROLE=cloud: FERRYMAN_CLOUD_LINK_DIR and
+// FERRYMAN_WORKSPACE_ROOT set, as the computers service sets them). Writes
 // {url, token, stateDir} to MOVES_OUT once it serves, and runs until killed.
 //
 // The model answers each turn with every user message it was given, so a test
@@ -31,8 +31,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@ferryman/provider-caveman/testing";
+import { FERRYMAN_PROVIDER, FerrymanAdapterV2Driver, makeFerrymanAdapterV2 } from "@ferryman/provider-ferryman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@ferryman/provider-ferryman/testing";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
@@ -47,7 +47,7 @@ const out = process.env.MOVES_OUT!;
 /**
  * The text of each user message in the conversation the model was given. The runtime's note carrying on a stopped
  * turn quotes what the person asked: when the conversation already holds that message (the engine kept it as the turn
- * was cut, as the Caveman harness does), the quote is the same message, heard once.
+ * was cut, as the Ferryman harness does), the quote is the same message, heard once.
  */
 const asked = (context: ModelContext) => {
   const heard: Array<string> = [];
@@ -55,7 +55,7 @@ const asked = (context: ModelContext) => {
     if (m.role !== "user") continue;
     const text = typeof m.content === "string" ? m.content : m.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("");
     const words = /\b(?:ask|hang|slow|approve|crash|burst|peek)\b[^\n]*/i.exec(text)?.[0]?.trim();
-    if (!words || (text.startsWith("[Caveman Code]") && heard.at(-1) === words)) continue;
+    if (!words || (text.startsWith("[Ferryman Code]") && heard.at(-1) === words)) continue;
     heard.push(words);
   }
   return heard;
@@ -63,11 +63,11 @@ const asked = (context: ModelContext) => {
 
 const streamFn = ((model: { api: string; provider: string; id: string }, context: ModelContext, options?: { signal?: AbortSignal }) => {
   const heard = asked(context);
-  // The runtime's own note carrying on a stopped turn ("[Caveman Code] ..."): a model told which tools already ran
+  // The runtime's own note carrying on a stopped turn ("[Ferryman Code] ..."): a model told which tools already ran
   // does not run them again, and the turn it carries on is answered, never left hanging.
   const lastUser = context.messages.findLast((m) => m.role === "user");
   const lastText = lastUser === undefined ? "" : typeof lastUser.content === "string" ? lastUser.content : lastUser.content.flatMap((c) => (c.type === "text" ? [c.text] : [])).join("");
-  const note = lastText.startsWith("[Caveman Code]");
+  const note = lastText.startsWith("[Ferryman Code]");
   const message: AssistantMessage = {
     role: "assistant",
     content: [{ type: "text", text: `heard: ${heard.join(" | ")} (on ${process.env.MOVES_NAME ?? role})` }],
@@ -154,14 +154,14 @@ const agentsKey = process.env.MOVES_AGENTS_KEY_FILE ? fs.readFileSync(process.en
 const config = { ...(await makeConfig()), ...(agentsKey === undefined ? {} : { agentsKey }) };
 if (role === "mac") await enroll({ dir: linkDirOf(config.stateDir), cloudUrl: process.env.MOVES_CLOUD_URL!, bearer: process.env.MOVES_BEARER!, name: process.env.MOVES_NAME ?? "Moves Mac" });
 const host = Layer.succeedContext(await Effect.runPromise(Effect.scoped(Layer.build(TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer))))));
-const scripted: typeof CavemanAdapterV2Driver = {
-  ...CavemanAdapterV2Driver,
+const scripted: typeof FerrymanAdapterV2Driver = {
+  ...FerrymanAdapterV2Driver,
   create: (input) =>
-    makeCavemanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
+    makeFerrymanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
 };
 const registry = ProviderAdapterRegistry.layerFromDrivers({
   drivers: [scripted],
-  configMap: { [ProviderInstanceId.make("caveman")]: { driver: CAVEMAN_PROVIDER, config: { optimization: "off" } } },
+  configMap: { [ProviderInstanceId.make("ferryman")]: { driver: FERRYMAN_PROVIDER, config: { optimization: "off" } } },
 }).pipe(Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)), Layer.orDie);
 const runtime = await startRuntime(config, "fake-claude", undefined, { provide: host, registry });
 fs.mkdirSync(path.dirname(out), { recursive: true });

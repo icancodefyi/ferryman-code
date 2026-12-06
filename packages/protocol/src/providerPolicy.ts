@@ -35,7 +35,7 @@ export const DEFAULT_RUNTIME_MODE: RuntimeMode = "full-access";
 
 /** grill: the agent interviews the user, one round of questions at a time, before anything is built. */
 export const ProviderInteractionModeLiteral = Schema.Literals(["default", "grill"]);
-// Caveman Code has no plan mode. Event logs and projections written before
+// Ferryman Code has no plan mode. Event logs and projections written before
 // grill mode still hold T3's "plan"; it reads as "default".
 export const ProviderInteractionMode = Schema.Literals(["default", "grill", "plan"]).pipe(
   Schema.decodeTo(

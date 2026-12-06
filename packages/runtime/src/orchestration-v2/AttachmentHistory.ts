@@ -51,7 +51,7 @@ export class PendingTranscriptAttachments extends Context.Service<
       unknown
     >;
   }
->()("caveman/orchestration-v2/PendingTranscriptAttachments") {}
+>()("ferryman/orchestration-v2/PendingTranscriptAttachments") {}
 
 /**
  * For a database that holds no migrated thread (the replay test harness, which may not reach the

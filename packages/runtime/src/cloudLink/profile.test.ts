@@ -59,7 +59,7 @@ test("C1: items Cloud refuses are left out with a reason; the rest still syncs",
   }
   expect(items.find((i) => i.kind === "marketplace")).toMatchObject({ cloud: "skipped", reason: "it is not checked out at a commit yet" });
   expect(reason("server", "long")).toMatchObject({ cloud: "skipped", reason: "an argument is over 4 KiB" });
-  expect(reason("server", "context7")).toMatchObject({ cloud: "skipped", reason: "Caveman Cloud does not take its header CONTEXT7_API_KEY yet, so it stays on This Mac" });
+  expect(reason("server", "context7")).toMatchObject({ cloud: "skipped", reason: "Ferryman Cloud does not take its header CONTEXT7_API_KEY yet, so it stays on This Mac" });
   // C9: a Homebrew npx goes as `npx`, which the image has.
   expect(profile.plugins.servers).toEqual([expect.objectContaining({ name: "brew", command: "npx", cloud: "runs" })]);
 });
@@ -164,7 +164,7 @@ test.skipIf(process.platform === "win32")("H08: a 0755 text helper runs from the
   put(home, ".claude/skills/launch/deploy.pem", "-----BEGIN-----\n", 0o600);
   const { profile, items } = buildProfile({ plugins: plugins(), homes: homesOf(home), home, scrubber: createScrubber([]), spacesDir: path.join(home, "spaces") });
   const launch = profile.skills.find((s) => s.name === "launch")!;
-  expect(JSON.parse(launch.files.find((f) => f.path === ".caveman-skill.json")!.content)).toEqual({ executable: ["scripts/check.sh"] });
+  expect(JSON.parse(launch.files.find((f) => f.path === ".ferryman-skill.json")!.content)).toEqual({ executable: ["scripts/check.sh"] });
   expect(launch.files.map((f) => f.path)).not.toEqual(expect.arrayContaining(["bin/tool", "deploy.pem"]));
   // Each omitted file is named with its reason.
   expect(items.find((i) => i.kind === "skill" && i.id === "launch")).toMatchObject({ cloud: "runs", reason: "left out: bin/tool (a binary file: only text syncs), deploy.pem (a key or env file)" });
@@ -177,7 +177,7 @@ test.skipIf(process.platform === "win32")("H08: a 0755 text helper runs from the
   expect(mode("templates/hook.sh")).toBe(0o644);
   expect(mode("notes.txt")).toBe(0o644);
   expect(mode("SKILL.md")).toBe(0o644);
-  expect(fs.existsSync(path.join(applied, ".caveman-skill.json"))).toBe(false);
+  expect(fs.existsSync(path.join(applied, ".ferryman-skill.json"))).toBe(false);
   // Run as the skill's instructions say, from the synced layout.
   expect(spawnSync(path.join(applied, "scripts/check.sh"), { encoding: "utf8" }).stdout).toBe("skill-ok\n");
   expect(spawnSync(path.join(applied, "templates/hook.sh")).error).toMatchObject({ code: "EACCES" });
@@ -194,7 +194,7 @@ test("H08: a computer makes executable only the text helpers a manifest names, w
         { path: "run.sh", content: "#!/bin/sh\necho ok\n" },
         { path: "data.txt", content: "no shebang" },
         { path: "secret.key", content: "#!/bin/sh\n" },
-        { path: ".caveman-skill.json", content: JSON.stringify({ executable: ["run.sh", "data.txt", "secret.key", "../escape.sh", "missing.sh", 7] }) },
+        { path: ".ferryman-skill.json", content: JSON.stringify({ executable: ["run.sh", "data.txt", "secret.key", "../escape.sh", "missing.sh", 7] }) },
       ],
     },
   ]);
@@ -211,7 +211,7 @@ test("H08: a computer makes executable only the text helpers a manifest names, w
 test.skipIf(process.platform === "win32")("H08: a generation an older runtime wrote for the same profile is written again, with modes", () => {
   const dir = path.join(tmp(), "profile-skills");
   const skills: Profile["skills"] = [
-    { name: "s", source: "claude-home", files: [{ path: "SKILL.md", content: "x" }, { path: "run.sh", content: "#!/bin/sh\n" }, { path: ".caveman-skill.json", content: JSON.stringify({ executable: ["run.sh"] }) }] },
+    { name: "s", source: "claude-home", files: [{ path: "SKILL.md", content: "x" }, { path: "run.sh", content: "#!/bin/sh\n" }, { path: ".ferryman-skill.json", content: JSON.stringify({ executable: ["run.sh"] }) }] },
   ];
   // What a runtime before modes wrote: every file 0644, the manifest on disk, under its digest of the same skills.
   const old = `gen-${createHash("sha256").update(canonicalJson(skills.map((s) => ({ name: s.name, files: s.files })))).digest("hex").slice(0, 16)}`;
@@ -220,16 +220,16 @@ test.skipIf(process.platform === "win32")("H08: a generation an older runtime wr
   writeProfileSkills(dir, skills);
   expect(fs.readlinkSync(path.join(dir, "current"))).not.toBe(old);
   expect(fs.statSync(path.join(dir, "current", "s", "run.sh")).mode & 0o777).toBe(0o755);
-  expect(fs.existsSync(path.join(dir, "current", "s", ".caveman-skill.json"))).toBe(false);
+  expect(fs.existsSync(path.join(dir, "current", "s", ".ferryman-skill.json"))).toBe(false);
 });
 
 test("H08: a skill's own file at the manifest's name is left out, never sent twice", () => {
   const home = tmp();
   put(home, ".claude/skills/own/SKILL.md", "x");
-  put(home, ".claude/skills/own/.caveman-skill.json", JSON.stringify({ executable: ["SKILL.md"] }));
+  put(home, ".claude/skills/own/.ferryman-skill.json", JSON.stringify({ executable: ["SKILL.md"] }));
   const { profile, items } = buildProfile({ plugins: plugins(), homes: homesOf(home), home, scrubber: createScrubber([]), spacesDir: path.join(home, "spaces") });
   expect(profile.skills.find((s) => s.name === "own")!.files.map((f) => f.path)).toEqual(["SKILL.md"]);
-  expect(items.find((i) => i.id === "own")?.reason).toBe("left out: .caveman-skill.json (Caveman Code keeps that name for itself)");
+  expect(items.find((i) => i.id === "own")?.reason).toBe("left out: .ferryman-skill.json (Ferryman Code keeps that name for itself)");
 });
 
 test.skipIf(process.platform === "win32")("H09: same-named skills with other files each say what happens; one real folder or the same files is one skill", () => {

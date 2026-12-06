@@ -1,7 +1,7 @@
 // Calls with a Chief, any of them (docs/chief.md "Calls"): one at a time per runtime. Each call is with one Chief:
 // its transcript holds the call, its board and projects are what the voice knows, and what is said lands on its
 // board; a ring back comes from the Chief whose item it is. The client holds the voice engine's
-// connection, so the person's audio goes to the engine, never here (through Caveman Cloud's relay when Caveman
+// connection, so the person's audio goes to the engine, never here (through Ferryman Cloud's relay when Ferryman
 // credits pay, keys.ts voicePayment); every JSON message the engine sends comes here
 // (chief.voice.signal), and this is where a call is decided: what the person said, what goes to the Chief as a
 // note (their words only, never the voice's), what the voice says back as the Chief's work lands, the board it
@@ -124,7 +124,7 @@ export interface VoiceDeps {
      */
     readonly takes: Effect.Effect<void, Error>;
   };
-  /** Caveman credits, which pay when there is no key of the person's own (keys.ts voicePayment); absent while they are off. */
+  /** Ferryman credits, which pay when there is no key of the person's own (keys.ts voicePayment); absent while they are off. */
   readonly credits: Effect.Effect<VoiceCreditsState>;
   /** A spend row for the Chief: the call's minutes at what a minute cost on what paid. */
   readonly recordSpend: (record: WorkspaceRecord, usd: number, durationMs: number, paid: VoiceCredential["kind"]) => Effect.Effect<void>;
@@ -458,7 +458,7 @@ export const makeVoice = (deps: VoiceDeps) =>
             else return yield* Effect.fail(new VoiceRefused("invalid_state", `busy: on a call on ${live.call.device}`));
           }
           const payment = voicePayment(yield* storedKey, yield* deps.credits);
-          if (payment === undefined) return yield* Effect.fail(new VoiceRefused("invalid_state", `no_key: calls need a Caveman plan or credits, or a ${engine.label} key (Settings > Chief > Calls)`));
+          if (payment === undefined) return yield* Effect.fail(new VoiceRefused("invalid_state", `no_key: calls need a Ferryman plan or credits, or a ${engine.label} key (Settings > Chief > Calls)`));
           if (yield* deps.overCap) return yield* Effect.fail(new VoiceRefused("invalid_state", "cap: today's limit for the Chief is reached"));
           const credential = yield* payment.pipe(Effect.mapError(refusedBy));
           const rang = input.answer === undefined || input.chiefId !== undefined ? undefined : (yield* deps.allItems).find((i) => i.id === input.answer)?.chief_id;

@@ -200,7 +200,7 @@ function revisionOf(files: ReadonlyArray<SourceFile>, name: string): Revision {
   if (errors.length > 0) throw new Error(JSON.stringify(errors));
   const automation = checked.automations.find((a) => a.name === name)!;
   const agents = files
-    .filter((f) => f.path.startsWith(".caveman/agents/") && f.path.endsWith(".md"))
+    .filter((f) => f.path.startsWith(".ferryman/agents/") && f.path.endsWith(".md"))
     .map((f) => parseAgentFile(f, "project").agent!);
   return {
     digest: automation.digest,
@@ -223,14 +223,14 @@ const readEnv = (file: string) =>
 const own = (env: Record<string, string>) =>
   Object.fromEntries(
     [
-      "CAVEMAN_WORKSPACE_ID",
+      "FERRYMAN_WORKSPACE_ID",
       "COMPOSE_PROJECT_NAME",
       "AGENT_BROWSER_SESSION",
-      "CAVEMAN_PORT_WEB",
-      "CAVEMAN_PORT",
+      "FERRYMAN_PORT_WEB",
+      "FERRYMAN_PORT",
       "PORT",
       "TMPDIR",
-      "CAVEMAN_BROWSER_PROFILE",
+      "FERRYMAN_BROWSER_PROFILE",
       "AGENT_BROWSER_PROFILE",
       "GREETING",
     ].map((name) => [name, env[name]]),
@@ -289,7 +289,7 @@ beforeAll(async () => {
   repo = makeRepo(root, {
     "README.md": "hi\n",
     // [services] with no service run here: the workspace still gets a port for a stack it runs itself.
-    ".caveman/computer.toml": `[run]\nports = ["web"]\n[services]\npostgres = "16"\n[env]\nGREETING = "hello"\nOUT = "${out.split(path.sep).join("/")}"\n`,
+    ".ferryman/computer.toml": `[run]\nports = ["web"]\n[services]\npostgres = "16"\n[env]\nGREETING = "hello"\nOUT = "${out.split(path.sep).join("/")}"\n`,
     // What an automation's command sees; the check then holds its run open until the test lets it go.
     "probe.sh":
       'env > "$OUT/$1.env.tmp" && mv "$OUT/$1.env.tmp" "$OUT/$1.env"\nif [ "$1" = check ]; then i=0; while [ ! -f "$OUT/go" ] && [ $i -lt 600 ]; do sleep 0.2; i=$((i+1)); done; fi\n',
@@ -324,22 +324,22 @@ test("a delegated child in its lead's checkout gets the lead's variables; one wi
   const ports = leadPorts!;
   expect(Object.keys(ports)).toEqual(["web", "postgres"]);
   expect(own(leadEnv)).toEqual({
-    CAVEMAN_WORKSPACE_ID: lead.id,
+    FERRYMAN_WORKSPACE_ID: lead.id,
     COMPOSE_PROJECT_NAME: workspaceTag(lead.id),
     AGENT_BROWSER_SESSION: workspaceTag(lead.id),
-    CAVEMAN_PORT_WEB: String(ports.web),
-    CAVEMAN_PORT: String(ports.web),
+    FERRYMAN_PORT_WEB: String(ports.web),
+    FERRYMAN_PORT: String(ports.web),
     PORT: String(ports.web),
     TMPDIR: leadEnv.TMPDIR,
-    CAVEMAN_BROWSER_PROFILE: leadEnv.CAVEMAN_BROWSER_PROFILE,
-    AGENT_BROWSER_PROFILE: leadEnv.CAVEMAN_BROWSER_PROFILE,
+    FERRYMAN_BROWSER_PROFILE: leadEnv.FERRYMAN_BROWSER_PROFILE,
+    AGENT_BROWSER_PROFILE: leadEnv.FERRYMAN_BROWSER_PROFILE,
     GREETING: "hello",
   });
-  expect(leadEnv.CAVEMAN_PORT_POSTGRES).toBe(String(ports.postgres));
+  expect(leadEnv.FERRYMAN_PORT_POSTGRES).toBe(String(ports.postgres));
   expect(path.basename(leadEnv.TMPDIR!)).toBe(workspaceTag(lead.id));
   expect(
     fs.statSync(leadEnv.TMPDIR!).isDirectory() &&
-      fs.statSync(leadEnv.CAVEMAN_BROWSER_PROFILE!).isDirectory(),
+      fs.statSync(leadEnv.FERRYMAN_BROWSER_PROFILE!).isDirectory(),
   ).toBe(true);
 
   // One working copy, one environment: the child that works where its lead does gets every one of the lead's variables.
@@ -384,7 +384,7 @@ test("a delegated child in its lead's checkout gets the lead's variables; one wi
   // T3 prepares the worktree and says so on the thread (ThreadLaunchService, which this harness runs without): the
   // same command, for a worktree made here. The projector follows it onto the child's workspace.
   const worktree = path.join(root, "own-worktree");
-  git(repo, "worktree", "add", "-q", "-b", "caveman/own", worktree, "HEAD");
+  git(repo, "worktree", "add", "-q", "-b", "ferryman/own", worktree, "HEAD");
   const childThreadId = db(
     (d) =>
       d.prepare("SELECT thread_id FROM caveman_sp_workspaces WHERE id = ?").get(mine!.id) as {
@@ -397,7 +397,7 @@ test("a delegated child in its lead's checkout gets the lead's variables; one wi
       commandId: CommandId.make("test-delegate:Own:worktree"),
       threadId: ThreadId.make(childThreadId),
       worktreePath: worktree,
-      branch: "caveman/own",
+      branch: "ferryman/own",
     }),
   );
   await until(
@@ -410,15 +410,15 @@ test("a delegated child in its lead's checkout gets the lead's variables; one wi
   const minePorts = Object.fromEntries(portsOf(mine!.id).map((row) => [row.name, row.port]));
   expect(Object.keys(minePorts).sort()).toEqual(["postgres", "web"]);
   expect(own(mineEnv)).toEqual({
-    CAVEMAN_WORKSPACE_ID: mine!.id,
+    FERRYMAN_WORKSPACE_ID: mine!.id,
     COMPOSE_PROJECT_NAME: workspaceTag(mine!.id),
     AGENT_BROWSER_SESSION: workspaceTag(mine!.id),
-    CAVEMAN_PORT_WEB: String(minePorts.web),
-    CAVEMAN_PORT: String(minePorts.web),
+    FERRYMAN_PORT_WEB: String(minePorts.web),
+    FERRYMAN_PORT: String(minePorts.web),
     PORT: String(minePorts.web),
     TMPDIR: mineEnv.TMPDIR,
-    CAVEMAN_BROWSER_PROFILE: mineEnv.CAVEMAN_BROWSER_PROFILE,
-    AGENT_BROWSER_PROFILE: mineEnv.CAVEMAN_BROWSER_PROFILE,
+    FERRYMAN_BROWSER_PROFILE: mineEnv.FERRYMAN_BROWSER_PROFILE,
+    AGENT_BROWSER_PROFILE: mineEnv.FERRYMAN_BROWSER_PROFILE,
     GREETING: "hello",
   });
   // Nothing of it is the lead's.
@@ -432,7 +432,7 @@ test("a delegated child in its lead's checkout gets the lead's variables; one wi
   // Archived: what was its own goes; the lead's stays.
   await client.call("workspace.archive", { request_id: "iso-own-archive", workspace_id: mine!.id });
   expect(portsOf(mine!.id)).toEqual([]);
-  expect(fs.existsSync(mineEnv.TMPDIR!) || fs.existsSync(mineEnv.CAVEMAN_BROWSER_PROFILE!)).toBe(
+  expect(fs.existsSync(mineEnv.TMPDIR!) || fs.existsSync(mineEnv.FERRYMAN_BROWSER_PROFILE!)).toBe(
     false,
   );
   await client.call("workspace.archive", {
@@ -467,7 +467,7 @@ test("an automation run has one set of variables for its command step, its check
   const admitted = await Effect.runPromise(
     runner.admit({
       projectId: projectIdFor(repo),
-      revision: revisionOf([{ path: ".caveman/automations/probe.yaml", text: yaml }], "probe"),
+      revision: revisionOf([{ path: ".ferryman/automations/probe.yaml", text: yaml }], "probe"),
       trigger: {
         kind: "manual",
         subject: "manual:01jc8z3k5m0000000000000001",
@@ -487,18 +487,18 @@ test("an automation run has one set of variables for its command step, its check
     const ports = Object.fromEntries(portsOf(scope).map((row) => [row.name, row.port]));
     expect(Object.keys(ports).sort()).toEqual(["postgres", "web"]);
     expect(own(step)).toEqual({
-      CAVEMAN_WORKSPACE_ID: scope,
+      FERRYMAN_WORKSPACE_ID: scope,
       COMPOSE_PROJECT_NAME: workspaceTag(scope),
       AGENT_BROWSER_SESSION: workspaceTag(scope),
-      CAVEMAN_PORT_WEB: String(ports.web),
-      CAVEMAN_PORT: String(ports.web),
+      FERRYMAN_PORT_WEB: String(ports.web),
+      FERRYMAN_PORT: String(ports.web),
       PORT: String(ports.web),
       TMPDIR: step.TMPDIR,
-      CAVEMAN_BROWSER_PROFILE: step.CAVEMAN_BROWSER_PROFILE,
-      AGENT_BROWSER_PROFILE: step.CAVEMAN_BROWSER_PROFILE,
+      FERRYMAN_BROWSER_PROFILE: step.FERRYMAN_BROWSER_PROFILE,
+      AGENT_BROWSER_PROFILE: step.FERRYMAN_BROWSER_PROFILE,
       GREETING: "hello",
     });
-    expect(step.CAVEMAN_PORT_POSTGRES).toBe(String(ports.postgres));
+    expect(step.FERRYMAN_PORT_POSTGRES).toBe(String(ports.postgres));
     expect(path.basename(step.TMPDIR!)).toBe(workspaceTag(scope));
     // The check runs signed out of everything, and still in the run's own environment.
     expect(own(check)).toEqual(own(step));
@@ -521,7 +521,7 @@ test("an automation run has one set of variables for its command step, its check
     );
     expect((await Effect.runPromise(runner.get(runId)))!.status).toBe("succeeded");
     await until(() => portsOf(scope).length === 0, 30_000);
-    expect(fs.existsSync(step.TMPDIR!) || fs.existsSync(step.CAVEMAN_BROWSER_PROFILE!)).toBe(false);
+    expect(fs.existsSync(step.TMPDIR!) || fs.existsSync(step.FERRYMAN_BROWSER_PROFILE!)).toBe(false);
   } finally {
     fs.writeFileSync(path.join(out, "go"), "");
   }

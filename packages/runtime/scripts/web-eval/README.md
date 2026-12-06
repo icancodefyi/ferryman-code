@@ -1,4 +1,4 @@
-# web-eval: which search provider the Caveman engine uses first
+# web-eval: which search provider the Ferryman engine uses first
 
 The eval behind `docs/` ("Choosing the provider: the eval"). It sends
 coding queries to each search provider through the runtime's own adapter,
@@ -22,7 +22,7 @@ BRAVE_API_KEY=… PERPLEXITY_API_KEY=… EXA_API_KEY=… node scripts/web-eval/w
 | `--concurrency` | `4` | calls in flight per arm; a 429 is waited out (Retry-After, else backoff, 4 retries) |
 | `--drop-known` | off | with `ANTHROPIC_API_KEY`, asks Claude Haiku 5.5 each query without search and drops the ones it already answers; skipped cleanly without the key |
 | `--seed` | `1` | bootstrap seed |
-| `--out` | `~/.cache/caveman-web-eval` | where the JSON report goes |
+| `--out` | `~/.cache/ferryman-web-eval` | where the JSON report goes |
 
 A quick check before a full run: `--limit 20 --runs 1`. It prints a markdown
 table to stdout and writes `<out>/<timestamp>.json` (config, prices with
@@ -116,7 +116,7 @@ through Firecrawl") to read with Firecrawl Local first when it is installed.
 ```sh
 # from packages/runtime; Firecrawl Local found as the runtime finds it
 node scripts/web-eval/readers.ts --runs 2 \
-  --chrome ~/.caveman-code/tools/chrome-headless-shell/<platform>/<version>/chrome-headless-shell
+  --chrome ~/.ferryman-code/tools/chrome-headless-shell/<platform>/<version>/chrome-headless-shell
 ```
 
 | Arm | What it is |
@@ -126,6 +126,6 @@ node scripts/web-eval/readers.ts --runs 2 \
 | `chromium` | the runtime's headless Chromium, the page rendered, then the runtime's reader; only with `--chrome` |
 
 It prints a markdown table (pages read per kind, p50 and p90 latency) and
-writes every read to `~/.cache/caveman-web-eval/readers-<timestamp>.json`. The
+writes every read to `~/.cache/ferryman-web-eval/readers-<timestamp>.json`. The
 pages are live sites, so a rerun moves with them: a site that starts or stops
 blocking changes the count.

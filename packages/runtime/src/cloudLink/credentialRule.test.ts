@@ -183,7 +183,7 @@ test("before its link runs a Cloud computer asks at once, on a token minted for 
   const asked = Date.now();
   expect(await askCredentialsOutside({ linkDir, link, fetch: answering })).toBe(true);
   // It waited for the link for the whole call timeout (10 s) before it asked: every Cloud computer's start, and so
-  // every wake, took that much longer (Caveman Cloud proof `ready`, 2026-11-10).
+  // every wake, took that much longer (Ferryman Cloud proof `ready`, 2026-11-10).
   expect(Date.now() - asked).toBeLessThan(2_000);
   expect(seen).toEqual([
     { path: `/api/v1/code/runtimes/${identity.runtimeId}/token`, authorization: null },

@@ -275,7 +275,7 @@ const makeWith = (options: ReviewGuideServiceOptions) => Effect.gen(function* ()
     const shell = Option.getOrUndefined(
       yield* projects.getShell(input.projectId).pipe(Effect.orElseSucceed(() => Option.none())),
     );
-    // Caveman Code: a shell's identity is whatever enrichment had cached, absent for a moment each
+    // Ferryman Code: a shell's identity is whatever enrichment had cached, absent for a moment each
     // time that expires; it is read straight from the checkout then, as PullRequestService does.
     const project =
       shell === undefined || shell.repositoryIdentity != null || Option.isNone(identities)

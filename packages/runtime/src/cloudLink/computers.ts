@@ -1,7 +1,7 @@
-// Cloud computers from This Mac: the runtime calls Caveman Cloud's /code/runtime/* person routes
+// Cloud computers from This Mac: the runtime calls Ferryman Cloud's /code/runtime/* person routes
 // with its own runtime token, and Cloud acts as the member who signed this runtime in. The person's
-// Cloud credential never reaches the runtime or a client (Caveman Cloud
-// Caveman Cloud API, AsEnroller).
+// Cloud credential never reaches the runtime or a client (Ferryman Cloud
+// Ferryman Cloud API, AsEnroller).
 import { ruleOf } from "./credentialRule.ts";
 import { CloudError, cloudFailure, signAssertion, type Identity } from "./identity.ts";
 import type { LinkState } from "./index.ts";
@@ -145,12 +145,12 @@ const row = (c: CloudComputer): CloudComputer => ({
 export async function listCloudComputers(identity: Identity, state: LinkState, fetchImpl?: typeof fetch) {
   // Only the enroller's own: a colleague's computer is theirs to sleep (Cloud refuses it anyway).
   const out = await call<{ computers?: CloudComputer[]; cloud_computers?: boolean; caveman_on_computers?: boolean; caveman_paid?: boolean }>(identity, state, "GET", "computers?mine=true", undefined, fetchImpl);
-  // caveman: Cloud computers here run Caveman chats (preflight cavemanOnCloud); a Cloud that does not say runs none.
-  // cavemanPaid: where they pay from the person's credits, whether anything can pay now; undefined where Cloud does not say.
+  // ferryman: Cloud computers here run Ferryman chats (preflight ferrymanOnCloud); a Cloud that does not say runs none.
+  // ferrymanPaid: where they pay from the person's credits, whether anything can pay now; undefined where Cloud does not say.
   return {
     available: out.cloud_computers === true,
-    caveman: out.caveman_on_computers === true,
-    ...(typeof out.caveman_paid === "boolean" ? { cavemanPaid: out.caveman_paid } : {}),
+    ferryman: out.caveman_on_computers === true,
+    ...(typeof out.caveman_paid === "boolean" ? { ferrymanPaid: out.caveman_paid } : {}),
     computers: (out.computers ?? []).map(row),
   };
 }
@@ -201,7 +201,7 @@ export async function createCloudWorkspace(
     if (input.start !== undefined && startUnknown(error)) return place(undefined);
     throw error;
   });
-  if (!w.computer_id) throw new Error("Caveman made the workspace without a computer");
+  if (!w.computer_id) throw new Error("Ferryman made the workspace without a computer");
   const queued = w.start !== undefined && typeof w.session_id === "string" && w.session_id !== "";
   return {
     workspace_id: w.id,

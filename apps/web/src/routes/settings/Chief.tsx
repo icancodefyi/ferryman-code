@@ -114,10 +114,10 @@ function LimitRow({ id, label, description, value, suggested, min, max, onSave }
 }
 
 /** What the voice engine's row says where the runtime takes no key (state/engines.ts credentialsOutside). */
-export const VOICE_KEY_ELSEWHERE = "Calls and talk to type run on Caveman credits in Cloud. Add a voice key on your Mac (Settings > Chiefs).";
+export const VOICE_KEY_ELSEWHERE = "Calls and talk to type run on Ferryman credits in Cloud. Add a voice key on your Mac (Settings > Chiefs).";
 
 /**
- * Calls: talk to the Chief from anywhere. Who pays: Caveman credits, or the voice engine's own key, which goes first
+ * Calls: talk to the Chief from anywhere. Who pays: Ferryman credits, or the voice engine's own key, which goes first
  * when there is one (checked before it is kept, never shown again); the voice it speaks in, and whether it rings you
  * back when work you asked for on a call is ready.
  */
@@ -157,21 +157,21 @@ export function Calls() {
   return (
     <SettingsCard
       title="Calls"
-      description={`Calls and talk to type send your voice to ${voice.engine_label}${onCredits ? " through Caveman Cloud, and neither keeps any of it" : ", which keeps none of it"}.`}
+      description={`Calls and talk to type send your voice to ${voice.engine_label}${onCredits ? " through Ferryman Cloud, and neither keeps any of it" : ", which keeps none of it"}.`}
     >
       <SettingRow
         label={voice.engine_label}
         description={
           <>
             {hasKey
-              ? `${voice.key_help} Your key goes before Caveman credits.`
+              ? `${voice.key_help} Your key goes before Ferryman credits.`
               : outside
                 ? VOICE_KEY_ELSEWHERE
                 : onCredits
-                  ? `On your Caveman credits, at ${voice.engine_label}'s list price, nothing to set up. Add a ${voice.engine_label} key of your own to use it instead.`
+                  ? `On your Ferryman credits, at ${voice.engine_label}'s list price, nothing to set up. Add a ${voice.engine_label} key of your own to use it instead.`
                   : voice.credits === "unavailable"
-                    ? `Calls on Caveman credits aren't on yet. Add a ${voice.engine_label} key of your own to call now.`
-                    : `${voice.key_help} Or get a Caveman plan or credits, and calls run on them.`}
+                    ? `Calls on Ferryman credits aren't on yet. Add a ${voice.engine_label} key of your own to call now.`
+                    : `${voice.key_help} Or get a Ferryman plan or credits, and calls run on them.`}
             <span role="status" aria-live="polite" className="block text-destructive">
               {error}
             </span>
@@ -307,7 +307,7 @@ function ChiefList() {
  * desktop says at once whether macOS let it have it.
  */
 function CaptureShortcut({ value, onSave }: { value: string; onSave: (accelerator: string) => Promise<void> }) {
-  const desktop = typeof window !== "undefined" ? window.cavemanDesktop?.capture : undefined;
+  const desktop = typeof window !== "undefined" ? window.ferrymanDesktop?.capture : undefined;
   const [state, setState] = useState<CaptureShortcutState | null>(null);
   const [recording, setRecording] = useState(false);
   const [note, setNote] = useState<string | null>(null);

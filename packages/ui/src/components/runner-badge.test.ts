@@ -21,11 +21,11 @@ describe("runner identity", () => {
     expect(shortModel("Anthropic: Claude Sonnet 5", "x")).toBe("Sonnet 5");
   });
 
-  it("gives every harness its logo and accent; Caveman and ACP agents keep pixel art", () => {
+  it("gives every harness its logo and accent; Ferryman and ACP agents keep pixel art", () => {
     expect(engineBrand("claude-agent")).toBe("claude");
     expect(engineBrand("codex")).toBe("openai");
     for (const e of ["cursor", "opencode", "muse", "grok", "pi", "antigravity"]) expect(engineBrand(e)).toBe(e);
-    expect(engineBrand("caveman")).toBeUndefined();
+    expect(engineBrand("ferryman")).toBeUndefined();
     expect(engineBrand("acp:gemini")).toBeUndefined();
     expect(runnerAccent("codex")).toBe("hsl(var(--runner-codex))");
     expect(runnerAccent("acp:gemini")).toBe("hsl(var(--runner-acp))");
@@ -48,12 +48,12 @@ describe("runner identity", () => {
     const runner = { engine: "codex", engineLabel: "Codex", model: "gpt-6.1-sol", effort: "high" };
     expect(pickCopy({ ...runner, pick: { by: "auto", kind: "review", options: 7 } })).toEqual({
       label: "Auto · picked for review",
-      tip: "Caveman picked Codex · GPT-6.1 Sol from 7 connected options.",
+      tip: "Ferryman picked Codex · GPT-6.1 Sol from 7 connected options.",
     });
     // No count from the runtime: no number, never a client-side guess.
-    expect(pickCopy({ ...runner, pick: { by: "auto", kind: "review" } })?.tip).toBe("Caveman picked Codex · GPT-6.1 Sol from what you have connected.");
-    expect(pickCopy({ ...runner, pick: { by: "default", fallback: "cloud_unlinked" } })).toEqual({ label: "Auto off · not signed in", tip: "Not signed in to Caveman. Using the lead's selection." });
-    expect(pickCopy({ ...runner, pick: { by: "default", fallback: "cloud_error" } })?.label).toBe("Auto off · Caveman unreachable");
+    expect(pickCopy({ ...runner, pick: { by: "auto", kind: "review" } })?.tip).toBe("Ferryman picked Codex · GPT-6.1 Sol from what you have connected.");
+    expect(pickCopy({ ...runner, pick: { by: "default", fallback: "cloud_unlinked" } })).toEqual({ label: "Auto off · not signed in", tip: "Not signed in to Ferryman. Using the lead's selection." });
+    expect(pickCopy({ ...runner, pick: { by: "default", fallback: "cloud_error" } })?.label).toBe("Auto off · Ferryman unreachable");
     expect(pickCopy({ ...runner, pick: { by: "default", fallback: "not_paying" } })?.label).toBe("Auto off · paid plan or credits needed");
     expect(pickCopy({ ...runner, pick: { by: "default", fallback: "quota" } })?.label).toBe("Auto off · routing paused");
     expect(pickCopy({ ...runner, pick: { by: "user", kind: "general", task: "frontend_ui" } })).toEqual({

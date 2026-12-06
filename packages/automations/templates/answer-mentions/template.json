@@ -1,6 +1,6 @@
 {
-  "title": "Answer @caveman mentions",
+  "title": "Answer @ferryman mentions",
   "category": "Issues and PRs",
-  "summary": "Mention @caveman in an issue or pull request comment and get an answer that cites the code.",
+  "summary": "Mention @ferryman in an issue or pull request comment and get an answer that cites the code.",
   "scope": "project"
 }

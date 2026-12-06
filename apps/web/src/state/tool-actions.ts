@@ -48,7 +48,7 @@ const once =
 /** The runtime's own tools, each by its done line: "sent to Fix login, read Fix checkout"; more than two by their count. */
 const own: Summary = (subjects) => {
   const lines = [...new Set(subjects.filter(Boolean))].map((s) => s.charAt(0).toLowerCase() + s.slice(1));
-  return lines.length > 2 ? `used ${subjects.length} Relay tools` : lines.length === 0 ? "used a Relay tool" : lines.join(", ");
+  return lines.length > 2 ? `used ${subjects.length} Ferryman tools` : lines.length === 0 ? "used a Ferryman tool" : lines.join(", ");
 };
 /** "used Safari", "used 2 apps": each app once. */
 const apps: Summary = (subjects) => {
@@ -74,7 +74,7 @@ export const ACTIONS = {
   web_search: { verbs: ["Searching the web for", "Searched the web for"], bare: ["Searching the web", "Searched the web"], icon: "web", summary: named("searched the web for", "searched the web", "searched the web # times") },
   mcp: { verbs: ["Calling", "Called"], icon: "mcp", summary: times("called", "connector") },
   // The runtime's own tools (thread_send, delegate_task, …): the subject is the call's done line ("Sent to Fix login").
-  caveman: { verbs: ["Using", "Used"], icon: "mcp", summary: own },
+  ferryman: { verbs: ["Using", "Used"], icon: "mcp", summary: own },
   browser: { verbs: ["Browsing", "Browsed"], icon: "browser", summary: times("browsed", "page") },
   other: { verbs: ["Using", "Used"], icon: "other", summary: times("used", "tool") },
   image_generation: { bare: ["Generating image", "Generated image"], icon: "other", summary: named("generated", "generated an image", "generated # images") },
@@ -110,7 +110,7 @@ export const ACTIONS = {
   issue: { verbs: ["Checking issue", "Checked issue"], bare: ["Checking issues", "Checked issues"], icon: "web", summary: named("checked issue", "checked issues") },
   issue_open: { verbs: ["Opening issue", "Opened issue"], bare: ["Opening an issue", "Opened an issue"], icon: "web", summary: named("opened issue", "opened an issue") },
   github: { verbs: ["Calling GitHub", "Called GitHub"], icon: "web", summary: named("called GitHub", "called GitHub") },
-  // The Caveman engine's bash on a command it left running (its subject is that command).
+  // The Ferryman engine's bash on a command it left running (its subject is that command).
   "bash:read": { verbs: ["Checking", "Checked"], icon: "run", summary: times("checked", "command") },
   "bash:write": { verbs: ["Sending input to", "Sent input to"], icon: "run", summary: named("sent input to", "sent input") },
   "bash:kill": { verbs: ["Stopping", "Stopped"], icon: "run", summary: times("stopped", "command") },
@@ -198,8 +198,8 @@ export function iconOf(parts: ReadonlyArray<ToolPart>): ToolItem["icon"] {
 
 // ------------------------------------------------------------- the desktop tool
 
-/** The runtime's `desktop` tool in each engine's spelling: `mcp__caveman-code__desktop` (Claude Agent), `caveman-code.desktop` (Codex), `mcp__caveman_code__desktop` (Caveman). */
-export const isDesktopTool = (name: string): boolean => /^(?:mcp__(?:caveman|t3)[-_]code__|(?:caveman|t3)[-_]code[.:/])desktop$/i.test(name);
+/** The runtime's `desktop` tool in each engine's spelling: `mcp__ferryman-code__desktop` (Claude Agent), `ferryman-code.desktop` (Codex), `mcp__caveman_code__desktop` (Ferryman). */
+export const isDesktopTool = (name: string): boolean => /^(?:mcp__(?:ferryman|t3)[-_]code__|(?:ferryman|t3)[-_]code[.:/])desktop$/i.test(name);
 
 /** What each agent-desktop command does, as a line says it; one this does not know reads "Used". */
 const DESKTOP_VERBS: Readonly<Record<string, ActionKey>> = {

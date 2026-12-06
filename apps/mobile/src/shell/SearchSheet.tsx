@@ -50,7 +50,7 @@ const sameScope = (a: Scope, b: Scope) => a.kind === b.kind && (a.kind !== "chie
 const wordsOf = (query: string) => query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
 /**
- * A place's name starts with what was typed: the whole name, or one of its words ("cloud" finds Caveman Cloud,
+ * A place's name starts with what was typed: the whole name, or one of its words ("cloud" finds Ferryman Cloud,
  * "mac" finds Julius's MacBook Pro). A name that is exactly the query ranks first.
  */
 function startsWith(name: string, words: readonly string[]): 0 | 1 | null {

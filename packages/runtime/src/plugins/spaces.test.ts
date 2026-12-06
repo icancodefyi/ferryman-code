@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { checkoutSpace, resolveSpaceRef, SpaceCheckoutError, spaceIdFor, spaceNameFor, treeStamp, WATCH_SETTLE_MS, WATCH_TRUST_MS, watchedTreeStamp } from "./spaces.ts";
 import { makeSpaceRepo } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-spaces-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-spaces-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 describe("checkoutSpace", () => {

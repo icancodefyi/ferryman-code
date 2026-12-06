@@ -1,7 +1,7 @@
 // Session Protocol v1 projection: T3 orchestration events (entity snapshots)
 // become v1 session events (deltas with a per-session cursor). Pure: the
 // daemon in store.ts runs it inside the transaction that appends the result.
-import { CREDITS_LIMIT_CODE, listPriceUsd } from "@ferryman/provider-caveman/server";
+import { CREDITS_LIMIT_CODE, listPriceUsd } from "@ferryman/provider-ferryman/server";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2Run,
@@ -10,7 +10,7 @@ import type {
   ServerProvider,
 } from "@ferryman/protocol";
 import type { AccessMode, BuildersResult, EngineFailure, NativeSubagent, Repo, SessionEvent, SubagentRunner, ToolThread, WorkspaceActivity } from "@ferryman/session-protocol";
-import { resolveCavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { resolveFerrymanMcpToolDefinition } from "@ferryman/shared/ferrymanMcpToolPresentation";
 import { compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 
 import { createHash } from "node:crypto";
@@ -65,7 +65,7 @@ export interface ThreadState {
       error?: string;
       /** The engine's own class and code of the turn's latest failure (turn.done's `failure`). */
       failure?: EngineFailure;
-      /** The engine's own router's last pick this turn (Caveman engine Auto). */
+      /** The engine's own router's last pick this turn (Ferryman engine Auto). */
       routed?: string;
       instance?: string;
       /** Epoch ms: the turn started, and its first streamed text or reasoning. */
@@ -220,13 +220,13 @@ export interface ProjectionContext {
 }
 
 /**
- * The daemon's `billing`, from the server settings' provider instances: the Caveman engine pays per token (its turns on a plan say so themselves),
+ * The daemon's `billing`, from the server settings' provider instances: the Ferryman engine pays per token (its turns on a plan say so themselves),
  * Claude Agent's login metadata distinguishes keys from plans; Codex's compact toggle names its plan instance.
  */
 export const usageBilling =
   (providerInstances: Readonly<Record<string, { readonly config?: unknown } | undefined>>, providers: ReadonlyArray<Pick<ServerProvider, "instanceId" | "auth">> = []) =>
   (instanceId: string, engine: string): "api_key" | "plan" | undefined =>
-    engine === "caveman"
+    engine === "ferryman"
       ? "api_key"
       : engine === "claude-agent"
         ? claudeBilling(providers.find((p) => p.instanceId === instanceId)?.auth.type)
@@ -281,8 +281,8 @@ export function engineIdForInstance(instanceId: string): string {
       return "claude-agent";
     case "codex":
       return "codex";
-    case "caveman":
-      return "caveman";
+    case "ferryman":
+      return "ferryman";
     default:
       return `acp:${instanceId}`;
   }
@@ -312,31 +312,31 @@ export function instanceForEngine(engine: string): string {
       return "claudeAgent";
     case "codex":
       return "codex";
-    case "caveman":
-      return "caveman";
+    case "ferryman":
+      return "ferryman";
     default:
       return engine.startsWith("acp:") ? engine.slice(4) : engine;
   }
 }
 
 /**
- * The engine account (EngineAccount.id, engineAccounts.ts) an instance runs `model` on: a Caveman key is
+ * The engine account (EngineAccount.id, engineAccounts.ts) an instance runs `model` on: a Ferryman key is
  * `caveman:<source>` (the model's slot), the person's own claude login and ACP agents their one
  * `<instance>:default`, every other instance (a further Claude login included) itself.
  */
 export function accountIdOf(instanceId: string, model: string): string {
   const engine = engineIdForInstance(instanceId);
-  if (engine === "caveman") return `caveman:${model.slice(0, Math.max(0, model.indexOf("/")))}`;
+  if (engine === "ferryman") return `caveman:${model.slice(0, Math.max(0, model.indexOf("/")))}`;
   // A further Claude login is its own instance, named by it like a Codex account.
   if (instanceId.startsWith(CLAUDE_ACCOUNT_PREFIX)) return instanceId;
   return engine === "claude-agent" || engine.startsWith("acp:") ? `${instanceId}:default` : instanceId;
 }
 
-/** accountIdOf's inverse: the instance and its model id (a Caveman model under its key's slot). */
+/** accountIdOf's inverse: the instance and its model id (a Ferryman model under its key's slot). */
 export function instanceOfAccount(accountId: string, model: string): { readonly instanceId: string; readonly model: string } {
-  if (accountId.startsWith("caveman:")) {
-    const source = accountId.slice("caveman:".length);
-    return { instanceId: "caveman", model: source === "" || model.startsWith(`${source}/`) ? model : `${source}/${model}` };
+  if (accountId.startsWith("ferryman:")) {
+    const source = accountId.slice("ferryman:".length);
+    return { instanceId: "ferryman", model: source === "" || model.startsWith(`${source}/`) ? model : `${source}/${model}` };
   }
   return { instanceId: accountId.endsWith(":default") ? accountId.slice(0, -":default".length) : accountId, model };
 }
@@ -488,14 +488,14 @@ function toolShape(item: OrchestrationV2TurnItem):
 
 /**
  * The grill tools show as their round (ask.user) and grill.finished, never as
- * tool rows: Claude's `mcp__caveman-grill__*` and the ToolSearch that loads
- * them, Codex's `caveman-grill.*`.
+ * tool rows: Claude's `mcp__ferryman-grill__*` and the ToolSearch that loads
+ * them, Codex's `ferryman-grill.*`.
  */
 function isGrillTool(name: string, input: unknown): boolean {
   const claude = `mcp__${GRILL_MCP_SERVER}__`;
-  // The Caveman engine's names: non-word characters become `_`.
-  const caveman = `mcp__${GRILL_MCP_SERVER.replace(/\W/g, "_")}__`;
-  if (name.startsWith(claude) || name.startsWith(caveman) || name.startsWith(`${GRILL_MCP_SERVER}.`)) return true;
+  // The Ferryman engine's names: non-word characters become `_`.
+  const ferryman = `mcp__${GRILL_MCP_SERVER.replace(/\W/g, "_")}__`;
+  if (name.startsWith(claude) || name.startsWith(ferryman) || name.startsWith(`${GRILL_MCP_SERVER}.`)) return true;
   const query = (input as { query?: unknown } | null)?.query;
   return name === "ToolSearch" && typeof query === "string" && query.includes(claude);
 }
@@ -526,7 +526,7 @@ function toolResult(item: OrchestrationV2TurnItem): unknown {
  * its input (its target), and once it completed, in its result (the threads thread_launch and create_threads made).
  */
 export function ownToolThreadIds(item: OrchestrationV2TurnItem): { readonly input: ReadonlyArray<string>; readonly result: ReadonlyArray<string> } | undefined {
-  if (item.type !== "dynamic_tool" || resolveCavemanMcpToolDefinition(item.toolName)?.named === undefined) return undefined;
+  if (item.type !== "dynamic_tool" || resolveFerrymanMcpToolDefinition(item.toolName)?.named === undefined) return undefined;
   const target = (item.input as { readonly threadId?: unknown } | null | undefined)?.threadId;
   const output = item.status === "completed" ? compactDynamicToolOutput(item.output) : undefined;
   const made = output === undefined ? [] : [output.threadId, output.thread?.threadId, ...(output.threads ?? []).map((t) => t.threadId)];
@@ -626,8 +626,8 @@ export function projectEvent(
         known.startedAt = Date.parse(at);
         push(
           "turn.started",
-          // The login it runs on, where the engine's accounts are its instances (the Caveman engine's are keys).
-          { engine: known.engine, model: known.model, ...effortOf(run.modelSelection), mode: state.mode ?? "default", ...(state.access ? { access: state.access } : {}), ...(known.instance && known.engine !== "caveman" && !known.engine.startsWith("acp:") ? { account_id: accountIdOf(known.instance, known.model ?? "") } : {}) },
+          // The login it runs on, where the engine's accounts are its instances (the Ferryman engine's are keys).
+          { engine: known.engine, model: known.model, ...effortOf(run.modelSelection), mode: state.mode ?? "default", ...(state.access ? { access: state.access } : {}), ...(known.instance && known.engine !== "ferryman" && !known.engine.startsWith("acp:") ? { account_id: accountIdOf(known.instance, known.model ?? "") } : {}) },
           { turn_id: run.id },
         );
         for (const message of state.pendingUser[run.id] ?? []) emitUser(run.id, message);
@@ -760,13 +760,13 @@ export function projectEvent(
           state.runs[turnId]!.error = item.failure.message;
           state.runs[turnId]!.failure = failure;
         }
-        // A Caveman plan or credits limit (Caveman credits on the Caveman engine): one notice that says until when and
+        // A Ferryman plan or credits limit (Ferryman credits on the Ferryman engine): one notice that says until when and
         // leads to the plan, not a failure banner too.
         if (item.status === "failed" && item.failure.class === "usage_limit" && item.failure.code === CREDITS_LIMIT_CODE && !state.opened[item.id]) {
           state.opened[item.id] = true;
           if (turnId && state.runs[turnId]) state.runs[turnId]!.limitShown = true;
           const resetsAt = item.failure.resetAt ?? undefined;
-          push("engine.status", { engine: "caveman", rate_limit: { limited: true, ...(resetsAt ? { resets_at: resetsAt } : {}) }, message: item.failure.message }, { turn_id: turnId });
+          push("engine.status", { engine: "ferryman", rate_limit: { limited: true, ...(resetsAt ? { resets_at: resetsAt } : {}) }, message: item.failure.message }, { turn_id: turnId });
         }
         // One item per provider turn: each burst of retries reuses it from attempt 1 with a new startedAt.
         // One line per burst (its own item id), one event per attempt.
@@ -1101,9 +1101,9 @@ export function projectEvent(
         // T3 counts cache reads and writes inside input; v1 reports them apart.
         const input = Math.max(0, inputTokens - cacheRead - cacheWrite);
         const model = total.model ?? known?.routed ?? known?.model ?? "unknown";
-        // The engine's own word wins (a Caveman turn on the person's plan), else the instance's.
+        // The engine's own word wins (a Ferryman turn on the person's plan), else the instance's.
         const billing = total.billing ?? (known ? ctx.billing?.(known.instance ?? "", known.engine) : undefined);
-        // An engine that priced every call (Caveman) wins; else a per-token key at the catalog's public price; a plan stays null.
+        // An engine that priced every call (Ferryman) wins; else a per-token key at the catalog's public price; a plan stays null.
         const listed =
           total.listPriceUsd !== undefined
             ? total.listPriceUsd

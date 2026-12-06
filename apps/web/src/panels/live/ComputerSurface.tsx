@@ -44,7 +44,7 @@ export default function ComputerSurface({ workspaceId, active }: SurfaceProps<"c
           <span className="min-w-0 truncate text-[13px] text-muted-foreground">{workspace.computer.label}</span>
         </SurfaceBar>
         <p className="border-b border-border px-4 py-2.5 text-[12.5px] leading-[18px] text-muted-foreground">
-          The desktop is on Cloud computers: there, Caveman can use a Linux desktop, and you can watch it or take over here. This repo's Cloud setup:
+          The desktop is on Cloud computers: there, Ferryman can use a Linux desktop, and you can watch it or take over here. This repo's Cloud setup:
         </p>
         <EnvironmentPanel workspaceId={workspaceId} projectId={workspace.project_id ?? null} />
       </>
@@ -87,7 +87,7 @@ const ThisMac = memo(function ThisMac({ workspaceId, projectId, active, engine, 
           <span className="min-w-0 truncate text-[13px] text-muted-foreground">{computer}</span>
         </SurfaceBar>
         <p className="border-b border-border px-4 py-2.5 text-[12.5px] leading-[18px] text-muted-foreground">
-          The desktop is on Cloud computers: there, Caveman can use a Linux desktop, and you can watch it or take over here. This repo's Cloud setup:
+          The desktop is on Cloud computers: there, Ferryman can use a Linux desktop, and you can watch it or take over here. This repo's Cloud setup:
         </p>
         <EnvironmentPanel workspaceId={workspaceId} projectId={projectId} />
       </>
@@ -198,13 +198,13 @@ function GuideButton({ state, quiet }: { state: ComputerAccessState; quiet?: boo
       <span aria-live="polite" className={cn("min-h-[17px] text-center text-[12px] leading-[17px]", state.guideError ? "text-destructive" : "text-[hsl(var(--subtle-foreground))]")}>
         {state.guideError ??
           (state.awaitsReopen
-            ? "macOS turns on Screen Recording once Relay reopens."
+            ? "macOS turns on Screen Recording once Ferryman reopens."
             : state.guided
-              ? "Allow Relay there. This updates on its own."
+              ? "Allow Ferryman there. This updates on its own."
               : "")}
       </span>
       {state.awaitsReopen && state.reopen ? (
-        <QuietButton onClick={state.reopen}>Reopen Relay</QuietButton>
+        <QuietButton onClick={state.reopen}>Reopen Ferryman</QuietButton>
       ) : state.guided && !state.awaitsReopen ? (
         <QuietButton onClick={state.added}>I added it</QuietButton>
       ) : null}
@@ -313,7 +313,7 @@ function Waiting({ live }: { live: Live<unknown> }) {
   if (live.holding || live.controller !== "none") return <SurfaceEmpty title="Starting the desktop" />;
   return (
     <SurfaceEmpty icon={CloudIcon} title="No desktop yet" action={<QuietButton onClick={() => live.control("user")}>Take over</QuietButton>}>
-      The desktop starts when Caveman or you use it.
+      The desktop starts when Ferryman or you use it.
     </SurfaceEmpty>
   );
 }

@@ -313,7 +313,7 @@ function isHiddenClaudeRecord(record: DecodedTranscriptRecord): boolean {
   return record.isSidechain === true || record.isMeta === true || record.isCompactSummary === true;
 }
 
-/** Relay: a slash-command record is no part of the conversation, though it still carries the session's id and times. */
+/** Ferryman: a slash-command record is no part of the conversation, though it still carries the session's id and times. */
 function isClaudeCommandRecord(record: DecodedTranscriptRecord): boolean {
   return record.type === "user" && isClaudeLocalCommandText(claudeFirstText(record.message?.content));
 }
@@ -617,11 +617,11 @@ function shouldRetainDecodedRecord(
 }
 
 /**
- * Caveman Code runs its own agent sessions inside disposable worktrees. Their
+ * Ferryman Code runs its own agent sessions inside disposable worktrees. Their
  * transcripts look exactly like user sessions, but re-importing the app's own
  * sandboxes as projects is never right. Matches this server's configured
- * worktrees directory plus the conventional `.caveman-code/worktrees` layout, which
- * also catches sandboxes from other Caveman Code homes on the same machine. Separators
+ * worktrees directory plus the conventional `.ferryman-code/worktrees` layout, which
+ * also catches sandboxes from other Ferryman Code homes on the same machine. Separators
  * are normalized (and, on Windows, case folded) so the prefix match holds
  * there too. Callers check both the recorded spelling and its realpath so a
  * symlink into the worktrees directory cannot bypass the filter.
@@ -639,7 +639,7 @@ function isT3ManagedWorktree(
   const normalized = normalizeForWorktreeMatch(candidatePath, caseFold);
   return (
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
-    normalized.includes("/.relay-code/worktrees/")
+    normalized.includes("/.ferryman-code/worktrees/")
   );
 }
 
@@ -1507,7 +1507,7 @@ export const make = Effect.gen(function* () {
       );
     const importedProjectsByRoot = new Map<string, (typeof importedProjects)[number]>();
     for (const project of importedProjects) {
-      // Ours: imports land in T3's projects, never Caveman Code's.
+      // Ours: imports land in T3's projects, never Ferryman Code's.
       if (isSessionProtocolProject(project.id)) continue;
       const projectRoot = path.resolve(expandHomePath(project.workspaceRoot, homeDir));
       importedProjectsByRoot.set(normalizeProjectPathForComparison(projectRoot), project);

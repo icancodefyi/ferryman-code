@@ -59,7 +59,7 @@ describe("a Claude Code too old for Opus 5.5 (the bundled manifest)", () => {
 
   test("says when the update runs, and why it failed", () => {
     const running = claude("2.1.270", { updateState: { status: "running", startedAt: null, finishedAt: null, message: "Running claude update", output: null } });
-    expect(modelsNeedingUpdate(running)[0]?.description).toBe("Needs Claude Code 2.1.280. Caveman Code is updating it now.");
+    expect(modelsNeedingUpdate(running)[0]?.description).toBe("Needs Claude Code 2.1.280. Ferryman Code is updating it now.");
     expect(engineUpgrade(running)?.hint).toMatch(/^Updating Claude Code for Claude Opus 5\.5/);
     const failed = claude("2.1.270", { updateState: { status: "failed", startedAt: null, finishedAt: null, message: "EACCES: permission denied", output: null } });
     expect(engineUpgrade(failed)?.hint).toMatch(/Run claude update\. The update failed: EACCES: permission denied$/);

@@ -41,7 +41,7 @@ export class ChatSearch extends Context.Service<
     /** Brings every title in, then follows the journal and the embedding backlog. Never returns. */
     readonly run: Effect.Effect<void>;
   }
->()("caveman/search/ChatSearch") {}
+>()("ferryman/search/ChatSearch") {}
 
 /** Bump to rebuild every index from the journal (a change to passages.ts or the tables). */
 const VERSION = "2";

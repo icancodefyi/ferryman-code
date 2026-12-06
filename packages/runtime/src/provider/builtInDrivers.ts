@@ -25,7 +25,7 @@ import {
   AcpRegistryDriver,
   type AcpRegistryDriverEnv,
 } from "@ferryman/provider-acp-registry/server";
-import { CavemanDriver, type CavemanDriverEnv } from "@ferryman/provider-caveman/server";
+import { FerrymanDriver, type FerrymanDriverEnv } from "@ferryman/provider-ferryman/server";
 import { ClaudeDriver, type ClaudeDriverEnv } from "./Drivers/ClaudeDriver.ts";
 import { CodexDriver, type CodexDriverEnv } from "./Drivers/CodexDriver.ts";
 import { CursorDriver, type CursorDriverEnv } from "@ferryman/provider-cursor/server";
@@ -46,7 +46,7 @@ import type {
  */
 export type BuiltInDriversEnv =
   | AcpRegistryDriverEnv
-  | CavemanDriverEnv
+  | FerrymanDriverEnv
   | ClaudeDriverEnv
   | CodexDriverEnv
   | CursorDriverEnv
@@ -62,7 +62,7 @@ export type BuiltInDriversEnv =
  * iteration order has no functional effect on instance lookup.
  */
 export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv>> = [
-  CavemanDriver,
+  FerrymanDriver,
   CodexDriver,
   ClaudeDriver,
   CursorDriver,

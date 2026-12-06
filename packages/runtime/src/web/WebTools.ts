@@ -1,8 +1,8 @@
-// web_search and web_fetch for the Caveman engine (docs/), behind the caveman_web MCP server
+// web_search and web_fetch for the Ferryman engine (docs/), behind the caveman_web MCP server
 // (mcp/toolkits/web). Everything a code cell could skip lives here, so a cell calling the same server gets the
 // same checks: secrets in a query or URL are refused before anything is sent, a URL must already be in the thread
 // (provenance.ts), and connections reach public addresses only (ssrf.ts). Searches run on the person's own keys in
-// order, then on Caveman credits at cost, failing over from one to the next. Pages are read by Firecrawl Local when it
+// order, then on Ferryman credits at cost, failing over from one to the next. Pages are read by Firecrawl Local when it
 // is on this computer (firecrawlLocal.ts), else by the runtime's own request and reader, and a page that one can't
 // read (turned away, or a shell that needs JavaScript) goes to Firecrawl Cloud when the person added its key
 // (firecrawl.ts). Results and pages are cached in memory only; each search is a spend row in the `web` bucket
@@ -11,7 +11,7 @@ import * as path from "node:path";
 
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { CREDITS_GATEWAY_URL, gatewayOf, readCavemanKeys } from "@ferryman/provider-caveman/server";
+import { CREDITS_GATEWAY_URL, gatewayOf, readFerrymanKeys } from "@ferryman/provider-ferryman/server";
 import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -51,9 +51,9 @@ import {
 import { makeAddressGuard, type AddressGuard } from "./ssrf.ts";
 import { noteWebKeyRefused, readWebKeys, type WebKeyId, type WebKeys } from "./WebKeys.ts";
 
-/** The Caveman engine's instance and its credits key slot (provider-caveman credits.ts CREDITS_PROVIDER). */
-const CAVEMAN_INSTANCE = ProviderInstanceId.make("caveman");
-const CREDITS_PROVIDER = "caveman";
+/** The Ferryman engine's instance and its credits key slot (provider-ferryman credits.ts CREDITS_PROVIDER). */
+const FERRYMAN_INSTANCE = ProviderInstanceId.make("ferryman");
+const CREDITS_PROVIDER = "ferryman";
 
 export const MAX_SEARCHES_PER_SESSION = 30;
 export const MAX_FETCHES_PER_SESSION = 50;
@@ -96,11 +96,11 @@ export interface WebToolsShape {
   readonly fetch: (threadId: string, input: WebFetchInput) => Effect.Effect<string, WebToolRefusal>;
 }
 
-export class WebTools extends Context.Service<WebTools, WebToolsShape>()("caveman/web/WebTools") {}
+export class WebTools extends Context.Service<WebTools, WebToolsShape>()("ferryman/web/WebTools") {}
 
 /** One search that answered: a row in the spend store's `web` bucket. */
 export interface SearchSpend {
-  /** Whose key paid: the person's own provider key, or Caveman credits. */
+  /** Whose key paid: the person's own provider key, or Ferryman credits. */
   readonly source: WebProviderId | "credits";
   /** The provider that searched (on credits, the one Cloud chose). */
   readonly provider: WebProviderId;
@@ -118,23 +118,23 @@ export interface WebToolsDeps {
   readonly noteKeyRefused?: (provider: WebKeyId, key: string, refused: boolean) => Effect.Effect<void>;
   /** The chat whose caps a thread's calls count against (capThreadOf); the thread itself when absent. */
   readonly capThread?: (threadId: string) => Effect.Effect<string>;
-  /** The Caveman credits key while credits are on (the Caveman engine's `caveman` key slot). */
+  /** The Ferryman credits key while credits are on (the Ferryman engine's `ferryman` key slot). */
   readonly creditsKey: Effect.Effect<string | undefined>;
-  /** The gateway that key runs on (provider-caveman gatewayOf): the Cloud's that minted it. Absent: the hosted one. */
+  /** The gateway that key runs on (provider-ferryman gatewayOf): the Cloud's that minted it. Absent: the hosted one. */
   readonly creditsGateway?: Effect.Effect<string>;
   /**
    * A Cloud computer's credits, while they may pay there: the key its runtime holds and the gateway it runs on, read
    * only when a search runs on credits (ProviderHost.credits get, which asks Cloud only when none is held).
    */
   readonly creditsLive?: Effect.Effect<(() => Promise<{ readonly key: string; readonly gateway: string } | undefined>) | undefined>;
-  /** Every key the Caveman engine holds for its models (the credits key among them): secrets too. */
+  /** Every key the Ferryman engine holds for its models (the credits key among them): secrets too. */
   readonly modelKeys: Effect.Effect<ReadonlyArray<string>>;
   readonly search?: typeof runProviderSearch;
   /** A page read through Firecrawl Cloud with the person's key (firecrawl.ts). */
   readonly firecrawl?: (apiKey: string, url: string, signal: AbortSignal) => ReturnType<typeof runFirecrawlScrape>;
   /** Firecrawl Local, the first reader when it is installed (firecrawlLocal.ts); the layer's is stopped with it. */
   readonly firecrawlLocal?: Pick<FirecrawlLocal, "installed" | "scrape">;
-  /** A search on Caveman credits for the chat `threadId`, at `gatewayUrl`. */
+  /** A search on Ferryman credits for the chat `threadId`, at `gatewayUrl`. */
   readonly searchCredits?: (key: string, request: WebSearchRequest, signal: AbortSignal, threadId: string, gatewayUrl: string) => Promise<CreditsSearchResponse>;
   /** Where fetches may connect (ssrf.ts); the layer's is released with it (webResources). */
   readonly guard: AddressGuard;
@@ -254,9 +254,9 @@ interface CachedPage {
 const refuse = (code: WebToolRefusal["code"], message: string) => new WebToolRefusal({ code, message });
 
 const NO_KEY =
-  "Web search is not set up. The person turns on Caveman credits in Settings > Account, or adds a Brave Search, Perplexity, Exa or Keenable API key in Settings > Models & keys > Web search. web_fetch still reads a link the person writes in this chat.";
+  "Web search is not set up. The person turns on Ferryman credits in Settings > Account, or adds a Brave Search, Perplexity, Exa or Keenable API key in Settings > Models & keys > Web search. web_fetch still reads a link the person writes in this chat.";
 
-/** Where a search can run, in the order tried: the person's own keys, then Caveman credits. */
+/** Where a search can run, in the order tried: the person's own keys, then Ferryman credits. */
 interface SearchSource {
   readonly id: WebProviderId | "credits";
   /** The person's own key it searches with; none on credits. */
@@ -387,7 +387,7 @@ export const makeWebTools = (deps: WebToolsDeps): WebToolsShape => {
     const creditsNow = async (): Promise<{ readonly key: string; readonly gateway: string }> => {
       if (creditsKey !== undefined) return { key: creditsKey, gateway: gatewayUrl };
       const now = await creditsLive?.();
-      if (now === undefined) throw new WebProviderError("credits", "unavailable", "this Cloud computer has no Caveman credits key right now");
+      if (now === undefined) throw new WebProviderError("credits", "unavailable", "this Cloud computer has no Ferryman credits key right now");
       return now;
     };
     const configured: ReadonlyArray<SearchSource> = [
@@ -412,12 +412,12 @@ export const makeWebTools = (deps: WebToolsDeps): WebToolsShape => {
         : [
             {
               id: "credits",
-              label: "Caveman credits",
+              label: "Ferryman credits",
               cacheable: true,
               run: (req, signal) =>
                 creditsNow().then((now) => searchCredits(now.key, req, signal, threadId, now.gateway)).then((response) => ({
                   response,
-                  label: `${webProviderInfo(response.provider).label} on Caveman credits`,
+                  label: `${webProviderInfo(response.provider).label} on Ferryman credits`,
                   spend: { source: "credits", provider: response.provider, results: response.results.length, usd: response.costUsd },
                 })),
             } satisfies SearchSource,
@@ -479,7 +479,7 @@ export const makeWebTools = (deps: WebToolsDeps): WebToolsShape => {
     }
     const fix = [
       ...(failures.some((f) => f.includes("refused its key")) ? [" A refused key is fixed in Settings > Models & keys > Web search."] : []),
-      ...(failures.some((f) => f.startsWith("Caveman credits ran out")) ? [" Credits are topped up in Settings > Account."] : []),
+      ...(failures.some((f) => f.startsWith("Ferryman credits ran out")) ? [" Credits are topped up in Settings > Account."] : []),
     ].join("");
     return yield* refuse("provider_unavailable", `Web search failed: ${failures.join("; ")}.${fix}`);
   });
@@ -628,9 +628,9 @@ export const capThreadOf = Effect.fn("web.capThreadOf")(function* (threadId: str
  * since the provider bills that key. On credits: what Cloud billed. Never tokens.
  */
 export const searchSpendUsage = (spend: SearchSpend) => ({
-  engine: "caveman",
+  engine: "ferryman",
   bucket: "web",
-  model: spend.source === "credits" ? `${webProviderInfo(spend.provider).label} on Caveman credits` : webProviderInfo(spend.provider).label,
+  model: spend.source === "credits" ? `${webProviderInfo(spend.provider).label} on Ferryman credits` : webProviderInfo(spend.provider).label,
   input_tokens: 0,
   output_tokens: 0,
   cache_read_tokens: 0,
@@ -663,7 +663,7 @@ export const layer = Layer.effect(
     const store = yield* SessionStore;
     const secrets = yield* ProjectSecrets;
     const host = yield* ProviderHost.ProviderHost;
-    const cavemanKeys = readCavemanKeys(CAVEMAN_INSTANCE).pipe(
+    const ferrymanKeys = readFerrymanKeys(FERRYMAN_INSTANCE).pipe(
       Effect.provideService(ProviderHost.ProviderHost, host),
       Effect.orElseSucceed((): Partial<Record<string, { readonly key?: string | undefined; readonly gateway?: string | undefined; readonly live?: (() => Promise<{ readonly key: string; readonly gateway?: string } | undefined>) | undefined }>> => ({})),
     );
@@ -676,15 +676,15 @@ export const layer = Layer.effect(
       firecrawlLocal,
       keys: readWebKeys().pipe(Effect.provideService(ProviderHost.ProviderHost, host)),
       // A key kept with the person's sign-in (This Mac); a Cloud computer's is read only when a search runs on it.
-      creditsKey: cavemanKeys.pipe(Effect.map((keys) => (keys[CREDITS_PROVIDER]?.live === undefined ? keys[CREDITS_PROVIDER]?.key || undefined : undefined))),
-      creditsGateway: cavemanKeys.pipe(Effect.map((keys) => gatewayOf(keys[CREDITS_PROVIDER]))),
-      creditsLive: cavemanKeys.pipe(
+      creditsKey: ferrymanKeys.pipe(Effect.map((keys) => (keys[CREDITS_PROVIDER]?.live === undefined ? keys[CREDITS_PROVIDER]?.key || undefined : undefined))),
+      creditsGateway: ferrymanKeys.pipe(Effect.map((keys) => gatewayOf(keys[CREDITS_PROVIDER]))),
+      creditsLive: ferrymanKeys.pipe(
         Effect.map((keys) => {
           const live = keys[CREDITS_PROVIDER]?.live;
           return live === undefined ? undefined : () => live().then((now) => (now === undefined ? undefined : { key: now.key, gateway: gatewayOf(now) }));
         }),
       ),
-      modelKeys: cavemanKeys.pipe(Effect.map((keys) => Object.values(keys).flatMap((credential) => (credential?.key ? [credential.key] : [])))),
+      modelKeys: ferrymanKeys.pipe(Effect.map((keys) => Object.values(keys).flatMap((credential) => (credential?.key ? [credential.key] : [])))),
       scrubber: secrets.scrubber,
       personWrote: (threadId, key) =>
         personWroteInThread(threadId, key).pipe(

@@ -11,7 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 
 export const CHIEF_MCP_SERVER = "chief";
-/** As on the Caveman engine: chat_start makes worktrees. */
+/** As on the Ferryman engine: chat_start makes worktrees. */
 const CHIEF_TOOL_TIMEOUT_MS = 120_000;
 
 /** Claude Code's names for the Chief's tools, approved up front: the Chief runs full access. */

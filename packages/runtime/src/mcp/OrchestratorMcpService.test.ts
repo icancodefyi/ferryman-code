@@ -2084,7 +2084,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       }),
   );
 
-  it.effect("starts a Caveman Code lead's builder through Builders instead of a T3 child, and reads and refuses on it", () =>
+  it.effect("starts a Ferryman Code lead's builder through Builders instead of a T3 child, and reads and refuses on it", () =>
     Effect.gen(function* () {
       const dispatched = yield* Ref.make<ReadonlyArray<unknown>>([]);
       const asked: Array<BuilderStart> = [];
@@ -2315,7 +2315,7 @@ describe("OrchestratorMcpService provider resolution", () => {
     }),
   );
 
-  /** A Builders that takes every thread's builder while `lead.is` (a Caveman Code lead), else none (a T3 thread). */
+  /** A Builders that takes every thread's builder while `lead.is` (a Ferryman Code lead), else none (a T3 thread). */
   const buildersFor = (asked: Array<BuilderStart>, lead: { is: boolean }, listing: () => BuilderComputers, thisComputer: () => string | undefined) =>
     Layer.succeed(
       Builders,
@@ -2377,12 +2377,12 @@ describe("OrchestratorMcpService provider resolution", () => {
         for (const here of ["cc-this", scope.environmentId]) yield* service.delegateTask(scope, { ...brief, computerId: here, clientRequestId: `here-${here}` }).pipe(Effect.exit);
         assert.lengthOf(asked, 2);
         assert.lengthOf(yield* Ref.get(dispatched), 2);
-        // A thread that is no Caveman Code chat: refused, and nothing runs here instead.
+        // A thread that is no Ferryman Code chat: refused, and nothing runs here instead.
         lead.is = false;
         for (const [key, elsewhere] of [["t3-named", { computerId: "cc-2" }], ["t3-cloud", { where: "cloud" as const }]] as const) {
           const refused = yield* service.delegateTask(scope, { ...brief, ...elsewhere, clientRequestId: key }).pipe(Effect.flip);
           assert.equal(refused.code, "invalid_request");
-          assert.include(refused.message, "Only a Caveman Code chat sends builders to other computers.");
+          assert.include(refused.message, "Only a Ferryman Code chat sends builders to other computers.");
         }
         assert.lengthOf(yield* Ref.get(dispatched), 2);
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(builderDependencies(dispatched, buildersFor(asked, lead, () => ({ computers: [] }), () => "cc-this"))))));
@@ -2462,7 +2462,7 @@ describe("OrchestratorMcpService provider resolution", () => {
   it.effect("lists this computer first with the harnesses it runs, then the person's Cloud computers, or a note why none", () =>
     Effect.gen(function* () {
       const dispatched = yield* Ref.make<ReadonlyArray<unknown>>([]);
-      const box = { id: "cc-2", name: "Box", kind: "cloud" as const, os: "linux" as const, state: "asleep" as const, driverKinds: ["caveman", "claudeAgent", "codex"], canRunBuilder: true };
+      const box = { id: "cc-2", name: "Box", kind: "cloud" as const, os: "linux" as const, state: "asleep" as const, driverKinds: ["ferryman", "claudeAgent", "codex"], canRunBuilder: true };
       let listing: BuilderComputers = { computers: [box] };
       let linked: string | undefined = "cc-this";
       // Claude Agent has no adapter here: a child task cannot run on it, so it is not this computer's.
@@ -2482,7 +2482,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         assert.deepEqual(linkedCaps.computers, [{ id: "cc-this", ...here }, box]);
         assert.isUndefined(linkedCaps.computersNote);
         // Signed out: this computer by its environment id, and why there is no other.
-        listing = { computers: [], note: "Signed out of Caveman Cloud: sign in to send builders to Cloud computers." };
+        listing = { computers: [], note: "Signed out of Ferryman Cloud: sign in to send builders to Cloud computers." };
         linked = undefined;
         const signedOut = yield* service.capabilities(scope);
         assert.deepEqual(signedOut.computers, [{ id: scope.environmentId, ...here }]);
@@ -3129,17 +3129,17 @@ describe("OrchestratorMcpService provider resolution", () => {
       };
       // Agent types in the parent's checkout: one whose model this engine has, one whose model it lacks.
       const checkout = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-auto-"));
-      fs.mkdirSync(path.join(checkout, ".caveman", "agents"), { recursive: true });
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "cheap.md"), "---\nname: cheap\nmodel: gpt-5.4-mini\nrole: review\n---\nReview.\n");
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "elsewhere.md"), "---\nname: elsewhere\nmodel: no-such-model\nrole: review\n---\nReview.\n");
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "careful.md"), "---\nname: careful\nmodel: gpt-5.4\neffort: low\nrole: research\n---\nRead slowly.\n");
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "reader.md"), "---\nname: reader\nmodel: haiku\nrole: research\n---\nRead.\n");
+      fs.mkdirSync(path.join(checkout, ".ferryman", "agents"), { recursive: true });
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "cheap.md"), "---\nname: cheap\nmodel: gpt-5.4-mini\nrole: review\n---\nReview.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "elsewhere.md"), "---\nname: elsewhere\nmodel: no-such-model\nrole: review\n---\nReview.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "careful.md"), "---\nname: careful\nmodel: gpt-5.4\neffort: low\nrole: research\n---\nRead slowly.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "reader.md"), "---\nname: reader\nmodel: haiku\nrole: research\n---\nRead.\n");
       // Agent types that name their engine (as automation steps honor it), and one whose engine isn't installed here.
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "onclaude.md"), "---\nname: onclaude\nengine: claude-agent\nmodel: fast\nrole: research\n---\nRead.\n");
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "nowhere.md"), "---\nname: nowhere\nengine: acp:nowhere\nrole: research\n---\nRead.\n");
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "quick.md"), "---\nname: quick\nmodel: fast\nrole: research\n---\nRead.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "onclaude.md"), "---\nname: onclaude\nengine: claude-agent\nmodel: fast\nrole: research\n---\nRead.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "nowhere.md"), "---\nname: nowhere\nengine: acp:nowhere\nrole: research\n---\nRead.\n");
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "quick.md"), "---\nname: quick\nmodel: fast\nrole: research\n---\nRead.\n");
       let leadSelection = parentProjection([]).thread.modelSelection;
-      // Caveman Cloud, faked at the service: what it was asked, what it answers, what was kept.
+      // Ferryman Cloud, faked at the service: what it was asked, what it answers, what was kept.
       let key: string | undefined = "cave_test";
       let answer: (targets: ReadonlyMap<string, PoolTarget>) => RouteAnswer = () => ({ kind: "default" });
       const asked: Array<ReturnType<typeof routeBody>> = [];
@@ -3147,7 +3147,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       const auto = Layer.succeed(
         SubagentAuto,
         SubagentAuto.of({
-          connected: Effect.sync(() => ({ key, caveman: undefined })),
+          connected: Effect.sync(() => ({ key, ferryman: undefined })),
           ask: (_key, body, targets) => Effect.sync(() => (asked.push(body), answer(targets))),
           remember: (commandId, runner, outcome) => Effect.sync(() => void kept.push({ commandId, runner, outcome })),
           adopt: () => Effect.succeed(undefined),
@@ -3298,7 +3298,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         assert.deepEqual((yield* last()).modelSelection, { instanceId: codexInstanceId, model: "gpt-5.4-mini" });
 
         // Under an Auto lead a class anchors on the engine's own models (the first of a family the table knows).
-        leadSelection = { instanceId: claudeInstanceId, model: "caveman-auto" };
+        leadSelection = { instanceId: claudeInstanceId, model: "ferryman-auto" };
         yield* delegate("pick-class-under-auto", { agent: "quick" });
         assert.deepEqual((yield* last()).modelSelection, { instanceId: claudeInstanceId, model: "claude-haiku-5-5" });
         leadSelection = { instanceId: codexInstanceId, model: "gpt-5.4", options: [{ id: "reasoningEffort", value: "high" }] };
@@ -3344,7 +3344,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provideMerge(layerDependencies))));
 
       // ---- A builder (a chat of its own in a worktree, or on another computer) is picked for in the same order: it
-      // may run on another engine than its lead's, which a T3 child of a Caveman Code lead never needed to.
+      // may run on another engine than its lead's, which a T3 child of a Ferryman Code lead never needed to.
       const builderAsks: Array<BuilderStart> = [];
       const takesBuilders = Layer.succeed(
         Builders,
@@ -3458,7 +3458,7 @@ describe("OrchestratorMcpService provider resolution", () => {
           SubagentAuto,
           SubagentAuto.of({
             // A key store that never answers is cut off at its own time box.
-            connected: Effect.suspend(() => (hang ? Effect.never : Effect.succeed({ key: "cave_test", caveman: undefined }))),
+            connected: Effect.suspend(() => (hang ? Effect.never : Effect.succeed({ key: "cave_test", ferryman: undefined }))),
             ask: (_key, body, targets) =>
               Effect.sync(() => (pools.push(body.pool.map((e) => e.id)), briefs.push(body.task.brief), { kind: "pick" as const, target: targets.get("codex/gpt-5.4")! })),
             remember: (_id, runner) => Effect.sync(() => void kept.push(runner)),
@@ -3488,15 +3488,15 @@ describe("OrchestratorMcpService provider resolution", () => {
   it.effect("a lead's credits Opus runs on the person's Claude plan, and the catalog lists that Opus once", () =>
     Effect.gen(function* () {
       const claudeId = ProviderInstanceId.make("claudeAgent");
-      const cavemanId = ProviderInstanceId.make("caveman");
+      const ferrymanId = ProviderInstanceId.make("ferryman");
       const claude = providerSnapshot({ instanceId: claudeId, driver: ProviderDriverKind.make("claudeAgent"), model: "claude-opus-5-5" });
-      const caveman = providerSnapshot({ instanceId: cavemanId, driver: ProviderDriverKind.make("caveman") });
+      const ferryman = providerSnapshot({ instanceId: ferrymanId, driver: ProviderDriverKind.make("ferryman") });
       const providers: ReadonlyArray<ServerProvider> = [
         providerSnapshot({ instanceId: codexInstanceId, driver: ProviderDriverKind.make("codex"), model: "gpt-5.4" }),
         { ...claude, auth: { status: "authenticated", type: "max" } },
         {
-          ...caveman,
-          models: ["caveman/anthropic/claude-opus-5-5", "caveman/zai/glm-5.3"].map((slug) => ({ slug, name: slug, isCustom: false, capabilities: null })),
+          ...ferryman,
+          models: ["ferryman/anthropic/claude-opus-5-5", "ferryman/zai/glm-5.3"].map((slug) => ({ slug, name: slug, isCustom: false, capabilities: null })),
         },
       ];
       const task = { id: taskId, threadId: parentThreadId, origin: "app_owned", childThreadId, status: "completed", providerInstanceId: codexInstanceId, model: "gpt-5.4" };
@@ -3516,7 +3516,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         }),
         ServerSettings.layerTest({}),
         providerRegistryLayer(providers),
-        adapterRegistryLayer([codexInstanceId, claudeId, cavemanId]),
+        adapterRegistryLayer([codexInstanceId, claudeId, ferrymanId]),
         Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeed(Option.none()) }),
         Layer.mock(SecretRequests.SecretRequests)({}),
         Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
@@ -3524,29 +3524,29 @@ describe("OrchestratorMcpService provider resolution", () => {
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         const capabilities = yield* service.capabilities(scope);
-        assert.deepEqual(capabilities.providers.find((p) => p.providerInstanceId === cavemanId)?.models.map((m) => m.id), ["caveman/zai/glm-5.3"]);
-        yield* service.delegateTask(scope, { task: "Build it.", target: { providerInstanceId: cavemanId, model: "caveman/anthropic/claude-opus-5-5" }, mode: "async", clientRequestId: "credits-opus" });
+        assert.deepEqual(capabilities.providers.find((p) => p.providerInstanceId === ferrymanId)?.models.map((m) => m.id), ["ferryman/zai/glm-5.3"]);
+        yield* service.delegateTask(scope, { task: "Build it.", target: { providerInstanceId: ferrymanId, model: "ferryman/anthropic/claude-opus-5-5" }, mode: "async", clientRequestId: "credits-opus" });
         // Nothing of the person's runs GLM: credits pay for it.
-        yield* service.delegateTask(scope, { task: "Build it.", target: { providerInstanceId: cavemanId, model: "caveman/zai/glm-5.3" }, mode: "async", clientRequestId: "credits-glm" });
+        yield* service.delegateTask(scope, { task: "Build it.", target: { providerInstanceId: ferrymanId, model: "ferryman/zai/glm-5.3" }, mode: "async", clientRequestId: "credits-glm" });
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
       const requests = dispatched.filter((c) => c.type === "delegated_task.request");
       assert.deepEqual(
         requests.map((r) => [r.modelSelection.instanceId, r.modelSelection.model]),
         [
           [claudeId, "claude-opus-5-5"],
-          [cavemanId, "caveman/zai/glm-5.3"],
+          [ferrymanId, "ferryman/zai/glm-5.3"],
         ],
       );
     }),
   );
 
-  it.effect("a worktree delegation in a Caveman Code chat's project starts from the parent's checkout commit", () =>
+  it.effect("a worktree delegation in a Ferryman Code chat's project starts from the parent's checkout commit", () =>
     Effect.gen(function* () {
-      // Chats on the Session Protocol own their projects (caveman-repo:…); a delegated child there is the chat's own work.
-      const owned = ProjectId.make("caveman-repo:0123456789abcdef");
-      const checkout = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-parent-checkout-"));
-      fs.mkdirSync(path.join(checkout, ".caveman", "agents"), { recursive: true });
-      fs.writeFileSync(path.join(checkout, ".caveman", "agents", "auditor.md"), "---\nname: auditor\nisolation: worktree\n---\nAudit.\n");
+      // Chats on the Session Protocol own their projects (ferryman-repo:…); a delegated child there is the chat's own work.
+      const owned = ProjectId.make("ferryman-repo:0123456789abcdef");
+      const checkout = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-parent-checkout-"));
+      fs.mkdirSync(path.join(checkout, ".ferryman", "agents"), { recursive: true });
+      fs.writeFileSync(path.join(checkout, ".ferryman", "agents", "auditor.md"), "---\nname: auditor\nisolation: worktree\n---\nAudit.\n");
       const providers: ReadonlyArray<ServerProvider> = [providerSnapshot({ instanceId: codexInstanceId, driver: ProviderDriverKind.make("codex"), model: "gpt-5.4" })];
       const task = { id: taskId, threadId: parentThreadId, origin: "app_owned", childThreadId, status: "running", providerInstanceId: codexInstanceId, model: "gpt-5.4" };
       const dispatched: Array<Record<string, unknown>> = [];
@@ -3569,7 +3569,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         ServerSettings.layerTest({}),
         providerRegistryLayer(providers),
         adapterRegistryLayer([codexInstanceId]),
-        Layer.mock(ProjectService.ProjectService)({ getById: (id) => Effect.succeed(Option.some({ id, workspaceRoot: "/tmp/caveman-project-root" } as never)) }),
+        Layer.mock(ProjectService.ProjectService)({ getById: (id) => Effect.succeed(Option.some({ id, workspaceRoot: "/tmp/ferryman-project-root" } as never)) }),
         Layer.mock(SecretRequests.SecretRequests)({}),
         Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
       );
@@ -3589,11 +3589,11 @@ describe("OrchestratorMcpService provider resolution", () => {
       // Its branch is named as the app names a chat's, never T3's temporary t3/<hash>.
       const strategy = request?.workspaceStrategy as { type: string; baseRef: string; startFromOrigin: boolean; branch?: string } | undefined;
       assert.deepEqual({ ...strategy, branch: undefined }, { type: "worktree", baseRef: "abc123", startFromOrigin: false, branch: undefined });
-      assert.match(strategy?.branch ?? "", /^caveman\/work-in-your-own-checkout-[0-9a-f]{6}$/);
+      assert.match(strategy?.branch ?? "", /^ferryman\/work-in-your-own-checkout-[0-9a-f]{6}$/);
       assert.equal((requests[1]?.workspaceStrategy as { type?: string } | undefined)?.type, "worktree");
       assert.equal(requests[2]?.workspaceStrategy, undefined);
       // Each worktree delegation reads the parent's checkout, then checks the project root has that commit.
-      const root = "/tmp/caveman-project-root";
+      const root = "/tmp/ferryman-project-root";
       assert.deepEqual(resolved, [checkout, root, checkout, root]);
       fs.rmSync(checkout, { recursive: true, force: true });
     }),
@@ -4206,14 +4206,14 @@ describe("OrchestratorMcpService provider resolution", () => {
         ),
       );
 
-    // Ours: scheduled (and isolated delegated) work in a Caveman Code project would be invisible to it.
-    it.effect("refuses to schedule work in a Caveman Code project", () =>
+    // Ours: scheduled (and isolated delegated) work in a Ferryman Code project would be invisible to it.
+    it.effect("refuses to schedule work in a Ferryman Code project", () =>
       Effect.gen(function* () {
         const upserted = yield* Ref.make(0);
         const failed = yield* OrchestratorMcpService.OrchestratorMcpService.pipe(
           Effect.flatMap((mcp) =>
             mcp.scheduleTask(supervisedClient, {
-              projectId: projectIdFor("/repo/caveman"),
+              projectId: projectIdFor("/repo/ferryman"),
               prompt: "check in later",
               schedule: { type: "interval", everyMs: 3_600_000 },
             }),
@@ -4233,7 +4233,7 @@ describe("OrchestratorMcpService provider resolution", () => {
                   }),
                   Layer.mock(ProjectService.ProjectService)({
                     getById: (id) =>
-                      Effect.succeed(Option.some({ id, workspaceRoot: "/repo/caveman" } as never)),
+                      Effect.succeed(Option.some({ id, workspaceRoot: "/repo/ferryman" } as never)),
                   }),
                   Layer.mock(SecretRequests.SecretRequests)({}),
                   Layer.mock(ScheduledTaskService.ScheduledTaskService)({
@@ -4246,7 +4246,7 @@ describe("OrchestratorMcpService provider resolution", () => {
           ),
         );
         assert.equal(failed.code, "invalid_request");
-        assert.include(failed.message, "Caveman Code");
+        assert.include(failed.message, "Ferryman Code");
         assert.equal(yield* Ref.get(upserted), 0);
       }),
     );

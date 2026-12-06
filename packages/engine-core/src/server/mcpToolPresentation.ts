@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), packages/provider-core/src/server/mcpToolPresentation.ts @ ab3a3cd1.
 import type { ToolActivityIcon, ToolActivitySource } from "@ferryman/protocol";
-import { resolveCavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { resolveFerrymanMcpToolDefinition } from "@ferryman/shared/ferrymanMcpToolPresentation";
 
 export function normalizeMcpText(value: unknown, maxLength = 160): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -39,7 +39,7 @@ export function mcpToolPresentation(input: {
     typeof input.toolName === "string" ? /^mcp__(.+?)__(.+)$/i.exec(input.toolName) : null;
   const server = normalizeMcpText(input.serverName ?? qualified?.[1] ?? input.serverDisplayName);
   const tool = normalizeMcpText(qualified?.[2] ?? input.toolName);
-  if (server && tool && resolveCavemanMcpToolDefinition(`mcp__${server}__${tool}`)) return {};
+  if (server && tool && resolveFerrymanMcpToolDefinition(`mcp__${server}__${tool}`)) return {};
   const title =
     normalizeMcpText(input.title) ??
     (server && tool ? normalizeMcpText(tool.replace(/[_-]+/gu, " ")) : undefined);

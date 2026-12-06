@@ -303,7 +303,7 @@ it("the exec client refuses a frame declared past what the channel carries at it
   expect([ran.status, ran.stderr, await tools.finished]).toEqual([125, "toolsExec: the tools container sent a frame of 4294967295 bytes, more than the 1048576 the channel carries\n", false]);
 
   const servers = await floodingServer(20);
-  const unproven = await execClient(servers.address, { CAVEMAN_RUNTIME_EXEC_TOKEN: randomBytes(32).toString("hex") });
+  const unproven = await execClient(servers.address, { FERRYMAN_RUNTIME_EXEC_TOKEN: randomBytes(32).toString("hex") });
   expect([unproven.status, unproven.stderr, await servers.finished]).toEqual([127, `toolsExec: the servers channel on ${servers.address} did not prove its token; nothing was sent to it\n`, false]);
 }, 60_000);
 
@@ -385,7 +385,7 @@ const streamingServer = async (type: number, size: number, count: number, unix =
       socket.end(Buffer.concat([header(18, exit.length), exit]));
     });
   });
-  const at = unix ? path.join(os.tmpdir(), `caveman-tc-${process.pid}-${++sockets}.sock`) : undefined;
+  const at = unix ? path.join(os.tmpdir(), `ferryman-tc-${process.pid}-${++sockets}.sock`) : undefined;
   await new Promise<void>((resolve) => (at === undefined ? server.listen(0, "127.0.0.1", resolve) : server.listen(at, resolve)));
   cleanups.push(() => new Promise<void>((resolve) => (server.close(() => resolve()), open.forEach((socket) => socket.destroy()))));
   return { address: at ?? `127.0.0.1:${(server.address() as net.AddressInfo).port}`, sent: () => sent, finished: result };
@@ -406,7 +406,7 @@ it("toolsRun keeps 64 MiB of a command's output, as run()'s maxBuffer, and stops
     expect([ran.code, ran[stream].length, ran.stderr.endsWith(said), await tools.finished]).toEqual([137, 64 * MiB + (stream === "stderr" ? said.length : 0), true, false]);
   }
   const tools = await streamingServer(17, 64 * 1024, frames);
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-tc-")), "out");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-tc-")), "out");
   cleanups.push(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
   const ran = await toolsToFile(tools.address, "/", ["git", "bundle", "create", "-", "HEAD"], file);
   expect([ran.code, ran.stderr.length, await tools.finished]).toEqual([137, 64 * MiB + "toolsExec: git wrote more than 67108864 bytes to its stderr; it was stopped\n".length, false]);

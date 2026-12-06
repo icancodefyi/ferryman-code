@@ -15,7 +15,7 @@ import { writeWindowState } from "../src/windowState.ts";
 
 const dirs: string[] = [];
 const scratch = () => {
-  const dir = mkdtempSync(join(tmpdir(), "caveman-staged-"));
+  const dir = mkdtempSync(join(tmpdir(), "ferryman-staged-"));
   dirs.push(dir);
   return dir;
 };

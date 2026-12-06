@@ -189,7 +189,7 @@ const partOf = (rig: Rig, name: string): Px => rig.find(([n]) => n === name)![1]
 const lit = (rig: Rig, name: string, ch = SPARK): Place => ({ draw: tint(partOf(rig, name), ch) });
 const SMOKE = px(".:.|:::|.:.");
 
-type Drawn = Exclude<PixelIconName, "engine-caveman">;
+type Drawn = Exclude<PixelIconName, "engine-ferryman">;
 
 /** An engine tile: its monogram (in the sprite outline) nods inside the tile on hover; a click presses the tile in a row. */
 function tileToy(grid: readonly string[]): Toy {
@@ -469,7 +469,7 @@ const TOYS: Partial<Record<Drawn, () => Toy>> = {
     return toy(rig, [beat(60, q(1)), beat(60, q(2)), beat(60, q(3))], [beat(40, q(1)), beat(40, q(2)), beat(40, q(3))]);
   },
 
-  /** On Caveman Cloud: the cloud. Hover: a few drops of rain fall from it. Click: it flashes and lets go a little bolt. */
+  /** On Ferryman Cloud: the cloud. Hover: a few drops of rain fall from it. Click: it flashes and lets go a little bolt. */
   "computer-cloud": () => {
     const rig = cut(GLYPHS["computer-cloud"], {});
     const DROP = px(":|:");
@@ -488,7 +488,7 @@ const TOYS: Partial<Record<Drawn, () => Toy>> = {
     return toy(rig, [beat(100, apart(1))], [beat(50, apart(-1)), beat(90, { ...apart(-1), body: lit(rig, "body") }), beat(50, apart(1))]);
   },
 
-  /** Agents: a builder caveman. Hover: he waves. Click: he throws both arms up and stands wide. */
+  /** Agents: a builder ferryman. Hover: he waves. Click: he throws both arms up and stands wide. */
   "tool-subagent": () => {
     const rig = cut(GLYPHS["tool-subagent"], { la: box(2, 8, 3, 10), ra: box(12, 8, 13, 10), ll: box(4, 12, 7, 14), rl: box(8, 12, 11, 14) });
     return toy(

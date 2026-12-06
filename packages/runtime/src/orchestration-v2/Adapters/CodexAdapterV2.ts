@@ -139,7 +139,7 @@ import {
 } from "../../provider/EventNdjsonLogger.ts";
 import * as ProviderEventLoggers from "@ferryman/engine-core/server/ProviderEventLoggers";
 import { codexAppServerArgs, resolveCodexLaunchArgs } from "../../provider/codexLaunchArgs.ts";
-import { ROUTER_SESSION_HEADER, isRouterModel } from "../../router/cavemanRouter.ts";
+import { ROUTER_SESSION_HEADER, isRouterModel } from "../../router/ferrymanRouter.ts";
 import { followedLogins } from "../../cloudLink/engineLogins.ts";
 import { APP_CODEX_AGENT, codexProxyUrl } from "../../router/proxyLauncher.ts";
 import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
@@ -183,7 +183,7 @@ import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 /**
  * A per-session Codex launch (settings, environment, revision) that replaces the
  * instance's static config. T3 filled it from its compact-managed runtime, which
- * Caveman Code does not ship; an app-managed API-key home plugs in here.
+ * Ferryman Code does not ship; an app-managed API-key home plugs in here.
  */
 export interface CodexEffectiveRuntime {
   readonly config: CodexSettings;
@@ -341,7 +341,7 @@ export const CodexProviderCapabilitiesV2 = {
   planning: {
     emitsPlanUpdated: true,
     emitsTodoList: true,
-    // Codex emits proposed plans only in its plan collaboration mode, which Caveman Code never sends.
+    // Codex emits proposed plans only in its plan collaboration mode, which Ferryman Code never sends.
     emitsProposedPlan: false,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: true,
@@ -873,7 +873,7 @@ export function buildCodexTurnStartParams(input: {
   readonly codexInput: ReadonlyArray<CodexSchema.V2TurnStartParams__UserInput>;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterV2RuntimePolicy;
   readonly modelSelection: ModelSelection;
-  readonly hasCavemanMcp?: boolean;
+  readonly hasFerrymanMcp?: boolean;
   readonly browserToolsAvailable?: boolean;
   readonly deviceToolsAvailable?: boolean;
  /** compact token sharing does not accept service tiers. */
@@ -915,8 +915,8 @@ export function buildCodexTurnStartParams(input: {
         { kind: "untrusted" as const, value: entry.text },
       ]),
     );
-    const cavemanContext =
-      input.hasCavemanMcp === true
+    const ferrymanContext =
+      input.hasFerrymanMcp === true
         ? buildCodexAdditionalContext(
             { model: input.modelSelection.model, reasoningEffort: effort ?? undefined },
             {
@@ -926,9 +926,9 @@ export function buildCodexTurnStartParams(input: {
           )
         : undefined;
     const additionalContext =
-      cavemanContext === undefined && Object.keys(appContext).length === 0
+      ferrymanContext === undefined && Object.keys(appContext).length === 0
         ? undefined
-        : { ...cavemanContext, ...appContext };
+        : { ...ferrymanContext, ...appContext };
     return yield* decodeCodexTurnStartParamsWithCollaborationMode({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -1569,7 +1569,7 @@ export class CodexAppServerClientFactory extends Context.Service<
  * on their plan's quota.
  *   `generate_memories` false starts the thread with memory mode "disabled".
  * - Repository instructions are AGENTS.md, else CLAUDE.md, per directory, as
- *   the Caveman engine and Claude Agent read them. Codex
+ *   the Ferryman engine and Claude Agent read them. Codex
  *   reads only AGENTS.override.md and AGENTS.md unless told a fallback, so a
  *   repo with only a CLAUDE.md gave Codex no instructions. Checked on codex
  *   0.161.0: the fallback is read only in a directory with neither AGENTS file,
@@ -1665,19 +1665,19 @@ export const codexProjectConfigs = Effect.fn("codexProjectConfigs")(function* (c
  */
 export const codexMemoryText = (text: string) => `<memory>\n${text}\n</memory>`;
 
-/** Auto's model provider: caveman v4's name for the user's own caveman-proxy. */
-export const CODEX_ROUTER_PROVIDER = "caveman";
+/** Auto's model provider: ferryman v4's name for the user's own ferryman-proxy. */
+export const CODEX_ROUTER_PROVIDER = "ferryman";
 /** The thread's plugins, and its workspace's ports and [env] for the commands Codex runs. */
 export type CodexThreadExtensions = SessionPlugins.CodexPluginOptions & {
   readonly toolEnv?: Readonly<Record<string, string>>;
 };
 // Orchestrator wait tools can block for up to an hour. Keep Codex's MCP timeout above
 // that limit so the server's own wait timeout ends a long call.
-const CODEX_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_SEC = 65 * 60;
+const CODEX_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_SEC = 65 * 60;
 // Holds our tools Codex must call directly, never from Code Mode. Calls arrive as
-// `caveman-code-direct.<tool>`; shared/cavemanMcpToolPresentation.ts must keep resolving that form.
-const CODEX_CAVEMAN_CODE_DIRECT_MCP_SERVER = "caveman-code-direct";
-const CODEX_DIRECT_ONLY_CAVEMAN_CODE_TOOL = "thread_wait";
+// `ferryman-code-direct.<tool>`; shared/ferrymanMcpToolPresentation.ts must keep resolving that form.
+const CODEX_FERRYMAN_CODE_DIRECT_MCP_SERVER = "ferryman-code-direct";
+const CODEX_DIRECT_ONLY_FERRYMAN_CODE_TOOL = "thread_wait";
 
 /**
  * A thread's MCP servers as Codex config overrides, one `mcp_servers.<name>` key
@@ -1719,7 +1719,7 @@ export function codexComputerLooks(payload: CodexSchema.McpServerElicitationRequ
   const meta = payload._meta as { readonly codex_approval_kind?: unknown; readonly tool_params?: { readonly action?: unknown } | null } | null | undefined;
   return (
     // Older sessions may still report the former MCP server name.
-    (payload.serverName === "caveman-code" || payload.serverName === "t3-code") &&
+    (payload.serverName === "ferryman-code" || payload.serverName === "t3-code") &&
     meta?.codex_approval_kind === "mcp_tool_call" &&
     /run tool "computer"/.test(payload.message) &&
     CODEX_COMPUTER_LOOKS.has(meta.tool_params?.action)
@@ -1727,7 +1727,7 @@ export function codexComputerLooks(payload: CodexSchema.McpServerElicitationRequ
 }
 
 export function codexThreadRuntimeParams(input: {
-  /** The app thread, which the thread's commands see as CAVEMAN_CODE_THREAD_ID (dev servers find their chat). */
+  /** The app thread, which the thread's commands see as FERRYMAN_CODE_THREAD_ID (dev servers find their chat). */
   readonly threadId?: string | null;
   readonly mcpSession: McpProviderSession.McpProviderSessionConfig | undefined;
   /** The thread's plugins from its spaces (SessionPlugins), already projected for Codex. */
@@ -1757,11 +1757,11 @@ export function codexThreadRuntimeParams(input: {
     input.router === undefined
       ? {}
       : {
-          // As caveman v4 writes it, on the app proxy's route for Codex's login,
+          // As ferryman v4 writes it, on the app proxy's route for Codex's login,
           // under the agent slug Cloud holds to OpenAI models. Codex still sends
           // its own credentials; nothing here is one.
           [`model_providers.${CODEX_ROUTER_PROVIDER}`]: {
-            name: "Caveman",
+            name: "Ferryman",
             base_url: `${input.router.proxy}${input.router.chatgpt ? "/chatgpt" : `/w/${APP_CODEX_AGENT}/v1`}`,
             wire_api: "responses",
             requires_openai_auth: true,
@@ -1791,13 +1791,13 @@ export function codexThreadRuntimeParams(input: {
     ...(mcpSession === undefined
       ? {}
       : {
-          "caveman-code": {
+          "ferryman-code": {
             url: mcpSession.endpoint,
-            tool_timeout_sec: CODEX_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_SEC,
+            tool_timeout_sec: CODEX_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_SEC,
             http_headers: {
               Authorization: mcpSession.authorizationHeader,
             },
-            disabled_tools: [CODEX_DIRECT_ONLY_CAVEMAN_CODE_TOOL],
+            disabled_tools: [CODEX_DIRECT_ONLY_FERRYMAN_CODE_TOOL],
             // The desktop (Cloud computers only): its input asks like a command, unless the thread has full access.
             // Computer use on this Mac asks the person per app itself (macDesktop/service.ts), never per call.
             ...(toolsSocket() === undefined
@@ -1811,11 +1811,11 @@ export function codexThreadRuntimeParams(input: {
     ...(mcpSession === undefined
       ? {}
       : {
-          [CODEX_CAVEMAN_CODE_DIRECT_MCP_SERVER]: {
+          [CODEX_FERRYMAN_CODE_DIRECT_MCP_SERVER]: {
             url: mcpSession.endpoint,
-            tool_timeout_sec: CODEX_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_SEC,
+            tool_timeout_sec: CODEX_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_SEC,
             http_headers: { Authorization: mcpSession.authorizationHeader },
-            enabled_tools: [CODEX_DIRECT_ONLY_CAVEMAN_CODE_TOOL],
+            enabled_tools: [CODEX_DIRECT_ONLY_FERRYMAN_CODE_TOOL],
             omit_tools_from: ["code_mode", "deferred"],
           },
         }),
@@ -2164,7 +2164,7 @@ export const layerAppServerClientFactory: Layer.Layer<
                 }),
             ),
           );
-          // Its shells carry each thread's CAVEMAN_CODE_THREAD_ID, so port discovery reads listeners' threads.
+          // Its shells carry each thread's FERRYMAN_CODE_THREAD_ID, so port discovery reads listeners' threads.
           if (portDiscovery !== undefined) {
             yield* Effect.acquireRelease(Effect.sync(portDiscovery.trackAgent), (release) =>
               Effect.sync(release),
@@ -2392,7 +2392,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           // Launch arguments come from the instance alone: the workspace's [env] cannot pick them.
           settings: { ...settings, launchArgs: resolveCodexLaunchArgs(settings.launchArgs, instanceEnvironment) },
           // The workspace's [env] is not here: it reaches Codex's commands through the thread config.
-          environment: { ...instanceEnvironment, CAVEMAN_CODE_CODEX_LAUNCH_ARGS: undefined },
+          environment: { ...instanceEnvironment, FERRYMAN_CODE_CODEX_LAUNCH_ARGS: undefined },
         },
       };
     });
@@ -2441,7 +2441,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 ? Effect.fail(
                     new CodexErrors.CodexAppServerRequestError({
                       code: -32000,
-                      errorMessage: "Auto needs Caveman Code's proxy, and it is not running. Pick another model.",
+                      errorMessage: "Auto needs Ferryman Code's proxy, and it is not running. Pick another model.",
                       method: "thread/start",
                     }),
                   )
@@ -5596,7 +5596,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           ),
         );
         yield* client.handleServerNotification("mcpServer/startupStatus/updated", (payload) => Effect.gen(function* () {
-          if (payload.name !== "caveman" || payload.threadId == null) return;
+          if (payload.name !== "ferryman" || payload.threadId == null) return;
           const status = payload.status === "ready" ? "connected" : payload.status === "starting" ? "pending" : "failed";
           compressionRetrieveStatuses.set(payload.threadId, status);
           retrieveFailureReasons.set(payload.threadId, payload.error ?? payload.failureReason ?? "MCP startup failed");
@@ -7951,9 +7951,9 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 });
             }
             if (client.compressionRetrieveExpected?.(threadId) && !compressionRetrieveStatuses.has(threadId)) {
-              yield* client.request("mcpServerStatus/list", { threadId, serverName: "caveman", detail: "toolsAndAuthOnly" }).pipe(
+              yield* client.request("mcpServerStatus/list", { threadId, serverName: "ferryman", detail: "toolsAndAuthOnly" }).pipe(
                 Effect.tap((response) => Effect.sync(() => {
-                  const server = response.data.find((entry) => entry.name === "caveman");
+                  const server = response.data.find((entry) => entry.name === "ferryman");
                   const status = server?.runtimeStatus;
                   compressionRetrieveStatuses.set(threadId, status === "starting" || status === "notStarted" ? "pending" : status ?? (server?.tools.caveman_retrieve === undefined ? "failed" : "connected"));
                   if (server?.toolsError != null) retrieveFailureReasons.set(threadId, server.toolsError);
@@ -7966,7 +7966,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               codexInput,
               runtimePolicy,
               modelSelection: turnInput.modelSelection,
-              hasCavemanMcp: mcpSession !== undefined,
+              hasFerrymanMcp: mcpSession !== undefined,
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               deviceToolsAvailable: mcpSession?.capabilities?.has("device") ?? false,
               omitServiceTier: resolvedRuntime?.omitServiceTier === true,

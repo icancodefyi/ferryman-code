@@ -489,13 +489,13 @@ it.effect(
   },
 );
 
-it.effect("starts a thread in a Caveman Code project only for a scheduled task's run or an automation file's step", () => {
+it.effect("starts a thread in a Ferryman Code project only for a scheduled task's run or an automation file's step", () => {
   const harness = makeHarness();
   return Effect.gen(function* () {
     const launches = yield* ThreadLaunch.ThreadLaunchService;
-    const ours = { ...launchInput({ command: "command:sp", thread: "thread:sp", message: "Go" }), projectId: ProjectId.make("caveman-repo:0123456789abcdef") };
+    const ours = { ...launchInput({ command: "command:sp", thread: "thread:sp", message: "Go" }), projectId: ProjectId.make("ferryman-repo:0123456789abcdef") };
     const refused = yield* Effect.flip(launches.launch(ours));
-    assert.include(String((refused as ThreadLaunch.ThreadLaunchError).cause), "Caveman Code sessions own this project");
+    assert.include(String((refused as ThreadLaunch.ThreadLaunchError).cause), "Ferryman Code sessions own this project");
     // Past the guard, the launch goes on to find the project (this harness has none by that id).
     const step = yield* Effect.flip(
       launches.launch({
@@ -2764,22 +2764,22 @@ it.effect("rejects a server-allocated launch replay with a mismatching thread id
   }).pipe(Effect.provide(harness.layer));
 });
 
-// Ours: a thread launched here would be invisible to Caveman Code, which owns the project.
-it.effect("refuses to launch a thread in a Caveman Code project", () => {
+// Ours: a thread launched here would be invisible to Ferryman Code, which owns the project.
+it.effect("refuses to launch a thread in a Ferryman Code project", () => {
   const harness = makeHarness();
   return Effect.gen(function* () {
     const launches = yield* ThreadLaunch.ThreadLaunchService;
     const failed = yield* launches
       .launch({
-        ...launchInput({ command: "command:launch:caveman", thread: "thread:launch:caveman", message: "Hello" }),
-        projectId: projectIdFor("/repo/caveman"),
+        ...launchInput({ command: "command:launch:ferryman", thread: "thread:launch:ferryman", message: "Hello" }),
+        projectId: projectIdFor("/repo/ferryman"),
       })
       .pipe(Effect.flip);
     if (failed._tag !== "ThreadLaunchError") {
       assert.fail(`expected ThreadLaunchError, got ${failed._tag}`);
     }
     assert.equal(failed.operation, "resolve-project");
-    assert.include(String(failed.cause), "Caveman Code");
+    assert.include(String(failed.cause), "Ferryman Code");
   }).pipe(Effect.provide(harness.layer));
 });
 

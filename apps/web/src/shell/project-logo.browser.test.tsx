@@ -141,7 +141,7 @@ describe("a project's logo", () => {
       { project_id: PROJECT.id },
     ]);
     // Kept by its id, for the next window and the next reload's first frame.
-    expect(JSON.parse(localStorage.getItem("caveman.projectLogos")!)).toMatchObject({
+    expect(JSON.parse(localStorage.getItem("ferryman.projectLogos")!)).toMatchObject({
       "red-1": RED,
     });
   });

@@ -63,13 +63,13 @@ const labels = (
 ) => waysIn(engines, scan, p).map((w) => w.label);
 
 const base = [
-  engine("caveman", "Caveman"),
+  engine("ferryman", "Ferryman"),
   engine("claude-agent", "Claude Agent"),
   engine("codex", "Codex"),
   engine("cursor", "Cursor"),
 ];
 
-test("before a scan: Claude, ChatGPT through Codex, the Caveman sign-ins, and the key picker, no harness", () => {
+test("before a scan: Claude, ChatGPT through Codex, the Ferryman sign-ins, and the key picker, no harness", () => {
   expect(labels(base, null, [])).toEqual([
     "Claude Pro or Max",
     "ChatGPT Plus or Pro",
@@ -107,7 +107,7 @@ test("a harness the scan found, not yet signed in, gets a row that opens its con
   ).not.toContain("Cursor");
 });
 
-test("with no codex, ChatGPT leads with the Caveman engine's own sign-in and the codex install line goes under it", () => {
+test("with no codex, ChatGPT leads with the Ferryman engine's own sign-in and the codex install line goes under it", () => {
   const rows = waysIn(
     base,
     found([
@@ -119,12 +119,12 @@ test("with no codex, ChatGPT leads with the Caveman engine's own sign-in and the
   expect(rows.find((w) => w.label === "ChatGPT Plus or Pro")).toMatchObject({
     kind: "sign_in",
     provider: "openai",
-    desc: "Runs the Caveman engine on your plan",
+    desc: "Runs the Ferryman engine on your plan",
     installCodex: true,
   });
   // The runtime's own line says so too, before any scan.
   const missing = [
-    engine("caveman", "Caveman"),
+    engine("ferryman", "Ferryman"),
     engine(
       "codex",
       "Codex",
@@ -137,7 +137,7 @@ test("with no codex, ChatGPT leads with the Caveman engine's own sign-in and the
   ).toMatchObject({ kind: "sign_in", installCodex: true });
 });
 
-test("a sign-in the Caveman engine does not offer is not a row", () => {
+test("a sign-in the Ferryman engine does not offer is not a row", () => {
   expect(
     labels(
       base,
@@ -145,7 +145,7 @@ test("a sign-in the Caveman engine does not offer is not a row", () => {
       providers.filter((p) => p.id !== "xai"),
     ),
   ).not.toContain("SuperGrok");
-  // Without the Caveman engine there is nothing to sign in to or add a key to.
+  // Without the Ferryman engine there is nothing to sign in to or add a key to.
   expect(labels([engine("claude-agent", "Claude Agent")], null)).toEqual(["Claude Pro or Max"]);
 });
 
@@ -176,8 +176,8 @@ test("cliMissing: the scan decides, else the runtime's line; only Claude Agent a
 });
 
 test("a status line keeps its pointer to Settings where the page has no way to act on it", () => {
-  const line = "Add a key or a sign-in in Settings > Models & keys to use the Caveman engine.";
-  expect(setupHereMessage(line)).toBe("Add a key or a sign-in to use the Caveman engine.");
+  const line = "Add a key or a sign-in in Settings > Models & keys to use the Ferryman engine.";
+  expect(setupHereMessage(line)).toBe("Add a key or a sign-in to use the Ferryman engine.");
   expect(setupHereMessage(line, false)).toBe(line);
 });
 
@@ -196,9 +196,9 @@ test("each computer gets one install command per engine, and npm's says it needs
   expect(codexInstall("mac").command).toBe("npm install -g @openai/codex");
 });
 
-test("with codex missing, ChatGPT waits for the Caveman engine's answer, then shows once as its sign-in", () => {
+test("with codex missing, ChatGPT waits for the Ferryman engine's answer, then shows once as its sign-in", () => {
   const missing = [
-    engine("caveman", "Caveman"),
+    engine("ferryman", "Ferryman"),
     engine(
       "codex",
       "Codex",

@@ -1,5 +1,5 @@
 // What the scripted runtime (session-peer.ts) starts with: a returning person on This Mac with one project, the
-// Caveman engine signed in, a few chats. Every value is wire-shaped Session Protocol; the peer checks each against the
+// Ferryman engine signed in, a few chats. Every value is wire-shaped Session Protocol; the peer checks each against the
 // protocol's schemas as it serves it. Builders take overrides so a test states only what it is about.
 import type {
   ChiefBoard,
@@ -44,8 +44,8 @@ export const PROJECT: Project = {
 };
 
 export const ENGINE: EngineDescriptor = {
-  id: "caveman",
-  label: "Caveman",
+  id: "ferryman",
+  label: "Ferryman",
   capabilities: {
     structured: true,
     fork: true,
@@ -78,7 +78,7 @@ export const ENGINE: EngineDescriptor = {
 };
 
 export const SETTINGS: Settings = {
-  default_engine: "caveman",
+  default_engine: "ferryman",
   default_engine_chosen: true,
   default_computer_id: "this-mac",
   engines: {},
@@ -93,8 +93,8 @@ export function workspace(id: string, over: Partial<Workspace> = {}): Workspace 
     title: `Chat ${id}`,
     repo: { path: PROJECT.path },
     base_ref: "main",
-    branch: `caveman/${id}`,
-    engine: "caveman",
+    branch: `ferryman/${id}`,
+    engine: "ferryman",
     computer: { id: "this-mac", kind: "this_mac", label: "This Mac", status: "online" },
     session_id: `s-${id}`,
     status: "idle",
@@ -117,7 +117,7 @@ export function chief(id: string, name: string, over: Partial<ChiefProfile> = {}
   return {
     id,
     name,
-    avatar: { character: "caveman", tone: "medium" },
+    avatar: { character: "ferryman", tone: "medium" },
     model: null,
     access: null,
     project_ids: [],
@@ -146,7 +146,7 @@ export function runtimeFixture(over: Partial<RuntimeFixture> = {}): RuntimeFixtu
 /** One finished exchange: the person's message, the agent's answer, the turn's end. */
 export function exchange(turn: string, ask: string, answer: string): EventDraft[] {
   return [
-    { type: "turn.started", turn_id: turn, payload: { engine: "caveman" } },
+    { type: "turn.started", turn_id: turn, payload: { engine: "ferryman" } },
     {
       type: "message.done",
       turn_id: turn,

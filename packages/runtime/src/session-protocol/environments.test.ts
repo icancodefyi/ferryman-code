@@ -1,6 +1,6 @@
-// environment.* against the stand-in Caveman Cloud (cloudLink/testCloud.ts environmentRoutes): a Cloud
+// environment.* against the stand-in Ferryman Cloud (cloudLink/testCloud.ts environmentRoutes): a Cloud
 // without the routes answers available false; the draft, a save and its build, environment.updated while
-// it runs, a failed build; Fix it refused without a Caveman engine key; the setup chat (kind setup, out of
+// it runs, a failed build; Fix it refused without a Ferryman engine key; the setup chat (kind setup, out of
 // workspace.list) and its environment_build loop through SetupChats, as the MCP tool calls it: a failing
 // try, a passing one, the proposal, publish as the person, and the 5-build cap; and background prepare after a
 // chat starts here. docs/ the setup chat starting by itself on a failed build
@@ -56,8 +56,8 @@ beforeAll(async () => {
   const config = await makeConfig();
   stateDir = config.stateDir;
   await enroll({ dir: linkDirOf(config.stateDir), cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "test" });
-  // A Caveman engine key store (TestProviderHost) so Fix it can be allowed; the engine itself is the stand-in CLI.
-  runtime = await startRuntime(config, "fake-claude", undefined, { alsoAs: ["caveman"], provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
+  // A Ferryman engine key store (TestProviderHost) so Fix it can be allowed; the engine itself is the stand-in CLI.
+  runtime = await startRuntime(config, "fake-claude", undefined, { alsoAs: ["ferryman"], provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
   client = connect(runtime.url, runtime.token);
   root = tempRoot("sp-env-");
 }, 60_000);
@@ -86,7 +86,7 @@ const PNPM_APP = {
   ".nvmrc": "22.11.0\n",
 };
 
-test("a Caveman Cloud without environments answers available false; a project with no GitHub remote has none", async () => {
+test("a Ferryman Cloud without environments answers available false; a project with no GitHub remote has none", async () => {
   cloud.state.environments.routes = false;
   const web = await project("old", PNPM_APP);
   const got = await client.call("environment.get", { project_id: web.id });
@@ -153,7 +153,7 @@ test("draft, save and its build: environment.updated while it runs, the build re
   expect(await reason(client.call("environment.save", { request_id: "bad", project_id: web.id, config: "[setup]\nrnu = []\n" }))).toContain("invalid_params");
 });
 
-test("Fix it: refused without a Caveman engine key; the setup chat builds, proposes, the person publishes, and it stops at 5 builds", async () => {
+test("Fix it: refused without a Ferryman engine key; the setup chat builds, proposes, the person publishes, and it stops at 5 builds", async () => {
   // Fix it by hand here: the failed build doesn't start a chat by itself (the next test covers that).
   await client.call("settings.set", { request_id: "auto-fix-off", settings: { cloud_auto_fix: false } });
   const api = await project("api", { ...PNPM_APP, "docker-compose.yml": "services:\n  db:\n    image: postgres:16\n" });
@@ -168,17 +168,17 @@ test("Fix it: refused without a Caveman engine key; the setup chat builds, propo
   expect(refused.fix).toEqual({ ok: false, reason: expect.stringContaining("Models & keys") });
   expect(await reason(client.call("environment.fix", { request_id: "fix-0", project_id: api.id }))).toContain("invalid_state");
 
-  await client.call("engine.account.add", { request_id: "key", engine: "caveman", provider: "anthropic", key: ("sk-" + "ant-api03-test-key-0000000000000000000000") });
+  await client.call("engine.account.add", { request_id: "key", engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-api03-test-key-0000000000000000000000") });
   expect((await client.call("environment.get", { project_id: api.id })).fix).toEqual({ ok: true });
-  // The stand-in CLI serves "caveman" as a Claude model.
-  await client.call("settings.set", { request_id: "caveman-model", settings: { engines: { caveman: { model: "claude-sonnet-4-6" } } } });
+  // The stand-in CLI serves "ferryman" as a Claude model.
+  await client.call("settings.set", { request_id: "ferryman-model", settings: { engines: { ferryman: { model: "claude-sonnet-4-6" } } } });
   const chat = await client.call("environment.fix", { request_id: "fix-1", project_id: api.id });
   // A second Fix it joins it.
   expect(await client.call("environment.fix", { request_id: "fix-2", project_id: api.id })).toEqual(chat);
   const listed = await client.call("workspace.list", {});
   expect(listed.workspaces.some((w) => w.id === chat.workspace_id)).toBe(false);
   const workspace = await client.call("workspace.get", { workspace_id: chat.workspace_id });
-  expect(workspace).toMatchObject({ kind: "setup", engine: "caveman", project_id: api.id });
+  expect(workspace).toMatchObject({ kind: "setup", engine: "ferryman", project_id: api.id });
   const threadId = `caveman:${chat.workspace_id}`;
   expect(setupThreads.has(threadId)).toBe(true);
   expect((await client.call("environment.get", { project_id: api.id })).setup_chat).toMatchObject({ workspace_id: chat.workspace_id, state: "working", builds: 0 });
@@ -207,10 +207,10 @@ test("Fix it: refused without a Caveman engine key; the setup chat builds, propo
   const summary = "Installs libvips with mise before pnpm install.\nsharp needs it to build.";
   const kept = await run(fixed, true, summary);
   expect(kept).toMatchObject({ status: "succeeded", proposed: true, builds_left: 2 });
-  // Every build the setup chat starts says Caveman started it, and none asks Cloud to save.
+  // Every build the setup chat starts says Ferryman started it, and none asks Cloud to save.
   const posts = cloud.state.environments.requests.slice(sent).filter((r) => r.method === "POST" && r.path.endsWith("/environments/builds"));
   expect(posts.length).toBeGreaterThanOrEqual(3);
-  expect(posts.every((r) => r.body.by === "caveman" && r.body.save === undefined)).toBe(true);
+  expect(posts.every((r) => r.body.by === "ferryman" && r.body.save === undefined)).toBe(true);
 
   // Nothing saved yet: the passing setup waits for the person.
   const review = await client.call("environment.get", { project_id: api.id });
@@ -290,7 +290,7 @@ test("a member Cloud can't see push access for: a save is refused in Cloud's wor
     const blog = await project("blog", PNPM_APP);
     const draft = await client.call("environment.draft", { project_id: blog.id });
     expect(await reason(client.call("environment.save", { request_id: "blog-save", project_id: blog.id, config: draft.config }))).toBe(
-      "forbidden: Only Acme's admins and people who can push to acme/blog change its Cloud setup. Add .caveman/computer.toml to the repo in a pull request instead.",
+      "forbidden: Only Acme's admins and people who can push to acme/blog change its Cloud setup. Add .ferryman/computer.toml to the repo in a pull request instead.",
     );
     const refusedPuts = () => cloud.state.environments.requests.filter((r) => r.method === "PUT" && r.body.repo === "acme/blog").length;
     const before = refusedPuts();
@@ -342,7 +342,7 @@ test("warm hints: typing a Cloud chat prepares the repo, then keeps its snapshot
     // Nobody set it up: background prepare saves the draft, and nothing is ready to keep warm yet.
     expect(await client.call("environment.warm", { request_id: `warm-1`, project_id: gateway.id })).toEqual({ warm: false });
     await until(() => cloud.state.environments.envs.has("acme/gateway"));
-    expect(cloud.state.environments.envs.get("acme/gateway")?.updated_by).toBe("Caveman");
+    expect(cloud.state.environments.envs.get("acme/gateway")?.updated_by).toBe("Ferryman");
     expect(hints("acme/gateway")).toBe(1);
     // Within 20 s a second hint goes nowhere.
     expect(await client.call("environment.warm", { request_id: `warm-2`, project_id: gateway.id })).toEqual({ warm: false });
@@ -352,7 +352,7 @@ test("warm hints: typing a Cloud chat prepares the repo, then keeps its snapshot
     timing.warmEveryMs = 0;
     expect(await client.call("environment.warm", { request_id: `warm-3`, project_id: gateway.id })).toEqual({ warm: true });
     expect(hints("acme/gateway")).toBe(2);
-    // A Caveman Cloud from before warm hints: not warm, no error.
+    // A Ferryman Cloud from before warm hints: not warm, no error.
     cloud.state.environments.routes = false;
     expect(await client.call("environment.warm", { request_id: `warm-4`, project_id: gateway.id })).toEqual({ warm: false });
     cloud.state.environments.routes = true;
@@ -373,7 +373,7 @@ test("background prepare: a chat here drafts and saves its repo's Cloud setup on
   const shop = await project("shop", PNPM_APP);
   const w = await client.call("workspace.create", { request_id: "chat-shop", repo: { path: shop.path }, engine: "claude-agent", options: { model: "claude-sonnet-4-6" } });
   await until(() => cloud.state.environments.envs.has("acme/shop"));
-  expect(cloud.state.environments.envs.get("acme/shop")).toMatchObject({ config: expect.stringContaining("pnpm install --frozen-lockfile"), updated_by: "Caveman" });
+  expect(cloud.state.environments.envs.get("acme/shop")).toMatchObject({ config: expect.stringContaining("pnpm install --frozen-lockfile"), updated_by: "Ferryman" });
   const got = await client.call("environment.get", { project_id: shop.id });
   expect(got.builds?.[0]?.by).toBe("background");
   // Once per project: a second chat saves nothing new.
@@ -416,7 +416,7 @@ test("a failed build with no ready snapshot starts the setup chat by itself, onc
     await until(() => setupThreads.size > before);
     const started = (await client.call("environment.get", { project_id: cli.id })).setup_chat!;
     expect(started).toMatchObject({ state: expect.stringMatching(/^(working|failed)$/), builds: 0 });
-    expect(await client.call("workspace.get", { workspace_id: started.workspace_id })).toMatchObject({ kind: "setup", engine: "caveman", project_id: cli.id });
+    expect(await client.call("workspace.get", { workspace_id: started.workspace_id })).toMatchObject({ kind: "setup", engine: "ferryman", project_id: cli.id });
     // Once per failed build: reading it again starts nothing.
     const threads = setupThreads.size;
     await client.call("environment.get", { project_id: cli.id });
@@ -506,7 +506,7 @@ test("a failed build with no ready snapshot starts the setup chat by itself, onc
 test("propose_setup_change: a chat in a GitHub project proposes; clients hear it and see it; Apply hands it to the setup chat, Dismiss drops it", async () => {
   const chats = Context.get(runtime.context as unknown as Context.Context<SetupChats>, SetupChats);
   const img = await project("img", PNPM_APP);
-  const w = await client.call("workspace.create", { request_id: "chat-img", repo: { path: img.path }, engine: "caveman", options: { model: "claude-sonnet-4-6" } });
+  const w = await client.call("workspace.create", { request_id: "chat-img", repo: { path: img.path }, engine: "ferryman", options: { model: "claude-sonnet-4-6" } });
   const thread = `caveman:${w.id}`;
   const heard: Array<{ project_id: string; proposal: { id: string; summary: string } }> = [];
   client.on("environment.proposed", (n) => heard.push(n));
@@ -528,7 +528,7 @@ test("propose_setup_change: a chat in a GitHub project proposes; clients hear it
   // Not a chat in a project, or a project with no GitHub remote: refused.
   expect(await refused("caveman:no-such-thread")).toMatchObject({ message: expect.stringContaining("works in a chat in a project") });
   const local = await client.call("project.create", { request_id: "p-local-propose", path: makeRepo(tempRoot("sp-env-local-propose-"), { "README.md": "x" }) });
-  const localChat = await client.call("workspace.create", { request_id: "chat-local-propose", repo: { path: local.path }, engine: "caveman", options: { model: "claude-sonnet-4-6" } });
+  const localChat = await client.call("workspace.create", { request_id: "chat-local-propose", repo: { path: local.path }, engine: "ferryman", options: { model: "claude-sonnet-4-6" } });
   expect(await refused(`caveman:${localChat.id}`)).toMatchObject({ message: expect.stringContaining("no GitHub remote") });
 
   // Apply: the setup chat starts with it as its ask, and its card goes.
@@ -574,14 +574,14 @@ test("versions and restore: newest first; a restore is a new version and a build
   // A branch that owns its file: edit it there.
   cloud.state.environments.repoFiles.set("acme/owned", '[setup]\nrun = ["make"]\n');
   const owned = await project("owned", { Makefile: "all:\n\ttrue\n" });
-  expect(await reason(client.call("environment.restore", { request_id: "owned-restore", project_id: owned.id, version: 1 }))).toBe("invalid_state: acme/owned has .caveman/computer.toml on main; edit it there.");
+  expect(await reason(client.call("environment.restore", { request_id: "owned-restore", project_id: owned.id, version: 1 }))).toBe("invalid_state: acme/owned has .ferryman/computer.toml on main; edit it there.");
 
   // Another organization's repo: Acme reads none of its versions and changes nothing.
   cloud.state.environments.foreign.add("globex/payroll");
   cloud.state.environments.versions.set("globex/payroll", [{ version: 1, config: '[env]\nGLOBEX = "1"\n', updated_by: "Globex admin", updated_at: "2026-10-01T00:00:00.000Z" }]);
   const payroll = await projectAt("globex/payroll", PNPM_APP);
   expect((await client.call("environment.versions", { project_id: payroll.id })).versions).toEqual([]);
-  const forbidden = "forbidden: Only Acme's admins and people who can push to globex/payroll change its Cloud setup. Add .caveman/computer.toml to the repo in a pull request instead.";
+  const forbidden = "forbidden: Only Acme's admins and people who can push to globex/payroll change its Cloud setup. Add .ferryman/computer.toml to the repo in a pull request instead.";
   expect(await reason(client.call("environment.restore", { request_id: "payroll-restore", project_id: payroll.id, version: 1 }))).toBe(forbidden);
   expect(await reason(client.call("environment.build_secret.set", { request_id: "payroll-secret", project_id: payroll.id, name: "NPM_TOKEN", value: "globex-guess-value" }))).toBe(forbidden);
   expect(cloud.state.environments.buildSecrets.has("globex/payroll")).toBe(false);
@@ -654,7 +654,7 @@ test("environment.list: the organization's environments, teammates' too, with th
   expect(environments.filter((e) => e.repo.startsWith("globex/"))).toEqual([
     { repo: "globex/payroll", branch: "", state: "not_set_up", source: "none", updated_by: null, updated_at: null, snapshot_built_at: null, project_id: expect.any(String) },
   ]);
-  // A Caveman Cloud from before the list: unavailable, with why.
+  // A Ferryman Cloud from before the list: unavailable, with why.
   cloud.state.environments.routes = false;
   try {
     expect(await client.call("environment.list", {})).toMatchObject({ environments: [], available: false, reason: expect.stringContaining("doesn't set up repos") });
@@ -826,7 +826,7 @@ test("a repo whose branch owns its file: no setup chat by itself, and its fix go
     await Effect.runPromise(chats.build(`caveman:${chat.workspace_id}`, { config: `${file}# fixed\n`, propose: true, summary: "Fixes the make rule.\nIt was missing." }));
     const proposal = (await client.call("environment.get", { project_id: owner.id })).setup_chat!.proposal!;
     expect(await reason(client.call("environment.publish", { request_id: "owner-publish", project_id: owner.id, build_id: proposal.build_id }))).toBe(
-      "invalid_state: acme/owner's branch has its own .caveman/computer.toml: add the fix to it in a pull request (Add to repo).",
+      "invalid_state: acme/owner's branch has its own .ferryman/computer.toml: add the fix to it in a pull request (Add to repo).",
     );
     // Add to repo takes the reviewed fix only.
     expect(await reason(client.call("environment.add_to_repo", { request_id: "owner-pr-stale", project_id: owner.id, build_id: "b-not-it" }))).toBe("invalid_state: This fix changed since you looked; review it again.");

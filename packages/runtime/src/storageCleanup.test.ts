@@ -62,8 +62,8 @@ import {
 } from "./storageCleanup.ts";
 
 const NOW_MS = Date.parse("2026-06-10T12:00:00.000Z");
-/** A Caveman Code project (Session Protocol owned) over the fixture's repository. */
-const CAVEMAN_PROJECT = projectIdFor("/caveman/repo");
+/** A Ferryman Code project (Session Protocol owned) over the fixture's repository. */
+const FERRYMAN_PROJECT = projectIdFor("/ferryman/repo");
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const decodeCleanupReport = Schema.decodeSync(StorageCleanupReport);
 
@@ -405,8 +405,8 @@ const cleanupFixture = (
                 id: ProjectId.make(`project-${index + 1}`),
                 workspaceRoot,
               })),
-              // Ours: a Caveman Code project over the same repository.
-              { id: CAVEMAN_PROJECT, workspaceRoot: repo },
+              // Ours: a Ferryman Code project over the same repository.
+              { id: FERRYMAN_PROJECT, workspaceRoot: repo },
             ],
           ),
       } as unknown as ProjectStore.ProjectStoreV2["Service"]),
@@ -2259,12 +2259,12 @@ describe("storage cleanup reports and local file policies", () => {
       }),
     ),
   );
-  // Ours: a Caveman Code workspace's worktree goes only when the workspace is archived.
-  it.live("keeps the worktree of a Caveman Code project's thread", () =>
+  // Ours: a Ferryman Code workspace's worktree goes only when the workspace is archived.
+  it.live("keeps the worktree of a Ferryman Code project's thread", () =>
     runCleanupTest(
       Effect.gen(function* () {
         const { service, fs, worktree, setThreads } = yield* cleanupFixture();
-        setThreads([shell({ branch: "feature", worktreePath: worktree, projectId: CAVEMAN_PROJECT })]);
+        setThreads([shell({ branch: "feature", worktreePath: worktree, projectId: FERRYMAN_PROJECT })]);
         const report = yield* service.runNow;
         expect(report.entries.filter((entry) => entry.kind === "worktree")).toEqual([]);
         expect(yield* fs.exists(worktree)).toBe(true);

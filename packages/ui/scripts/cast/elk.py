@@ -8,7 +8,7 @@ The green bead is tied on its back. Idle breathes, then flicks an ear back
 and the tail up; working stamps a front hoof on the rock (rears to wind up,
 sparks on the strike). No skin letters, so a skin tone never touches it."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'a': 'wood-hi', 'A': 'tunic-shade', 'x': 'wood', 'F': 'fur', 'n': 'hair-hi', 'N': 'hair-hi', 'p': 'pink'}
 LID = 'A'

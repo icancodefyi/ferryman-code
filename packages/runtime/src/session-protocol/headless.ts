@@ -1,4 +1,4 @@
-// Sessions nobody sits at (Caveman Cloud CONTRACT §3.2-§3.5, §4.1-§4.2, §7): on a Cloud computer, a session an API
+// Sessions nobody sits at (Ferryman Cloud CONTRACT §3.2-§3.5, §4.1-§4.2, §7): on a Cloud computer, a session an API
 // key or an automation started arrives as mail on the "session" channel. Its first mail (`task` with
 // `payload.kind = "session_start"`) makes the local workspace from Cloud's row: the repository is the computer's
 // checkout, the engine and model come from the agent version it names (loaded through the one agent loader) or the
@@ -70,8 +70,8 @@ import type { CustomTool } from "./clientTools.ts";
 import type { AskResponse } from "./runtimeAsks.ts";
 import { submittedMessageId, type SessionStore, type WorkspaceRecord } from "./store.ts";
 
-/** Where a session's files live on its computer (CONTRACT §4.1): CAVEMAN_SESSION_MOUNT, else /mnt/session. */
-export const sessionMountOf = (env: NodeJS.ProcessEnv = process.env) => env.CAVEMAN_SESSION_MOUNT || "/mnt/session";
+/** Where a session's files live on its computer (CONTRACT §4.1): FERRYMAN_SESSION_MOUNT, else /mnt/session. */
+export const sessionMountOf = (env: NodeJS.ProcessEnv = process.env) => env.FERRYMAN_SESSION_MOUNT || "/mnt/session";
 
 /**
  * Session mail is taken when Cloud's long wait for this computer says some is there (notified, not polled), at the
@@ -112,7 +112,7 @@ export interface CloudAutomationsService {
   /** An `interrupt` mail for its session (a stopped or superseded run): cancels the run; true when one was running. */
   readonly stop?: (sessionId: string) => Effect.Effect<boolean>;
 }
-export class CloudAutomations extends Context.Reference<CloudAutomationsService | undefined>("caveman/session-protocol/CloudAutomations", {
+export class CloudAutomations extends Context.Reference<CloudAutomationsService | undefined>("ferryman/session-protocol/CloudAutomations", {
   defaultValue: () => undefined,
 }) {}
 
@@ -259,7 +259,7 @@ export const makeHeadless = (deps: HeadlessDeps) =>
     const cloudTry = <A>(run: (identity: Identity) => Promise<A>) =>
       Effect.suspend(() => {
         const identity = deps.linkIdentity();
-        return identity === undefined ? Effect.fail(new Error("this computer is not linked to Caveman")) : Effect.tryPromise({ try: () => run(identity), catch: (error) => error });
+        return identity === undefined ? Effect.fail(new Error("this computer is not linked to Ferryman")) : Effect.tryPromise({ try: () => run(identity), catch: (error) => error });
       });
 
     // ------------------------------------------------------------ events out
@@ -267,7 +267,7 @@ export const makeHeadless = (deps: HeadlessDeps) =>
     const traceContext = (row: CloudSessionRow, record: WorkspaceRecord | undefined): TraceContext => ({
       sessionId: row.sessionId,
       origin: row.origin === "person" ? "api" : row.origin,
-      engine: record?.workspace.engine ?? row.start.engine ?? "caveman",
+      engine: record?.workspace.engine ?? row.start.engine ?? "ferryman",
       model: row.start.model ?? undefined,
       // Names, never ids: the agent file's name (an id only on a row kept before names were), else what ran.
       agentName: row.start.agent?.name ?? row.start.agent?.id ?? (row.start.automation ? "automation" : "session"),
@@ -671,7 +671,7 @@ export const makeHeadless = (deps: HeadlessDeps) =>
         const got = yield* cloudTry((identity) => getAgentVersion(identity, deps.cloudLink, ref.id, ref.version, fetchImpl)).pipe(Effect.result);
         if (got._tag === "Failure") return permanent(got.failure) ? { invalid: `agent ${ref.id} version ${ref.version}: ${messageOf(got.failure)}` } : { retry: messageOf(got.failure) };
         if (got.success.file_sha256 && sha256(got.success.file) !== got.success.file_sha256) return { invalid: `agent ${ref.id} version ${ref.version} does not match its digest` };
-        const parsed = parseAgentFile({ path: `.caveman/agents/${ref.id}.md`, text: got.success.file }, "project");
+        const parsed = parseAgentFile({ path: `.ferryman/agents/${ref.id}.md`, text: got.success.file }, "project");
         const errors = parsed.diagnostics.filter((d) => d.severity === "error");
         if (parsed.agent === undefined || errors.length > 0) {
           return { invalid: errors.map((d) => `line ${d.line}: ${d.message}`).join(" ") || `agent ${ref.id} version ${ref.version} has no usable name` };
@@ -742,8 +742,8 @@ export const makeHeadless = (deps: HeadlessDeps) =>
             if (!(mounts.failure instanceof MountError) && !permanent(mounts.failure)) return "retry" as Outcome;
             return yield* failSession(mail, payload, origin, "files_unavailable", messageOf(mounts.failure));
           }
-          // The agent file's engine wins, then the request's, then the Caveman engine.
-          const engine = agent?.engine ?? payload.engine ?? "caveman";
+          // The agent file's engine wins, then the request's, then the Ferryman engine.
+          const engine = agent?.engine ?? payload.engine ?? "ferryman";
           const model = yield* deps.resolveModel(engine, payload.model ?? agent?.model);
           const access = origin === "automation" ? yield* deps.unattendedAccess(engine) : undefined;
           const task = mail.body.trim() || "Start.";

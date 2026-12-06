@@ -64,7 +64,7 @@ const fakeSpawner = (host: { readonly font?: string; readonly missingLibrary?: b
   return { spawner, commands };
 };
 
-/** A Linux host with apt and Caveman Code's browser installed under `/t3`. */
+/** A Linux host with apt and Ferryman Code's browser installed under `/t3`. */
 const runSetup = (host: {
   readonly root: boolean;
   readonly font?: string;
@@ -121,7 +121,7 @@ it.effect("setup without root does not report a host without fonts as ready", ()
   Effect.gen(function* () {
     const { commands, output } = yield* runSetup({ root: false });
     expect(output).toContain(
-      "Caveman Code's browser needs fontconfig and system fonts; setup installs them.",
+      "Ferryman Code's browser needs fontconfig and system fonts; setup installs them.",
     );
     expect(output).toContain("This needs root. Run:");
     expect(output).not.toContain("ready");
@@ -144,6 +144,6 @@ it.effect("setup as root installs missing libraries and fonts after one package 
       "fonts-liberation",
     ]);
     expect(output).toContain("Installed the browser's fonts.");
-    expect(output).toContain("This host is ready for Caveman Code's browser.");
+    expect(output).toContain("This host is ready for Ferryman Code's browser.");
   }),
 );

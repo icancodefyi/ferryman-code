@@ -1,4 +1,4 @@
-// The phone's side of Caveman Cloud: who is signed in, which computers are theirs, and the bearer the relay takes.
+// The phone's side of Ferryman Cloud: who is signed in, which computers are theirs, and the bearer the relay takes.
 //
 // A phone has no cookie jar to lean on and no runtime of its own to mint for it, so it signs in the way This Mac's
 // runtime does (packages/runtime session-protocol/cloudSignin.ts): Cloud's device sign-in with the "code" connection,
@@ -10,7 +10,7 @@
 // relay (connection.ts).
 //
 // The sign-in itself reaches Cloud's auth routes, the token mint, and the three routes Cloud opens to the Code app's
-// sign-in for a device with no runtime to ask through (Caveman Cloud the spec): the person's computers (GET
+// sign-in for a device with no runtime to ask through (Ferryman Cloud the spec): the person's computers (GET
 // /api/v1/code/computers?mine=true: a sleeping Cloud computer has no runtime, so only its row says it exists, and
 // that it updates when it next wakes or lost its disk), a workspace on a Cloud computer (POST /api/v1/code/workspaces)
 // and their projects (GET /api/v1/code/projects). A Cloud from before 0165 refuses the first two: the computers are
@@ -28,7 +28,7 @@ export interface SecretStore {
   delete(key: string): Promise<void>;
 }
 
-/** Caveman's hosted Cloud (apps/web state/cloud.ts HOSTED_CLOUD). */
+/** Ferryman's hosted Cloud (apps/web state/cloud.ts HOSTED_CLOUD). */
 export const HOSTED_CLOUD = "https://app.caveman.so";
 
 /** What Cloud's own row says of a computer (GET /api/v1/code/computers), as much as the phone reads. */
@@ -103,7 +103,7 @@ export interface CloudChat {
   readonly repo?: string;
   /** The chat's own branch; absent for a chat that runs in a plain folder itself. */
   readonly branch?: string;
-  /** False: Caveman cannot fetch the repository as this person (their GitHub account is not linked). */
+  /** False: Ferryman cannot fetch the repository as this person (their GitHub account is not linked). */
   readonly repo_verified?: boolean;
   readonly status: "idle" | "working" | "needs_you" | "error";
   /** What it waits on the person for, in a line, while it does. */
@@ -189,12 +189,12 @@ export class CloudError extends Error {
   }
 }
 
-/** Where a move sends a chat: Cloud (which computer is Caveman's choice), or one of the person's Macs by its computer id. */
+/** Where a move sends a chat: Cloud (which computer is Ferryman's choice), or one of the person's Macs by its computer id. */
 export type MoveTo = "cloud" | { readonly computer_id: string };
 
 /** Nobody is signed in on this phone, or the sign-in ended (revoked, or a month old): sign in again. */
 export class SignedOut extends Error {
-  constructor(message = "Your Caveman sign-in ended. Sign in again.") {
+  constructor(message = "Your Ferryman sign-in ended. Sign in again.") {
     super(message);
     this.name = "SignedOut";
   }
@@ -250,8 +250,8 @@ export interface PhoneCloud {
   /**
    * The person's computers, Macs first, whatever state each is in, and what the install says about direct channels.
    * One entry a computer: its row where Cloud lets this sign-in read it, with the runtime it runs as now, if any.
-   * `cloud`: a chat can start on a Cloud computer from here (this Caveman runs them, and lets this sign-in ask).
-   * `cloudOff`: this Caveman said it runs no Cloud computers for this organization (its `cloud_computers: false`);
+   * `cloud`: a chat can start on a Cloud computer from here (this Ferryman runs them, and lets this sign-in ask).
+   * `cloudOff`: this Ferryman said it runs no Cloud computers for this organization (its `cloud_computers: false`);
    * false from one that does not say.
    */
   computers(): Promise<{
@@ -351,7 +351,7 @@ interface Session {
   readonly email: string;
 }
 
-const SESSION = "caveman.cloud.session";
+const SESSION = "ferryman.cloud.session";
 /** Ask for a new relay bearer this long before the one held expires. */
 const EARLY_MS = 60_000;
 
@@ -402,7 +402,7 @@ const failure = async (response: Response): Promise<CloudError> => {
     response.status,
     typeof message === "string" && message !== ""
       ? message
-      : `Caveman answered ${response.status}.`,
+      : `Ferryman answered ${response.status}.`,
     typeof code === "string" ? code : undefined,
     record(details) ? details : undefined,
   );
@@ -491,7 +491,7 @@ export function phoneCloud(options: {
       }).catch(() => undefined);
       // Unreachable, or Cloud failing for a moment, is not refused: the sign-in is kept for the next try.
       if (!response || response.status >= 500 || response.status === 429)
-        throw new CloudError(response?.status ?? 503, "Caveman is not reachable right now.");
+        throw new CloudError(response?.status ?? 503, "Ferryman is not reachable right now.");
       const pair = response.ok
         ? ((await response.json().catch(() => null)) as {
             access_token?: unknown;
@@ -518,7 +518,7 @@ export function phoneCloud(options: {
     init: { method?: string; body?: unknown } = {},
   ): Promise<Response> => {
     const kept = await load();
-    if (!kept) throw new SignedOut("Sign in to Caveman to reach your computers.");
+    if (!kept) throw new SignedOut("Sign in to Ferryman to reach your computers.");
     let response = await call(route, { ...init, bearer: kept.access_token });
     if (response.status !== 401) return response;
     const fresh = await refresh(kept.access_token);
@@ -543,7 +543,7 @@ export function phoneCloud(options: {
       const expiresAt =
         typeof minted?.expires_at === "string" ? Date.parse(minted.expires_at) : Number.NaN;
       if (typeof minted?.token !== "string" || minted.token === "" || Number.isNaN(expiresAt))
-        throw new CloudError(502, "Caveman minted no token for this phone.");
+        throw new CloudError(502, "Ferryman minted no token for this phone.");
       token = { value: minted.token, expiresAt };
       return minted.token;
     })().finally(() => (minting = null)));
@@ -579,7 +579,7 @@ export function phoneCloud(options: {
     ));
 
   /**
-   * The person's own computers' rows, and whether this Caveman runs Cloud computers (`cloud_computers`); null from a
+   * The person's own computers' rows, and whether this Ferryman runs Cloud computers (`cloud_computers`); null from a
    * Cloud that keeps them from this sign-in (before the spec) or has none.
    */
   const readRows = async (): Promise<{
@@ -614,7 +614,7 @@ export function phoneCloud(options: {
     if (!response.ok) {
       const refused = await failure(response);
       throw refused.code === "cave_device_login_disabled"
-        ? new CloudError(403, "This Caveman server does not allow device sign-in.", refused.code)
+        ? new CloudError(403, "This Ferryman server does not allow device sign-in.", refused.code)
         : refused;
     }
     const code = (await response.json()) as {
@@ -634,7 +634,7 @@ export function phoneCloud(options: {
       }
     };
     if (!here(code.verification_uri) || !here(code.verification_uri_complete))
-      throw new CloudError(502, "Caveman sent an approve page on another site.");
+      throw new CloudError(502, "Ferryman sent an approve page on another site.");
     const abort = new AbortController();
     const expiresAt = now() + code.expires_in * 1000;
     const sleep = (ms: number) =>
@@ -677,7 +677,7 @@ export function phoneCloud(options: {
         if (grant.error === "access_denied")
           throw new Error("The sign-in was denied in the browser. Sign in again if that was you.");
         if (grant.error || !grant.access_token)
-          throw new Error("Caveman refused the sign-in. Sign in again.");
+          throw new Error("Ferryman refused the sign-in. Sign in again.");
         if (grant.delivery_ack_token)
           await call("/api/v1/auth/device/ack", {
             method: "POST",
@@ -688,7 +688,7 @@ export function phoneCloud(options: {
         if (!me.ok) throw await failure(me);
         const email = ((await me.json()) as { user?: { email?: unknown } }).user?.email;
         if (typeof email !== "string" || email === "")
-          throw new CloudError(502, "Caveman did not say which account approved.");
+          throw new CloudError(502, "Ferryman did not say which account approved.");
         if (abort.signal.aborted) {
           // Cancelled while Cloud answered: the grant is ended, never kept.
           await call("/api/v1/auth/logout", {
@@ -718,7 +718,7 @@ export function phoneCloud(options: {
   const pullRoute = (repo: string, number: number, rest = ""): string => {
     const [owner, name, more] = repo.split("/");
     if (!owner || !name || more !== undefined || !Number.isInteger(number) || number < 1)
-      throw new CloudError(404, "Caveman has no such pull request.", "cave_not_found");
+      throw new CloudError(404, "Ferryman has no such pull request.", "cave_not_found");
     return `/api/v1/code/reviews/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/${number}${rest}`;
   };
   /** One of Cloud's Review routes on the sign-in: what it answered, or its refusal as Cloud said it. */
@@ -778,7 +778,7 @@ export function phoneCloud(options: {
     pull: async (repo, number) => {
       const body = await reviewRoute(pullRoute(repo, number));
       if (!record(body) || typeof body.number !== "number" || typeof body.title !== "string")
-        throw new CloudError(502, "Caveman did not send the pull request.");
+        throw new CloudError(502, "Ferryman did not send the pull request.");
       const can = record(body.can) ? body.can : {};
       return {
         ...(body as unknown as PrDetail),
@@ -916,7 +916,7 @@ export function phoneCloud(options: {
         if (id === undefined || desired === "deleted" || observed === "deleted") continue;
         const kind = row.driver === "local" ? "laptop" : "cloud";
         const now = live.get(id);
-        // A Mac's row without a runtime is one that signed out of Caveman: there is nothing to reach.
+        // A Mac's row without a runtime is one that signed out of Ferryman: there is nothing to reach.
         if (kind === "laptop" && !now) continue;
         const sleepReason = text(row.sleep_reason);
         const resetsAt = text(row.resets_at);
@@ -1098,7 +1098,7 @@ export function phoneCloud(options: {
         throw refused.code === "cave_agent_operation_forbidden"
           ? new CloudError(
               403,
-              "This Caveman server does not start Cloud chats from a phone yet. Start it on your Mac.",
+              "This Ferryman server does not start Cloud chats from a phone yet. Start it on your Mac.",
               refused.code,
             )
           : refused;
@@ -1112,7 +1112,7 @@ export function phoneCloud(options: {
         typeof made.computer_id !== "string" ||
         made.computer_id === ""
       )
-        throw new CloudError(502, "Caveman made no Cloud computer for this chat.");
+        throw new CloudError(502, "Ferryman made no Cloud computer for this chat.");
       return { workspace_id: made.id, computer_id: made.computer_id };
     },
     queue: async (sessionId, call) => {
@@ -1128,7 +1128,7 @@ export function phoneCloud(options: {
       const state = queuedCall(
         (await response.json().catch(() => null)) as Record<string, unknown> | null,
       );
-      if (!state) throw new CloudError(502, "Caveman did not say what became of the message.");
+      if (!state) throw new CloudError(502, "Ferryman did not say what became of the message.");
       return state;
     },
     queued: async (sessionId, requestId) => {

@@ -1,11 +1,11 @@
 // Orchestrating across models on a Cloud computer whose person's credentials stay outside it (cloud-computers
 // CONTRACT §2 to §4, SPEC §8): a lead on one engine with builders on others. A real runtime as the computer, its git
-// in a tools container, GitHub behind Cloud's git proxy, the stand-in CLI as Claude Agent, Codex and the Caveman
+// in a tools container, GitHub behind Cloud's git proxy, the stand-in CLI as Claude Agent, Codex and the Ferryman
 // engine, and the stand-in Cloud's data plane. What it settles:
 //
 // - Each engine's launch stands on a connection of its own: Claude Agent's requests leave on the Claude plan, Codex's
-// on the compact plan, the Caveman engine's on a provider's key, each named to the data plane
-//   (`x-caveman-connection`). One running out says nothing of the others.
+// on the compact plan, the Ferryman engine's on a provider's key, each named to the data plane
+//   (`x-ferryman-connection`). One running out says nothing of the others.
 // - A plan belongs to an engine. One engine's plan running out stops that engine's builders alone, with one note
 //   that names it; the lead's other builders go on, finish, and reach the lead.
 // - The builders' work ends in one pull request, whichever engine wrote which branch, opened by Cloud's App: with the
@@ -63,7 +63,7 @@ const providers = Layer.succeed(ProviderRegistry.ProviderRegistry, {
       models: [{ slug: CODEX_MODEL, name: CODEX_MODEL, isDefault: true }],
     },
     {
-      instanceId: "caveman",
+      instanceId: "ferryman",
       installed: true,
       auth: { status: "authenticated" },
       models: [{ slug: OPEN_MODEL, name: OPEN_MODEL, isDefault: true }],
@@ -82,12 +82,12 @@ async function projectComputer(
   const inner = await startTestCloud();
   cleanups.push(inner.close);
   await startTools();
-  process.env.CAVEMAN_COMPUTER_CPUS = "16";
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "64";
+  process.env.FERRYMAN_COMPUTER_CPUS = "16";
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "64";
   cleanups.push(
     () => (
-      delete process.env.CAVEMAN_COMPUTER_CPUS,
-      delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+      delete process.env.FERRYMAN_COMPUTER_CPUS,
+      delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
     ),
   );
   vi.spyOn(appProxy, "url").mockReturnValue(undefined);
@@ -98,7 +98,7 @@ async function projectComputer(
   const there = await computer({
     inner,
     checkout: checkoutOf(inner.state.gitBackend, "every-system-tree-"),
-    alsoAs: ["codex", "caveman"],
+    alsoAs: ["codex", "ferryman"],
     provide: providers,
     connections,
     ...(options.routesAuto ? { routesAuto: options.routesAuto } : {}),
@@ -218,7 +218,7 @@ test.skipIf(process.platform === "win32")(
     );
     const keys = await connections.keys();
     expect("env" in claude && claude.env.CLAUDE_CODE_OAUTH_TOKEN).toMatch(
-      /^sk-ant-oat01-caveman-stand-in-/,
+      /^sk-ant-oat01-ferryman-stand-in-/,
     );
     expect("env" in codex).toBe(true);
     expect(keys.map((key) => key.provider).sort()).toEqual(["anthropic", "openai"]);
@@ -279,7 +279,7 @@ test.skipIf(process.platform === "win32")(
     ]);
 
     // The Claude plan runs out: Claude Agent carries on with the next connection that serves it, and what serves Codex
-    // and the Caveman engine's OpenAI models is what it was.
+    // and the Ferryman engine's OpenAI models is what it was.
     await tree.cloud.configure({
       usedUpOnUse: { [CLAUDE_PLAN.id]: new Date(Date.now() + 3_600_000).toISOString() },
     });
@@ -311,32 +311,32 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Claude Agent lead with Codex and Caveman-engine builders ends in one pull request, whichever engine wrote which branch",
+  "a Claude Agent lead with Codex and Ferryman-engine builders ends in one pull request, whichever engine wrote which branch",
   async () => {
     const tree = await projectComputer();
     const work = (name: string) =>
       `sh: echo "${name}" > ${name}.txt && git add -A && git commit -qm "${name}: its file"\nsay: The ${name} builder wrote ${name}.txt.</note>`;
     const started = [
       await tree.delegate("k-codex", "Codex builder", "codex", CODEX_MODEL, work("codex")),
-      await tree.delegate("k-open", "Open model builder", "caveman", OPEN_MODEL, work("open")),
+      await tree.delegate("k-open", "Open model builder", "ferryman", OPEN_MODEL, work("open")),
       await tree.delegate("k-claude", "Claude builder", "claude-agent", MODEL, work("claude")),
     ];
     expect(started.map((builder) => [builder?.engine, builder?.where])).toEqual([
       ["codex", "here"],
-      ["caveman", "here"],
+      ["ferryman", "here"],
       ["claude-agent", "here"],
     ]);
     // Each is a chat of its own on the engine and the model asked for, in a worktree on a branch of its own.
     const chats: Array<Workspace> = [];
     for (const builder of started)
       chats.push(await tree.client.call("workspace.get", { workspace_id: builder!.workspaceId }));
-    expect(chats.map((chat) => chat.engine)).toEqual(["codex", "caveman", "claude-agent"]);
+    expect(chats.map((chat) => chat.engine)).toEqual(["codex", "ferryman", "claude-agent"]);
     expect(new Set(chats.map((chat) => chat.branch)).size).toBe(3);
 
     // They finish; the runtime merges each branch into the lead's and opens the pull request, once.
     const summary = () =>
       userTexts(tree.leadEvents).find((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     await until(() => summary() !== undefined, 180_000);
     const leadGit = gitIn(tree.repo);
@@ -368,7 +368,7 @@ test.skipIf(process.platform === "win32")(
         expect(pr.body).toContain(`The ${name} builder wrote ${name}.txt.`));
     expect(
       userTexts(tree.leadEvents).filter((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       ),
     ).toHaveLength(1);
     // Each builder's row, from the runtime: merged, in workspace.get, workspace.list and the workspace.changed clients follow.
@@ -407,7 +407,7 @@ test.skipIf(process.platform === "win32")(
     expect(generated.find((g) => g.shown === "Codex builder finished")!.text).toMatch(
       /^\[Builder "Codex builder" finished its turn/,
     );
-    // The rule held: nothing closed was asked for, and nothing left the caveman/ namespace.
+    // The rule held: nothing closed was asked for, and nothing left the ferryman/ namespace.
     expect((await tree.cloud.report()).closed).toEqual([]);
     expect(tree.inner.state.gitRefused).toEqual([]);
   },
@@ -430,14 +430,14 @@ test.skipIf(process.platform === "win32")(
     const second = await tree.delegate(
       "k-second",
       "Second builder",
-      "caveman",
+      "ferryman",
       OPEN_MODEL,
       write("second"),
     );
     const secondChat = await tree.chatOf(second!.workspaceId);
     const summary = () =>
       userTexts(tree.leadEvents).find((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     await until(() => summary() !== undefined, 240_000);
     // Sent back twice, each time with one line a person reads; then left out, its row naming the file.
@@ -446,7 +446,7 @@ test.skipIf(process.platform === "win32")(
     );
     expect(sentBack).toHaveLength(2);
     expect(sentBack[0]!.text).toMatch(
-      /^\[Caveman Code\] Your branch .+ does not merge into the lead's branch/,
+      /^\[Ferryman Code\] Your branch .+ does not merge into the lead's branch/,
     );
     expect(await tree.builderOf(first!.workspaceId)).toEqual({ state: "merged" });
     expect(await tree.builderOf(second!.workspaceId)).toEqual({
@@ -491,7 +491,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Claude Agent lead with a Codex builder on a cell of its own and a Caveman-engine builder beside it: both computers under the rule, one pull request",
+  "a Claude Agent lead with a Codex builder on a cell of its own and a Ferryman-engine builder beside it: both computers under the rule, one pull request",
   async () => {
     const tree = await projectComputer();
     // A cell: another computer of the same project at the same Cloud, under the same rule, with the same connections.
@@ -500,7 +500,7 @@ test.skipIf(process.platform === "win32")(
       cloud: tree.cloud,
       name: "cell",
       checkout: checkoutOf(tree.inner.state.gitBackend!, "every-system-cell-"),
-      alsoAs: ["codex", "caveman"],
+      alsoAs: ["codex", "ferryman"],
       provide: providers,
     });
     tree.inner.state.tree.nextComputers.push(cell.identity.computerId);
@@ -527,11 +527,11 @@ test.skipIf(process.platform === "win32")(
     const beside = await tree.delegate(
       "k-open",
       "Open model builder",
-      "caveman",
+      "ferryman",
       OPEN_MODEL,
       work("open"),
     );
-    expect([beside?.engine, beside?.where]).toEqual(["caveman", "here"]);
+    expect([beside?.engine, beside?.where]).toEqual(["ferryman", "here"]);
     // Cloud's spawn names the engine and the model, and the cell runs the chat on them.
     expect(
       tree.inner.state.tree.spawns.map((spawn) => [
@@ -564,7 +564,7 @@ test.skipIf(process.platform === "win32")(
     // Both finish. The cell's branch went through the git proxy and is fetched by the lead's computer; one pull request.
     const summary = () =>
       userTexts(tree.leadEvents).find((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     await until(() => summary() !== undefined, 180_000);
     const leadGit = gitIn(tree.repo);
@@ -592,7 +592,7 @@ test.skipIf(process.platform === "win32")(
     ])
       (expect(pr.body).toContain(`**${title}**`),
         expect(pr.body).toContain(`The ${name} builder wrote ${name}.txt.`));
-    // The rule held on both computers: nothing closed was asked for, and nothing left the caveman/ namespace.
+    // The rule held on both computers: nothing closed was asked for, and nothing left the ferryman/ namespace.
     expect((await tree.cloud.report()).closed).toEqual([]);
     expect(tree.inner.state.gitRefused).toEqual([]);
   },
@@ -817,7 +817,7 @@ test.skipIf(process.platform === "win32")(
   "a lead on Auto with builders on Auto, in a Cloud that routes it: every agent's requests carry Auto's model to the data plane, which picks, and the builders finish to their lead",
   async () => {
     const tree = await projectComputer([CLAUDE_PLAN, CHATGPT_PLAN], {
-      leadModel: "caveman-auto",
+      leadModel: "ferryman-auto",
       routesAuto: ["claude-agent", "codex"],
     });
     // The lead itself, on Auto: its turn goes out with Auto's model, and the provider answered as the routed one.
@@ -831,7 +831,7 @@ test.skipIf(process.platform === "win32")(
     });
     await until(() => leadSeen.some((event) => event.type === "turn.done"), 60_000);
     expect(leadSeen.find((event) => event.type === "turn.started")?.payload).toMatchObject({
-      model: "caveman-auto",
+      model: "ferryman-auto",
     });
     // Builders on Auto, a Claude Agent one and a Codex one: each a chat of its own on Auto.
     const started = [
@@ -839,14 +839,14 @@ test.skipIf(process.platform === "win32")(
         "k-auto-claude",
         "Claude builder",
         "claude-agent",
-        "caveman-auto",
+        "ferryman-auto",
         "model: write the parser",
       ),
       await tree.delegate(
         "k-auto-codex",
         "Codex builder",
         "codex",
-        "caveman-auto",
+        "ferryman-auto",
         "model: write the tests",
       ),
     ];
@@ -855,7 +855,7 @@ test.skipIf(process.platform === "win32")(
     for (const chat of chats) await until(() => done(chat).length >= 1, 120_000);
     for (const chat of chats)
       expect(chat.events.find((event) => event.type === "turn.started")?.payload).toMatchObject({
-        model: "caveman-auto",
+        model: "ferryman-auto",
       });
     // A first turn carries the computer's setup note before the task; the next one is the model call alone.
     for (const [i, chat] of chats.entries()) {
@@ -888,7 +888,7 @@ test.skipIf(process.platform === "win32")(
     await until(
       () =>
         userTexts(tree.leadEvents).some((text) =>
-          text.startsWith("[Caveman Code] Your builders have finished."),
+          text.startsWith("[Ferryman Code] Your builders have finished."),
         ),
       180_000,
     );

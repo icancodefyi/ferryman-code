@@ -40,7 +40,7 @@ import {
   containHook,
   monitorsOffered,
   projectForAcp,
-  projectForCaveman,
+  projectForFerryman,
   projectForClaudeAgent,
   projectForCodex,
   resolveBundle,
@@ -64,7 +64,7 @@ const readable = (text: string) =>
 import { credentialKey, CredentialGrants, layerSecretStore } from "./CredentialBroker.ts";
 import { makeSpaceRepo, writeTree } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-plugins-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-plugins-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 /** A space in the marketplace layout: two plugins, one broken, one fetched from elsewhere. */
@@ -212,29 +212,29 @@ describe("loading a space", () => {
   });
 
   it("refuses a plugin named like the runtime's own MCP server or grill plugin", async () => {
-    for (const reserved of ["caveman-code", "caveman-grill", "Caveman-Grill"]) {
+    for (const reserved of ["ferryman-code", "ferryman-grill", "Ferryman-Grill"]) {
       const dir = path.join(tmp, `reserved-${reserved}`);
       writeTree(dir, { ".claude-plugin/plugin.json": JSON.stringify({ name: reserved }), ".mcp.json": JSON.stringify({ srv: { command: "true" } }) });
       const space = await loadSpace(dir, "space");
       expect(space.plugins).toEqual([]);
-      expect(space.problems.join("\n")).toMatch(/is reserved by Caveman Code/);
+      expect(space.problems.join("\n")).toMatch(/is reserved by Ferryman Code/);
     }
     // Named after the space when it has no plugin.json: the same rule.
     const unnamed = path.join(tmp, "reserved-unnamed");
     writeTree(unnamed, { "skills/x/SKILL.md": "---\nname: x\ndescription: x\n---\nx\n" });
-    expect((await loadSpace(unnamed, "caveman-code-0123abcd", "caveman-code")).plugins).toEqual([]);
+    expect((await loadSpace(unnamed, "ferryman-code-0123abcd", "ferryman-code")).plugins).toEqual([]);
   });
 
-  it("refuses a plugin or personal server named like a setup chat's server, whose tools the Caveman engine runs without a card", async () => {
+  it("refuses a plugin or personal server named like a setup chat's server, whose tools the Ferryman engine runs without a card", async () => {
     expect(reservedServerName(SETUP_MCP_SERVER)).toBe(true);
-    // A plugin's server is keyed `caveman-setup__db`, which the engine names `mcp__caveman_setup__db__*`.
+    // A plugin's server is keyed `ferryman-setup__db`, which the engine names `mcp__caveman_setup__db__*`.
     const dir = path.join(tmp, "reserved-setup");
     writeTree(dir, { ".claude-plugin/plugin.json": JSON.stringify({ name: SETUP_MCP_SERVER }), ".mcp.json": JSON.stringify({ db: { command: "node", args: ["db.js"] } }) });
     const space = await loadSpace(dir, "acme-market");
     expect(space.plugins).toEqual([]);
-    expect(space.problems.join("\n")).toMatch(/is reserved by Caveman Code/);
+    expect(space.problems.join("\n")).toMatch(/is reserved by Ferryman Code/);
     expect(serverProblem({ name: SETUP_MCP_SERVER, url: "https://mcp.example.com/mcp", enabled: true, source: "manual" })).toBe(
-      `the name "${SETUP_MCP_SERVER}" is reserved by Caveman Code`,
+      `the name "${SETUP_MCP_SERVER}" is reserved by Ferryman Code`,
     );
   });
 
@@ -316,7 +316,7 @@ describe("loading a space", () => {
     expect(plugin.skills.map((k) => k.name)).toEqual(["kept"]);
     expect(plugin.version).toBeUndefined();
     expect(plugin.problems).toEqual([
-      'shapes: .claude-plugin/plugin.json: "version" left out: not a shape Caveman Code reads',
+      'shapes: .claude-plugin/plugin.json: "version" left out: not a shape Ferryman Code reads',
       'shapes: command "inline" left out: only a command with a source file is read',
     ]);
   });
@@ -392,8 +392,8 @@ describe("resolving plugins per engine", async () => {
     expect(datadog.args.slice(at + 2)).toEqual(["node", `${backendRoot}/server.mjs`, "--site", "eu"]);
     expect(datadog.env).toEqual({
       ...CLEARED,
-      CAVEMAN_PLUGIN_ENV_DD_SITE: "eu",
-      CAVEMAN_PLUGIN_ENV_LOGS: `${process.env.HOME}/logs`,
+      FERRYMAN_PLUGIN_ENV_DD_SITE: "eu",
+      FERRYMAN_PLUGIN_ENV_LOGS: `${process.env.HOME}/logs`,
     });
     // The credential is nowhere in what the engine gets (argv, env): only the file's path is.
     expect(JSON.stringify(datadog)).not.toContain("dd-secret");
@@ -523,7 +523,7 @@ describe("resolving plugins per engine", async () => {
     expect(lsp.go).toMatchObject({
       command: LAUNCHER,
       extensionToLanguage: { ".go": "go" },
-      env: { ...CLEARED, CAVEMAN_PLUGIN_ENV_GOFLAGS: "-mod=mod" },
+      env: { ...CLEARED, FERRYMAN_PLUGIN_ENV_GOFLAGS: "-mod=mod" },
     });
     expect(lsp.go.args).toContain(SANDBOX_LAUNCHER);
     expect(lsp.go.args.slice(-2)).toEqual(["gopls", "serve"]);
@@ -581,7 +581,7 @@ describe("resolving plugins per engine", async () => {
     expect(Object.keys(codex.config.mcp_servers)).toEqual(["backend__datadog", "backend__linear"]);
     expect(codex.config.mcp_servers["backend__datadog"]).toMatchObject({
       command: LAUNCHER,
-      env: { ...CLEARED, CAVEMAN_PLUGIN_ENV_DD_SITE: "eu" },
+      env: { ...CLEARED, FERRYMAN_PLUGIN_ENV_DD_SITE: "eu" },
     });
     expect(JSON.stringify(codex)).not.toContain("dd-secret");
     expect(codex.config.mcp_servers["backend__linear"]).toEqual({
@@ -596,7 +596,7 @@ describe("resolving plugins per engine", async () => {
     expect(codex.skills?.find((s) => s.name === "migrate-postgres")?.path).toMatch(/migrate-postgres[\\/]SKILL\.md$/);
   });
 
-  it("projects for ACP and the Caveman engine", () => {
+  it("projects for ACP and the Ferryman engine", () => {
     const acp = projectForAcp(bundle);
     expect(acp.map((s) => [s.name, s.type])).toEqual([
       ["backend__datadog", "stdio"],
@@ -606,18 +606,18 @@ describe("resolving plugins per engine", async () => {
     const stdio = acp[0]!;
     if (stdio.type !== "stdio") throw new Error("stdio expected");
     expect(path.isAbsolute(stdio.command)).toBe(true);
-    expect(stdio.env).toContainEqual({ name: "CAVEMAN_PLUGIN_ENV_DD_SITE", value: "eu" });
+    expect(stdio.env).toContainEqual({ name: "FERRYMAN_PLUGIN_ENV_DD_SITE", value: "eu" });
     expect(JSON.stringify(acp)).not.toContain("dd-secret");
     const sections = [{ title: "AGENTS.md", text: "Use pnpm." }];
-    const caveman = projectForCaveman(bundle, sections);
+    const ferryman = projectForFerryman(bundle, sections);
     // No SSE in the engine's MCP client; the contained stdio command and env as resolved.
-    expect(Object.keys(caveman.mcpServers)).toEqual(["backend__datadog", "backend__linear"]);
-    expect(caveman.mcpServers["backend__datadog"]).toEqual(bundle.mcpServers["backend__datadog"]);
-    expect(JSON.stringify(caveman)).not.toContain("dd-secret");
+    expect(Object.keys(ferryman.mcpServers)).toEqual(["backend__datadog", "backend__linear"]);
+    expect(ferryman.mcpServers["backend__datadog"]).toEqual(bundle.mcpServers["backend__datadog"]);
+    expect(JSON.stringify(ferryman)).not.toContain("dd-secret");
     // The skill's directory parent, which the engine's agent environment searches.
-    expect(caveman.skillRoots).toEqual([...new Set(bundle.skills.map((skill) => path.dirname(path.dirname(skill.path))))]);
-    expect(fs.existsSync(path.join(caveman.skillRoots[0]!, "migrate-postgres", "SKILL.md"))).toBe(true);
-    expect(caveman.instructionSections).toBe(sections);
+    expect(ferryman.skillRoots).toEqual([...new Set(bundle.skills.map((skill) => path.dirname(path.dirname(skill.path))))]);
+    expect(fs.existsSync(path.join(ferryman.skillRoots[0]!, "migrate-postgres", "SKILL.md"))).toBe(true);
+    expect(ferryman.instructionSections).toBe(sections);
   });
 
   it("grants nothing with the default broker", async () => {
@@ -625,8 +625,8 @@ describe("resolving plugins per engine", async () => {
     const datadog = denied.mcpServers["backend__datadog"]!;
     expect(datadog.type === "stdio" && datadog.env).toEqual({
       ...CLEARED,
-      CAVEMAN_PLUGIN_ENV_DD_SITE: "eu",
-      CAVEMAN_PLUGIN_ENV_LOGS: `${process.env.HOME}/logs`,
+      FERRYMAN_PLUGIN_ENV_DD_SITE: "eu",
+      FERRYMAN_PLUGIN_ENV_LOGS: `${process.env.HOME}/logs`,
     });
   });
 
@@ -675,10 +675,10 @@ describe("resolving plugins per engine", async () => {
 
   it("leaves out a server whose full-id key would pass for one of the runtime's own, which engines run without a card", async () => {
     const [backend] = plugins;
-    // `caveman` from a marketplace named `setup` is keyed `caveman_setup__datadog`, which the Caveman engine names
+    // `ferryman` from a marketplace named `setup` is keyed `caveman_setup__datadog`, which the Ferryman engine names
     // `mcp__caveman_setup__datadog__*`: a setup chat's tools.
     const named = (name: string, space: string) => ({ ...backend!, name, id: `${name}@${space}` });
-    const set = [named("caveman", "acme"), named("caveman", "setup"), named("caveman", "web"), named("caveman", "grill"), named("t3", "acme"), named("t3", "code")];
+    const set = [named("ferryman", "acme"), named("ferryman", "setup"), named("ferryman", "web"), named("ferryman", "grill"), named("t3", "acme"), named("t3", "code")];
     const bundle = await Effect.runPromise(resolveBundle(set).pipe(Effect.provide(layerDenyAll)));
     const keys = ["caveman__datadog", "caveman__linear", "caveman__events", "t3__datadog", "t3__linear", "t3__events"];
     expect(Object.keys(bundle.mcpServers)).toEqual(keys);
@@ -940,7 +940,7 @@ const registryLayer = () =>
     Layer.provide(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
     Layer.provideMerge(
-      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-plugins-registry-" })),
+      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-plugins-registry-" })),
     ),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
@@ -1042,7 +1042,7 @@ describe("PluginRegistry", () => {
         const after = yield* registry.known;
         const listed = (yield* registry.listing({})).plugins.find((p) => p.summary.id === "guard@mine")!.summary;
         yield* store.putWorkspace({
-          workspace: { id: "ws-trust", project_id: "caveman-repo:trust", created_at: "2026-10-17T00:00:00Z" },
+          workspace: { id: "ws-trust", project_id: "ferryman-repo:trust", created_at: "2026-10-17T00:00:00Z" },
           session: { id: "ses-trust", head: 0 },
           internal: { threadId: "caveman:ws-trust", worktreePath: null, repoPath: null },
         } as unknown as SessionStore.WorkspaceRecord);
@@ -1193,17 +1193,17 @@ describe("PluginRegistry", () => {
       expect(out.guard).toEqual([
         { engine: "claude-agent", gets: ["skills", "hooks"], misses: [] },
         { engine: "codex", gets: ["skills"], misses: ["hooks"] },
-        { engine: "caveman", gets: ["skills"], misses: ["hooks"] },
+        { engine: "ferryman", gets: ["skills"], misses: ["hooks"] },
       ]);
       expect(out.starter).toEqual([
         { engine: "claude-agent", gets: ["commands", "hooks"], misses: [] },
         { engine: "codex", gets: ["commands"], misses: ["hooks"] },
-        { engine: "caveman", gets: ["commands"], misses: ["hooks"] },
+        { engine: "ferryman", gets: ["commands"], misses: ["hooks"] },
       ]);
     });
   });
 
-  it("asks every engine for Caveman's commit attribution while Settings has it on", async () => {
+  it("asks every engine for Ferryman's commit attribution while Settings has it on", async () => {
     const out = await Effect.runPromise(
       Effect.gen(function* () {
         const store = yield* SessionStore.SessionStore;
@@ -1212,7 +1212,7 @@ describe("PluginRegistry", () => {
         const read = Effect.all({
           claude: sessions.claudeAgent(thread).pipe(Effect.map((o) => o.appendSystemPrompt)),
           codex: sessions.codex(thread, "startup").pipe(Effect.map((o) => o.developerInstructions)),
-          caveman: sessions.instructions!(thread),
+          ferryman: sessions.instructions!(thread),
         });
         const on = yield* read;
         yield* store.kvSet("settings", JSON.stringify({ git_co_author: false }));
@@ -1220,43 +1220,43 @@ describe("PluginRegistry", () => {
       }).pipe(Effect.scoped, Effect.provide(registryLayer())),
     );
     for (const text of Object.values(out.on)) expect(text).toContain(CO_AUTHOR_INSTRUCTION);
-    expect(out.off).toEqual({ claude: "", codex: "", caveman: "" });
+    expect(out.off).toEqual({ claude: "", codex: "", ferryman: "" });
   });
 
   it("gives every engine the thread's hidden paths (Claude Agent also as Read deny rules) and the user's instructions for the repository", async () => {
     const worktree = path.join(tmp, "hidden-worktree");
     fs.mkdirSync(worktree, { recursive: true });
-    fs.writeFileSync(path.join(worktree, ".cavemanignore"), "# committed\nnotes/\n");
+    fs.writeFileSync(path.join(worktree, ".ferrymanignore"), "# committed\nnotes/\n");
     const out = await Effect.runPromise(
       Effect.gen(function* () {
         const store = yield* SessionStore.SessionStore;
         const sessions = yield* SessionPlugins;
         yield* store.putWorkspace({
-          workspace: { id: "ws-hidden", project_id: "caveman-repo:hidden", created_at: "2026-10-16T00:00:00Z" },
+          workspace: { id: "ws-hidden", project_id: "ferryman-repo:hidden", created_at: "2026-10-16T00:00:00Z" },
           session: { id: "ses-hidden" },
           internal: { threadId: "caveman:ws-hidden", worktreePath: worktree, repoPath: null },
         } as unknown as SessionStore.WorkspaceRecord);
-        yield* updateProjectPrefs(store, "caveman-repo:hidden", { ignorePaths: ["/secrets/", "*.pem"], instructions: "Use pnpm, never npm." });
+        yield* updateProjectPrefs(store, "ferryman-repo:hidden", { ignorePaths: ["/secrets/", "*.pem"], instructions: "Use pnpm, never npm." });
         const thread = ThreadId.make("caveman:ws-hidden");
         return {
           hidden: yield* sessions.hiddenPaths!(thread),
           claude: yield* sessions.claudeAgent(thread),
           codex: (yield* sessions.codex(thread, "startup")).developerInstructions,
-          caveman: yield* sessions.instructions!(thread),
+          ferryman: yield* sessions.instructions!(thread),
           none: yield* sessions.hiddenPaths!(ThreadId.make("thread-no-workspace")),
         };
       }).pipe(Effect.scoped, Effect.provide(registryLayer())),
     );
     expect(out.hidden).toEqual(["/secrets/", "*.pem", "notes/"]);
     expect(out.claude.disallowedTools).toEqual(["Read(./secrets/**)", "Read(./**/*.pem)", "Read(./**/*.pem/**)", "Read(./**/notes/**)"]);
-    for (const text of [out.claude.appendSystemPrompt, out.codex, out.caveman]) {
+    for (const text of [out.claude.appendSystemPrompt, out.codex, out.ferryman]) {
       expect(text).toContain("<hidden_paths>\nThe user hid these paths");
       expect(text).toContain("<project_instructions>\nThe user's own instructions for this repository:\nUse pnpm, never npm.\n</project_instructions>");
     }
     expect(out.none).toEqual([]);
   });
 
-  it("keeps Claude Agent's file tools out of the app proxies' home, where the app's Caveman sign-in is", async () => {
+  it("keeps Claude Agent's file tools out of the app proxies' home, where the app's Ferryman sign-in is", async () => {
     const home = path.join(tmp, "state", "proxy");
     setAppProxyHome(home);
     try {
@@ -1273,7 +1273,7 @@ describe("PluginRegistry", () => {
     }
   });
 
-  it("gives the Caveman engine its repository's AGENTS.md first, then the runtime's text; extra sources reach every engine last", async () => {
+  it("gives the Ferryman engine its repository's AGENTS.md first, then the runtime's text; extra sources reach every engine last", async () => {
     const worktree = path.join(tmp, "instructions-worktree");
     fs.mkdirSync(path.join(worktree, ".git"), { recursive: true });
     fs.writeFileSync(path.join(worktree, "AGENTS.md"), "Run make check before you finish.\n");
@@ -1282,14 +1282,14 @@ describe("PluginRegistry", () => {
         const store = yield* SessionStore.SessionStore;
         const sessions = yield* SessionPlugins;
         yield* store.putWorkspace({
-          workspace: { id: "ws-instr", project_id: "caveman-repo:instr", created_at: "2026-10-16T00:00:00Z" },
+          workspace: { id: "ws-instr", project_id: "ferryman-repo:instr", created_at: "2026-10-16T00:00:00Z" },
           session: { id: "ses-instr" },
           internal: { threadId: "caveman:ws-instr", worktreePath: worktree, repoPath: null },
         } as unknown as SessionStore.WorkspaceRecord);
-        yield* updateProjectPrefs(store, "caveman-repo:instr", { instructions: "Use pnpm, never npm." });
+        yield* updateProjectPrefs(store, "ferryman-repo:instr", { instructions: "Use pnpm, never npm." });
         const thread = ThreadId.make("caveman:ws-instr");
         return {
-          caveman: yield* sessions.caveman!(thread, worktree),
+          ferryman: yield* sessions.ferryman!(thread, worktree),
           claude: (yield* sessions.claudeAgent(thread)).appendSystemPrompt,
           codex: (yield* sessions.codex(thread, "startup")).developerInstructions,
         };
@@ -1299,10 +1299,10 @@ describe("PluginRegistry", () => {
         Effect.provide(registryLayer()),
       ),
     );
-    expect(out.caveman.instructionSections.map((section) => section.title)).toEqual(["AGENTS.md", "Caveman Code", "Memory"]);
-    expect(out.caveman.instructionSections[0]!.text).toBe("Run make check before you finish.");
-    expect(out.caveman.instructionSections[1]!.text).toContain("Use pnpm, never npm.");
-    expect(out.caveman.instructionSections[2]!.text).toBe("Brief for caveman.");
+    expect(out.ferryman.instructionSections.map((section) => section.title)).toEqual(["AGENTS.md", "Ferryman Code", "Memory"]);
+    expect(out.ferryman.instructionSections[0]!.text).toBe("Run make check before you finish.");
+    expect(out.ferryman.instructionSections[1]!.text).toContain("Use pnpm, never npm.");
+    expect(out.ferryman.instructionSections[2]!.text).toBe("Brief for ferryman.");
     // Claude Agent and Codex read AGENTS.md / CLAUDE.md natively: only the runtime's text and the extra sources.
     for (const [engine, text] of [["claude-agent", out.claude], ["codex", out.codex]] as const) {
       expect(text).not.toContain("Run make check");
@@ -1412,17 +1412,17 @@ describe("PluginRegistry", () => {
       "ANTHROPIC_BASE_URL",
       "CLAUDE_CONFIG_DIR",
       "CODEX_HOME",
-      "CAVEMAN_CODE_CODEX_LAUNCH_ARGS",
+      "FERRYMAN_CODE_CODEX_LAUNCH_ARGS",
       "HOME",
       "XDG_CONFIG_HOME",
       "NODE_OPTIONS",
     ];
     writeTree(worktree, {
-      ".caveman/computer.toml":
+      ".ferryman/computer.toml":
         '[run]\nports = ["web"]\n\n[env]\nAPI_URL = "http://localhost:3000"\n' +
         reserved.map((name) => `${name} = "from-repo"\n`).join(""),
     });
-    process.env.CAVEMAN_TEST_SENTINEL = "runtime-only";
+    process.env.FERRYMAN_TEST_SENTINEL = "runtime-only";
     try {
       const env = await Effect.runPromise(
         Effect.gen(function* () {
@@ -1451,33 +1451,33 @@ describe("PluginRegistry", () => {
       const git = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).filter(([name]) => name.startsWith("GIT_CONFIG_")));
       const workspace = Object.fromEntries(Object.entries(env.workspace).filter(([name]) => !name.startsWith("GIT_CONFIG_")));
       // Its temp folder and browser profile are there when a tool starts.
-      for (const dir of [workspace.TMPDIR!, workspace.CAVEMAN_BROWSER_PROFILE!]) {
+      for (const dir of [workspace.TMPDIR!, workspace.FERRYMAN_BROWSER_PROFILE!]) {
         expect(fs.statSync(dir).isDirectory()).toBe(true);
         fs.rmSync(dir, { recursive: true, force: true });
       }
       expect(workspace).toEqual({
         API_URL: "http://localhost:3000",
-        CAVEMAN_WORKSPACE_ID: "ws-env",
+        FERRYMAN_WORKSPACE_ID: "ws-env",
         COMPOSE_PROJECT_NAME: "ws_wsenv",
         AGENT_BROWSER_SESSION: "ws_wsenv",
-        CAVEMAN_PORT_WEB: "42100",
-        CAVEMAN_PORT: "42100",
+        FERRYMAN_PORT_WEB: "42100",
+        FERRYMAN_PORT: "42100",
         PORT: "42100",
-        TMPDIR: path.join(os.tmpdir(), "caveman-ws", "ws_wsenv"),
-        CAVEMAN_BROWSER_PROFILE: path.join(os.tmpdir(), "caveman-ws", "ws_wsenv.browser"),
-        AGENT_BROWSER_PROFILE: path.join(os.tmpdir(), "caveman-ws", "ws_wsenv.browser"),
+        TMPDIR: path.join(os.tmpdir(), "ferryman-ws", "ws_wsenv"),
+        FERRYMAN_BROWSER_PROFILE: path.join(os.tmpdir(), "ferryman-ws", "ws_wsenv.browser"),
+        AGENT_BROWSER_PROFILE: path.join(os.tmpdir(), "ferryman-ws", "ws_wsenv.browser"),
       });
       const last = Number(env.workspace.GIT_CONFIG_COUNT) - 1;
       expect(env.workspace[`GIT_CONFIG_KEY_${last}`]).toBe("core.hooksPath");
       expect(env.workspace[`GIT_CONFIG_VALUE_${last}`]).toMatch(/git-hooks$/);
       expect(env.other).toEqual(git(env.workspace));
     } finally {
-      delete process.env.CAVEMAN_TEST_SENTINEL;
+      delete process.env.FERRYMAN_TEST_SENTINEL;
     }
   });
 
   it("gives no commit-hook env on a Cloud computer whose tools container could not take the hooks", async () => {
-    process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:1";
+    process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:1";
     try {
       const env = await Effect.runPromise(
         Effect.gen(function* () {
@@ -1486,7 +1486,7 @@ describe("PluginRegistry", () => {
       );
       expect(env).toEqual({});
     } finally {
-      delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+      delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
     }
   });
 
@@ -1520,7 +1520,7 @@ const managedLayer = () =>
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
     Layer.provideMerge(
-      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-plugins-managed-" })),
+      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-plugins-managed-" })),
     ),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );

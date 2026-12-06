@@ -117,7 +117,7 @@ export function FailureNote({
     switch (a) {
       case "fix":
         return (
-          <QuietButton key={a} onClick={onFix} disabled={fix?.ok === false} title={fix?.ok === false ? fix.reason : "A Caveman chat repairs the setup with test builds: 20 minutes or 5 builds at most."}>
+          <QuietButton key={a} onClick={onFix} disabled={fix?.ok === false} title={fix?.ok === false ? fix.reason : "A Ferryman chat repairs the setup with test builds: 20 minutes or 5 builds at most."}>
             Fix it
           </QuietButton>
         );
@@ -285,7 +285,7 @@ export function SavedLine({ text, projectId }: { text: string; projectId: string
           Pull request opened
         </a>
       ) : (
-        <button type="button" disabled={state.busy} onClick={() => void add()} className="text-foreground underline-offset-2 hover:underline disabled:opacity-50" title="Opens a pull request with only .caveman/computer.toml. Nothing is pushed until you click.">
+        <button type="button" disabled={state.busy} onClick={() => void add()} className="text-foreground underline-offset-2 hover:underline disabled:opacity-50" title="Opens a pull request with only .ferryman/computer.toml. Nothing is pushed until you click.">
           {state.busy ? "Opening…" : "Add to repository"}
         </button>
       )}
@@ -353,7 +353,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export function DiffView({ before, after, className }: { before: string; after: string; className?: string }) {
   const lines = lineDiff(before, after);
   return (
-    <div role="figure" aria-label="Changes to .caveman/computer.toml" className={cn("max-h-72 overflow-auto rounded-md border border-border bg-[hsl(var(--foreground)/0.025)] py-1 font-mono text-[11.5px] leading-[1.55]", className)}>
+    <div role="figure" aria-label="Changes to .ferryman/computer.toml" className={cn("max-h-72 overflow-auto rounded-md border border-border bg-[hsl(var(--foreground)/0.025)] py-1 font-mono text-[11.5px] leading-[1.55]", className)}>
       {lines.length === 0 ? (
         <p className="px-2.5 py-0.5 font-sans text-[12px] text-muted-foreground">Same as the current setup.</p>
       ) : (
@@ -395,7 +395,7 @@ export function ReviewCard({
   chat: SetupChat;
   /** The setup in use now; null when nothing is saved. */
   current: string | null;
-  /** The repo's branch has its own .caveman/computer.toml. */
+  /** The repo's branch has its own .ferryman/computer.toml. */
   owned?: boolean;
   onDone: () => void | Promise<void>;
   onOpenChat?: () => void;
@@ -435,7 +435,7 @@ export function ReviewCard({
           size="sm"
           disabled={busy !== null}
           onClick={() => void run("publish")}
-          title={owned ? "The repository's branch has its own .caveman/computer.toml: opens a pull request changing only that file." : "Saves it as this repo's Cloud setup for everyone in your organization, as you, and builds it."}
+          title={owned ? "The repository's branch has its own .ferryman/computer.toml: opens a pull request changing only that file." : "Saves it as this repo's Cloud setup for everyone in your organization, as you, and builds it."}
         >
           {owned ? (busy === "publish" ? "Opening…" : "Add to repository") : busy === "publish" ? "Publishing…" : "Publish"}
         </Button>

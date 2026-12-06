@@ -55,7 +55,7 @@ test("streaming: text appended to the same reply id stays visible across clear a
   await visible(OLD);
   peer.emit(
     "c-app",
-    { type: "turn.started", turn_id: "live", payload: { engine: "caveman" } },
+    { type: "turn.started", turn_id: "live", payload: { engine: "ferryman" } },
     {
       type: "message.delta",
       turn_id: "live",
@@ -357,7 +357,7 @@ test("epoch unknown: an uncached saved clear hides history before epoch arrives"
           1,
         ]);
         localStorage.setItem(
-          `caveman.chief.cleared.v2.${scope}`,
+          `ferryman.chief.cleared.v2.${scope}`,
           JSON.stringify({ at: new Date().toISOString(), cursor: 4, live: [] }),
         );
       },
@@ -394,7 +394,7 @@ test("epoch arrival: bind a legacy clear once, then release it for a different j
   await expect
     .poll(() =>
       Object.keys(localStorage)
-        .filter((k) => k.startsWith("caveman.chief.cleared.v2."))
+        .filter((k) => k.startsWith("ferryman.chief.cleared.v2."))
         .some((k) => JSON.parse(localStorage.getItem(k)!).epoch === 1),
     )
     .toBe(true);

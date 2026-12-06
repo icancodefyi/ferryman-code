@@ -23,7 +23,7 @@ import { CloudLink } from "./link.ts";
 import { CLOUD, labFunding, person as signIn, retireLabComputers, sql } from "./moves.e2e.kit.ts";
 
 export { CLOUD, PSQL, sql } from "./moves.e2e.kit.ts";
-export const RELAY = process.env.CAVEMAN_E2E_RELAY_URL;
+export const RELAY = process.env.FERRYMAN_E2E_RELAY_URL;
 const RUNTIME = fileURLToPath(new URL("./moves.e2e.runtime.ts", import.meta.url));
 /** The runtime the desktop app starts (packages/runtime/src/bin.ts), as it starts it: `--bootstrap-fd 3`. */
 const BIN = fileURLToPath(new URL("../bin.ts", import.meta.url));
@@ -112,7 +112,7 @@ export async function startMac(name: string, origin: string, bearer: string, env
   const client = connect(info.url, info.token);
   const requests: Array<string> = [];
   client.on("device.request", (r) => requests.push(r.device_id));
-  await client.call("engine.account.add", { request_id: `key-${name}`, engine: "caveman", provider: "anthropic", key: `sk-${""}ant-macs-e2e-${name.replace(/\W/g, "")}-0123456789abcdef` });
+  await client.call("engine.account.add", { request_id: `key-${name}`, engine: "ferryman", provider: "anthropic", key: `sk-${""}ant-macs-e2e-${name.replace(/\W/g, "")}-0123456789abcdef` });
   await client.call("settings.set", { request_id: `on-${name}`, settings: { sync_chats: true, remote_control: true } });
   await until(async () => (await client.call("cloud.status", {})).state === "connected", 60_000);
   const status = await client.call("cloud.status", {});
@@ -123,14 +123,14 @@ export async function startMac(name: string, origin: string, bearer: string, env
 export type Mac = Awaited<ReturnType<typeof startMac>>;
 
 /**
- * A model endpoint of the person's own (an OpenAI-compatible URL, the Caveman engine's custom endpoint), scripted as
+ * A model endpoint of the person's own (an OpenAI-compatible URL, the Ferryman engine's custom endpoint), scripted as
  * agents-smoke.ts scripts one, for a Mac running the whole runtime (startDesktopMac): no model is called, nothing leaves
  * the machine. A person's message "MAIL <threadId> <text>" makes the agent call thread_send(threadId, text,
  * expectReply) through the engine's code tool (codeTool), found by name among its tools as a real model's cell finds it; a tool's
  * result is acknowledged; anything else is answered "heard: <its first line> (on <name>)".
  */
 /**
- * The Caveman engine's code tool among the tools a model is offered: the harness's `program` (Claude Code's surface,
+ * The Ferryman engine's code tool among the tools a model is offered: the harness's `program` (Claude Code's surface,
  * which every model without one of its own runs on) or `exec` (Codex's). The runtime's own tools that are not declared
  * beside the surface (thread_send among them) are reached from it.
  */
@@ -202,7 +202,7 @@ export async function scriptedModel(name: string) {
 export async function startDesktopMac(name: string, origin: string, bearer: string, options: { readonly agentsKey: string; readonly model: string; readonly env?: Record<string, string> }) {
   const scratch = tempRoot("macs-desktop-");
   const home = path.join(scratch, "home");
-  const baseDir = path.join(scratch, "caveman");
+  const baseDir = path.join(scratch, "ferryman");
   const stateDir = path.join(baseDir, "userdata");
   fs.mkdirSync(home, { recursive: true });
   fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
@@ -216,8 +216,8 @@ export async function startDesktopMac(name: string, origin: string, bearer: stri
     });
   });
   const token = randomUUID();
-  const env: NodeJS.ProcessEnv = { ...process.env, ...options.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), CAVEMAN_CODE_NO_BROWSER: "1" };
-  for (const variable of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "CAVEMAN_PROXY_BIN", "CAVEMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "CAVEMAN_CODE_HOME"]) delete env[variable];
+  const env: NodeJS.ProcessEnv = { ...process.env, ...options.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), FERRYMAN_CODE_NO_BROWSER: "1" };
+  for (const variable of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "FERRYMAN_PROXY_BIN", "FERRYMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "FERRYMAN_CODE_HOME"]) delete env[variable];
   const log = path.join(scratch, "runtime.log");
   const out = fs.openSync(log, "w");
   // stdin stays open, as the desktop app keeps it: the runtime ends when its parent's pipe closes.
@@ -231,9 +231,9 @@ export async function startDesktopMac(name: string, origin: string, bearer: stri
   const client = connect(url, () => token);
   const requests: Array<string> = [];
   client.on("device.request", (r) => requests.push(r.device_id));
-  await client.call("engine.account.add", { request_id: `endpoint-${name}`, engine: "caveman", provider: "custom-agents", endpoint: { name: `${name} model`, base_url: options.model, models: ["mail-m"] } });
+  await client.call("engine.account.add", { request_id: `endpoint-${name}`, engine: "ferryman", provider: "custom-agents", endpoint: { name: `${name} model`, base_url: options.model, models: ["mail-m"] } });
   let model = "";
-  await until(async () => (model = (await client.call("engine.list", {})).engines.find((e) => e.id === "caveman")?.models.find((m) => m.id.endsWith("/mail-m"))?.id ?? "") !== "", 60_000);
+  await until(async () => (model = (await client.call("engine.list", {})).engines.find((e) => e.id === "ferryman")?.models.find((m) => m.id.endsWith("/mail-m"))?.id ?? "") !== "", 60_000);
   await client.call("settings.set", { request_id: `on-${name}`, settings: { sync_chats: true, remote_control: true } });
   await until(async () => (await client.call("cloud.status", {})).state === "connected", 60_000);
   const status = await client.call("cloud.status", {});
@@ -262,7 +262,7 @@ export async function startBox(name: string, origin: string, me: { readonly user
   const outFile = path.join(tempRoot("macs-box-"), "out.json");
   const log = fs.openSync(`${outFile}.log`, "w");
   const child = spawn(process.execPath, ["--no-warnings", RUNTIME], {
-    env: { ...process.env, ...env, MOVES_ROLE: "cloud", MOVES_NAME: name, MOVES_OUT: outFile, CAVEMAN_CLOUD_LINK_DIR: linkDir, CAVEMAN_WORKSPACE_ROOT: checkout },
+    env: { ...process.env, ...env, MOVES_ROLE: "cloud", MOVES_NAME: name, MOVES_OUT: outFile, FERRYMAN_CLOUD_LINK_DIR: linkDir, FERRYMAN_WORKSPACE_ROOT: checkout },
     stdio: ["ignore", log, log],
   });
   children.push(child);
@@ -270,7 +270,7 @@ export async function startBox(name: string, origin: string, me: { readonly user
   if (!fs.existsSync(outFile)) throw new Error(`${name} exited: ${fs.readFileSync(`${outFile}.log`, "utf8").slice(-2000)}`);
   const info = JSON.parse(fs.readFileSync(outFile, "utf8")) as { url: string; token: string; stateDir: string };
   const client = connect(info.url, info.token);
-  await client.call("engine.account.add", { request_id: `key-${runtimeId}`, engine: "caveman", provider: "anthropic", key: `sk-${""}ant-macs-e2e-box-${runtimeId.slice(0, 8)}-0123456789abcdef` });
+  await client.call("engine.account.add", { request_id: `key-${runtimeId}`, engine: "ferryman", provider: "anthropic", key: `sk-${""}ant-macs-e2e-box-${runtimeId.slice(0, 8)}-0123456789abcdef` });
   await until(async () => (await client.call("cloud.status", {})).state === "connected", 60_000);
   return { name, child, client, runtimeId, computerId, log: `${outFile}.log`, ...info };
 }
@@ -280,7 +280,7 @@ export type Box = Awaited<ReturnType<typeof startBox>>;
 export async function relayWire(on: Mac): Promise<Wire & { readonly ws: WebSocket; readonly closed: () => boolean }> {
   const url = new URL(`/relay/v1/runtimes/${on.runtimeId}`, on.origin);
   url.protocol = "ws:";
-  const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(on.bearer).toString("base64url")}`]);
+  const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(on.bearer).toString("base64url")}`]);
   sockets.push(ws);
   const replies: Array<any> = [];
   let closed = false;

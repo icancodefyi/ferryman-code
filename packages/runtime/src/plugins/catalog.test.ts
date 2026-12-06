@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { decodeMcpFile, parseFrontmatter } from "./format.ts";
 import { loadSpace } from "./load.ts";
 
-// The Caveman catalog (`catalog/` at the repo root), shipped as marketplace `caveman`.
+// The Ferryman catalog (`catalog/` at the repo root), shipped as marketplace `ferryman`.
 const ROOT = path.resolve(import.meta.dirname, "../../../../catalog");
 const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8")) as Record<string, any>;
 
@@ -22,9 +22,9 @@ function inside(root: string, rel: string): string {
   return real;
 }
 
-describe("Caveman catalog", () => {
-  it("ships one marketplace file for Codex and Claude Code, named caveman-curated (the OSS caveman marketplace is caveman)", () => {
-    expect(marketplace.name).toBe("caveman-curated");
+describe("Ferryman catalog", () => {
+  it("ships one marketplace file for Codex and Claude Code, named ferryman-curated (the OSS ferryman marketplace is ferryman)", () => {
+    expect(marketplace.name).toBe("ferryman-curated");
     expect(readJson(".claude-plugin/marketplace.json")).toEqual(marketplace);
   });
 
@@ -38,7 +38,7 @@ describe("Caveman catalog", () => {
   });
 
   it("loads every plugin with the runtime's loader, without problems", async () => {
-    const space = await loadSpace(ROOT, "caveman");
+    const space = await loadSpace(ROOT, "ferryman");
     expect(space.problems).toEqual([]);
     expect(space.plugins.map((p) => p.name)).toEqual(entries.map((e) => e.name));
     for (const plugin of space.plugins) {
@@ -85,8 +85,8 @@ describe("Caveman catalog", () => {
     it("declares well-formed MCP servers", () => {
       const raw = readJson(`plugins/${name}/.mcp.json`).mcpServers as Record<string, Record<string, unknown>>;
       const servers = decodeMcpFile(raw);
-      // .mcp.json stays standard (a valid Claude Code and Codex plugin); what only Caveman reads is in caveman.json.
-      const sidecar = fs.existsSync(path.join(dir, "caveman.json")) ? (readJson(`plugins/${name}/caveman.json`).mcpServers as Record<string, Record<string, unknown>>) : {};
+      // .mcp.json stays standard (a valid Claude Code and Codex plugin); what only Ferryman reads is in ferryman.json.
+      const sidecar = fs.existsSync(path.join(dir, "ferryman.json")) ? (readJson(`plugins/${name}/ferryman.json`).mcpServers as Record<string, Record<string, unknown>>) : {};
       for (const extra of Object.values(raw)) for (const key of ["auth", "unavailable", "note"]) expect(key in extra, `${name} .mcp.json ${key}`).toBe(false);
       for (const [server, config] of Object.entries(servers)) {
         const extra = sidecar[server] ?? {};

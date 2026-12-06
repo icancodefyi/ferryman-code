@@ -180,7 +180,7 @@ function runtimeModeFor(value: string): OrchestrationV2AppThread["runtimeMode"] 
     : "full-access";
 }
 
-// v1 threads ran in default or T3's plan mode. Caveman Code has no plan mode, so both import as default.
+// v1 threads ran in default or T3's plan mode. Ferryman Code has no plan mode, so both import as default.
 function interactionModeFor(_value: string): OrchestrationV2AppThread["interactionMode"] {
   return "default";
 }

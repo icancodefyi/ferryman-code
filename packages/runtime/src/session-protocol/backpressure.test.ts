@@ -69,7 +69,7 @@ afterAll(async () => {
 
 /** A raw client that can stop reading: its socket is paused, so the runtime's writes back up as for a stalled link. */
 const slowClient = async (url: string, token: string) => {
-  const ws = new WebSocket(url, ["caveman.session.v1"], { headers: { authorization: `Bearer ${token}` }, perMessageDeflate: false });
+  const ws = new WebSocket(url, ["ferryman.session.v1"], { headers: { authorization: `Bearer ${token}` }, perMessageDeflate: false });
   const received: Array<{ id?: number; method?: string; params?: Record<string, unknown>; result?: Record<string, unknown> }> = [];
   const replies = new Map<number, (result: Record<string, unknown>) => void>();
   ws.on("message", (data) => {

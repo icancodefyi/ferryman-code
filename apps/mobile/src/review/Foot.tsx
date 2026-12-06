@@ -222,7 +222,7 @@ export function AnswerSheet({ asked, asker, onClose, onOpenChat, onAskMore }: { 
         {now.where ? <Text style={[t.meta, { alignSelf: "flex-end", marginTop: -8 }]}>About {now.where}</Text> : null}
         <View accessibilityLiveRegion="polite" style={{ flexDirection: "row", gap: 10 }}>
           <View style={{ paddingTop: 3 }}>
-            <PixelIcon name={now.answer ? "engine-caveman" : "state-working"} size={16} />
+            <PixelIcon name={now.answer ? "engine-ferryman" : "state-working"} size={16} />
           </View>
           {now.answer ? <Prose text={now.answer} style={[t.body, { flex: 1, fontSize: 16, lineHeight: 24, color: c.prose }]} /> : <Shimmer text={`${who} is reading the code…`} on style={[t.body, { flex: 1, fontSize: 16, lineHeight: 24 }]} />}
         </View>

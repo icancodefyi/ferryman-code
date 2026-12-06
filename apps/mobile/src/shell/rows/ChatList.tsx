@@ -259,7 +259,7 @@ export function ChatList({
   top: ReactNode | ((slot: ReactNode) => ReactNode);
   empty: string;
   emptyLine?: string;
-  emptyIcon?: Exclude<PixelIconName, "engine-caveman">;
+  emptyIcon?: Exclude<PixelIconName, "engine-ferryman">;
   /** The Needs you list: rows show their command with Deny and Allow. */
   ask?: boolean;
   /** Head every group, even a lone one. */

@@ -89,7 +89,7 @@ test("runtime, Chief, session and epoch scope the saved mark without storing cre
 
 test("bad or unavailable storage does not stop clearing the mounted view", () => {
   const store = storage();
-  store.set("caveman.chief.cleared.v2.scope", '{"at":"bad date","cursor":0,"live":[]}');
+  store.set("ferryman.chief.cleared.v2.scope", '{"at":"bad date","cursor":0,"live":[]}');
   expect(readCleared("scope")).toBeNull();
   vi.stubGlobal("localStorage", {
     getItem: () => {
@@ -107,7 +107,7 @@ test("old epoch-in-key marks remain readable before epoch metadata arrives", () 
   const store = storage();
   const scope = sectionKey("ws://runtime.test/a", "chief", "session")!;
   const mark = { at, cursor: 10, live: [] };
-  store.set(`caveman.chief.cleared.v2.${scope.slice(0, -1)},1]`, JSON.stringify(mark));
+  store.set(`ferryman.chief.cleared.v2.${scope.slice(0, -1)},1]`, JSON.stringify(mark));
   expect(readCleared(scope)).toEqual({ ...mark, epoch: 1 });
   expect(readCleared(scope, 1)).toEqual({ ...mark, epoch: 1 });
   expect(readCleared(scope, 2)).toBeNull();

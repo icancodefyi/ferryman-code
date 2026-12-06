@@ -137,7 +137,7 @@ export function SettingsForm({ text, onText, explanation, nextRunAt, scope, onSc
             <span className="text-[13px] text-muted-foreground">{scope === "me" ? "Just me" : "Everyone on the repo"}</span>
           )}
         </SettingRow>
-        <SettingRow label="Runs on" description={f.host === "cloud" ? "Cloud fires its triggers on its own computers, once you deploy it." : `Relay on ${thisComputer} fires its triggers while it's open.`}>
+        <SettingRow label="Runs on" description={f.host === "cloud" ? "Cloud fires its triggers on its own computers, once you deploy it." : `Ferryman on ${thisComputer} fires its triggers while it's open.`}>
           <Segmented<Form["host"]>
             label="Runs on"
             value={f.host}
@@ -234,7 +234,7 @@ function Triggers({ form: f, text, onText, nextRunAt }: { form: Form; text: stri
           </TriggerRow>
         ) : (
           <TriggerRow key={t.kind} label={t.kind} mark={<Glyph name="connector" className="size-4" />}>
-            <span>{t.kind === "slack" ? "A Slack message that mentions @caveman" : t.kind === "linear" ? "A Linear issue or comment" : "A Jira issue"}</span>
+            <span>{t.kind === "slack" ? "A Slack message that mentions @ferryman" : t.kind === "linear" ? "A Linear issue or comment" : "A Jira issue"}</span>
             <span className="text-[13px] text-muted-foreground">Its channels and labels are in the file.</span>
           </TriggerRow>
         ),
@@ -255,7 +255,7 @@ function Triggers({ form: f, text, onText, nextRunAt }: { form: Form; text: stri
             </DropdownMenuItem>
           )}
           {has("github") ? null : (
-            <DropdownMenuItem onSelect={() => onText(setGitHub(text, { events: ["issues.labeled"], labels: ["caveman"], mention: false }))}>
+            <DropdownMenuItem onSelect={() => onText(setGitHub(text, { events: ["issues.labeled"], labels: ["ferryman"], mention: false }))}>
               <TriggerMark mark="github" />
               <span className="shrink-0">GitHub event</span>
               <span className={menuDescription}>An issue, a pull request, a push</span>
@@ -633,7 +633,7 @@ function GitHubRow({ github: g, cloud, onChange }: { github: GitHub; cloud: bool
             onChange={(e) => setLabels(e.target.value)}
             onBlur={commitLabels}
             onKeyDown={(e) => e.key === "Enter" && !isComposing(e) && (e.preventDefault(), commitLabels())}
-            placeholder="caveman"
+            placeholder="ferryman"
             aria-label="Labels, separated by commas"
             className="h-8 w-[160px] rounded-lg text-[13px]"
           />
@@ -642,7 +642,7 @@ function GitHubRow({ github: g, cloud, onChange }: { github: GitHub; cloud: bool
       {g.events.includes("issue_comment.created") ? (
         <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
           <input type="checkbox" checked={g.mention} onChange={(e) => onChange({ ...g, mention: e.target.checked })} className="size-3.5 accent-[hsl(var(--primary))]" />
-          only when it mentions @caveman
+          only when it mentions @ferryman
         </label>
       ) : null}
     </TriggerRow>
@@ -667,7 +667,7 @@ function Instructions({ form: f, text, onText, resolved }: { form: Form; text: s
           <StepCard step={s} n={many ? i + 1 : null} resolved={resolved.get(s.name)} text={text} onText={onText} />
         </Fragment>
       ))}
-      <p className="text-[12.5px] leading-[18px] text-[hsl(var(--subtle-foreground))]">Caveman reads this on every run, with the repo and whatever started it. Say what to look at, what to change and what to report.</p>
+      <p className="text-[12.5px] leading-[18px] text-[hsl(var(--subtle-foreground))]">Ferryman reads this on every run, with the repo and whatever started it. Say what to look at, what to change and what to report.</p>
     </section>
   );
 }
@@ -767,7 +767,7 @@ const FOOT =
   "inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[13px] text-foreground outline-none transition-colors duration-75 hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-foreground/[0.06] bg-foreground/[0.04]";
 
 export const CLASS_HINT: Record<string, string> = {
-  auto: "Caveman Auto picks per turn",
+  auto: "Ferryman Auto picks per turn",
   fast: "Quick and cheap: triage, summaries",
   base: "The everyday model",
   frontier: "The strongest, for hard changes",
@@ -779,7 +779,7 @@ function ModelMenu({ value, resolved, onChange }: { value: string | undefined; r
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={FOOT} aria-label={`Model: ${modelWord(value)}`}>
-          <Glyph name="engine-caveman" className="size-3.5" />
+          <Glyph name="engine-ferryman" className="size-3.5" />
           {modelWord(value)}
           {resolved && value && value in CLASS_HINT && value !== "auto" ? <span className="text-muted-foreground">{resolved}</span> : null}
           <Icon icon={ArrowDown01Icon} className="size-3.5 text-muted-foreground" />

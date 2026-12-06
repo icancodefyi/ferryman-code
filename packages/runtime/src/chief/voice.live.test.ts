@@ -1,10 +1,10 @@
 /**
  * Paid voice regression on a real Chief and provider, with no engine overrides.
- * CAVEMAN_LIVE_CHIEF=1 enables it; otherwise the suite skips without reading a key.
- * CAVEMAN_LIVE_CHIEF_KEY_FILE: file containing the provider API key (never printed).
- * CAVEMAN_LIVE_CHIEF_PROVIDER: key's provider, default anthropic.
- * CAVEMAN_LIVE_CHIEF_MODEL: full provider/model id, default anthropic/claude-sonnet-5-5.
- * CAVEMAN_LIVE_OUT: optional path for the JSON report, including failures.
+ * FERRYMAN_LIVE_CHIEF=1 enables it; otherwise the suite skips without reading a key.
+ * FERRYMAN_LIVE_CHIEF_KEY_FILE: file containing the provider API key (never printed).
+ * FERRYMAN_LIVE_CHIEF_PROVIDER: key's provider, default anthropic.
+ * FERRYMAN_LIVE_CHIEF_MODEL: full provider/model id, default anthropic/claude-sonnet-5-5.
+ * FERRYMAN_LIVE_OUT: optional path for the JSON report, including failures.
  * Run from packages/runtime: npx vitest run src/chief/voice.live.test.ts
  */
 import { randomBytes, randomUUID } from "node:crypto";
@@ -16,11 +16,11 @@ import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
 import {
-  CAVEMAN_PROVIDER,
-  CavemanAdapterV2Driver,
-  makeCavemanAdapterV2,
-  setCavemanKey,
-} from "@ferryman/provider-caveman/server";
+  FERRYMAN_PROVIDER,
+  FerrymanAdapterV2Driver,
+  makeFerrymanAdapterV2,
+  setFerrymanKey,
+} from "@ferryman/provider-ferryman/server";
 import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -68,16 +68,16 @@ interface Result {
   readonly error?: string;
 }
 
-describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice live", () => {
+describe.skipIf(process.env.FERRYMAN_LIVE_CHIEF !== "1")("Chief texting voice live", () => {
   test(
     "texts through twelve real notes without voice regressions",
     async () => {
-      const provider = process.env.CAVEMAN_LIVE_CHIEF_PROVIDER ?? "anthropic";
-      const model = process.env.CAVEMAN_LIVE_CHIEF_MODEL ?? "anthropic/claude-sonnet-5-5";
-      const keyFile = process.env.CAVEMAN_LIVE_CHIEF_KEY_FILE;
-      if (!keyFile) throw new Error("CAVEMAN_LIVE_CHIEF_KEY_FILE is required");
+      const provider = process.env.FERRYMAN_LIVE_CHIEF_PROVIDER ?? "anthropic";
+      const model = process.env.FERRYMAN_LIVE_CHIEF_MODEL ?? "anthropic/claude-sonnet-5-5";
+      const keyFile = process.env.FERRYMAN_LIVE_CHIEF_KEY_FILE;
+      if (!keyFile) throw new Error("FERRYMAN_LIVE_CHIEF_KEY_FILE is required");
       const key = fs.readFileSync(keyFile, "utf8").trim();
-      if (!key) throw new Error("CAVEMAN_LIVE_CHIEF_KEY_FILE is empty");
+      if (!key) throw new Error("FERRYMAN_LIVE_CHIEF_KEY_FILE is empty");
       // Error reports must not expose the key even if a provider includes it in an error.
       const safe = (value: unknown) => String(value).replaceAll(key, "[redacted]");
       const root = tempRoot("chief-voice-live-");
@@ -108,14 +108,14 @@ describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice liv
           ),
         );
         await Effect.runPromise(
-          setCavemanKey(ProviderInstanceId.make("caveman"), provider, key).pipe(
+          setFerrymanKey(ProviderInstanceId.make("ferryman"), provider, key).pipe(
             Effect.provide(host),
           ),
         );
-        const driver: typeof CavemanAdapterV2Driver = {
-          ...CavemanAdapterV2Driver,
+        const driver: typeof FerrymanAdapterV2Driver = {
+          ...FerrymanAdapterV2Driver,
           create: (input) =>
-            makeCavemanAdapterV2({
+            makeFerrymanAdapterV2({
               instanceId: input.instanceId,
               settings: { ...input.config, enabled: input.enabled },
             }).pipe(Effect.orDie),
@@ -123,7 +123,7 @@ describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice liv
         const registry = ProviderAdapterRegistry.layerFromDrivers({
           drivers: [driver],
           configMap: {
-            [ProviderInstanceId.make("caveman")]: { driver: CAVEMAN_PROVIDER, config: {} },
+            [ProviderInstanceId.make("ferryman")]: { driver: FERRYMAN_PROVIDER, config: {} },
           },
         }).pipe(
           Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)),
@@ -149,7 +149,7 @@ describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice liv
         const c = (client = connect(runtime.url, runtime.token));
         await c.call("settings.set", {
           request_id: randomUUID(),
-          settings: { default_engine: "caveman", engines: { caveman: { model } } },
+          settings: { default_engine: "ferryman", engines: { ferryman: { model } } },
         });
         const project = await c.call("project.create", {
           request_id: randomUUID(),
@@ -166,7 +166,7 @@ describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice liv
         await c.call("chief.update", {
           request_id: randomUUID(),
           chief_id: chief.id,
-          model: { engine: "caveman", model },
+          model: { engine: "ferryman", model },
           autonomy: 1,
         });
         const view = await c.call("chief.get", { chief_id: chief.id });
@@ -264,9 +264,9 @@ describe.skipIf(process.env.CAVEMAN_LIVE_CHIEF !== "1")("Chief texting voice liv
         throw new Error(failure, { cause: safe(cause) });
       } finally {
         try {
-          if (process.env.CAVEMAN_LIVE_OUT)
+          if (process.env.FERRYMAN_LIVE_OUT)
             fs.writeFileSync(
-              process.env.CAVEMAN_LIVE_OUT,
+              process.env.FERRYMAN_LIVE_OUT,
               `${JSON.stringify({ at: new Date().toISOString(), provider, model, n: results.length, notes: results, ...(failure === undefined ? {} : { error: failure }) }, null, 2)}\n`,
             );
         } finally {

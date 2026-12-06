@@ -32,7 +32,7 @@ import {
 
 /** The runtime's state dir for a desktop runtime home (`<home>/userdata`, packages/runtime config.ts). */
 export const runtimeStateDir = (runtimeHome: string | undefined) =>
-  join(runtimeHome ?? join(homedir(), ".relay-code"), "userdata");
+  join(runtimeHome ?? join(homedir(), ".ferryman-code"), "userdata");
 
 export const desktopLogSources = (logDir: string): LogSource[] => [
   { name: "desktop.log", path: join(logDir, "desktop.log"), code: false },
@@ -135,7 +135,7 @@ export class DesktopBugReports {
     this.outbox.enqueue(parts);
     this.prepared.delete(id);
     return recordView(
-      this.outbox.update(id, { lastError: "Sends when Relay's runtime runs again." })!,
+      this.outbox.update(id, { lastError: "Sends when Ferryman's runtime runs again." })!,
     );
   }
 }

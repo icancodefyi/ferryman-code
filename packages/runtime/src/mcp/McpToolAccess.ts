@@ -44,7 +44,7 @@ import {
  * Both constructors demand this. Their private constructors only stop the type
  * checker; this also stops `Reflect.construct` and friends at runtime.
  */
-const builtHere: unique symbol = Symbol("caveman-code/mcp/McpToolAccess/builtHere");
+const builtHere: unique symbol = Symbol("ferryman-code/mcp/McpToolAccess/builtHere");
 
 const refuseOutsideConstruction = (token: symbol) => {
   if (token !== builtHere) {
@@ -72,7 +72,7 @@ let handlersLayer: <Tools extends Record<string, Tool.Any>, EX, RX>(
 ) => HandlersLayer<Tools, EX, RX>;
 
 /**
- * Who may call a Caveman Code MCP tool. Every handler is built by one of the
+ * Who may call a Ferryman Code MCP tool. Every handler is built by one of the
  * declarations below, which say what the tool does. `toLayer` accepts only
  * declarations, and `/mcp` registers only layers `toLayer` built, so a tool
  * without a decision here does not compile. Both are nominal classes, so a

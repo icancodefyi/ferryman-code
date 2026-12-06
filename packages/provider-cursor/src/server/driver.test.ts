@@ -97,7 +97,7 @@ it.layer(layerTest)("CursorDriver", (it) => {
               Response.json(
                 request.url.endsWith("/v1/me")
                   ? {
-                      apiKeyName: "Caveman Code",
+                      apiKeyName: "Ferryman Code",
                       createdAt: "2026-01-01T00:00:00.000Z",
                       userEmail: "cursor@example.com",
                     }
@@ -207,7 +207,7 @@ it.layer(layerTest)("CursorDriver", (it) => {
               Response.json(
                 failUser
                   ? { error: { message: "Cursor is unreachable" } }
-                  : { apiKeyName: "Caveman Code", createdAt: "2026-01-01T00:00:00.000Z" },
+                  : { apiKeyName: "Ferryman Code", createdAt: "2026-01-01T00:00:00.000Z" },
                 { status: failUser ? 503 : 200 },
               ),
             );

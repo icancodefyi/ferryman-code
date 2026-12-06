@@ -39,7 +39,7 @@ const CLOSED_MAX = 20;
 /** Routes a tab's Back (and its Forward) keeps; older ones drop off. */
 const HISTORY_MAX = 50;
 
-const TABS_PREFIX = "caveman.tabs.";
+const TABS_PREFIX = "ferryman.tabs.";
 const STALE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
@@ -49,8 +49,8 @@ const STALE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
  * window, so at its launch no other is live; a browser's other tabs may be, each on its own unmarked tabs.
  */
 function windowId(): string {
-  if (window.name.startsWith("caveman-")) return window.name.slice("caveman-".length);
-  const alone = window.cavemanDesktop !== undefined;
+  if (window.name.startsWith("ferryman-")) return window.name.slice("ferryman-".length);
+  const alone = window.ferrymanDesktop !== undefined;
   let id = crypto.randomUUID().slice(0, 8);
   let newest = 0;
   const stale: string[] = [];
@@ -73,14 +73,14 @@ function windowId(): string {
     else if ((closedAt !== null || alone) && at > newest) [newest, id] = [at, key.slice(TABS_PREFIX.length)];
   }
   for (const key of stale) localStorage.removeItem(key);
-  window.name = `caveman-${id}`;
+  window.name = `ferryman-${id}`;
   return id;
 }
 
 const WINDOW = windowId();
 const KEY = `${TABS_PREFIX}${WINDOW}`;
 /** One split view per window, from before tabs: read once into the first tab. */
-const LEGACY_KEY = `caveman.panes.${WINDOW}`;
+const LEGACY_KEY = `ferryman.panes.${WINDOW}`;
 /** The route the window opened on: none ("#/") brings the tab in front back as it was (AppShell). */
 const LAUNCH_HASH = location.hash;
 
@@ -209,11 +209,11 @@ function loadClosed(): Closed[] {
 }
 
 /**
- * Where a window with nothing kept opens: the Chief, or New chat in a browser window Caveman Cloud serves, which has no
+ * Where a window with nothing kept opens: the Chief, or New chat in a browser window Ferryman Cloud serves, which has no
  * computer of its own (the Chief lives on a Mac, and a first visit there has no chat yet).
  */
 export const homePath = (hosted: boolean): string => (hosted ? "/new" : "/chief");
-const HOME_PATH = homePath(typeof window !== "undefined" && typeof window.location !== "undefined" && cloudHosted(window.location, (window as { cavemanDesktop?: unknown }).cavemanDesktop));
+const HOME_PATH = homePath(typeof window !== "undefined" && typeof window.location !== "undefined" && cloudHosted(window.location, (window as { ferrymanDesktop?: unknown }).ferrymanDesktop));
 
 function load(): Tabs {
   const stored = parseTabs(localStorage.getItem(KEY));
@@ -413,7 +413,7 @@ function leave(home: Tab, paneId: string): void {
  * Whether the window shows its tabs: the desktop app does (TabStrip). A browser has its own tabs and shows none of
  * these, so a tab of the window's made there could never be reached again.
  */
-const tabsShown = (): boolean => typeof window !== "undefined" && window.cavemanDesktop !== undefined;
+const tabsShown = (): boolean => typeof window !== "undefined" && window.ferrymanDesktop !== undefined;
 
 /**
  * Where "Open in split view" puts a tab: a pane beside its chat (else the focused pane), right if that fits, else

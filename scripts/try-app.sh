@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Opens this checkout, uncommitted edits included, as Caveman Code Nightly: the desktop app from source
+# Opens this checkout, uncommitted edits included, as Ferryman Code Nightly: the desktop app from source
 # (apps/desktop/scripts/dev.mjs) beside the installed one, never in place of it.
-#   bash scripts/try-app.sh      the repo's "Try in Nightly" action (.caveman/actions.toml), the diff icon on a
+#   bash scripts/try-app.sh      the repo's "Try in Nightly" action (.ferryman/actions.toml), the diff icon on a
 #                                chat's Changes bar: it runs in that chat's terminal, and stopping it quits Nightly.
-# Nightly keeps a profile of its own, "Caveman Code Nightly" in Application Support, with its own runtime state,
+# Nightly keeps a profile of its own, "Ferryman Code Nightly" in Application Support, with its own runtime state,
 # so the installed app's chats, sign-ins and runtime are never touched, and what you set up in Nightly stays
 # from one try to the next. One Nightly at a time: trying another checkout quits the one this script opened.
 # It starts in a clean environment: a chat's terminal carries its own runtime's addresses and tokens.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
-profile="$HOME/Library/Application Support/Caveman Code Nightly"
-[ "$(uname)" = Darwin ] || profile="${XDG_CONFIG_HOME:-$HOME/.config}/Caveman Code Nightly"
+profile="$HOME/Library/Application Support/Ferryman Code Nightly"
+[ "$(uname)" = Darwin ] || profile="${XDG_CONFIG_HOME:-$HOME/.config}/Ferryman Code Nightly"
 pidfile="$profile/try-app.pid"
 mkdir -p "$profile"
 
@@ -27,7 +27,7 @@ if [ -f "$pidfile" ]; then
 fi
 
 cd "$root"
-echo "Caveman Code Nightly from $root at $(git log -1 --format='%h %s')"
+echo "Ferryman Code Nightly from $root at $(git log -1 --format='%h %s')"
 git status --short | sed -n '1,20p'
 pnpm install --frozen-lockfile --prefer-offline
 

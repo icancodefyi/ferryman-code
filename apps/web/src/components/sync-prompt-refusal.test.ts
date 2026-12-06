@@ -74,11 +74,11 @@ test("Turn on sync that the runtime refuses says why in the dialog, and can be p
 
 test("nothing opens it by itself, whatever the launch or the first run's flag; Getting started's step does", async () => {
   // No first-run flag was ever written here (routes/FirstRun.tsx skips the first run where chats exist).
-  expect(localStorage.getItem("caveman.firstRunDone")).toBeNull();
+  expect(localStorage.getItem("ferryman.firstRunDone")).toBeNull();
   const quiet = await mountPrompt(null, false);
   expect(document.body.textContent).not.toContain("Your chats on every device");
   expect(quiet.calls.some((c) => c.method === "settings.set")).toBe(false);
-  expect(localStorage.getItem("caveman.syncAsk")).toBeNull();
+  expect(localStorage.getItem("ferryman.syncAsk")).toBeNull();
   // The person asks for it (Getting started's step): it shows.
   await act(async () => openSyncAsk());
   expect(document.body.textContent).toContain("Your chats on every device");
@@ -90,6 +90,6 @@ test("Not now writes no setting and closes the dialog; the step stays in Getting
   await click(buttons(document.body, "Not now")[0]);
   expect(prompt.calls.some((c) => c.method === "settings.set")).toBe(false);
   expect(document.body.textContent).not.toContain("Your chats on every device");
-  expect(localStorage.getItem("caveman.syncAsk")).toBeNull();
+  expect(localStorage.getItem("ferryman.syncAsk")).toBeNull();
   await prompt.unmount();
 });

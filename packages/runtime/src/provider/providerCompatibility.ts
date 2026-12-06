@@ -28,8 +28,8 @@ const VersionRange = TrimmedNonEmptyString.pipe(
 );
 const Policy = Schema.Struct({
   driver: TrimmedNonEmptyString,
-  /** The Caveman Code runtime versions the policy applies to. */
-  cavemanCodeRange: VersionRange,
+  /** The Ferryman Code runtime versions the policy applies to. */
+  ferrymanCodeRange: VersionRange,
   recommendedRange: Schema.optionalKey(VersionRange),
   recommendedVersion: Schema.optionalKey(StableVersion),
   ranges: Schema.Array(
@@ -60,20 +60,20 @@ export const ProviderCompatibilityPolicy = Policy.pipe(
 export type ProviderCompatibilityPolicy = typeof ProviderCompatibilityPolicy.Type;
 
 /**
- * Compatibility policies (the bundled `model-manifest.json`, which Caveman
- * Code owns, and an opt-in remote copy) key `cavemanCodeRange` on this
+ * Compatibility policies (the bundled `model-manifest.json`, which Ferryman
+ * Code owns, and an opt-in remote copy) key `ferrymanCodeRange` on this
  * runtime's own version, so a remote manifest can carry a policy per release.
  */
-export const CAVEMAN_CODE_VERSION = RUNTIME_VERSION;
+export const FERRYMAN_CODE_VERSION = RUNTIME_VERSION;
 
 export function resolveProviderCompatibility(
   policies: ReadonlyArray<ProviderCompatibilityPolicy> | undefined,
   driver: ProviderDriverKind,
   version: string | null,
-  appVersion = CAVEMAN_CODE_VERSION,
+  appVersion = FERRYMAN_CODE_VERSION,
 ): ServerProviderCompatibilityAdvisory | undefined {
   const policy = policies?.find(
-    (entry) => entry.driver === driver && satisfiesSemverRange(appVersion, entry.cavemanCodeRange),
+    (entry) => entry.driver === driver && satisfiesSemverRange(appVersion, entry.ferrymanCodeRange),
   );
   if (!policy) return undefined;
   // Semver prereleases and other tags stay unknown. Cursor appends a build hash to its date,
@@ -95,11 +95,11 @@ export function resolveProviderCompatibility(
       : "unknown";
   const message =
     status === "broken"
-      ? "This provider version is known to be incompatible with this Caveman Code release."
+      ? "This provider version is known to be incompatible with this Ferryman Code release."
       : status === "unsupported"
-        ? "This provider version is outside the supported range for this Caveman Code release."
+        ? "This provider version is outside the supported range for this Ferryman Code release."
         : status === "graceful"
-          ? "This provider version has limited compatibility with this Caveman Code release."
+          ? "This provider version has limited compatibility with this Ferryman Code release."
           : null;
   const recommendedVersion = policy.recommendedVersion ?? null;
   const recommendedRange = policy.recommendedRange ?? null;

@@ -1,14 +1,14 @@
-# Caveman catalog
+# Ferryman catalog
 
-The plugins Caveman Code ships as the `caveman-curated` marketplace (the
-open-source caveman marketplace is `caveman`). The same files work as a Codex
+The plugins Ferryman Code ships as the `ferryman-curated` marketplace (the
+open-source ferryman marketplace is `ferryman`). The same files work as a Codex
 marketplace (`.agents/plugins/marketplace.json`) and a Claude Code marketplace
 (`.claude-plugin/marketplace.json`); keep the two identical. Entry order is
 the featured order.
 
 Each plugin: `.codex-plugin/plugin.json` (with the `interface` block),
 `.claude-plugin/plugin.json`, `.mcp.json`, `skills/`, `assets/logo.*`, and
-`caveman.json` for what only Caveman Code reads.
+`ferryman.json` for what only Ferryman Code reads.
 `packages/runtime/src/plugins/catalog.test.ts` checks all of it.
 
 ## MCP servers
@@ -17,14 +17,14 @@ Endpoints and sign-in were checked on 2026-10-17 against each vendor's docs
 and the server's OAuth metadata (RFC 9728 / 8414); Atlassian's `/v2/mcp`
 (not `/v1/mcp`, which serves no RFC 9728 metadata) again on 2026-10-17.
 `.mcp.json` holds only the standard `type`/`url`/`command`/`args`, so it
-stays valid for Claude Code and Codex. Ours, per server, are in `caveman.json`
+stays valid for Claude Code and Codex. Ours, per server, are in `ferryman.json`
 under `mcpServers.<server>`:
 
 - `auth`: `oauth` (OAuth with dynamic client registration) or `github`
   (this computer's GitHub login, as the GitHub connector does). Absent: the
   server needs no sign-in (Context7) or is a local command.
 - `unavailable`: why Connect is off. Slack and Asana register no clients
-  dynamically; Connect turns on once Caveman's own app client id exists.
+  dynamically; Connect turns on once Ferryman's own app client id exists.
 - `note`: Figma and Vercel admit only clients they have approved.
 
 Local servers are pinned: `@playwright/mcp@0.0.83`, `@caveman-ai/cloud@0.1.0-rc.28`.
@@ -41,4 +41,4 @@ belong to their owners.
 | monday.com | monday.com brand page, `monday-logo-2.svg` | monday.com brand guidelines |
 | Playwright | `playwright.dev/img/playwright-logo.svg` (microsoft/playwright) | Apache-2.0 |
 | Context7 | `upstash/context7` `public/context7-icon.svg` | MIT |
-| Caveman Cloud | Caveman Cloud web favicon | Ours |
+| Ferryman Cloud | Ferryman Cloud web favicon | Ours |

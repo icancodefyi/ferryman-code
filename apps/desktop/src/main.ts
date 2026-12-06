@@ -6,6 +6,7 @@
 // backends, previews and snapshots, legacy localStorage migration. Updates,
 // the CLI launcher, startup recovery and telemetry are smaller cuts
 // (updates/, cli.ts, startupRecovery.ts, telemetry.ts).
+import { migrateUserData } from "./userDataMigration.ts";
 import { execFile, spawn } from "node:child_process";
 import { createPublicKey, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -211,14 +212,16 @@ protocol.registerSchemesAsPrivileged([
 
 // Dev and packaged builds keep separate profiles (and single-instance locks).
 if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
-  app.setPath("userData", join(app.getPath("appData"), "Relay (Dev)"));
+  // The data folder is named after the app: move the one it had before it was called Ferryman Code (userDataMigration.ts).
+  migrateUserData(app.getPath("appData"), "Ferryman Code (Dev)");
+  app.setPath("userData", join(app.getPath("appData"), "Ferryman Code (Dev)"));
 }
-// Relay: a dev build runs inside Electron's own bundle; its menus and dialogs say Relay. (macOS keeps the bundle's
+// Ferryman: a dev build runs inside Electron's own bundle; its menus and dialogs say Ferryman. (macOS keeps the bundle's
 // name, Electron, as the menu bar's bold title until the app is packaged.)
-if (!app.isPackaged) app.setName("Relay");
+if (!app.isPackaged) app.setName("Ferryman Code");
 // Windows groups the taskbar button and attributes notifications by this id; the installer's shortcut carries the
 // same one (electron-builder's appId, scripts/package.mjs). Ported from T3's DesktopAppIdentity.
-if (WINDOWS) app.setAppUserModelId("in.impiclabs.relay");
+if (WINDOWS) app.setAppUserModelId("in.impiclabs.ferrymancode");
 
 const logDir = join(app.getPath("userData"), "logs");
 mkdirSync(logDir, { recursive: true });
@@ -232,9 +235,9 @@ const log = (line: string) => {
 // at the next start or as the process goes; elsewhere it stays for a person to send. Before any window or child starts.
 crashReporter.start({ uploadToServer: false });
 // Packaged builds send; development and the smoke test only when pointed at a receiver.
-const telemetryUrl = TEST_BUILD ? process.env.CAVEMAN_TELEMETRY_URL : undefined;
+const telemetryUrl = TEST_BUILD ? process.env.FERRYMAN_TELEMETRY_URL : undefined;
 /** How often turn stats are asked for and sent (a test build may ask sooner, to watch them arrive). */
-const TURN_STATS_EVERY_MS = (TEST_BUILD && Number(process.env.CAVEMAN_TURN_STATS_MS)) || 60_000;
+const TURN_STATS_EVERY_MS = (TEST_BUILD && Number(process.env.FERRYMAN_TURN_STATS_MS)) || 60_000;
 /** The runtime's settings.cloud_url, once the runtime is up (set below): telemetry goes where that Cloud says. */
 let cloudInUse: (() => Promise<string | undefined>) | undefined;
 const telemetry = new Telemetry({
@@ -245,15 +248,15 @@ const telemetry = new Telemetry({
   dryRun: !telemetryUrl && (!app.isPackaged || SMOKE),
   cloud: () => (cloudInUse ? cloudInUse() : Promise.reject(new Error("no runtime yet"))),
 });
-/** Set by scripts/build.mjs from CAVEMAN_CRASH_DSN (the release workflows'); absent from source and in tests. */
-declare const __CAVEMAN_CRASH_DSN__: string | undefined;
+/** Set by scripts/build.mjs from FERRYMAN_CRASH_DSN (the release workflows'); absent from source and in tests. */
+declare const __FERRYMAN_CRASH_DSN__: string | undefined;
 /**
- * Caveman's crash service for this build; a test build may name its own receiver instead, and the smoke test of a
+ * Ferryman's crash service for this build; a test build may name its own receiver instead, and the smoke test of a
  * release build reports only to one it names. None: no crash reports.
  */
 const crashDsn =
-  (TEST_BUILD && process.env.CAVEMAN_CRASH_DSN?.trim()) ||
-  (!SMOKE && typeof __CAVEMAN_CRASH_DSN__ === "string" ? __CAVEMAN_CRASH_DSN__ : "") ||
+  (TEST_BUILD && process.env.FERRYMAN_CRASH_DSN?.trim()) ||
+  (!SMOKE && typeof __FERRYMAN_CRASH_DSN__ === "string" ? __FERRYMAN_CRASH_DSN__ : "") ||
   undefined;
 /** Where the runtime this app starts writes its crash reports, for the app to send (src/crashReports.ts). */
 const crashSpool = join(app.getPath("userData"), "crash-reports");
@@ -339,7 +342,7 @@ const bundleString = (bundle: string, key: string): string | null => {
 // Tests swap the entry. A packaged build honours that only in --smoke-test,
 // and still runs it the packaged way, so the smoke covers the real spawn.
 const runtimeEntry =
-  (!app.isPackaged || SMOKE ? process.env.CAVEMAN_RUNTIME_ENTRY : undefined) ??
+  (!app.isPackaged || SMOKE ? process.env.FERRYMAN_RUNTIME_ENTRY : undefined) ??
   (app.isPackaged
     ? join(process.resourcesPath, "runtime", "bin.mjs")
     : join(REPO_ROOT, "packages/runtime/src/bin.ts"));
@@ -356,7 +359,7 @@ const compileCachePreload =
     : undefined;
 
 // Packaged: the one copy of the web client, inside the runtime bundle, which
-// also serves it at / for a browser link from `caveman code`.
+// also serves it at / for a browser link from `ferryman code`.
 const webDir = app.isPackaged
   ? join(process.resourcesPath, "runtime", "client")
   : join(REPO_ROOT, "apps/web/dist");
@@ -413,7 +416,7 @@ function openOpenSourceCredits(): void {
  * following the Nightly update channel says "stable" until a nightly installs over it.
  */
 const BUILD_CHANNEL = app.isPackaged ? (TEST_BUILD ? "test" : channelOf(app.getVersion())) : "dev";
-/** The runtime's home: the dev profile keeps its own; packaged shares the runtime default with `caveman code`. */
+/** The runtime's home: the dev profile keeps its own; packaged shares the runtime default with `ferryman code`. */
 const runtimeHome = app.isPackaged ? undefined : join(app.getPath("userData"), "runtime");
 /** A report to open once the page has loaded (the page also reads it on mount: its listener may not exist yet). */
 let pendingReport: unknown = null;
@@ -436,7 +439,7 @@ function openReport(detail: { surface: string; error?: { name?: string; message:
 function sendReport(win: BrowserWindow, detail: unknown): void {
   const json = JSON.stringify(detail);
   void win.webContents.executeJavaScript(
-    `window.cavemanPendingReport = ${json}; window.dispatchEvent(new CustomEvent("caveman:report-problem", { detail: ${json} }))`,
+    `window.ferrymanPendingReport = ${json}; window.dispatchEvent(new CustomEvent("caveman:report-problem", { detail: ${json} }))`,
   );
 }
 
@@ -507,7 +510,7 @@ function createWindow(): BrowserWindow {
     minWidth: MIN_SIZE.width,
     minHeight: MIN_SIZE.height,
     show: false,
-    title: "Relay",
+    title: "Ferryman Code",
     // No title bar: the page draws its own (apps/web shell/TitleBar.tsx) and the
     // traffic lights sit in it, centred on its 40px band.
     titleBarStyle: "hidden",
@@ -643,7 +646,7 @@ function createWindow(): BrowserWindow {
       void dialog
         .showMessageBox(win, {
           type: "error",
-          message: "Relay's window keeps stopping",
+          message: "Ferryman's window keeps stopping",
           detail:
             "It stopped several times in a few minutes. Your chats are safe: they live in the runtime, which is still running.",
           buttons: ["Reload", "Report a Problem…", "Show Logs", "Close"],
@@ -786,7 +789,7 @@ function buildMenu(): void {
       : [
           { type: "separator" as const },
           checkForUpdates,
-          { role: "about" as const, label: "About Relay" },
+          { role: "about" as const, label: "About Ferryman" },
         ]),
   ];
   const template: MenuItemConstructorOptions[] = [
@@ -819,9 +822,9 @@ function buildMenu(): void {
     { role: "help", submenu: helpItems },
   ];
   app.setAboutPanelOptions({
-    applicationName: "Relay",
+    applicationName: "Ferryman Code",
     applicationVersion: app.getVersion(),
-    copyright: "Relay · based on Caveman Code, © 2026 Caveman AI, Inc. (Apache-2.0)",
+    copyright: "Ferryman Code · based on Caveman Code, © 2026 Caveman AI, Inc. (Apache-2.0)",
     credits:
       "Built gratefully with open-source software including T3 Code (MIT), MonoCode (MIT), and Pi (MIT). See Help → Open-Source Credits or THIRD_PARTY_NOTICES.md.",
     website: "https://github.com/caveman-ai/caveman-code",
@@ -840,10 +843,10 @@ function buildMenu(): void {
 // Run in the page, after the preload: the same bridge, token and subprotocol
 // auth the client uses (packages/session-protocol README, Auth).
 const RENDERER_PROBE = `new Promise((resolve, reject) => {
-  const bridge = window.cavemanDesktop;
-  if (!bridge) return reject(new Error("window.cavemanDesktop is missing"));
+  const bridge = window.ferrymanDesktop;
+  if (!bridge) return reject(new Error("window.ferrymanDesktop is missing"));
   const bearer = btoa(bridge.runtime.token).replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/=+$/, "");
-  const ws = new WebSocket(bridge.runtime.url, ["caveman.session.v1", "base64url.bearer." + bearer]);
+  const ws = new WebSocket(bridge.runtime.url, ["ferryman.session.v1", "base64url.bearer." + bearer]);
   ws.onopen = () => ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "engine.list", params: {} }));
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
@@ -924,14 +927,14 @@ async function smokeTest(win: BrowserWindow, supervisor: RuntimeSupervisor): Pro
   // Exercise the real preload, IPC, protocol response and production app CSP.
   // Vite-only checks miss CSP inheritance from blob/srcDoc documents.
   const htmlProbe = await win.webContents.executeJavaScript(`(async () => {
-    const html = '<!doctype html><script>let isolated=false;try{void parent.localStorage}catch{isolated=true}parent.postMessage({kind:"html-preview-smoke",scripts:true,isolated,bridge:typeof window.cavemanDesktop},"*")<\\/script>';
-    const url = await window.cavemanDesktop.htmlPreview.create(html);
-    if (!url || url.startsWith('caveman-code://app/')) throw new Error('HTML did not get an isolated document URL');
+    const html = '<!doctype html><script>let isolated=false;try{void parent.localStorage}catch{isolated=true}parent.postMessage({kind:"html-preview-smoke",scripts:true,isolated,bridge:typeof window.ferrymanDesktop},"*")<\\/script>';
+    const url = await window.ferrymanDesktop.htmlPreview.create(html);
+    if (!url || url.startsWith('ferryman-code://app/')) throw new Error('HTML did not get an isolated document URL');
     const frame = document.createElement('iframe');
     frame.sandbox = 'allow-scripts allow-downloads';
     frame.src = url;
     return new Promise((resolve, reject) => {
-      const done = () => { frame.remove(); window.removeEventListener('message', message); clearTimeout(timer); window.cavemanDesktop.htmlPreview.release(url); };
+      const done = () => { frame.remove(); window.removeEventListener('message', message); clearTimeout(timer); window.ferrymanDesktop.htmlPreview.release(url); };
       const message = (event) => {
         if (event.source !== frame.contentWindow || event.data?.kind !== 'html-preview-smoke') return;
         const result = event.data;
@@ -945,21 +948,21 @@ async function smokeTest(win: BrowserWindow, supervisor: RuntimeSupervisor): Pro
     });
   })()`);
   log(`SMOKE HTML preview: ${JSON.stringify(htmlProbe)}`);
-  // CAVEMAN_SMOKE_ROUTE (smoke only) pictures another screen, for example /settings/general.
-  const route = process.env.CAVEMAN_SMOKE_ROUTE;
+  // FERRYMAN_SMOKE_ROUTE (smoke only) pictures another screen, for example /settings/general.
+  const route = process.env.FERRYMAN_SMOKE_ROUTE;
   if (route?.startsWith("/")) {
     // Tall enough for a whole Settings page; the smoke window is never shown.
     win.setContentSize(1280, 1500);
     // The smoke profile is new: past the first-run welcome to the screen asked for.
     await win.webContents.executeJavaScript(
-      `localStorage.setItem("caveman.firstRunDone", "1"); location.hash = ${JSON.stringify(`#${route}`)}; location.reload()`,
+      `localStorage.setItem("ferryman.firstRunDone", "1"); location.hash = ${JSON.stringify(`#${route}`)}; location.reload()`,
     );
     await once(win.webContents, "did-finish-load");
-    // CAVEMAN_SMOKE_SHORTCUT (smoke only): binds another capture shortcut through the page's bridge, as Settings > Chief does.
-    const chord = process.env.CAVEMAN_SMOKE_SHORTCUT;
+    // FERRYMAN_SMOKE_SHORTCUT (smoke only): binds another capture shortcut through the page's bridge, as Settings > Chief does.
+    const chord = process.env.FERRYMAN_SMOKE_SHORTCUT;
     if (chord)
       log(
-        `SMOKE shortcut: ${JSON.stringify(await win.webContents.executeJavaScript(`window.cavemanDesktop.capture.setShortcut(${JSON.stringify(chord)})`))}`,
+        `SMOKE shortcut: ${JSON.stringify(await win.webContents.executeJavaScript(`window.ferrymanDesktop.capture.setShortcut(${JSON.stringify(chord)})`))}`,
       );
   }
   // Let the client finish its first refresh, then keep a picture of it.
@@ -967,11 +970,11 @@ async function smokeTest(win: BrowserWindow, supervisor: RuntimeSupervisor): Pro
   const shot = join(app.getPath("userData"), "smoke.png");
   writeFileSync(shot, (await win.webContents.capturePage()).toPNG());
   log(`SMOKE screenshot: ${shot}`);
-  const windowShot = process.env.CAVEMAN_SMOKE_WINDOW;
+  const windowShot = process.env.FERRYMAN_SMOKE_WINDOW;
   if (windowShot && !MAC) await smokeCaptionButtons(win, windowShot);
-  // CAVEMAN_SMOKE_CAPTURE (smoke only): the capture window as the shortcut opens it, the note typed and sent with a real
+  // FERRYMAN_SMOKE_CAPTURE (smoke only): the capture window as the shortcut opens it, the note typed and sent with a real
   // Enter through its own preload and IPC, then the runtime's board must hold it. Only the OS keypress is not exercised.
-  const note = process.env.CAVEMAN_SMOKE_CAPTURE;
+  const note = process.env.FERRYMAN_SMOKE_CAPTURE;
   if (note && capture) {
     const box = capture.show();
     if (box.webContents.isLoading()) await once(box.webContents, "did-finish-load");
@@ -1013,10 +1016,10 @@ const clickScreen = (point: { x: number; y: number }) =>
     const user32 =
       '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, System.UIntPtr extra);';
     const script = [
-      `Add-Type -Namespace CavemanSmoke -Name Mouse -MemberDefinition '${user32}'`,
-      `[void][CavemanSmoke.Mouse]::SetCursorPos(${Math.round(x)}, ${Math.round(y)}); Start-Sleep -Milliseconds 200`,
-      "[CavemanSmoke.Mouse]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero); Start-Sleep -Milliseconds 80",
-      "[CavemanSmoke.Mouse]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)",
+      `Add-Type -Namespace FerrymanSmoke -Name Mouse -MemberDefinition '${user32}'`,
+      `[void][FerrymanSmoke.Mouse]::SetCursorPos(${Math.round(x)}, ${Math.round(y)}); Start-Sleep -Milliseconds 200`,
+      "[FerrymanSmoke.Mouse]::mouse_event(2, 0, 0, 0, [System.UIntPtr]::Zero); Start-Sleep -Milliseconds 80",
+      "[FerrymanSmoke.Mouse]::mouse_event(4, 0, 0, 0, [System.UIntPtr]::Zero)",
     ].join("\n");
     const powershell = join(
       process.env.SystemRoot ?? "C:\\Windows",
@@ -1037,12 +1040,12 @@ const clickScreen = (point: { x: number; y: number }) =>
   });
 
 /**
- * CAVEMAN_SMOKE_WINDOW=<file.png> (smoke only, off macOS): shows the window, pictures it as the screen has it, with
+ * FERRYMAN_SMOKE_WINDOW=<file.png> (smoke only, off macOS): shows the window, pictures it as the screen has it, with
  * the caption buttons Windows draws over the page's title band (capturePage has the page alone), then clicks its
  * maximize button with the real mouse: the window must maximize, and the same button restore it.
  */
 async function smokeCaptionButtons(win: BrowserWindow, out: string): Promise<void> {
-  // On the screen as a person would have it: within its work area (CAVEMAN_SMOKE_ROUTE makes it 1500px tall).
+  // On the screen as a person would have it: within its work area (FERRYMAN_SMOKE_ROUTE makes it 1500px tall).
   const { workArea } = screen.getDisplayMatching(win.getBounds());
   win.setBounds({
     ...workArea,
@@ -1116,16 +1119,16 @@ async function startRuntime(): Promise<{
   );
   // A problem report from the runtime carries this app's log (every runtime line lands there), version and channel.
   Object.assign(command.env, {
-    CAVEMAN_DESKTOP_LOGS_DIR: logDir,
-    CAVEMAN_APP_VERSION: app.getVersion(),
-    CAVEMAN_BUILD_CHANNEL: BUILD_CHANNEL,
+    FERRYMAN_DESKTOP_LOGS_DIR: logDir,
+    FERRYMAN_APP_VERSION: app.getVersion(),
+    FERRYMAN_BUILD_CHANNEL: BUILD_CHANNEL,
   });
   // Its crash reports go into the spool for this app to send through its gate, never straight from the runtime: never
   // a DSN of its own from this app's environment (a test build's), and none at all where they cannot go.
-  delete command.env.CAVEMAN_CRASH_DSN;
-  delete command.env.CAVEMAN_CRASH_SPOOL;
+  delete command.env.FERRYMAN_CRASH_DSN;
+  delete command.env.FERRYMAN_CRASH_SPOOL;
   if (crashDsn !== undefined && telemetry.crashReportsPossible)
-    Object.assign(command.env, { CAVEMAN_CRASH_DSN: crashDsn, CAVEMAN_CRASH_SPOOL: crashSpool });
+    Object.assign(command.env, { FERRYMAN_CRASH_DSN: crashDsn, FERRYMAN_CRASH_SPOOL: crashSpool });
   // When the runtime cannot start, its own window says why and what to do (src/startupRecovery.ts).
   const recovery = new StartupRecovery({
     appVersion: app.getVersion(),
@@ -1147,13 +1150,13 @@ async function startRuntime(): Promise<{
     report: (report) => openReport(report),
     quit: () => app.quit(),
   });
-  // Only this app's own runtime proves this version starts here: an attached `caveman-code` one answers too.
+  // Only this app's own runtime proves this version starts here: an attached `ferryman-code` one answers too.
   const ownRuntimeStarted = () => {
     if (supervisor.attachedPid === undefined) recovery.started();
   };
   const supervisor: RuntimeSupervisor = await RuntimeSupervisor.create(command, log, {
     appVersion: app.getVersion(),
-    // The dev profile keeps its own runtime state; packaged shares the runtime default with `caveman code`.
+    // The dev profile keeps its own runtime state; packaged shares the runtime default with `ferryman code`.
     stateDir: runtimeHome,
     // The key this Mac's chats sign mail to the person's other Macs with, sealed by the keychain (src/agentsKey.ts).
     // The keychain unseals nothing before `ready`, which comes while the runtime loads: its descriptor waits for it.
@@ -1166,8 +1169,8 @@ async function startRuntime(): Promise<{
         return;
       }
       dialog.showErrorBox(
-        "Relay can't start its runtime",
-        "Another Relay runtime, for example one the caveman code command started, is using this data directory. Quit it and reopen Relay.",
+        "Ferryman can't start its runtime",
+        "Another Ferryman runtime, for example one the ferryman code command started, is using this data directory. Quit it and reopen Ferryman.",
       );
       app.quit();
     },
@@ -1250,7 +1253,7 @@ async function askToMove(): Promise<boolean> {
       log(`move: failed: ${error instanceof Error ? error.message : String(error)}`);
       await dialog.showMessageBox({
         type: "warning",
-        message: "Relay couldn't move itself to Applications.",
+        message: "Ferryman couldn't move itself to Applications.",
         detail: "Drag it from the installer window into Applications, then open it from there.",
         buttons: ["OK"],
       });
@@ -1276,7 +1279,7 @@ async function ejectInstaller(): Promise<void> {
       record: moveRecord,
       diskImageMounts: mounts,
       bundleIdOnVolume: bundleString(movedFrom, "CFBundleIdentifier"),
-      bundleId: bundleString(bundleOf(process.execPath), "CFBundleIdentifier") ?? "so.caveman.code",
+      bundleId: bundleString(bundleOf(process.execPath), "CFBundleIdentifier") ?? "so.ferryman.code",
     });
     if (volume) {
       await execFileAsync("hdiutil", ["detach", "-quiet", volume]);
@@ -1337,7 +1340,7 @@ if (!app.requestSingleInstanceLock()) {
     if (await moving) return;
     if (MAC && app.isPackaged && !SMOKE) void ejectInstaller();
     // Not from a headless smoke run (scripts/smoke-test.mjs --packaged): it must never take the person's
-    // caveman-code:// links for a build in a scratch directory.
+    // ferryman-code:// links for a build in a scratch directory.
     if (app.isPackaged && !SMOKE) app.setAsDefaultProtocolClient(APP_SCHEME);
     if (!app.isPackaged && process.platform === "darwin")
       app.dock?.setIcon(join(__dirname, "../resources/icon.png"));
@@ -1427,7 +1430,7 @@ if (!app.requestSingleInstanceLock()) {
     const runtimeCall = runtime.call;
     if (telemetry.firstLaunch) telemetry.step("first_launch");
     // This version starts here (the recovery window's "go back" offer), and its window closes once it does.
-    // Only this app's own runtime proves this version starts here: an attached `caveman-code` one answers too.
+    // Only this app's own runtime proves this version starts here: an attached `ferryman-code` one answers too.
     if (hasEntry && !SMOKE)
       supervisor.waitReady(120_000).then(
         () => {
@@ -1454,18 +1457,18 @@ if (!app.requestSingleInstanceLock()) {
     app.on("child-process-gone", (_event, details) => {
       if (details.reason !== "clean-exit") telemetry.crash("child_gone", details.reason);
     });
-    // `caveman-code` (`caveman-code.cmd` on Windows): kept current in the Relay home; on PATH only when the
+    // `ferryman-code` (`ferryman-code.cmd` on Windows): kept current in the Ferryman home; on PATH only when the
     // person asks, by a link on macOS and in the user's PATH on Windows.
     const launcher =
       app.isPackaged && !SMOKE
         ? writeLauncher(
-            join(homedir(), ".relay-code"),
+            join(homedir(), ".ferryman-code"),
             join(process.resourcesPath, "runtime"),
             log,
           )
         : undefined;
     const userPath = WINDOWS ? registryUserPath() : undefined;
-    updates.start(SMOKE, TEST_BUILD ? process.env.CAVEMAN_UPDATE_FEED_URL : undefined);
+    updates.start(SMOKE, TEST_BUILD ? process.env.FERRYMAN_UPDATE_FEED_URL : undefined);
 
     ipcMain.on(THEME_CHANNEL, (event, theme: unknown) => {
       if (
@@ -1589,11 +1592,11 @@ if (!app.requestSingleInstanceLock()) {
         : png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength);
     });
     ipcMain.handle(BUG_REPORT_PREPARE_CHANNEL, (event, input: unknown) => {
-      if (!own(event)) throw new Error("Not from Relay");
+      if (!own(event)) throw new Error("Not from Ferryman");
       return desktopReports.prepare(input);
     });
     ipcMain.handle(BUG_REPORT_QUEUE_CHANNEL, (event, input: unknown) => {
-      if (!own(event)) throw new Error("Not from Relay");
+      if (!own(event)) throw new Error("Not from Ferryman");
       const record = desktopReports.queue(input);
       log(`bug report ${record.report_id}: queued for the runtime's next start`);
       return record;
@@ -1626,7 +1629,7 @@ if (!app.requestSingleInstanceLock()) {
         ? updates.setChannel(channel)
         : null,
     );
-    // Settings > General: the runtime `caveman-code` started in a terminal, which this app uses but never stops.
+    // Settings > General: the runtime `ferryman-code` started in a terminal, which this app uses but never stops.
     ipcMain.handle(UPDATES_RUNTIME_CHANNEL, (event) => {
       if (!own(event) || supervisor.attachedPid === undefined) return null;
       const version = supervisor.attachedVersion ?? null;
@@ -1648,7 +1651,7 @@ if (!app.requestSingleInstanceLock()) {
           type: "info" as const,
           message: blocked,
           detail:
-            "Relay is using the runtime caveman-code started in a terminal, and Windows can't replace its files while it runs. The update stays ready: once caveman-code has stopped, restart to update or quit.",
+            "Ferryman is using the runtime ferryman-code started in a terminal, and Windows can't replace its files while it runs. The update stays ready: once ferryman-code has stopped, restart to update or quit.",
         };
         const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
         void (win ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options));
@@ -1745,7 +1748,7 @@ if (!app.requestSingleInstanceLock()) {
       return capture?.shortcut.bind(accelerator) ?? null;
     });
     ipcMain.handle(CAPTURE_SUBMIT_CHANNEL, async (event, text: unknown, mode: unknown) => {
-      if (!own(event)) return { error: "Not from Relay" };
+      if (!own(event)) return { error: "Not from Ferryman" };
       if (typeof text !== "string" || !text.trim()) return { error: "Type a note first" };
       try {
         await captureNote(text.trim(), mode === "queue" ? "queue" : "decide");
@@ -1815,28 +1818,28 @@ if (!app.requestSingleInstanceLock()) {
       });
     }
     ipcMain.handle(MEDIA_OPEN_CHANNEL, (event, name: unknown, png: unknown) =>
-      own(event) ? openPicture(name, png) : "Not from Relay",
+      own(event) ? openPicture(name, png) : "Not from Ferryman",
     );
     ipcMain.handle(MEDIA_SHARE_CHANNEL, (event, name: unknown, png: unknown) =>
-      own(event) ? sharePicture(event, name, png) : "Not from Relay",
+      own(event) ? sharePicture(event, name, png) : "Not from Ferryman",
     );
     // Copy, Share and Save on a web image the page shows but may not fetch(): the app's own pages only, http(s) only.
     ipcMain.handle(MEDIA_READ_CHANNEL, (event, url: unknown) =>
       own(event) ? readWebMedia(url, (u, init) => event.sender.session.fetch(u, init)) : null,
     );
-    // Driving another Mac through Caveman Cloud: this app's own device key, sealed by the keychain (src/deviceKey.ts).
+    // Driving another Mac through Ferryman Cloud: this app's own device key, sealed by the keychain (src/deviceKey.ts).
     const deviceKey = new DesktopDeviceKey(
       join(app.getPath("userData"), "device-key.bin"),
       safeStorage,
-      `Relay on ${macName()}`,
+      `Ferryman on ${macName()}`,
     );
     ipcMain.handle(DEVICE_DESCRIBE_CHANNEL, (event) => {
-      if (!own(event)) throw new Error("Not from Relay");
+      if (!own(event)) throw new Error("Not from Ferryman");
       if (!deviceKey.available()) throw new Error("this Mac's keychain cannot keep a device key");
       return deviceKey.describe();
     });
     ipcMain.handle(DEVICE_SIGN_CHANNEL, (event, data: unknown) => {
-      if (!own(event) || !(data instanceof Uint8Array)) throw new Error("Not from Relay");
+      if (!own(event) || !(data instanceof Uint8Array)) throw new Error("Not from Ferryman");
       return deviceKey.sign(data);
     });
     app.on("will-quit", () => globalShortcut.unregisterAll());
@@ -1844,11 +1847,11 @@ if (!app.requestSingleInstanceLock()) {
     let runtimeStopped = false;
     // The updater owns this quit: never cancel it. SIGTERM lets the runtime (its own process group) shut down cleanly
     // after the app is gone.
-    // Windows: attached to a runtime this app did not start (`caveman-code` in a terminal, maybe on this app's own
+    // Windows: attached to a runtime this app did not start (`ferryman-code` in a terminal, maybe on this app's own
     // node.exe), which the installer would have to replace while it runs.
     updates.installBlocked = () =>
       WINDOWS && supervisor.attachedPid !== undefined
-        ? "Quit caveman-code in your terminal to update."
+        ? "Quit ferryman-code in your terminal to update."
         : undefined;
     updates.onQuitForUpdate = () => {
       // The updater closes the windows before before-quit: they must not just hide.
@@ -1865,7 +1868,7 @@ if (!app.requestSingleInstanceLock()) {
     let shuttingDown = false;
     // The lid closes: working chats move to Cloud; one that cannot go (no Cloud login for Claude Agent or Codex) stops its turn (src/lid.ts).
     // On wake the runtime sees which of its chats Cloud took meanwhile and shows them there, and the page hears what
-    // the lid did (cavemanDesktop.onLidOutcome) when a chat moved or stopped.
+    // the lid did (ferrymanDesktop.onLidOutcome) when a chat moved or stopped.
     const lid = lidReport((outcome) => {
       const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
       win?.webContents.send(LID_OUTCOME_CHANNEL, outcome);

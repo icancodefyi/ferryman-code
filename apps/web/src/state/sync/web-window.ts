@@ -1,4 +1,4 @@
-// A browser window Caveman Cloud serves has no computer of its own, and nobody picks one for it. Its sidebar is
+// A browser window Ferryman Cloud serves has no computer of its own, and nobody picks one for it. Its sidebar is
 // Cloud's list of every chat the person has (chats-view.ts); each open chat rides the runtime pool to wherever it
 // lives, or reads Cloud's copy while that place sleeps (hub.ts). What has no place of its own (the Settings pages a
 // computer answers, the Chief, the pickers of a new chat on a Mac) is asked of one runtime the window quietly uses,
@@ -102,7 +102,7 @@ export interface ChatPlaces {
 
 export const CLOUD_OFF_LINE = "Cloud is off. Ask your admin.";
 export const MAC_HERE_LINE =
-  "To use your Mac here, turn on Settings > Remote control in Relay on it.";
+  "To use your Mac here, turn on Settings > Remote control in Ferryman on it.";
 
 /**
  * Where a new chat can run from this window: `cloud` is Cloud's own word on whether it runs computers for this
@@ -132,7 +132,7 @@ export function chatPlaces(list: Runtimes | null, cloud: boolean | null): ChatPl
 
 // ------------------------------------------------------------------ the person's Mac, from this browser
 
-/** Where Relay for Mac is downloaded. */
+/** Where Ferryman for Mac is downloaded. */
 export const DOWNLOAD_URL = "https://caveman.so/download";
 
 /** What a browser on a computer that cannot run the desktop app is told, plainly. */
@@ -161,10 +161,10 @@ export function canGetMacApp(nav: HostNavigator | undefined): boolean {
 export const canGetMacHere = (): boolean =>
   canGetMacApp(typeof navigator === "undefined" ? undefined : (navigator as HostNavigator));
 
-/** The free way: run Relay on the person's own computer, on their own subscriptions and keys (no plan, no Cloud). */
+/** The free way: run Ferryman on the person's own computer, on their own subscriptions and keys (no plan, no Cloud). */
 export const FREE_WAY_TITLE = "Run it free on your computer";
 /**
- * Relay runs on the person's own subscriptions and keys with no plan (caveman.so/download says "Free on your own
+ * Ferryman runs on the person's own subscriptions and keys with no plan (caveman.so/download says "Free on your own
  * subscriptions and keys"; D1, 21 Nov). Where the download is for another OS the row says so and offers nothing to press.
  */
 export function freeWay(canMac: boolean = canGetMacHere()): {
@@ -175,7 +175,7 @@ export function freeWay(canMac: boolean = canGetMacHere()): {
   return canMac
     ? {
         title: FREE_WAY_TITLE,
-        line: "Relay runs on your own subscriptions and keys. No plan needed.",
+        line: "Ferryman runs on your own subscriptions and keys. No plan needed.",
         action: { label: "Download for Mac", url: DOWNLOAD_URL },
       }
     : { title: FREE_WAY_TITLE, line: MAC_ONLY_LINE, action: null };
@@ -193,7 +193,7 @@ export interface MacAnswer {
  * with no computer behind it says where that Mac is and the one thing to do next, never an empty page.
  */
 export type MacHere =
-  /** No Mac of theirs is signed in to Caveman. */
+  /** No Mac of theirs is signed in to Ferryman. */
   | { readonly kind: "none" }
   /** One is, and is not on line: the app is closed, the Mac sleeps, or sync is off there. */
   | { readonly kind: "asleep"; readonly name: string }
@@ -270,15 +270,15 @@ export function macNext(mac: MacHere, canMac: boolean = canGetMacHere()): MacNex
     case "none":
       return canMac
         ? {
-            title: "Get Relay for Mac",
-            line: "Get Relay for Mac, then sign in with this account and turn on sync.",
+            title: "Get Ferryman for Mac",
+            line: "Get Ferryman for Mac, then sign in with this account and turn on sync.",
             action: { kind: "download", label: "Download for Mac" },
           }
         : { title: "The desktop app is Mac only today", line: MAC_ONLY_LINE, action: null };
     case "asleep":
       return {
-        title: `Open Relay on ${mac.name}`,
-        line: `${mac.name} isn't on line. Open Relay there and keep sync on.`,
+        title: `Open Ferryman on ${mac.name}`,
+        line: `${mac.name} isn't on line. Open Ferryman there and keep sync on.`,
         action: null,
       };
     case "ask":
@@ -313,7 +313,7 @@ export function macSteps(
   const has = mac.kind !== "none";
   const on = has && mac.kind !== "asleep";
   return [
-    { id: "get", label: "Get Relay for Mac", done: has },
+    { id: "get", label: "Get Ferryman for Mac", done: has },
     {
       id: "open",
       label: mac.kind === "asleep" ? `Open it on ${mac.name}` : "Open it and turn on sync",
@@ -355,12 +355,12 @@ export function webSteps(
 // ------------------------------------------------------------------ what the window shows
 
 export const SIGN_IN_LINE = "Sign in to see your chats.";
-export const LIST_FAILED_LINE = "Can't reach Caveman. Trying again.";
+export const LIST_FAILED_LINE = "Can't reach Ferryman. Trying again.";
 
 export type WebWindow =
   /** Cloud has not said who is signed in, or the first list is on its way. */
   | { readonly kind: "loading" }
-  /** Nobody is signed in to Caveman here: one line and one button. */
+  /** Nobody is signed in to Ferryman here: one line and one button. */
   | { readonly kind: "signed_out" }
   /** The app itself. */
   | {
@@ -432,8 +432,8 @@ export function startCard(
     mac.kind === "asleep"
       ? {
           id: "mac",
-          title: `Open Relay on ${mac.name}`,
-          line: `${mac.name} isn't on line. Open Relay there and keep sync on.`,
+          title: `Open Ferryman on ${mac.name}`,
+          line: `${mac.name} isn't on line. Open Ferryman there and keep sync on.`,
           action: null,
         }
       : {

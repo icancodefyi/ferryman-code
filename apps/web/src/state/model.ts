@@ -58,7 +58,7 @@ export interface WorkspaceView {
   readonly sources?: ReadonlyArray<SourceView>;
   /** Done, snoozed or pinned (Workspace.inbox; state/inbox-state.ts reads it); absent when none of them. */
   readonly inbox?: InboxView;
-  /** The outside agent that started it through `caveman-code mcp` (Workspace.started_by): its name; absent for the person's own. */
+  /** The outside agent that started it through `ferryman-code mcp` (Workspace.started_by): its name; absent for the person's own. */
   readonly startedBy?: string;
   /** How to serve what it built (Workspace.preview, its agent's register_preview): its Open preview chip. */
   readonly preview?: { readonly command: string; readonly path: string };

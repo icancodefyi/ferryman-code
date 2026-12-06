@@ -49,7 +49,7 @@ export class WorktreeMcpService extends Context.Service<
       },
     ) => Effect.Effect<VcsListRefsResult, GitCommandError | PlatformError.PlatformError>;
   }
->()("caveman-code/mcp/WorktreeMcpService") {}
+>()("ferryman-code/mcp/WorktreeMcpService") {}
 
 function failure(code: WorktreeMcpFailure["code"], message: string): WorktreeMcpFailure {
   return new WorktreeMcpFailure({ code, message });
@@ -89,7 +89,7 @@ const make = Effect.gen(function* () {
       ? Effect.fail(
           failure(
             "thread_credential_required",
-            "Worktree handoff and status act as the calling thread, so they need an agent running inside Caveman Code.",
+            "Worktree handoff and status act as the calling thread, so they need an agent running inside Ferryman Code.",
           ),
         )
       : Effect.succeed(scope as McpThreadInvocationScope);
@@ -170,11 +170,11 @@ const make = Effect.gen(function* () {
       );
 
     const projection = yield* loadThread(scope);
-    // Ours: a Caveman Code workspace owns its thread's worktree and would never follow a move.
+    // Ours: a Ferryman Code workspace owns its thread's worktree and would never follow a move.
     if (isSessionProtocolProject(projection.thread.projectId)) {
       return yield* failure(
         "invalid_request",
-        `Thread '${scope.thread.threadId}' is a Caveman Code workspace; its worktree cannot be handed off.`,
+        `Thread '${scope.thread.threadId}' is a Ferryman Code workspace; its worktree cannot be handed off.`,
       );
     }
     if (projection.thread.worktreePath !== null) {

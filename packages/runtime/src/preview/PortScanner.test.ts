@@ -95,7 +95,7 @@ const processOutput = (stdout: string): ProcessRunner.ProcessRunOutput => ({
   stderrInvalidUtf8: false,
 });
 
-/** The scanner with `processIds` registered to a Caveman Code terminal, so their listeners are listed. */
+/** The scanner with `processIds` registered to a Ferryman Code terminal, so their listeners are listed. */
 const ownedScanner = (processIds: ReadonlyArray<number> = [1234]) =>
   Effect.tap(PortScanner.PortDiscovery, (scanner) =>
     scanner.registerTerminalProcesses({
@@ -1108,7 +1108,7 @@ effectIt.effect("rechecks the socket owner before stopping a Linux server withou
 });
 
 effectIt.effect.each(["linux", "darwin", "win32"] as const)(
-  "reads no listeners on %s while CAVEMAN_CODE_PORT_DISCOVERY=0, and still probes configured URLs",
+  "reads no listeners on %s while FERRYMAN_CODE_PORT_DISCOVERY=0, and still probes configured URLs",
   (platform) => {
     const configuredUrl = `http://localhost:${LSOF_TEST_PORT}/docs`;
     const commands: string[] = [];
@@ -1135,7 +1135,7 @@ effectIt.effect.each(["linux", "darwin", "win32"] as const)(
             },
           }),
           Layer.succeed(HostProcess.Platform, platform),
-          Layer.succeed(HostProcess.Environment, { CAVEMAN_CODE_PORT_DISCOVERY: "0" }),
+          Layer.succeed(HostProcess.Environment, { FERRYMAN_CODE_PORT_DISCOVERY: "0" }),
           FetchHttpClient.layer.pipe(
             Layer.provide(
               Layer.succeed(FetchHttpClient.Fetch, (input) => {

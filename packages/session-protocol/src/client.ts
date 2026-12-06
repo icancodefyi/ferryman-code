@@ -324,14 +324,14 @@ export interface ConnectOptions {
 }
 
 /** The subprotocol the runtime selects; browsers send the token beside it. */
-export const SUBPROTOCOL = "caveman.session.v1";
+export const SUBPROTOCOL = "ferryman.session.v1";
 const BEARER_PROTOCOL = "base64url.bearer.";
 const MIN_DELAY_MS = 250;
 const MAX_DELAY_MS = 5_000;
 /** Backoff resets only after a connection has stayed open this long. */
 const STABLE_MS = 10_000;
 /**
- * A runtime on this computer that has never answered is starting (the desktop shows "Starting Caveman Code's
+ * A runtime on this computer that has never answered is starting (the desktop shows "Starting Ferryman Code's
  * runtime…"): a refused loopback connect costs nothing, so retry it this often for the first START_WINDOW_MS
  * instead of backing off to 1-2 s and missing the moment it listens.
  */

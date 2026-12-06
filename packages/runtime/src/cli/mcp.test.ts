@@ -33,7 +33,7 @@ interface Server {
 function startMcp(home: string, args: ReadonlyArray<string> = []): Server {
   const child = spawn(process.execPath, [BIN, "code", "mcp", ...args], {
     cwd: home,
-    env: { ...process.env, CAVEMAN_CODE_HOME: home },
+    env: { ...process.env, FERRYMAN_CODE_HOME: home },
     stdio: ["pipe", "pipe", "pipe"],
   });
   cleanup.push(() => child.exitCode === null && child.kill("SIGKILL"));
@@ -86,7 +86,7 @@ const text = (response: Record<string, unknown>) => {
   return { text: result.content.map((c) => c.text ?? "").join(""), isError: result.isError === true };
 };
 
-describe("caveman-code mcp", () => {
+describe("ferryman-code mcp", () => {
   it("keeps stdout for JSON-RPC alone, lists the 14 tools in a fixed order, and becomes the agent on its first call", async () => {
     const home = tempHome();
     const rt = await startFakeRuntime();
@@ -100,7 +100,7 @@ describe("caveman-code mcp", () => {
     const init = await server.request("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "claude-code", version: "1.0.0" } });
     const result = init.result as { protocolVersion: string; instructions: string; serverInfo: { name: string } };
     expect(result.protocolVersion).toBe("2025-11-25");
-    expect(result.serverInfo.name).toBe("Caveman Code");
+    expect(result.serverInfo.name).toBe("Ferryman Code");
     expect(result.instructions).toContain("Start with `chats`");
     server.notify("notifications/initialized");
     const list = await server.request("tools/list");
@@ -132,13 +132,13 @@ describe("caveman-code mcp", () => {
     expect(server.stderr()).not.toContain(rt.token);
   });
 
-  it("offers 2025-03-26 and tells the agent when Caveman Code isn't running", async () => {
+  it("offers 2025-03-26 and tells the agent when Ferryman Code isn't running", async () => {
     const server = startMcp(tempHome());
     const init = await server.request("initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "codex-mcp-client", version: "1" } });
     expect((init.result as { protocolVersion: string }).protocolVersion).toBe("2025-03-26");
     server.notify("notifications/initialized");
     const answer = text(await server.request("tools/call", { name: "projects", arguments: {} }));
-    expect(answer).toEqual({ isError: true, text: "Caveman Code isn't running. Tell your user to open it (or run `caveman-code` in a terminal), then call again." });
+    expect(answer).toEqual({ isError: true, text: "Ferryman Code isn't running. Tell your user to open it (or run `ferryman-code` in a terminal), then call again." });
     expect(await server.end()).toBe(0);
     for (const line of server.lines) expect(JSON.parse(line)).toMatchObject({ jsonrpc: "2.0" });
   });

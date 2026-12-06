@@ -1,6 +1,6 @@
-// Search on Caveman credits, at cost: Cloud's gateway route `POST /v1/code/search` runs
-// the search on Caveman's own provider key and bills the person's credits what it cost. Same credits key and
-// `x-caveman-client` header as the Caveman engine's credits models (provider-caveman credits.ts); same result shape
+// Search on Ferryman credits, at cost: Cloud's gateway route `POST /v1/code/search` runs
+// the search on Ferryman's own provider key and bills the person's credits what it cost. Same credits key and
+// `x-ferryman-client` header as the Ferryman engine's credits models (provider-ferryman credits.ts); same result shape
 // as a person's own provider (providers.ts), so WebTools tries it as one more source, after their own keys.
 import { creditsHeaders, gatewayFailure, resetsOn } from "../cloudLink/creditsGateway.ts";
 import { fitResults, normalizeDomain, WebProviderError, type WebFreshness, type WebResult, type WebSearchRequest, type WebSearchResponse } from "./providers.ts";
@@ -20,7 +20,7 @@ const record = (value: unknown): Record<string, unknown> => (typeof value === "o
 const str = (value: unknown) => (typeof value === "string" ? value : "");
 
 /**
- * One search billed to Caveman credits, for the chat `session` names (Cloud's `x-caveman-session`). Throws a
+ * One search billed to Ferryman credits, for the chat `session` names (Cloud's `x-ferryman-session`). Throws a
  * WebProviderError (provider `credits`): auth when Cloud refused the credits key, limit when the credits ran out
  * (402) or the route is rate limited, unavailable otherwise.
  */

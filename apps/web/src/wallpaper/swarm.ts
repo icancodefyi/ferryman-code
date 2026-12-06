@@ -60,7 +60,7 @@ export interface Kind {
   readonly lit?: string;
   /**
    * Its colours are the artist's, tile for tile: no outline or middle is worked into them. For a small figure in
-   * several colours (a caveman's hair, face and pelt), where a worked-in outline would only muddy them.
+   * several colours (a ferryman's hair, face and pelt), where a worked-in outline would only muddy them.
    */
   readonly drawn?: boolean;
   /**

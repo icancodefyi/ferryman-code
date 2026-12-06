@@ -24,7 +24,7 @@ const automation = {
   source: "file",
   scope: "project",
   host: "cloud",
-  path: ".caveman/automations/issue-to-pr.yaml",
+  path: ".ferryman/automations/issue-to-pr.yaml",
 } as unknown as Automation;
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
@@ -53,7 +53,7 @@ const listed = (o: Partial<CloudAutomation> = {}): CloudAutomation => ({
   id: "auto_1",
   name: "issue-to-pr",
   repo: "acme/api",
-  path: ".caveman/automations/issue-to-pr.yaml",
+  path: ".ferryman/automations/issue-to-pr.yaml",
   enabled: true,
   state: "active",
   revision_id: "rev_000000000002",

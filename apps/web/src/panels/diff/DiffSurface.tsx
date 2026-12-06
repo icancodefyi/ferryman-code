@@ -109,13 +109,13 @@ export const Changes = memo(function Changes({ workspaceId, tab, active, session
   const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map());
   const isCollapsed = (f: DiffFile) => chosen.get(f.path) ?? patchLines(f) > LARGE_LINES;
   // Lines wrap unless you turn it off: a diff beside the chat is narrow, and a cut line hides what changed at its end.
-  const [wrap, setWrap] = useStoredFlag("caveman.diff.wrap", true);
+  const [wrap, setWrap] = useStoredFlag("ferryman.diff.wrap", true);
   // The file list remembers two choices: beside a wide surface (open unless closed) and beside a narrow one (closed
   // unless opened), so opening it once in a side panel doesn't squeeze every diff after it.
   const root = useRef<HTMLDivElement>(null);
   const roomy = useRoomForList(root);
-  const [listWide, setListWide] = useStoredFlag("caveman.diff.files", true);
-  const [listNarrow, setListNarrow] = useStoredFlag("caveman.diff.files.narrow", false);
+  const [listWide, setListWide] = useStoredFlag("ferryman.diff.files", true);
+  const [listNarrow, setListNarrow] = useStoredFlag("ferryman.diff.files.narrow", false);
   const showList = roomy ? listWide : listNarrow;
   const setShowList = roomy ? setListWide : setListNarrow;
   const scroller = useRef<HTMLDivElement>(null);

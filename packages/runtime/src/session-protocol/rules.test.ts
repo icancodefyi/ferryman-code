@@ -33,7 +33,7 @@ test("lists home and project rule files with the engines that read each, missing
   // Both, plus Claude's extras and Codex's override.
   const both = path.join(root, "both");
   write(both, { "CLAUDE.md": "c", "AGENTS.md": "a", "CLAUDE.local.md": "l", ".claude/CLAUDE.md": "d", "AGENTS.override.md": "o" });
-  // Only CLAUDE.md: Codex is told it as its fallback (CODEX_THREAD_CONFIG), as the Caveman engine reads it.
+  // Only CLAUDE.md: Codex is told it as its fallback (CODEX_THREAD_CONFIG), as the Ferryman engine reads it.
   const claudeOnly = path.join(root, "claude-only");
   write(claudeOnly, { "CLAUDE.md": "c".repeat(8) });
   // CLAUDE.md beside Codex's override only: Codex reads the override, never the fallback.
@@ -56,16 +56,16 @@ test("lists home and project rule files with the engines that read each, missing
   expect(await rows(false)).toEqual([
     ["me", null, "CLAUDE.md", ["claude-agent"], true, 1],
     ["project", "p1", "CLAUDE.md", ["claude-agent"], false, 0],
-    ["project", "p1", "AGENTS.md", ["claude-agent", "codex", "caveman"], true, 10],
+    ["project", "p1", "AGENTS.md", ["claude-agent", "codex", "ferryman"], true, 10],
     ["project", "p2", "CLAUDE.md", ["claude-agent"], true, 1],
-    ["project", "p2", "AGENTS.md", ["caveman"], true, 1],
+    ["project", "p2", "AGENTS.md", ["ferryman"], true, 1],
     ["project", "p2", ".claude/CLAUDE.md", ["claude-agent"], true, 1],
     ["project", "p2", "CLAUDE.local.md", ["claude-agent"], true, 1],
     ["project", "p2", "AGENTS.override.md", ["codex"], true, 1],
-    ["project", "p3", "CLAUDE.md", ["claude-agent", "codex", "caveman"], true, 2],
-    ["project", "p3", "AGENTS.md", ["codex", "caveman"], false, 0],
-    ["project", "p4", "CLAUDE.md", ["claude-agent", "caveman"], true, 1],
-    ["project", "p4", "AGENTS.md", ["caveman"], false, 0],
+    ["project", "p3", "CLAUDE.md", ["claude-agent", "codex", "ferryman"], true, 2],
+    ["project", "p3", "AGENTS.md", ["codex", "ferryman"], false, 0],
+    ["project", "p4", "CLAUDE.md", ["claude-agent", "ferryman"], true, 1],
+    ["project", "p4", "AGENTS.md", ["ferryman"], false, 0],
     ["project", "p4", "AGENTS.override.md", ["codex"], true, 1],
   ]);
   // Codex's own home counts only on the person's own login; its override shadows its AGENTS.md.

@@ -1,5 +1,5 @@
 // A runtime the desktop started still writes its 0600 token file, so
-// `caveman code` (and a desktop that did not start it) can attach to it.
+// `ferryman code` (and a desktop that did not start it) can attach to it.
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as path from "node:path";

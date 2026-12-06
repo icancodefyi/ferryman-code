@@ -92,7 +92,7 @@ export interface PushedBar extends Common {
   /** What waits on you elsewhere: an amber dot on the back circle says so. */
   waiting?: number;
   title?: string;
-  /** A second line in the capsule, small and grey: where a chat runs ("caveman-code · Studio"), a Chief's counts. */
+  /** A second line in the capsule, small and grey: where a chat runs ("ferryman-code · Studio"), a Chief's counts. */
   subtitle?: string;
   /** Before the title: who runs it (an engine's mark, a Chief's character, a workspace's glyph). */
   mark?: ReactNode;

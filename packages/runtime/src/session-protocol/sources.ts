@@ -188,10 +188,10 @@ export function sourcesNote(input: {
   const all = input.sources.map(line).join("\n");
   const first = input.added.length === input.sources.length && input.movedInto === undefined;
   const head = first
-    ? "[Caveman Code] This chat works in several repositories of one project. Your working directory is a folder that holds a checkout of each, side by side:"
+    ? "[Ferryman Code] This chat works in several repositories of one project. Your working directory is a folder that holds a checkout of each, side by side:"
     : input.movedInto !== undefined
-      ? `[Caveman Code] This chat now works in several repositories. Your working directory is the same folder, which now holds a checkout of each: what was in it before is in ${input.movedInto}/ (so a path you used before now starts with ${input.movedInto}/), and ${input.added.filter((name) => name !== input.movedInto).join(", ") || "another"} was added beside it:`
-      : `[Caveman Code] ${input.added.join(", ")} was added to this chat. Your working directory now holds:`;
+      ? `[Ferryman Code] This chat now works in several repositories. Your working directory is the same folder, which now holds a checkout of each: what was in it before is in ${input.movedInto}/ (so a path you used before now starts with ${input.movedInto}/), and ${input.added.filter((name) => name !== input.movedInto).join(", ") || "another"} was added beside it:`
+      : `[Ferryman Code] ${input.added.join(", ")} was added to this chat. Your working directory now holds:`;
   return `${head}\n${all}\nEach is its own git repository on its own branch: run git inside its folder, never in the folder that holds them. Read and edit across them with relative paths. Commit in each repository you change; the chat opens one pull request per repository it changed, each naming the others.`;
 }
 

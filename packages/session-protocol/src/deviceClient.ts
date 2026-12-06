@@ -84,8 +84,8 @@ export function deviceHandshake(options: DeviceHandshakeOptions): Handshake {
     // The code has one try, on this hello: a Mac's desktop key only, to a Mac whose hello signs the kind it pairs as.
     const code = pairing;
     pairing = undefined;
-    if (code !== undefined && own.kind !== "mac") throw refusal("Only a Mac's own Caveman Code app joins another of your Macs.");
-    if (code !== undefined && !v2) throw refusal(`${name} runs an older Caveman Code: update it there, then show a new code and join it again.`);
+    if (code !== undefined && own.kind !== "mac") throw refusal("Only a Mac's own Ferryman Code app joins another of your Macs.");
+    if (code !== undefined && !v2) throw refusal(`${name} runs an older Ferryman Code: update it there, then show a new code and join it again.`);
     const payload = helloPayload({ runtime_id: challenge.runtime_id, nonce: challenge.nonce, runtime_key: challenge.key, device_key: ephemeral.public_key, ...(v2 ? { v2 } : {}) });
     const signature = await own.sign(payload);
     // The proof names this key, so it holds for no key the relay could sign these same bytes with (A-1).

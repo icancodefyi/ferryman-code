@@ -1,6 +1,6 @@
-// Calls and dictation on Caveman credits, through the real runtime's Session Protocol route: a person with no
-// Deepgram key of their own calls and dictates on credits (Caveman Cloud relays Deepgram on Caveman's key,
-// Caveman Cloud the spec); a key they add pays instead, and removing it goes back to credits. Only the network is
+// Calls and dictation on Ferryman credits, through the real runtime's Session Protocol route: a person with no
+// Deepgram key of their own calls and dictates on credits (Ferryman Cloud relays Deepgram on Ferryman's key,
+// Ferryman Cloud the spec); a key they add pays instead, and removing it goes back to credits. Only the network is
 // replaced: Cloud's ticket route and Deepgram's token grant answer as they do.
 import * as fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -9,7 +9,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { setCavemanKey } from "@ferryman/provider-caveman/server";
+import { setFerrymanKey } from "@ferryman/provider-ferryman/server";
 import { connect, type VoiceCall } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -29,10 +29,10 @@ let config: Awaited<ReturnType<typeof makeConfig>>;
 let host: ProviderHost.ProviderHost["Service"];
 /** Whether the Cloud computer's credits may pay: Cloud can say they may not. */
 let computerCredits = true;
-/** Whether the gateway offers voice on credits: false answers as a gateway from before Caveman Cloud the spec does. */
+/** Whether the gateway offers voice on credits: false answers as a gateway from before Ferryman Cloud the spec does. */
 let gatewayOffers = true;
 const asked: Array<{ url: string; auth: string; body: unknown }> = [];
-/** The chat each ticket request named for its minutes (x-caveman-session), in order. */
+/** The chat each ticket request named for its minutes (x-ferryman-session), in order. */
 const sessions: Array<string | undefined> = [];
 const updates: Array<VoiceCall> = [];
 let request = 0;
@@ -63,7 +63,7 @@ beforeAll(async () => {
         auth: init.headers.Authorization ?? "",
         body: JSON.parse(init.body) as unknown,
       });
-      if (url.endsWith("/v1/code/voice")) sessions.push(init.headers["x-caveman-session"]);
+      if (url.endsWith("/v1/code/voice")) sessions.push(init.headers["x-ferryman-session"]);
       if (!url.endsWith("/v1/code/voice"))
         return { status: 200, json: async () => ({ access_token: "jwt-own-key", expires_in: 60 }) };
       return gatewayOffers
@@ -135,7 +135,7 @@ const oneCall = async () => {
   return opened;
 };
 
-describe("voice on Caveman credits", () => {
+describe("voice on Ferryman credits", () => {
   test("no key of their own: calls are ready on credits, and nothing asks Cloud until a call starts", async () => {
     const voice = (await client.call("chief.get", {})).voice!;
     expect(voice).toMatchObject({
@@ -230,7 +230,7 @@ describe("voice on Caveman credits", () => {
     // Cloud says this computer's credits may not pay; the person's own credits key, kept on This Mac, does.
     computerCredits = false;
     await Effect.runPromise(
-      setCavemanKey(ProviderInstanceId.make("caveman"), "caveman", {
+      setFerrymanKey(ProviderInstanceId.make("ferryman"), "ferryman", {
         key: KEPT_KEY,
         gateway: "https://kept-gateway.example",
       }).pipe(Effect.provideService(ProviderHost.ProviderHost, host)),
@@ -247,22 +247,22 @@ describe("voice on Caveman credits", () => {
     expect(opened.url).toBe("wss://kept-gateway.example/v1/code/voice/socket");
 
     await Effect.runPromise(
-      setCavemanKey(ProviderInstanceId.make("caveman"), "caveman", null).pipe(
+      setFerrymanKey(ProviderInstanceId.make("ferryman"), "ferryman", null).pipe(
         Effect.provideService(ProviderHost.ProviderHost, host),
       ),
     );
     expect((await client.call("chief.get", {})).voice).toMatchObject({ state: "no_key" });
     await expect(
       client.call("chief.voice.start", { request_id: rid(), device: "Test" }),
-    ).rejects.toThrow(/no_key: calls need a Caveman plan or credits, or a Deepgram key/);
+    ).rejects.toThrow(/no_key: calls need a Ferryman plan or credits, or a Deepgram key/);
     await expect(client.call("dictation.start", { request_id: rid() })).rejects.toThrow(
-      /no_key: dictation needs a Caveman plan or credits, or a Deepgram key/,
+      /no_key: dictation needs a Ferryman plan or credits, or a Deepgram key/,
     );
   });
 
   test("a gateway that doesn't offer voice on credits is remembered: no_key, and no start asks it again until a key is added", async () => {
     await Effect.runPromise(
-      setCavemanKey(ProviderInstanceId.make("caveman"), "caveman", {
+      setFerrymanKey(ProviderInstanceId.make("ferryman"), "ferryman", {
         key: KEPT_KEY,
         gateway: "https://kept-gateway.example",
       }).pipe(Effect.provideService(ProviderHost.ProviderHost, host)),
@@ -276,7 +276,7 @@ describe("voice on Caveman credits", () => {
     // The first start asks, and is told; the person is pointed to a key (not_offered).
     await expect(
       client.call("chief.voice.start", { request_id: rid(), device: "Test" }),
-    ).rejects.toThrow(/^not_offered: Calls and dictation on Caveman credits aren't on yet/);
+    ).rejects.toThrow(/^not_offered: Calls and dictation on Ferryman credits aren't on yet/);
     expect(asked).toHaveLength(1);
     expect((await client.call("chief.get", {})).voice).toMatchObject({
       state: "no_key",

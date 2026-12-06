@@ -10,8 +10,8 @@ export const planName = (engine: string) =>
     ? "Claude plan"
     : engine === "codex"
       ? "ChatGPT plan"
-      : engine === "caveman"
-        ? "Caveman plan"
+      : engine === "ferryman"
+        ? "Ferryman plan"
         : `${engine} plan`;
 
 /** At most three files, then how many more. */

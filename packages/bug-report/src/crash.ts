@@ -1,5 +1,5 @@
 // Crash reports (docs/): what an automatic crash
-// report may carry when it leaves the computer for Caveman's crash service
+// report may carry when it leaves the computer for Ferryman's crash service
 // (Sentry). The same rules as a problem report (redact() in ./index.ts) run
 // over every string in the event: secrets by their shapes and names, emails,
 // the home folder and user name, code blocks and over-long lines. Beyond that
@@ -16,20 +16,20 @@ import { redact, REDACTION_VERSION, type RedactionContext } from "./index.ts";
 export const CRASH_REDACTION_VERSION = REDACTION_VERSION;
 
 /**
- * The environment's override, as the v4 CLI reads it: DO_NOT_TRACK, or CAVEMAN_TELEMETRY set to anything but
+ * The environment's override, as the v4 CLI reads it: DO_NOT_TRACK, or FERRYMAN_TELEMETRY set to anything but
  * 1/true/on, turns off usage stats and crash reports alike, whatever a switch says.
  */
-/** Relay: usage stats and crash reports are never sent to Caveman's receivers. */
+/** Ferryman: usage stats and crash reports are never sent to Ferryman's receivers. */
 const relayTelemetryOff = (): boolean => true;
 
 export const telemetryOffByEnv = (env: {
   readonly DO_NOT_TRACK?: string | undefined;
-  readonly CAVEMAN_TELEMETRY?: string | undefined;
+  readonly FERRYMAN_TELEMETRY?: string | undefined;
 }): boolean => {
-  // Relay: usage stats and crash reports to Caveman's receivers are always off in this fork.
+  // Ferryman: usage stats and crash reports to Ferryman's receivers are always off in this fork.
   if (relayTelemetryOff()) return true;
   if (env.DO_NOT_TRACK && env.DO_NOT_TRACK !== "0") return true;
-  const set = env.CAVEMAN_TELEMETRY?.trim().toLowerCase();
+  const set = env.FERRYMAN_TELEMETRY?.trim().toLowerCase();
   return set !== undefined && set !== "" && !["1", "true", "on"].includes(set);
 };
 

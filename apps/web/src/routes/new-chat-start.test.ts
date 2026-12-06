@@ -99,7 +99,7 @@ async function newChat({
         return Promise.resolve({
           workspace_id: "0b6f2c1e-7a55-4d0e-9d2a-3f1c2b4a5d6e",
           computer_id: "c1",
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
         });
       if (method === "workspace.create")
         return Promise.resolve({
@@ -108,7 +108,7 @@ async function newChat({
           session_id: `s${made}`,
           repo: { path: project.path },
           base_ref: "main",
-          branch: "caveman/x",
+          branch: "ferryman/x",
           engine: "claude-agent",
           status: "working",
           computer: { id: "this_mac", kind: "this_mac", label: "This Mac", status: "online" },
@@ -252,10 +252,10 @@ test("a start link that names builders (an app from before) is taken without the
       removeItem: (k: string) => void session.delete(k),
     };
     const hash = new URL(
-      startLink("https://caveman.example/code/", {
+      startLink("https://ferryman.example/code/", {
         computer_id: "c1",
         repo: "acme/app",
-        engine: "caveman",
+        engine: "ferryman",
         task: "hi",
         ...start,
       } as never),
@@ -315,7 +315,7 @@ test("Cloud for an agent that does not run there says so before Send, and a send
   const chat = await newChat({ engines: [agent("cursor", "Cursor")] });
   await chat.runOn("cloud");
   expect(chat.said()).toContain(
-    "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Caveman.",
+    "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.",
   );
   await chat.send();
   expect(chat.sent("cloud.workspace.create")).toEqual([]);

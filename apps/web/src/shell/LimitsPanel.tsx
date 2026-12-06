@@ -1,4 +1,4 @@
-// Relay: the limits bar. Every subscription window the engines report, in the sidebar above the account row: how much is
+// Ferryman: the limits bar. Every subscription window the engines report, in the sidebar above the account row: how much is
 // used, when it resets, and when it runs out at the current pace. Posts the three notices that matter (80%, out within
 // 15 minutes, out) while the app is in the background. History and posted notices are kept on this device only.
 import { EngineLogo } from "@ferryman/ui/components/runner-badge";
@@ -11,9 +11,9 @@ import { LEFT_KEY } from "../components/LimitHint.tsx";
 import { post } from "../state/notifications.ts";
 import { useRuntimeSelector } from "../state/runtime.tsx";
 
-const HISTORY_KEY = "relay.limits.history";
-const POSTED_KEY = "relay.limits.posted";
-const FOLD_KEY = "relay.limits.open";
+const HISTORY_KEY = "ferryman.limits.history";
+const POSTED_KEY = "ferryman.limits.posted";
+const FOLD_KEY = "ferryman.limits.open";
 /** Rows shown folded: the tightest few. */
 const FOLDED_ROWS = 3;
 
@@ -57,7 +57,7 @@ export function useLimits(): { rows: LimitRow[]; history: History; now: number; 
       write(HISTORY_KEY, next);
       const posted = new Set(read<string[]>(POSTED_KEY, []));
       const notices = noticesFor(rows, next, posted, at, (row) => roomiest(rows, row.engineId, ready)?.label);
-      // Relay: an agent left for its limit has room again; say so once (the chat's hint offers the switch).
+      // Ferryman: an agent left for its limit has room again; say so once (the chat's hint offers the switch).
       const back = backAgain(read<LeftBehind[]>(LEFT_KEY, []), rows, undefined, at);
       const backTag = back ? `relay-back:${back.engineId}:${back.at}` : undefined;
       const backNotice = back && backTag && !posted.has(backTag) ? [{ title: `${back.engineLabel} is back`, body: "Its limit has reset. Open the chat to switch back.", tag: backTag, path: "/" }] : [];

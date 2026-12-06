@@ -12,7 +12,7 @@ it; outputs are the only things it may write.
 
 ## The smallest automation
 
-`.caveman/local/automations/digest.yaml`:
+`.ferryman/local/automations/digest.yaml`:
 
 ```yaml
 on: { schedule: { at: "09:00", timezone: Europe/Amsterdam, weekdays: [mon, tue, wed, thu, fri] } }
@@ -22,8 +22,8 @@ steps:
     model: fast
 ```
 
-Files in `.caveman/local/automations/` are yours (Me): ignored by git, live as
-soon as you save. Files in `.caveman/automations/` belong to the project:
+Files in `.ferryman/local/automations/` are yours (Me): ignored by git, live as
+soon as you save. Files in `.ferryman/automations/` belong to the project:
 their triggers use the default branch's copy, so a change takes effect when it
 merges. Running by hand always works, in either.
 
@@ -31,7 +31,7 @@ merges. Running by hand always works, in either.
 
 ### PR review
 
-`.caveman/automations/pr-review.yaml`:
+`.ferryman/automations/pr-review.yaml`:
 
 ```yaml
 # yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
@@ -57,7 +57,7 @@ outputs:
   github.comment: review.summary  # one comment per pull request, edited on every push
 ```
 
-`.caveman/agents/pr-reviewer.md`:
+`.ferryman/agents/pr-reviewer.md`:
 
 ```md
 ---
@@ -87,16 +87,16 @@ wanders.
 
 ### Issue to PR
 
-`.caveman/automations/issue-to-pr.yaml`:
+`.ferryman/automations/issue-to-pr.yaml`:
 
 ```yaml
 # yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
 version: 1
 host: cloud
-description: Turn issues labelled caveman into reviewed draft pull requests
+description: Turn issues labelled ferryman into reviewed draft pull requests
 
 on:
-  github: { event: issues.labeled, label: caveman }
+  github: { event: issues.labeled, label: ferryman }
 
 budget: $6
 
@@ -127,7 +127,7 @@ outputs:
   github.comment: ask.summary
 ```
 
-`.caveman/agents/issue-triage.md`:
+`.ferryman/agents/issue-triage.md`:
 
 ```md
 ---
@@ -141,7 +141,7 @@ Decide implement when you could write the change and its test from what is there
 In two or three sentences, say what the change is (or what is missing) and where in the code it goes. End with `decision: implement` or `decision: needs_info`.
 ```
 
-`.caveman/agents/clarifier.md`:
+`.ferryman/agents/clarifier.md`:
 
 ```md
 ---
@@ -184,7 +184,7 @@ A routine is one of your own automations that reports to a Chief: a command
 looks for something on a schedule and says whether it found news. It is how
 a Chief keeps a recurring mission.
 
-`.caveman/local/automations/launch-bugs.yaml`:
+`.ferryman/local/automations/launch-bugs.yaml`:
 
 ```yaml
 description: Check for new bug reports every morning of launch week
@@ -222,7 +222,7 @@ project's checkout first, and never over a different file of that name.
 | Where | Key | Meaning |
 |---|---|---|
 | top | `version` | `1`. Optional. |
-| top | `host` | Where its triggers fire: `this-mac` (default: Caveman Code on the computer with the repository) or `cloud` (on Cloud computers, once sent there with `caveman-runtime apply`). |
+| top | `host` | Where its triggers fire: `this-mac` (default: Ferryman Code on the computer with the repository) or `cloud` (on Cloud computers, once sent there with `ferryman-runtime apply`). |
 | top | `description` | One line: what it does. Shown in the list and in explain. |
 | top | `on` | What starts a run: `github`, `schedule`, `webhook`, and with `host: cloud` also `slack`, `linear`, `jira`. Absent: by hand only. |
 | top | `inputs` | Values a manual run asks for: `issue: { description: Issue number, required: true, default: "1" }`. |
@@ -233,22 +233,22 @@ project's checkout first, and never over a different file of that name.
 | step | `needs` | Steps that must finish first: `[triage]`. A step starts once every need succeeded (or, for a need its `if` tests with `failed`, failed). |
 | step | `if` | Run only when earlier steps decided these values, all of them: `{ triage: implement }`. A value is one of that step's `decides`, or `failed`. |
 | step | `decides` | For a `prompt:` or `run:` step: the values its decision may take, `[review, skip]`. A `run:` step's command prints `decision: <value>` as its last line. An agent's live in its file. |
-| step | `model` | `auto` (Caveman Auto picks per turn), a class (`fast`, `base`, `frontier`), or a pin (`anthropic/claude-sonnet-5-5`). Claude's `haiku`, `sonnet` and `opus` work too, with a warning. Absent: the agent's model, else the engine's default. An agent check uses its own file's model, else the step's. |
+| step | `model` | `auto` (Ferryman Auto picks per turn), a class (`fast`, `base`, `frontier`), or a pin (`anthropic/claude-sonnet-5-5`). Claude's `haiku`, `sonnet` and `opus` work too, with a warning. Absent: the agent's model, else the engine's default. An agent check uses its own file's model, else the step's. |
 | step | `effort` | `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
 | step | `escalate` | What later attempts run on: a class for attempts 2 and later (`frontier`), or a ladder, `[{ model: frontier }, { engine: codex }]`: attempt 2 takes the first rung, 3 the next, and the last one repeats. A rung may name another engine. |
 | step | `parallel`, `pick` | `parallel: 2` to `4` attempts at once, each in its own copy and each with its own checks (a parallel step needs at least one). `pick: first` takes the first that passes; `best` (default) waits for all, and a reviewer picks among those that passed. |
 | step | `approve` | `{ by: owner }` or `{ by: members }`, with an optional `timeout` (default `72h`, at most `336h`). After the step succeeds the run waits; its outputs and the steps after it wait too. A rejection or no answer in time fails the step. When a run's text comes from outside the trusted people (Slack, Linear, Jira, a webhook, or GitHub `actors: any`), every step that can write (`computer: full`, a pull request, or a post anywhere but the thread or issue the text came from) also waits for the owner's approval before it runs; a reply in that same place does not. |
 | step | `outcome` | `{ rubric: <what done means>, max_iterations: 2 }`. After the checks pass, a separate grader scores the work against the rubric; work that falls short runs again with the grader's feedback, up to `max_iterations` times (1 to 5). |
-| step | `computer` | `none`: no checkout. `readonly` (default): a copy at the run's commit, thrown away after. `full`: the run's worktree on branch `caveman/<automation>/<subject>`; the runtime commits what changed. |
+| step | `computer` | `none`: no checkout. `readonly` (default): a copy at the run's commit, thrown away after. `full`: the run's worktree on branch `ferryman/<automation>/<subject>`; the runtime commits what changed. |
 | step | `checks` | Commands (`pnpm test`) and agent checks (`{ agent: reviewer }`), run by the runtime after the agent finishes, in order, with credentials stripped. The first failure fails the attempt. |
 | step | `retries` | More attempts after the first when an attempt fails: `0` to `3`. |
 | step | `timeout` | Per attempt, checks included: `90s`, `30m`, `2h`. Default `30m` for `full`, `10m` otherwise. A whole run stops at 2h in v1, so a step's timeout is at most `2h`. |
-| `on.github` | `event` | One or a list of: `issues.opened`, `issues.labeled`, `pull_request.opened`, `pull_request.synchronize`, `issue_comment.created`, `push` (the default branch), `workflow_run.completed`; with `host: cloud` also `pull_request.labeled`, `pull_request.closed` and `check_suite.completed`, which only Caveman's GitHub app hears. |
+| `on.github` | `event` | One or a list of: `issues.opened`, `issues.labeled`, `pull_request.opened`, `pull_request.synchronize`, `issue_comment.created`, `push` (the default branch), `workflow_run.completed`; with `host: cloud` also `pull_request.labeled`, `pull_request.closed` and `check_suite.completed`, which only Ferryman's GitHub app hears. |
 | `on.github` | `label` | Only issues or pull requests with this label (or one of a list). Pushes and CI runs carry no label, so with `label` set they never fire. |
 | `on.github` | `paths` | Only pushes and pull requests that change a file matching one of these globs. A glob starting with `!` excludes: `["!docs/**"]` fires on any change but a docs-only one. |
 | `on.github` | `branches` | Only these branches (a pull request's base branch). Without it, `push` and `workflow_run.completed` fire for the default branch only. |
-| `on.github` | `actors` | Who may fire it, by GitHub author association. Default `[owner, member, collaborator]`. For `issues.labeled` it is whoever added the label, not who wrote the issue: labelling vouches for it, and the issue's text still reaches steps only as data. `any` is refused in Caveman Code. |
-| `on.github` | `mention` | With `issue_comment.created`: only comments that mention `@caveman`. |
+| `on.github` | `actors` | Who may fire it, by GitHub author association. Default `[owner, member, collaborator]`. For `issues.labeled` it is whoever added the label, not who wrote the issue: labelling vouches for it, and the issue's text still reaches steps only as data. `any` is refused in Ferryman Code. |
+| `on.github` | `mention` | With `issue_comment.created`: only comments that mention `@ferryman`. |
 | `on.github` | `conclusion` | With `workflow_run.completed` or `check_suite.completed`: `failure`, `success`, `cancelled` or `timed_out`. |
 | `on.github` | `merged` | With `pull_request.closed`: `true` for merged pull requests, `false` for those closed without merging. |
 | `on.schedule` | `at`, `timezone`, `weekdays` | A time of day (`"09:00"`), an IANA time zone (required), and days (`[mon, fri]`; every day when absent). |
@@ -257,8 +257,8 @@ project's checkout first, and never over a different file of that name.
 | `on.schedule` | `once` | One date and time in `timezone`, quoted: `"2026-11-09 09:00"`. It runs that one time. |
 | `on.schedule` | `cron` | Anything else: a five-field cron expression read in `timezone`, quoted: `"0 9 * * 1-5"`. `L` is a month's last day; `"0 9 1 */2 *"` is every other month. |
 | `on.schedule` | `start`, `until`, `count` | Bounds on a repeat: the first and last day it may run (`"2026-11-09"`, in `timezone`), and how many scheduled runs it makes before it stops (runs by hand do not count). |
-| `on.webhook` | | `{}`. Cloud serves it (`host: cloud`); Caveman Code does not yet, and `check` says so. |
-| `on.slack` | `mention`, `channels` | `host: cloud`. A message that mentions `@caveman`, in any channel the app is in or only `channels: ["#triage"]`. |
+| `on.webhook` | | `{}`. Cloud serves it (`host: cloud`); Ferryman Code does not yet, and `check` says so. |
+| `on.slack` | `mention`, `channels` | `host: cloud`. A message that mentions `@ferryman`, in any channel the app is in or only `channels: ["#triage"]`. |
 | `on.linear` | `events`, `labels`, `team` | `host: cloud`. `issue.created`, `issue.labeled`, `comment.mention` (all three when absent), only with one of `labels`, only in `team`. |
 | `on.jira` | `events`, `labels`, `project` | `host: cloud`. `issue.created`, `issue.labeled` (both when absent), only with one of `labels`, only in `project`. |
 | `outputs` | `github.comment` | `<step>.<field>`, or `{ from: <step>, field: summary }`. One comment on the issue or pull request, edited by later runs. A scheduled run has none to comment on; a run by hand posts only when run on one. |
@@ -287,7 +287,7 @@ on: { schedule: { cron: "0 9 * * 1#1", timezone: America/New_York, until: "2027-
 
 Times of day, month days, `once` and `cron` follow the wall clock in `timezone`: a time that a change to summer time
 skips runs an hour later that day, and a time that happens twice when clocks go back runs once, at the first. `every`
-alone counts elapsed time. A run due while This Mac was asleep or Caveman Code closed still starts within ten minutes
+alone counts elapsed time. A run due while This Mac was asleep or Ferryman Code closed still starts within ten minutes
 of its time; later than that, a repeat waits for its next time, and a `once` is recorded as missed (skipped, with the
 reason) instead of starting late. Run it by hand to do it anyway.
 
@@ -295,8 +295,8 @@ reason) instead of starting late. Run it by hand to do it anyway.
 
 An agent is a Markdown file: frontmatter, then its instructions. The same file
 is a chat subagent, a step, an agent check, and a command
-(`caveman-runtime agent run <name> "<task>"`). Agents load from
-`.caveman/agents/`, `.claude/agents/`, `~/.caveman/agents/`, enabled plugins,
+(`ferryman-runtime agent run <name> "<task>"`). Agents load from
+`.ferryman/agents/`, `.claude/agents/`, `~/.ferryman/agents/`, enabled plugins,
 then the built-ins (`investigator`, `builder`, `reviewer`, `tester`,
 `scout`); the first agent with a name wins.
 
@@ -304,20 +304,20 @@ then the built-ins (`investigator`, `builder`, `reviewer`, `tester`,
 |---|---|
 | `name` | Defaults to the file name. |
 | `description` | One line, shown in pickers and explain. |
-| `engine` | The harness it runs on: `caveman`, `claude-agent`, `codex`, `cursor`, `opencode`, `muse`, `grok`, `pi`, `antigravity`, or `acp:<registry-id>`. Absent: the default for new chats. |
-| `model`, `effort` | Defaults for steps that use this agent. `model` also takes `inherit`. Checked like a step's: a model Caveman does not know is an error and an unknown effort a warning, and either is dropped so the agent runs on the engine's default. |
+| `engine` | The harness it runs on: `ferryman`, `claude-agent`, `codex`, `cursor`, `opencode`, `muse`, `grok`, `pi`, `antigravity`, or `acp:<registry-id>`. Absent: the default for new chats. |
+| `model`, `effort` | Defaults for steps that use this agent. `model` also takes `inherit`. Checked like a step's: a model Ferryman does not know is an error and an unknown effort a warning, and either is dropped so the agent runs on the engine's default. |
 | `tools`, `disallowedTools` | A YAML list or `"Read, Grep"`. Told to the agent. A step's computer is what limits writes. |
 | `decides` | The values its decision may take: `[implement, needs_info]`. `failed`, `succeeded`, `skipped` and `cancelled` are taken. A step that uses this agent cannot set its own. |
 | `returns` | A JSON Schema file next to the agent, for a typed result. Outputs may read its fields. |
 | `isolation` | `worktree`: as a chat subagent, it gets its own checkout. |
 | `role` | `implementation`, `research`, `review`, `design`, `test` or `general`. |
-| `computer` | `none`: no workspace, a general agent whose tools are exactly its declared ones (its custom tools and MCP servers); `readonly` or `full`: a coding agent. Absent: the host's default (`caveman-runtime agent exec` runs a coding agent in place). A step's own `computer` wins over the agent's. |
+| `computer` | `none`: no workspace, a general agent whose tools are exactly its declared ones (its custom tools and MCP servers); `readonly` or `full`: a coding agent. Absent: the host's default (`ferryman-runtime agent exec` runs a coding agent in place). A step's own `computer` wins over the agent's. |
 
-Claude Code's files load unchanged. Its keys Caveman does not use (`hooks`,
+Claude Code's files load unchanged. Its keys Ferryman does not use (`hooks`,
 `mcpServers`, `permissionMode`, `color`, `maxTurns`, `initialPrompt`,
 `memory`, `background`) are read past and listed by explain. Inline
 `mcpServers` (a `command`, or `type: http` with a `url`) are started by
-`caveman-runtime agent exec`; chats still read past them. `skills`, `mcp`
+`ferryman-runtime agent exec`; chats still read past them. `skills`, `mcp`
 and `secrets` are reserved: `check` warns that they are not applied yet.
 
 ## What a step sees
@@ -342,15 +342,15 @@ the attempt fails.
 
 ## check
 
-`check` loads every file in `.caveman/automations/`,
-`.caveman/local/automations/` and `.caveman/agents/`, or says why it did not.
+`check` loads every file in `.ferryman/automations/`,
+`.ferryman/local/automations/` and `.ferryman/agents/`, or says why it did not.
 Each problem has a stable code, a place, and one sentence that says what to do:
 
 ```
-.caveman/agents/issue-triage.md:3:9         engine "claude-code" is not an engine. Use "claude-agent".
-.caveman/automations/issue-to-pr.yaml:6:20  pull_request.closed is heard only by Caveman's GitHub app; This Mac polls and cannot see it. Set host: cloud at the top.
-.caveman/automations/issue-to-pr.yaml:12:5  The value of prompt has ": " in it, which YAML reads as another key. Quote the value, or write it as a block: prompt: | with the text on the lines below.
-.caveman/automations/issue-to-pr.yaml:15:19 if: { triage: implment }: "triage" decides implement or needs_info, or failed. Did you mean "implement"?
+.ferryman/agents/issue-triage.md:3:9         engine "claude-code" is not an engine. Use "claude-agent".
+.ferryman/automations/issue-to-pr.yaml:6:20  pull_request.closed is heard only by Ferryman's GitHub app; This Mac polls and cannot see it. Set host: cloud at the top.
+.ferryman/automations/issue-to-pr.yaml:12:5  The value of prompt has ": " in it, which YAML reads as another key. Quote the value, or write it as a block: prompt: | with the text on the lines below.
+.ferryman/automations/issue-to-pr.yaml:15:19 if: { triage: implment }: "triage" decides implement or needs_info, or failed. Did you mean "implement"?
 ```
 
 YAML mistakes are said in words at the line to fix: a colon inside a value,
@@ -373,15 +373,15 @@ cannot make a small file cost what a big one does: a file that its aliases
 take past 1 MiB gets a `yaml-syntax` error at the alias that does, and does
 not load.
 
-`target` says where the automation will run: `code` (Caveman Code on This
+`target` says where the automation will run: `code` (Ferryman Code on This
 Mac, the default), `ci` or `cloud`; a file with `host: cloud` is checked for
-Cloud whatever the target. Me automations always run in Caveman Code. An error means the automation does not run until it is fixed.
+Cloud whatever the target. Me automations always run in Ferryman Code. An error means the automation does not run until it is fixed.
 
 | Code | Severity | What it catches |
 |---|---|---|
 | `yaml-syntax` | error | The file is not valid YAML 1.2 (or an agent's frontmatter is not). |
-| `hidden-character` | error | Invisible Unicode format characters (bidi controls, zero-width, tags) anywhere in .caveman/; they can hide instructions. |
-| `file-unrecognized` | error | A file in .caveman/automations, .caveman/local/automations or .caveman/agents that is not loaded (wrong extension or a subfolder). Nothing is skipped silently. |
+| `hidden-character` | error | Invisible Unicode format characters (bidi controls, zero-width, tags) anywhere in .ferryman/; they can hide instructions. |
+| `file-unrecognized` | error | A file in .ferryman/automations, .ferryman/local/automations or .ferryman/agents that is not loaded (wrong extension or a subfolder). Nothing is skipped silently. |
 | `unknown-key` | error | A key the format does not have; suggests the closest one. |
 | `reserved-key` | error | A key kept for a later version (delegate, uses, a step's budget, optimize, concurrency, file and webhook outputs). |
 | `missing-key` | error | A required key is absent (steps, a GitHub trigger's event, an output's from). |
@@ -403,7 +403,7 @@ Cloud whatever the target. Me automations always run in Caveman Code. An error m
 | `step-decides-agent` | error | decides on a step that has an agent; an agent's decides live in its file, and decides on a step is for prompt and run steps. |
 | `model-invalid` | error | model (a step's, or an agent file's) is not auto, fast, base, frontier, haiku, sonnet, opus or provider/model; an agent file may also say inherit. |
 | `model-alias` | warning | model is a Claude alias; a class works on every engine. |
-| `model-auto-no-computer` | warning | model: auto on a computer: none step; Caveman Auto is trained on coding work. |
+| `model-auto-no-computer` | warning | model: auto on a computer: none step; Ferryman Auto is trained on coding work. |
 | `effort-invalid` | error | effort is not minimal, low, medium, high, xhigh or max. |
 | `escalate-not-class` | error | escalate is not a class (fast, base, frontier) or a ladder of { model, engine, effort } rungs. |
 | `escalate-without-retries` | warning | escalate does nothing when retries is 0. |
@@ -422,7 +422,7 @@ Cloud whatever the target. Me automations always run in Caveman Code. An error m
 | `wait-invalid` | error | wait is not a duration like 30m, or is longer than 168h (a week). |
 | `outcome-iterations-range` | error | outcome.max_iterations is not a whole number from 1 to 5. |
 | `outcome-not-agent` | error | outcome on a run or wait step: there is no agent to send the grader's feedback to. |
-| `github-event-unknown` | error | A GitHub event Caveman does not watch in v1: a real one says it is not watched yet and lists the ones that are; a typo gets the closest. |
+| `github-event-unknown` | error | A GitHub event Ferryman does not watch in v1: a real one says it is not watched yet and lists the ones that are; a typo gets the closest. |
 | `github-filter-mismatch` | error | A GitHub filter that none of the trigger's events carry (paths on issues, mention outside issue_comment.created). |
 | `github-label-never-matches` | warning | label on a trigger that also listens to push or workflow_run.completed: those carry no label, so they never fire. |
 | `github-actors-any` | error | actors: any where the run would happen on This Mac (target code); outsiders' text never runs there. |
@@ -438,9 +438,9 @@ Cloud whatever the target. Me automations always run in Caveman Code. An error m
 | `schedule-start-missing` | error | every 2d or 2w with at has no start to count from. |
 | `schedule-cron-invalid` | error | cron is not a five-field cron expression. |
 | `schedule-count-invalid` | error | count is not a whole number of at least 1. |
-| `webhook-not-served` | error | A webhook trigger where it would run in Caveman Code (target code), which does not serve file webhooks yet. |
+| `webhook-not-served` | error | A webhook trigger where it would run in Ferryman Code (target code), which does not serve file webhooks yet. |
 | `trigger-needs-cloud` | error | A Slack, Linear or Jira trigger, or a GitHub event only Cloud hears, on a file that runs on This Mac; set host: cloud. |
-| `host-me-cloud` | error | host: cloud on a Me file (.caveman/local/automations), which lives only on this Mac; move it to .caveman/automations/. |
+| `host-me-cloud` | error | host: cloud on a Me file (.ferryman/local/automations), which lives only on this Mac; move it to .ferryman/automations/. |
 | `trigger-not-served` | warning | A trigger kind the environment this check ran in does not serve. |
 | `budget-invalid` | error | budget is not a positive amount ($6, 6, "$1.50") or { usd, tokens, turns }. |
 | `output-invalid` | error | An output is not <step>.<field> or { from: <step> }. |
@@ -453,14 +453,14 @@ Cloud whatever the target. Me automations always run in Caveman Code. An error m
 | `output-needs-trigger` | error | linear.comment without on.linear, jira.comment without on.jira, or slack.message with neither on.slack nor a channel: there is nothing to reply to. |
 | `outsider-approval` | warning | A Cloud file that can start from text anyone may write (Slack, Linear, Jira, a webhook, or GitHub with actors: any): each step that can write (a full computer, or one whose output goes anywhere but the thread or issue the text came from) waits for the owner's approval before it runs. |
 | `agent-name-invalid` | error | An agent's name is not letters, digits, - and _ (at most 64), so it cannot load. |
-| `agent-unknown-key` | warning | A frontmatter key neither Caveman nor Claude Code reads; suggests the closest. |
+| `agent-unknown-key` | warning | A frontmatter key neither Ferryman nor Claude Code reads; suggests the closest. |
 | `agent-key-not-applied` | warning | skills, mcp or secrets: reserved, and not applied yet. |
 | `agent-effort-unknown` | warning | An agent file's effort is not minimal, low, medium, high, xhigh or max; the agent runs at the engine's default effort. |
 | `agent-role-unknown` | warning | role is not implementation, research, review, design, test or general. |
 | `agent-computer-invalid` | warning | An agent file's computer is not none, code, readonly or full; the agent gets the host's default. |
 | `custom-tool-invalid` | error | A tools entry that is an object is not a custom tool: type custom, a name of letters, digits, _ and - not starting with mcp__, a text description and an object input_schema. |
 | `mcp-server-invalid` | warning | An mcpServers entry is neither a command (a local server) nor type http with a url; that server is left out. |
-| `engine-unknown` | error | engine is not caveman, claude-agent, codex, cursor, opencode, muse, grok, pi, antigravity or acp:<id>. |
+| `engine-unknown` | error | engine is not ferryman, claude-agent, codex, cursor, opencode, muse, grok, pi, antigravity or acp:<id>. |
 | `decides-invalid` | error | A decides value is not lowercase letters, digits, - and _, starting with a letter. |
 | `decides-reserved` | error | decides uses failed, succeeded, skipped or cancelled, which the runtime owns. |
 | `returns-missing` | error | returns names a JSON Schema file that is not next to the agent. |
@@ -472,31 +472,31 @@ Cloud whatever the target. Me automations always run in Caveman Code. An error m
 to and who set it (class first, then the model), the model each agent check
 uses, what the computer is, whether the harness is on with its evidence, what
 is written where, and the worst case. The harness is one row; each lever under
-it shows with `renderExplain(e, { levers: true })`. With Caveman Code closed, a
-class says it resolves when Caveman Code runs. For `issue-to-pr`'s implement
+it shows with `renderExplain(e, { levers: true })`. With Ferryman Code closed, a
+class says it resolves when Ferryman Code runs. For `issue-to-pr`'s implement
 step, which runs on Cloud (a test renders this block, so it stays true):
 
 ```
-issue-to-pr · Project                                    .caveman/automations/issue-to-pr.yaml
-  Turn issues labelled caveman into reviewed draft pull requests
-  triggers     Issue labelled caveman · By hand
+issue-to-pr · Project                                    .ferryman/automations/issue-to-pr.yaml
+  Turn issues labelled ferryman into reviewed draft pull requests
+  triggers     Issue labelled ferryman · By hand
   runs on      Cloud                                     line 3
-               Cloud fires its triggers and runs it on a Cloud computer once you send it there with caveman-runtime apply; a revision that widens what it may do waits for the owner's approval.
+               Cloud fires its triggers and runs it on a Cloud computer once you send it there with ferryman-runtime apply; a revision that widens what it may do waits for the owner's approval.
   budget       $6.00 per run, all attempts               line 9
   worst case   $6.00 or 1h 50m, whichever comes first
                At most 5 attempts across 3 steps.
-  levers       Caveman harness: on                       vs the classic engine: Opus 5.5 at 0.47x the cost over three working days, 48/48 steps done against 44/48 (measured in the app's own runner, one run)
+  levers       Ferryman harness: on                       vs the classic engine: Opus 5.5 at 0.47x the cost over three working days, 48/48 steps done against 44/48 (measured in the app's own runner, one run)
 
 implement                                                automations/issue-to-pr.yaml:15
   agent        builder                                   built-in
-  engine       caveman                                   the new-chat default
+  engine       ferryman                                   the new-chat default
   model        base · anthropic/claude-sonnet-5-5        class map: Models & keys
   escalate     frontier · anthropic/claude-opus-5-5      class map: Models & keys
                Attempt 2.
                codex, frontier
                Attempt 3. No frontier model is set for codex here.
   effort       engine default
-  computer     full: a worktree on branch caveman/issue-to-pr/<subject>  line 22
+  computer     full: a worktree on branch ferryman/issue-to-pr/<subject>  line 22
   attempts     3, at most 30m each                       line 27
   checks       agent:reviewer                            line 23
                Run by the runtime, credentials stripped; a failure starts the next attempt.

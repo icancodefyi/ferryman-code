@@ -1,4 +1,4 @@
-// Settings > Account on a phone: who is signed in to Caveman here, with Sign out (live/SignIn.tsx, the one sign-in
+// Settings > Account on a phone: who is signed in to Ferryman here, with Sign out (live/SignIn.tsx, the one sign-in
 // row), and their plan as one of their computers reads it: a percent used and its reset for each limit, nothing else
 // (account-model.ts). While no computer has answered, the page says nothing about the plan. Signed out on a board that
 // is the person's own it is the one sign-in row. Someone who never signed in sees that row over the scripted world's
@@ -15,7 +15,7 @@ import { planLines } from "./account-model";
 import { Card, Page, SettingRow } from "./kit";
 import { StatusRow, useAgentsWhileOpen } from "./Models";
 
-/** Caveman Platform, where the team is managed (state/cloud.ts HOSTED_CLOUD); the one Caveman account signs in there too. */
+/** Ferryman Platform, where the team is managed (state/cloud.ts HOSTED_CLOUD); the one Ferryman account signs in there too. */
 export const CLOUD = "https://app.caveman.so";
 
 /** The scripted world's person and plan, for someone who never signed in: also what the sidebar and Profile still read. */
@@ -36,7 +36,7 @@ export function AccountSettings({ description }: { description: string }) {
   return (
     <Page description={description}>
       <Card>
-        {/* Signed in, the row is the account's email with Sign out; signed out, "Sign in to Caveman". */}
+        {/* Signed in, the row is the account's email with Sign out; signed out, "Sign in to Ferryman". */}
         <SignInRow signOutToo />
       </Card>
       {plan.length > 0 ? (
@@ -58,13 +58,13 @@ function ScriptedAccount({ description }: { description: string }) {
       <Card>
         <SignInRow />
       </Card>
-      <Card title="Caveman account">
+      <Card title="Ferryman account">
         <SettingRow label={ME.email} description={`${ME.organization} · ${ME.role}`} />
         <SettingRow label="Plan" description={PLAN.line} under>
           <Text style={[t.row, { color: c.muted }]}>{PLAN.name}</Text>
         </SettingRow>
       </Card>
-      <Card title="Team" description="Invites, roles, SSO and domains are managed in Caveman Platform.">
+      <Card title="Team" description="Invites, roles, SSO and domains are managed in Ferryman Platform.">
         {MEMBERS.map((m) => (
           <SettingRow
             key={m.email}
@@ -81,7 +81,7 @@ function ScriptedAccount({ description }: { description: string }) {
             </View>
           </SettingRow>
         ))}
-        <SettingRow label="Manage in Caveman Platform" onPress={() => void Linking.openURL(`${CLOUD}/team`)}>
+        <SettingRow label="Manage in Ferryman Platform" onPress={() => void Linking.openURL(`${CLOUD}/team`)}>
           <Icon name="open" size={18} color={c.muted} />
         </SettingRow>
       </Card>

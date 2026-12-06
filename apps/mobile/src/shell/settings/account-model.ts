@@ -8,17 +8,17 @@ import type { AccountSummary } from "@ferryman/session-protocol";
 import { clock } from "./models-model";
 
 export interface PlanLine {
-  /** The limit as Caveman names it: `5h`, `week`, `month`. */
+  /** The limit as Ferryman names it: `5h`, `week`, `month`. */
   readonly window: string;
   /** "5 hours", "This week", "This month". */
   readonly label: string;
-  /** "58% · resets Sat 7:44 AM"; only the percent where Caveman names no reset. */
+  /** "58% · resets Sat 7:44 AM"; only the percent where Ferryman names no reset. */
   readonly words: string;
   /** Amber from 80% used, as the desktop's meter turns. */
   readonly tone: "quiet" | "warn";
 }
 
-/** The limits in the order people meet them, shortest first; one Caveman adds later follows them, as sent. */
+/** The limits in the order people meet them, shortest first; one Ferryman adds later follows them, as sent. */
 const ORDER = ["5h", "week", "month"];
 const LABELS: Record<string, string> = { "5h": "5 hours", week: "This week", month: "This month" };
 
@@ -29,7 +29,7 @@ const wholePct = (value: unknown): number | undefined =>
     : undefined;
 
 /**
- * The plan's lines, or none: no computer has answered (`account` null), this Caveman sells no plans, or the plan has
+ * The plan's lines, or none: no computer has answered (`account` null), this Ferryman sells no plans, or the plan has
  * no limits. A limit that names no percent is left out, whatever else it carries: what an older computer sent in
  * dollars is never read. `timeZone` is the device's own unless one is given.
  */
@@ -65,7 +65,7 @@ export function planLines(
     .map(({ name, used, resets }) => ({
       window: name,
       label: LABELS[name] ?? name,
-      // A reset already past is being worked out by Caveman: the next answer names the new one.
+      // A reset already past is being worked out by Ferryman: the next answer names the new one.
       words: Number.isFinite(resets)
         ? `${used}% · ${resets > now ? `resets ${clock(resets, now, timeZone)}` : "resetting now"}`
         : `${used}%`,

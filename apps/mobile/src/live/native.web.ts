@@ -22,5 +22,5 @@ export async function installCrypto(): Promise<void> {
 /** What the Mac's Allow dialog calls this device. */
 export const deviceName = () => "Phone preview";
 
-/** Opens Caveman's sign-in page in another tab. */
+/** Opens Ferryman's sign-in page in another tab. */
 export const openUrl = (url: string) => void window.open(url, "_blank", "noopener");

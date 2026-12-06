@@ -37,7 +37,7 @@ export const REVIEW_GUIDE_TIER_LABEL: Record<ReviewGuideTier, string> = {
 /**
  * A writer that cannot read a checkout (Cursor, Grok, Muse, Pi, OpenCode, Antigravity) writes a
  * larger change in one pass instead, up to ~48k tokens; past that only a writer that reads the
- * checkout (Claude, Codex, the Caveman engine) can.
+ * checkout (Claude, Codex, the Ferryman engine) can.
  */
 export const WIDE_SINGLE_PASS_DIFF_BYTES = 192 * 1024;
 

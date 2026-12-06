@@ -3,10 +3,10 @@
 // then the Chiefs, the ones you opened last first; then the chats, by project (Pinned, a folder per project, Recent)
 // or, with the hourglass lit, as the queue: T3's standard sidebar, sorted by state into shelves.
 //
-// Signed in to Caveman, it is the person's own: every chat of theirs on every computer in one list, by project, each
+// Signed in to Ferryman, it is the person's own: every chat of theirs on every computer in one list, by project, each
 // row saying where it runs as a small mark (the Mac's name, or "Cloud") with that place's one state word when it does
 // not simply run. Nothing of the scripted world's stands beside them: no scripted name, pull requests, automations or
-// Chiefs, and no Recent shelf repeating the same rows. Signed out there, the list is empty beside "Sign in to Caveman".
+// Chiefs, and no Recent shelf repeating the same rows. Signed out there, the list is empty beside "Sign in to Ferryman".
 //
 // It is drawn full
 // height behind the panel, whose sliver covers its right SIDEBAR_SLIVER points, so everything here lays out in the
@@ -122,9 +122,9 @@ function HoldMenu() {
 function You() {
   const { c, t } = useTheme();
   const me = useMe();
-  // On your own board you are your Caveman account, by its email; signed out there, nobody is named, and the one
-  // row under it says what to do ("Sign in to Caveman"), so this says only whose app it is.
-  const ME = { name: me.name || "Caveman", initial: me.initial, organization: me.organization };
+  // On your own board you are your Ferryman account, by its email; signed out there, nobody is named, and the one
+  // row under it says what to do ("Sign in to Ferryman"), so this says only whose app it is.
+  const ME = { name: me.name || "Ferryman", initial: me.initial, organization: me.organization };
   return (
     <Squish
       label={`${ME.name}: ${me.scripted ? "profile, automations and settings" : "profile and settings"}`}
@@ -336,7 +336,7 @@ function Chats({ here, folds }: { here: Here; folds: Folds }) {
   // On your own board each chat stands once, under its project: no Recent shelf repeats the rows above it.
   const sections = useMemo(() => (queue ? queueView(rows, folds, here) : projectsView(rows, folds, here, now).filter((s) => me.scripted || s.kind !== "recent")), [queue, rows, folds, here, now, me.scripted]);
   // Signed out on your own board: nothing of anybody's is listed, and the one row signs you in.
-  if (!me.scripted && !me.signedIn) return <PlaceRow icon="lock" label="Sign in to Caveman" onPress={() => (closeSidebar(), openSettings("account"))} />;
+  if (!me.scripted && !me.signedIn) return <PlaceRow icon="lock" label="Sign in to Ferryman" onPress={() => (closeSidebar(), openSettings("account"))} />;
   if (!rows.length && waiting.kind === "none") return <Text style={[t.row, { paddingLeft: TEXT_X, paddingTop: 16, color: c.muted }]}>No chats yet</Text>;
   return (
     // A switch of mode fades the list in whole; inside, only a row that is new arrives.

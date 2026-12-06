@@ -16,7 +16,7 @@ import { Icon, type IconSvgElement } from "@ferryman/ui/icons/huge";
 export { IS_MAC, isComposing, Keycap };
 
 /** In a browser tab ⌘T and ⌘W belong to the browser and never reach the page; only the desktop app gets them. */
-export const IS_DESKTOP = typeof window !== "undefined" && window.cavemanDesktop !== undefined;
+export const IS_DESKTOP = typeof window !== "undefined" && window.ferrymanDesktop !== undefined;
 /** Opens the side panel's launcher: ⌘P (Settings > Keyboard can change it). ⌘T is the window's new tab. */
 export const launchChord = (): string => chord("app.openFile");
 

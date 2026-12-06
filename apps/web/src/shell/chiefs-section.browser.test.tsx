@@ -301,7 +301,7 @@ test("Hide Chiefs folds the list on this device: it stays folded when the app op
   // The heading and its keys stay, to make one or show them again.
   await expect.element(chiefs().getByRole("heading", { name: "Chiefs" })).toBeVisible();
   await expect.element(chiefs().getByRole("button", { name: "New Chief" })).toBeVisible();
-  expect(localStorage.getItem("caveman.sidebarChiefsFolded")).toBe("1");
+  expect(localStorage.getItem("ferryman.sidebarChiefsFolded")).toBe("1");
 
   await unmount();
   await mountApp("/new", fixture(), {}, { keepStorage: true });
@@ -312,5 +312,5 @@ test("Hide Chiefs folds the list on this device: it stays folded when the app op
   await userEvent.click(page.getByRole("menuitem", { name: "Show Chiefs" }));
   await expect.element(chiefRow("Carl")).toBeVisible();
   await expect.element(chiefRow("Ada")).toBeVisible();
-  expect(localStorage.getItem("caveman.sidebarChiefsFolded")).toBe("0");
+  expect(localStorage.getItem("ferryman.sidebarChiefsFolded")).toBe("0");
 });

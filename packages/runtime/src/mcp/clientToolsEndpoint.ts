@@ -1,6 +1,6 @@
 // The `client` MCP server (platform CONTRACT §3.5): the custom tools a thread's agent file declares, served at
 // /mcp/client to that thread only, on its runtime MCP credential. Every engine attaches it like the runtime's own
-// server, so Claude Agent, Codex and the Caveman engine see the same tools. A call is a ClientTools ask the
+// server, so Claude Agent, Codex and the Ferryman engine see the same tools. A call is a ClientTools ask the
 // session's driver answers (the person here, an `answer` mail on a Cloud computer); the answer is the tool's result.
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -31,7 +31,7 @@ export const layerRoute = Layer.unwrap(
         const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
         const invocation = token === "" ? undefined : yield* registry.resolve(token);
         const threadId = invocation?.thread?.threadId;
-        if (threadId === undefined) return json({ error: "invalid_mcp_credential", message: "A thread's Caveman Code MCP credential is required." }, 401);
+        if (threadId === undefined) return json({ error: "invalid_mcp_credential", message: "A thread's Ferryman Code MCP credential is required." }, 401);
         const body = yield* Effect.option(request.json);
         if (Option.isNone(body)) return json(rpcError(null, -32700, "the body is not JSON"), 400);
         const answer = yield* handleClientMcp(tools, threadId, body.value);

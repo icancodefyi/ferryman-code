@@ -13,7 +13,7 @@ import * as script from "./script";
 
 // The script starts with the app, not with a screen: a chat at work keeps working whatever is open.
 script.ensureScript();
-// So does the person's own board, once someone has signed in to Caveman here (live/link.ts, loaded only then).
+// So does the person's own board, once someone has signed in to Ferryman here (live/link.ts, loaded only then).
 if (isLive()) void import("../live/link").then((link) => link.refresh());
 
 const actions = {

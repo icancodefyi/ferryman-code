@@ -9,7 +9,7 @@ import type { TelemetryChoice } from "../state/desktop.ts";
  * then the desktop holds crash reports in memory. Turn off stops all of it.
  */
 export function UsageNotice() {
-  const telemetry = window.cavemanDesktop?.telemetry;
+  const telemetry = window.ferrymanDesktop?.telemetry;
   const [choice, setChoice] = useState<TelemetryChoice | null>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {

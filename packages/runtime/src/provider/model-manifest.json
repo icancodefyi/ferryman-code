@@ -4,7 +4,7 @@
   "compatibility": [
     {
       "driver": "codex",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=0.159.0",
       "ranges": [
         { "range": ">=0.156.0", "status": "supported" },
@@ -14,7 +14,7 @@
     },
     {
       "driver": "claudeAgent",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=2.1.281",
       "ranges": [
         { "range": ">=2.1.281", "status": "supported" },
@@ -24,7 +24,7 @@
     },
     {
       "driver": "cursor",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=2026.05.09",
       "ranges": [
         { "range": ">=2026.05.09", "status": "supported" },
@@ -33,7 +33,7 @@
     },
     {
       "driver": "opencode",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=2.0.18",
       "ranges": [
         { "range": ">=2.0.18", "status": "supported" },
@@ -44,7 +44,7 @@
     },
     {
       "driver": "muse",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=1.4.2",
       "ranges": [
         { "range": ">=1.4.2", "status": "supported" },
@@ -53,7 +53,7 @@
     },
     {
       "driver": "grok",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=1.0.13",
       "ranges": [
         { "range": ">=1.0.13", "status": "supported" },
@@ -62,7 +62,7 @@
     },
     {
       "driver": "pi",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": ">=1.0.0",
       "ranges": [
         { "range": ">=0.80.5", "status": "supported" },
@@ -71,7 +71,7 @@
     },
     {
       "driver": "antigravity",
-      "cavemanCodeRange": ">=0.0.0",
+      "ferrymanCodeRange": ">=0.0.0",
       "recommendedRange": "=1.4.1",
       "ranges": [
         { "range": "=1.4.1", "status": "supported" },

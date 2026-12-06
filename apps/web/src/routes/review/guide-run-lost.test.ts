@@ -125,7 +125,7 @@ test("a guide run the runtime dropped on a restart is offered again, and none st
   let page = await open();
   await flush();
   expect(host.presses).toHaveLength(1);
-  expect(page.host.textContent).toContain("Caveman is reading the change…");
+  expect(page.host.textContent).toContain("Ferryman is reading the change…");
 
   // The runtime restarts mid-run; the poll's next read finds no guide, no run and no failure.
   host.restart();
@@ -145,7 +145,7 @@ test("a guide run the runtime dropped on a restart is offered again, and none st
 
   await press(buttons(page.host, "Try again")[0]);
   expect(host.presses).toHaveLength(2);
-  expect(page.host.textContent).toContain("Caveman is reading the change…");
+  expect(page.host.textContent).toContain("Ferryman is reading the change…");
 });
 
 test("the tour a long change's chat TL;DR waits for, dropped on a restart, is offered again", async () => {
@@ -164,7 +164,7 @@ test("the tour a long change's chat TL;DR waits for, dropped on a restart, is of
   );
   await flush();
   expect(host.presses).toHaveLength(1);
-  expect(page.host.textContent).toContain("Caveman is reading the change…");
+  expect(page.host.textContent).toContain("Ferryman is reading the change…");
 
   host.restart();
   await act(() => vi.advanceTimersByTimeAsync(2500));
@@ -197,5 +197,5 @@ test("a guide run that never started, read again later, still says why it did no
 
   await press(buttons(page.host, "Try again")[0]);
   expect(host.presses).toHaveLength(2);
-  expect(page.host.textContent).toContain("Caveman is reading the change…");
+  expect(page.host.textContent).toContain("Ferryman is reading the change…");
 });

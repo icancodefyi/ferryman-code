@@ -14,7 +14,7 @@ export const layerReaderDatabase = Layer.unwrap(
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "caveman-routing-" });
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "ferryman-routing-" });
     return Sqlite.layerFromPath(path.join(directory, "state.sqlite"));
   }),
 ).pipe(Layer.provide(NodeServices.layer));

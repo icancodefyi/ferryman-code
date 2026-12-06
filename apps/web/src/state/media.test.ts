@@ -8,9 +8,9 @@ import type { RuntimeContextValue } from "./runtime.tsx";
 test("where an image's bytes come from", () => {
   expect(mediaRef("/Users/me/shot.png")).toEqual({ kind: "file", path: "/Users/me/shot.png" });
   // An attached image too large to come with its message: read by its store id.
-  expect(mediaRef("caveman-attachment:caveman-t-1-png")).toEqual({ kind: "attachment", id: "caveman-t-1-png" });
-  expect(mediaRef("caveman-attachment:")).toBeNull();
-  expect(mediaName("caveman-attachment:caveman-t-1-png", "shot.png")).toBe("shot.png");
+  expect(mediaRef("ferryman-attachment:ferryman-t-1-png")).toEqual({ kind: "attachment", id: "ferryman-t-1-png" });
+  expect(mediaRef("ferryman-attachment:")).toBeNull();
+  expect(mediaName("ferryman-attachment:ferryman-t-1-png", "shot.png")).toBe("shot.png");
   expect(mediaRef("<~/shots/a b.png>")).toEqual({ kind: "file", path: "~/shots/a b.png" });
   expect(mediaRef("shots/after%20fix.png")).toEqual({ kind: "file", path: "shots/after fix.png" });
   expect(mediaRef("100%.png")).toEqual({ kind: "file", path: "100%.png" });
@@ -163,7 +163,7 @@ const bytesOf = async (blob: Blob) => [...new Uint8Array(await blob.arrayBuffer(
 test("a web image its host lets the page fetch comes from the page", async () => {
   const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(new Uint8Array(PNG), { headers: { "content-type": "image/png" } }));
   const read = vi.fn();
-  vi.stubGlobal("window", { cavemanDesktop: { media: { read } } });
+  vi.stubGlobal("window", { ferrymanDesktop: { media: { read } } });
   expect(await bytesOf(await imageBlob(null, "https://example.com/a.png", null, "item"))).toEqual(PNG);
   expect(fetch).toHaveBeenCalledWith("https://example.com/a.png", { referrerPolicy: "no-referrer" });
   expect(read).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ test("a web image its host lets the page fetch comes from the page", async () =>
 test("a web image the page can't fetch (CORS, CSP) is read by the desktop, so Copy and Save work on it", async () => {
   vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
   const read = vi.fn().mockResolvedValue({ status: 200, mimeType: "image/png", data: new Uint8Array(PNG) });
-  vi.stubGlobal("window", { cavemanDesktop: { media: { read } } });
+  vi.stubGlobal("window", { ferrymanDesktop: { media: { read } } });
   const blob = await imageBlob(null, "http://example.com/a.png", null, "item");
   expect(read).toHaveBeenCalledWith("http://example.com/a.png");
   expect(blob.type).toBe("image/png");
@@ -181,9 +181,9 @@ test("a web image the page can't fetch (CORS, CSP) is read by the desktop, so Co
 
 test("a web image nobody can read rejects, with the host's status when there is one", async () => {
   vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
-  vi.stubGlobal("window", { cavemanDesktop: { media: { read: vi.fn().mockResolvedValue({ status: 404, mimeType: "text/html", data: new Uint8Array() }) } } });
+  vi.stubGlobal("window", { ferrymanDesktop: { media: { read: vi.fn().mockResolvedValue({ status: 404, mimeType: "text/html", data: new Uint8Array() }) } } });
   await expect(imageBlob(null, "https://example.com/gone.png", null, "item")).rejects.toThrow("(404)");
-  vi.stubGlobal("window", { cavemanDesktop: { media: { read: vi.fn().mockResolvedValue(null) } } });
+  vi.stubGlobal("window", { ferrymanDesktop: { media: { read: vi.fn().mockResolvedValue(null) } } });
   await expect(imageBlob(null, "https://example.com/a.png", null, "item")).rejects.toThrow(/connection/);
   // A browser has no desktop to ask.
   vi.stubGlobal("window", {});
@@ -193,6 +193,6 @@ test("a web image nobody can read rejects, with the host's status when there is 
 test("a large attached image's bytes come from attachment.read, by its id", async () => {
   const call = vi.fn().mockResolvedValue({ mime_type: "image/png", data: btoa(String.fromCharCode(...PNG)), size: PNG.length });
   const client = { call } as unknown as Parameters<typeof imageBlob>[0];
-  expect(await bytesOf(await imageBlob(client, "caveman-attachment:caveman-t-2-png", "ws1", "item"))).toEqual(PNG);
-  expect(call).toHaveBeenCalledWith("attachment.read", { workspace_id: "ws1", attachment_id: "caveman-t-2-png" });
+  expect(await bytesOf(await imageBlob(client, "ferryman-attachment:ferryman-t-2-png", "ws1", "item"))).toEqual(PNG);
+  expect(call).toHaveBeenCalledWith("attachment.read", { workspace_id: "ws1", attachment_id: "ferryman-t-2-png" });
 });

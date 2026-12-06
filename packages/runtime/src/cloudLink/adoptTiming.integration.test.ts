@@ -3,7 +3,7 @@
 // each with its own work-in-progress bundle. The person moves it to a Cloud computer: a runtime process of its own
 // (chaos.runtime.ts) with git and the CLI in a tools container (a tools exec server over a socket), Cloud's git
 // proxy over `git http-backend`. The computer's log line for the adopt says each step's milliseconds; they are
-// printed, and written to CAVEMAN_ADOPT_RESULTS when set. The work in progress always goes in as one pack; the
+// printed, and written to FERRYMAN_ADOPT_RESULTS when set. The work in progress always goes in as one pack; the
 // budgets (the adopt, and the move from the person's ask to the chat continuing there) are judged up to a load of
 // MAX_LOAD per core, past which the timings measure the machine.
 import { spawn, type ChildProcess } from "node:child_process";
@@ -30,10 +30,10 @@ const MAX_LOAD = 3.5;
 /**
  * A chat like the one measured on the real stack (docs/ §7.13): 8 segments, a
  * small repository, a new computer whose checkout is still empty, and Cloud a round trip away. FAR_MS is that round
- * trip (CAVEMAN_ADOPT_FAR_MS, 25): each request to the stand-in Cloud, the git proxy's too, waits that long.
+ * trip (FERRYMAN_ADOPT_FAR_MS, 25): each request to the stand-in Cloud, the git proxy's too, waits that long.
  */
 const FAR_TURNS = 4;
-const FAR_MS = Number(process.env.CAVEMAN_ADOPT_FAR_MS ?? 25);
+const FAR_MS = Number(process.env.FERRYMAN_ADOPT_FAR_MS ?? 25);
 /**
  * That adopt, clone included. On an idle machine it is well under a second; the budget leaves the room ADOPT_BUDGET_MS
  * does, for a loaded one. What keeps the clone beside the copy's download is the test after this one, not the clock.
@@ -81,8 +81,8 @@ async function world(options: { readonly turns: number; readonly emptyCheckout?:
   fs.writeFileSync(path.join(seed, "README.md"), "widgets\n");
   // A setup that counts its runs in the checkout, in a file git ignores (so no copy carries it).
   if (options.setup) {
-    fs.mkdirSync(path.join(seed, ".caveman"));
-    fs.writeFileSync(path.join(seed, ".caveman/computer.toml"), '[setup]\nrun = ["echo ran >> setup-ran.txt"]\n');
+    fs.mkdirSync(path.join(seed, ".ferryman"));
+    fs.writeFileSync(path.join(seed, ".ferryman/computer.toml"), '[setup]\nrun = ["echo ran >> setup-ran.txt"]\n');
     fs.writeFileSync(path.join(seed, ".gitignore"), "setup-ran.txt\n");
   }
   git(seed, "add", ".");
@@ -134,11 +134,11 @@ async function world(options: { readonly turns: number; readonly emptyCheckout?:
       CHAOS_OUT: out,
       CHAOS_ROLE: "cloud",
       CHAOS_PARENT: String(process.pid),
-      CAVEMAN_CLOUD_LINK_DIR: linkDir,
-      CAVEMAN_WORKSPACE_ROOT: checkout,
-      CAVEMAN_RUNTIME_TOOLS_ADDRESS: socket,
+      FERRYMAN_CLOUD_LINK_DIR: linkDir,
+      FERRYMAN_WORKSPACE_ROOT: checkout,
+      FERRYMAN_RUNTIME_TOOLS_ADDRESS: socket,
       CLAUDE_CONFIG_DIR: path.join(root, "claude"),
-      ...(options.warm ? { CAVEMAN_RUNTIME_LINK_WAIT: "1" } : {}),
+      ...(options.warm ? { FERRYMAN_RUNTIME_LINK_WAIT: "1" } : {}),
     },
     stdio: ["ignore", logFd, logFd],
   });
@@ -222,7 +222,7 @@ test.skipIf(process.platform === "win32")(`a Cloud computer adopts a chat of ${T
   const load = Math.max(loadBefore, loadPerCore());
   const result = { turns: TURNS, segments: timings.segments, adopt_ms: timings.total, steps: timings.steps, move_ms: moved, load_per_core: Number(load.toFixed(2)), cpus: os.cpus().length };
   console.log(`adopt timing: ${JSON.stringify(result)}`);
-  if (process.env.CAVEMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.CAVEMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
+  if (process.env.FERRYMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.FERRYMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
   // The adopted chat is whole: every turn's file is in the box's checkout, as the Mac left it.
   for (let turn = 1; turn <= TURNS; turn++) expect(fs.readFileSync(path.join(checkout, `file-${turn}.txt`), "utf8")).toBe(fs.readFileSync(path.join(worktree, `file-${turn}.txt`), "utf8"));
   expect(timings.segments).toBeGreaterThanOrEqual(segments);
@@ -257,7 +257,7 @@ test.skipIf(process.platform === "win32")(`a new Cloud computer, its checkout st
   const load = Math.max(loadBefore, loadPerCore());
   const result = { far_ms: FAR_MS, clone: true, turns: FAR_TURNS, segments: timings.segments, adopt_ms: timings.total, steps: timings.steps, move_ms: moved, load_per_core: Number(load.toFixed(2)), cpus: os.cpus().length };
   console.log(`adopt timing: ${JSON.stringify(result)}`);
-  if (process.env.CAVEMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.CAVEMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
+  if (process.env.FERRYMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.FERRYMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
   expect(timings.segments).toBeGreaterThanOrEqual(segments);
   expect(git(checkout, "remote", "get-url", "origin").trim()).toBe("https://github.com/acme/widgets.git");
   for (let turn = 1; turn <= FAR_TURNS; turn++) expect(fs.readFileSync(path.join(checkout, `file-${turn}.txt`), "utf8")).toBe(fs.readFileSync(path.join(worktree, `file-${turn}.txt`), "utf8"));
@@ -304,7 +304,7 @@ const stagedIn = (stateDir: string) => {
   if (!fs.existsSync(path.join(mirror, "HEAD"))) return { bundles: [] as Array<string>, refs: [] as Array<string> };
   return {
     bundles: fs.readdirSync(mirror).filter((file) => /^fetch-.+\.bundle$/.test(file)),
-    refs: git(mirror, "for-each-ref", "--format=%(refname)", "refs/caveman/fetch").split("\n").filter((ref) => ref !== ""),
+    refs: git(mirror, "for-each-ref", "--format=%(refname)", "refs/ferryman/fetch").split("\n").filter((ref) => ref !== ""),
   };
 };
 /** The computer's own runtime in the stand-in Cloud. */
@@ -398,7 +398,7 @@ test.skipIf(process.platform === "win32")("a warm Cloud computer claimed for the
   const load = Math.max(loadBefore, loadPerCore());
   const result = { warm: true, turns: TURNS, linked_ms: linked, adopt_ms: timings.total, steps: timings.steps, move_ms: moved, load_per_core: Number(load.toFixed(2)) };
   console.log(`adopt timing: ${JSON.stringify(result)}`);
-  if (process.env.CAVEMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.CAVEMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
+  if (process.env.FERRYMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.FERRYMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
   for (let turn = 1; turn <= TURNS; turn++) expect(fs.readFileSync(path.join(checkout, `file-${turn}.txt`), "utf8")).toBe(fs.readFileSync(path.join(worktree, `file-${turn}.txt`), "utf8"));
   if (load > MAX_LOAD) return context.skip(`the machine is overloaded (load per core ${load.toFixed(2)} > ${MAX_LOAD}): timings printed, budgets not judged`);
   expect(linked).toBeLessThan(1_500);
@@ -422,7 +422,7 @@ test.skipIf(process.platform === "win32")("a move handed to a warm Cloud compute
   const load = Math.max(loadBefore, loadPerCore());
   const result = { warm: true, handed_before_link: true, link_to_adopt_start_ms: adoptStart - linkOn, adopt_ms: timings.total, load_per_core: Number(load.toFixed(2)) };
   console.log(`adopt timing: ${JSON.stringify(result)}`);
-  if (process.env.CAVEMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.CAVEMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
+  if (process.env.FERRYMAN_ADOPT_RESULTS) fs.appendFileSync(process.env.FERRYMAN_ADOPT_RESULTS, `${JSON.stringify(result)}\n`);
   expect(fs.readFileSync(logFile, "utf8")).toContain("Claimed: the Cloud identity arrived");
   if (load > MAX_LOAD) return context.skip(`the machine is overloaded (load per core ${load.toFixed(2)} > ${MAX_LOAD}): timings printed, budgets not judged`);
   expect(adoptStart - linkOn).toBeLessThan(LINK_TO_ADOPT_MS);

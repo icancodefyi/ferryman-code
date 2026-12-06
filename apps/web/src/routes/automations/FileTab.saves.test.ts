@@ -10,7 +10,7 @@ import { FileTab } from "./FileTab.tsx";
 import { SCHEMA_LINE } from "./model.ts";
 import type { Automation } from "./model.ts";
 
-const PATH = ".caveman/local/automations/nightly.yaml";
+const PATH = ".ferryman/local/automations/nightly.yaml";
 const nightly = {
   id: "file:p1:me:nightly",
   path: PATH,

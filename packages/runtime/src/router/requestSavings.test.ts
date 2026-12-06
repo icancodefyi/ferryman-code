@@ -12,8 +12,8 @@ let file: string;
 let readRequestSavings: ReturnType<typeof makeRequestSavingsReader>;
 beforeEach(() => {
   readRequestSavings = makeRequestSavingsReader();
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-savings-"));
-  file = path.join(dir, "caveman.db");
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-savings-"));
+  file = path.join(dir, "ferryman.db");
 });
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 

@@ -1,14 +1,14 @@
 # @ferryman/bug-report
 
-Problem reports for every Caveman client: the one-button "Report a problem"
-in the Caveman Code app, and in the `caveman-code` CLI. It covers the
+Problem reports for every Ferryman client: the one-button "Report a problem"
+in the Ferryman Code app, and in the `ferryman-code` CLI. It covers the
 redaction that runs before anything leaves the computer, the error signature
 Cloud groups reports by, the bounded log bundle, and the outbox that holds a
-report until Caveman Cloud takes it.
+report until Ferryman Cloud takes it.
 
 It has no dependencies (Node built-ins only), no UI and no auth. The client
 brings those: its own preview, its own sign-in, its own HTTP call. The app's
-spec is `docs/`, and Caveman Cloud owns the wire
+spec is `docs/`, and Ferryman Cloud owns the wire
 contract.
 
 ## Two entry points
@@ -42,7 +42,7 @@ The rules every client keeps:
 - POST `BUG_REPORT_ROUTE` as multipart in this order: `report` (the payload as
   JSON) first, then `logs` (`application/gzip`) and `screenshot`
   (`image/png`). Cloud answers 400 to any other order. Only over HTTPS, on the
-  person's Caveman sign-in.
+  person's Ferryman sign-in.
 - Mark logs that hold transcripts or file contents `code: true`. They go only
   when the person turns on code for that report.
 - Changing a rule means bumping `REDACTION_VERSION` and adding a test in
@@ -51,17 +51,17 @@ The rules every client keeps:
 The app's runtime sender (`packages/runtime/src/bugReports/sender.ts`) shows
 the retries, sign-in waits and status calls.
 
-## Getting it into `caveman-code`
+## Getting it into `ferryman-code`
 
-`caveman-code` installs with npm, which can't read this repository's pnpm
+`ferryman-code` installs with npm, which can't read this repository's pnpm
 workspace. It takes a packed copy built to plain JavaScript, the same way
-this app vendors `@pebble-agent/protocol` from `caveman-agent-sdk`:
+this app vendors `@pebble-agent/protocol` from `ferryman-agent-sdk`:
 
 ```sh
-# in caveman-code
+# in ferryman-code
 pnpm --filter @ferryman/bug-report pack --pack-destination <somewhere>
-# in caveman-code: vendor the .tgz and depend on it
-#   "@ferryman/bug-report": "file:vendor/caveman-app-bug-report-<rev>.tgz"
+# in ferryman-code: vendor the .tgz and depend on it
+#   "@ferryman/bug-report": "file:vendor/ferryman-app-bug-report-<rev>.tgz"
 ```
 
 The pack builds `dist/` first (`prepack`), and its `exports` point at `dist`

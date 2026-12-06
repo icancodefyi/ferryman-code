@@ -2,7 +2,7 @@
 // feed on 127.0.0.1, laid out as download.caveman.so is (code/mac/latest-mac.yml and the zips beside it,
 // code/nightly/mac/... for Nightly), so a build made without --release can update against it:
 //   node apps/desktop/scripts/mock-update-server.mjs <root> [port]
-//   CAVEMAN_UPDATE_FEED_URL=http://127.0.0.1:<port>/code/mac open "Relay.app"
+//   FERRYMAN_UPDATE_FEED_URL=http://127.0.0.1:<port>/code/mac open "Ferryman.app"
 // Only files inside the root, after symlinks, are served; anything else is a 404.
 import { createReadStream, realpathSync, statSync } from "node:fs";
 import { createServer } from "node:http";

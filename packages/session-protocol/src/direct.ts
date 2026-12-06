@@ -1,4 +1,4 @@
-// The direct path to a laptop's runtime (DESIGN S14). A device reaches a laptop through Caveman Cloud's relay; once
+// The direct path to a laptop's runtime (DESIGN S14). A device reaches a laptop through Ferryman Cloud's relay; once
 // that connection is open (and, on a laptop, its device allowed), this client asks the runtime over it for a WebRTC
 // data channel, with STUN only (no TURN: the relay is the fallback), and runs a second Session Protocol connection
 // over the channel. While the channel is up, calls and subscriptions go over it; when it drops, they go back to the
@@ -24,7 +24,7 @@
 //
 // Signaling (direct.offer, direct.candidate) goes only over the relay connection, after its handshake (device
 // approval), and the runtime runs the same handshake again on the channel. The channel's DTLS fingerprint comes from
-// that signaling, so Caveman Cloud carries SDP and candidates and nothing else new.
+// that signaling, so Ferryman Cloud carries SDP and candidates and nothing else new.
 import {
   CallNotSent,
   CallTimeout,
@@ -273,7 +273,7 @@ interface Sub {
 }
 
 /**
- * A Session Protocol client that reaches its runtime through `url` (Caveman Cloud's relay) and, where the runtime
+ * A Session Protocol client that reaches its runtime through `url` (Ferryman Cloud's relay) and, where the runtime
  * offers one, over a direct WebRTC data channel too (see the top of this file). Same arguments as `connect`.
  */
 export function connectDirect(

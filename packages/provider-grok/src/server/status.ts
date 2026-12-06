@@ -93,7 +93,7 @@ export function buildInitialGrokProviderSnapshot(
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Grok is disabled in Caveman Code settings.",
+          message: "Grok is disabled in Ferryman Code settings.",
         },
       });
     }
@@ -399,7 +399,7 @@ const discoverGrokMetadataViaAcpInitialize = (
       grokSettings,
       environment,
       cwd: process.cwd(),
-      clientInfo: { name: "caveman-code-provider-probe", version: "0.0.0" },
+      clientInfo: { name: "ferryman-code-provider-probe", version: "0.0.0" },
     });
     const initialized = yield* acp.initialize();
     return {
@@ -431,7 +431,7 @@ export const checkGrokProviderStatus = Effect.fn("checkGrokProviderStatus")(func
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Grok is disabled in Caveman Code settings.",
+        message: "Grok is disabled in Ferryman Code settings.",
       },
     });
   }

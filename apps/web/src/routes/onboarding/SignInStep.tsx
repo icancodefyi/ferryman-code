@@ -1,4 +1,4 @@
-// 1. Sign in (required): a new account or the one you have, by email, GitHub or Google through Caveman Cloud's device
+// 1. Sign in (required): a new account or the one you have, by email, GitHub or Google through Ferryman Cloud's device
 // flow, the telemetry disclosure the spec asks for, then the account, GitHub as this computer sees it, and the plan.
 // docs/ "1. Sign in".
 
@@ -63,7 +63,7 @@ export function SignInStep({ onNext, onSkip }: { onNext: () => void; onSkip?: ((
     );
   // The disclosure waits for the status too: shown, then replaced by the signed-in page, would count as seen unread.
   const foot = status ? <Disclosure onSkip={onSkip} /> : null;
-  // The Terms of the Cloud this signs in to (a company's own, or Caveman's). A new account agrees to Caveman Cloud's
+  // The Terms of the Cloud this signs in to (a company's own, or Ferryman's). A new account agrees to Ferryman Cloud's
   // Free notice on Cloud's own page, never from here.
   const legal = cloudOrigin(status?.cloud_url);
   const signup = intent === "signup";
@@ -76,8 +76,8 @@ export function SignInStep({ onNext, onSkip }: { onNext: () => void; onSkip?: ((
         title={signup ? "Finish signing up in your browser" : "Finish in your browser"}
         desc={
           signup
-            ? "Caveman's sign-in page is open in your browser. Make your account there and approve this computer; this window moves on by itself."
-            : "Caveman's sign-in page is open in your browser. Approve this computer there and this window moves on by itself."
+            ? "Ferryman's sign-in page is open in your browser. Make your account there and approve this computer; this window moves on by itself."
+            : "Ferryman's sign-in page is open in your browser. Approve this computer there and this window moves on by itself."
         }
         foot={foot}
       >
@@ -123,11 +123,11 @@ export function SignInStep({ onNext, onSkip }: { onNext: () => void; onSkip?: ((
       {/* The first run shows from the first paint; the ways in wait for this computer's runtime, which says so. */}
       {status || link.open ? null : (
         <p role="status" className="mt-3 text-[12.5px]">
-          <Working text={link.openedOnce ? "Reconnecting to Relay…" : "Starting Relay…"} />
+          <Working text={link.openedOnce ? "Reconnecting to Ferryman…" : "Starting Ferryman…"} />
         </p>
       )}
       <p className="mt-5 text-[13px] text-muted-foreground">
-        {signup ? "Already have an account? " : "New to Relay? "}
+        {signup ? "Already have an account? " : "New to Ferryman? "}
         <button type="button" className={LINK} onClick={() => setIntent(signup ? "signin" : "signup")}>
           {signup ? "Sign in" : "Create an account"}
         </button>
@@ -161,7 +161,7 @@ function Split({ title, desc, children, foot }: { title: string; desc: string; c
         <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-6 md:max-w-[540px] lg:px-11">
           <div className="flex items-center gap-2.5 text-foreground">
             <FlameMark size={24} mono />
-            <span className="text-[20px] font-medium tracking-[-0.02em]">Relay</span>
+            <span className="text-[20px] font-medium tracking-[-0.02em]">Ferryman Code</span>
           </div>
           <div key={title} className="mt-12 animate-in fade-in duration-200 ease-snap">
             <h1 tabIndex={-1} className="max-w-[440px] text-balance text-[44px] font-medium leading-[1.06] tracking-[-0.03em] outline-none">
@@ -190,7 +190,7 @@ function Problem({ text, action }: { text: string; action?: ReactNode }) {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** The origin of the Cloud a sign-in goes to: Settings' cloud_url, else Caveman's hosted Cloud. */
+/** The origin of the Cloud a sign-in goes to: Settings' cloud_url, else Ferryman's hosted Cloud. */
 const cloudOrigin = (cloudUrl: string | undefined) => {
   try {
     return new URL(cloudUrl ?? HOSTED_CLOUD).origin;
@@ -199,7 +199,7 @@ const cloudOrigin = (cloudUrl: string | undefined) => {
   }
 };
 
-/** Email in place: the address typed here prefills Caveman Cloud's form, where the password stays. */
+/** Email in place: the address typed here prefills Ferryman Cloud's form, where the password stays. */
 function EmailWay({ disabled, onContinue }: { disabled: boolean; onContinue: (email: string) => void }) {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -259,7 +259,7 @@ function SignedIn({
   account: NonNullable<CloudStatus["account"]>;
   fresh: boolean;
   onNext: () => void;
-  /** Why this computer is not registered with Caveman (Remote control is off); Continue stays signed in. */
+  /** Why this computer is not registered with Ferryman (Remote control is off); Continue stays signed in. */
   problem: string | null;
   busy: boolean;
   onRetry: () => void;
@@ -277,8 +277,8 @@ function SignedIn({
       title={gift ? `${name ? `${name}, a` : "A"} month of ${plan ?? "Pro"} is yours` : name ? `${hello}, ${name}` : hello}
       desc={
         gift?.from
-          ? `${gift.from} gave it to you. Next, Relay looks at what's already on this computer.`
-          : "Next, Relay looks at what's already on this computer, so you start with the tools you have."
+          ? `${gift.from} gave it to you. Next, Ferryman looks at what's already on this computer.`
+          : "Next, Ferryman looks at what's already on this computer, so you start with the tools you have."
       }
       foot={
         <>
@@ -305,7 +305,7 @@ function SignedIn({
         ) : null}
       </Card>
       {gift ? <p className="mx-[15px] mt-2 text-[12px] leading-[18px] text-[hsl(var(--subtle-foreground))]">{gift.line}</p> : null}
-      {/* The account stays: Continue (below) goes on signed in with Remote control off, Try again asks Caveman again. */}
+      {/* The account stays: Continue (below) goes on signed in with Remote control off, Try again asks Ferryman again. */}
       {problem ? (
         <Problem
           text={problem}
@@ -322,7 +322,7 @@ function SignedIn({
 
 /** the spec's disclosure, in one line with its switch; the desktop sends nothing before this shows (welcome_shown). */
 function Disclosure({ onSkip }: { onSkip?: (() => void) | undefined }) {
-  const telemetry = window.cavemanDesktop?.telemetry;
+  const telemetry = window.ferrymanDesktop?.telemetry;
   const [choice, setChoice] = useState<TelemetryChoice | null>(null);
   useEffect(() => {
     void telemetry?.choice().then(setChoice);
@@ -338,9 +338,9 @@ function Disclosure({ onSkip }: { onSkip?: (() => void) | undefined }) {
       {choice ? (
         <span>
           {choice.envOff
-            ? "Usage counts are off on this computer (DO_NOT_TRACK or CAVEMAN_TELEMETRY)."
+            ? "Usage counts are off on this computer (DO_NOT_TRACK or FERRYMAN_TELEMETRY)."
             : on
-              ? "Relay sends which first-run steps you reach, how each turn went (engine, model, timings, counts) and crash reports (the error and its stack, secrets and your home folder taken out), with an anonymous install id. Never code or prompts."
+              ? "Ferryman sends which first-run steps you reach, how each turn went (engine, model, timings, counts) and crash reports (the error and its stack, secrets and your home folder taken out), with an anonymous install id. Never code or prompts."
               : "Usage counts are off."}{" "}
           {choice.envOff ? null : (
             <button type="button" className="text-muted-foreground underline-offset-2 outline-none transition-colors duration-75 hover:text-foreground focus-visible:underline" onClick={() => void telemetry?.set(!on).then((next) => next && setChoice(next))}>

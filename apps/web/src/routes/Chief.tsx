@@ -100,11 +100,11 @@ import { MacStep } from "../shell/NeedsMac.tsx";
 import { SidebarMenuButton } from "../shell/SidebarToggle.tsx";
 import { Glyph } from "@ferryman/ui/icons/Glyph";
 
-const SEEN_KEY = "caveman.chief.seen";
+const SEEN_KEY = "ferryman.chief.seen";
 /** A quiet stretch that earns the next message its own time stamp, as iMessage's do. */
 const STAMP_GAP = 15 * 60_000;
-const SPLIT_KEY = "caveman.chief.split";
-const CLOSED_KEY = "caveman.chief.closed";
+const SPLIT_KEY = "ferryman.chief.split";
+const CLOSED_KEY = "ferryman.chief.closed";
 
 /**
  * The Chief: its conversation and its box, and beside them its own side panel, which always holds its Work (the
@@ -558,7 +558,7 @@ function ChiefPane({
   // left off (the last time you left this Chief's page, read once as it opens so the line stays put while you read).
   const prefix = workKey(profile);
   // Known once the Chief is: read before its profile came, a named Chief's place was the home one's.
-  const readKey = chief.status === "ready" ? `caveman.chief.read.${profile?.id ?? "home"}` : null;
+  const readKey = chief.status === "ready" ? `ferryman.chief.read.${profile?.id ?? "home"}` : null;
   const readAts = useRef(new Map<string, string | null>());
   if (readKey !== null && !readAts.current.has(readKey))
     readAts.current.set(readKey, localStorage.getItem(readKey));
@@ -692,7 +692,7 @@ function ChiefPane({
     body = (
       <Centered>
         <EmptyState pose="sleeping" title="No Chief on this runtime yet">
-          Update Relay to turn it on. The board on the right already shows every chat.
+          Update Ferryman to turn it on. The board on the right already shows every chat.
         </EmptyState>
       </Centered>
     );
@@ -772,13 +772,13 @@ function ChiefPane({
             <Transcript
               items={shown}
               historyVersion={historyVersion}
-              engine="caveman"
+              engine="ferryman"
               engineLabel="Chief"
-              engineIsCaveman
+              engineIsFerryman
               {...(speaker ? { speaker } : {})}
               running={view?.running ?? false}
               onAnswer={() => undefined}
-              cavemanVersion={null}
+              ferrymanVersion={null}
               sessionId={ws.session_id}
               toolCards={(tools) =>
                 tools.every(isChiefTool) ? <ChiefToolCards tools={tools} /> : null
@@ -1619,7 +1619,7 @@ function ChiefElsewhere() {
       >
         {mac
           ? "This tab is talking to a Cloud computer, which has no Chief."
-          : "This tab is talking to a Cloud computer, which has no Chief. Open Relay on your Mac to start it."}
+          : "This tab is talking to a Cloud computer, which has no Chief. Open Ferryman on your Mac to start it."}
       </EmptyState>
     </Centered>
   );

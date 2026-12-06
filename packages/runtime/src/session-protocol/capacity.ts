@@ -180,7 +180,7 @@ export async function chatsMemoryBytes(socket: string | undefined): Promise<numb
 }
 
 /**
- * The computer's memory: what the computers service says (CAVEMAN_COMPUTER_MEMORY_GIB, beside CAVEMAN_COMPUTER_CPUS),
+ * The computer's memory: what the computers service says (FERRYMAN_COMPUTER_MEMORY_GIB, beside FERRYMAN_COMPUTER_CPUS),
  * else the tools container's own limit (its cgroup; the runtime container's is not the computer's size), else the
  * machine's.
  */
@@ -188,7 +188,7 @@ export async function computerMemoryBytes(
   env: NodeJS.ProcessEnv,
   socket: string | undefined,
 ): Promise<number> {
-  const said = Number(env.CAVEMAN_COMPUTER_MEMORY_GIB);
+  const said = Number(env.FERRYMAN_COMPUTER_MEMORY_GIB);
   if (Number.isFinite(said) && said > 0) return said * GiB;
   const limit =
     socket === undefined ? undefined : await inTools(socket, ["cat", "/sys/fs/cgroup/memory.max"]);
@@ -206,7 +206,7 @@ export function cpusFromCpuMax(text: string): number | undefined {
 }
 
 /**
- * The computer's vCPUs: what the computers service says (CAVEMAN_COMPUTER_CPUS), else the tools container's own CPU
+ * The computer's vCPUs: what the computers service says (FERRYMAN_COMPUTER_CPUS), else the tools container's own CPU
  * limit (its cgroup, read through the tools channel; the runtime container's is not the computer's size), else none
  * on a Cloud computer and the machine's cores on This Mac.
  */
@@ -215,7 +215,7 @@ export async function computerCpus(
   socket: string | undefined,
   kind: "cloud" | "mac" = "cloud",
 ): Promise<number | undefined> {
-  const said = Number(env.CAVEMAN_COMPUTER_CPUS);
+  const said = Number(env.FERRYMAN_COMPUTER_CPUS);
   if (Number.isFinite(said) && said > 0) return Math.floor(said);
   if (socket === undefined) return kind === "mac" ? os.availableParallelism() : undefined;
   const text = await inTools(socket, ["cat", "/sys/fs/cgroup/cpu.max"]);

@@ -9,14 +9,14 @@
 //   expired, a kind their admin turned off, a plan used up until a time). The chat then waits: it looks at the
 //   person's list again, and as soon as something serves its engine (a plan or key connected from their Mac, a used-up
 //   plan whose time has passed) it sends their last message again on the chat's own engine, by itself, once. Meanwhile,
-//   once the refused turn has ended, a question before any Caveman credits are spent: yes sends their last message
-//   again on the Caveman engine's credits model and ends the wait; no leaves the chat waiting.
+//   once the refused turn has ended, a question before any Ferryman credits are spent: yes sends their last message
+//   again on the Ferryman engine's credits model and ends the wait; no leaves the chat waiting.
 // What waits is kept in memory only: a runtime that restarts (a Cloud computer that slept) forgets it, and the chat
 // then stays as it is until the person sends again.
 // Never an amount or a price: spend stays out of a session.
 import { randomUUID } from "node:crypto";
 
-import { CREDITS_DEFAULT_MODEL } from "@ferryman/provider-caveman/server";
+import { CREDITS_DEFAULT_MODEL } from "@ferryman/provider-ferryman/server";
 import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";
@@ -34,24 +34,24 @@ import {
   type Place,
   type ServedEngine,
 } from "../cloudLink/modelConnections.ts";
-import { proxySession } from "../router/cavemanRouter.ts";
+import { proxySession } from "../router/ferrymanRouter.ts";
 import type { DraftEvent } from "./projector.ts";
 import { makeRuntimeAsks, type AskResponse } from "./runtimeAsks.ts";
 import type * as Store from "./store.ts";
 import type { WorkspaceRecord } from "./store.ts";
 
 export const CREDITS_ASK_PREFIX = "credits:";
-/** Whether an ask is the runtime's own question before Caveman credits are spent. */
+/** Whether an ask is the runtime's own question before Ferryman credits are spent. */
 export const isCreditsAsk = (askId: string) => askId.startsWith(CREDITS_ASK_PREFIX);
 export const USE_CREDITS = "use_credits";
 export const NOT_NOW = "not_now";
 /** The question, as the card shows it. */
 export const CREDITS_ASK: Extract<SessionEvent, { type: "ask.user" }>["payload"] = {
   kind: "approval",
-  title: "Run this chat on Caveman credits?",
-  detail: "It carries on with the Caveman agent and sends your last message again.",
+  title: "Run this chat on Ferryman credits?",
+  detail: "It carries on with the Ferryman agent and sends your last message again.",
   options: [
-    { id: USE_CREDITS, label: "Use Caveman credits", decision: "allow" },
+    { id: USE_CREDITS, label: "Use Ferryman credits", decision: "allow" },
     { id: NOT_NOW, label: "Not now", decision: "deny" },
   ],
 };
@@ -102,7 +102,7 @@ export const carryOnWith = (link: LinkState, send: SendAgain) => void senders.se
 /** A chat nothing serves, waiting for something that does. */
 interface Waiting {
   readonly engine: ServedEngine;
-  /** For the Caveman engine: the provider whose key its model runs on. */
+  /** For the Ferryman engine: the provider whose key its model runs on. */
   readonly provider: string | undefined;
   /** When the chat was last refused. */
   readonly heard: number;
@@ -123,7 +123,7 @@ export const makeConnectionNotes = (input: {
     title: string,
     body?: string,
   ) => Effect.Effect<unknown>;
-  /** Sends `text` as the chat's next turn on the Caveman engine's credits model. */
+  /** Sends `text` as the chat's next turn on the Ferryman engine's credits model. */
   readonly onCredits: (
     record: WorkspaceRecord,
     text: string,
@@ -427,7 +427,7 @@ export const makeConnectionNotes = (input: {
     const stop = onDataPlaneAnswer(input.link, (answer) => void run(heard(answer)));
     yield* Effect.addFinalizer(() => Effect.sync(stop));
 
-    /** The person's answer: the card closes, and on yes their last message runs on Caveman credits. */
+    /** The person's answer: the card closes, and on yes their last message runs on Ferryman credits. */
     const respond = (record: WorkspaceRecord, askId: string, response: AskResponse) =>
       Effect.gen(function* () {
         const posted = yield* asks.askEvent(record.session.id, askId);

@@ -1,13 +1,13 @@
 // Closing the lid (powerMonitor "suspend") hands the chats working on this Mac to a Cloud computer, where they keep
-// going as the same chats (Caveman Cloud the spec; sync design 2026-10-21 S12): Caveman chats, and Claude Agent and
-// Codex chats too where the person has a Cloud login for that engine (a key in Caveman Cloud's vault or a sign-in
+// going as the same chats (Ferryman Cloud the spec; sync design 2026-10-21 S12): Ferryman chats, and Claude Agent and
+// Codex chats too where the person has a Cloud login for that engine (a key in Ferryman Cloud's vault or a sign-in
 // made on a Cloud computer), unless Settings keeps those on this Mac. One word to the runtime does it
 // (`cloud.suspend`): Cloud hears that this Mac is going to sleep, and for each working chat the runtime first checks
 // it may move (moves on, a GitHub repository, Cloud computers, a Cloud login for a Claude Agent or Codex chat: that
 // chat says how to make it continue next time), then stops and parks it, copies it whole and hands it off, so one
 // computer writes it at a time; a chat that can't go stops its turn here. Every other synced chat's copy is flushed.
 // The Mac gives seconds, so the budget is all the lid waits; a working chat the runtime did not answer for (signed
-// out of Caveman Cloud) stops its turn here. Electron-free, so it tests without Electron; main.ts calls it.
+// out of Ferryman Cloud) stops its turn here. Electron-free, so it tests without Electron; main.ts calls it.
 import type { Client } from "@ferryman/session-protocol/client";
 
 /** The lid's whole budget before the Mac sleeps. */
@@ -52,7 +52,7 @@ export async function closeLid(client: Pick<Client, "call">, requestId: () => st
     if (suspended === "late") return { moving: here.length, paused: 0 };
     const handed = new Set(suspended === "failed" ? [] : suspended.handed_off);
     const stopped = new Set(suspended === "failed" ? [] : suspended.paused);
-    // A working chat the runtime answered nothing for (signed out of Caveman Cloud, or the call failed): its turn stops.
+    // A working chat the runtime answered nothing for (signed out of Ferryman Cloud, or the call failed): its turn stops.
     const left = here.filter((w) => !handed.has(w.session_id) && !stopped.has(w.session_id));
     await Promise.race([Promise.allSettled(left.map((w) => client.call("turn.interrupt", { request_id: requestId(), session_id: w.session_id }))), budget]);
     const stayed = here.filter((w) => !handed.has(w.session_id)).map((w) => w.session_id);

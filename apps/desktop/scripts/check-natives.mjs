@@ -20,7 +20,7 @@ require("onnxruntime-node");
 console.log("onnxruntime-node loaded");
 
 const { FileFinder } = await import(pathToFileURL(require.resolve("@ff-labs/fff-node")).href);
-const empty = mkdtempSync(join(tmpdir(), "caveman-natives-"));
+const empty = mkdtempSync(join(tmpdir(), "ferryman-natives-"));
 const made = FileFinder.create({ basePath: empty, disableMmapCache: true, disableContentIndexing: true, aiMode: false });
 if (!made.ok) throw new Error(`fff: ${made.error}`);
 made.value.destroy?.();

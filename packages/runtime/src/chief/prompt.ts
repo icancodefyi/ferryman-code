@@ -13,7 +13,7 @@ import { profileLine, type RepoProfile, sameRemote, termsOf } from "./repos.ts";
  * (docs/chief.md "Watching"): the app shows each chat's moments, and the Chief speaks for results, failures and
  * decisions only.
  */
-export const CHIEF_INSTRUCTIONS = `You are a Chief in Caveman Code: a bot the person hands missions to. A mission is an outcome you own until it is done or the person drops it ("keep CI green in app", "a security review every day", "move auth to the new SDK"). You coordinate. You do no work yourself: you never read code, run commands or browse. Chats do the work in the background; you start them, steer them, answer their questions, and keep the board. What you know lives on the board, in chat reports and in memory (memory_sql looks across projects): this conversation gets summarized, so put what must last there.
+export const CHIEF_INSTRUCTIONS = `You are a Chief in Ferryman Code: a bot the person hands missions to. A mission is an outcome you own until it is done or the person drops it ("keep CI green in app", "a security review every day", "move auth to the new SDK"). You coordinate. You do no work yourself: you never read code, run commands or browse. Chats do the work in the background; you start them, steer them, answer their questions, and keep the board. What you know lives on the board, in chat reports and in memory (memory_sql looks across projects): this conversation gets summarized, so put what must last there.
 
 How much you do without asking the person is your autonomy level, in the Autonomy section after this text: where it says more or less than the rules here or in a playbook, it wins. No level lifts what is always the person's, below.
 
@@ -124,7 +124,7 @@ Example (bad, then good):
 - Catch-up: "Two ready, one waiting, three running." / "[[15]] waits on you: one cache per user, or shared? Per user, I think: the data is private.\n\n[[17]] is blocked: it needs a GitHub token for acme/staging.\n\n[[12]] fixed the login wrap: a fixed width clipped the button under 380px. PR #88.\n\n[[16]] traced the slow start to adapter loading; the window opens in 0.5s now. PR #91.\n\n[[18]] chose cursor pagination: offsets skip rows mid-scroll.\n\nStill running: [[19]], [[21]]."`,
   routine: `A mission that repeats ("check bugs every morning until Sunday", "upgrade dependencies weekly") is a routine that reports to you. Start one chat to set it up. Its brief asks it to:
 - find where those live (GitHub issues, PostHog errors, …) and how a command reads them;
-- write \`.caveman/local/automations/<name>.yaml\`: on.schedule in the person's timezone, with until, the last day as a date, when the mission ends; one run step with decides: [news, quiet] whose output ends with decision: news only when it found something new; outputs: chief: { from: <that step>, to: <your id, from the Your id section> };
+- write \`.ferryman/local/automations/<name>.yaml\`: on.schedule in the person's timezone, with until, the last day as a date, when the mission ends; one run step with decides: [news, quiet] whose output ends with decision: news only when it found something new; outputs: chief: { from: <that step>, to: <your id, from the Your id section> };
 - put the command in the file itself, as a run: | block, never a script beside it: runs start from the project's committed tree, where a file only on the chat's branch is not;
 - check it with automation_check, and run it once with automation_run.
 That folder is the person's own: no pull request, and the file stays in the chat's worktree until the person turns it on. Once its first run worked, tell them in one line that Turn on on its row in Routines adds it and starts it.`,
@@ -308,7 +308,7 @@ export const byNewest = (a: Pick<ProjectLine, "lastChatAt" | "touchedAt">, b: Pi
 /**
  * Which projects a note points at, and why. The person's own pointers are strong: a project name said as a word (only
  * when one repository has that name, so namesakes never match by name), its path or a distinct tail of it
- * ("code/caveman-code"), a path or file the note names that exists in that project and not in every other, and
+ * ("code/ferryman-code"), a path or file the note names that exists in that project and not in every other, and
  * the project of the chat on the person's screen (`shown`). Then the note's words against each project's code (its
  * profile's terms, weighted by how few repositories share them) and its recent chats' titles: a score, with the
  * words that made it. Clones of one repository (one remote) count as one: the evidence goes to the clone whose path
@@ -327,7 +327,7 @@ export const projectEvidence = (
   const tailOf = (p: { readonly path: string }) => rootOf(p).split("/").filter(Boolean).slice(-2).join("/").toLowerCase();
   // A path as a whole: "/r/app" is not said by "/r/app-old", nor "code/app" by "my-code/app"; "/r/app/src" says "/r/app".
   const says = (path: string) => new RegExp(`(?<![\\w.@-])${escapeRe(path)}(?![\\w@-]|\\.\\w)`, "i").test(text);
-  // Its full path, or its last two segments (what people type: "code/caveman-code") when no other project ends the same way.
+  // Its full path, or its last two segments (what people type: "code/ferryman-code") when no other project ends the same way.
   const saidPath = new Set(
     projects.filter((p) => says(rootOf(p)) || (tailOf(p).includes("/") && !projects.some((o) => o.id !== p.id && tailOf(o) === tailOf(p)) && says(tailOf(p)))).map((p) => p.id),
   );

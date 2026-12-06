@@ -70,9 +70,9 @@ describe("the Deploy panel", () => {
   });
 
   it("error: Cloud's copy could not be read, so it says so instead of 'not deployed'", () => {
-    const out = panel({ view: unreadView("Caveman needs you to sign in again.") });
+    const out = panel({ view: unreadView("Ferryman needs you to sign in again.") });
     expect(out).toContain("Can&#x27;t see Cloud&#x27;s copy");
-    expect(out).toContain("Caveman needs you to sign in again. Deploy still works once Cloud answers.");
+    expect(out).toContain("Ferryman needs you to sign in again. Deploy still works once Cloud answers.");
     expect(out).not.toContain("Not on Cloud yet");
     expect(panel({ error: "Couldn't read it." })).toContain('role="alert"');
   });
@@ -101,8 +101,8 @@ describe("a new webhook's one-time URL and secret", () => {
     expect(out).toContain('aria-label="Copy the url"');
     expect(out).toContain('aria-label="Copy the secret"');
     expect(out.match(/>Copy</g)).toHaveLength(2);
-    expect(out).toContain("X-Caveman-Signature: sha256=");
-    expect(out).toContain("X-Caveman-Delivery");
+    expect(out).toContain("X-Ferryman-Signature: sha256=");
+    expect(out).toContain("X-Ferryman-Delivery");
     // One webhook: the dialog's title names it, so the rows don't repeat the name.
     expect(hookTitle([hook])).toBe("intake's webhook");
     expect(out).not.toContain(">intake<");
@@ -245,7 +245,7 @@ describe("approval gates", () => {
 });
 
 describe("the Agents page", () => {
-  const file = (o: Partial<AgentFile> = {}): AgentFile => ({ name: "triager", description: "Sorts new issues", source: "project", path: ".caveman/agents/triager.md", project_id: "p1", engine: "caveman", model: "fast", ...o });
+  const file = (o: Partial<AgentFile> = {}): AgentFile => ({ name: "triager", description: "Sorts new issues", source: "project", path: ".ferryman/agents/triager.md", project_id: "p1", engine: "ferryman", model: "fast", ...o });
   const column = (props: Partial<AgentsViewProps>) =>
     html(createElement(AgentsView, { files: [file()], error: null, cloud: { kind: "ok", agents: [] }, byName: new Map(), card: (f) => createElement("div", { key: f.name }, f.name), ...props }));
 
@@ -258,7 +258,7 @@ describe("the Agents page", () => {
   it("empty: what an agent is, and where to make one", () => {
     const out = column({ files: [] });
     expect(out).toContain("No agents yet");
-    expect(out).toContain("An agent is one Markdown file in .caveman/agents");
+    expect(out).toContain("An agent is one Markdown file in .ferryman/agents");
   });
 
   it("error: why the files could not be read", () => {
@@ -269,7 +269,7 @@ describe("the Agents page", () => {
 
   it("Cloud not served or refused: one quiet line, the files still listed", () => {
     expect(column({ cloud: { kind: "unavailable" } })).toContain("can&#x27;t publish to Cloud yet");
-    const refused = column({ cloud: { kind: "error", message: "Caveman needs you to sign in again." } });
+    const refused = column({ cloud: { kind: "error", message: "Ferryman needs you to sign in again." } });
     expect(refused).toContain("Cloud didn&#x27;t answer:");
     expect(refused).toContain('href="/settings/account"');
     expect(refused).toContain("triager");
@@ -300,7 +300,7 @@ describe("the Agents page", () => {
 });
 
 describe("a chat's offer to publish the agent it wrote", () => {
-  const strip = (state: Parameters<typeof PublishOfferView>[0]["state"]) => html(createElement(PublishOfferView, { path: ".caveman/agents/triager.md", state, onPublish: noop, onDismiss: noop }));
+  const strip = (state: Parameters<typeof PublishOfferView>[0]["state"]) => html(createElement(PublishOfferView, { path: ".ferryman/agents/triager.md", state, onPublish: noop, onDismiss: noop }));
 
   it("offers, publishes, says the version, or why not", () => {
     expect(strip({ kind: "offer" })).toContain("is written. Publish it so Cloud can run it on its own.");
@@ -309,17 +309,17 @@ describe("a chat's offer to publish the agent it wrote", () => {
     const done = strip({ kind: "done", version: 1, href: "https://app.caveman.so/code-agents/agt_1" });
     expect(done).toContain("as v1.");
     expect(done).toContain("Open in Platform");
-    expect(strip({ kind: "failed", message: "Caveman needs you to sign in again." })).toContain("Try again");
+    expect(strip({ kind: "failed", message: "Ferryman needs you to sign in again." })).toContain("Try again");
   });
 });
 
-describe("Settings > Account > Caveman Platform", () => {
+describe("Settings > Account > Ferryman Platform", () => {
   it("links each console page on the Cloud this runtime signs in to", () => {
     const out = html(createElement(CloudConsoleView, { base: "https://cloud.acme.internal" }));
     for (const p of CONSOLE_PAGES) expect(out).toContain(`href="https://cloud.acme.internal${p.path.replace(/&/g, "&amp;")}"`);
     expect(out).toContain("Service accounts and keys");
     expect(out).toContain("Code policy");
     expect(out).toContain("Automations board");
-    expect(out).toContain("Caveman Platform");
+    expect(out).toContain("Ferryman Platform");
   });
 });

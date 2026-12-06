@@ -37,15 +37,15 @@ import { CATALOG, ON } from "./auto-topup.fixture.ts";
 import { planDollars, PRIVATE_WORDS } from "./plan-dollars.fixture.ts";
 
 /**
- * GET /api/v1/code/plans as Caveman Cloud answers it: a byte copy of Cloud's
- * golden file (Caveman Cloud API,
+ * GET /api/v1/code/plans as Ferryman Cloud answers it: a byte copy of Cloud's
+ * golden file (Ferryman Cloud API,
  * TestCodePlansOffer). The app shows what this says; when Cloud's catalog moves,
  * copy the new golden here and these expectations move with it.
  */
 const offer = JSON.parse(readFileSync(new URL("./code-plans-offer.fixture.json", import.meta.url), "utf8")) as CodeOffer;
 
 describe("account model", () => {
-  it("names roles, and plans from the offer, the way Caveman does", () => {
+  it("names roles, and plans from the offer, the way Ferryman does", () => {
     expect(["owner", "admin", "engineer", "viewer", "billing"].map(roleLabel)).toEqual(["Owner", "Platform admin", "Developer", "Analyst", "Finance"]);
     expect(["free", "pro", "go", "max", "max20", "team", "someday"].map((p) => planLabel(p, offer))).toEqual(["Free", "Pro", "Pro $60", "Max $100", "Max $200", "Team", "someday"]);
     // Without an offer (the sidebar meter, an older Cloud) the names still match Cloud's.
@@ -139,7 +139,7 @@ describe("account model", () => {
     const { gift: ___, ...noGift } = offer;
     expect(plansSmallPrint(offer.plans.map((p) => ({ ...p, windows: ["month"] })), noGift)).toBeUndefined();
     // Free holds no usage of its own: credits pay, at list price, which is the person's own money.
-    expect(card("free")).toEqual({ fit: "For the keys and logins you already pay for", lead: { figure: "Your own keys", rest: "and logins" }, rows: ["Caveman models from credits, at list price", "Cloud from credits"] });
+    expect(card("free")).toEqual({ fit: "For the keys and logins you already pay for", lead: { figure: "Your own keys", rest: "and logins" }, rows: ["Ferryman models from credits, at list price", "Cloud from credits"] });
   });
 
   it("the check for plan dollars catches what used to be shown, and lets the price, the headline and plan names through", () => {
@@ -260,7 +260,7 @@ describe("account model", () => {
     const held = paygStatus({ ...ON, paused: "authentication_required", confirm_url: "https://invoice.stripe.test/i/1" }, true);
     expect(held).toMatchObject({ action: "confirm", line: "Your bank asked to confirm a payment. Confirm it to add the credits and start again." });
     expect(paygStatus({ ...ON, paused: "authentication_required" }, true).action).toBe("card");
-    // A dispute: only Caveman clears it, so it stays paused even turned off.
+    // A dispute: only Ferryman clears it, so it stays paused even turned off.
     expect(paygStatus({ ...ON, paused: "disputed", enabled: false }, true)).toMatchObject({ state: "paused", action: "contact", line: "A payment was disputed. Contact us to turn it back on." });
     // Off after a decline: turning it on again clears the pause, so it reads as off.
     expect(paygStatus({ ...ON, paused: "card_declined", enabled: false }, true).state).toBe("off");
@@ -282,7 +282,7 @@ describe("account model", () => {
 
   it("shows the ceiling beside the limit, what unlocks the next and how much counts so far", () => {
     expect(ceilingLine(ON, CATALOG)).toBe("Up to $10,000 a month for now. $50,000 after $2,000 paid for 30 days · $350 so far.");
-    // At the top, or under a limit Caveman set by hand.
+    // At the top, or under a limit Ferryman set by hand.
     expect(ceilingLine({ ...ON, ceiling_usd: 75000, next_ceiling: null }, CATALOG)).toBe("Up to $75,000 a month for now.");
     // Never set: the catalog's starting ceiling and the next one; Cloud says the rest once it is set.
     expect(ceilingLine(undefined, CATALOG)).toBe("Up to $500 a month to start. $2,000 after $100 paid for 7 days.");

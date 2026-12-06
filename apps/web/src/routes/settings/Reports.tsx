@@ -1,6 +1,6 @@
 // Settings > App > Problem reports (docs/): the reports
 // this computer sent or is waiting to send, what the team made of each, and
-// Delete, which takes a report and its logs out of Caveman too. Report a
+// Delete, which takes a report and its logs out of Ferryman too. Report a
 // problem opens the same preview as the button beside an error.
 import { Button } from "@ferryman/ui/components/button";
 import type { BugReportRecord } from "@ferryman/session-protocol";
@@ -30,7 +30,7 @@ export function ReportsSettings() {
     },
     [client, status],
   );
-  // What this computer holds at once, then what Caveman says of each sent one.
+  // What this computer holds at once, then what Ferryman says of each sent one.
   useEffect(() => {
     void load(false).then(() => load(true));
   }, [load]);
@@ -67,7 +67,7 @@ export function ReportsSettings() {
         ) : null}
         {status !== "connected" ? (
           <SettingRow
-            label="Waiting for Relay's runtime"
+            label="Waiting for Ferryman's runtime"
             description="Your reports show once it's running."
           />
         ) : reports === null ? (

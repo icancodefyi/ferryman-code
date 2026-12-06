@@ -114,7 +114,7 @@ const SOCKET_HIGH_WATER = 512 * 1024;
 const TOOL_LIVE_PAUSE_BYTES = 256 * 1024;
 /** Close code for a client too far behind to catch up frame by frame: it reconnects and resumes from its cursors. */
 const CLOSE_TOO_FAR_BEHIND = 4008;
-/** Close code for an outside agent the person disconnected (Settings > Caveman MCP). */
+/** Close code for an outside agent the person disconnected (Settings > Ferryman MCP). */
 const CLOSE_DISCONNECTED = 4003;
 
 /** The upgraded socket's unsent bytes, and a wait for them to drain (index.ts passes the request's TCP socket). */
@@ -138,7 +138,7 @@ export function bearerOf(headers: Readonly<Record<string, string | undefined>>):
 
 /**
  * The tokens the runtime accepts: a fresh one in a 0600 file, which local
- * clients (`caveman code`, a desktop attaching to a runtime it did not start)
+ * clients (`ferryman code`, a desktop attaching to a runtime it did not start)
  * read, plus the desktop's bootstrap token when it gave one.
  */
 export const resolveTokens = Effect.gen(function* () {
@@ -279,7 +279,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
   const connectedAs = (name: string) => [...connections].filter((connection) => connection.agent?.name === name).length;
   const agentList = Effect.gen(function* () {
     const workspaces = (yield* store.listWorkspaces()).map((r) => r.workspace);
-    // Settings > Caveman MCP's install rows: which clients are here and hold the server (mcpClients.ts). Never fails the list.
+    // Settings > Ferryman MCP's install rows: which clients are here and hold the server (mcpClients.ts). Never fails the list.
     const clients = yield* Effect.tryPromise(() => detectClients()).pipe(Effect.option);
     return {
       agents: registry.entries().map((entry) => listed(entry, connectedAs(entry.name), workspaces)),
@@ -290,7 +290,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
   /** The status each agent-started chat last had, so a change of its activity alone sends no outside_agent.changed. */
   const agentChatStatus = new Map<string, string>();
   const owners = () => [...connections].filter((connection) => connection.agent === undefined && secretsAllowed(connection.principal));
-  /** outside_agent.changed: Settings > Caveman MCP again, to the owner's connections only. */
+  /** outside_agent.changed: Settings > Ferryman MCP again, to the owner's connections only. */
   const agentsChanged = Effect.suspend(() =>
     owners().length === 0
       ? Effect.void
@@ -308,7 +308,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
   const workspaceOfThread = (threadId: string) => store.getByThread(threadId).pipe(Effect.map((record) => record?.workspace.id));
   const browser = yield* makeBrowser({ recordByWorkspace, workspaceOfThread, notify, connections: () => connections });
   const computer = yield* makeComputer({ recordByWorkspace, workspaceOfThread, notify, connections: () => connections });
-  // The devices that may drive This Mac through Caveman Cloud (DESIGN S13): allowed on this Mac's own screen only.
+  // The devices that may drive This Mac through Ferryman Cloud (DESIGN S13): allowed on this Mac's own screen only.
   const devices = yield* makeDevices({
     notifyLocal: (method, params) => {
       for (const connection of connections) if (connection.principal === "local") notify(connection, method, params);
@@ -336,7 +336,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
               lineages.set(changed.id, changed);
             }),
           ),
-          // Settings > Caveman MCP counts each agent's chats, and which of them work: again when one's status moves.
+          // Settings > Ferryman MCP counts each agent's chats, and which of them work: again when one's status moves.
           Effect.tap((changed) => {
             if (changed.started_by === undefined || agentChatStatus.get(changed.id) === changed.status) return Effect.void;
             agentChatStatus.set(changed.id, changed.status);
@@ -567,7 +567,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
   /** Methods that act on the connection itself. */
   const connectionHandlers: Partial<Record<MethodName, (params: never, connection: Connection, reply: (result: unknown) => void) => Effect.Effect<unknown, ProtocolError>>> = {
     /**
-     * `caveman-code mcp`'s handshake on every socket it opens: this connection is that outside agent's from here on
+     * `ferryman-code mcp`'s handshake on every socket it opens: this connection is that outside agent's from here on
      * (principal `agent:<agent_id>`), for good. Only an owner connection on this computer, once; the first become binds
      * the agent_id to its name; a name the person disconnected is refused.
      */
@@ -600,7 +600,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
         yield* agentsChanged;
         return listed(entry, connectedAs(entry.name), (yield* store.listWorkspaces()).map((r) => r.workspace));
       }),
-    /** Settings > Caveman MCP's Install: adds `caveman-code mcp` to one client's config (mcpClients.ts). Owner only. */
+    /** Settings > Ferryman MCP's Install: adds `ferryman-code mcp` to one client's config (mcpClients.ts). Owner only. */
     "outside_agent.install": (params: { client: McpClientId }, connection) => installFor(connection.principal, params.client, connectCommand()).pipe(Effect.tap(() => agentsChanged)),
     "session.attach": (params: { session_id: string; cursor: number; batch?: boolean; epoch?: number }, connection, reply) =>
       Effect.gen(function* () {
@@ -1083,7 +1083,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
   };
 
   /**
-   * A call Caveman Cloud queued for a chat whose runtime no device could reach (CONTRACT §3, queued calls): run as the
+   * A call Ferryman Cloud queued for a chat whose runtime no device could reach (CONTRACT §3, queued calls): run as the
    * person (`cloud:<user_id>`) with the device's request id, so a call that also came over the relay runs once.
    * `via` is Cloud's own word on the call, from its mail and never its params: the runtime that handed it on, or for
    * a chat's start the session Cloud placed (the params, and so the receipt, are the relay call's exactly).
@@ -1247,7 +1247,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
             yield* computer.closeConnection(connection);
             // The client holding a call is gone: the call ends, so nothing stays billed.
             yield* voice.closeConnection(connection.id).pipe(Effect.ignore);
-            // Settings > Caveman MCP shows it gone.
+            // Settings > Ferryman MCP shows it gone.
             if (connection.agent !== undefined) yield* agentsChanged;
           }),
         ),

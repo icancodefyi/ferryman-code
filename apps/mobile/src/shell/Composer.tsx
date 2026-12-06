@@ -532,7 +532,7 @@ export function Composer(props: Props) {
     }
     if (!pinned) focusField();
   }, [boxAsk]);
-  // This box asked for by its scope (ui.ts focusBoxOf: Share to Caveman put its words here and brought you to it): once
+  // This box asked for by its scope (ui.ts focusBoxOf: Share to Ferryman put its words here and brought you to it): once
   // its screen is on top it takes the keyboard, the caret after what came, a beat after the sheet that asked has gone
   // (240ms, Sheet.tsx), so the one goes down before the other comes up.
   const boxFor = useUi((s) => s.boxFor);

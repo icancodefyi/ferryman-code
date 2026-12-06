@@ -52,7 +52,7 @@ test("native images survive bounded projection in ordinary chats, stay usable vi
   const raw = await Effect.runPromise(readProviderReplayTranscript(new URL("../orchestration-v2/testkit/fixtures/simple/codex_transcript.ndjson", import.meta.url)).pipe(Effect.provide(NodeServices.layer)));
   const threadId = "01a13ebb-87b9-7671-bc05-8d1ba7413b9c";
   const turnId = "01a13ebb-8815-75c2-9e99-dfc2aeaeb880";
-  const prompt = "A transparent pixel caveman";
+  const prompt = "A transparent pixel ferryman";
   const images = [
     { id: "saved", savedPath, result: data, revisedPrompt: prompt, transparentBackground: true },
     { id: "../../outside/\\untrusted-id", result: data, revisedPrompt: prompt, transparentBackground: false },

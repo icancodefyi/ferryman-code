@@ -1,4 +1,4 @@
-// A chat whose copy a newer Caveman Code wrote (a nightly's, at a protocol revision this runtime does not speak) is
+// A chat whose copy a newer Ferryman Code wrote (a nightly's, at a protocol revision this runtime does not speak) is
 // refused when this runtime is asked to adopt it, in words naming both builds, before anything is taken or written:
 // no lease on Cloud's journal, no workspace here, so Cloud can hand it back to where it came from whole. Against the
 // test Cloud, the runtime in-process.
@@ -65,8 +65,8 @@ test(
           title: "From the nightly",
           repo: "acme/web",
           base_branch: "main",
-          branch: "caveman/from-nightly",
-          engine: "caveman",
+          branch: "ferryman/from-nightly",
+          engine: "ferryman",
           follow: true,
         })
       ).status,
@@ -112,7 +112,7 @@ test(
     expect(
       (
         await call("PUT", `runtime/sessions/${sessionId}/journal/segments/0`, segment, {
-          "x-caveman-lease": lease.lease_token,
+          "x-ferryman-lease": lease.lease_token,
         })
       ).status,
     ).toBe(204);
@@ -138,7 +138,7 @@ test(
     expect(refused).toBeInstanceOf(SessionProtocolError);
     expect((refused as SessionProtocolError).error.data?.reason).toBe("invalid_state");
     expect((refused as SessionProtocolError).message).toBe(
-      `Caveman Code ${RUNTIME_VERSION} can't read this chat's copy, which Caveman Code 9.9.0-nightly.20261201.1 made (copy format 2, protocol revision ${PROTOCOL_REVISION + 1}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
+      `Ferryman Code ${RUNTIME_VERSION} can't read this chat's copy, which Ferryman Code 9.9.0-nightly.20261201.1 made (copy format 2, protocol revision ${PROTOCOL_REVISION + 1}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
     );
     // Nothing taken: Cloud's lease as the newer runtime left it, never this one's; no workspace for it here.
     expect(cloud.state.chats.sessions.get(sessionId)!.lease ?? null).toEqual(before);

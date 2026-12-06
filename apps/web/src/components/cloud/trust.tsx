@@ -1,4 +1,4 @@
-// What Caveman Cloud holds for you, and the switches that decide it. Settings sync by themselves and carry no
+// What Ferryman Cloud holds for you, and the switches that decide it. Settings sync by themselves and carry no
 // values; secret values leave This Mac only for a repository or server you
 // turned on, and turning it off deletes Cloud's copy; connector sign-ins are
 // made with Cloud and kept there. Every surface here says that plainly.
@@ -31,7 +31,7 @@ export interface ProfileItem {
 export interface ProfileStatus {
   /** off: not signed in to Cloud; pending: signed in, never synced; paused: you removed it from Cloud. */
   readonly state: "off" | "pending" | "ok" | "error" | "paused";
-  /** two_way: skills and plugins go both ways between your computers; push_only: Caveman cannot take shared changes yet, so this Mac only sends. */
+  /** two_way: skills and plugins go both ways between your computers; push_only: Ferryman cannot take shared changes yet, so this Mac only sends. */
   readonly mode?: "two_way" | "push_only";
   /** Where what a sync replaced or removed here is kept (30 days). */
   readonly trash?: string;
@@ -113,7 +113,7 @@ export function useProfileStatus(): ProfileStatus | null {
   return status;
 }
 
-/** Signed in to Caveman Cloud, and the runtime serves the trust methods. */
+/** Signed in to Ferryman Cloud, and the runtime serves the trust methods. */
 export const cloudOn = (status: ProfileStatus | null): status is ProfileStatus => status !== null && status.state !== "off";
 
 /**
@@ -150,7 +150,7 @@ export function CloudBadge({ kind, ids, keysOff, path }: { kind: ProfileItem["ki
   if (item === null) return null;
   if (status.state === "paused") return <Tag tone="neutral" title={`${PAUSED_TEXT} Sync again in Settings > Account.`}>Removed from Cloud</Tag>;
   if (item === undefined || status.state === "pending")
-    return <Tag tone="neutral" title="Caveman does not have it yet. It goes up with the next sync of your settings.">Not synced yet</Tag>;
+    return <Tag tone="neutral" title="Ferryman does not have it yet. It goes up with the next sync of your settings.">Not synced yet</Tag>;
   if (item.cloud === "runs" && keysOff)
     return <Tag tone="neutral" title="It starts on your Cloud computers without its keys. Turn on Available on Cloud computers to send them.">In Cloud without its keys</Tag>;
   const view = profileItemView(item);
@@ -161,8 +161,8 @@ export function CloudBadge({ kind, ids, keysOff, path }: { kind: ProfileItem["ki
   );
 }
 
-/** Your settings were removed from Caveman Cloud (here, in the console or on another computer). */
-export const PAUSED_TEXT = "Removed from Caveman, so your settings no longer sync and your Cloud computers start without them.";
+/** Your settings were removed from Ferryman Cloud (here, in the console or on another computer). */
+export const PAUSED_TEXT = "Removed from Ferryman, so your settings no longer sync and your Cloud computers start without them.";
 
 export interface ConnectorCloud {
   readonly status?: string | undefined;
@@ -180,13 +180,13 @@ export function connectorCloudView(c: ConnectorCloud, item?: ProfileItem): { ton
   if (c.status === "needs_sign_in" && c.problem) return { tone: "yellow", label: "Reconnect", title: c.problem, move: false };
   if (c.held_reason && (c.status === "connected" || c.status === "signing_in")) return { tone: "neutral", label: `${THIS_COMPUTER} only — Cloud can't sign in to it`, title: c.held_reason, move: false };
   if (c.status !== "connected") return null;
-  if (c.held_by === "cloud") return { tone: "green", label: "Sign-in on Cloud", title: "Caveman holds this sign-in. Use List its tools on the computer to check that the server starts there.", move: false };
+  if (c.held_by === "cloud") return { tone: "green", label: "Sign-in on Cloud", title: "Ferryman holds this sign-in. Use List its tools on the computer to check that the server starts there.", move: false };
   if (c.auth === "github")
-    return { tone: "neutral", label: `${THIS_COMPUTER} only — its GitHub login`, title: `${THIS_COMPUTER}'s own GitHub login (gh or GH_TOKEN). Your Cloud computers use the GitHub login you connect through Caveman.`, move: false };
+    return { tone: "neutral", label: `${THIS_COMPUTER} only — its GitHub login`, title: `${THIS_COMPUTER}'s own GitHub login (gh or GH_TOKEN). Your Cloud computers use the GitHub login you connect through Ferryman.`, move: false };
   return {
     tone: "neutral",
     label: `${THIS_COMPUTER} only — signed in before Cloud`,
-    title: `Signed in on ${thisComputer} before you signed in to Caveman, so your Cloud computers can't use it. Move it to Cloud: you sign in once more, Caveman keeps the sign-in, and ${thisComputer} forgets its copy.`,
+    title: `Signed in on ${thisComputer} before you signed in to Ferryman, so your Cloud computers can't use it. Move it to Cloud: you sign in once more, Ferryman keeps the sign-in, and ${thisComputer} forgets its copy.`,
     move: c.held_by === "this_computer",
   };
 }
@@ -296,9 +296,9 @@ export function CloudAvailableSwitch(props: {
           Available on Cloud computers
           <span className="block text-[12.5px] text-muted-foreground">
             {props.available
-              ? `Caveman keeps an encrypted copy of ${nameList(props.names)}. Only your own Cloud computers read it, into ${where}. Turn this off to delete Caveman's copy.`
+              ? `Ferryman keeps an encrypted copy of ${nameList(props.names)}. Only your own Cloud computers read it, into ${where}. Turn this off to delete Ferryman's copy.`
               : held.length > 0
-                ? `Caveman keeps an encrypted copy of ${nameList(held)}, added one by one. Only your own Cloud computers read it, into ${where}. ${props.names.some((n) => !held.includes(n)) ? "The other values stay" : "Values you add later stay"} on ${thisComputer}. Delete Caveman's copy in Settings > Account.`
+                ? `Ferryman keeps an encrypted copy of ${nameList(held)}, added one by one. Only your own Cloud computers read it, into ${where}. ${props.names.some((n) => !held.includes(n)) ? "The other values stay" : "Values you add later stay"} on ${thisComputer}. Delete Ferryman's copy in Settings > Account.`
                 : `Off: the values stay on ${thisComputer}. Cloud computers start without them.`}
           </span>
         </label>
@@ -334,8 +334,8 @@ function UseOnCloudDialog(props: { open: boolean; names: ReadonlyArray<string>; 
         <DialogHeader>
           <DialogTitle>{props.title}</DialogTitle>
           <DialogDescription>
-            {props.lead ? `${props.lead} ` : null}Caveman will keep an encrypted copy of {props.names.length === 1 ? "this value" : `these ${props.names.length} values`}, sealed with its key service. Only
-            your own Cloud computers can read them, into {props.where}, and every read shows in Settings &gt; Account. Turn it off any time to delete Caveman's copy.
+            {props.lead ? `${props.lead} ` : null}Ferryman will keep an encrypted copy of {props.names.length === 1 ? "this value" : `these ${props.names.length} values`}, sealed with its key service. Only
+            your own Cloud computers can read them, into {props.where}, and every read shows in Settings &gt; Account. Turn it off any time to delete Ferryman's copy.
           </DialogDescription>
         </DialogHeader>
         <ul className="flex flex-wrap gap-1.5 px-1">
@@ -485,7 +485,7 @@ export function useUseOnCloudPrompt(): { ask: (repo: Repo, answered?: ReadonlyAr
       <Dialog open={failed !== null} onOpenChange={(open) => !open && answer.current?.(false)}>
         <DialogContent size="sm">
           <DialogHeader>
-            <DialogTitle>Caveman did not take the secrets</DialogTitle>
+            <DialogTitle>Ferryman did not take the secrets</DialogTitle>
             <DialogDescription>
               {failed} The values stay on {thisComputer} and the workspace starts without them; turn them on later in Settings &gt; Secrets.
             </DialogDescription>
@@ -503,7 +503,7 @@ export function useUseOnCloudPrompt(): { ask: (repo: Repo, answered?: ReadonlyAr
 }
 
 /**
- * Signing out of Caveman Cloud asks whether Cloud should also delete what it
+ * Signing out of Ferryman Cloud asks whether Cloud should also delete what it
  * holds for you (default yes). `open()` shows it; render `dialog`.
  */
 export function useUnlinkConfirm(signOut: (deleteCloudCopies: boolean) => Promise<void>): { open: () => void; dialog: ReactNode } {
@@ -514,14 +514,14 @@ export function useUnlinkConfirm(signOut: (deleteCloudCopies: boolean) => Promis
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent size="sm">
         <DialogHeader>
-          <DialogTitle>Sign this computer out of Caveman?</DialogTitle>
+          <DialogTitle>Sign this computer out of Ferryman?</DialogTitle>
           <DialogDescription>Remote control stops, and nothing more syncs from this computer. Everything on this computer stays as it is.</DialogDescription>
         </DialogHeader>
         <label htmlFor={id} className="flex items-start gap-2.5 px-1 text-[13px]">
           <Checkbox id={id} checked={wipe} onCheckedChange={(v) => setWipe(v === true)} className="mt-0.5" />
           <span>
-            Also delete what Caveman holds for you
-            <span className="block text-[12.5px] text-muted-foreground">Your synced settings, the secrets and server keys you turned on, and Caveman's connector sign-ins.</span>
+            Also delete what Ferryman holds for you
+            <span className="block text-[12.5px] text-muted-foreground">Your synced settings, the secrets and server keys you turned on, and Ferryman's connector sign-ins.</span>
           </span>
         </label>
         <DialogFooter>

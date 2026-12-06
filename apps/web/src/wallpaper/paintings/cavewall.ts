@@ -321,7 +321,7 @@ vec3 paint(vec2 p, float t) {
   q = (p - stagAt) / stagSize;
   if (abs(q.x) < 0.75 && abs(q.y) < 0.8) rock = mix(rock, OCHRE, mark(stag(q) * stagSize, tooth) * wash * 0.85);
 
-  // The one mark a caveman should not know: a pointer, small, in the dark corner.
+  // The one mark a ferryman should not know: a pointer, small, in the dark corner.
   q = (p - mix(vec2(edge - 0.05, -0.45), vec2(edge - 0.09, -0.4), wide)) / 0.036;
   if (dot(q, q) < 1.0) {
     float arrow = min(triangle(q, vec2(-0.25, 0.5), vec2(-0.25, -0.3), vec2(0.3, -0.06)), taper(q, vec2(-0.03, -0.15), vec2(0.13, -0.5), 0.07, 0.06));

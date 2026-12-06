@@ -49,7 +49,7 @@ export function useDefaultPick(): Pick {
     const start = starts[modelKey(defaultModel)];
     return { engine, model: defaultModel.model, effort: (start?.effort as Effort | undefined) ?? "medium", ...(start?.speed ? { speed: start.speed } : {}) };
   }
-  return { engine: "caveman", model: "Auto", effort: "medium" };
+  return { engine: "ferryman", model: "Auto", effort: "medium" };
 }
 
 /** What a picker lists, and what it says where there is nothing to list (live/engines.ts Offer). */

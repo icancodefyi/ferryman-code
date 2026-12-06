@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/desktop/scripts/smoke-test.mjs @ ab3a3cd1.
 // Launches the built app with --smoke-test (window never shown). Main waits
 // for the runtime child to answer Session Protocol engine.list with the token,
-// the page repeats the call through window.cavemanDesktop, then the app quits
+// the page repeats the call through window.ferrymanDesktop, then the app quits
 // and stops the runtime. --fixture runs the stand-in in test/ instead of
 // packages/runtime. --packaged launches the app scripts/package.mjs built
-// (release/mac-*/Relay.app, release/win-unpacked/Relay.exe)
+// (release/mac-*/Ferryman.app, release/win-unpacked/Ferryman.exe)
 // instead of the dev build; --app <executable> launches that one, for example
-// the installed %LOCALAPPDATA%\Programs\caveman-code\Relay.exe. Every
+// the installed %LOCALAPPDATA%\Programs\ferryman-code\Ferryman.exe. Every
 // config dir the runtime could touch is a temp dir.
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,7 @@ if (!packaged) {
   if (built.status !== 0) process.exit(1);
 }
 
-const temp = mkdtempSync(join(tmpdir(), "caveman-desktop-smoke-"));
+const temp = mkdtempSync(join(tmpdir(), "ferryman-desktop-smoke-"));
 const env = {
   ...process.env,
   HOME: temp,
@@ -45,13 +45,13 @@ const env = {
   CODEX_HOME: join(temp, "codex"),
   XDG_CONFIG_HOME: join(temp, "config"),
   ELECTRON_ENABLE_LOGGING: "1",
-  ...(fixture ? { CAVEMAN_RUNTIME_ENTRY: join(desktopDir, "test/fixture-runtime.mjs") } : {}),
+  ...(fixture ? { FERRYMAN_RUNTIME_ENTRY: join(desktopDir, "test/fixture-runtime.mjs") } : {}),
 };
 delete env.ELECTRON_RUN_AS_NODE;
 
 const built = win
-  ? `release/${process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`}/Relay.exe`
-  : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Relay.app/Contents/MacOS/Relay`;
+  ? `release/${process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`}/Ferryman.exe`
+  : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Ferryman.app/Contents/MacOS/Ferryman`;
 const app = appOverride === undefined ? join(desktopDir, built) : resolve(appOverride);
 if (packaged && !existsSync(app)) throw new Error(`${app} does not exist: run scripts/package.mjs first`);
 const [executable, ...appArgs] = packaged ? [app] : [createRequire(import.meta.url)("electron"), "."];

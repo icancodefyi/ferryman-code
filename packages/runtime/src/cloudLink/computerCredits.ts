@@ -1,11 +1,11 @@
-// A Cloud computer's Caveman credits (agent-continuity.md "Caveman · credits or plan"): a Caveman chat on a Cloud computer
-// pays from its person's Caveman credits and plan, exactly as on their Mac. Nothing long-lived is on the computer for
-// it. Its runtime asks Caveman Cloud (POST /api/v1/code/runtime/credits/key, with its runtime token) for a credits key
+// A Cloud computer's Ferryman credits (agent-continuity.md "Ferryman · credits or plan"): a Ferryman chat on a Cloud computer
+// pays from its person's Ferryman credits and plan, exactly as on their Mac. Nothing long-lived is on the computer for
+// it. Its runtime asks Ferryman Cloud (POST /api/v1/code/runtime/credits/key, with its runtime token) for a credits key
 // of the person Cloud's records bind the computer to, which Cloud makes short-lived (an hour) and which spends only
 // while the runtime is active and still bound to that person. The key lives in this process's memory only: never in
 // the secret store, the volume or an engine's environment. It joins the computer's scrubber.
 //
-// Only a request that sends it asks for one (ProviderHost.credits get: a Caveman turn, a credits web search); a status
+// Only a request that sends it asks for one (ProviderHost.credits get: a Ferryman turn, a credits web search); a status
 // probe or a model list reads whether credits may pay here and what is held (available, peek) and asks nothing. Past
 // half its life it is renewed in the background while the request goes on with the key held. Cloud unreachable or
 // busy: asked again after 3 s, then twice as long each time up to 5 minutes, or as long as its Retry-After says, the
@@ -13,7 +13,7 @@
 // account's or another person's work on it, no project, credits off, the runtime revoked) or naming no gateway it may
 // use: the key dropped and nothing asked for 15 minutes. An answer that is no key: nothing asked for a minute.
 import type { CreditsCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
-import { CREDITS_GATEWAY_OVERRIDE } from "@ferryman/provider-caveman/server";
+import { CREDITS_GATEWAY_OVERRIDE } from "@ferryman/provider-ferryman/server";
 import * as Effect from "effect/Effect";
 
 import { CloudValues } from "./computerSecrets.ts";
@@ -22,7 +22,7 @@ import { HOSTED_CLOUD, serviceOrigin } from "./hosted.ts";
 import { CloudError, readIdentity } from "./identity.ts";
 import { CloudComputer, CloudLinkState } from "./index.ts";
 
-/** Cloud's answer (Caveman Cloud code.CreditsKey). */
+/** Cloud's answer (Ferryman Cloud code.CreditsKey). */
 export interface MintedCredits {
   readonly id: string;
   readonly key: string;
@@ -151,13 +151,13 @@ export class ComputerCredits implements CreditsCredentialSource {
       const expiresAt = Date.parse(answer.expires_at);
       const cloudUrl = cloud.cloudUrl();
       if (typeof answer.key !== "string" || !answer.key.startsWith("cave_") || !Number.isFinite(expiresAt) || expiresAt <= at || cloudUrl === undefined) {
-        throw new MalformedAnswer("Caveman sent no credits key.");
+        throw new MalformedAnswer("Ferryman sent no credits key.");
       }
-      // The hosted Cloud's keys run on Caveman's own gateway (provider-caveman gatewayOf); any other Cloud's only on the one
+      // The hosted Cloud's keys run on Ferryman's own gateway (provider-ferryman gatewayOf); any other Cloud's only on the one
       // it names, as This Mac's sign-in keeps it (cloudSignin.ts), unless a dev build points every key at its own.
       const gateway = cloudUrl === HOSTED_CLOUD ? undefined : serviceOrigin(cloudUrl, answer.gateway_url);
       if (cloudUrl !== HOSTED_CLOUD && gateway === undefined && CREDITS_GATEWAY_OVERRIDE === undefined) {
-        throw new NoGateway("This Caveman server named no gateway its credits may run on here, so its Caveman chats can't run on them.");
+        throw new NoGateway("This Ferryman server named no gateway its credits may run on here, so its Ferryman chats can't run on them.");
       }
       cloud.remember(answer.key);
       if (this.#cloud !== cloud) return;
@@ -165,7 +165,7 @@ export class ComputerCredits implements CreditsCredentialSource {
       this.#retryAt = this.#offUntil = this.#failures = 0;
     } catch (error) {
       if (this.#cloud !== cloud) return;
-      cloud.warn?.(`Caveman credits for this computer's Caveman chats: ${error instanceof Error ? error.message : String(error)}`);
+      cloud.warn?.(`Ferryman credits for this computer's Ferryman chats: ${error instanceof Error ? error.message : String(error)}`);
       const now = this.#now();
       const backoff = () => Math.min(BACKOFF_MAX_MS, BACKOFF_MS * 2 ** Math.min(this.#failures++, 10));
       if (error instanceof NoGateway || (error instanceof CloudError && (error.status === 401 || error.status === 404 || NOT_HERE.has(error.code ?? "")))) {
@@ -222,7 +222,7 @@ export const computerCreditsSource = Effect.gen(function* () {
     runtime: () => readIdentity(computer.linkDir)?.runtimeId,
     warn: (message) => void Effect.runFork(Effect.logWarning(message)),
     remember: (key) => {
-      const entry = `caveman:credits\0CAVEMAN_CREDITS_KEY\0${key}`;
+      const entry = `caveman:credits\0FERRYMAN_CREDITS_KEY\0${key}`;
       if (values.seen.has(entry)) return;
       values.seen.set(entry, key);
       values.version++;

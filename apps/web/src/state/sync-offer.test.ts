@@ -109,7 +109,7 @@ describe("when the line shows", () => {
     expect(showsSyncOffer(but({ sync: { available: true, on: false, ask: false } }))).toBe(false);
   });
 
-  test("never where this Caveman offers no sync, or in a browser window", () => {
+  test("never where this Ferryman offers no sync, or in a browser window", () => {
     expect(showsSyncOffer(but({ sync: { available: false, on: false, ask: true } }))).toBe(false);
     expect(showsSyncOffer(but({ sync: null }))).toBe(false);
     expect(showsSyncOffer(but({ sync: undefined }))).toBe(false);

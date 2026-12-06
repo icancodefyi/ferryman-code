@@ -39,7 +39,7 @@ export interface WebSearchResponse {
 export type WebProviderFailure = "auth" | "limit" | "unavailable" | "invalid";
 
 export class WebProviderError extends Error {
-  /** `credits`: Cloud's search on Caveman credits (credits.ts). `firecrawl`: web_fetch's second reader (firecrawl.ts). */
+  /** `credits`: Cloud's search on Ferryman credits (credits.ts). `firecrawl`: web_fetch's second reader (firecrawl.ts). */
   readonly provider: WebProviderId | "credits" | "firecrawl";
   readonly kind: WebProviderFailure;
   readonly status: number | undefined;

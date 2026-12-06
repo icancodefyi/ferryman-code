@@ -135,7 +135,7 @@ afterAll(async () => {
 /** A raw connection, and its outbox in the runtime with what is pushed there, kept even once it is closed. */
 async function droppingClient() {
   const before = new Set(liveOutboxes);
-  const ws = new WebSocket(runtime.url, ["caveman.session.v1"], {
+  const ws = new WebSocket(runtime.url, ["ferryman.session.v1"], {
     headers: { authorization: `Bearer ${runtime.token()}` },
   });
   const frames: Array<{ id?: number }> = [];

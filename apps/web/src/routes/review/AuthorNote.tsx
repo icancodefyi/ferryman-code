@@ -1,6 +1,6 @@
 // What the author says: the pull request's description, signed with their avatar and drawn the way the host drew it
 // (folds, screenshots, videos, checklists; template comments gone). A hairline runs from the avatar down their words,
-// so a long description still reads as theirs and never as Caveman's guide. Three places: while the guide is being
+// so a long description still reads as theirs and never as Ferryman's guide. Three places: while the guide is being
 // written it is the page (`open`); on a short change it sits above the diff, held lower (`brief`); under a tour it
 // folds to one line quoting its opening, a click away (`folded`). A long one is held to a height, the rest a press away.
 import type { PrActor } from "@ferryman/session-protocol";

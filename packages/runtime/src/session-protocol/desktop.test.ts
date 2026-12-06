@@ -1,8 +1,8 @@
 // The desktop: how actions and a person's input become xdotool lines, and, with
-// CAVEMAN_TEST_DESKTOP_TOOLS=<host:port> (a tools exec channel in a computer image
+// FERRYMAN_TEST_DESKTOP_TOOLS=<host:port> (a tools exec channel in a computer image
 // with Xvfb, xdotool, ImageMagick and Chrome), a real run: a Chrome window on the
 // desktop, clicked and typed into through the `computer` MCP tool, read back by its title.
-// CAVEMAN_TEST_DESKTOP_SCREENS=<dir> keeps the screenshots.
+// FERRYMAN_TEST_DESKTOP_SCREENS=<dir> keeps the screenshots.
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -106,9 +106,9 @@ describe("desktop commands", () => {
   });
 });
 
-const socket = process.env.CAVEMAN_TEST_DESKTOP_TOOLS;
-const screens = process.env.CAVEMAN_TEST_DESKTOP_SCREENS;
-if (!socket) console.warn("BLOCKED: no real desktop; set CAVEMAN_TEST_DESKTOP_TOOLS=<host:port> to a tools exec channel with Xvfb, xdotool and ImageMagick");
+const socket = process.env.FERRYMAN_TEST_DESKTOP_TOOLS;
+const screens = process.env.FERRYMAN_TEST_DESKTOP_SCREENS;
+if (!socket) console.warn("BLOCKED: no real desktop; set FERRYMAN_TEST_DESKTOP_TOOLS=<host:port> to a tools exec channel with Xvfb, xdotool and ImageMagick");
 
 const save = (name: string, data: Buffer) => {
   if (!screens) return;

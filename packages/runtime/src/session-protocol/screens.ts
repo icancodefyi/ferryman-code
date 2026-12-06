@@ -16,7 +16,7 @@ export type ScreenChange =
   | { readonly type: "state"; readonly workspaceId?: string }
   /** The agent acted: the screen after it when the backend has it already, and where its pointer went. */
   | { readonly type: "acted"; readonly threadId: string; readonly shot?: Shot; readonly pointer?: ScreenPointer }
-  /** Show the person where to allow Caveman Code (the desktop app's guide panel), for one permission or both. */
+  /** Show the person where to allow Ferryman Code (the desktop app's guide panel), for one permission or both. */
   | { readonly type: "guide"; readonly permission?: "accessibility" | "screen_recording" };
 
 export interface ScreenState {

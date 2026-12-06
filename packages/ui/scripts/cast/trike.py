@@ -5,7 +5,7 @@ bone beak, a loaf of a body with a cream belly, stubby legs with bone toes and
 a short tail. Teal, teal-light lit side, teal-shade shade; no skin letters, so
 a skin tone never touches it."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'A': 'teal', 'a': 'teal-light', 'x': 'teal-shade'}
 LID = 'x'

@@ -3,10 +3,10 @@
  * <Mascot {...MascotProps} /> and draws every pose; other lanes only render it.
  *
  * Two cuts of one character:
- * - bust: 16x16, head and shoulders. The app's face and the Caveman engine
- *   tile. Packages/provider-caveman embeds it as SVG paths: regenerate them in
+ * - bust: 16x16, head and shoulders. The app's face and the Ferryman engine
+ *   tile. Packages/provider-ferryman embeds it as SVG paths: regenerate them in
  *   the same commit when the bust changes (LANE-RULES contract update).
- * - body: 24x24, the whole squat caveman with his club. Empty and first-run
+ * - body: 24x24, the whole squat ferryman with his club. Empty and first-run
  *   states, the working indicator, the subagent mark at 1x.
  *
  * Frames sit side by side in one strip (pixel.css `.px-strip`), frame 0 is the
@@ -27,7 +27,7 @@ export type MascotCut = "bust" | "body";
 
 /** The cast drawn in scripts/cast/*.py. */
 export type CastCharacter =
-  | "caveman"
+  | "ferryman"
   | "cavewoman"
   | "elder"
   | "kid"
@@ -50,7 +50,7 @@ export type CastCharacter =
   | "petrock";
 /**
  * Who plays the body (src/mascot/cast.ts): one of the cast, or a companion someone made
- * ("custom:<id>", a file of the runtime's companions folder). The bust is always the caveman: it is the app's face.
+ * ("custom:<id>", a file of the runtime's companions folder). The bust is always the ferryman: it is the app's face.
  */
 export type MascotCharacter = CastCharacter | `custom:${string}`;
 
@@ -68,7 +68,7 @@ export const MASCOT_GRID: Record<MascotCut, { w: number; h: number }> = {
  * never played; the caller picks one with `--px-frame` (the idle blink stays).
  */
 export const MASCOT_POSES: Record<MascotPose, { frames: number; fps: number; loop: boolean; still?: boolean }> = {
-  // Two seconds: room for a breath and one fidget. A two-frame breath is held to fill it (caveman-avatar.py `breath`).
+  // Two seconds: room for a breath and one fidget. A two-frame breath is held to fill it (ferryman-avatar.py `breath`).
   idle: { frames: 8, fps: 4, loop: true },
   working: { frames: 4, fps: 8, loop: true },
   thinking: { frames: 2, fps: 3, loop: true },

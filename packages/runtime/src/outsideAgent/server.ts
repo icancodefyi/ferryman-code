@@ -1,7 +1,7 @@
-// The MCP side of `caveman-code mcp`: Effect's stdio MCP server (docs/ §2.9-10)
+// The MCP side of `ferryman-code mcp`: Effect's stdio MCP server (docs/ §2.9-10)
 // with the 14 tools registered by hand, in their fixed order, so each answers plain text (and image blocks), and a
 // failure is a result with isError, never a JSON-RPC error. initialize and tools/list answer from these static
-// definitions; only a tool call reaches for Caveman Code.
+// definitions; only a tool call reaches for Ferryman Code.
 import * as NodeStdio from "@effect/platform-node/NodeStdio";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -63,7 +63,7 @@ export const serverLayer = (bridge: Bridge) =>
   Layer.effectDiscard(registerTools(bridge)).pipe(
     Layer.provideMerge(
       McpServer.layerStdio({
-        name: "Caveman Code",
+        name: "Ferryman Code",
         version: RUNTIME_VERSION,
         instructions: INSTRUCTIONS,
         protocols: PROTOCOLS,

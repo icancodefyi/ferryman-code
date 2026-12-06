@@ -2,8 +2,8 @@
 import * as NodeAssert from "node:assert/strict";
 
 import {
-  CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
-  CAVEMAN_CODE_ORCHESTRATION_SECTIONS,
+  FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS,
+  FERRYMAN_CODE_ORCHESTRATION_SECTIONS,
 } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { describe, it } from "vitest";
 
@@ -52,11 +52,11 @@ describe("buildCodexAdditionalContext", () => {
 
     NodeAssert.deepEqual(
       sections,
-      CAVEMAN_CODE_ORCHESTRATION_SECTIONS.map((value) => ({ kind: "application", value })),
+      FERRYMAN_CODE_ORCHESTRATION_SECTIONS.map((value) => ({ kind: "application", value })),
     );
     NodeAssert.equal(
       sections.map((entry) => entry.value).join("\n\n"),
-      CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
+      FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
     );
   });
 });
@@ -68,7 +68,7 @@ describe("Codex runtime context", () => {
       reasoningEffort: "high",
     });
 
-    NodeAssert.match(instructions, /Caveman Code/);
+    NodeAssert.match(instructions, /Ferryman Code/);
     NodeAssert.match(instructions, /Codex harness/);
     NodeAssert.match(instructions, /as gpt-5\.3-codex with high reasoning effort/);
   });
@@ -116,7 +116,7 @@ describe("T3 browser developer instructions", () => {
   it("prefers the product-native preview tools in both collaboration modes", () => {
     {
       const instructions = toolInstructions(runtime, true);
-      NodeAssert.match(instructions, /caveman-code/);
+      NodeAssert.match(instructions, /ferryman-code/);
       NodeAssert.match(instructions, /preview_status/);
       NodeAssert.match(instructions, /preview_open/);
       NodeAssert.match(instructions, /Switch browsers only if/);
@@ -128,7 +128,7 @@ describe("T3 browser developer instructions", () => {
       const instructions = toolInstructions(runtime, false);
       NodeAssert.doesNotMatch(instructions, /preview_status/);
       NodeAssert.doesNotMatch(instructions, /preview_open/);
-      NodeAssert.doesNotMatch(instructions, /Caveman Code browser/);
+      NodeAssert.doesNotMatch(instructions, /Ferryman Code browser/);
       // Steering away from other browser automation must go with the tools;
       // keeping it would leave the model talked out of its only option.
       NodeAssert.doesNotMatch(instructions, /Switch browsers only if/);

@@ -1,13 +1,13 @@
-// `caveman-runtime automation check | explain | list | new | run | apply` and `caveman-runtime agent run`; `apply`,
-// `check` and `explain` also stand at the top (`caveman-runtime apply`).
+// `ferryman-runtime automation check | explain | list | new | run | apply` and `ferryman-runtime agent run`; `apply`,
+// `check` and `explain` also stand at the top (`ferryman-runtime apply`).
 //
 // check, explain, list and new work offline on the git root of the current directory: the automation
 // package and the files, nothing else, so they answer in well under a second with no runtime. explain asks
 // the running runtime instead when it knows this repository, so models show as they will resolve. run and
-// agent run hand the work to the running runtime over the Session Protocol, as `caveman code attach` does.
+// agent run hand the work to the running runtime over the Session Protocol, as `ferryman code attach` does.
 // `--wait` follows a run to its end and prints what it did; it exits 1 when the run failed or a reviewer asked for
-// changes. apply sends the repository's Cloud automations (host: cloud) to Caveman Cloud: with a code:run key
-// straight to Cloud, else as the person signed in to the running Caveman Code; it prints how each one's authority
+// changes. apply sends the repository's Cloud automations (host: cloud) to Ferryman Cloud: with a code:run key
+// straight to Cloud, else as the person signed in to the running Ferryman Code; it prints how each one's authority
 // changes. Exit codes: 0 ok, 1 problems (errors in the files, a refused or failed run, a refusal from Cloud), 2 usage
 // (no such automation or template).
 import { randomUUID } from "node:crypto";
@@ -74,7 +74,7 @@ const say = (text: string) => process.stdout.write(text.endsWith("\n") ? text : 
 /** The git root of the current directory, or a usage stop. */
 async function root(): Promise<string> {
   const found = await gitRoot(process.cwd());
-  if (found === undefined) throw new Stop(EXIT.usage, "Not inside a git repository; run this from the repository whose .caveman/ you mean.");
+  if (found === undefined) throw new Stop(EXIT.usage, "Not inside a git repository; run this from the repository whose .ferryman/ you mean.");
   return found;
 }
 
@@ -91,15 +91,15 @@ function pick(check: ProjectCheck, name: string, scope: Scope | undefined): Load
   if (check.diagnostics.some((d) => d.severity === "error" && d.path.endsWith(`/${name}.yaml`))) {
     throw new Stop(EXIT.problems, `${name} has errors and does not load:\n\n${renderDiagnostics(check.diagnostics.filter((d) => d.path.endsWith(`/${name}.yaml`)))}`);
   }
-  const broken = [...new Set(check.diagnostics.filter((d) => d.severity === "error" && /^\.caveman\/(local\/)?automations\/[^/]+\.yaml$/.test(d.path)).map((d) => d.path.replace(/^.*\//, "").slice(0, -5)))];
+  const broken = [...new Set(check.diagnostics.filter((d) => d.severity === "error" && /^\.ferryman\/(local\/)?automations\/[^/]+\.yaml$/.test(d.path)).map((d) => d.path.replace(/^.*\//, "").slice(0, -5)))];
   const names = [...check.automations.map((a) => a.name), ...broken.filter((b) => !check.automations.some((a) => a.name === b)).map((b) => `${b} (with errors)`)];
-  throw new Stop(EXIT.usage, `No automation ${name}${names.length > 0 ? `; there is ${names.join(", ")}` : "; start one with caveman-runtime automation new <template>"}.`);
+  throw new Stop(EXIT.usage, `No automation ${name}${names.length > 0 ? `; there is ${names.join(", ")}` : "; start one with ferryman-runtime automation new <template>"}.`);
 }
 
 /** The running runtime, connected, with the project id of this repository; a stop that says how to start one otherwise. */
 async function runtime(rootDir: string) {
   const live = await liveRuntime(codeHome());
-  if (live === undefined) throw new Stop(EXIT.problems, "Caveman Code is not running; start it with `caveman code` (or open the app), then run this again.");
+  if (live === undefined) throw new Stop(EXIT.problems, "Ferryman Code is not running; start it with `ferryman code` (or open the app), then run this again.");
   const client = connect(live.url, live.token);
   const call = <M extends MethodName>(method: M, params: Params<M>): Promise<Result<M>> =>
     client.call(method, params).catch((error: { message?: string }) => {
@@ -184,10 +184,10 @@ async function subjectOf(rootDir: string, input: { readonly subject: Option.Opti
 }
 
 const checkCommand = Command.make("check", {
-  target: Flag.Literals("target", ["code", "ci", "cloud"]).pipe(Flag.withDescription("Where it will run: code (Caveman Code on This Mac), ci or cloud."), Flag.withDefault("code" as Target)),
+  target: Flag.Literals("target", ["code", "ci", "cloud"]).pipe(Flag.withDescription("Where it will run: code (Ferryman Code on This Mac), ci or cloud."), Flag.withDefault("code" as Target)),
   json: jsonFlag,
 }).pipe(
-  Command.withDescription("Check every automation and agent file in .caveman/. Exits 1 when there are errors."),
+  Command.withDescription("Check every automation and agent file in .ferryman/. Exits 1 when there are errors."),
   Command.withHandler(({ target, json }) =>
     command(async () => {
       const check = await load(await root(), target);
@@ -195,7 +195,7 @@ const checkCommand = Command.make("check", {
       if (json) say(JSON.stringify({ diagnostics: check.diagnostics, automations: check.automations.map((a) => ({ name: a.name, scope: a.scope, path: a.path })) }, null, 2));
       else if (check.diagnostics.length > 0) say(renderDiagnostics(check.diagnostics));
       else {
-        const own = check.agents.filter((a) => a.path?.startsWith(".caveman/agents/")).length;
+        const own = check.agents.filter((a) => a.path?.startsWith(".ferryman/agents/")).length;
         say(`No problems: ${check.automations.length} automation${check.automations.length === 1 ? "" : "s"}${own > 0 ? ` and ${own} agent${own === 1 ? "" : "s"}` : ""} load clean.`);
       }
       return errors > 0 ? EXIT.problems : EXIT.ok;
@@ -207,7 +207,7 @@ const explainCommand = Command.make("explain", {
   name: Argument.String("name").pipe(Argument.withDescription("The automation's file name, without .yaml.")),
   step: Argument.String("step").pipe(Argument.withDescription("Explain only this step."), Argument.optional),
   scope: scopeFlag,
-  levers: Flag.Boolean("levers").pipe(Flag.withDescription("List each Caveman harness lever under its one row."), Flag.withDefault(false)),
+  levers: Flag.Boolean("levers").pipe(Flag.withDescription("List each Ferryman harness lever under its one row."), Flag.withDefault(false)),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Say what will actually happen when an automation runs here: every resolved value and where it comes from."),
@@ -244,14 +244,14 @@ const explainCommand = Command.make("explain", {
         explanation = explain({ automation, agents: check.agents, env: offlineEnv(workflow ? "github-actions" : "code"), ...(stepName ? { step: stepName } : {}) });
       }
       if (json) say(JSON.stringify(explanation, null, 2));
-      else say(`${renderExplain(explanation!, { levers })}${offline ? "\n\nCaveman Code is not running, so models show as classes; start it with `caveman code` to see the model each one resolves to." : ""}`);
+      else say(`${renderExplain(explanation!, { levers })}${offline ? "\n\nFerryman Code is not running, so models show as classes; start it with `ferryman code` to see the model each one resolves to." : ""}`);
       return EXIT.ok;
     }),
   ),
 );
 
 const listCommand = Command.make("list", { json: jsonFlag }).pipe(
-  Command.withDescription("List this repository's automations: Project (.caveman/automations/) and Me (.caveman/local/automations/)."),
+  Command.withDescription("List this repository's automations: Project (.ferryman/automations/) and Me (.ferryman/local/automations/)."),
   Command.withHandler(({ json }) =>
     command(async () => {
       const check = await load(await root());
@@ -270,7 +270,7 @@ const listCommand = Command.make("list", { json: jsonFlag }).pipe(
         return EXIT.ok;
       }
       if (rows.length === 0 && broken.length === 0) {
-        say("No automations here yet. Start one with: caveman-runtime automation new <template> (run it without a template for the list).");
+        say("No automations here yet. Start one with: ferryman-runtime automation new <template> (run it without a template for the list).");
         return EXIT.ok;
       }
       const width = Math.max(...rows.map((r) => r.name.length), 4);
@@ -278,7 +278,7 @@ const listCommand = Command.make("list", { json: jsonFlag }).pipe(
         say(`${r.name.padEnd(width)}  ${r.scope === "me" ? "Me     " : "Project"}  ${r.triggers.join(" · ")}${r.problems > 0 ? `  (${r.problems} problem${r.problems === 1 ? "" : "s"})` : ""}`);
         if (r.description) say(`${" ".repeat(width)}  ${r.description}`);
       }
-      if (broken.length > 0) say(`\nNot loaded, with errors: ${broken.join(", ")}. Run caveman-runtime automation check.`);
+      if (broken.length > 0) say(`\nNot loaded, with errors: ${broken.join(", ")}. Run ferryman-runtime automation check.`);
       return EXIT.ok;
     }),
   ),
@@ -286,7 +286,7 @@ const listCommand = Command.make("list", { json: jsonFlag }).pipe(
 
 const newCommand = Command.make("new", {
   template: Argument.String("template").pipe(Argument.withDescription("A template id; leave it out for the list."), Argument.optional),
-  me: Flag.Boolean("me").pipe(Flag.withDescription("Yours only: .caveman/local/automations/, ignored by git, on once you turn it on in Caveman Code."), Flag.withDefault(false)),
+  me: Flag.Boolean("me").pipe(Flag.withDescription("Yours only: .ferryman/local/automations/, ignored by git, on once you turn it on in Ferryman Code."), Flag.withDefault(false)),
 }).pipe(
   Command.withDescription("Write a template's automation and agent files into this repository. Nothing is committed."),
   Command.withHandler(({ template, me }) =>
@@ -297,7 +297,7 @@ const newCommand = Command.make("new", {
         const width = Math.max(...templates.map((t) => t.id.length));
         const list = templates.map((t) => `  ${t.id.padEnd(width)}  ${t.summary}`).join("\n");
         if (id === undefined) {
-          say(`Templates:\n${list}\n\nWrite one with: caveman-runtime automation new <template> [--me]`);
+          say(`Templates:\n${list}\n\nWrite one with: ferryman-runtime automation new <template> [--me]`);
           return EXIT.ok;
         }
         throw new Stop(EXIT.usage, `No template ${id}. Templates:\n${list}`);
@@ -312,8 +312,8 @@ const newCommand = Command.make("new", {
       if (mine.length > 0) say(`\n${renderDiagnostics(mine)}`);
       say(
         me
-          ? `\nIt is yours and ignored by git. Its triggers start once you turn it on in Caveman Code > Automations. See what it will do: caveman-runtime automation explain ${created.name}`
-          : `\nNext: caveman-runtime automation explain ${created.name}, then commit and open a pull request. Its triggers start once it merges and you turn it on in Caveman Code.`,
+          ? `\nIt is yours and ignored by git. Its triggers start once you turn it on in Ferryman Code > Automations. See what it will do: ferryman-runtime automation explain ${created.name}`
+          : `\nNext: ferryman-runtime automation explain ${created.name}, then commit and open a pull request. Its triggers start once it merges and you turn it on in Ferryman Code.`,
       );
       return mine.some((d) => d.severity === "error") ? EXIT.problems : EXIT.ok;
     }),
@@ -331,7 +331,7 @@ const runCommand = Command.make("run", {
   wait: waitFlag,
   json: jsonFlag,
 }).pipe(
-  Command.withDescription("Run an automation now, in the running Caveman Code, from the files as they are."),
+  Command.withDescription("Run an automation now, in the running Ferryman Code, from the files as they are."),
   Command.withHandler(({ name, input, subject, issue, pr, apply, scope, wait, json }) =>
     command(async () => {
       const rootDir = await root();
@@ -339,7 +339,7 @@ const runCommand = Command.make("run", {
       const about = await subjectOf(rootDir, { subject, issue, pr });
       const live = await runtime(rootDir);
       try {
-        if (live.projectId === undefined) throw new Stop(EXIT.problems, "This repository is not a project in Caveman Code; add it there (Add project), then run this again.");
+        if (live.projectId === undefined) throw new Stop(EXIT.problems, "This repository is not a project in Ferryman Code; add it there (Add project), then run this again.");
         const result = await live.call("automation.run", {
           request_id: randomUUID(),
           id: `file:${live.projectId}:${automation.scope}:${automation.name}`,
@@ -351,7 +351,7 @@ const runCommand = Command.make("run", {
         // Only an automation with outputs has anything to apply.
         const outputs = Object.keys(automation.file.outputs ?? {}).length > 0;
         const waiting = outputs ? (apply ? " Its outputs are written when it ends." : " Its outputs wait for you to apply them from the run.") : "";
-        return await follow(live, runId, { wait, json, started: `Started run ${runId} of ${name}${about ? ` on ${about}` : ""}.${waiting} Follow it in Caveman Code > Automations, or run this with --wait.` });
+        return await follow(live, runId, { wait, json, started: `Started run ${runId} of ${name}${about ? ` on ${about}` : ""}.${waiting} Follow it in Ferryman Code > Automations, or run this with --wait.` });
       } finally {
         live.close();
       }
@@ -359,29 +359,29 @@ const runCommand = Command.make("run", {
   ),
 );
 
-/** Where `apply` sends with a key: the flag, else CAVEMAN_CLOUD_URL, else hosted Caveman Cloud. */
+/** Where `apply` sends with a key: the flag, else FERRYMAN_CLOUD_URL, else hosted Ferryman Cloud. */
 const HOSTED_CLOUD = "https://app.caveman.so";
 
 export const applyCommand = Command.make("apply", {
   key: Flag.String("key").pipe(
-    Flag.withDescription("A code:run key (cave_live_...). Else CAVEMAN_API_KEY; else the person signed in to the running Caveman Code."),
+    Flag.withDescription("A code:run key (cave_live_...). Else FERRYMAN_API_KEY; else the person signed in to the running Ferryman Code."),
     Flag.optional,
   ),
-  cloudUrl: Flag.String("cloud-url").pipe(Flag.withDescription("The Caveman server's URL, with a key. Else CAVEMAN_CLOUD_URL, else https://app.caveman.so."), Flag.optional),
+  cloudUrl: Flag.String("cloud-url").pipe(Flag.withDescription("The Ferryman server's URL, with a key. Else FERRYMAN_CLOUD_URL, else https://app.caveman.so."), Flag.optional),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Send this repository's Cloud automations (host: cloud) and the agents they name to Cloud, and print how each one changes what it may do."),
   Command.withHandler(({ key, cloudUrl, json }) =>
     command(async () => {
       const rootDir = await root();
-      const apiKey = Option.getOrUndefined(key) ?? (process.env.CAVEMAN_API_KEY || undefined);
+      const apiKey = Option.getOrUndefined(key) ?? (process.env.FERRYMAN_API_KEY || undefined);
       if (apiKey !== undefined) {
         const plan = await applyPlanOf(rootDir, await registryAgents({ home: os.homedir() })).catch((error: unknown) => {
           throw error instanceof ApplyError ? new Stop(error.reason === "no_repo" ? EXIT.usage : EXIT.problems, error.message) : error;
         });
         let origin: string;
         try {
-          origin = cloudOrigin(Option.getOrUndefined(cloudUrl) ?? (process.env.CAVEMAN_CLOUD_URL || HOSTED_CLOUD));
+          origin = cloudOrigin(Option.getOrUndefined(cloudUrl) ?? (process.env.FERRYMAN_CLOUD_URL || HOSTED_CLOUD));
         } catch (error) {
           throw new Stop(EXIT.usage, `The Cloud URL is not usable: ${(error as Error).message}.`);
         }
@@ -391,18 +391,18 @@ export const applyCommand = Command.make("apply", {
           body: JSON.stringify(plan.body),
           signal: AbortSignal.timeout(30_000),
         }).catch((error: unknown) => {
-          throw new Stop(EXIT.problems, `Could not reach the Caveman server at ${origin}: ${(error as Error).message}`);
+          throw new Stop(EXIT.problems, `Could not reach the Ferryman server at ${origin}: ${(error as Error).message}`);
         });
-        if (!response.ok) throw new Stop(EXIT.problems, `Caveman refused the files: ${(await cloudFailure(response)).message}`);
+        if (!response.ok) throw new Stop(EXIT.problems, `Ferryman refused the files: ${(await cloudFailure(response)).message}`);
         const automations = appliedFrom(await response.json());
         if (json) say(JSON.stringify({ repo: plan.body.repo, commit_sha: plan.body.commit_sha, automations, skipped: plan.skipped }, null, 2));
         else say(renderApplied({ repo: plan.body.repo, automations, skipped: plan.skipped, origin, secrets: true }));
         return EXIT.ok;
       }
-      // No key: the running Caveman Code sends them as the person signed in there.
+      // No key: the running Ferryman Code sends them as the person signed in there.
       const live = await liveRuntime(codeHome()).catch(() => undefined);
       if (live === undefined) {
-        throw new Stop(EXIT.problems, "Give a code:run key (--key, or CAVEMAN_API_KEY), or start Caveman Code signed in to Caveman (`caveman code`), then apply again.");
+        throw new Stop(EXIT.problems, "Give a code:run key (--key, or FERRYMAN_API_KEY), or start Ferryman Code signed in to Ferryman (`ferryman code`), then apply again.");
       }
       const client = connect(live.url, live.token);
       try {
@@ -427,12 +427,12 @@ export const applyCommand = Command.make("apply", {
 export { checkCommand, explainCommand };
 
 export const automationCommand = Command.make("automation").pipe(
-  Command.withDescription("Automation files in .caveman/: check, explain, list, new, run."),
+  Command.withDescription("Automation files in .ferryman/: check, explain, list, new, run."),
   Command.withSubcommands([checkCommand, explainCommand, listCommand, newCommand, runCommand, applyCommand]),
 );
 
 const agentRunCommand = Command.make("run", {
-  agent: Argument.String("agent").pipe(Argument.withDescription("An agent's name: .caveman/agents/<name>.md, .claude/agents, ~/.caveman/agents, or a built-in.")),
+  agent: Argument.String("agent").pipe(Argument.withDescription("An agent's name: .ferryman/agents/<name>.md, .claude/agents, ~/.ferryman/agents, or a built-in.")),
   task: Argument.String("task").pipe(Argument.withDescription("What it should do.")),
   model: Flag.String("model").pipe(Flag.withDescription("A class (fast, base, frontier), auto, or a model."), Flag.optional),
   computer: Flag.Literals("computer", ["none", "readonly", "full"]).pipe(Flag.withDescription("none, readonly (a copy, thrown away) or full (a worktree on a branch)."), Flag.optional),
@@ -441,7 +441,7 @@ const agentRunCommand = Command.make("run", {
   wait: waitFlag,
   json: jsonFlag,
 }).pipe(
-  Command.withDescription("Run one agent on a task, as a one-step run in the running Caveman Code."),
+  Command.withDescription("Run one agent on a task, as a one-step run in the running Ferryman Code."),
   Command.withHandler(({ agent, task, model, computer, write, readonly, wait, json }) =>
     command(async () => {
       if ([write, readonly, Option.isSome(computer)].filter(Boolean).length > 1) throw new Stop(EXIT.usage, "Pick one of --write, --readonly and --computer.");
@@ -449,7 +449,7 @@ const agentRunCommand = Command.make("run", {
       const rootDir = await root();
       const live = await runtime(rootDir);
       try {
-        if (live.projectId === undefined) throw new Stop(EXIT.problems, "This repository is not a project in Caveman Code; add it there (Add project), then run this again.");
+        if (live.projectId === undefined) throw new Stop(EXIT.problems, "This repository is not a project in Ferryman Code; add it there (Add project), then run this again.");
         const { run_id } = await live.call("agent.run", {
           request_id: randomUUID(),
           project_id: live.projectId,
@@ -470,11 +470,11 @@ const agentRunCommand = Command.make("run", {
 export const agentCommand = Command.make("agent").pipe(Command.withDescription("Agents as commands: run one on a task."), Command.withSubcommands([agentRunCommand]));
 
 /**
- * `caveman-runtime automation ...` and `agent ...` from bin.ts, before the server's module graph loads (seconds):
+ * `ferryman-runtime automation ...` and `agent ...` from bin.ts, before the server's module graph loads (seconds):
  * the same commands binCli.ts registers, in a CLI of just these two.
  */
 export function runAutomationCli(): void {
-  const cli = Command.make("caveman-runtime").pipe(Command.withSubcommands([automationCommand, agentCommand, applyCommand, checkCommand, explainCommand]));
+  const cli = Command.make("ferryman-runtime").pipe(Command.withSubcommands([automationCommand, agentCommand, applyCommand, checkCommand, explainCommand]));
   Command.run(cli, { version: RUNTIME_VERSION }).pipe(
     // The help is printed already; a mistyped command or flag exits 2, asking for help exits 0.
     Effect.catch((error) => Effect.sync(() => void (process.exitCode = CliError.isCliError(error) && error._tag === "ShowHelp" && error.errors.length === 0 ? EXIT.ok : EXIT.usage))),

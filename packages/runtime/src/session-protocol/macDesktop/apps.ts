@@ -105,7 +105,7 @@ const BLOCKED: ReadonlyArray<{ readonly why: string; readonly label: string; rea
       ["NordPass", "com.nordsec.nordpass"],
     ],
   },
-  { why: "it is Caveman Code itself, where the person approves what agents do", label: "Caveman Code", apps: [["Caveman Code", "so.caveman.code"]] },
+  { why: "it is Ferryman Code itself, where the person approves what agents do", label: "Ferryman Code", apps: [["Ferryman Code", "so.ferryman.code"]] },
   {
     why: "it asks for the person's password or approves macOS security prompts, which only the person may answer",
     label: "macOS password and security prompts",

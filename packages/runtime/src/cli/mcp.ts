@@ -1,6 +1,6 @@
-// `caveman-code mcp [--name <label>] [--at-most read|supervised]`: the stdio MCP server any agent on this computer runs
-// to operate Caveman Code as an outside agent (docs/ §2). cli/code.ts loads it
-// lazily, so plain `caveman-code` stays fast. Stdout is MCP's alone: the first import sends console output to stderr.
+// `ferryman-code mcp [--name <label>] [--at-most read|supervised]`: the stdio MCP server any agent on this computer runs
+// to operate Ferryman Code as an outside agent (docs/ §2). cli/code.ts loads it
+// lazily, so plain `ferryman-code` stays fast. Stdout is MCP's alone: the first import sends console output to stderr.
 import "../outsideAgent/stdout.ts";
 
 import { randomUUID } from "node:crypto";
@@ -16,7 +16,7 @@ import { RuntimeLink } from "../outsideAgent/connection.ts";
 import { runServer } from "../outsideAgent/server.ts";
 import { bundledIn, codeHome, desktopApp, liveRuntime } from "./code.ts";
 
-export const MCP_USAGE = "usage: caveman-code mcp [--name <label>] [--at-most read|supervised]";
+export const MCP_USAGE = "usage: ferryman-code mcp [--name <label>] [--at-most read|supervised]";
 
 export interface McpFlags {
   readonly name?: string | undefined;
@@ -57,7 +57,7 @@ export function appToOpen(home: string, entry: string): string | undefined {
 }
 
 const openHidden = (app: string) => {
-  // -g: no focus; -j: launched hidden. The app owns the runtime, as it does for `caveman-code`.
+  // -g: no focus; -j: launched hidden. The app owns the runtime, as it does for `ferryman-code`.
   const child = spawn("/usr/bin/open", ["-g", "-j", "-a", app], { stdio: "ignore", detached: true });
   child.on("error", () => undefined);
   child.unref();
@@ -71,7 +71,7 @@ export async function runMcpCommand(argv: ReadonlyArray<string>): Promise<void> 
   }
   const flags = parseMcpFlags(argv);
   if ("error" in flags) {
-    process.stderr.write(`caveman-code mcp: ${flags.error}\n${MCP_USAGE}\n`);
+    process.stderr.write(`ferryman-code mcp: ${flags.error}\n${MCP_USAGE}\n`);
     process.exitCode = 2;
     return;
   }
@@ -106,7 +106,7 @@ export async function runMcpCommand(argv: ReadonlyArray<string>): Promise<void> 
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(signal, stop);
   const exit = await Effect.runPromiseExit(runServer(bridge));
   if (exit._tag === "Failure" && !stopping) {
-    process.stderr.write(`caveman-code mcp: the MCP server stopped: ${String(exit.cause)}\n`);
+    process.stderr.write(`ferryman-code mcp: the MCP server stopped: ${String(exit.cause)}\n`);
     process.exitCode = 1;
   }
   stop();

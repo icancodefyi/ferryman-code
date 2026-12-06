@@ -1,4 +1,4 @@
-# Relay: measurements, evals and status
+# Ferryman Code: measurements, evals and status
 
 Written 6 December 2026. Every number below was measured on one Mac, on the author's own logins, in the development app.
 Samples are small (1 to 4 runs per row), so they show the order of magnitude and catch bugs. They are not statistics. Where
@@ -44,7 +44,7 @@ One run.
 
 ### Repo map (scripts/evals/repo-map.mts, 6 December 2026, real app, one run each)
 
-Build time: 3.4 s for the Relay repo (2,571 source files, 39 listed, about 1,520 tokens); 0.34 s for the UPSC site (407
+Build time: 3.4 s for the Ferryman Code repo (2,571 source files, 39 listed, about 1,520 tokens); 0.34 s for the UPSC site (407
 files, 100 listed, about 1,535 tokens). Delivery: a scratch chat switched from Claude Haiku to OpenCode iceman quoted the
 map's heading and first two files exactly, with no tool calls, 6.9 s. Whether the map saves tokens is not measured yet.
 
@@ -75,7 +75,7 @@ with no tool call at all, in 5.1 s and about half the tokens, so the best case i
 
 ### Benchmark 2: the map on a big project (scripts/evals/benchmark.mts, SUITE=relay, 6 December 2026, docs/evals/bench-relay-2026-12-06.json)
 
-The Relay repo (2,577 source files), six questions that describe what code does and ask for its file and function (three
+The Ferryman Code repo (2,577 source files), six questions that describe what code does and ask for its file and function (three
 about code written lately, three about older upstream code; each has one definition, checked with git grep), three
 conditions rotated run by run: no map, a small map (about 600 tokens), the full map (about 1,500). Claude Haiku, then
 OpenCode iceman. The run stopped at 23 of 54 planned runs because OpenCode's free usage limit was reached, so the conditions
@@ -105,7 +105,7 @@ visible in the Memory view, and `MODE` (off, small, full) in the maps folder tur
 - Fact from a session Claude itself had compacted (real chat, "Open-source coding agents landscape"): not recovered by any
   agent. That test also told the agent not to search, so it proves little. Not repeated.
 - The handoff carries: first ask, latest ask, the previous agent's last reply, and the latest messages up to about 24,000
-  characters (never fewer than 6). Older ones are omitted but stay in Relay's record.
+  characters (never fewer than 6). Older ones are omitted but stay in Ferryman Code's record.
 
 ### Other timings
 
@@ -120,12 +120,12 @@ visible in the Memory view, and `MODE` (off, small, full) in the maps folder tur
 
 Protocol 249, scanner 99, relay and handoff 83, sidebar and shell 103 (all passing). 8 web tests fail the same way on
 untouched upstream (tree, work-card, grill, testcloud, notes), and some runtime test files cannot load because the upstream
-engine package is incomplete. Neither was caused by Relay.
+engine package is incomplete. Neither was caused by Ferryman Code.
 
 Chromium tests (`*.browser.test.tsx`, `pnpm --filter @ferryman/web test:browser`) run the whole app against a scripted
-runtime and save screenshots to `$TMPDIR/caveman-browser-proof/`. On this Mac the Playwright version wants Chromium build
+runtime and save screenshots to `$TMPDIR/ferryman-browser-proof/`. On this Mac the Playwright version wants Chromium build
 1223, which is not installed; a temporary folder holding a link named `chromium_headless_shell-1223` to a newer cached
-build, passed as `PLAYWRIGHT_BROWSERS_PATH`, makes them run without downloading anything. Relay's own: Decisions (2 tests)
+build, passed as `PLAYWRIGHT_BROWSERS_PATH`, makes them run without downloading anything. Ferryman Code's own: Decisions (2 tests)
 and the limit notice (1 test), all passing.
 
 ### Bugs that measurement found
@@ -146,9 +146,9 @@ Each row names the number, how, and what it decides.
 | Recall at distance: a planted fact at 5, 15, 30, 60, 150 messages back, with and without decisions or recall | recall.mts, varied depth, 5 runs each | how big the window must be; whether decisions pay off |
 | Switch refusal and failure rate | count of refused or failed first turns over 100 switches | reliability of switching |
 | Repo map saving: tokens, time and success for the same 30 tasks with and without the map and card | benchmark (step 7), at least 5 runs per task and condition | whether the map ships |
-| Task success rate per agent and model, for the router | same benchmark, graded by tests passing | Relay Auto |
+| Task success rate per agent and model, for the router | same benchmark, graded by tests passing | Ferryman Code Auto |
 | Quota burn per agent for a fixed task set | usage events and each agent's own limit readings | accuracy of limit forecasts |
-| Limit display accuracy: what Relay shows against what the agent reports | spot checks over a week | trust in the limits bar |
+| Limit display accuracy: what Ferryman Code shows against what the agent reports | spot checks over a week | trust in the limits bar |
 | Import fidelity: messages in the source against messages ingested; duplicates; order | fixture sessions per agent plus real ones | idempotency claims |
 | Sync correctness: a turn taken in the CLI appears once, in order | scripted CLI turns | the "one record" promise |
 | Reliability: chats lost or corrupted when the app is quit mid-turn; crash-free sessions | kill tests, 7-day soak | launch gate |
@@ -180,9 +180,9 @@ Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13
 | 8 First-run setup | Not started |
 | 9 Limits for every agent | Part: Claude is real; Codex untestable here (no subscription); OpenCode only history; Antigravity unreliable |
 | 10 Reliability | Not started |
-| 11 Caveman cleanup | Part: Chief, call and cloud are gone from the screen, the code is not deleted |
+| 11 Ferryman cleanup | Part: Chief, call and cloud are gone from the screen, the code is not deleted |
 | 12 Privacy | Not started |
-| 13 to 18 Launch prep | Not started. Step 14 is macOS only; the update feed and release workflows still point at Caveman |
+| 13 to 18 Launch prep | Not started. Step 14 is macOS only; the update feed and release workflows still point at Ferryman |
 
 Built before the roadmap: unified chat system (adapters for Claude Code, Codex, OpenCode and Antigravity, idempotent
 ingestion, sync, past chats in the sidebar), per-chat state card, handoff note plus a text-sized window, import scan with a

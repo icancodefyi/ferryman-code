@@ -222,9 +222,9 @@ describe("htmlRenderFromToolItem", () => {
 
   it("reads the reference from each provider's result envelope", () => {
     for (const [toolName, output] of [
-      ["mcp__caveman-code__html_render", [{ type: "text", text: JSON.stringify(result) }]],
-      ["caveman-code.html_render", { structuredContent: result, content: [] }],
-      ["caveman-code-thread_1_html_render", JSON.stringify(result)],
+      ["mcp__ferryman-code__html_render", [{ type: "text", text: JSON.stringify(result) }]],
+      ["ferryman-code.html_render", { structuredContent: result, content: [] }],
+      ["ferryman-code-thread_1_html_render", JSON.stringify(result)],
       ["html_render", result],
       ["mcp__t3-code__html_render", [{ type: "text", text: JSON.stringify(result) }]],
       ["t3-code.html_render", { structuredContent: result, content: [] }],
@@ -236,7 +236,7 @@ describe("htmlRenderFromToolItem", () => {
 
   it("ignores other tools and failed calls", () => {
     expect(
-      htmlRenderFromToolItem({ toolName: "mcp__caveman-code__html_preview", output: result }),
+      htmlRenderFromToolItem({ toolName: "mcp__ferryman-code__html_preview", output: result }),
     ).toBe(undefined);
     expect(htmlRenderFromToolItem({ toolName: "mcp__other__html_render", output: result })).toBe(
       undefined,

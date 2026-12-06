@@ -43,12 +43,12 @@ export const makeGrokTextGeneration = Effect.fn("makeGrokTextGeneration")(functi
       // ask about (reads, searches, permissions.allow rules). In an empty
       // directory those see nothing of the repository, and the repository's
       // own Grok config never loads.
-      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "caveman-grok-text-" });
+      const cwd = yield* fileSystem.makeTempDirectoryScoped({ prefix: "ferryman-grok-text-" });
       const runtime = yield* makeGrokAcpRuntime({
         grokSettings,
         environment,
         cwd,
-        clientInfo: { name: "caveman-code-git-text", version: "0.0.0" },
+        clientInfo: { name: "ferryman-code-git-text", version: "0.0.0" },
         // The prompt carries repository content and nothing answers Grok's
         // permission requests, so launch it asking: left off the argv, the
         // user's Grok config can make it always-approve and run tools here.

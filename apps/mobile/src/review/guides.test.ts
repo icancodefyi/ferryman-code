@@ -96,7 +96,7 @@ describe("the scripted guides", () => {
   it("match the counts of the change each ready chat made", () => {
     const w = world(NOW);
     const mismatches: string[] = [];
-    const made = [...w.chats.filter((c) => c.moment).map((c) => ({ repo: c.repo, m: c.moment! })), { repo: "caveman-code", m: DARK_RUNS_MOMENT }];
+    const made = [...w.chats.filter((c) => c.moment).map((c) => ({ repo: c.repo, m: c.moment! })), { repo: "ferryman-code", m: DARK_RUNS_MOMENT }];
     for (const { repo, m } of made) {
       const reviewed = reviewedAt(repo, m.branch);
       if (!reviewed) continue;

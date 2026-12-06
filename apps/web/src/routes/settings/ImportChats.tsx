@@ -109,7 +109,7 @@ export function ImportChatsSettings() {
   const scanFolder = useCallback(
     (path: string) => {
       if (client === null) {
-        setScan({ path, phase: "error", error: "Not connected to Relay yet. Try again in a moment." });
+        setScan({ path, phase: "error", error: "Not connected to Ferryman yet. Try again in a moment." });
         return;
       }
       setScan({ path, phase: "loading" });
@@ -144,7 +144,7 @@ export function ImportChatsSettings() {
   /** The project the folder's chats go into: its own, else one made for it now (importing is the person's ask). */
   const projectFor = async (target: Folder): Promise<string> => {
     if (target.projectId !== undefined) return target.projectId;
-    if (client === null) throw new Error("Not connected to Relay yet. Try again in a moment.");
+    if (client === null) throw new Error("Not connected to Ferryman yet. Try again in a moment.");
     const made = await client.call("project.create", { request_id: requestId(), path: target.path });
     refresh();
     return made.id;
@@ -153,7 +153,7 @@ export function ImportChatsSettings() {
   /** project.chat_import for one row, then the row says so (and Open, where it is a chat here now). */
   const callImport = async (source: ChatImportSourceId, session: ChatImportSession) => {
     if (folder === undefined || client === null)
-      throw new Error("Not connected to Relay yet. Try again in a moment.");
+      throw new Error("Not connected to Ferryman yet. Try again in a moment.");
     const projectId = await projectFor(folder);
     const result = await client.call("project.chat_import", {
       request_id: requestId(),

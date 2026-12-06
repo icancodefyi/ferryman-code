@@ -1,6 +1,6 @@
 // Problem reports, the Node half (docs/): the error's
 // signature, reading log tails, preparing a report for the preview, turning
-// what the person approved into the parts Caveman Cloud takes, and the outbox
+// what the person approved into the parts Ferryman Cloud takes, and the outbox
 // on disk that holds a report until it is sent. The runtime and the desktop app
 // both use it: the runtime prepares and sends; the desktop prepares when the
 // runtime cannot start, and leaves the report in the runtime's outbox for its

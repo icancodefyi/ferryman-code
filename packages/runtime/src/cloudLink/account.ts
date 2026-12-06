@@ -1,11 +1,11 @@
-// The person's Caveman account in the app (account, plan,
+// The person's Ferryman account in the app (account, plan,
 // credits and members in the app over the Cloud API). The Code device grant
 // (org:read, code:read, code:write, and billing:write when the role holds
 // it) is kept sealed in the runtime's secret store (session-protocol/account.ts),
 // never in a client, a log or a trace. A 401 refreshes it once, one refresh at
 // a time, and saves the new pair; a refused refresh forgets it, so the app asks
 // the person to sign in again.
-import { parseCreditsModels } from "@ferryman/provider-caveman/server";
+import { parseCreditsModels } from "@ferryman/provider-ferryman/server";
 import { usageWindows, wholePct } from "@ferryman/session-protocol";
 
 import { CALL_TIMEOUT_MS } from "./computers.ts";
@@ -13,7 +13,7 @@ import { within } from "./copy.ts";
 import { CloudError, cloudFailure } from "./identity.ts";
 
 /** Where an earlier build kept the sign-in unsealed; read once and moved (session-protocol/account.ts). */
-export const ACCOUNT_SECRET = "caveman-account-session";
+export const ACCOUNT_SECRET = "ferryman-account-session";
 
 export interface AccountSession {
   readonly cloud_url: string;
@@ -23,7 +23,7 @@ export interface AccountSession {
   readonly credits_key_id?: string | undefined;
   readonly routing_key?: string | undefined;
   readonly routing_expires_at?: string | undefined;
-  /** The gateway the Cloud's device grant named: where a Cloud other than Caveman's hosted one takes credits and Auto (hosted.ts cloudGateway). */
+  /** The gateway the Cloud's device grant named: where a Cloud other than Ferryman's hosted one takes credits and Auto (hosted.ts cloudGateway). */
   readonly gateway_url?: string | undefined;
 }
 
@@ -50,7 +50,7 @@ export class SignedOut extends Error {}
 /** One Cloud call with the kept sign-in (a JSON body, or a FormData sent as multipart), given up on after CALL_TIMEOUT_MS. Throws SignedOut when there is none or it no longer works. */
 export async function accountCall(store: AccountStore, route: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}, fetchImpl: typeof fetch = fetch): Promise<Response> {
   const session = await store.load();
-  if (!session) throw new SignedOut("Sign in to Caveman to see your account.");
+  if (!session) throw new SignedOut("Sign in to Ferryman to see your account.");
   const call = (token: string) =>
     within(CALL_TIMEOUT_MS, fetchImpl)(`${session.cloud_url}${route}`, {
       method: init.method ?? "GET",
@@ -66,7 +66,7 @@ export async function accountCall(store: AccountStore, route: string, init: { me
   response = await call(fresh.access_token);
   if (response.status === 401) {
     await forgetIf(store, (kept) => kept.access_token === fresh.access_token);
-    throw new SignedOut("Your Caveman sign-in ended. Sign in again.");
+    throw new SignedOut("Your Ferryman sign-in ended. Sign in again.");
   }
   return response;
 }
@@ -85,7 +85,7 @@ function refreshOnce(store: AccountStore, expired: string, fetchImpl: typeof fet
   if (running) return running;
   const flight = (async () => {
     const kept = await store.load();
-    if (!kept) throw new SignedOut("Your Caveman sign-in ended. Sign in again.");
+    if (!kept) throw new SignedOut("Your Ferryman sign-in ended. Sign in again.");
     // Another call refreshed already: use the pair it kept.
     if (kept.access_token !== expired) return kept;
     // Given up on in time: every caller waits on this one refresh (sign-out, the proxies, the routing key, each 401).
@@ -99,14 +99,14 @@ function refreshOnce(store: AccountStore, expired: string, fetchImpl: typeof fet
     const pair = refreshed?.ok ? ((await refreshed.json()) as { access_token?: string; refresh_token?: string }) : undefined;
     if (!pair?.access_token) {
       // Unreachable or failing (a deploy's 5xx, Cloud's auth rate limit) is not refused: keep the sign-in for the next try.
-      if (refreshed === undefined && kept.refresh_token) throw new CloudError(503, "Caveman is not reachable right now.");
+      if (refreshed === undefined && kept.refresh_token) throw new CloudError(503, "Ferryman is not reachable right now.");
       if (refreshed !== undefined && (refreshed.status >= 500 || refreshed.status === 408 || refreshed.status === 429)) throw await cloudFailure(refreshed);
       await forgetIf(store, (now) => now.refresh_token === kept.refresh_token);
-      throw new SignedOut("Your Caveman sign-in ended. Sign in again.");
+      throw new SignedOut("Your Ferryman sign-in ended. Sign in again.");
     }
     // Signed out, or in again, while Cloud answered: the refreshed pair is not this sign-in's to keep.
     const latest = await store.load();
-    if (!latest) throw new SignedOut("Your Caveman sign-in ended. Sign in again.");
+    if (!latest) throw new SignedOut("Your Ferryman sign-in ended. Sign in again.");
     if (latest.refresh_token !== kept.refresh_token) return latest;
     const next = { ...latest, access_token: pair.access_token, refresh_token: pair.refresh_token ?? kept.refresh_token };
     await store.save(next);
@@ -116,7 +116,7 @@ function refreshOnce(store: AccountStore, expired: string, fetchImpl: typeof fet
   return flight;
 }
 
-/** Whether a Cloud access token expires within `marginMs`: its first dot-separated part is base64url JSON with `exp` (as caveman-proxy reads it). */
+/** Whether a Cloud access token expires within `marginMs`: its first dot-separated part is base64url JSON with `exp` (as ferryman-proxy reads it). */
 const expiresSoon = (token: string, now: number, marginMs: number): boolean => {
   try {
     const exp = (JSON.parse(Buffer.from(token.split(".")[0]!, "base64url").toString("utf8")) as { exp?: unknown }).exp;
@@ -227,7 +227,7 @@ export interface Computers {
   readonly used_pct?: number;
 }
 /**
- * The plans a Caveman Cloud sells, from its catalog (GET /api/v1/code/plans; session-protocol CodeOffer). The only
+ * The plans a Ferryman Cloud sells, from its catalog (GET /api/v1/code/plans; session-protocol CodeOffer). The only
  * dollars about what a plan holds are its price and its `up_to_usd` headline (docs/ section 9).
  */
 export interface Offer {
@@ -262,7 +262,7 @@ export interface AccountSummary {
   readonly email: string;
   readonly role: string;
   readonly organization_name?: string;
-  /** null: this Caveman Cloud sells no Code plans (the broker is off, or a customer install). */
+  /** null: this Ferryman Cloud sells no Code plans (the broker is off, or a customer install). */
   readonly credits: Credits | null;
   /** null: this Cloud lists no plans (no Code plans, or a Cloud older than GET /code/plans). */
   readonly offer: Offer | null;
@@ -482,7 +482,7 @@ export async function accountCheckout(store: AccountStore, request: CheckoutRequ
     return { effective: moved.effective === "payment" || moved.effective === "renewal" ? moved.effective : "now" };
   }
   const { url } = await json<{ url?: string }>(response);
-  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Caveman sent no checkout page.");
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Ferryman sent no checkout page.");
   return { url };
 }
 
@@ -498,7 +498,7 @@ export async function accountBilling(store: AccountStore, action: "portal" | "re
     return {};
   }
   const { url } = await json<{ url?: string }>(await accountCall(store, "/api/v1/code/billing/portal", { method: "POST", body: {} }, fetchImpl));
-  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Caveman sent no billing page.");
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Ferryman sent no billing page.");
   return { url };
 }
 
@@ -524,7 +524,7 @@ export async function accountAutoTopup(store: AccountStore, request: AutoTopupRe
   const answer = await json<unknown>(await accountCall(store, "/api/v1/code/credits/auto", { method: "PUT", body }, fetchImpl));
   // The view itself, as the spec answers it; an answer that wraps it under `auto_topup` reads the same.
   const view = autoTopupOf(recordOf(answer)?.auto_topup ?? answer);
-  if (!view) throw new CloudError(502, "Caveman Cloud sent no pay as you go settings.");
+  if (!view) throw new CloudError(502, "Ferryman Cloud sent no pay as you go settings.");
   if (!view.enabled || view.card !== null) return { auto_topup: view };
   return { auto_topup: view, ...(await accountAutoTopupCard(store, fetchImpl)) };
 }
@@ -532,7 +532,7 @@ export async function accountAutoTopup(store: AccountStore, request: AutoTopupRe
 /** Stripe's page to save a card for pay as you go (POST /api/v1/code/credits/auto/card), for the client to open in the browser. */
 export async function accountAutoTopupCard(store: AccountStore, fetchImpl: typeof fetch = fetch): Promise<{ readonly url: string }> {
   const { url } = await json<{ url?: string }>(await accountCall(store, "/api/v1/code/credits/auto/card", { method: "POST", body: {} }, fetchImpl));
-  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Caveman Cloud sent no page to save a card.");
+  if (typeof url !== "string" || !url.startsWith("https://")) throw new CloudError(502, "Ferryman Cloud sent no page to save a card.");
   return { url };
 }
 
@@ -585,7 +585,7 @@ export async function accountGiftSend(store: AccountStore, code: string, email: 
 }
 
 /**
- * Mints a Caveman credits key for this person (shown once by Cloud) and keeps
+ * Mints a Ferryman credits key for this person (shown once by Cloud) and keeps
  * its id with the sign-in, revoking one minted before; the caller keeps the
  * key where the engine reads it.
  */
@@ -600,7 +600,7 @@ export async function mintCreditsKey(store: AccountStore, fetchImpl: typeof fetc
   await revokeCreditsKey(store, fetchImpl).catch(() => undefined);
   const key = await json<{ id?: string; full_key?: string; key?: string }>(await accountCall(store, "/api/v1/code/credits/keys", { method: "POST", body: {} }, fetchImpl));
   const secret = key.full_key ?? key.key;
-  if (typeof secret !== "string" || !secret.startsWith("cave_")) throw new CloudError(502, "Caveman sent no credits key.");
+  if (typeof secret !== "string" || !secret.startsWith("cave_")) throw new CloudError(502, "Ferryman sent no credits key.");
   const session = await store.load();
   if (session && typeof key.id === "string") await store.save({ ...session, credits_key_id: key.id });
   return secret;

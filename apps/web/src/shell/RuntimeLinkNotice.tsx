@@ -14,13 +14,13 @@ const NOTICE = "pointer-events-auto flex items-center gap-3 rounded-xl border bo
  * One line over the app while this computer's runtime is out of reach: the
  * client keeps retrying and the screen keeps what it last showed, so without it
  * a refused link or a stopped runtime looked like an empty app. Served by
- * Caveman Cloud, the relay's own errors say it instead (FirstRun.tsx). While the
- * link is up, it says when a runtime this window talks to runs a Relay
+ * Ferryman Cloud, the relay's own errors say it instead (FirstRun.tsx). While the
+ * link is up, it says when a runtime this window talks to runs a Ferryman
  * this client doesn't work with (state/skew.ts), here and on the web alike.
  */
 export function RuntimeLinkNotice() {
   const link = useRuntimeLink();
-  const text = CLOUD_HOSTED ? null : linkNotice(link, window.cavemanDesktop !== undefined);
+  const text = CLOUD_HOSTED ? null : linkNotice(link, window.ferrymanDesktop !== undefined);
   const skewed = useRuntimeSkew();
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function RuntimeLinkNotice() {
           <span>{text}</span>
           <ReportButton request={{ surface: "runtime", error: { name: "RuntimeUnreachable", message: text } }} />
           {/* A browser tab can take a new link (the runtime prints one each start); the desktop restarts its own. */}
-          {window.cavemanDesktop ? null : (
+          {window.ferrymanDesktop ? null : (
             <Button
               size="sm"
               variant={link.refused ? "default" : "ghost"}
@@ -63,7 +63,7 @@ export function RuntimeLinkNotice() {
 
 /** The sentence, and the one thing to do about it this client can do: Update now on a Cloud computer, a page's reload. */
 function SkewNotice({ skewed }: { skewed: SkewedRuntime }) {
-  const desktop = window.cavemanDesktop !== undefined;
+  const desktop = window.ferrymanDesktop !== undefined;
   const cloudApi = useComputersCloud();
   const older = skewed.skew === "runtime_older" && skewed.kind === "cloud";
   const { state, ask } = useUpdateNow(older ? skewed.computerId : undefined, cloudApi ? (id) => cloudApi.update(id) : undefined);

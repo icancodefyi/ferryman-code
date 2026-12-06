@@ -65,7 +65,7 @@ export class Grill extends Context.Service<
     /** Cancels the session's open rounds; their tool calls read that the user did not answer. */
     readonly cancelOpen: (record: WorkspaceRecord) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/Grill") {}
+>()("ferryman/session-protocol/Grill") {}
 
 export const make = Effect.gen(function* () {
   const store = yield* Store.SessionStore;
@@ -74,7 +74,7 @@ export const make = Effect.gen(function* () {
 
   const recordOf = (threadId: string) =>
     store.getByThread(threadId).pipe(
-      Effect.flatMap((record) => (record ? Effect.succeed(record) : fail("Grill tools work only in a Caveman Code session."))),
+      Effect.flatMap((record) => (record ? Effect.succeed(record) : fail("Grill tools work only in a Ferryman Code session."))),
       Effect.filterOrElse(
         (record) => record.session.mode === "grill",
         // A retried round after the user left grill mode: building now would run in the old turn.

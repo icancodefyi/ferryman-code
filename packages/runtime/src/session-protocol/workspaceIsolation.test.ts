@@ -70,7 +70,7 @@ test("a workspace gets a port for each [run] port and each declared service not 
 
 test("every variable that is the workspace's own, set over [env]", () => {
   const config = parseComputerConfig(
-    `[run]\nports = ["web", "api"]\n[services]\npostgres = "16"\nredis = "7"\n[env]\nNODE_ENV = "development"\nPORT = "3000"\nCOMPOSE_PROJECT_NAME = "app"\nTMPDIR = "/tmp"\nCAVEMAN_PORT = "1"\n`,
+    `[run]\nports = ["web", "api"]\n[services]\npostgres = "16"\nredis = "7"\n[env]\nNODE_ENV = "development"\nPORT = "3000"\nCOMPOSE_PROJECT_NAME = "app"\nTMPDIR = "/tmp"\nFERRYMAN_PORT = "1"\n`,
   );
   const env = workspaceEnv(config, {
     id: ID,
@@ -81,33 +81,33 @@ test("every variable that is the workspace's own, set over [env]", () => {
   });
   expect(env).toEqual({
     NODE_ENV: "development",
-    CAVEMAN_WORKSPACE_ID: ID,
+    FERRYMAN_WORKSPACE_ID: ID,
     COMPOSE_PROJECT_NAME: "ws_1b9d6bcd",
     AGENT_BROWSER_SESSION: "ws_1b9d6bcd",
-    CAVEMAN_PORT_WEB: "42100",
-    CAVEMAN_PORT_API: "42101",
-    CAVEMAN_PORT_POSTGRES: "42102",
-    CAVEMAN_PORT_REDIS: "42103",
+    FERRYMAN_PORT_WEB: "42100",
+    FERRYMAN_PORT_API: "42101",
+    FERRYMAN_PORT_POSTGRES: "42102",
+    FERRYMAN_PORT_REDIS: "42103",
     // The first [run] port, never a service's.
-    CAVEMAN_PORT: "42100",
+    FERRYMAN_PORT: "42100",
     PORT: "42100",
     TMPDIR: "/t/ws_1b9d6bcd",
-    CAVEMAN_BROWSER_PROFILE: "/t/ws_1b9d6bcd.browser",
+    FERRYMAN_BROWSER_PROFILE: "/t/ws_1b9d6bcd.browser",
     AGENT_BROWSER_PROFILE: "/t/ws_1b9d6bcd.browser",
-    CAVEMAN_SERVICE_POSTGRES_URL: "postgres://postgres:postgres@127.0.0.1:5432/ws_1b9d6bcd",
-    CAVEMAN_SERVICE_REDIS_URL: "redis://127.0.0.1:6379/3",
+    FERRYMAN_SERVICE_POSTGRES_URL: "postgres://postgres:postgres@127.0.0.1:5432/ws_1b9d6bcd",
+    FERRYMAN_SERVICE_REDIS_URL: "redis://127.0.0.1:6379/3",
   });
 });
 
 test("PORT is the first [run] port only: a workspace with service ports alone keeps [env]'s", () => {
   const config = parseComputerConfig(`[services]\npostgres = "16"\n[env]\nPORT = "3000"\n`);
   const env = workspaceEnv(config, { id: ID, ports: { postgres: 42100 } });
-  expect(env).toMatchObject({ CAVEMAN_PORT_POSTGRES: "42100", PORT: "3000" });
-  expect(env.CAVEMAN_PORT).toBeUndefined();
+  expect(env).toMatchObject({ FERRYMAN_PORT_POSTGRES: "42100", PORT: "3000" });
+  expect(env.FERRYMAN_PORT).toBeUndefined();
   // No computer.toml: the ports the workspace holds (its preview's), the first of them as PORT.
   expect(workspaceEnv(null, { id: ID, ports: { preview: 42105 } })).toMatchObject({
-    CAVEMAN_PORT_PREVIEW: "42105",
-    CAVEMAN_PORT: "42105",
+    FERRYMAN_PORT_PREVIEW: "42105",
+    FERRYMAN_PORT: "42105",
     PORT: "42105",
   });
 });
@@ -155,15 +155,15 @@ test("a computer that runs no service of its own sets no URL and leaves [env] as
   );
   const here = workspaceEnv(config, { id: ID, ports: {} });
   expect(here.DATABASE_URL).toBe(PG);
-  expect(Object.keys(here).filter((name) => name.startsWith("CAVEMAN_SERVICE_"))).toEqual([]);
+  expect(Object.keys(here).filter((name) => name.startsWith("FERRYMAN_SERVICE_"))).toEqual([]);
   // Postgres only: Redis has no URL, and neither service gets a name [env] did not set.
   const one = workspaceEnv(parseComputerConfig(`[services]\npostgres = "16"\nredis = "7"\n`), {
     id: ID,
     ports: {},
     services: { postgres: services.postgres },
   });
-  expect(one.CAVEMAN_SERVICE_POSTGRES_URL).toBe(services.postgres.own);
-  expect(one.CAVEMAN_SERVICE_REDIS_URL).toBeUndefined();
+  expect(one.FERRYMAN_SERVICE_POSTGRES_URL).toBe(services.postgres.own);
+  expect(one.FERRYMAN_SERVICE_REDIS_URL).toBeUndefined();
   expect(one.DATABASE_URL).toBeUndefined();
   expect(one.REDIS_URL).toBeUndefined();
   // A service the computer runs that the workspace could not have its own on: its URL is empty, [env] as written.
@@ -172,30 +172,30 @@ test("a computer that runs no service of its own sets no URL and leaves [env] as
     ports: {},
     services: { postgres: { shared: PG } },
   });
-  expect(refused.CAVEMAN_SERVICE_POSTGRES_URL).toBe("");
+  expect(refused.FERRYMAN_SERVICE_POSTGRES_URL).toBe("");
   expect(refused.DATABASE_URL).toBe(PG);
 });
 
 test("where a computer runs its services: what the runtime's environment names, a Cloud computer's fixed address, nowhere on This Mac", () => {
   expect(serviceHere("postgres", {})).toBeUndefined();
   expect(serviceHere("redis", {})).toBeUndefined();
-  const cloud = { CAVEMAN_RUNTIME_TOOLS_ADDRESS: "127.0.0.1:47917" };
+  const cloud = { FERRYMAN_RUNTIME_TOOLS_ADDRESS: "127.0.0.1:47917" };
   expect(serviceHere("postgres", cloud)).toBe(PG);
   expect(serviceHere("redis", cloud)).toBe(REDIS);
   const pool = {
-    CAVEMAN_SERVICE_POSTGRES_URL: "postgres://pool:pw@10.0.0.7:6432/postgres",
-    CAVEMAN_SERVICE_REDIS_URL: "redis://10.0.0.8:6380",
+    FERRYMAN_SERVICE_POSTGRES_URL: "postgres://pool:pw@10.0.0.7:6432/postgres",
+    FERRYMAN_SERVICE_REDIS_URL: "redis://10.0.0.8:6380",
   };
-  expect(serviceHere("postgres", pool)).toBe(pool.CAVEMAN_SERVICE_POSTGRES_URL);
-  expect(serviceHere("redis", { ...cloud, ...pool })).toBe(pool.CAVEMAN_SERVICE_REDIS_URL);
+  expect(serviceHere("postgres", pool)).toBe(pool.FERRYMAN_SERVICE_POSTGRES_URL);
+  expect(serviceHere("redis", { ...cloud, ...pool })).toBe(pool.FERRYMAN_SERVICE_REDIS_URL);
   // Not a URL of that service, or a service the runtime gives nothing of its own on: none.
   expect(
-    serviceHere("postgres", { CAVEMAN_SERVICE_POSTGRES_URL: "localhost:5432" }),
+    serviceHere("postgres", { FERRYMAN_SERVICE_POSTGRES_URL: "localhost:5432" }),
   ).toBeUndefined();
   expect(
     serviceHere("mysql", {
       ...cloud,
-      CAVEMAN_SERVICE_MYSQL_URL: "mysql://root:mysql@127.0.0.1:3306/mysql",
+      FERRYMAN_SERVICE_MYSQL_URL: "mysql://root:mysql@127.0.0.1:3306/mysql",
     }),
   ).toBeUndefined();
 });
@@ -228,7 +228,7 @@ const storeLayer = () =>
     Layer.provide(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
     Layer.provideMerge(
-      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-iso-" })),
+      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-iso-" })),
     ),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
@@ -275,14 +275,14 @@ const record = (
   }) as unknown as Store.WorkspaceRecord;
 
 test("an engine that starts before the projector adopted its thread waits for its workspace; a thread that is none gets nothing at once", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-iso-engine-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-iso-engine-"));
   const lead = path.join(root, "lead");
   const mine = path.join(root, "mine");
   for (const dir of [lead, mine]) {
-    fs.mkdirSync(path.join(dir, ".caveman"), { recursive: true });
+    fs.mkdirSync(path.join(dir, ".ferryman"), { recursive: true });
     // Names that would steer an engine never reach it; the rest of [env] does.
     fs.writeFileSync(
-      path.join(dir, ".caveman", "computer.toml"),
+      path.join(dir, ".ferryman", "computer.toml"),
       '[run]\nports = ["web"]\n[env]\nGREETING = "hello"\nHOME = "/elsewhere"\nANTHROPIC_BASE_URL = "http://elsewhere"\n',
     );
   }
@@ -359,12 +359,12 @@ test("an engine that starts before the projector adopted its thread waits for it
       }).pipe(Effect.scoped, Effect.provide(storeLayer())),
     );
     for (const env of [saw.leadEnv, saw.ownEnv, saw.stepEnv])
-      made.push(env.TMPDIR!, env.CAVEMAN_BROWSER_PROFILE!);
+      made.push(env.TMPDIR!, env.FERRYMAN_BROWSER_PROFILE!);
 
     expect(saw.leadEnv).toMatchObject({
-      CAVEMAN_WORKSPACE_ID: "lead",
+      FERRYMAN_WORKSPACE_ID: "lead",
       GREETING: "hello",
-      PORT: saw.leadEnv.CAVEMAN_PORT_WEB,
+      PORT: saw.leadEnv.FERRYMAN_PORT_WEB,
     });
     expect(saw.leadEnv.HOME).toBeUndefined();
     expect(saw.leadEnv.ANTHROPIC_BASE_URL).toBeUndefined();
@@ -372,12 +372,12 @@ test("an engine that starts before the projector adopted its thread waits for it
     expect(saw.waited).toBeGreaterThanOrEqual(250);
     expect(saw.sharedEnv).toEqual(saw.leadEnv);
     // In a worktree of its own: its own id, port and folders.
-    expect(saw.ownEnv.CAVEMAN_WORKSPACE_ID).toBe("child");
+    expect(saw.ownEnv.FERRYMAN_WORKSPACE_ID).toBe("child");
     expect(saw.ownEnv.PORT).not.toBe(saw.leadEnv.PORT);
     expect(saw.ownEnv.TMPDIR).not.toBe(saw.leadEnv.TMPDIR);
     // The step's: its run's.
     expect(saw.stepEnv).toMatchObject({
-      CAVEMAN_WORKSPACE_ID: runScopeId("r_engine"),
+      FERRYMAN_WORKSPACE_ID: runScopeId("r_engine"),
       COMPOSE_PROJECT_NAME: workspaceTag(runScopeId("r_engine")),
       GREETING: "hello",
     });
@@ -393,10 +393,10 @@ test("an engine that starts before the projector adopted its thread waits for it
 }, 60_000);
 
 test("a chat made ahead starts its engine on the variables its workspace gets once taken, and nothing is made for it before", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-iso-spare-"));
-  fs.mkdirSync(path.join(root, ".caveman"), { recursive: true });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-iso-spare-"));
+  fs.mkdirSync(path.join(root, ".ferryman"), { recursive: true });
   fs.writeFileSync(
-    path.join(root, ".caveman", "computer.toml"),
+    path.join(root, ".ferryman", "computer.toml"),
     '[run]\nports = ["web"]\n[env]\nGREETING = "hello"\n',
   );
   const id = "5bare000-0000-4000-8000-000000000001";
@@ -410,13 +410,13 @@ test("a chat made ahead starts its engine on the variables its workspace gets on
         const spare = record(id, root, { ports });
         yield* store.putWorkspace({ ...spare, internal: { ...spare.internal, spare: true } });
         const ahead = yield* threadWorkspaceEnv(store, `thread-${id}`);
-        const madeAhead = [ahead.TMPDIR!, ahead.CAVEMAN_BROWSER_PROFILE!].filter((dir) =>
+        const madeAhead = [ahead.TMPDIR!, ahead.FERRYMAN_BROWSER_PROFILE!].filter((dir) =>
           fs.existsSync(dir),
         );
         // Taken by workspace.create: the same record, a spare no more.
         yield* store.putWorkspace(spare);
         const taken = yield* threadWorkspaceEnv(store, `thread-${id}`);
-        made = [taken.TMPDIR!, taken.CAVEMAN_BROWSER_PROFILE!];
+        made = [taken.TMPDIR!, taken.FERRYMAN_BROWSER_PROFILE!];
         const madeTaken = made.filter((dir) => fs.existsSync(dir));
         yield* releaseIsolation(store, id);
         return { ahead, madeAhead, taken, madeTaken };
@@ -424,7 +424,7 @@ test("a chat made ahead starts its engine on the variables its workspace gets on
     );
     expect(saw.ahead).toEqual(saw.taken);
     expect(saw.ahead).toMatchObject({
-      CAVEMAN_WORKSPACE_ID: id,
+      FERRYMAN_WORKSPACE_ID: id,
       GREETING: "hello",
       PORT: expect.stringMatching(/^\d+$/),
     });
@@ -436,21 +436,21 @@ test("a chat made ahead starts its engine on the variables its workspace gets on
 }, 60_000);
 
 test("a computer with no psql, or whose Redis does not answer, gives the workspace no URL of its own and tells its chat why, once", async () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-iso-none-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-iso-none-"));
   const worktree = path.join(root, "checkout");
-  fs.mkdirSync(path.join(worktree, ".caveman"), { recursive: true });
+  fs.mkdirSync(path.join(worktree, ".ferryman"), { recursive: true });
   fs.writeFileSync(
-    path.join(worktree, ".caveman", "computer.toml"),
+    path.join(worktree, ".ferryman", "computer.toml"),
     `[services]\npostgres = "16"\nredis = "7"\n[env]\nDATABASE_URL = "postgres://postgres:postgres@127.0.0.1:1/postgres"\n`,
   );
   // The runtime's environment names the two services (nothing listens there), and its PATH holds no psql.
   const saved = {
     PATH: process.env.PATH,
-    postgres: process.env.CAVEMAN_SERVICE_POSTGRES_URL,
-    redis: process.env.CAVEMAN_SERVICE_REDIS_URL,
+    postgres: process.env.FERRYMAN_SERVICE_POSTGRES_URL,
+    redis: process.env.FERRYMAN_SERVICE_REDIS_URL,
   };
-  process.env.CAVEMAN_SERVICE_POSTGRES_URL = "postgres://postgres:postgres@127.0.0.1:1/postgres";
-  process.env.CAVEMAN_SERVICE_REDIS_URL = "redis://127.0.0.1:1";
+  process.env.FERRYMAN_SERVICE_POSTGRES_URL = "postgres://postgres:postgres@127.0.0.1:1/postgres";
+  process.env.FERRYMAN_SERVICE_REDIS_URL = "redis://127.0.0.1:1";
   process.env.PATH = path.join(root, "no-bin");
   let folders: Array<string> = [];
   try {
@@ -469,12 +469,12 @@ test("a computer with no psql, or whose Redis does not answer, gives the workspa
         };
       }).pipe(Effect.scoped, Effect.provide(storeLayer())),
     );
-    folders = [saw.env.TMPDIR!, saw.env.CAVEMAN_BROWSER_PROFILE!];
+    folders = [saw.env.TMPDIR!, saw.env.FERRYMAN_BROWSER_PROFILE!];
     expect(saw.env).toMatchObject({
-      CAVEMAN_SERVICE_POSTGRES_URL: "",
-      CAVEMAN_SERVICE_REDIS_URL: "",
+      FERRYMAN_SERVICE_POSTGRES_URL: "",
+      FERRYMAN_SERVICE_REDIS_URL: "",
       DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:1/postgres",
-      CAVEMAN_WORKSPACE_ID: "nopsql",
+      FERRYMAN_WORKSPACE_ID: "nopsql",
     });
     expect(saw.notes.map((n) => [n.level, n.title])).toEqual([
       ["warning", "This chat has no Postgres database of its own"],
@@ -487,8 +487,8 @@ test("a computer with no psql, or whose Redis does not answer, gives the workspa
   } finally {
     process.env.PATH = saved.PATH;
     for (const [name, value] of [
-      ["CAVEMAN_SERVICE_POSTGRES_URL", saved.postgres],
-      ["CAVEMAN_SERVICE_REDIS_URL", saved.redis],
+      ["FERRYMAN_SERVICE_POSTGRES_URL", saved.postgres],
+      ["FERRYMAN_SERVICE_REDIS_URL", saved.redis],
     ] as const) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;

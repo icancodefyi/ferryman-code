@@ -48,11 +48,11 @@ function widgets(): Widgets | null {
 }
 
 /**
- * The answer a Lock Screen link carries (glance.ts answerLink: caveman://chat/<id>?answer=allow|<option>), given here
+ * The answer a Lock Screen link carries (glance.ts answerLink: ferryman://chat/<id>?answer=allow|<option>), given here
  * once the app is open and unlocked, behind the toast's Undo as any answer in the app is. False when it carries none.
  */
 export function answerFrom(url: string | null | undefined): boolean {
-  const m = url?.match(/^caveman:\/\/chat\/([^/?#]+)\?(?:.*&)?answer=([^&#]+)/);
+  const m = url?.match(/^ferryman:\/\/chat\/([^/?#]+)\?(?:.*&)?answer=([^&#]+)/);
   if (!m) return false;
   const id = decodeURIComponent(m[1]!);
   const answer = decodeURIComponent(m[2]!);

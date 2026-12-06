@@ -5,7 +5,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
-  // Relay delivery ids already handled, kept longer than the relay holds a
+  // Ferryman delivery ids already handled, kept longer than the relay holds a
   // request so a replay can never run twice. The delivery log keeps only the
   // newest 50 rows per task, which is too short for that.
   yield* sql`

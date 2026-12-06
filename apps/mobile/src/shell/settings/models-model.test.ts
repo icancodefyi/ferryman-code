@@ -130,7 +130,7 @@ describe("a time", () => {
 });
 
 describe("an agent's status, in the desktop's words for the same case", () => {
-  it("is Everywhere on a plan or key kept by Caveman that runs it on the Mac and in Cloud", () => {
+  it("is Everywhere on a plan or key kept by Ferryman that runs it on the Mac and in Cloud", () => {
     expect(said(claude([plan(), own({ active: false })]))).toEqual([EVERYWHERE, "ok", false]);
     expect(EVERYWHERE).toBe("Everywhere");
     // Cloud's own word for it, when only Cloud answers.
@@ -195,12 +195,12 @@ describe("an agent's status, in the desktop's words for the same case", () => {
     expect(
       said(
         {
-          id: "caveman",
-          label: "Caveman",
+          id: "ferryman",
+          label: "Ferryman",
           auth: {
             state: "api_key",
             accounts: [
-              { id: "caveman:caveman", label: "Caveman credits", kind: "api_key", active: true },
+              { id: "caveman:ferryman", label: "Ferryman credits", kind: "api_key", active: true },
             ],
           },
         },
@@ -225,7 +225,7 @@ describe("an agent's status, in the desktop's words for the same case", () => {
     ).toEqual(["Used up until Nov 11, 4:08 AM", "warn", false]);
   });
 
-  it("says what runs it meanwhile: a key kept by Caveman, or the Mac's own sign-in", () => {
+  it("says what runs it meanwhile: a key kept by Ferryman, or the Mac's own sign-in", () => {
     const usedUp = plan(
       { status: "used_up", used_up_until: "2026-11-11T04:08:00.000Z" },
       { active: false },
@@ -290,7 +290,7 @@ describe("an agent's status, in the desktop's words for the same case", () => {
     ]);
   });
 
-  it("is Expired once Caveman says a plan ended, however it ended, or its time has passed", () => {
+  it("is Expired once Ferryman says a plan ended, however it ended, or its time has passed", () => {
     expect(said(claude([plan({ status: "expired" })]))).toEqual([EXPIRED, "bad", true]);
     expect(said(claude([plan({ status: "revoked" })]))).toEqual([EXPIRED, "bad", true]);
     expect(said(claude([plan({ expires_at: at(-1000) })]))).toEqual([EXPIRED, "bad", true]);
@@ -384,7 +384,7 @@ describe("an agent's status, in the desktop's words for the same case", () => {
       said({ id: "cursor", label: "Cursor", auth: { state: "signed_out", accounts: [] } }),
     ).toEqual([NOT_SIGNED_IN, "quiet", true]);
     expect(said(claude([], { state: "signed_out" }))).toEqual([NOT_SIGNED_IN, "quiet", true]);
-    // Cloud lists only what Caveman keeps, and takes no sign-in: the status says where one is made.
+    // Cloud lists only what Ferryman keeps, and takes no sign-in: the status says where one is made.
     expect(
       said(
         {
@@ -491,13 +491,13 @@ describe("the page's rows", () => {
       [
         { id: "codex", label: "Codex", auth: { state: "signed_out", accounts: [] } },
         claude([plan()]),
-        { id: "caveman", label: "Caveman", auth: { state: "signed_out", accounts: [] } },
+        { id: "ferryman", label: "Ferryman", auth: { state: "signed_out", accounts: [] } },
       ],
       STUDIO,
       NOW,
       NEW_YORK,
     );
-    expect(rows.map((r) => r.name)).toEqual(["Codex", "Claude Agent", "Caveman"]);
+    expect(rows.map((r) => r.name)).toEqual(["Codex", "Claude Agent", "Ferryman"]);
   });
 
   it("say one status each, from the one list, with no Ready, no count of more, no UTC, no money and no account", () => {
@@ -561,7 +561,7 @@ describe("the scripted board", () => {
         r.onMac,
       ]),
     ).toEqual([
-      ["Caveman", "Everywhere", false],
+      ["Ferryman", "Everywhere", false],
       ["Claude Agent", "Everywhere", false],
       ["Codex", "MacBook Pro only", true],
       ["Cursor", "Not signed in", true],

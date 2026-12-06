@@ -23,9 +23,9 @@ import { ACTIVE_NOTICE_MS } from "./browser.ts";
 import { ensureTestBrowser, loadTranscript, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, TEST_BROWSER_HOME, until } from "./testHarness.ts";
 
 // The headless shell is about 100 MB: without it (fresh CI, offline) this is BLOCKED, never a hang.
-const haveBrowser = process.env.CAVEMAN_TEST_BROWSER === "1" || fs.existsSync(TEST_BROWSER_HOME);
+const haveBrowser = process.env.FERRYMAN_TEST_BROWSER === "1" || fs.existsSync(TEST_BROWSER_HOME);
 if (!haveBrowser) {
-  console.warn(`BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set CAVEMAN_TEST_BROWSER=1 to install it there, or CAVEMAN_TEST_BROWSER_HOME to an installed one`);
+  console.warn(`BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set FERRYMAN_TEST_BROWSER=1 to install it there, or FERRYMAN_TEST_BROWSER_HOME to an installed one`);
 }
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

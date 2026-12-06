@@ -1,6 +1,6 @@
 // The runtime's state dir (userdata) holds its Session Protocol token, secrets, logs and traces. Off Windows the
 // home is chmod 0700 (ServerConfig.ensureServerDirectories). On Windows that is a no-op, and the default home under
-// %USERPROFILE% is already this user's alone; CAVEMAN_CODE_HOME can put it anywhere, though, D:\ among them, whose
+// %USERPROFILE% is already this user's alone; FERRYMAN_CODE_HOME can put it anywhere, though, D:\ among them, whose
 // default ACL lets every signed-in user read and add. There the state dir gets an ACL of its own.
 import { spawnSync } from "node:child_process";
 import * as NodeFS from "node:fs";
@@ -76,7 +76,7 @@ export function makeStateDirPrivate(
   const user = /S-1-5-[\d-]+/.exec(run(system32(env, "whoami.exe"), ["/user", "/fo", "csv", "/nh"]).stdout)?.[0];
   if (user === undefined) return "failed";
   const icacls = system32(env, "icacls.exe");
-  const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-acl-"));
+  const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-acl-"));
   try {
     // `/save` writes the name and the DACL as UTF-16 lines; `/restore` reads the same from the folder above.
     const file = NodePath.join(scratch, "acl");

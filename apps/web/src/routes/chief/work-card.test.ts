@@ -127,7 +127,7 @@ describe("workNote", () => {
       { text: "42", href: "https://x.dev/r/42" },
       { text: ". See " },
       {
-        text: "caveman-code#34",
+        text: "ferryman-code#34",
         href: "https://github.com/caveman-ai/caveman-code",
       },
       { text: "." },

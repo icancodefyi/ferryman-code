@@ -840,9 +840,9 @@ function assertReinjectedInstructions(
   request: string,
 ) {
   const text = blocks[0]?.text ?? "";
-  assert.include(text, "Caveman Code interaction mode: Default");
-  assert.include(text, "## Caveman Code browser");
-  assert.include(text, "Caveman Code orchestration");
+  assert.include(text, "Ferryman Code interaction mode: Default");
+  assert.include(text, "## Ferryman Code browser");
+  assert.include(text, "Ferryman Code orchestration");
   assert.include(text, `<user_request>\n${request}\n</user_request>`);
 }
 
@@ -1260,16 +1260,16 @@ describe("AcpAdapterV2", () => {
 
       const mcpServer = runtimeInput?.mcpServers[0];
       if (mcpServer === undefined || !("command" in mcpServer)) {
-        return yield* Effect.die("ACP runtime must receive the caveman-code stdio MCP server");
+        return yield* Effect.die("ACP runtime must receive the ferryman-code stdio MCP server");
       }
       assert.equal(mcpServer.command, process.execPath);
       assert.deepEqual(mcpServer.args, ["acp-mcp-bridge"]);
-      assert.equal(runtimeInput?.processEnvironment?.CAVEMAN_CODE_ACP_MCP_NODE, process.execPath);
-      assert.equal(runtimeInput?.processEnvironment?.CAVEMAN_CODE_ACP_MCP_ENTRYPOINT, undefined);
+      assert.equal(runtimeInput?.processEnvironment?.FERRYMAN_CODE_ACP_MCP_NODE, process.execPath);
+      assert.equal(runtimeInput?.processEnvironment?.FERRYMAN_CODE_ACP_MCP_ENTRYPOINT, undefined);
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
 
-  it.effect("gives an ACP session its thread's plugin MCP servers beside caveman-code", () =>
+  it.effect("gives an ACP session its thread's plugin MCP servers beside ferryman-code", () =>
     Effect.gen(function* () {
       const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const path = yield* Path.Path;
@@ -1313,7 +1313,7 @@ describe("AcpAdapterV2", () => {
           acp: (id) => Effect.sync(() => askedFor.push(id)).pipe(Effect.as([pluginServer])),
           claudeAgent: () => Effect.die("unused"),
           codex: () => Effect.die("unused"),
-          env: () => Effect.succeed({ CAVEMAN_PORT_WEB: "42100" }),
+          env: () => Effect.succeed({ FERRYMAN_PORT_WEB: "42100" }),
         }),
       );
       const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
@@ -1330,16 +1330,16 @@ describe("AcpAdapterV2", () => {
       assert.include(askedFor, threadId);
       assert.deepEqual(
         runtimeInput?.mcpServers.map((server) => server.name),
-        ["caveman-code", "kit__datadog"],
+        ["ferryman-code", "kit__datadog"],
       );
       assert.deepEqual(runtimeInput?.mcpServers[1], pluginServer);
       assert.deepEqual(
         runtimeInput?.acpMcpServers?.map((server) => server.name),
-        ["caveman-code", "kit__datadog"],
+        ["ferryman-code", "kit__datadog"],
       );
       // The agent process and its client terminals get the workspace's ports beside the bridge credentials.
-      assert.equal(runtimeInput?.processEnvironment?.CAVEMAN_PORT_WEB, "42100");
-      assert.equal(runtimeInput?.processEnvironment?.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION, "Bearer plugins-token");
+      assert.equal(runtimeInput?.processEnvironment?.FERRYMAN_PORT_WEB, "42100");
+      assert.equal(runtimeInput?.processEnvironment?.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION, "Bearer plugins-token");
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
 
@@ -1472,9 +1472,9 @@ describe("AcpAdapterV2", () => {
       assert.notInclude(whitespaceCommand.prompt, "<caveman_code_instructions>");
       const firstDefault = yield* runTurn(2, defaultPolicy, "First default request.");
       assert.equal(firstDefault.textBlockCount, 2);
-      assert.include(firstDefault.prompt, "Caveman Code interaction mode: Default");
-      assert.include(firstDefault.prompt, "## Caveman Code browser");
-      assert.include(firstDefault.prompt, "Caveman Code orchestration");
+      assert.include(firstDefault.prompt, "Ferryman Code interaction mode: Default");
+      assert.include(firstDefault.prompt, "## Ferryman Code browser");
+      assert.include(firstDefault.prompt, "Ferryman Code orchestration");
       assert.notInclude(
         firstDefault.methods,
         "session/set_config_option",
@@ -2274,7 +2274,7 @@ describe("AcpAdapterV2", () => {
           (item) =>
             item.threadId === task?.childThreadId &&
             item.type === "dynamic_tool" &&
-            item.toolName === "caveman-code.task_status",
+            item.toolName === "ferryman-code.task_status",
         ),
       );
       const childMcp = items.find(
@@ -2952,7 +2952,7 @@ describe("AcpAdapterV2", () => {
         results: [{ url: "https://t3.codes" }, { url: "https://github.com/acme/example-app" }],
       });
       assert.deepEqual(webItem("grok-web-fetch", "completed")?.results, [
-        { url: "https://t3.codes", snippet: "Caveman Code page" },
+        { url: "https://t3.codes", snippet: "Ferryman Code page" },
       ]);
       const completedCompaction = items.find(
         (item) =>
@@ -3835,7 +3835,7 @@ describe("AcpAdapterV2", () => {
         mcpServers: [
           {
             type: "stdio",
-            name: "caveman-code",
+            name: "ferryman-code",
             command: process.execPath,
             args: [
               "--disable-sigusr1",
@@ -3844,8 +3844,8 @@ describe("AcpAdapterV2", () => {
             ],
             env: [
               { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-              { name: "CAVEMAN_CODE_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:43123/mcp" },
-              { name: "CAVEMAN_CODE_ACP_MCP_AUTHORIZATION", value: "Bearer target-thread-token" },
+              { name: "FERRYMAN_CODE_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:43123/mcp" },
+              { name: "FERRYMAN_CODE_ACP_MCP_AUTHORIZATION", value: "Bearer target-thread-token" },
             ],
           },
         ],
@@ -3868,7 +3868,7 @@ describe("AcpAdapterV2", () => {
         {
           sessionId: "mock-child-session-without-credential-scope",
           command: process.execPath,
-          args: ["-e", "process.stdout.write(process.env.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION ?? '')"],
+          args: ["-e", "process.stdout.write(process.env.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION ?? '')"],
         },
         { requestId: "test-unknown-terminal-create", method: "terminal/create" },
       );
@@ -3892,7 +3892,7 @@ describe("AcpAdapterV2", () => {
         {
           sessionId: "mock-session-1-fork",
           command: process.execPath,
-          args: ["-e", "process.stdout.write(process.env.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION ?? '')"],
+          args: ["-e", "process.stdout.write(process.env.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION ?? '')"],
         },
         { requestId: "test-terminal-create", method: "terminal/create" },
       );
@@ -4746,7 +4746,7 @@ describe("AcpAdapterV2", () => {
       assert.isString(rolledBack.providerThread.nativeThreadRef?.nativeId);
       assert.deepEqual(rolledBack.providerTurns, []);
       assert.equal(
-        runtimeInputs[1]?.processEnvironment?.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION,
+        runtimeInputs[1]?.processEnvironment?.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION,
         "Bearer rollback-target-token",
       );
       const replacementMcpServer = runtimeInputs[1]?.mcpServers[0];
@@ -4757,7 +4757,7 @@ describe("AcpAdapterV2", () => {
           ? replacementMcpServer.env
           : undefined;
       assert.equal(
-        replacementMcpEnvironment?.find((variable) => variable.name === "CAVEMAN_CODE_ACP_MCP_AUTHORIZATION")
+        replacementMcpEnvironment?.find((variable) => variable.name === "FERRYMAN_CODE_ACP_MCP_AUTHORIZATION")
           ?.value,
         "Bearer rollback-target-token",
       );

@@ -345,7 +345,7 @@ function PluginServerPage({
             <RailRow
               label="Engines"
               title={
-                sse ? "An SSE server: Codex and the Caveman engine have no SSE client" : undefined
+                sse ? "An SSE server: Codex and the Ferryman engine have no SSE client" : undefined
               }
             >
               <EngineMarks engines={serverEngines(plugin, name)} />

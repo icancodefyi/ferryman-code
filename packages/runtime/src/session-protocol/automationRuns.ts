@@ -1,7 +1,7 @@
 // automation.runs, run_get, run_cancel, run_apply and agent.run: an automation's runs on the Session
 // Protocol, served by the AutomationRunner (automations/runner.ts). agent.run is a one-step manual run
 // of a named agent, so a shell or another client can call any agent file: the task is its brief, an
-// implementation agent writes on caveman/agent-<name>/<run>, and its runs list as `agent-<name>`.
+// implementation agent writes on ferryman/agent-<name>/<run>, and its runs list as `agent-<name>`.
 import { createHash } from "node:crypto";
 
 import { NAME_PATTERN, type AutomationFile } from "@ferryman/automations";

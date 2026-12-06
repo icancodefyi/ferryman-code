@@ -1,5 +1,5 @@
 // How this client talks to a call's voice engine (the runtime's chief/voice/engine.ts decides everything else).
-// Deepgram over a websocket: open the socket with the short-lived token the runtime minted (on Caveman credits, Cloud's
+// Deepgram over a websocket: open the socket with the short-lived token the runtime minted (on Ferryman credits, Cloud's
 // one-time ticket for its relay, which speaks the same wire), send the settings after
 // the engine's first message, stream the microphone once it took them, play what comes back, hand the call each
 // JSON message the runtime needs (it pipes them there) and tell the stage what is happening in engine-free cues.
@@ -62,7 +62,7 @@ export interface EngineEvents {
   message(message: Record<string, unknown>): void;
   /** What the stage shows. */
   cue(cue: Cue): void;
-  /** The engine is gone: closed by it, or the network. `said`: the far end closed with words for the person (Cloud's relay: "Your Caveman credits ran out.", or a restart's "Start the call again."). */
+  /** The engine is gone: closed by it, or the network. `said`: the far end closed with words for the person (Cloud's relay: "Your Ferryman credits ran out.", or a restart's "Start the call again."). */
   closed(reason: string, said: boolean): void;
 }
 

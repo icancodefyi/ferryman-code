@@ -1,5 +1,5 @@
 // What a provider's answer says about the connection a request went out on, read the way Cloud's data plane reads it
-// (Caveman Cloud cloud/relay/engine/signals.go, checked there against the claude and codex binaries), so a Mac that
+// (Ferryman Cloud cloud/relay/engine/signals.go, checked there against the claude and codex binaries), so a Mac that
 // attaches a connection's credential itself (macConnections.ts) says "used up" and "connect it again" for the same
 // answers a Cloud computer does. Change one and change the other.
 

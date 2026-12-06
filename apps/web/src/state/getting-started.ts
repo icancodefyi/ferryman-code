@@ -28,7 +28,7 @@ export function hasConnection(plugins: ReadonlyArray<Pick<PluginSummary, "instal
  */
 export type CardState = "open" | "folded" | "hidden" | "done";
 
-const KEY = "caveman.gettingStarted";
+const KEY = "ferryman.gettingStarted";
 
 /** What the person last chose here, or null when they never touched it (the card then decides: cardFolded). */
 export function readCardState(): CardState | null {
@@ -66,7 +66,7 @@ export interface CardStep {
 
 /**
  * What the card lists, in order: a device waiting to be allowed first (someone is holding it), then an engine, then
- * syncing chats while this Mac's Caveman offers it (the prompt never opens by itself), then the rest of setup. A card hidden or done keeps only what
+ * syncing chats while this Mac's Ferryman offers it (the prompt never opens by itself), then the rest of setup. A card hidden or done keeps only what
  * still waits on the person; with nothing to list there is no card.
  * `sync`: offered and unanswered ("ask"), on, or neither. `progress`: null until the runtime has said what is set up.
  */

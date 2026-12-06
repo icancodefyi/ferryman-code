@@ -157,10 +157,10 @@ export function AgentView(p: AgentViewProps) {
               engine={row.runner.engine}
               model={row.runner.model}
               engineLabel={row.runner.engineLabel ?? p.engineLabel}
-              engineIsCaveman={row.runner.engine === "caveman"}
+              engineIsFerryman={row.runner.engine === "ferryman"}
               running={p.running}
               onAnswer={p.onAnswer}
-              cavemanVersion={null}
+              ferrymanVersion={null}
               {...(p.workspaceId ? { workspaceId: p.workspaceId } : {})}
               root={p.root ?? null}
               formerRoot={p.formerRoot ?? null}

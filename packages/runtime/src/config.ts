@@ -128,11 +128,11 @@ export const otlpResource = (
   config: Pick<ServerConfig["Service"], "mode" | "otelEnvironment">,
   hostName: string,
 ) => ({
-  serviceName: "caveman-code-runtime",
+  serviceName: "ferryman-code-runtime",
   serviceVersion: RUNTIME_VERSION,
   attributes: {
-    "service.namespace": "caveman-code",
-    "service.runtime": "caveman-code-runtime",
+    "service.namespace": "ferryman-code",
+    "service.runtime": "ferryman-code-runtime",
     "service.mode": config.mode,
     "host.name": config.otelEnvironment.resourceAttributes["host.name"] || hostName,
   },
@@ -200,7 +200,7 @@ export const ensureServerDirectories = Effect.fn(function* (derivedPaths: Server
   // The home holds tokens, logs and traces: only this user may enter it.
   for (const dir of [path.dirname(derivedPaths.stateDir), derivedPaths.stateDir, derivedPaths.logsDir]) {
     yield* fs.chmod(dir, 0o700).pipe(
-      Effect.catch((cause) => Effect.logWarning("Could not make the Caveman Code home private.", { dir, cause })),
+      Effect.catch((cause) => Effect.logWarning("Could not make the Ferryman Code home private.", { dir, cause })),
     );
   }
 

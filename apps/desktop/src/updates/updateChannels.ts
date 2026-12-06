@@ -33,7 +33,7 @@ export const nightlyBuildDay = (version: string): string | undefined => {
 };
 
 /**
- * The feed for `channel`, from the stable feed in app-update.yml (or a test build's CAVEMAN_UPDATE_FEED_URL):
+ * The feed for `channel`, from the stable feed in app-update.yml (or a test build's FERRYMAN_UPDATE_FEED_URL):
  * nightly/ goes before its last segment, `.../code/mac` -> `.../code/nightly/mac`.
  */
 export const feedUrl = (channel: UpdateChannel, stableFeed: string): string => {

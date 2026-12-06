@@ -1,15 +1,15 @@
-// The one connection from this client to a Relay runtime, speaking
+// The one connection from this client to a Ferryman runtime, speaking
 // Session Protocol v1. The desktop shell hands us the endpoint through its
-// preload bridge; in a browser it comes from the link `caveman code` prints
-// (?runtime=ws://...#token=...), then from localStorage. Served by Caveman
+// preload bridge; in a browser it comes from the link `ferryman code` prints
+// (?runtime=ws://...#token=...), then from localStorage. Served by Ferryman
 // Cloud at /code/, the window has no computer of its own and nobody picks one:
 // it quietly uses one of the person's runtimes that is on line, through the relay
 // on their Cloud session cookie, for what has no place of its own, and none when
-// every one sleeps (state/sync/web-window.ts). Beside it, the sync hub (state/sync/hub.ts): Caveman Cloud's list of
+// every one sleeps (state/sync/web-window.ts). Beside it, the sync hub (state/sync/hub.ts): Ferryman Cloud's list of
 // every chat on every computer, a pool of connections to the other runtimes, and each open chat's feed, read from
 // whichever source holds it now (its runtime, Cloud's copy, this device's cache).
 
-import type { CavemanDesktop } from "@ferryman/desktop/bridge";
+import type { FerrymanDesktop } from "@ferryman/desktop/bridge";
 import { ConnectionClosed, connect, SessionProtocolError, type Client } from "@ferryman/session-protocol/client";
 import { connectDirect } from "@ferryman/session-protocol/direct";
 import { hasSeveralSources, workspaceSources, type EngineDescriptor, type InboxAction, type Project, type PullRequest, type RuntimeHello, type Settings, type Workspace, type WorkspaceInbox } from "@ferryman/session-protocol";
@@ -48,7 +48,7 @@ import { filterApproved, useApprovedEngines } from "./approved-engines.ts";
 declare global {
   interface Window {
     /** The desktop shell's preload bridge: typed by the desktop package (apps/desktop/src/bridge.ts), absent in a browser. */
-    cavemanDesktop?: CavemanDesktop;
+    ferrymanDesktop?: FerrymanDesktop;
   }
 }
 
@@ -75,9 +75,9 @@ export interface RuntimeContextValue {
   readonly raw: ReadonlyMap<string, Workspace>;
   /** The sidebar's folders (project.list), oldest first. */
   readonly projects: ReadonlyArray<Project>;
-  /** The agents Relay uses: the ones the person approved (state/approved-engines.ts). */
+  /** The agents Ferryman uses: the ones the person approved (state/approved-engines.ts). */
   readonly engines: ReadonlyArray<EngineDescriptor>;
-  /** Relay: every agent found on this computer, approved or not (onboarding and Models & keys offer the rest). */
+  /** Ferryman: every agent found on this computer, approved or not (onboarding and Models & keys offer the rest). */
   readonly allEngines?: ReadonlyArray<EngineDescriptor>;
   readonly settings: Settings | null;
   readonly refresh: () => Promise<void>;
@@ -109,7 +109,7 @@ export interface RuntimeContextValue {
   readonly adopt?: (workspace: Workspace) => void;
 }
 
-const STORAGE_KEY = "caveman.runtime";
+const STORAGE_KEY = "ferryman.runtime";
 /** A web window asks Cloud whether it runs computers for this organization this often while in view. */
 const CLOUD_ON_EVERY_MS = 60_000;
 /** A runtime the relay refused a web window is not tried again for this long, unless Cloud says something new of it. */
@@ -118,10 +118,10 @@ const REFUSED_MS = 60_000;
 const saidOf = (r: RuntimeState | undefined): string => (r ? `${r.online}:${r.computer_state ?? ""}:${r.seq ?? ""}:${r.last_seen_at}` : "");
 /**
  * The desktop's last workspace list, engines, settings and projects from its own runtime, painted at launch while the
- * runtime starts and replaced by its first answer. Desktop only: a browser page (Caveman Cloud's) keeps no chat
+ * runtime starts and replaced by its first answer. Desktop only: a browser page (Ferryman Cloud's) keeps no chat
  * titles in its storage.
  */
-const SNAPSHOT_KEY = "caveman.runtime.snapshot";
+const SNAPSHOT_KEY = "ferryman.runtime.snapshot";
 interface Snapshot {
   readonly workspaces: Workspace[];
   readonly engines: EngineDescriptor[];
@@ -129,7 +129,7 @@ interface Snapshot {
   readonly projects: Project[];
 }
 function readSnapshot(): Snapshot | null {
-  if (typeof window === "undefined" || !window.cavemanDesktop?.runtime) return null;
+  if (typeof window === "undefined" || !window.ferrymanDesktop?.runtime) return null;
   try {
     const parsed = JSON.parse(localStorage.getItem(SNAPSHOT_KEY) ?? "null") as Snapshot | null;
     return parsed && Array.isArray(parsed.workspaces) && Array.isArray(parsed.engines) && Array.isArray(parsed.projects) ? parsed : null;
@@ -144,9 +144,9 @@ function writeSnapshot(snapshot: Snapshot): void {
     // Storage full: the next launch waits for the runtime, as before.
   }
 }
-const SEEN_KEY = "caveman.seen";
+const SEEN_KEY = "ferryman.seen";
 /** The pins a window kept before Workspace.inbox.pinned_at; moved to the runtime once and removed. */
-const LOCAL_PINS_KEY = "caveman.pinned";
+const LOCAL_PINS_KEY = "ferryman.pinned";
 function readLocalPins(): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(LOCAL_PINS_KEY) ?? "[]") as unknown;
@@ -157,7 +157,7 @@ function readLocalPins(): string[] {
 }
 
 /**
- * The endpoint in a `caveman code` link: the runtime in the query, the token
+ * The endpoint in a `ferryman code` link: the runtime in the query, the token
  * in the #fragment, which never reaches a server or its logs (older links
  * carried it in the query).
  */
@@ -185,15 +185,15 @@ export function takeLinkEndpoint(win: Pick<Window, "location" | "history" | "loc
 }
 if (typeof window !== "undefined") takeLinkEndpoint(window);
 
-/** This build is served by Caveman Cloud: runtimes are reached through the relay. */
-export const CLOUD_HOSTED = typeof window !== "undefined" && cloudHosted(window.location, window.cavemanDesktop);
+/** This build is served by Ferryman Cloud: runtimes are reached through the relay. */
+export const CLOUD_HOSTED = typeof window !== "undefined" && cloudHosted(window.location, window.ferrymanDesktop);
 // A New workspace link from This Mac (`#start=`): its task waits in this tab for the new Cloud computer.
 if (CLOUD_HOSTED) adoptPendingStart(window);
 // Open in Cloud from This Mac (`#follow=`): a chat that moved to a Cloud computer opens once that computer is up.
 if (CLOUD_HOSTED) adoptFollow(window);
 
 function resolveEndpoint(): { url: string; token: string } | null {
-  if (window.cavemanDesktop?.runtime) return window.cavemanDesktop.runtime;
+  if (window.ferrymanDesktop?.runtime) return window.ferrymanDesktop.runtime;
   if (CLOUD_HOSTED) {
     // No bearer: the relay takes the person's Cloud session cookie (same origin).
     const runtime = chosenRuntime(localStorage);
@@ -273,8 +273,8 @@ export const linkTurnedDown = (failuresWhileAnswering: number) => failuresWhileA
 const RuntimeLinkContext = createContext<RuntimeLink>({ open: true, openedOnce: true });
 export const useRuntimeLink = (): RuntimeLink => useContext(RuntimeLinkContext);
 
-/** This build, as runtime.hello's client_version says it (CAVEMAN_APP_VERSION when the web client was built). */
-const CLIENT_VERSION = (import.meta.env.VITE_CAVEMAN_VERSION as string | undefined) ?? "";
+/** This build, as runtime.hello's client_version says it (FERRYMAN_APP_VERSION when the web client was built). */
+const CLIENT_VERSION = (import.meta.env.VITE_FERRYMAN_VERSION as string | undefined) ?? "";
 
 // Fixture runtimes speak this client's revision.
 const RuntimeSkewContext = createContext<SkewedRuntime | null>(null);
@@ -288,7 +288,7 @@ export function linkNotice(link: RuntimeLink, desktop = false): string | null {
   if (link.refused) return "This link was turned down: the runtime started again with a new one.";
   if (link.openedOnce) return "Lost the runtime on this computer. Reconnecting…";
   // The desktop app starts its own runtime beside the window: a cold start (migrations) is not an outage.
-  return desktop ? "Starting Relay's runtime…" : "Can't reach the runtime on this computer. Reconnecting…";
+  return desktop ? "Starting Ferryman's runtime…" : "Can't reach the runtime on this computer. Reconnecting…";
 }
 
 /**
@@ -438,13 +438,13 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   // Cloud's person routes for computers (Update now): the web tab Cloud serves on its cookie; the desktop on the token
   // its runtime mints from This Mac's sign-in. A page on This Mac's runtime outside the desktop has neither.
   const [computersCloud] = useState<CloudApi | null>(() =>
-    CLOUD_HOSTED ? cloudApi(cookieAuth()) : typeof window !== "undefined" && window.cavemanDesktop?.runtime ? cloudApi(desktopToken.auth()) : null,
+    CLOUD_HOSTED ? cloudApi(cookieAuth()) : typeof window !== "undefined" && window.ferrymanDesktop?.runtime ? cloudApi(desktopToken.auth()) : null,
   );
   // And for the person's connections (sync/model-connections.ts), which a page attached to a Cloud computer changes itself.
   const [connectionsCloud] = useState<CloudConnections | null>(() =>
-    CLOUD_HOSTED ? cloudConnections(cookieAuth()) : typeof window !== "undefined" && window.cavemanDesktop?.runtime ? cloudConnections(desktopToken.auth()) : null,
+    CLOUD_HOSTED ? cloudConnections(cookieAuth()) : typeof window !== "undefined" && window.ferrymanDesktop?.runtime ? cloudConnections(desktopToken.auth()) : null,
   );
-  const [kv] = useState(() => indexedDbKv("caveman-sync"));
+  const [kv] = useState(() => indexedDbKv("ferryman-sync"));
   // This page among the device's open tabs and windows, which share that store: each takes over only the calls a page
   // that is gone left in its outboxes (sync/pages.ts). One per window, made outside render (thisPage).
   const [pages] = useState(thisPage);
@@ -734,7 +734,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   const computerName = hostedName ?? thisComputerName(localViews);
   const computerWord = hostedName ?? thisComputer;
   const computerOnline = home?.online !== false;
-  const identity = useMemo<Identity>(() => ({ orgName: "Relay", computerName, computerWord, computerOnline, userName: "You", plan: null }), [computerName, computerWord, computerOnline]);
+  const identity = useMemo<Identity>(() => ({ orgName: "Ferryman", computerName, computerWord, computerOnline, userName: "You", plan: null }), [computerName, computerWord, computerOnline]);
 
   const firstEndpoint = useRef(endpoint);
   useEffect(() => {
@@ -821,7 +821,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       if (state === "open") failuresWhileAnswering = 0;
       // A browser tab's link is a token the runtime printed: a socket that keeps failing while the runtime answers was
       // turned down, and every retry would be too. Say so and stop. The desktop's own runtime hands it a fresh link.
-      if (!CLOUD_HOSTED && !window.cavemanDesktop && state !== "open" && closed instanceof ConnectionClosed && closed.code === 1006)
+      if (!CLOUD_HOSTED && !window.ferrymanDesktop && state !== "open" && closed instanceof ConnectionClosed && closed.code === 1006)
         void fetch(probeUrl(endpoint.url), { mode: "no-cors", cache: "no-store" }).then(
           () => {
             failuresWhileAnswering++;
@@ -878,8 +878,8 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     clientRef.current = c;
     hubOf.set(c, hub);
     setClient(c);
-    // An agent's card asked to show where to allow Relay: the desktop opens its guide over System Settings.
-    c.on("computer.guide", (p) => window.cavemanDesktop?.computerGuide?.open(p.permission));
+    // An agent's card asked to show where to allow Ferryman: the desktop opens its guide over System Settings.
+    c.on("computer.guide", (p) => window.ferrymanDesktop?.computerGuide?.open(p.permission));
     setHello(undefined);
     const offHello = c.onHello(setHello);
     hub.homeChanged();
@@ -949,7 +949,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
         () => undefined, // not signed in to a Cloud that syncs: This Mac's chats only, as before
       );
     };
-    if (!CLOUD_HOSTED && window.cavemanDesktop?.runtime) void c.call("cloud.status", {}).then(desktopCloud, () => undefined);
+    if (!CLOUD_HOSTED && window.ferrymanDesktop?.runtime) void c.call("cloud.status", {}).then(desktopCloud, () => undefined);
     void tick();
     // The catch-up poll: engines, settings and projects have no push, and a runtime from before workspace.changed sends none.
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -1053,7 +1053,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   // The desktop's snapshot for its next launch, a moment after the list settles (polls and pushes alike), or as the
   // window goes if that comes first (a chat made just before quitting is on the next launch's list).
   useEffect(() => {
-    if (status !== "connected" || !window.cavemanDesktop?.runtime) return;
+    if (status !== "connected" || !window.ferrymanDesktop?.runtime) return;
     const write = () => writeSnapshot({ workspaces: [...raw.values()], engines: [...engines], settings, projects: [...projects] });
     const timer = setTimeout(write, 1000);
     window.addEventListener("pagehide", write);
@@ -1167,7 +1167,7 @@ export function chiefHere(hosted: boolean, home: "laptop" | "cloud" | undefined)
 }
 
 /**
- * A browser window Caveman Cloud serves, as the shell reads it (state/sync/web-window.ts): what it shows, where a new
+ * A browser window Ferryman Cloud serves, as the shell reads it (state/sync/web-window.ts): what it shows, where a new
  * chat can run from it, and the runtime it quietly uses, by a name a page may say ("Cloud", or the Mac's own).
  */
 export interface WebWindowValue {

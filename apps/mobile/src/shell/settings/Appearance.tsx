@@ -41,7 +41,7 @@ export function AppearanceSettings({ description }: { description: string }) {
             <ThemeTile key={theme.id} theme={theme} wanted={wanted} checked={theme.id === selected.id} onSelect={() => save({ color_theme: theme.id })} />
           ))}
         </View>
-        {selected.id === "caveman" ? null : <CardLine>Every device on your runtime wears {selected.name}. This phone does once it's connected.</CardLine>}
+        {selected.id === "ferryman" ? null : <CardLine>Every device on your runtime wears {selected.name}. This phone does once it's connected.</CardLine>}
       </Card>
       <Companion />
     </Page>

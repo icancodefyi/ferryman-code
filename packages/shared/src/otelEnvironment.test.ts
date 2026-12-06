@@ -11,11 +11,11 @@ const load = (env: Record<string, string>) =>
   OtelEnvironment.load.pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
 
 const SPEC_OFF =
-  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set CAVEMAN_CODE_OTEL_SDK_DISABLED=false to export anyway";
+  "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set FERRYMAN_CODE_OTEL_SDK_DISABLED=false to export anyway";
 const T3_OFF =
-  "CAVEMAN_CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
+  "FERRYMAN_CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it";
 const specIgnored = (value: string) =>
-  `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or CAVEMAN_CODE_OTEL_SDK_DISABLED to say it any other way`;
+  `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or FERRYMAN_CODE_OTEL_SDK_DISABLED to say it any other way`;
 
 describe("OtelEnvironment", () => {
   it.effect.each([
@@ -42,36 +42,36 @@ describe("OtelEnvironment", () => {
       disabled: false,
       warnings: [specIgnored("yes")],
     },
-    // CAVEMAN_CODE_OTEL_SDK_DISABLED takes Config.Boolean's values, case-insensitively.
-    { name: "t3 1", env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [T3_OFF] },
+    // FERRYMAN_CODE_OTEL_SDK_DISABLED takes Config.Boolean's values, case-insensitively.
+    { name: "t3 1", env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "1" }, disabled: true, warnings: [T3_OFF] },
     {
       name: "t3 TRUE",
-      env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "TRUE" },
+      env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "TRUE" },
       disabled: true,
       warnings: [T3_OFF],
     },
-    { name: "t3 n", env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "n" }, disabled: false, warnings: [] },
+    { name: "t3 n", env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "n" }, disabled: false, warnings: [] },
     {
       name: "t3 false overrides spec true",
-      env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
+      env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
       disabled: false,
       warnings: [],
     },
     {
       name: "blank t3 falls through",
-      env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "  ", OTEL_SDK_DISABLED: "true" },
+      env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "  ", OTEL_SDK_DISABLED: "true" },
       disabled: true,
       warnings: [SPEC_OFF],
     },
     {
       name: "unreadable t3 warns and falls through",
-      env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "maybe", OTEL_SDK_DISABLED: "true" },
+      env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "maybe", OTEL_SDK_DISABLED: "true" },
       disabled: true,
-      warnings: ["CAVEMAN_CODE_OTEL_SDK_DISABLED=maybe is not a yes or a no and was ignored", SPEC_OFF],
+      warnings: ["FERRYMAN_CODE_OTEL_SDK_DISABLED=maybe is not a yes or a no and was ignored", SPEC_OFF],
     },
     {
       name: "bad spec value still warns when t3 answered",
-      env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "yes" },
+      env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "yes" },
       disabled: false,
       warnings: [specIgnored("yes")],
     },
@@ -197,7 +197,7 @@ describe("OtelEnvironment", () => {
       {
         name: "the kill switch wins outright over a valid endpoint",
         env: {
-          CAVEMAN_CODE_OTEL_SDK_DISABLED: "true",
+          FERRYMAN_CODE_OTEL_SDK_DISABLED: "true",
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318/base",
         },
         traces: "Unset",
@@ -245,7 +245,7 @@ describe("OtelEnvironment", () => {
         warnings: [],
       },
       {
-        name: "an exporter Caveman Code does not have is ignored with a warning",
+        name: "an exporter Ferryman Code does not have is ignored with a warning",
         env: {
           OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector:4318",
           OTEL_METRICS_EXPORTER: "prometheus",
@@ -254,7 +254,7 @@ describe("OtelEnvironment", () => {
         metrics: "https://collector:4318/v1/metrics",
         logs: "https://collector:4318/v1/logs",
         warnings: [
-          "OTEL_METRICS_EXPORTER names prometheus, which Caveman Code does not export to, so it was ignored",
+          "OTEL_METRICS_EXPORTER names prometheus, which Ferryman Code does not export to, so it was ignored",
         ],
       },
       {
@@ -268,8 +268,8 @@ describe("OtelEnvironment", () => {
         metrics: "https://collector:4318/v1/metrics",
         logs: "https://collector:4318/v1/logs",
         warnings: [
-          "OTEL_TRACES_EXPORTER names console, which Caveman Code does not export to, so it was ignored",
-          "OTEL_LOGS_EXPORTER names console, otlpp, which Caveman Code does not export to, so they were ignored",
+          "OTEL_TRACES_EXPORTER names console, which Ferryman Code does not export to, so it was ignored",
+          "OTEL_LOGS_EXPORTER names console, otlpp, which Ferryman Code does not export to, so they were ignored",
         ],
       },
     ])("$name", ({ env, traces, metrics, logs, warnings }) =>
@@ -408,13 +408,13 @@ describe("OtelEnvironment", () => {
     });
     it.each([
       {
-        name: "CAVEMAN_CODE_OTLP_*_URL wins over an OTEL endpoint",
+        name: "FERRYMAN_CODE_OTLP_*_URL wins over an OTEL endpoint",
         otel: withLogs(otelExport),
         t3Url: "http://t3:4318/v1/logs",
         expected: { url: "http://t3:4318/v1/logs", export: t3Export },
       },
       {
-        name: "CAVEMAN_CODE_OTLP_*_URL wins over a signal the OTEL variables turned off",
+        name: "FERRYMAN_CODE_OTLP_*_URL wins over a signal the OTEL variables turned off",
         otel: withLogs(OtelEnvironment.OtelSignal.Off()),
         t3Url: "http://t3:4318/v1/logs",
         expected: { url: "http://t3:4318/v1/logs", export: t3Export },

@@ -1,5 +1,5 @@
 // Secrets on a Cloud computer (CONTRACT TRUST T4): repository secrets and
-// server keys come from Caveman Cloud's resolve route for the person whose
+// server keys come from Ferryman Cloud's resolve route for the person whose
 // work this computer runs, and live only in this process's memory. Nothing is
 // written to the volume. Every value joins the scrubber before it is handed
 // to anything, and a server key reaches only its own server's process (the
@@ -59,7 +59,7 @@ const malformed = (error: unknown) => error instanceof CloudError && error.statu
 
 /**
  * A slot This Mac keeps in its own store under a key no repository has (caveman:connectors, local:<path>). Cloud keeps
- * secrets only for a repository and caveman:servers (Caveman Cloud secrets.go secretRepository) and answers anything
+ * secrets only for a repository and caveman:servers (Ferryman Cloud secrets.go secretRepository) and answers anything
  * else with a 400, so a computer never asks it: such a slot is empty here.
  */
 export const keptOnMacOnly = (repository: string) => repository !== CLOUD_SERVERS_REPOSITORY && /^[a-z][a-z0-9+-]*:(?!\/\/)/i.test(repository);
@@ -90,7 +90,7 @@ export function resolver(fetch: (key: string) => Effect.Effect<ReadonlyArray<Sec
             cache.delete(key);
             refusedUntil.set(key, Number.POSITIVE_INFINITY);
             onDrop(key);
-            return Effect.logWarning(`${what(key)}: Caveman Cloud refused the request as malformed (${errorText(error)}); none are used here and it is not asked again`).pipe(
+            return Effect.logWarning(`${what(key)}: Ferryman Cloud refused the request as malformed (${errorText(error)}); none are used here and it is not asked again`).pipe(
               Effect.as([]),
             );
           }
@@ -98,14 +98,14 @@ export function resolver(fetch: (key: string) => Effect.Effect<ReadonlyArray<Sec
             cache.delete(key);
             refusedUntil.set(key, Date.now() + REFUSED_MS);
             onDrop(key);
-            return Effect.logWarning(`${what(key)}: Caveman Cloud refused (${errorText(error)}); none are used here`).pipe(Effect.as([]));
+            return Effect.logWarning(`${what(key)}: Ferryman Cloud refused (${errorText(error)}); none are used here`).pipe(Effect.as([]));
           }
           const usable = hit !== undefined && Date.now() - hit.at < STALE_MS;
           if (!usable) {
             cache.delete(key);
             onDrop(key);
           }
-          return Effect.logWarning(`${what(key)}: Caveman Cloud unavailable (${errorText(error)}); ${usable ? "the last ones stay for a few minutes" : "none are used here"}`).pipe(
+          return Effect.logWarning(`${what(key)}: Ferryman Cloud unavailable (${errorText(error)}); ${usable ? "the last ones stay for a few minutes" : "none are used here"}`).pipe(
             Effect.as(usable ? hit.entries : []),
           );
         }),
@@ -120,7 +120,7 @@ export function resolver(fetch: (key: string) => Effect.Effect<ReadonlyArray<Sec
 }
 
 /** Every value this computer resolved (repository secrets and server keys): the scrubber's input, memory only. */
-export class CloudValues extends Context.Reference<{ readonly seen: Map<string, string>; version: number }>("caveman/cloudLink/CloudValues", {
+export class CloudValues extends Context.Reference<{ readonly seen: Map<string, string>; version: number }>("ferryman/cloudLink/CloudValues", {
   defaultValue: () => ({ seen: new Map(), version: 0 }),
 }) {}
 

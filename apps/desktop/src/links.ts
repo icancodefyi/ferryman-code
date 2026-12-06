@@ -1,7 +1,7 @@
 import { APP_HOST, APP_SCHEME } from "./assets.ts";
 
 /**
- * caveman-code://w/<id> -> "/w/<id>"; caveman-code://app/#/runs -> "/runs".
+ * ferryman-code://w/<id> -> "/w/<id>"; ferryman-code://app/#/runs -> "/runs".
  * The client uses hash routing, so a route is applied as location.hash.
  */
 export function routeFromDeepLink(raw: string): string | null {

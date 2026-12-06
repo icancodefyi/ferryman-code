@@ -30,7 +30,7 @@ export interface Place {
 let live = false;
 const isLive = () => live;
 
-/** This Caveman runs no Cloud for the person's organization (live/link.ts, from Caveman's own word): Cloud is listed, as its reason, and cannot be picked. */
+/** This Ferryman runs no Cloud for the person's organization (live/link.ts, from Ferryman's own word): Cloud is listed, as its reason, and cannot be picked. */
 let cloudOff = false;
 export const adoptCloudOff = (off: boolean) => {
   cloudOff = off;
@@ -51,12 +51,12 @@ export const macName = () => pairedMac()?.name ?? "your Mac";
 export const runsOnName = (where: "mac" | "cloud") => (where === "mac" ? macName() : "Cloud");
 
 const WHERE: Record<string, Omit<Place, "name">> = {
-  "caveman-code": { github: "caveman-ai/caveman-code", path: "~/code/caveman-code" },
-  "Caveman Cloud": { github: "Caveman Cloud", path: "~/code/Caveman Cloud" },
+  "ferryman-code": { github: "caveman-ai/caveman-code", path: "~/code/ferryman-code" },
+  "Ferryman Cloud": { github: "Ferryman Cloud", path: "~/code/Ferryman Cloud" },
   // Its chats run on Studio and in Cloud and open pull requests, so it is on GitHub like the rest: a folder on no
   // GitHub lives on the paired Mac alone, and the scripted world has none (one can be added from the Mac's disk).
   marketing: { github: "caveman-ai/marketing", path: "~/Documents/marketing" },
-  "caveman-agent-sdk": { github: "caveman-ai/caveman-agent-sdk", path: "~/code/caveman-agent-sdk" },
+  "ferryman-agent-sdk": { github: "caveman-ai/caveman-agent-sdk", path: "~/code/ferryman-agent-sdk" },
 };
 
 const scripted = (): readonly Place[] => PROJECTS.map((name) => ({ name, ...WHERE[name] }));
@@ -66,7 +66,7 @@ export const projects = keep<readonly Place[]>(() => (live ? [] : scripted()));
 
 /**
  * The person's real projects take the scripted ones' place on a board that is a computer's own (live/link.ts: the
- * Mac's project.list while it answers, what Caveman keeps of their projects, and the repositories their chats are in);
+ * Mac's project.list while it answers, what Ferryman keeps of their projects, and the repositories their chats are in);
  * null puts the scripted ones back. One added from the phone meanwhile stays.
  */
 export function adoptProjects(real: readonly Place[] | null) {
@@ -81,7 +81,7 @@ export const placeOf = (name: string) => projects.get().find((p) => p.name === n
 
 /**
  * What project.discover found, best first: one per repository, with both its checkout on your Mac and its GitHub link
- * where it has both. The Mac's checkouts come only while it answers; your repositories come through Caveman Cloud.
+ * where it has both. The Mac's checkouts come only while it answers; your repositories come through Ferryman Cloud.
  */
 const DISCOVERED: readonly Place[] = [
   {

@@ -26,7 +26,7 @@ describe("a connector's Cloud badge", () => {
   });
 
   it("says why only this Mac holds a sign-in Cloud cannot make, and offers no move", () => {
-    const reason = "Signed in on this Mac only, because Caveman Cloud refused it: The server did not answer, so Caveman cannot find how to sign in to it.";
+    const reason = "Signed in on this Mac only, because Ferryman Cloud refused it: The server did not answer, so Ferryman cannot find how to sign in to it.";
     for (const status of ["connected", "signing_in"]) {
       expect(connectorCloudView({ status, held_by: "this_computer", held_reason: reason, auth: "oauth" })).toEqual({
         tone: "neutral",
@@ -77,8 +77,8 @@ describe("server keys on Cloud computers", () => {
 
 describe("Use on Cloud when starting a Cloud workspace", () => {
   it("answers Cloud's refusal instead of failing the start", async () => {
-    const refused = { call: () => Promise.reject({ error: { code: -32000, message: "Caveman Cloud did not answer." } }) };
-    await expect(optInRepository(refused as never, { url: "https://github.com/acme/widgets" })).resolves.toBe("Caveman Cloud did not answer.");
+    const refused = { call: () => Promise.reject({ error: { code: -32000, message: "Ferryman Cloud did not answer." } }) };
+    await expect(optInRepository(refused as never, { url: "https://github.com/acme/widgets" })).resolves.toBe("Ferryman Cloud did not answer.");
     const sent: Array<[string, unknown]> = [];
     const ok = { call: (m: string, p: unknown) => (sent.push([m, p]), Promise.resolve({ repository: "github.com/acme/widgets", available: true, names: ["API_TOKEN"] })) };
     await expect(optInRepository(ok as never, { url: "https://github.com/acme/widgets" })).resolves.toBeUndefined();
@@ -96,7 +96,7 @@ describe("Settings > Secrets: a repository's Cloud switch", () => {
     );
     expect(html).toContain('aria-checked="false"');
     expect(text(html)).not.toContain("the values stay on");
-    expect(text(html)).toContain("Caveman keeps an encrypted copy of STRIPE_KEY");
+    expect(text(html)).toContain("Ferryman keeps an encrypted copy of STRIPE_KEY");
     expect(text(html)).toContain(`The other values stay on ${thisComputer}.`);
   });
 

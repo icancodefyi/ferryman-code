@@ -1828,7 +1828,7 @@ export const makeMuseAdapterV2 = Effect.fn("makeMuseAdapterV2")(function* (
                 mcpServers: {
  // Muse defaults to "required", which fails the whole run when upstream
                   // tools cannot be reached. The agent should still work without them.
-                  "caveman-code": {
+                  "ferryman-code": {
                     transport: "streamableHttp",
                     mode: "optional",
                     url: mcpSession.endpoint,
@@ -2354,7 +2354,7 @@ export const makeMuseAdapterV2 = Effect.fn("makeMuseAdapterV2")(function* (
               driver: MUSE_PROVIDER,
               providerThreadId: args.providerThread.id,
               checkpointId: args.target.checkpointId,
-              cause: "Muse Code does not support conversation rollback in Caveman Code.",
+              cause: "Muse Code does not support conversation rollback in Ferryman Code.",
             }),
           ),
         forkThread: (args) =>
@@ -2362,7 +2362,7 @@ export const makeMuseAdapterV2 = Effect.fn("makeMuseAdapterV2")(function* (
             new ProviderAdapter.ProviderAdapterForkThreadError({
               driver: MUSE_PROVIDER,
               providerThreadId: args.sourceProviderThread.id,
-              cause: "Muse Code does not support native forks in Caveman Code.",
+              cause: "Muse Code does not support native forks in Ferryman Code.",
             }),
           ),
       };

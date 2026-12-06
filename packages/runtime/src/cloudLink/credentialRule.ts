@@ -147,7 +147,7 @@ export const outsideMessage = (_what?: string) => OUTSIDE_CONNECT;
 // The keys Cloud keeps no copy of to attach outside the computer: each refusal says what a chat there runs on
 // instead, or where the key does work.
 
-/** What a refused web search key says there (web.keys.set): the Caveman engine's searches run on credits. */
+/** What a refused web search key says there (web.keys.set): the Ferryman engine's searches run on credits. */
 export const OUTSIDE_WEB_KEY = `Web search in Cloud runs on your credits. Your own key works ${onYourMac()}.`;
 
 /** What a refused voice key says there (chief.voice.key). */

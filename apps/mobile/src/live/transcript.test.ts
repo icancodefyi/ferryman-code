@@ -163,7 +163,7 @@ describe("your messages", () => {
   it("what the runtime wrote for the agent is one quiet line, never the person's own message or the instructions", () => {
     const { t, ev } = feed();
     const told =
-      "[Caveman Code] Your builders have finished. Review the merged branch, run the checks and open a pull request.";
+      "[Ferryman Code] Your builders have finished. Review the merged branch, run the checks and open a pull request.";
     ev(
       "message.done",
       {

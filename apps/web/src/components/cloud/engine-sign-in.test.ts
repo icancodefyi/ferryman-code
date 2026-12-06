@@ -361,7 +361,7 @@ const withModels = (id: string, models: ReadonlyArray<string>, defaultModel = mo
 
 test("a Cloud chat's model picker lists what its own computer runs, never This Mac's Auto", async () => {
   // This Mac routes Claude Agent with Auto; the Cloud computer does not, and has a model This Mac lacks.
-  const mac = withModels("claude-agent", ["caveman-auto", "claude-sonnet-4-6"]);
+  const mac = withModels("claude-agent", ["ferryman-auto", "claude-sonnet-4-6"]);
   const answer = deferred<{ engines: EngineDescriptor[] }>();
   // What the Cloud computer answers engine.list with: held until the test says, then whatever it last listed.
   let listed: Promise<{ engines: EngineDescriptor[] }> = answer.promise;
@@ -391,7 +391,7 @@ test("a Cloud chat's model picker lists what its own computer runs, never This M
   } as unknown as RuntimeContextValue;
   // The window's own chats (no other computer): the window's list, and nothing asked.
   page = await mount(createElement(RuntimeFixture, { value, children: createElement(Models) }));
-  expect(page.container.textContent).toBe("claude-agent: caveman-auto, claude-sonnet-4-6");
+  expect(page.container.textContent).toBe("claude-agent: ferryman-auto, claude-sonnet-4-6");
   expect(calls).toEqual([]);
   await page.unmount();
   // The Cloud chat: nothing offered until its computer says, then that computer's models.
@@ -409,12 +409,12 @@ test("a Cloud chat's model picker lists what its own computer runs, never This M
   answer.resolve({
     engines: [
       withModels("claude-agent", ["claude-sonnet-4-6", "claude-opus-5"]),
-      withModels("caveman", ["auto", "deepseek/deepseek-flash"]),
+      withModels("ferryman", ["auto", "deepseek/deepseek-flash"]),
     ],
   });
   await settle();
   expect(page.container.textContent).toBe(
-    "claude-agent: claude-sonnet-4-6, claude-opus-5 | caveman: auto, deepseek/deepseek-flash",
+    "claude-agent: claude-sonnet-4-6, claude-opus-5 | ferryman: auto, deepseek/deepseek-flash",
   );
   // The computer's list changes (a connection made on another device): the picker follows.
   const fewer = [withModels("claude-agent", ["claude-sonnet-4-6"])];
@@ -455,10 +455,10 @@ test("Auto on a Cloud chat: offered when its own computer lists it, as its Cloud
   // This Mac has no Auto of its own (its proxy holds no routing key); the Cloud computer's runtime lists Auto because
   // its Cloud said routes_auto, and starts new chats on it.
   const auto = {
-    id: "caveman-auto",
+    id: "ferryman-auto",
     label: "Auto",
     efforts: [],
-    description: "Caveman picks the model for each message",
+    description: "Ferryman picks the model for each message",
   };
   const there = (
     models: ReadonlyArray<{ id: string; label: string; efforts: string[]; description?: string }>,
@@ -511,7 +511,7 @@ test("Auto on a Cloud chat: offered when its own computer lists it, as its Cloud
   );
   await settle();
   expect(page.container.textContent).toBe(
-    'starts on caveman-auto; claude-agent/caveman-auto "Auto" (Caveman picks the model for each message); claude-agent/claude-sonnet-4-6 "Sonnet 4.6"',
+    'starts on ferryman-auto; claude-agent/ferryman-auto "Auto" (Ferryman picks the model for each message); claude-agent/claude-sonnet-4-6 "Sonnet 4.6"',
   );
   // No computer is named: not its label, its id or "Cloud computer".
   expect(page.container.textContent).not.toMatch(/devbox|c1\b|Cloud computer/);

@@ -38,9 +38,9 @@ import { deviceName, endedLine, startError, type CallState } from "./store.ts";
 
 describe("showing", () => {
   test("a pull request opens its Review page (a file in Files), changes open the chat's diff, a chat opens itself", () => {
-    const base = { item_id: "ci-1", workspace_id: "ws-9", title: "Dark mode for runs", project_id: "caveman-repo:abc", caption: "The pull request for Dark mode for runs" } as const;
-    expect(showingTarget({ ...base, kind: "pr", pr_number: 12 })).toEqual({ path: "/review/caveman-repo%3Aabc/12" });
-    expect(showingTarget({ ...base, kind: "pr", pr_number: 12, path: "apps/web/src/Runs.tsx" })).toEqual({ path: "/review/caveman-repo%3Aabc/12?file=apps%2Fweb%2Fsrc%2FRuns.tsx" });
+    const base = { item_id: "ci-1", workspace_id: "ws-9", title: "Dark mode for runs", project_id: "ferryman-repo:abc", caption: "The pull request for Dark mode for runs" } as const;
+    expect(showingTarget({ ...base, kind: "pr", pr_number: 12 })).toEqual({ path: "/review/ferryman-repo%3Aabc/12" });
+    expect(showingTarget({ ...base, kind: "pr", pr_number: 12, path: "apps/web/src/Runs.tsx" })).toEqual({ path: "/review/ferryman-repo%3Aabc/12?file=apps%2Fweb%2Fsrc%2FRuns.tsx" });
     expect(showingTarget({ ...base, kind: "diff", path: "apps/web/src/Runs.tsx" })).toEqual({ path: "/w/ws-9", surface: { workspaceId: "ws-9", kind: "diff", params: { path: "apps/web/src/Runs.tsx" } } });
     // A pull request the runtime could not address falls back to the chat's changes.
     expect(showingTarget({ ...base, kind: "pr" })).toEqual({ path: "/w/ws-9", surface: { workspaceId: "ws-9", kind: "diff", params: {} } });
@@ -126,14 +126,14 @@ describe("starting", () => {
   });
 
   test("a refusal says the one thing that fixes it, in the engine's own name", () => {
-    expect(startError(new Error("no_key: calls need a Caveman plan or credits, or a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need a Caveman plan or credits, or a Deepgram key.", fix: "key" });
+    expect(startError(new Error("no_key: calls need a Ferryman plan or credits, or a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need a Ferryman plan or credits, or a Deepgram key.", fix: "key" });
     expect(startError(new Error("no_key: calls need a Deepgram key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need a Deepgram key.", fix: "key" });
     // A refusal reads as one, never as the network: the runtime's words say which it was.
-    const refused = new SessionProtocolError({ code: -32005, message: "Relay credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
-    expect(startError(refused)).toEqual({ text: "Relay credits are used up until 1 December." });
+    const refused = new SessionProtocolError({ code: -32005, message: "Ferryman credits are used up until 1 December.", data: { reason: "engine_unavailable" } } as never);
+    expect(startError(refused)).toEqual({ text: "Ferryman credits are used up until 1 December." });
     // Calls on credits not on yet: Cloud's words, and the way to a key of their own.
-    expect(startError(new Error("not_offered: Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now."))).toEqual({
-      text: "Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now.",
+    expect(startError(new Error("not_offered: Calls and dictation on Ferryman credits aren't on yet. Add a key of your own to use them now."))).toEqual({
+      text: "Calls and dictation on Ferryman credits aren't on yet. Add a key of your own to use them now.",
       fix: "key",
     });
     expect(startError(new Error("no_key: calls need an OpenAI key (Settings > Chief > Calls)"))).toEqual({ text: "Calls need an OpenAI key.", fix: "key" });
@@ -175,8 +175,8 @@ describe("the call's socket closing", () => {
 
   test("words the far end closed with (Cloud's relay: credits ran out) are the person's to read; a drop is not", () => {
     const relay = open();
-    relay.socket.onclose?.({ code: 4402, reason: "Your Caveman credits ran out." });
-    expect(relay.closed).toEqual([["Your Caveman credits ran out.", true]]);
+    relay.socket.onclose?.({ code: 4402, reason: "Your Ferryman credits ran out." });
+    expect(relay.closed).toEqual([["Your Ferryman credits ran out.", true]]);
     const dropped = open();
     dropped.socket.onclose?.({ code: 1006, reason: "" });
     expect(dropped.closed).toEqual([["closed (1006)", false]]);
@@ -184,8 +184,8 @@ describe("the call's socket closing", () => {
     bare.socket.onclose?.({ code: 4400, reason: "" });
     expect(bare.closed).toEqual([["closed (4400)", false]]);
     const restarting = open();
-    restarting.socket.onclose?.({ code: 1012, reason: "Caveman is restarting this server. Start the call again." });
-    expect(restarting.closed).toEqual([["Caveman is restarting this server. Start the call again.", true]]);
+    restarting.socket.onclose?.({ code: 1012, reason: "Ferryman is restarting this server. Start the call again." });
+    expect(restarting.closed).toEqual([["Ferryman is restarting this server. Start the call again.", true]]);
   });
 });
 

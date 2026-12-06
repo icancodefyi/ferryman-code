@@ -12,7 +12,7 @@
 //    commands, checks, outputs, triggers). When the copy its triggers run (the default branch's, or a Me file edited
 //    any other way) changes any of those, its triggers stop until it is turned on again. Prompts and models
 //    may change freely.
-// SEMANTICS 8.6: a repository whose default branch has the Caveman workflow fires Project triggers in
+// SEMANTICS 8.6: a repository whose default branch has the Ferryman workflow fires Project triggers in
 // GitHub Actions, never here.
 //
 // What the files never hold, the runtime's state does: on or off, the next schedule fire, the poll cursors,
@@ -149,7 +149,7 @@ export class AutomationTriggers extends Context.Service<
     /** One GitHub poll of every watched repository (the scheduler source runs it each minute). */
     readonly poll: Effect.Effect<void>;
   }
->()("caveman/automations/AutomationTriggers") {}
+>()("ferryman/automations/AutomationTriggers") {}
 
 export interface TriggerOptions {
   /** GitHub's REST API with this token; tests pass recorded answers. */
@@ -166,7 +166,7 @@ export const githubApi =
         authorization: `Bearer ${token}`,
         accept: "application/vnd.github+json",
         "x-github-api-version": "2022-11-28",
-        "user-agent": "caveman-code",
+        "user-agent": "ferryman-code",
         ...(etag ? { "if-none-match": etag } : {}),
       },
       signal: AbortSignal.timeout(20_000),
@@ -285,15 +285,15 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
           const off = (problem?: string) => out.push({ id, name, scope, live: false, status: status(problem), ...(revision ? { revision } : {}) });
           if (fromBranch && view.unreadable) {
             const next = state.schedule[id]?.next;
-            const problem = enabled ? `Could not read ${view.branch?.name ?? "the default branch"} with git; Caveman tries again in a few seconds.` : undefined;
+            const problem = enabled ? `Could not read ${view.branch?.name ?? "the default branch"} with git; Ferryman tries again in a few seconds.` : undefined;
             out.push({ id, name, scope, live: false, unknown: true, status: { ...status(problem), ...(next !== undefined ? { nextRunAt: next } : {}) } });
             continue;
           }
           // A Project automation's triggers are the default branch's; the working tree's copy may differ.
           const on = (revision?.automation.file ?? automation.file).on;
-          // A file for Caveman Cloud fires there, never here (CONTRACT §9); running it by hand still works.
+          // A file for Ferryman Cloud fires there, never here (CONTRACT §9); running it by hand still works.
           if (hostOf(revision?.automation.file ?? automation.file) === "cloud") {
-            off("It runs on Cloud (host: cloud); send it there with caveman-runtime apply. Running it by hand here still works.");
+            off("It runs on Cloud (host: cloud); send it there with ferryman-runtime apply. Running it by hand here still works.");
             continue;
           }
           const triggered = on?.github !== undefined || on?.schedule !== undefined;
@@ -303,7 +303,7 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
           }
           // Each reason is one sentence that says what to do (B9).
           if (fromBranch && view.branch === undefined) {
-            off("Push this repo to GitHub so Caveman can read its default branch, or make it a Me automation.");
+            off("Push this repo to GitHub so Ferryman can read its default branch, or make it a Me automation.");
             continue;
           }
           const copy = fromBranch ? `${view.branch!.name}'s copy` : "The file";
@@ -368,7 +368,7 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
             ...base,
             outcome: "refused",
             reason: "needs_isolation",
-            message: `${trigger.subject} carries text from outside the repository, and step "${exposed[0]}" has a checkout on This Mac, which is not isolated; run it in CI or on a Caveman computer.`,
+            message: `${trigger.subject} carries text from outside the repository, and step "${exposed[0]}" has a checkout on This Mac, which is not isolated; run it in CI or on a Ferryman computer.`,
           });
         }
         const result = yield* runner.admit({ projectId, revision, trigger, apply: true });
@@ -429,7 +429,7 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
                 subject: `schedule:${candidate.name}`,
                 outcome: "skipped",
                 reason: "missed",
-                message: `Missed: Caveman Code was closed or asleep at ${dueAt}, more than ${LATE_GRACE_MS / 60_000} minutes before it could start. Run it by hand to do it now.`,
+                message: `Missed: Ferryman Code was closed or asleep at ${dueAt}, more than ${LATE_GRACE_MS / 60_000} minutes before it could start. Run it by hand to do it now.`,
               });
             }
             continue;
@@ -483,14 +483,14 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
           // nothing, so it never keeps another repository's cursor (A12).
           const last = lastRepo.get(root);
           if (last !== undefined) held.add(last);
-          fail(`Could not read this repo's origin remote with git (${origin.reason}); Caveman tries again in a minute.`);
+          fail(`Could not read this repo's origin remote with git (${origin.reason}); Ferryman tries again in a minute.`);
           continue;
         }
         if (waiting && origin.kind === "github") {
           // Polled for less than its Project automations want, the cursor would drop their place (A12), so the
           // repository waits, Me automations too, and nothing that arrives meanwhile is missed.
           held.add(origin.repo);
-          fail(`Could not read ${view.branch?.name ?? "the default branch"} with git, so Caveman waits to poll GitHub until it can.`);
+          fail(`Could not read ${view.branch?.name ?? "the default branch"} with git, so Ferryman waits to poll GitHub until it can.`);
           continue;
         }
         if (listening.length === 0) continue;
@@ -577,7 +577,7 @@ export const makeTriggers = (options: TriggerOptions = {}) =>
         const repo = origin.repo;
         if (match[1]!.toLowerCase() !== repo.toLowerCase()) return yield* refuse("invalid_params", `${subject} is not in this repo; name an issue or pull request of ${repo}.`);
         const token = yield* tokenNow;
-        if (token === undefined) return yield* refuse("invalid_state", "Sign in to GitHub in Settings > Accounts, so Caveman can read the issue.");
+        if (token === undefined) return yield* refuse("invalid_state", "Sign in to GitHub in Settings > Accounts, so Ferryman can read the issue.");
         const number = Number(match[2]);
         const found = yield* Effect.promise(() => subjectPayload(api(token), repo, number));
         if ("problem" in found) return yield* refuse("invalid_state", found.problem);

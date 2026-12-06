@@ -30,7 +30,7 @@ const report = (Sentry: Renderer, error: unknown, componentStack: string | undef
 
 /** Starts the page's reporter where the desktop sends crash reports; does nothing anywhere else. */
 export function startCrashReports(): void {
-  const bridge = window.cavemanDesktop?.crashReports;
+  const bridge = window.ferrymanDesktop?.crashReports;
   if (!bridge) {
     early = undefined;
     return;

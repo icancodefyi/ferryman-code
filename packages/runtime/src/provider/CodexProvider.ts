@@ -87,7 +87,7 @@ const CODEX_APP_SERVER_PROBE_FORCE_KILL_AFTER = "2 seconds" as const;
 const CODEX_CATALOG_REFRESH_TIMEOUT_MS = 3_000;
 const CODEX_CONFIG_PROBE_TIMEOUT_MS = 3_000;
 const CODEX_CATALOG_REFRESH_POLL = "100 millis" as const;
-const CODEX_CLIENT_NAME = "Caveman Code";
+const CODEX_CLIENT_NAME = "Ferryman Code";
 // Codex's probe does a full handshake plus account, models, and skills requests, which can
 // legitimately run past the shared 10s AUTH_PROBE_TIMEOUT_MS on a loaded or slow machine
 // (most often reported on Windows). Give Codex its own longer budget instead of raising the
@@ -436,7 +436,7 @@ const withCodexDiscoveryDeadline = Effect.fnUntraced(function* <A, E, R>(
 });
 
 /**
- * Lists the compact model catalog as fetched for Caveman Code.
+ * Lists the compact model catalog as fetched for Ferryman Code.
  *
  * `model/list` serves `CODEX_HOME/models_cache.json` while it is under five
  * minutes old. Every Codex client on the machine shares that file, and the
@@ -481,7 +481,7 @@ const requestCodexChatGptModels = Effect.fn("requestCodexChatGptModels")(functio
 });
 
 /**
- * Environment for every `codex app-server` Caveman Code spawns.
+ * Environment for every `codex app-server` Ferryman Code spawns.
  *
  * Codex sends its client name as the `originator` header, and the backend
  * tailors the model catalog to it. App-server starts its catalog refresh
@@ -730,7 +730,7 @@ const makePendingCodexProvider = (
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Codex is disabled in Caveman Code settings.",
+          message: "Codex is disabled in Ferryman Code settings.",
         },
       });
     }
@@ -750,7 +750,7 @@ const makePendingCodexProvider = (
           message: "Codex provider status has not been checked in this session yet.",
         },
       }),
-      // Caveman Code: a placeholder, not a probe result (engine.list reads "checking").
+      // Ferryman Code: a placeholder, not a probe result (engine.list reads "checking").
       probePending: true,
     };
   });
@@ -834,7 +834,7 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Codex is disabled in Caveman Code settings.",
+        message: "Codex is disabled in Ferryman Code settings.",
       },
     });
   }

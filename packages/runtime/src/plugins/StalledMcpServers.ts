@@ -70,7 +70,7 @@ export class StalledMcpServers extends Context.Service<
      */
     readonly stalls: Stream.Stream<StalledServer>;
   }
->()("caveman/plugins/StalledMcpServers") {}
+>()("ferryman/plugins/StalledMcpServers") {}
 
 const KV_KEY = "mcp.stalled";
 const DAY_MS = 24 * 60 * 60_000;

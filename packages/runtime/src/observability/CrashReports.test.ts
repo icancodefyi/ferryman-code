@@ -33,19 +33,19 @@ afterEach(() => resetCrashReportsForTest());
 describe("crashReportsMode", () => {
   it("starts nowhere without a DSN, and never when the environment turns telemetry off", () => {
     expect(crashReportsMode({})).toBeUndefined();
-    expect(crashReportsMode({ CAVEMAN_CRASH_SPOOL: "/tmp/x" })).toBeUndefined();
-    expect(crashReportsMode({ CAVEMAN_CRASH_DSN: "not a dsn" })).toBeUndefined();
-    expect(crashReportsMode({ CAVEMAN_CRASH_DSN: DSN, DO_NOT_TRACK: "1" })).toBeUndefined();
-    expect(crashReportsMode({ CAVEMAN_CRASH_DSN: DSN, CAVEMAN_TELEMETRY: "0" })).toBeUndefined();
+    expect(crashReportsMode({ FERRYMAN_CRASH_SPOOL: "/tmp/x" })).toBeUndefined();
+    expect(crashReportsMode({ FERRYMAN_CRASH_DSN: "not a dsn" })).toBeUndefined();
+    expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, DO_NOT_TRACK: "1" })).toBeUndefined();
+    expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, FERRYMAN_TELEMETRY: "0" })).toBeUndefined();
   });
 
   it("spools under the desktop and sends itself on a Cloud computer", () => {
-    expect(crashReportsMode({ CAVEMAN_CRASH_DSN: DSN, CAVEMAN_CRASH_SPOOL: "/tmp/x" })).toEqual({
+    expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, FERRYMAN_CRASH_SPOOL: "/tmp/x" })).toEqual({
       kind: "desktop",
       dir: "/tmp/x",
       dsn: DSN,
     });
-    expect(crashReportsMode({ CAVEMAN_CRASH_DSN: DSN, CAVEMAN_CODE_HOME: "/data/home" })).toEqual({
+    expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, FERRYMAN_CODE_HOME: "/data/home" })).toEqual({
       kind: "direct",
       dir: "/data/home/crash-reports",
       dsn: DSN,
@@ -58,10 +58,10 @@ describe("the spool", () => {
     const dir = spool();
     expect(
       startCrashReports({
-        CAVEMAN_CRASH_DSN: DSN,
-        CAVEMAN_CRASH_SPOOL: dir,
-        CAVEMAN_APP_VERSION: "0.1.6",
-        CAVEMAN_BUILD_CHANNEL: "stable",
+        FERRYMAN_CRASH_DSN: DSN,
+        FERRYMAN_CRASH_SPOOL: dir,
+        FERRYMAN_APP_VERSION: "0.1.6",
+        FERRYMAN_BUILD_CHANNEL: "stable",
       }),
     ).toBe(true);
     reportCrash(
@@ -71,7 +71,7 @@ describe("the spool", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     const [file] = reports(dir);
     const event = eventOf(path.join(dir, file!));
-    expect(event.release).toBe("caveman-code@0.1.6");
+    expect(event.release).toBe("ferryman-code@0.1.6");
     expect(event.environment).toBe("stable");
     expect(event.tags).toMatchObject({ "event.process": "runtime", host: "desktop" });
     expect(event.exception.values[0].value).toBe(
@@ -104,8 +104,8 @@ describe("the spool", () => {
         env: {
           PATH: process.env.PATH,
           HOME: os.homedir(),
-          CAVEMAN_CRASH_DSN: DSN,
-          CAVEMAN_CRASH_SPOOL: dir,
+          FERRYMAN_CRASH_DSN: DSN,
+          FERRYMAN_CRASH_SPOOL: dir,
         },
         encoding: "utf8",
         timeout: 30_000,

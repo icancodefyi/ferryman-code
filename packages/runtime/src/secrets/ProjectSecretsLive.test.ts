@@ -20,7 +20,7 @@ import * as ServerConfig from "../config.ts";
 import { ProjectSecrets, secretNameFor } from "./ProjectSecrets.ts";
 import * as ProjectSecretsLive from "./ProjectSecretsLive.ts";
 
-const base = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-project-secrets-"));
+const base = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-project-secrets-"));
 afterAll(() => fs.rmSync(base, { recursive: true, force: true }));
 
 const STRIPE = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3");

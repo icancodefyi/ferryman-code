@@ -8,16 +8,16 @@ import { keytermsOf, makeDictation, makeDictationHandlers } from "./Dictation.ts
 import type { VoiceCredits } from "./keys.ts";
 
 const grantOk = async () => ({ status: 200, json: async () => ({ access_token: "jwt-for-one-dictation", expires_in: 60 }) });
-/** Cloud's gateway minting a dictation ticket (Caveman Cloud code_voice.go), each body it was sent kept. */
+/** Cloud's gateway minting a dictation ticket (Ferryman Cloud code_voice.go), each body it was sent kept. */
 const ticketOk = (bodies: Array<unknown>, sessions: Array<string | undefined> = []) => async (url: string, init: { body: string; headers: Record<string, string> }) => {
   bodies.push({ url, body: JSON.parse(init.body) as unknown });
-  sessions.push(init.headers["x-caveman-session"]);
+  sessions.push(init.headers["x-ferryman-session"]);
   return { status: 200, json: async () => ({ ticket: "cvt_one-dictation", expires_in: 60, usd_per_minute: 0.0092 }) };
 };
 
 describe("Deepgram dictation", () => {
   test("the URL: Nova-3 in any of its languages, written text, words as they firm up, one keyterm per name", () => {
-    const url = new URL(deepgramDictationUrl(["caveman-code", "Dark mode for runs"]));
+    const url = new URL(deepgramDictationUrl(["ferryman-code", "Dark mode for runs"]));
     expect(`${url.origin}${url.pathname}`).toBe("wss://api.deepgram.com/v1/listen");
     const q = url.searchParams;
     expect(Object.fromEntries([...q].filter(([k]) => k !== "keyterm"))).toEqual({
@@ -33,7 +33,7 @@ describe("Deepgram dictation", () => {
     });
     // Spoken punctuation stays words: "add a comma" is about the code.
     expect(q.has("dictation")).toBe(false);
-    expect(q.getAll("keyterm")).toEqual(["caveman-code", "Dark mode for runs"]);
+    expect(q.getAll("keyterm")).toEqual(["ferryman-code", "Dark mode for runs"]);
   });
 
   test("connect mints a token for the socket and never hands out the key", async () => {
@@ -45,7 +45,7 @@ describe("Deepgram dictation", () => {
     expect(usdPerMinute).toBe(DICTATION_USD_PER_MINUTE);
   });
 
-  test("on Caveman credits: the keyterms go to Cloud, which builds the query itself, and the socket is the gateway's", async () => {
+  test("on Ferryman credits: the keyterms go to Cloud, which builds the query itself, and the socket is the gateway's", async () => {
     const bodies: Array<unknown> = [];
     const engine = makeDeepgram({ fetch: ticketOk(bodies) });
     const { connect, usdPerMinute } = await Effect.runPromise(engine.dictation.connect({ kind: "credits", key: "cave_secret_credits_key", gateway: "https://gateway.example" }, ["app", "Dark mode"]));
@@ -65,7 +65,7 @@ describe("dictation", () => {
       engine,
       keys: Effect.succeed(options.keys ?? { deepgram: "dg-secret-key-0123456789" }),
       credits: Effect.succeed(options.credits),
-      names: (workspaceId) => (names.push(workspaceId), Effect.succeed(["caveman-code", "ab", "Dark mode for runs", "caveman-code"])),
+      names: (workspaceId) => (names.push(workspaceId), Effect.succeed(["ferryman-code", "ab", "Dark mode for runs", "ferryman-code"])),
       hasWorkspace: (id) => Effect.succeed(id === "ws1"),
       recordSpend: (workspaceId, usd, durationMs, paid) => Effect.sync(() => void spend.push({ workspaceId, usd, durationMs, paid })),
       now: () => t,
@@ -77,7 +77,7 @@ describe("dictation", () => {
     const h = harness();
     const started = await Effect.runPromise(h.dictation.start({ workspaceId: "ws1" }));
     expect(started.dictation_id).toMatch(/^dc-/);
-    expect(new URL(started.connect.url).searchParams.getAll("keyterm")).toEqual(["caveman-code", "Dark mode for runs"]);
+    expect(new URL(started.connect.url).searchParams.getAll("keyterm")).toEqual(["ferryman-code", "Dark mode for runs"]);
     expect(h.names).toEqual(["ws1"]);
   });
 
@@ -105,13 +105,13 @@ describe("dictation", () => {
     expect(h.names).toEqual([undefined, undefined]);
   });
 
-  test("with no key of their own, Caveman credits pay: Cloud's ticket, at Cloud's price, recorded as credits", async () => {
+  test("with no key of their own, Ferryman credits pay: Cloud's ticket, at Cloud's price, recorded as credits", async () => {
     const bodies: Array<unknown> = [];
     const sessions: Array<string | undefined> = [];
     const h = harness({ keys: {}, credits: async () => ({ key: "cave_credits", gateway: "https://gateway.example" }), fetch: ticketOk(bodies, sessions) });
     const started = await Effect.runPromise(h.dictation.start({ workspaceId: "ws1" }));
     expect(started.connect.url).toBe("wss://gateway.example/v1/code/voice/socket");
-    expect(bodies).toEqual([{ url: "https://gateway.example/v1/code/voice", body: { kind: "dictation", keyterms: ["caveman-code", "Dark mode for runs"] } }]);
+    expect(bodies).toEqual([{ url: "https://gateway.example/v1/code/voice", body: { kind: "dictation", keyterms: ["ferryman-code", "Dark mode for runs"] } }]);
     // The minutes are the chat's being dictated into; a box with none names no chat.
     await Effect.runPromise(h.dictation.start({}));
     expect(sessions).toEqual(["ws1", undefined]);
@@ -131,7 +131,7 @@ describe("dictation", () => {
   test("no key, no credits, and an engine away are refused in words the box can act on", async () => {
     const noKey = await Effect.runPromise(Effect.flip(harness({ keys: {} }).dictation.start({})));
     expect(noKey).toMatchObject({ reason: "invalid_state" });
-    expect(noKey.message).toMatch(/^no_key: dictation needs a Caveman plan or credits, or a Deepgram key/);
+    expect(noKey.message).toMatch(/^no_key: dictation needs a Ferryman plan or credits, or a Deepgram key/);
     const away = await Effect.runPromise(Effect.flip(harness({ fetch: () => Promise.reject(new Error("ENOTFOUND")) }).dictation.start({})));
     expect(away).toMatchObject({ reason: "engine_unavailable" });
   });

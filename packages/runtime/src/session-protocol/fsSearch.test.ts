@@ -34,7 +34,7 @@ test("directory opt-in includes tracked, untracked and empty directories without
   const w = await workspace("search-directories", {
     "src/nested/parser.ts": "export {};\n",
     ".gitignore": "vendor/\nempty-ignored/\nbuild/*\n!build/keep/\n",
-    ".cavemanignore": "private/\n.private/\n",
+    ".ferrymanignore": "private/\n.private/\n",
     "private/secret.txt": "secret\n",
     ".private/secret.txt": "secret\n",
     ".visible/config.json": "{}\n",
@@ -54,7 +54,7 @@ test("directory opt-in includes tracked, untracked and empty directories without
   fs.symlinkSync("src", path.join(tree, "internal-link"), "dir");
   fs.symlinkSync(".", path.join(tree, "loop"), "dir");
 
-  const expectedFiles = [".gitignore", ".cavemanignore", ".visible/config.json", "src/nested/parser.ts", "drafts/deep/note.txt", "vendor/kept/tracked.txt", "external-link", "internal-link", "loop"];
+  const expectedFiles = [".gitignore", ".ferrymanignore", ".visible/config.json", "src/nested/parser.ts", "drafts/deep/note.txt", "vendor/kept/tracked.txt", "external-link", "internal-link", "loop"];
   const files = await search(w.id, { query: "", limit: 500 });
   expect(files.truncated).toBe(false);
   expect(files.paths.toSorted()).toEqual(expectedFiles.toSorted());
@@ -69,12 +69,12 @@ test("directory opt-in includes tracked, untracked and empty directories without
   expect(await search(w.id, { query: "srnprs", include_directories: true })).toEqual({ paths: ["src/nested/parser.ts"], truncated: false });
 });
 
-test("project hidden paths and .cavemanignore changes apply to cached directories immediately", async () => {
+test("project hidden paths and .ferrymanignore changes apply to cached directories immediately", async () => {
   const w = await workspace("search-hidden", {
     "src/app.ts": "export {};\n",
     "private/notes.txt": "private\n",
     "fixtures/deep/data.txt": "data\n",
-    ".cavemanignore": "private/\n",
+    ".ferrymanignore": "private/\n",
   });
   fs.mkdirSync(path.join(w.root_path!, "empty"));
   const params = { query: "", limit: 500, include_directories: true } as const;
@@ -84,11 +84,11 @@ test("project hidden paths and .cavemanignore changes apply to cached directorie
 
   await client.call("project.update", { request_id: "search-hide", project_id: w.project_id!, ignorePaths: ["src/", "/fixtures/", "empty/"] });
   const hidden = await search(w.id, params);
-  expect(hidden).toEqual({ paths: [".cavemanignore"], truncated: false });
+  expect(hidden).toEqual({ paths: [".ferrymanignore"], truncated: false });
   await client.call("project.update", { request_id: "search-unhide", project_id: w.project_id!, ignorePaths: [] });
   expect(await search(w.id, params)).toEqual(initial);
 
-  fs.writeFileSync(path.join(w.root_path!, ".cavemanignore"), "fixtures/\n");
+  fs.writeFileSync(path.join(w.root_path!, ".ferrymanignore"), "fixtures/\n");
   const changed = await search(w.id, params);
   expect(changed.paths).toEqual(expect.arrayContaining(["private/", "private/notes.txt", "src/", "empty/"]));
   expect(changed.paths.some((p) => p.startsWith("fixtures/"))).toBe(false);

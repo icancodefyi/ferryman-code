@@ -86,7 +86,7 @@ function routes() {
 /** The IndexedDB store the sync hub keeps (calls waiting for an answer, cached chats): emptied so no test inherits one. */
 async function clearDeviceStore(): Promise<void> {
   await new Promise<void>((resolve, reject) => {
-    const open = indexedDB.open("caveman-sync", 1);
+    const open = indexedDB.open("ferryman-sync", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("kv");
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -114,10 +114,10 @@ export async function mountApp(
   options.setup?.(peer);
   if (!options.keepStorage) localStorage.clear();
   await clearDeviceStore();
-  // A returning person: past the first-run welcome, with This Mac's runtime link stored as a `caveman code` link leaves it.
-  localStorage.setItem("caveman.firstRunDone", "1");
+  // A returning person: past the first-run welcome, with This Mac's runtime link stored as a `ferryman code` link leaves it.
+  localStorage.setItem("ferryman.firstRunDone", "1");
   localStorage.setItem(
-    "caveman.runtime",
+    "ferryman.runtime",
     JSON.stringify({ url: options.runtimeUrl ?? RUNTIME_URL, token: "browser-test" }),
   );
   for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);

@@ -35,9 +35,9 @@ describe("an apply's answer", () => {
     expect(text).toContain("wider  waiting for the owner's approval, because it widens what it may do (revision rev_4)");
     expect(text).not.toContain("whsec_once");
     const printed = renderApplied({ repo: "acme/api", automations: applied, skipped: [], origin: "https://app.caveman.so", secrets: true });
-    expect(printed).toContain("  secret   whsec_once\n  Sign each body with it: X-Caveman-Signature: sha256=<hex HMAC-SHA256 of the body>.");
+    expect(printed).toContain("  secret   whsec_once\n  Sign each body with it: X-Ferryman-Signature: sha256=<hex HMAC-SHA256 of the body>.");
     expect(renderHookSecrets(applied)).toBe(
-      "Webhook secrets:\n  intake  whsec_once\n  Sign each body with it: X-Caveman-Signature: sha256=<hex HMAC-SHA256 of the body>. Caveman shows it this once; keep it where the sender reads it.",
+      "Webhook secrets:\n  intake  whsec_once\n  Sign each body with it: X-Ferryman-Signature: sha256=<hex HMAC-SHA256 of the body>. Ferryman shows it this once; keep it where the sender reads it.",
     );
     expect(renderHookSecrets(applied.slice(1))).toBeUndefined();
   });
@@ -49,7 +49,7 @@ describe("what an apply would send", () => {
     const text = `host: cloud\nsteps:\n  a: { prompt: hi }\n${"#\u200b\n".repeat(lines)}`;
     let refused: unknown;
     try {
-      applyPlanFrom({ sources: { files: [{ path: ".caveman/automations/a.yaml", text }], claude: [], problems: [] }, registry: [], repo: "acme/api", commitSha: "abc" });
+      applyPlanFrom({ sources: { files: [{ path: ".ferryman/automations/a.yaml", text }], claude: [], problems: [] }, registry: [], repo: "acme/api", commitSha: "abc" });
     } catch (error) {
       refused = error;
     }

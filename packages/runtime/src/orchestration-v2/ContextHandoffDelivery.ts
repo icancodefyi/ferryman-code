@@ -12,9 +12,9 @@ import {
   renderHistory,
   selectHistory,
 } from "@ferryman/engine-core/server/handoffBudget";
-import { decisionsBlock } from "../relay/chatDecisions.ts";
-import { arrangeHandoff } from "../relay/handoffContext.ts";
-import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";
+import { decisionsBlock } from "../ferryman/chatDecisions.ts";
+import { arrangeHandoff } from "../ferryman/handoffContext.ts";
+import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../ferryman/importedHistory.ts";
 import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
 /**
@@ -28,9 +28,9 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     readonly providerThread: OrchestrationV2ProviderThread;
     readonly budget: number | Effect.Effect<number, BudgetError>;
     readonly deferInline?: boolean;
-    /** Relay: the decisions the person recorded on this chat; always carried, ahead of the history. */
+    /** Ferryman: the decisions the person recorded on this chat; always carried, ahead of the history. */
     readonly decisions?: ReadonlyArray<string>;
-    /** Relay: the chat's earlier conversation held outside this thread (imported or synced from another agent). */
+    /** Ferryman: the chat's earlier conversation held outside this thread (imported or synced from another agent). */
     readonly prior?: ReadonlyArray<PriorMessage>;
     readonly alreadyDeliveredItemIds: ReadonlySet<string>;
     readonly inject?: (
@@ -72,7 +72,7 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
         seen.add(message.itemId);
         return true;
       });
-    // Relay: the "where we are" note leads the handoff, and only the latest messages follow it, not the whole history
+    // Ferryman: the "where we are" note leads the handoff, and only the latest messages follow it, not the whole history
     // (the note carries the first and latest asks). Older ones are marked omitted, so they stay retrievable.
     const { recent: messages, left } = recentForHandoff(allMessages);
     const note = relayHandoffHeader([...(input.prior ?? []), ...allMessages], left.length);

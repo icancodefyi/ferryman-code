@@ -1,5 +1,5 @@
-// Relay's mark: two hand-off arrows on a quiet tile. Replaces Caveman's pixel mascot everywhere it appeared
-// (Caveman's art and identity are not part of Relay). Flat, token-coloured, crisp at any integer scale.
+// Ferryman's mark: two hand-off arrows on a quiet tile. Replaces Ferryman's pixel mascot everywhere it appeared
+// (Ferryman's art and identity are not part of Ferryman). Flat, token-coloured, crisp at any integer scale.
 import { cn } from "../lib/cn";
 
 export function RelayMark({ size = 24, label, className }: { size?: number | undefined; label?: string | undefined; className?: string | undefined }) {

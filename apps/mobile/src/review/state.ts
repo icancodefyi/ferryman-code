@@ -1,5 +1,5 @@
 // What a reviewer has done with a guide on this phone: the stops read and the files viewed, kept by pull request and
-// the head they were read at (the desktop's `caveman.review.read.{prKey}@{head}`), so a push that moves the head
+// the head they were read at (the desktop's `ferryman.review.read.{prKey}@{head}`), so a push that moves the head
 // starts the marks over; your replies on threads, the threads you resolved, and what you asked the agent and its
 // answers. All of it is kept on disk (store/persist.ts), as the desktop keeps its marks per device, so a relaunch
 // opens a guide where you left it.

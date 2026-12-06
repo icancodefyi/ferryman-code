@@ -214,7 +214,7 @@ export type ServerBrowserViewerOutput =
 export interface ServerBrowserViewer {
   readonly output: Queue.Dequeue<ServerBrowserViewerOutput>;
   readonly input: (message: unknown) => Effect.Effect<void>;
-  /** Whether this viewer holds control now (Caveman: the Session Protocol decides from it). */
+  /** Whether this viewer holds control now (Ferryman: the Session Protocol decides from it). */
   readonly controlling: () => boolean;
 }
 
@@ -254,7 +254,7 @@ export class ServerBrowser extends Context.Service<
       readonly downloadId: string;
     }) => Effect.Effect<Option.Option<{ readonly path: string; readonly fileName: string }>>;
     /**
-     * Caveman Code: a client's look at a tab (Session Protocol browser.snapshot):
+     * Ferryman Code: a client's look at a tab (Session Protocol browser.snapshot):
      * URL, title, screenshot and element refs, without control of the tab.
      */
     readonly snapshot: (input: {
@@ -272,7 +272,7 @@ export class ServerBrowser extends Context.Service<
      */
     readonly reportProfiles: (input: PreviewReportProfilesInput) => Effect.Effect<void>;
     /**
-     * Caveman Code: each agent request on a tab, a status read aside, so clients
+     * Ferryman Code: each agent request on a tab, a status read aside, so clients
      * can show the browser is in use (Session Protocol browser.state `active`).
      */
     readonly agentActivity: PubSub.PubSub<{ readonly threadId: string; readonly tabId: string }>;
@@ -2784,7 +2784,7 @@ const make = Effect.gen(function* () {
     (yield* PreviewBrowserHost.sandboxBlocked)
   ) {
     yield* Effect.logWarning(
-      `This host blocks the sandbox Caveman Code's browser runs in, so browser tabs and HTML previews will not start. Run \`${setupCommand}\` once to allow it.`,
+      `This host blocks the sandbox Ferryman Code's browser runs in, so browser tabs and HTML previews will not start. Run \`${setupCommand}\` once to allow it.`,
     );
   }
   // The desktop took its page back (closed, swapped, crashed, or devtools opened).

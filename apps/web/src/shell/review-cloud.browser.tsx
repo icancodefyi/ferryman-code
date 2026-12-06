@@ -261,7 +261,7 @@ const runtime = {
   client: nobody,
   connection: 1,
   engines: [],
-  settings: { default_engine: "caveman", engines: {} },
+  settings: { default_engine: "ferryman", engines: {} },
   workspaces: [],
   projects: [],
   raw: new Map(),
@@ -336,7 +336,7 @@ const SAYS: Record<string, ReadonlyArray<string>> = {
   ],
 };
 const NEVER: Record<string, ReadonlyArray<string>> = {
-  pr: ["TL;DR", "Mark ready", "Show the whole file", "Caveman is reading the change"],
+  pr: ["TL;DR", "Mark ready", "Show the whole file", "Ferryman is reading the change"],
   talk: ["Resolve"],
   approve: ["Mark ready"],
   github: ["gh auth login", "Sign in to GitHub"],

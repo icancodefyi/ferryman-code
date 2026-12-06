@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { next, planOf, type Action, type RunEvent, type RunState } from "./machine.ts";
 
 const at = "2026-10-20T00:00:00.000Z";
-const PATH = ".caveman/automations/handlers.yaml";
+const PATH = ".ferryman/automations/handlers.yaml";
 const NAMES = ["a", "b", "c", "d"] as const;
 
 type Draft = RunEvent extends infer E ? (E extends RunEvent ? Omit<E, "at"> : never) : never;

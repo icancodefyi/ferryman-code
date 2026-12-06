@@ -2,7 +2,7 @@
 // so leaving a chat and coming back finds them where you left them, and sending takes them with the words.
 //
 // An attachment is a picture: one from the phone's library (the `+` menu's strip of recent photos, or its grid), one
-// the system's photo picker or the camera gave back, or one shared into Caveman from another app. The web build has
+// the system's photo picker or the camera gave back, or one shared into Ferryman from another app. The web build has
 // no photo library, so its strip shows the prototype's drawn screenshots instead (`SHOTS`); those attach as pictures
 // too, with no `uri`, and are drawn wherever a picture would show.
 import type { SentImage } from "../../board/model";

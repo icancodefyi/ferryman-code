@@ -194,7 +194,7 @@ export function renderWebhookPrompt(
   /**
    * Placeholders whose values are the signed-in user's own words, rendered as written: no frame,
    * mentions and commands left working. Only in-process callers set it (the runtime's GitHub poll
-   * for the user's own `@caveman` comments); the HTTP route never does.
+   * for the user's own `@ferryman` comments); the HTTP route never does.
    */
   trusted: ReadonlySet<string> = new Set(),
   /** Values as written, an empty one counted as missing: for dedupe keys, never for a prompt. */

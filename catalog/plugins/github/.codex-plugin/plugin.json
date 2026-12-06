@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Read and review pull requests, triage issues, and read GitHub Actions logs through GitHub's MCP server. Signs in with this computer's GitHub login.",
   "author": {
-    "name": "Caveman",
+    "name": "Ferryman",
     "url": "https://caveman.so"
   },
   "homepage": "https://github.com/",

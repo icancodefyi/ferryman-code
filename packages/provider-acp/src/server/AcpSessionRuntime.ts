@@ -2920,7 +2920,7 @@ export const make = (
             yield* updateCurrentModeId(modeId);
             return {} satisfies EffectAcpSchema.SetSessionModeResponse;
           }
-          // Relay: an agent that advertises no modes at all (Antigravity's `agy acp` lists only model and
+          // Ferryman: an agent that advertises no modes at all (Antigravity's `agy acp` lists only model and
           // thought_level) refuses the blind "mode" option. It has no mode to set, so the turn goes on without one.
           const response = yield* setConfigOption(modeConfigOption?.id ?? "mode", modeId).pipe(
             Effect.catch((cause) =>

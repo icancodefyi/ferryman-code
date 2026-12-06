@@ -100,14 +100,14 @@ test("on a Mac the plan decides the rest: it runs in Cloud, or stays for the pla
 /** Every combination of the facts the lid's plan reads that changes its answer. */
 function* everyFacts(): Generator<LidFacts> {
   const bools = [true, false];
-  for (const engine of ["caveman", "claude-agent", "codex", "acp:other"])
+  for (const engine of ["ferryman", "claude-agent", "codex", "acp:other"])
     for (const kind of ["chat", "chief", "builder"] as const)
       for (const signedIn of bools)
         for (const moves of ["on", "off", "ask"] as const)
           for (const gitHubRepo of bools)
             for (const cloudComputers of bools)
-              for (const cavemanOnCloud of bools)
-                for (const cavemanPaid of [true, false, undefined])
+              for (const ferrymanOnCloud of bools)
+                for (const ferrymanPaid of [true, false, undefined])
                   for (const cloudLogin of [true, false, undefined])
                     for (const copy of ["current", "behind", "failing", "none"] as const)
                       for (const wip of ["fits", "too_big", "full", "failed"] as const)
@@ -121,8 +121,8 @@ function* everyFacts(): Generator<LidFacts> {
                           moveOtherEngines: true,
                           gitHubRepo,
                           cloudComputers,
-                          cavemanOnCloud,
-                          cavemanPaid,
+                          ferrymanOnCloud,
+                          ferrymanPaid,
                           cloudLogin,
                           copy,
                           wipDropped: wip !== "fits",
@@ -141,7 +141,7 @@ test("placeOf agrees with the lid's plan on every combination of its facts: mova
     const code = (plan as { readonly code?: string }).code;
     const place = placeOf({
       ...OWN,
-      agentMoves: ["caveman", "claude-agent", "codex"].includes(facts.engine),
+      agentMoves: ["ferryman", "claude-agent", "codex"].includes(facts.engine),
       topLevel: facts.kind === "chat",
       plan: { outcome: plan.outcome, code },
     });
@@ -153,7 +153,7 @@ test("placeOf agrees with the lid's plan on every combination of its facts: mova
     // Where the plan names its reason, the summary carries that name, and it is one this module lists.
     if (
       code !== undefined &&
-      ["caveman", "claude-agent", "codex"].includes(facts.engine) &&
+      ["ferryman", "claude-agent", "codex"].includes(facts.engine) &&
       facts.kind === "chat"
     ) {
       expect(place.stays.code).toBe(code);

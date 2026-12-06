@@ -91,8 +91,8 @@ describe("the installed claude's own model list", () => {
       },
       { value: "haiku", resolvedModel: "claude-haiku-5-5", supportsEffort: false },
       {
-        value: "caveman-auto[1m]",
-        resolvedModel: "caveman-auto[1m]",
+        value: "ferryman-auto[1m]",
+        resolvedModel: "ferryman-auto[1m]",
         supportedEffortLevels: EFFORTS,
       },
       { value: "sonnet" },

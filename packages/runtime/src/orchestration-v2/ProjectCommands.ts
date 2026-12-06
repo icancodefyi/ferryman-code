@@ -20,13 +20,13 @@ import type { UnsequencedProjectEvent } from "../persistence/OrchestrationEventS
 import type { ProjectRow } from "./ProjectStore.ts";
 
 /**
- * Ours: the projects Caveman Code's Session Protocol owns, one per repository
+ * Ours: the projects Ferryman Code's Session Protocol owns, one per repository
  * top level (realpath), for life. T3's surfaces and workers leave them and
  * their threads alone, as they did before these rows existed.
  */
 export const projectIdFor = (repoPath: string) =>
-  ProjectId.make(`caveman-repo:${createHash("sha256").update(repoPath).digest("hex").slice(0, 16)}`);
-export const isSessionProtocolProject = (projectId: string) => projectId.startsWith("caveman-repo:");
+  ProjectId.make(`ferryman-repo:${createHash("sha256").update(repoPath).digest("hex").slice(0, 16)}`);
+export const isSessionProtocolProject = (projectId: string) => projectId.startsWith("ferryman-repo:");
 
 export interface ProjectCreateCommand {
   readonly type: "project.create";
@@ -121,7 +121,7 @@ export interface ProjectCommandState {
   readonly project: ProjectRow | undefined;
   /**
    * The active project that holds the command's requested workspace root, if any. Ours: owners
-   * are per namespace (T3's or Caveman Code's), so callers ask among the command's namespace.
+   * are per namespace (T3's or Ferryman Code's), so callers ask among the command's namespace.
    */
   readonly workspaceOwner: ProjectRow | undefined;
 }
@@ -150,7 +150,7 @@ export function planProjectCommand(input: {
       }),
     );
   const activeProject = state.project?.deletedAt === null ? state.project : undefined;
-  // Ours: one active project per root within each namespace; a T3 project and a Caveman Code project may share one.
+  // Ours: one active project per root within each namespace; a T3 project and a Ferryman Code project may share one.
   const requireWorkspaceAvailable = (workspaceRoot: string) =>
     state.workspaceOwner === undefined ||
     state.workspaceOwner.projectId === command.projectId ||
@@ -174,7 +174,7 @@ export function planProjectCommand(input: {
 
   switch (command.type) {
     case "project.create": {
-      // Ours: a removed project's id may be created again (Caveman Code ids
+      // Ours: a removed project's id may be created again (Ferryman Code ids
       // projects by repository); the event brings its row back.
       if (activeProject !== undefined) {
         return invariant(

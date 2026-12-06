@@ -10,7 +10,7 @@ the ear flaps and the trunk swings. It raises its trunk and brings it down
 on the rock, crouches and springs to trumpet for done, lies down asleep with
 its trunk curled on the floor and waves hello with its trunk."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'f': 'wood-hi', 'F': 'ginger-hi', 'n': 'ginger', 'N': 'hair-hi'}
 LID = 'F'

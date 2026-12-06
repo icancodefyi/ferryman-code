@@ -223,7 +223,7 @@ export async function allowedStream(relay: RelaySide, local: Local, device?: Dev
  */
 export async function relayBridge(relay: RelaySide) {
   const server = http.createServer();
-  const wss = new WebSocketServer({ server, handleProtocols: (protocols) => (protocols.has("caveman.session.v1") ? "caveman.session.v1" : false) });
+  const wss = new WebSocketServer({ server, handleProtocols: (protocols) => (protocols.has("ferryman.session.v1") ? "ferryman.session.v1" : false) });
   const fromClient: Array<{ stream: Buffer; text: string }> = [];
   const toClient: Array<{ stream: Buffer; text: string }> = [];
   const streams: Array<Buffer> = [];

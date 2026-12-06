@@ -56,11 +56,11 @@ test("New chats' model saves one engine's default and keeps the others; the old 
   const { settingModel } = await import("./new-chat-model.tsx");
   const { withDefaultModel } = await import("../../components/Composer.tsx");
   const settings = { engines: { "claude-agent": { model: "opus", effort: "high", account_id: "a1" }, codex: { model: "gpt-6" } } } as unknown as Parameters<typeof withDefaultModel>[0];
-  expect(withDefaultModel(settings, "claude-agent", "caveman-auto")).toEqual({ "claude-agent": { model: "caveman-auto", account_id: "a1" }, codex: { model: "gpt-6" } });
-  expect(withDefaultModel(settings, "caveman", "auto")).toMatchObject({ caveman: { model: "auto" } });
+  expect(withDefaultModel(settings, "claude-agent", "ferryman-auto")).toEqual({ "claude-agent": { model: "ferryman-auto", account_id: "a1" }, codex: { model: "gpt-6" } });
+  expect(withDefaultModel(settings, "ferryman", "auto")).toMatchObject({ ferryman: { model: "auto" } });
   // Nothing saved: the engine's default_model, Auto where offered.
-  const engine = { id: "codex", label: "Codex", default_model: "caveman-auto", models: [{ id: "caveman-auto", label: "Auto", efforts: [] }, { id: "gpt-6", label: "GPT-6", efforts: [] }] };
-  expect(settingModel(engine as never, { engines: {} } as never)?.id).toBe("caveman-auto");
+  const engine = { id: "codex", label: "Codex", default_model: "ferryman-auto", models: [{ id: "ferryman-auto", label: "Auto", efforts: [] }, { id: "gpt-6", label: "GPT-6", efforts: [] }] };
+  expect(settingModel(engine as never, { engines: {} } as never)?.id).toBe("ferryman-auto");
   expect(settingModel(engine as never, settings)?.id).toBe("gpt-6");
   // In a project where Auto can't run, the default it gives way to.
   const claude = { ...engine, id: "claude-agent", models: [...engine.models, { id: "sonnet", label: "Sonnet", efforts: [] }] };

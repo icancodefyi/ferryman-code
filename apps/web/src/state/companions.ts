@@ -28,7 +28,7 @@ export function takeCompanionList(list: { folder: string; files: ReadonlyArray<{
   return { folder: list.folder, problems };
 }
 
-/** Reads the folder again; a runtime from before companion.list has none, so a made pick falls back to the caveman. */
+/** Reads the folder again; a runtime from before companion.list has none, so a made pick falls back to the ferryman. */
 export function loadCompanions(client: Client): Promise<void> {
   return client.call("companion.list", {}).then(
     (list) => {
@@ -60,4 +60,4 @@ export function CompanionsSync(): null {
 
 /** The message Create puts in New chat's box, beside the image. */
 export const companionPrompt = (folder: string) =>
-  `Make me a companion from this image. Read ${folder}/README.md first and follow it exactly: draw it in the Caveman cast's style, with every face, and save it as ${folder}/<id>.json.`;
+  `Make me a companion from this image. Read ${folder}/README.md first and follow it exactly: draw it in the Ferryman cast's style, with every face, and save it as ${folder}/<id>.json.`;

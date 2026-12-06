@@ -1,4 +1,4 @@
-// A send queued in Caveman Cloud shows in the transcript as the person's message, dimmed, with its status; the
+// A send queued in Ferryman Cloud shows in the transcript as the person's message, dimmed, with its status; the
 // runtime's own message for that request id takes its place, so it never shows twice.
 import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
@@ -41,7 +41,7 @@ test("the composer's own echo of a send becomes the queued one in place", () => 
 
 test("a stop shows at once, the turn's end settles it, and a refused stop is taken back", () => {
   const m = new SessionModel();
-  m.apply({ session_id: "s1", cursor: 1, at: "2026-10-21T12:00:00.000Z", type: "turn.started", payload: { engine: "caveman" } } as SessionEvent);
+  m.apply({ session_id: "s1", cursor: 1, at: "2026-10-21T12:00:00.000Z", type: "turn.started", payload: { engine: "ferryman" } } as SessionEvent);
   expect(m.snapshot().stopping).toBeUndefined();
   m.stop("stop-1");
   expect(m.snapshot()).toMatchObject({ running: true, stopping: true });

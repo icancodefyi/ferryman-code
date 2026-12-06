@@ -4,7 +4,7 @@
 // and it tests without Electron. The wiring is in main.ts.
 
 /** Every guest lives here: its cookies and storage stay apart from the app's. */
-export const BROWSER_PARTITION = "persist:caveman-browser";
+export const BROWSER_PARTITION = "persist:ferryman-browser";
 
 /**
  * What a guest page may have: copying (a site's Copy button), full screen inside its panel (a video's), pointer lock (a

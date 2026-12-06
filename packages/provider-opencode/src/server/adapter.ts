@@ -68,7 +68,7 @@ import {
   mergeProviderInstanceEnvironment,
   withoutRuntimeEnv,
 } from "@ferryman/engine-core/server/instanceEnvironment";
-import { cavemanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { ferrymanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "./providerErrorMessage.ts";
@@ -1015,12 +1015,12 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
         });
 
         const mcpSession = yield* mcpSessions.read(input.threadId);
-        const hasCavemanMcp = mcpSession !== undefined && !connection.external;
-        const orchestrationSystemPrompt = cavemanOrchestrationSystemPrompt(hasCavemanMcp);
-        if (hasCavemanMcp) {
+        const hasFerrymanMcp = mcpSession !== undefined && !connection.external;
+        const orchestrationSystemPrompt = ferrymanOrchestrationSystemPrompt(hasFerrymanMcp);
+        if (hasFerrymanMcp) {
           yield* OpenCodeRuntime.runOpenCodeSdk("mcp.add", () =>
             client.mcp.add({
-              name: "caveman-code",
+              name: "ferryman-code",
               config: {
                 type: "remote",
                 url: mcpSession.endpoint,
@@ -1611,7 +1611,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
             return;
           }
           if (normalizedTool === "question") return;
-          // A pending part's input is still streaming. Caveman Code: hold the row, keeping its place,
+          // A pending part's input is still streaming. Ferryman Code: hold the row, keeping its place,
           // until it runs; the Session Protocol starts a tool once, so a row sent now keeps "{}".
           if (part.state.status === "pending") {
             itemOrdinal(turn, part.id);

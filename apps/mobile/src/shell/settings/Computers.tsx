@@ -1,5 +1,5 @@
 // Settings > Computers: where your chats run, as one flat list, in the desktop's words for the same page. Signed out
-// it is one row, "Sign in to Caveman". Signed in: a row per Mac of yours with its chats and whether it is Online,
+// it is one row, "Sign in to Ferryman". Signed in: a row per Mac of yours with its chats and whether it is Online,
 // Asleep or Offline, and Cloud as one row with its chats, how many of its places run and the share of the month's
 // plan its time took ("4 chats · 2 running · 12% of this month's plan"), which opens to a line per project. Under
 // the list, for a Mac that is on line and keeps its chats going in Cloud: "When <Mac> sleeps", with only the chats
@@ -7,7 +7,7 @@
 // connects to a machine: a chat runs on a Mac of yours or in Cloud, and opening it is what reaches it. The one thing a
 // Mac asks of you, once, is to allow this phone: its row says so, with the code to check on the Mac.
 //
-// Nothing scripted is ever drawn here, signed in or out. The list is Caveman's and is read again every few seconds
+// Nothing scripted is ever drawn here, signed in or out. The list is Ferryman's and is read again every few seconds
 // while the app is up (live/link.ts).
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";

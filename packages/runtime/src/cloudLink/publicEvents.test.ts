@@ -15,7 +15,7 @@ describe("mapSessionEvent", () => {
     const out = run(
       [
         ev("message.done", { role: "user", text: "Fix the bug" }, { item_id: "m1" }),
-        ev("turn.started", { engine: "caveman" }, { turn_id: "t1" }),
+        ev("turn.started", { engine: "ferryman" }, { turn_id: "t1" }),
         ev("reasoning.delta", { text: "Look at " }, { item_id: "r1" }),
         ev("reasoning.delta", { text: "the test." }, { item_id: "r1" }),
         ev("tool.started", { name: "command", title: "npm test", kind: "command", input: { command: "npm test" } }, { item_id: "c1" }),
@@ -171,12 +171,12 @@ describe("mapSessionEvent", () => {
 
   test("a turn that stops after Cloud parked the tree says budget_reached; a failure stays an error; a new turn clears it", () => {
     const state = initialMapperState();
-    run([ev("turn.started", { engine: "caveman" }, { turn_id: "t1" })], state);
+    run([ev("turn.started", { engine: "ferryman" }, { turn_id: "t1" })], state);
     state.budget = true;
     expect(run([ev("turn.done", { status: "interrupted" }, { turn_id: "t1" })], state)).toEqual([["session.status", { status: "idle", stop_reason: "budget_reached" }]]);
     expect(stopReasonOf(state, "error")).toBe("error");
     expect(stopReasonOf(state, "end_turn")).toBe("budget_reached");
-    run([ev("turn.started", { engine: "caveman" }, { turn_id: "t2" })], state);
+    run([ev("turn.started", { engine: "ferryman" }, { turn_id: "t2" })], state);
     expect(state.budget).toBeUndefined();
     expect(run([ev("turn.done", { status: "interrupted" }, { turn_id: "t2" })], state)).toEqual([["session.status", { status: "idle", stop_reason: "interrupted" }]]);
   });

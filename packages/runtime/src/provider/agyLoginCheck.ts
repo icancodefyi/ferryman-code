@@ -1,6 +1,6 @@
-// Relay: whether the user's own Antigravity CLI is signed in, asked the way Google documents for ACP clients.
+// Ferryman: whether the user's own Antigravity CLI is signed in, asked the way Google documents for ACP clients.
 // Starts `agy acp`, sends `initialize` and opens an empty `session/new` in a temp folder: no prompt is sent, so no
-// quota is used. agy answers from the login it keeps itself; Relay never reads that login or its tokens.
+// quota is used. agy answers from the login it keeps itself; Ferryman never reads that login or its tokens.
 // "Authentication required" (-32000) means signed out. Kept for 15 minutes per binary, since the health check runs
 // every minute; a signed-out answer is asked again after 1 minute so a fresh `agy` login shows up quickly.
 import { spawn } from "node:child_process";

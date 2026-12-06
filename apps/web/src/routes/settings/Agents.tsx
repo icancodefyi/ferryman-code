@@ -15,7 +15,7 @@ import { CONTROL, NumberInput, PICKER, Segmented, SettingRow, SettingsCard, useS
 
 const SOURCE: Record<AgentTypeInfo["source"], string> = {
   builtin: "Built in",
-  user: "~/.caveman/agents",
+  user: "~/.ferryman/agents",
   plugin: "Plugin",
   project: "Project",
 };
@@ -60,7 +60,7 @@ export function AgentsSettings() {
             onCommit={(subagent_tree_token_ceiling) => void save({ subagent_tree_token_ceiling })}
           />
         </SettingRow>
-        <SettingRow label="Model for a new agent" description="When neither the lead nor a pin picks one. Auto needs a Caveman plan or credits.">
+        <SettingRow label="Model for a new agent" description="When neither the lead nor a pin picks one. Auto needs a Ferryman plan or credits.">
           <Segmented
             label="Model for a new agent"
             value={settings?.subagent_default_model === "auto-by-role" ? "inherit" : (settings?.subagent_default_model ?? "auto")}
@@ -77,7 +77,7 @@ export function AgentsSettings() {
         title="Agent types"
         description={
           <>
-            Agent files in <code className="font-mono text-[12px]">~/.caveman/agents</code>, or a repo&apos;s <code className="font-mono text-[12px]">.caveman/agents</code> or{" "}
+            Agent files in <code className="font-mono text-[12px]">~/.ferryman/agents</code>, or a repo&apos;s <code className="font-mono text-[12px]">.ferryman/agents</code> or{" "}
             <code className="font-mono text-[12px]">.claude/agents</code>. Their tool lists are advice, not enforced.
           </>
         }
@@ -150,8 +150,8 @@ function PinRows({ field, rows, noun }: { field: PinField; rows: ReadonlyArray<{
   const settings = useRuntimeSelector((v) => v.settings);
   const save = useSaveSettings();
   const engines = all.filter(engineReady);
-  // Harnesses first, so the picker opens on one; the Caveman engine's models last.
-  const sections = loginEngines(withModelSources(engines)).sort((a, b) => Number(a.id === "caveman") - Number(b.id === "caveman"));
+  // Harnesses first, so the picker opens on one; the Ferryman engine's models last.
+  const sections = loginEngines(withModelSources(engines)).sort((a, b) => Number(a.id === "ferryman") - Number(b.id === "ferryman"));
   const pins = (settings?.[field] ?? {}) as Readonly<Record<string, Pin | null | undefined>>;
   const fallback = UNPINNED[settings?.subagent_default_model ?? "auto"];
   return rows.map(({ key, label, description }) => {
@@ -201,7 +201,7 @@ function PinRows({ field, rows, noun }: { field: PinField; rows: ReadonlyArray<{
               onEffortChange={(effort) => amend({ effort })}
               auto={{
                 label: fallback,
-                description: fallback === "Auto" ? "Caveman picks a harness and model for this kind of work" : "Follows Model for a new agent",
+                description: fallback === "Auto" ? "Ferryman picks a harness and model for this kind of work" : "Follows Model for a new agent",
                 selected: pin === null,
                 onPick: () => set(null),
               }}

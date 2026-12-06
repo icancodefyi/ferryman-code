@@ -1,25 +1,25 @@
 // Crash and onboarding counts from the desktop app, in the v4 CLI's cli/v1
-// envelope, to Caveman Cloud's receiver (control-api POST /telemetry/cli,
-// which stores them in ClickHouse caveman.cli_events beside the CLI's events).
+// envelope, to Ferryman Cloud's receiver (control-api POST /telemetry/cli,
+// which stores them in ClickHouse ferryman.cli_events beside the CLI's events).
 // The receiver is the one of the Cloud the app uses (settings.cloud_url, or
-// CAVEMAN_CLOUD_URL when an IT team pins it): Caveman's own for the hosted
+// FERRYMAN_CLOUD_URL when an IT team pins it): Ferryman's own for the hosted
 // Cloud; for a company's own Cloud, that Cloud's control-api on the API host
 // its /runtime-config.js names, when it takes an empty batch, else nothing is
-// sent at all. Never a Caveman host for a Cloud that is not Caveman's.
+// sent at all. Never a Ferryman host for a Cloud that is not Ferryman's.
 // Content-free by construction: every string is from a fixed list or
 // token-shaped, never a prompt, code, path, message or stack trace (stacks stay
 // in this computer's desktop.log). Opt-out with disclosure, as the spec asks
 // of the CLI: nothing leaves until the first onboarding screen has shown the
 // disclosure line and its switch (the welcome_shown step); what happened before
 // then is held in memory and sent with it. Off under Settings > General or that
-// switch, and whenever DO_NOT_TRACK or CAVEMAN_TELEMETRY=0 is set, as in the CLI.
+// switch, and whenever DO_NOT_TRACK or FERRYMAN_TELEMETRY=0 is set, as in the CLI.
 // ponytail: no retry spool and no stacks on the wire; add a frames column to the
 // receiver when crash counts alone cannot place a crash.
 //
 // Turn stats (docs/): once a minute
 // while sending, the runtime's telemetry.turns gives each settled turn's
 // anonymous fact, sent as a code_turn event (Cloud stores it in
-// caveman.code_turns) and acknowledged once posted, so a failed post is sent
+// ferryman.code_turns) and acknowledged once posted, so a failed post is sent
 // again. They start at `turnsSince`, the moment a disclosure naming turn stats
 // was on screen: the onboarding line for a new install, Settings or the one-time
 // notice (disclosed()) for one that saw the older line. Off forgets it, so turns
@@ -32,7 +32,7 @@ import { telemetryOffByEnv } from "../../../packages/bug-report/src/crash.ts";
 import { writeFileStaged } from "./stagedWrite.ts";
 
 export const TELEMETRY_URL = "https://api.caveman.so/telemetry/cli";
-/** Caveman's hosted Cloud (the runtime's HOSTED_CLOUD): the only Cloud whose events go to TELEMETRY_URL. */
+/** Ferryman's hosted Cloud (the runtime's HOSTED_CLOUD): the only Cloud whose events go to TELEMETRY_URL. */
 export const HOSTED_CLOUD = "https://app.caveman.so";
 /**
  * The onboarding funnel, in order. Each step is sent once per install. The web client names the same steps
@@ -71,7 +71,7 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 export type CrashKind = (typeof CRASH_KINDS)[number];
 
 /**
- * Crash reasons the receiver takes (Caveman Cloud cli_telemetry.go keeps the same list):
+ * Crash reasons the receiver takes (Ferryman Cloud cli_telemetry.go keeps the same list):
  * Electron's gone reasons, the signals that end a process, JavaScript's built-in
  * error names, and exit_<0..255>. Anything else is "other".
  */
@@ -98,7 +98,7 @@ interface Stored {
   readonly turnsShown?: boolean | undefined;
   /**
    * Turns from then on are sent: when that line showed, or telemetry was turned on, or the first launch that could
-   * send after one that could not (DO_NOT_TRACK or CAVEMAN_TELEMETRY=0 was set): turns from such a launch never go.
+   * send after one that could not (DO_NOT_TRACK or FERRYMAN_TELEMETRY=0 was set): turns from such a launch never go.
    */
   readonly turnsSince?: string | undefined;
   /**
@@ -110,8 +110,8 @@ interface Stored {
 
 /**
  * What may happen to a crash report now (src/crashReports.ts): sent, held in memory until a disclosure naming crash
- * reports has shown, or dropped (telemetry is off, or the Cloud in use is not Caveman's: a company's own Cloud gets
- * no crash reports, and they never go to Caveman for it).
+ * reports has shown, or dropped (telemetry is off, or the Cloud in use is not Ferryman's: a company's own Cloud gets
+ * no crash reports, and they never go to Ferryman for it).
  */
 export type CrashGate = "send" | "hold" | "drop";
 
@@ -123,12 +123,12 @@ export type AskTurns = (params: { readonly since: string; readonly ack?: number 
 
 export interface TelemetryEnv {
   readonly DO_NOT_TRACK?: string | undefined;
-  readonly CAVEMAN_TELEMETRY?: string | undefined;
+  readonly FERRYMAN_TELEMETRY?: string | undefined;
   /** The Cloud an IT team pinned this computer to (the runtime reads the same variable): it decides, whatever Settings says. */
-  readonly CAVEMAN_CLOUD_URL?: string | undefined;
+  readonly FERRYMAN_CLOUD_URL?: string | undefined;
 }
 
-/** The CLI's environment override: DO_NOT_TRACK or CAVEMAN_TELEMETRY=0/false/off turns it off, crash reports too. */
+/** The CLI's environment override: DO_NOT_TRACK or FERRYMAN_TELEMETRY=0/false/off turns it off, crash reports too. */
 export const envOff = (env: TelemetryEnv): boolean => telemetryOffByEnv(env);
 
 /** A token the receiver accepts, or "other". */
@@ -139,7 +139,7 @@ export const crashReason = (value: unknown): string =>
 
 export type Send = (url: string, body: string) => Promise<void>;
 
-const USER_AGENT = "caveman-code-desktop";
+const USER_AGENT = "ferryman-code-desktop";
 
 /** https, or http to a loopback host (a local stack), as the runtime's cloudOrigin; undefined when it is neither. */
 export const cloudOrigin = (raw: string): string | undefined => {
@@ -154,7 +154,7 @@ export const cloudOrigin = (raw: string): string | undefined => {
 };
 
 /** caveman.so or a host under it. */
-const onCavemanHost = (origin: string): boolean => {
+const onFerrymanHost = (origin: string): boolean => {
   const host = new URL(origin).hostname.toLowerCase();
   return host === "caveman.so" || host.endsWith(".caveman.so");
 };
@@ -175,7 +175,7 @@ export const runtimeConfigApi = (script: string): string | undefined => {
  * A company Cloud's own receiver: POST /telemetry/cli on the API host its
  * /runtime-config.js names (control-api answers 202 to anything it parses,
  * an empty batch included, and sends nothing on). Undefined when the Cloud
- * names no API host, names a Caveman host, or does not take the empty batch
+ * names no API host, names a Ferryman host, or does not take the empty batch
  * (a single-host install routes /telemetry/cli to its web app, which does not).
  * No redirect is followed.
  */
@@ -183,7 +183,7 @@ export async function cloudTelemetryUrl(cloud: string, fetchImpl: typeof fetch =
   try {
     const config = await fetchImpl(`${cloud}/runtime-config.js`, { headers: { "user-agent": USER_AGENT }, redirect: "error", signal: AbortSignal.timeout(5_000) });
     const api = config.ok ? runtimeConfigApi(await config.text()) : (await config.body?.cancel(), undefined);
-    if (api === undefined || onCavemanHost(api)) return undefined;
+    if (api === undefined || onFerrymanHost(api)) return undefined;
     const url = `${api}/telemetry/cli`;
     const probe = await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json", "user-agent": USER_AGENT }, body: "[]", redirect: "error", signal: AbortSignal.timeout(5_000) });
     await probe.body?.cancel();
@@ -206,7 +206,7 @@ export interface TelemetryOptions {
   readonly version: string;
   readonly env?: TelemetryEnv;
   readonly send?: Send;
-  /** A receiver of its own (test builds' CAVEMAN_TELEMETRY_URL): used whatever Cloud the app uses. */
+  /** A receiver of its own (test builds' FERRYMAN_TELEMETRY_URL): used whatever Cloud the app uses. */
   readonly url?: string | undefined;
   /**
    * The Cloud the app uses now (the runtime's settings.cloud_url; undefined: the hosted one), read before each send.
@@ -299,12 +299,12 @@ export class Telemetry {
 
   /**
    * Whether crash reports could go at all, from what this launch knows before the runtime answers: telemetry on, and
-   * the Cloud pinned, or used last, Caveman's. The desktop loads its crash reporter only then; each report still asks
+   * the Cloud pinned, or used last, Ferryman's. The desktop loads its crash reporter only then; each report still asks
    * crashGate().
    */
   get crashReportsPossible(): boolean {
     if (!this.stored.enabled || envOff(this.env)) return false;
-    const pinned = this.env.CAVEMAN_CLOUD_URL?.trim();
+    const pinned = this.env.FERRYMAN_CLOUD_URL?.trim();
     return cloudOrigin(pinned || this.stored.cloud || HOSTED_CLOUD) === HOSTED_CLOUD;
   }
 
@@ -318,9 +318,9 @@ export class Telemetry {
     return (await this.cloudRead.hosted) ? "send" : "drop";
   }
 
-  /** The Cloud this app uses now is Caveman's: CAVEMAN_CLOUD_URL when pinned, else the runtime's, else the one read last. */
+  /** The Cloud this app uses now is Ferryman's: FERRYMAN_CLOUD_URL when pinned, else the runtime's, else the one read last. */
   private async onHostedCloud(): Promise<boolean> {
-    const pinned = this.env.CAVEMAN_CLOUD_URL?.trim();
+    const pinned = this.env.FERRYMAN_CLOUD_URL?.trim();
     let cloud: string | undefined;
     if (pinned) cloud = pinned;
     else {
@@ -339,7 +339,7 @@ export class Telemetry {
   }
 
   /**
-   * Off forgets the anonymous id, so turning it back on starts a new one, as `caveman telemetry off` does, and forgets
+   * Off forgets the anonymous id, so turning it back on starts a new one, as `ferryman telemetry off` does, and forgets
    * when turn stats began. On counts turns from now: wherever it is turned on, the line beside the switch names them.
    */
   setEnabled(enabled: boolean): void {
@@ -502,7 +502,7 @@ export class Telemetry {
   /** Where events go now: a string at once for the hosted Cloud (and a test receiver), a lookup for any other. */
   private receiver(): string | undefined | Promise<string | undefined> {
     if (this.options.url !== undefined) return this.options.url;
-    const pinned = this.env.CAVEMAN_CLOUD_URL?.trim();
+    const pinned = this.env.FERRYMAN_CLOUD_URL?.trim();
     if (pinned) return this.receiverFor(pinned);
     const read = this.options.cloud;
     if (read === undefined) return this.receiverFor(this.stored.cloud);

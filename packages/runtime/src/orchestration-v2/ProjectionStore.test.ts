@@ -1052,13 +1052,13 @@ const recentThreadTopicsCarryTheirLatestEmoji = Effect.gen(function* () {
   yield* create("thread:topic:latest-bare", { topic: { name: "Sidebar Grouping" }, minutesAgo: 0 });
   yield* create("thread:topic:marked", { topic: { name: "Sidebar Grouping", icon: "🧭" }, minutesAgo: 3 });
   yield* create("thread:topic:older-mark", { topic: { name: "Sidebar Grouping", icon: "🗂️" }, minutesAgo: 5 });
-  yield* create("thread:topic:unmarked", { topic: { name: "Relay Reliability" }, minutesAgo: 1 });
+  yield* create("thread:topic:unmarked", { topic: { name: "Ferryman Reliability" }, minutesAgo: 1 });
   yield* create("thread:topic:archived", { topic: { name: "Billing Redesign", icon: "💸" }, minutesAgo: 0, archived: true });
 
   // Most recently active first; each with the emoji of its most recently active thread that has one.
   assert.deepEqual(yield* store.getRecentThreadTopics(10), [
     { name: "Sidebar Grouping", icon: "🧭" },
-    { name: "Relay Reliability" },
+    { name: "Ferryman Reliability" },
   ]);
   assert.deepEqual(yield* store.getRecentThreadTopics(1), [{ name: "Sidebar Grouping", icon: "🧭" }]);
 });

@@ -3,7 +3,7 @@ care). A big head with a toothy smile and a cream jaw, a cream belly, the
 green bead on its throat, a thick tail, stompy feet with bone claws and two
 very short arms. No skin letters: a skin tone never touches it."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'P': 'dino', 'p': 'dino-light', 'q': 'dino-shade'}
 LID = 'q'

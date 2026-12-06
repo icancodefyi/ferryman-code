@@ -107,7 +107,7 @@ export class PreviewBrowserInstallError extends Schema.TaggedError<PreviewBrowse
   { detail: Schema.String, cause: Schema.optional(Schema.Defect()) },
 ) {
   override get message(): string {
-    return `Caveman Code could not install its headless browser: ${this.detail} Try again.`;
+    return `Ferryman Code could not install its headless browser: ${this.detail} Try again.`;
   }
 }
 const isInstallError = Schema.is(PreviewBrowserInstallError);
@@ -120,7 +120,7 @@ export class PreviewBrowserInstallingError extends Schema.TaggedError<PreviewBro
     const progress = this.unpacking
       ? "unpacking"
       : `${megabytes(this.downloadedBytes)} of ${megabytes(this.totalBytes)} MB downloaded`;
-    return `Caveman Code is installing its headless browser (${progress}). Try again in a minute.`;
+    return `Ferryman Code is installing its headless browser (${progress}). Try again in a minute.`;
   }
 }
 
@@ -129,7 +129,7 @@ export class PreviewBrowserUnsupportedError extends Schema.TaggedError<PreviewBr
   { platform: Schema.String, arch: Schema.String },
 ) {
   override get message(): string {
-    return `Caveman Code's headless browser is not available on ${this.platform}-${this.arch}: Chrome for Testing has no headless shell for it.`;
+    return `Ferryman Code's headless browser is not available on ${this.platform}-${this.arch}: Chrome for Testing has no headless shell for it.`;
   }
 }
 
@@ -319,7 +319,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     Effect.scoped,
     Effect.mapError(
       wrapFailure(
-        "Could not unpack the browser. Check free disk space in Caveman Code's state directory.",
+        "Could not unpack the browser. Check free disk space in Ferryman Code's state directory.",
       ),
     ),
   );
@@ -375,7 +375,7 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
       );
       return path.join(installRoot, release.version, executableName);
     },
-    Effect.mapError(wrapFailure("Could not save the browser in Caveman Code's state directory.")),
+    Effect.mapError(wrapFailure("Could not save the browser in Ferryman Code's state directory.")),
   );
 
   // Joins the current install or starts one. A failure is reported once, then cleared.

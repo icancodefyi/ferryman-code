@@ -576,7 +576,7 @@ describe("UsageService", () => {
               home,
               settings,
               hostname,
-              environment: override === undefined ? {} : { CAVEMAN_CODE_HOST_ID: override },
+              environment: override === undefined ? {} : { FERRYMAN_CODE_HOST_ID: override },
             }),
           ),
         );
@@ -1237,7 +1237,7 @@ describe("UsageService", () => {
         ),
       );
       const summary = yield* service.readSummary(WINDOW);
-      // T3 counted 59 with a Grok account (13 tokens); Caveman Code ships no Grok driver.
+      // T3 counted 59 with a Grok account (13 tokens); Ferryman Code ships no Grok driver.
       assert.strictEqual(totalOutputTokens(summary), 46);
       yield* Effect.promise(() =>
         NodeFSP.rename(

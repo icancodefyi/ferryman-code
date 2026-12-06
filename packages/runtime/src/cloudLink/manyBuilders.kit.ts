@@ -3,7 +3,7 @@
 // in its own area and a few edit one shared file on purpose; the integration step leaves one branch and one pull
 // request. Real runtimes with the stand-in Claude CLI, real git, the tools container's exec channel, and the stand-in
 // Cloud: its scheduler places builders on the project's other computers ("cells") by their reported capacity, and its
-// git proxy takes caveman/ branches only. It checks as it goes (node:assert) and answers the timings.
+// git proxy takes ferryman/ branches only. It checks as it goes (node:assert) and answers the timings.
 import * as assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -62,12 +62,12 @@ export async function manyBuilders(
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   await startTools();
-  process.env.CAVEMAN_COMPUTER_CPUS = String(options.size.cpus);
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = String(options.size.gib);
+  process.env.FERRYMAN_COMPUTER_CPUS = String(options.size.cpus);
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = String(options.size.gib);
   cleanups.push(
     () => (
-      delete process.env.CAVEMAN_COMPUTER_CPUS,
-      delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+      delete process.env.FERRYMAN_COMPUTER_CPUS,
+      delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
     ),
   );
 
@@ -187,7 +187,7 @@ export async function manyBuilders(
     (await Effect.runPromise(leadComputer.builders.tree(`caveman:${lead.id}`))).running;
   const summary = () =>
     userTexts(leadEvents).find((text) =>
-      text.startsWith("[Caveman Code] Your builders have finished."),
+      text.startsWith("[Ferryman Code] Your builders have finished."),
     );
   // A conflict sends a builder back to work, so "none at work" is seen once before the rounds and again after them.
   await until(async () => (await atWork()) === 0 || summary() !== undefined, 600_000);
@@ -215,7 +215,7 @@ export async function manyBuilders(
     const at = checkedOut(computer.checkout);
     const children = await buildersOn(computer);
     for (const child of children) {
-      assert.match(child.branch, /^caveman\/builder-\d\d-[0-9a-f]{6}$/);
+      assert.match(child.branch, /^ferryman\/builder-\d\d-[0-9a-f]{6}$/);
       assert.ok(
         at.has(child.branch),
         `${child.title} has a worktree on its branch ${child.branch}`,
@@ -303,7 +303,7 @@ export async function manyBuilders(
     assert.match(
       pr.body,
       new RegExp(
-        `- \\*\\*Builder ${two(n)}\\*\\* \\(\`caveman/builder-${two(n)}-[0-9a-f]{6}\`\\): Builder ${two(n)} `,
+        `- \\*\\*Builder ${two(n)}\\*\\* \\(\`ferryman/builder-${two(n)}-[0-9a-f]{6}\`\\): Builder ${two(n)} `,
       ),
       `a note from builder ${two(n)}`,
     );
@@ -333,25 +333,25 @@ export async function manyBuilders(
   // The lead heard once that it came together, however many passes it took.
   assert.equal(
     userTexts(leadEvents).filter((text) =>
-      text.startsWith("[Caveman Code] Your builders have finished."),
+      text.startsWith("[Ferryman Code] Your builders have finished."),
     ).length,
     1,
   );
 
-  // ---- nothing left the caveman/ namespace and nothing was forced: the proxy refused no push.
+  // ---- nothing left the ferryman/ namespace and nothing was forced: the proxy refused no push.
   assert.deepEqual(cloud.state.gitRefused, []);
   if (options.cells > 1) {
     // Builders on the other cells pushed their branches through the proxy, and the lead's computer fetched them.
     const remote = started.filter((s) => s?.where === "cloud").length;
     assert.equal(
-      bare("for-each-ref", "--format=%(refname)", "refs/heads/caveman/builder-*")
+      bare("for-each-ref", "--format=%(refname)", "refs/heads/ferryman/builder-*")
         .split("\n")
         .filter(Boolean).length,
       remote,
       "each builder on another cell pushed its branch",
     );
     assert.equal(
-      leadGit("for-each-ref", "--format=%(refname)", "refs/caveman/builders")
+      leadGit("for-each-ref", "--format=%(refname)", "refs/ferryman/builders")
         .split("\n")
         .filter(Boolean).length,
       remote,

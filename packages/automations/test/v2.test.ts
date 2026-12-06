@@ -1,17 +1,17 @@
 // The v2 keys together: a graph with needs, parallel attempts with pick, an approval gate, a timer, a command
-// step, a rubric and an escalation ladder that names another engine, hosted in Caveman Cloud with its outputs.
+// step, a rubric and an escalation ladder that names another engine, hosted in Ferryman Cloud with its outputs.
 import { expect, test } from "vitest";
 
 import { checkProject, explain, isGraph, renderExplain, rungsOf, stepKindOf, triggerWords, writingSteps, type SourceFile } from "../src/index.ts";
 import { BUILTINS, ENV } from "./fixtures.ts";
 
 const FILE: SourceFile = {
-  path: ".caveman/automations/ship.yaml",
+  path: ".ferryman/automations/ship.yaml",
   text: `host: cloud
 description: Fix what Slack reports, wait for CI to settle, and ship it once a person approves
 on:
   slack: { mention: true, channels: ["#bugs"] }
-  linear: { events: [issue.labeled], labels: [caveman], team: ENG }
+  linear: { events: [issue.labeled], labels: [ferryman], team: ENG }
 budget: $8
 steps:
   build:
@@ -83,7 +83,7 @@ test("explain says where it runs, the order, and what each new key does", () => 
     source: "line 4",
   });
   expect(header.order).toBe("a graph: each step starts once its needs are done, up to 4 at once");
-  expect(header.triggers).toBe("Slack mention of @caveman in #bugs · Linear issue labelled caveman in ENG · By hand");
+  expect(header.triggers).toBe("Slack mention of @ferryman in #bugs · Linear issue labelled ferryman in ENG · By hand");
   const rows = (name: string) => Object.fromEntries(e.steps.find((s) => s.name === name)!.rows.map((r) => [r.key, r.value]));
   expect(rows("build")).toMatchObject({ runs: "pnpm build" });
   expect(rows("fix")).toMatchObject({
@@ -96,12 +96,12 @@ test("explain says where it runs, the order, and what each new key does", () => 
   expect(rows("settle")).toEqual({ waits: "30m", needs: "fix" });
   expect(rows("notes")).toMatchObject({ sees: "results of build", outputs: "linear.comment: notes.summary" });
   expect(renderExplain(e)).toContain("Cloud posts it when the run ends, if fix succeeded; agents hold no token for it.");
-  expect(triggerWords(check.automations[0]!.file)).toContain("Slack mention of @caveman in #bugs");
+  expect(triggerWords(check.automations[0]!.file)).toContain("Slack mention of @ferryman in #bugs");
 });
 
 test("untrusted text (SECURITY M1): a reply where the text came from runs as usual; a post elsewhere, a pull request and a full computer wait", () => {
   const file = (on: string, steps: string, outputs: string) =>
-    checkProject({ files: [{ path: ".caveman/automations/x.yaml", text: `host: cloud\non:\n${on}\nsteps:\n${steps}\noutputs:\n${outputs}\n` }], agents: BUILTINS, target: "cloud" }).automations[0]!.file;
+    checkProject({ files: [{ path: ".ferryman/automations/x.yaml", text: `host: cloud\non:\n${on}\nsteps:\n${steps}\noutputs:\n${outputs}\n` }], agents: BUILTINS, target: "cloud" }).automations[0]!.file;
   const answer = "  answer: { prompt: answer it, computer: none }";
   // The Slack thread, the Linear and Jira issue, the GitHub issue or pull request that started the run.
   expect(writingSteps(file("  slack: { mention: true }", answer, "  slack.message: answer.summary"))).toEqual([]);

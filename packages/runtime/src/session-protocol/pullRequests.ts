@@ -149,7 +149,7 @@ export const runPullRequests = Effect.gen(function* () {
   const find = (cwd: string, branch: string, refresh: boolean, current: PullRequest | undefined, repo?: string): Effect.Effect<PullRequest | undefined, unknown> => {
     if (computer !== undefined) {
       const identity = readIdentity(computer.linkDir);
-      return identity === undefined ? Effect.fail(new Error("not linked to Caveman yet")) : Effect.tryPromise(() => branchPullRequest(identity, link, branch, repo));
+      return identity === undefined ? Effect.fail(new Error("not linked to Ferryman yet")) : Effect.tryPromise(() => branchPullRequest(identity, link, branch, repo));
     }
     return Option.isNone(manager)
       ? Effect.succeed(undefined)

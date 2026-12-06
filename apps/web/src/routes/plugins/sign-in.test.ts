@@ -10,7 +10,7 @@ import { afterEach, expect, test } from "vitest";
 import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.tsx";
 import { useSignIn } from "./signIn.ts";
 
-const PAGE = "https://linear.app/oauth/authorize?client_id=caveman&state=st_1";
+const PAGE = "https://linear.app/oauth/authorize?client_id=ferryman&state=st_1";
 
 let page: Awaited<ReturnType<typeof mount>> | undefined;
 afterEach(async () => {

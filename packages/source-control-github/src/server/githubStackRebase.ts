@@ -86,7 +86,7 @@ export const cascadeRebaseStack = Effect.fn("cascadeRebaseStack")(function* (inp
     GIT_CONFIG_KEY_0: `http.${remote}.extraheader`,
     GIT_CONFIG_VALUE_0: authorization,
     GIT_CONFIG_KEY_1: "user.name",
-    GIT_CONFIG_VALUE_1: "Caveman Code",
+    GIT_CONFIG_VALUE_1: "Ferryman Code",
     GIT_CONFIG_KEY_2: "user.email",
     GIT_CONFIG_VALUE_2: "noreply@caveman.so",
   };

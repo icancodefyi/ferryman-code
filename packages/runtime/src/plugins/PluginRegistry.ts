@@ -1,6 +1,6 @@
 /**
- * PluginRegistry: the marketplaces this runtime knows (the Caveman catalog
- * shipped with the app, the team's from Caveman Cloud, ones you added, your
+ * PluginRegistry: the marketplaces this runtime knows (the Ferryman catalog
+ * shipped with the app, the team's from Ferryman Cloud, ones you added, your
  * personal one, the open repository's), the plugins installed from them, and
  * what a session gets. Each call reads Settings, Cloud's installs for the
  * repository and the immutable checkouts, so a session started after a
@@ -8,8 +8,8 @@
  * git checkout holds its callers at most `CHECKOUT_WAIT_MS` after it started:
  * it goes on in the background and its plugins arrive with a later session.
  *
- * Installs: mine in Settings (`installed`), a project's in Caveman Cloud
- * (Settings `projects` when signed out), the team's in Caveman Cloud. Which
+ * Installs: mine in Settings (`installed`), a project's in Ferryman Cloud
+ * (Settings `projects` when signed out), the team's in Ferryman Cloud. Which
  * are on follows `effectiveInstalls` (marketplaces.ts). Credentials granted
  * to a marketplace's plugins are kept by `CredentialGrants`, served by the
  * broker, keyed by the marketplace's source.
@@ -52,7 +52,7 @@ import { CO_AUTHOR_INSTRUCTION, coAuthorOn } from "../git/coAuthor.ts";
 import { coAuthorGitEnv, SECRET_NAMES_ENV, setCoAuthorFlag, TOOLS_HOOKS_DIR, writeCoAuthorHooks, writeToolsCoAuthorHooks } from "../git/coAuthorHooks.ts";
 import { hiddenPathsFor, readProjectPrefs, type ProjectPrefs } from "../session-protocol/projectPrefs.ts";
 import { claudeReadDenyRules } from "@ferryman/shared/ignorePaths";
-import { cavemanSections, extraSections, type InstructionEngine, InstructionSources, renderSections } from "../instructions/EngineInstructions.ts";
+import { ferrymanSections, extraSections, type InstructionEngine, InstructionSources, renderSections } from "../instructions/EngineInstructions.ts";
 import { Memory } from "../memory/MemoryService.ts";
 import { readIdentity } from "../cloudLink/identity.ts";
 import { readAccount } from "../session-protocol/cloudSignin.ts";
@@ -99,7 +99,7 @@ import {
   monitorsOffered,
   type PluginBundle,
   projectForAcp,
-  projectForCaveman,
+  projectForFerryman,
   projectForClaudeAgent,
   projectForCodex,
   resolveBundle,
@@ -117,7 +117,7 @@ const CHECKOUT_WAIT_MS = 30_000;
 const RETRY_FAILED_MS = 60_000;
 /** Cloud's installs for a repository are read again after this. */
 const CLOUD_TTL_MS = 60_000;
-/** While Caveman Cloud does not answer, it is asked again after this long; reads meanwhile take the last answer. */
+/** While Ferryman Cloud does not answer, it is asked again after this long; reads meanwhile take the last answer. */
 const CLOUD_RETRY_MS = 10_000;
 /** Names no marketplace may take: the runtime's own. */
 const RESERVED_MARKETS = new Set([PERSONAL_SPACE_ID, PROFILE_SPACE_ID]);
@@ -128,7 +128,7 @@ export class PluginRegistryError extends Schema.TaggedError<PluginRegistryError>
     message: Schema.String,
     /** The caller asked for something that cannot be (unknown id, undeclared name); otherwise an internal failure. */
     invalid: Schema.optionalKey(Schema.Boolean),
-    /** It needs something this runtime lacks (Caveman Cloud for a team install). */
+    /** It needs something this runtime lacks (Ferryman Cloud for a team install). */
     unsupported: Schema.optionalKey(Schema.Boolean),
     /** Refused for this person (a Required plugin turned off, a team install without org admin). */
     forbidden: Schema.optionalKey(Schema.Boolean),
@@ -151,7 +151,7 @@ export interface Market {
   readonly name: string;
   readonly displayName: string;
   readonly kind: MarketplaceInfo["kind"] | "hidden";
-  /** A git URL, a folder path, or `caveman`. */
+  /** A git URL, a folder path, or `ferryman`. */
   readonly source: string;
   readonly ref?: string | undefined;
   readonly commit?: string | undefined;
@@ -184,7 +184,7 @@ export interface KnownPlugins {
   readonly trusted: ReadonlyArray<string>;
   /** Installed plugins with hooks that were trusted but no longer are: their files changed, or the trust predates digests. */
   readonly trustDropped: ReadonlyArray<string>;
-  /** Caveman Cloud did not answer: the team and project installs are the last ones it gave. */
+  /** Ferryman Cloud did not answer: the team and project installs are the last ones it gave. */
   readonly cloudProblem?: string | undefined;
   /**
    * Marketplaces that failed to check out, plugins (or parts) that failed to
@@ -227,7 +227,7 @@ export interface InstallRequest {
   readonly addToTeam?: boolean | undefined;
 }
 
-/** Writes Caveman Cloud keeps (project and team installs): the handlers bring the person's sign-in. */
+/** Writes Ferryman Cloud keeps (project and team installs): the handlers bring the person's sign-in. */
 export interface CloudWrites {
   readonly install: (input: {
     readonly scope: "team" | "project";
@@ -302,20 +302,20 @@ export class PluginRegistry extends Context.Service<
     /** Forgets Cloud's cached installs (after a write). */
     readonly refreshCloud: Effect.Effect<void>;
     /**
-     * The repository keys sharing a project's plugins: Caveman Cloud's project
+     * The repository keys sharing a project's plugins: Ferryman Cloud's project
      * for `repository` when signed in, else the project kept here. Its own first.
      */
     readonly projectRepos: (projectId: string, repository: string | undefined) => Effect.Effect<ReadonlyArray<string>, PluginRegistryError>;
     /** Replaces the repositories of a project kept here (signed out). */
     readonly setProjectRepos: (projectId: string, repos: ReadonlyArray<string>) => Effect.Effect<void, PluginRegistryError>;
-    /** Whether this runtime is signed in to Caveman Cloud. */
+    /** Whether this runtime is signed in to Ferryman Cloud. */
     readonly linked: Effect.Effect<boolean>;
     /** The person's org role at sign-in (owner and admin connect shared accounts); undefined when unknown. */
     readonly role: Effect.Effect<"owner" | "admin" | "member" | undefined>;
     /** The hidden capability block for each mentioned plugin that is on in `cwd` (composer @plugin). */
     readonly capabilities: (ids: ReadonlyArray<string>, cwd: string | undefined) => Effect.Effect<ReadonlyArray<string>, PluginRegistryError>;
   }
->()("caveman/plugins/PluginRegistry") {}
+>()("ferryman/plugins/PluginRegistry") {}
 
 /** A personal server as mcp.list shows it. */
 export interface PersonalServer {
@@ -588,7 +588,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
 
   const emptyMarket = (base: Omit<Market, "entries" | "status" | "problems">, problem: string): Market => ({ ...base, status: statusOf(problem), problems: [problem], entries: [] });
 
-  // Caveman Cloud: what applies to a repository, read again after CLOUD_TTL_MS. When Cloud does not
+  // Ferryman Cloud: what applies to a repository, read again after CLOUD_TTL_MS. When Cloud does not
   // answer, the last answer for that repository stays (kept on disk across restarts, per org: another
   // org's never stands in), so a Required plugin never drops out because Cloud is down; the problem
   // says so, and Cloud is asked again after CLOUD_RETRY_MS.
@@ -626,7 +626,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           return answer;
         },
         async (cause: Error) => {
-          cloudProblem.last = `Couldn't reach Caveman: team and project plugins are the last ones it gave (${cause.message})`;
+          cloudProblem.last = `Couldn't reach Ferryman: team and project plugins are the last ones it gave (${cause.message})`;
           // Asked again after CLOUD_RETRY_MS, the last good answer meanwhile.
           cloudCache.set(key, { at: Date.now() - CLOUD_TTL_MS + CLOUD_RETRY_MS, value });
           return lastGood()[key] ?? (await cached?.value.catch(() => undefined));
@@ -643,7 +643,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
   const update = (patch: NonNullable<Parameters<typeof settingsService.updateSettings>[0]["plugins"]>) =>
     settingsService.updateSettings({ plugins: patch }).pipe(Effect.mapError(fail), Effect.asVoid);
 
-  /** Ids written while the catalog was named `caveman` move to its name now, once. */
+  /** Ids written while the catalog was named `ferryman` move to its name now, once. */
   let catalogRenamed = false;
   const migrateCatalog = Effect.gen(function* () {
     if (catalogRenamed) return;
@@ -664,7 +664,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
       connectorsMoved = true;
       return;
     }
-    const market = yield* marketAt(catalog, { name: CATALOG_NAME, kind: "caveman", source: "caveman", key: "caveman:catalog", shareable: "yes" }, true).pipe(Effect.option);
+    const market = yield* marketAt(catalog, { name: CATALOG_NAME, kind: "ferryman", source: "ferryman", key: "caveman:catalog", shareable: "yes" }, true).pipe(Effect.option);
     if (Option.isNone(market)) return;
     const urls = new Map(market.value.entries.flatMap((e) => (e.plugin === undefined ? [] : [[`${e.name}@${CATALOG_NAME}`, authServers(e.plugin).map((a) => a.url)] as const])));
     yield* lock(
@@ -710,11 +710,11 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
   const marketsAt = (settings: PluginSettings, cwd: string | undefined, cloud: CloudPlugins | undefined, declared: RepoDeclared, repository: string | undefined) =>
     Effect.gen(function* () {
       const out: Market[] = [];
-      const catalogBase = { name: CATALOG_NAME, kind: "caveman" as const, source: "caveman", key: "caveman:catalog", shareable: "yes" as const };
+      const catalogBase = { name: CATALOG_NAME, kind: "ferryman" as const, source: "ferryman", key: "caveman:catalog", shareable: "yes" as const };
       if (catalog !== undefined) {
-        out.push(yield* marketAt(catalog, catalogBase, true).pipe(Effect.catch((error) => Effect.succeed(emptyMarket({ ...catalogBase, displayName: "Caveman" }, error.message)))));
+        out.push(yield* marketAt(catalog, catalogBase, true).pipe(Effect.catch((error) => Effect.succeed(emptyMarket({ ...catalogBase, displayName: "Ferryman" }, error.message)))));
       }
-      // A git repository on a host teammates can fetch (https, as Caveman Cloud takes it) can be added to the team.
+      // A git repository on a host teammates can fetch (https, as Ferryman Cloud takes it) can be added to the team.
       const teamable = (url: string, ref: string | undefined): Pick<Market, "shareable" | "team"> =>
         /^https:\/\/[^\s@]+$/.test(url) ? { shareable: "add_to_team", team: { repo: url.replace(/\.git$/, ""), ...(ref === undefined ? {} : { ref }) } } : { shareable: "no" };
       const git = (name: string, kind: Market["kind"], url: string, commit: string, ref: string | undefined, key = url) => {
@@ -730,7 +730,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           const url = cloudRepoUrl(m.repo);
           if (url === undefined) {
             const base = { name: m.name, displayName: m.name, kind: "team" as const, source: m.repo, key: m.repo, shareable: "yes" as const };
-            return Effect.succeed(emptyMarket(base, `${m.repo}: Caveman Code fetches team marketplaces over https only`));
+            return Effect.succeed(emptyMarket(base, `${m.repo}: Ferryman Code fetches team marketplaces over https only`));
           }
           // The same repository the person added under the same name (an org Space they had added): one marketplace,
           // under the key its credentials were granted with.
@@ -819,8 +819,8 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
       const markets = yield* marketsAt(settings, cwd, cloud, declared, repository);
       const byDefault = (kinds: ReadonlyArray<Market["kind"]>) =>
         markets.filter((m) => kinds.includes(m.kind)).flatMap((m) => m.entries.filter((e) => e.entry?.installation === "installed_by_default").map((e) => `${e.name}@${m.name}`));
-      // Installed by default in the catalog or a team marketplace: on, as Codex does (Caveman or an admin chose it).
-      const chosen = byDefault(["caveman", "team"]).map((id): InstallRecord => ({ id, scope: id.endsWith(`@${CATALOG_NAME}`) ? "repo" : "team", policy: "default" }));
+      // Installed by default in the catalog or a team marketplace: on, as Codex does (Ferryman or an admin chose it).
+      const chosen = byDefault(["ferryman", "team"]).map((id): InstallRecord => ({ id, scope: id.endsWith(`@${CATALOG_NAME}`) ? "repo" : "team", policy: "default" }));
       // What the repository asks for (its marketplace's defaults, its enabledPlugins) is only offered until the person turns it on there.
       const suggested = [...byDefault(["repo"]), ...declared.enabled];
       const consent = repoConsentKey(cwd, repository);
@@ -892,7 +892,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
 
   /**
    * My skills in ~/.agents/skills (where skill.save me and imports write) as a
-   * plugin Claude Agent loads: Codex reads that folder itself and the Caveman
+   * plugin Claude Agent loads: Codex reads that folder itself and the Ferryman
    * engine is given it (repoSkillRoots' sibling), but Claude Agent reads only
    * ~/.claude/skills. A copy without links or key files, made again when the
    * folder changes. Not on a Cloud computer: the profile brings them there.
@@ -1041,10 +1041,10 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           : rows.filter(({ summary: s }) =>
               [s.name, s.description, s.interface.display_name, s.interface.short_description, s.interface.developer, s.interface.category].some((v) => v?.toLowerCase().includes(needle)),
             );
-      const caveman = k.markets.find((m) => m.kind === "caveman");
+      const ferryman = k.markets.find((m) => m.kind === "ferryman");
       return {
         plugins: matched,
-        featured: (caveman?.entries ?? []).map((e) => `${e.name}@${caveman!.name}`),
+        featured: (ferryman?.entries ?? []).map((e) => `${e.name}@${ferryman!.name}`),
         categories: [...new Set(rows.flatMap((r) => (r.summary.interface.category === undefined ? [] : [r.summary.interface.category])))],
         ...(k.cloudProblem === undefined ? {} : { cloudProblem: k.cloudProblem }),
       };
@@ -1252,7 +1252,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           }),
         );
       } else if (cloud !== undefined && (request.scope === "team" || readIdentity(computer?.linkDir ?? linkDirOf(config.stateDir)) !== undefined)) {
-        // Teammates get it through Caveman Cloud: only from a marketplace every teammate has (the catalog, the team's).
+        // Teammates get it through Ferryman Cloud: only from a marketplace every teammate has (the catalog, the team's).
         if (market.shareable === "no") {
           return yield* Effect.fail(invalid(`${request.id} is in a folder on this computer; your team cannot get it from there. Put it in a git repository and add that as a marketplace.`));
         }
@@ -1261,7 +1261,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
             return yield* Effect.fail(invalid(`Your team does not have the ${market.displayName} marketplace: add it to the team and install (an Admin or Owner can).`));
           }
           if (!/^[a-z0-9][a-z0-9._-]{0,62}$/.test(market.name)) {
-            return yield* Effect.fail(invalid(`Caveman names marketplaces in lower case: ${market.name} cannot be added to the team as it is named.`));
+            return yield* Effect.fail(invalid(`Ferryman names marketplaces in lower case: ${market.name} cannot be added to the team as it is named.`));
           }
           const team = market.team;
           const commit = market.commit ?? (yield* Effect.tryPromise({ try: () => resolveSpaceRef(team.repo, team.ref), catch: (e) => invalid((e as Error).message) }));
@@ -1303,7 +1303,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           }),
         );
       } else {
-        return yield* Effect.fail(new PluginRegistryError({ message: "Installing for the team needs your Caveman account: sign in first.", unsupported: true }));
+        return yield* Effect.fail(new PluginRegistryError({ message: "Installing for the team needs your Ferryman account: sign in first.", unsupported: true }));
       }
       return plugin === undefined ? [] : authServers(plugin);
     });
@@ -1314,7 +1314,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
     const status = (cause as { status?: number }).status;
     const message = (cause as Error).message ?? String(cause);
     return status === 403
-      ? new PluginRegistryError({ message: `Sign in to Caveman again to install for your team: it takes an Admin or Owner (${message})`, forbidden: true })
+      ? new PluginRegistryError({ message: `Sign in to Ferryman again to install for your team: it takes an Admin or Owner (${message})`, forbidden: true })
       : status !== undefined && status >= 400 && status < 500
         ? invalid(message)
         : fail(cause);
@@ -1486,7 +1486,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
             }),
           );
         }
-        if (cloud === undefined) return yield* Effect.fail(new PluginRegistryError({ message: "This install is kept in Caveman: sign in first.", unsupported: true }));
+        if (cloud === undefined) return yield* Effect.fail(new PluginRegistryError({ message: "This install is kept in Ferryman: sign in first.", unsupported: true }));
         yield* Effect.tryPromise({
           try: () => cloud.uninstall({ scope: request.scope === "team" ? "team" : "project", ...(request.project === undefined ? {} : { project: request.project }), plugin_id: request.id }),
           catch: mapCloud,
@@ -1691,7 +1691,7 @@ const realpathOr = (dir: string) => {
 };
 
 /**
- * The repository's own skill folders (`.claude/skills`, `.agents/skills`) for the Caveman engine, as Claude
+ * The repository's own skill folders (`.claude/skills`, `.agents/skills`) for the Ferryman engine, as Claude
  * Agent and Codex read them. Only folders that really live in the checkout. Not on a Cloud computer: the
  * engine reads skills in the runtime container, beside runtime.key, and the checkout is the agent's to write.
  */
@@ -1713,7 +1713,7 @@ export function repoSkillRoots(cwd: string | undefined, onComputer: boolean): Re
   });
 }
 
-/** My ~/.agents/skills for the Caveman engine (skill.save me and imports write there). Not on a Cloud computer: the profile brings them. */
+/** My ~/.agents/skills for the Ferryman engine (skill.save me and imports write there). Not on a Cloud computer: the profile brings them. */
 export function homeSkillRoots(onComputer: boolean, home = os.homedir()): ReadonlyArray<string> {
   if (onComputer) return [];
   try {
@@ -1830,10 +1830,10 @@ export const layerSessionPlugins = Layer.effect(
             Effect.flatMap(([entries, names]) =>
               names.every((info) => entries.some(({ name }) => name === info.name))
                 ? Effect.succeed(entries)
-                : Effect.fail(new ProjectSecretsError({ message: "Project secrets are locked: unlock the OS keychain and restart Caveman Code" })),
+                : Effect.fail(new ProjectSecretsError({ message: "Project secrets are locked: unlock the OS keychain and restart Ferryman Code" })),
             ),
           );
-    // Caveman's commit attribution (Settings > General > Git), read per session so a change applies to the next one.
+    // Ferryman's commit attribution (Settings > General > Git), read per session so a change applies to the next one.
     const attribution = Option.isSome(store)
       ? store.value.kvGet("settings").pipe(Effect.map((raw) => (coAuthorOn(raw) ? CO_AUTHOR_INSTRUCTION : "")))
       : Effect.succeed("");
@@ -1857,7 +1857,7 @@ export const layerSessionPlugins = Layer.effect(
     if (tools === undefined) {
       yield* commitHooks.pipe(Effect.flatMap((dir) => (dir === undefined ? Effect.void : coAuthorSetting.pipe(Effect.map((on) => setCoAuthorFlag(dir, on))))));
     }
-    // The thread's hidden paths (Settings > Projects, .cavemanignore in its checkout); none without a workspace.
+    // The thread's hidden paths (Settings > Projects, .ferrymanignore in its checkout); none without a workspace.
     const hiddenPaths = (threadId: ThreadId) =>
       Option.isNone(store)
         ? Effect.succeed<string[]>([])
@@ -1875,7 +1875,7 @@ export const layerSessionPlugins = Layer.effect(
             Effect.flatMap((record) => (record?.workspace.project_id ? readProjectPrefs(store.value, record.workspace.project_id) : Effect.succeed<ProjectPrefs>({}))),
             Effect.map((prefs) => prefs.instructions?.trim() ?? ""),
           );
-    // Every engine is told which paths are hidden; Claude Agent and the Caveman engine also enforce them.
+    // Every engine is told which paths are hidden; Claude Agent and the Ferryman engine also enforce them.
     const instructions = (threadId: ThreadId) =>
       Effect.all([attribution, hiddenPaths(threadId), projectInstructions(threadId)]).pipe(
         Effect.map(([credit, hidden, own]) =>
@@ -1942,7 +1942,7 @@ export const layerSessionPlugins = Layer.effect(
       instructions,
       hiddenPaths,
       // Beside the workspace's variables and the commit hooks' git config: the names (never values) of the repository's
-      // hidden secrets, which those hooks refuse in a commit or push (git/coAuthorHooks.ts). Every engine, the Caveman
+      // hidden secrets, which those hooks refuse in a commit or push (git/coAuthorHooks.ts). Every engine, the Ferryman
       // engine included, which takes its secrets straight from secretEnv.
       env: (threadId) =>
         Effect.all([
@@ -1967,14 +1967,14 @@ export const layerSessionPlugins = Layer.effect(
         forThread(threadId).pipe(
           Effect.flatMap((s) => hubRouted(threadId, s).pipe(Effect.map((mcpServers) => projectForAcp({ ...s.bundle, mcpServers })))),
         ),
-      caveman: (threadId, cwd) =>
-        Effect.all([forThread(threadId), instructions(threadId), Option.isSome(memory) ? memory.value.caveman(threadId) : Effect.succeed(undefined)]).pipe(
+      ferryman: (threadId, cwd) =>
+        Effect.all([forThread(threadId), instructions(threadId), Option.isSome(memory) ? memory.value.ferryman(threadId) : Effect.succeed(undefined)]).pipe(
           Effect.flatMap(([s, runtime, copy]) =>
-            withSources(cavemanSections({ threadId, cwd, rules: s.bundle.rules, runtime })).pipe(
+            withSources(ferrymanSections({ threadId, cwd, rules: s.bundle.rules, runtime })).pipe(
               Effect.map((sections) => {
                 // Memory's pushes ride the tool results, after the plugins' own notes.
                 const hooks = withPostToolUseNote(makeHookRunner(s.bundle, { sessionId: threadId, cwd }), copy?.postToolUse);
-                const projected = projectForCaveman(s.bundle, sections);
+                const projected = projectForFerryman(s.bundle, sections);
                 return {
                   ...projected,
                   skillRoots: [...projected.skillRoots, ...repoSkillRoots(cwd, tools !== undefined), ...homeSkillRoots(tools !== undefined)],
@@ -2033,7 +2033,7 @@ export const layerSessionPlugins = Layer.effect(
               Option.isSome(memory) ? memory.value.claude(threadId) : Effect.succeed(undefined),
             ]).pipe(
               Effect.map(([appendSystemPrompt, hidden, copy]) => {
-                // The app proxies' home holds the app's own Caveman sign-in: Claude's file tools never read it (its bash
+                // The app proxies' home holds the app's own Ferryman sign-in: Claude's file tools never read it (its bash
                 // can, so the egress scrub also redacts the token).
                 const proxyHome = appProxyHome();
                 const deny = [...claudeReadDenyRules(hidden), ...(proxyHome === undefined ? [] : [`Read(/${proxyHome}/**)`])];

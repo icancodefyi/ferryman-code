@@ -377,7 +377,7 @@ describe("readCursorAccountUsage", () => {
         accountKey: null,
         records: [],
         missing: false,
-        error: "Allow Keychain access on the Mac running Caveman Code, then refresh.",
+        error: "Allow Keychain access on the Mac running Ferryman Code, then refresh.",
       });
     }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
   );

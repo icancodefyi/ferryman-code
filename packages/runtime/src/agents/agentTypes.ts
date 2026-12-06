@@ -1,8 +1,8 @@
 // Subagent types delegate_task can start by name, and the agents automation steps
 // run: Claude-compatible agent markdown (frontmatter name, description, model,
-// tools, disallowedTools, effort, isolation, plus Caveman's engine, decides,
+// tools, disallowedTools, effort, isolation, plus Ferryman's engine, decides,
 // returns and role; the body is the agent's instructions) from the project's
-// .caveman/agents and .claude/agents, the user's ~/.caveman/agents, enabled Space
+// .ferryman/agents and .claude/agents, the user's ~/.ferryman/agents, enabled Space
 // plugins, then the built-in presets. The first definition of a name wins in that
 // order. One loader: every file parses through @ferryman/automations.
 import * as fs from "node:fs/promises";
@@ -71,7 +71,7 @@ export const BUILTIN_AGENT_TYPES: ReadonlyArray<AgentType> = [
     instructions: [
       "You check that the change described below works in the running app, and leave proof that lasts. Don't fix product code: report what fails.",
       "1. Plan from the diff and the code first. List each check with the result you expect before you touch the browser.",
-      "2. Start the app with the workspace's run command if it isn't running (its ports are in CAVEMAN_PORT_*).",
+      "2. Start the app with the workspace's run command if it isn't running (its ports are in FERRYMAN_PORT_*).",
       "3. Drive it with the preview_* tools. Act on snapshot refs; ask for an image only when the check is visual. After each step read the snapshot's console errors and failed requests: a check with a new error fails.",
       "4. Never force a page into the expected state with preview_evaluate. If you used it to read something, say so next to that check.",
       "5. Once every check passes, record one clean run with preview_recording_start and preview_recording_stop, and save screenshots of the key states (preview_snapshot with save=true).",
@@ -88,7 +88,7 @@ export const BUILTIN_AGENT_TYPES: ReadonlyArray<AgentType> = [
       "You find work this person keeps doing by hand that an automation could do for them, and draft those automations. Never edit files, commit or push.",
       "1. Read this project's memory notes and the titles of its chats from the last 30 days. Look for work that repeats: the same kind of request every week, after every merge, or for every new issue or pull request.",
       "2. Pick at most three, the ones that would save the most time. Skip one-offs and anything that needs the person's judgement each time.",
-      "3. For each, write one line on why (what repeats and how often), then the draft automation file in a fenced yaml block: a complete .caveman/automations/<name>.yaml in the v1 format, with a description, a trigger (on.github, or on.schedule with a timezone), a budget, and steps. Use agents that exist (builder, reviewer, investigator) or a prompt: step. Use model: fast for triage and summaries and base for code, with escalate: frontier only where a retry needs it. Give a step computer: full only when it has to change files.",
+      "3. For each, write one line on why (what repeats and how often), then the draft automation file in a fenced yaml block: a complete .ferryman/automations/<name>.yaml in the v1 format, with a description, a trigger (on.github, or on.schedule with a timezone), a budget, and steps. Use agents that exist (builder, reviewer, investigator) or a prompt: step. Use model: fast for triage and summaries and base for code, with escalate: frontier only where a retry needs it. Give a step computer: full only when it has to change files.",
       "4. If nothing repeats, say so in one line instead of inventing work.",
     ].join("\n"),
     source: "builtin",
@@ -146,10 +146,10 @@ export interface AgentTypeRoots {
 export async function listAgentTypes(roots: AgentTypeRoots): Promise<ReadonlyArray<AgentType>> {
   const found: AgentType[] = [];
   if (roots.projectRoot) {
-    found.push(...(await readDir(path.join(roots.projectRoot, ".caveman", "agents"), "project")));
+    found.push(...(await readDir(path.join(roots.projectRoot, ".ferryman", "agents"), "project")));
     found.push(...(await readDir(path.join(roots.projectRoot, ".claude", "agents"), "project")));
   }
-  found.push(...(await readDir(path.join(roots.home, ".caveman", "agents"), "user")));
+  found.push(...(await readDir(path.join(roots.home, ".ferryman", "agents"), "user")));
   for (const file of roots.pluginAgentFiles ?? []) {
     try {
       const type = parseAgentType(await fs.readFile(file, "utf8"), path.basename(file, ".md"), "plugin");

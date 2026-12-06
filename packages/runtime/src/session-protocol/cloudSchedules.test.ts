@@ -25,7 +25,7 @@ const harness = (options: { readonly startFails?: boolean } = {}) =>
       start: (input) =>
         options.startFails
           ? Effect.fail(
-              new BuilderError({ reason: "unavailable", message: "Sign in to Caveman first." }),
+              new BuilderError({ reason: "unavailable", message: "Sign in to Ferryman first." }),
             )
           : Effect.sync(
               () => (
@@ -97,11 +97,11 @@ describe("Cloud schedules", () => {
         const failing = yield* harness({ startFails: true });
         const made = yield* failing.create("agent");
         const refused = yield* failing.store.service.allow(made.id).pipe(Effect.flip);
-        expect(refused.message).toBe("Sign in to Caveman first.");
+        expect(refused.message).toBe("Sign in to Ferryman first.");
         expect(yield* failing.store.service.get(made.id)).toMatchObject({
           state: "awaiting_approval",
           nextRunAt: null,
-          lastError: "Sign in to Caveman first.",
+          lastError: "Sign in to Ferryman first.",
           builderWorkspaceId: null,
         });
       }).pipe(Effect.provide(SqlitePersistence.layerMemory)),

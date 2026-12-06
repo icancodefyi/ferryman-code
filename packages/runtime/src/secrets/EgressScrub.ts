@@ -62,7 +62,7 @@ import { connectionsOf, laneOf, RATE_MESSAGE, UPSTREAM_MESSAGE, type Issued, typ
 import { credentialRefused, planUsedUp } from "../cloudLink/providerSignals.ts";
 import { grantedCredentials } from "../plugins/CredentialBroker.ts";
 import { providerKeyValues } from "../provider/ProviderKeySeal.ts";
-import { ROUTER_SESSION_HEADER } from "../router/cavemanRouter.ts";
+import { ROUTER_SESSION_HEADER } from "../router/ferrymanRouter.ts";
 import { APP_CLAUDE_AGENT, APP_CODEX_AGENT, appProxyTokens, appProxyUrl, codexProxyUrl } from "../router/proxyLauncher.ts";
 import { accountVault } from "../cloudLink/accountCredentials.ts";
 import { ProjectSecrets } from "./ProjectSecrets.ts";
@@ -79,16 +79,16 @@ const CHATGPT_CODEX = "https://chatgpt.com/backend-api/codex";
 const ANTHROPIC_API = "https://api.anthropic.com";
 
 /**
- * Upstreams through the app's own caveman-proxies (proxyLauncher.ts): Claude
+ * Upstreams through the app's own ferryman-proxies (proxyLauncher.ts): Claude
  * Agent's Anthropic traffic (and OpenCode's two providers) on the one that
  * compresses only what carries caveman_retrieve, Codex's on the built-in
  * OpenAI provider on Codex's own (the compact route for a compact login).
  * Resolved per request, so a chat on a chosen model still runs, direct,
  * while its proxy is down.
  */
-export const ANTHROPIC_VIA_PROXY = "caveman-proxy:anthropic";
-export const OPENAI_VIA_PROXY = "caveman-proxy:openai";
-export const CODEX_VIA_PROXY = "caveman-proxy:codex";
+export const ANTHROPIC_VIA_PROXY = "ferryman-proxy:anthropic";
+export const OPENAI_VIA_PROXY = "ferryman-proxy:openai";
+export const CODEX_VIA_PROXY = "ferryman-proxy:codex";
 
 /** Where a request for `upstream` goes now, by its compact account header. */
 export function resolveUpstream(upstream: string, chatgpt: boolean, proxy: string | undefined = appProxyUrl(), codex: string | undefined = codexProxyUrl()): string {
@@ -250,10 +250,10 @@ export const followedEndpoint = (engine: FollowedEngine, method: string | undefi
  * Where a request made on a stand-in goes under the rule: the path the data plane takes for the engine's lane
  * (CONTRACT §3), or undefined when it is not one of the endpoints that lane serves (it then goes on as it came, its
  * stand-in worth nothing). Claude's from Anthropic's root (`/v1/messages`); Codex's from its backend's root, compact
- * or OpenAI's API (`/responses`); the Caveman engine's from its provider's host.
+ * or OpenAI's API (`/responses`); the Ferryman engine's from its provider's host.
  */
 const outsidePath = (issued: Issued, method: string | undefined, target: URL): string | undefined => {
-  if (issued.engine === "caveman") return target.pathname;
+  if (issued.engine === "ferryman") return target.pathname;
   const underOpenAi = () => {
     const roots = [OPENAI_API, ...[appProxyUrl(), codexProxyUrl()].flatMap((proxy) => (proxy === undefined ? [] : [`${proxy}/w/${APP_CODEX_AGENT}/v1`]))];
     for (const root of roots) {
@@ -327,7 +327,7 @@ export function startEgressProxy(input: {
   readonly logins?: FollowedLogins;
   /** Cloud's data plane while credentials stay outside this computer; undefined everywhere else. */
   readonly dataPlane?: () => DataPlane | undefined;
-  /** This Mac's connections while it is signed in to Caveman (cloudLink/macConnections.ts); undefined everywhere else. */
+  /** This Mac's connections while it is signed in to Ferryman (cloudLink/macConnections.ts); undefined everywhere else. */
   readonly localPlane?: () => LocalPlane | undefined;
 }): Promise<EgressProxy> {
   const logins = input.logins ?? followedLogins;
@@ -343,9 +343,9 @@ export function startEgressProxy(input: {
     const tokenOk =
       givenToken.length === token.length &&
       NodeCrypto.timingSafeEqual(Buffer.from(givenToken), Buffer.from(token));
-    if (!tokenOk) return fail(res, 403, "Not a Caveman egress route.");
+    if (!tokenOk) return fail(res, 403, "Not a Ferryman egress route.");
     const upstream = routes.get(routeId);
-    if (upstream === undefined) return fail(res, 404, "Unknown Caveman egress route.");
+    if (upstream === undefined) return fail(res, 404, "Unknown Ferryman egress route.");
 
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(chunk as Buffer);
@@ -369,7 +369,7 @@ export function startEgressProxy(input: {
       body = scrubBody(Buffer.concat(chunks), req.headers["content-encoding"], await input.scrubber());
     } catch (cause) {
       // Fail closed: an unscrubbed body never leaves.
-      return fail(res, 502, `Caveman could not check this request for project secrets, so it was not sent (${cause instanceof Error ? cause.message : "scrub failed"}).`);
+      return fail(res, 502, `Ferryman could not check this request for project secrets, so it was not sent (${cause instanceof Error ? cause.message : "scrub failed"}).`);
     }
 
     const base = resolveUpstream(upstream, req.headers["chatgpt-account-id"] !== undefined);
@@ -399,7 +399,7 @@ export function startEgressProxy(input: {
           if (run.issued.engine === "codex") target = new URL(`${resolveUpstream(upstream, connection.kind === "chatgpt_plan").replace(/\/+$/, "")}${run.at}${requested.search}`);
           return true;
         }
-        const serving: ReadonlyArray<ModelConnection> = await run.plane.connections.serving(run.issued.engine, run.issued.engine === "caveman" ? run.issued.provider : undefined).catch(() => []);
+        const serving: ReadonlyArray<ModelConnection> = await run.plane.connections.serving(run.issued.engine, run.issued.engine === "ferryman" ? run.issued.provider : undefined).catch(() => []);
         connection = serving.find((c) => !run.tried.has(c.id));
       }
       return false;
@@ -650,7 +650,7 @@ export function startEgressProxy(input: {
     try {
       token = await plane.token();
     } catch (cause) {
-      return fail(res, 502, `Caveman could not be reached: ${cause instanceof Error ? cause.message : "no runtime token"}`);
+      return fail(res, 502, `Ferryman could not be reached: ${cause instanceof Error ? cause.message : "no runtime token"}`);
     }
     if (res.destroyed) return;
     const tried = new Set<string>(connection === undefined ? [] : [connection.id]);
@@ -671,17 +671,17 @@ export function startEgressProxy(input: {
       const target = new URL(`${plane.cloudUrl}/relay/v1/engine/${laneOf(issued.engine, issued.provider)}${pathAndQuery}`);
       const request = (target.protocol === "https:" ? NodeHttps : NodeHttp).request(target, {
         method: req.method,
-        headers: { ...headers, authorization: `Bearer ${token}`, ...(connection === undefined ? {} : { "x-caveman-connection": connection.id }) },
+        headers: { ...headers, authorization: `Bearer ${token}`, ...(connection === undefined ? {} : { "x-ferryman-connection": connection.id }) },
       });
       upstreamRequest = request;
-      request.on("error", (cause: Error) => fail(res, 502, `Caveman could not be reached: ${cause.message}`));
+      request.on("error", (cause: Error) => fail(res, 502, `Ferryman could not be reached: ${cause.message}`));
       request.on("response", (response) => {
         const status = response.statusCode ?? 502;
         const through: NodeHttp.OutgoingHttpHeaders = {};
         for (const [name, value] of Object.entries(response.headers)) {
-          if (value !== undefined && !RESPONSE_DROP.has(name) && !name.startsWith("x-caveman-")) through[name] = value;
+          if (value !== undefined && !RESPONSE_DROP.has(name) && !name.startsWith("x-ferryman-")) through[name] = value;
         }
-        const usedUp = /^\s*([^;\s]+)\s*(?:;\s*until=(\S+))?/.exec(String(response.headers["x-caveman-used-up"] ?? ""));
+        const usedUp = /^\s*([^;\s]+)\s*(?:;\s*until=(\S+))?/.exec(String(response.headers["x-ferryman-used-up"] ?? ""));
         const mayBeClouds = status === 401 || status === 402 || status === 403 || status === 429 || status === 502;
         if ((usedUp === null || status < 400) && !mayBeClouds) {
           // The provider's answer: as it comes. A plan that ran out on an answer that still came is passed over from the next request on.
@@ -750,7 +750,7 @@ export function startEgressProxy(input: {
             if (code === "cave_code_engine_rate") return refuse(429, RATE_MESSAGE, response.headers["retry-after"]);
             if (code === "cave_code_upstream") return refuse(502, UPSTREAM_MESSAGE);
             whole();
-          })().catch(() => fail(res, 502, "Caveman egress scrub failed."));
+          })().catch(() => fail(res, 502, "Ferryman egress scrub failed."));
         });
       });
       request.end(body);
@@ -759,7 +759,7 @@ export function startEgressProxy(input: {
   };
 
   const server = NodeHttp.createServer((req, res) => {
-    handle(req, res).catch(() => fail(res, 502, "Caveman egress scrub failed."));
+    handle(req, res).catch(() => fail(res, 502, "Ferryman egress scrub failed."));
   });
   // Fail closed: no frame is relayed unscrubbed. Engines fall back to HTTP.
   server.on("upgrade", (_req, socket) => {
@@ -835,7 +835,7 @@ export const layer = Layer.effectContext(
     let tokenEntries: Array<{ name: string; value: string }> = [];
     // The same chained object while neither side changes: readers (spend.summary) key caches on its identity.
     let chained: { inner: Scrubber; token: Scrubber; out: Scrubber } | undefined;
-    // Provider keys (ProviderKeySeal), connector leases (cloudLink/connections), the app's Caveman sign-in as the
+    // Provider keys (ProviderKeySeal), connector leases (cloudLink/connections), the app's Ferryman sign-in as the
     // proxies read it (proxyLauncher) and values read from secret providers (SecretResolver) join the token's
     // scrubber: rebuilt only when a new one was seen.
     let providerKeys = 0;
@@ -855,7 +855,7 @@ export const layer = Layer.effectContext(
           ...tokenEntries,
           ...[...providerKeyValues].map((value) => ({ name: "PROVIDER_API_KEY", value })),
           ...[...leasedTokens].map((value) => ({ name: "CONNECTOR_TOKEN", value })),
-          ...[...appProxyTokens].map((value) => ({ name: "CAVEMAN_ACCESS_TOKEN", value })),
+          ...[...appProxyTokens].map((value) => ({ name: "FERRYMAN_ACCESS_TOKEN", value })),
           ...[...followedTokens.values].map((value) => ({ name: "ENGINE_SIGN_IN_TOKEN", value })),
           ...[...grantedCredentials.values].map(([value, name]) => ({ name, value })),
           ...[...secretProviderValues].map((value) => ({ name: "SECRET_MANAGER_VALUE", value })),
@@ -879,10 +879,10 @@ export const layer = Layer.effectContext(
             ? Promise.resolve(link.token)
             : link.fresh !== undefined
               ? link.fresh(stale, CALL_TIMEOUT_MS)
-              : Promise.reject(new Error("this computer's link to Caveman is not up")),
+              : Promise.reject(new Error("this computer's link to Ferryman is not up")),
       };
     };
-    // On a Mac signed in to Caveman: the connections its person made once, whose credentials go in here.
+    // On a Mac signed in to Ferryman: the connections its person made once, whose credentials go in here.
     const localPlane = (): LocalPlane | undefined => macConnectionsOf(link)?.plane();
     const proxy = yield* Effect.acquireRelease(
       Effect.tryPromise(() => startEgressProxy({ scrubber: () => Effect.runPromise(scrubber), dataPlane, localPlane })),
@@ -903,7 +903,7 @@ export const layer = Layer.effectContext(
         return [ANTHROPIC_VIA_PROXY, ANTHROPIC_API, ...(app === undefined ? [] : [`${app}/w/${APP_CLAUDE_AGENT}`])].some((upstream) => url.replace(/\/+$/, "") === proxy.route(upstream));
       };
       egressRuns(link, proxy.route, toAnthropic);
-      tokenEntries = [{ name: "CAVEMAN_EGRESS_TOKEN", value: proxy.token }];
+      tokenEntries = [{ name: "FERRYMAN_EGRESS_TOKEN", value: proxy.token }];
       tokenScrubber = createScrubber(tokenEntries);
       providerKeys = 0;
       followedSeen = -1;

@@ -17,10 +17,10 @@ const ago = (s: number) => new Date(Date.now() - s * 1000).toISOString();
 const runner = (engine: string, engineLabel: string, model?: string): Runner => ({ engine, engineLabel, ...(model ? { model, modelLabel: model } : {}) });
 
 const ROWS: ReadonlyArray<AgentRowView> = [
-  { key: "s1", title: "Find every caller of Scheduler.Next", state: SUBAGENT_STATE.running, runner: runner("caveman", "Caveman"), line: { text: "Reading webhook/dispatch.go", live: true }, startedAt: ago(48), finishedAt: null, depth: 1 },
+  { key: "s1", title: "Find every caller of Scheduler.Next", state: SUBAGENT_STATE.running, runner: runner("ferryman", "Ferryman"), line: { text: "Reading webhook/dispatch.go", live: true }, startedAt: ago(48), finishedAt: null, depth: 1 },
   { key: "b1", title: "Breaker tests", state: WORKSPACE_STATE.working, runner: runner("codex", "Codex", "GPT-6"), line: { text: "Running go test -run Breaker", live: true }, startedAt: ago(21), finishedAt: null, depth: 1 },
   { key: "b2", title: "Docs schedule table", state: WORKSPACE_STATE.needs_input, runner: runner("claude-agent", "Claude Agent", "Opus 5.5"), line: { text: "Keep the old table for v1 customers?", live: false }, startedAt: ago(95), finishedAt: null, depth: 1 },
-  { key: "s4", title: "Read the incident timeline", state: SUBAGENT_STATE.done, runner: runner("caveman", "Caveman"), line: { text: "Every failure lined up on :00 within 40 ms", live: false }, startedAt: ago(300), finishedAt: ago(230), depth: 1 },
+  { key: "s4", title: "Read the incident timeline", state: SUBAGENT_STATE.done, runner: runner("ferryman", "Ferryman"), line: { text: "Every failure lined up on :00 within 40 ms", live: false }, startedAt: ago(300), finishedAt: ago(230), depth: 1 },
 ];
 
 const AGENT_ITEMS: ReadonlyArray<TranscriptItem> = [
@@ -52,7 +52,7 @@ export function OverviewStyleSection() {
           <Column label="Overview">
             <div className="flex flex-col gap-2 p-3">
               <PaneCardsView
-                env={{ repo: "api-gateway", path: "/Users/you/acme/api-gateway", branch: "caveman/fix-webhook-retry-storm-143eba", computer: { kind: "this_mac", label: "This Mac" }, ports: { web: 4101 } }}
+                env={{ repo: "api-gateway", path: "/Users/you/acme/api-gateway", branch: "ferryman/fix-webhook-retry-storm-143eba", computer: { kind: "this_mac", label: "This Mac" }, ports: { web: 4101 } }}
                 context={{ used: 26_400, window: 200_000 }}
                 cacheReport={cacheReport}
                 connectors={{ servers: ["datadog", "linear"], plugins: [{ name: "acme-backend", description: "Migration skill, Datadog and Linear MCP" }] }}
@@ -77,7 +77,7 @@ export function OverviewStyleSection() {
                 items={AGENT_ITEMS}
                 running
                 summary={null}
-                engineLabel="Caveman"
+                engineLabel="Ferryman"
                 index={0}
                 count={ROWS.length}
                 closing={false}

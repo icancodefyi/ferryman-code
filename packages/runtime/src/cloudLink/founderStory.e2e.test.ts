@@ -2,12 +2,12 @@
 // computer, I open the lid and it comes back; my other Mac and my phone see and steer it; the Cloud computer sleeps and
 // wakes with its processes alive; a new release reaches it without losing work."
 //
-// Against the stack Caveman Cloud's scripts/tests/fc-story-lab.sh builds and names in its story.env: a real local
+// Against the stack Ferryman Cloud's scripts/tests/fc-story-lab.sh builds and names in its story.env: a real local
 // Cloud (control-api, relay, the computers service with driver firecracker and the runtime link) on the GCE control
 // box, two jailed Firecracker hosts whose computers boot the real computer image with a runtime packed from this repo,
 // and here two real runtimes as the desktop app starts them (Mac A and Mac B, each its own state, link key, desktop
 // key and agents key), a phone's WebCrypto key, and one scripted model every engine reaches (this file serves it on
-// CAVEMAN_E2E_STORY_MODEL_PORT, which the lab reverse-tunnels to the control box: the computers reach it there).
+// FERRYMAN_E2E_STORY_MODEL_PORT, which the lab reverse-tunnels to the control box: the computers reach it there).
 // GitHub is the lab's stand-in (git over http behind the same front). Asleep is SIGSTOP on a Mac; the lid is the
 // desktop's own onLidClose.
 //
@@ -25,10 +25,10 @@
 //      arrives and when the first token of the answer arrives, each from Send. A test of its own (no Mac in it), so
 //      `-t "new chat started in Cloud"` runs it alone; its numbers then join the results file the story last wrote.
 // A step that cannot pass says why and the next ones still run (expect.soft); the evidence goes to
-// CAVEMAN_E2E_RESULTS (default <stack cache>/story-results.json).
+// FERRYMAN_E2E_RESULTS (default <stack cache>/story-results.json).
 //
-// Skipped unless CAVEMAN_E2E_STORY=1 with the stack's env (source <cache>/story.env). CAVEMAN_E2E_STORY_LAST=8 leaves
-// step 9 out, as CAVEMAN_E2E_STORY_MACS_ONLY=1 does (it needs Cloud computers).
+// Skipped unless FERRYMAN_E2E_STORY=1 with the stack's env (source <cache>/story.env). FERRYMAN_E2E_STORY_LAST=8 leaves
+// step 9 out, as FERRYMAN_E2E_STORY_MACS_ONLY=1 does (it needs Cloud computers).
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -46,17 +46,17 @@ import { repoHash } from "./heartbeatRepos.ts";
 import { agentsKeyFile, allowOnScreen, CLOUD, codeTool, deviceList, PSQL, sql, startDesktopMac, stopAll, trusts, type Mac } from "./macs.e2e.kit.ts";
 
 const env = process.env;
-const live = env.CAVEMAN_E2E_STORY === "1" && !!CLOUD && !!PSQL && !!env.CAVEMAN_E2E_EMAIL && !!env.CAVEMAN_E2E_PASSWORD;
-const MODEL_PORT = Number(env.CAVEMAN_E2E_STORY_MODEL_PORT ?? 21040);
-const COMPUTER_MODEL = env.CAVEMAN_E2E_STORY_MODEL_URL_COMPUTER ?? "";
-const GIT = env.CAVEMAN_E2E_STORY_GIT ?? "";
-const [IMAGE_N, IMAGE_N1] = (env.CAVEMAN_E2E_STORY_IMAGES ?? "").split(" ");
-const RESULTS = env.CAVEMAN_E2E_RESULTS ?? (env.CAVE_FC_LAB_CACHE ? path.join(env.CAVE_FC_LAB_CACHE, "story-results.json") : "");
+const live = env.FERRYMAN_E2E_STORY === "1" && !!CLOUD && !!PSQL && !!env.FERRYMAN_E2E_EMAIL && !!env.FERRYMAN_E2E_PASSWORD;
+const MODEL_PORT = Number(env.FERRYMAN_E2E_STORY_MODEL_PORT ?? 21040);
+const COMPUTER_MODEL = env.FERRYMAN_E2E_STORY_MODEL_URL_COMPUTER ?? "";
+const GIT = env.FERRYMAN_E2E_STORY_GIT ?? "";
+const [IMAGE_N, IMAGE_N1] = (env.FERRYMAN_E2E_STORY_IMAGES ?? "").split(" ");
+const RESULTS = env.FERRYMAN_E2E_RESULTS ?? (env.CAVE_FC_LAB_CACHE ? path.join(env.CAVE_FC_LAB_CACHE, "story-results.json") : "");
 const DEV_PORT = 4321;
-/** The last step to run (CAVEMAN_E2E_STORY_LAST, 9): a shorter story while the harness itself is being proven. */
-const LAST = Number(env.CAVEMAN_E2E_STORY_LAST ?? 9);
+/** The last step to run (FERRYMAN_E2E_STORY_LAST, 9): a shorter story while the harness itself is being proven. */
+const LAST = Number(env.FERRYMAN_E2E_STORY_LAST ?? 9);
 
-const results: Record<string, unknown> = { stack: env.CAVEMAN_E2E_STORY_STACK, images: { n: IMAGE_N, n1: IMAGE_N1 }, steps: {} };
+const results: Record<string, unknown> = { stack: env.FERRYMAN_E2E_STORY_STACK, images: { n: IMAGE_N, n1: IMAGE_N1 }, steps: {} };
 const steps = results.steps as Record<string, Record<string, unknown>>;
 /** Whether the story itself (steps 1 to 8) ran in this process: without it, step 9's numbers join the file the story last wrote. */
 let storyRan = false;
@@ -97,7 +97,7 @@ const macLoad = () => os.loadavg().map((n) => n.toFixed(2)).join(" ");
 /** The hosts' 1-minute load, through the lab's control box (best effort: "" when it cannot say). */
 const hostLoad = () => {
   try {
-    return execFileSync("sh", ["-c", `${env.CAVEMAN_E2E_STORY_CONTROL} load`], { encoding: "utf8", timeout: 60_000, env: { ...process.env, HOME: os.userInfo().homedir } }).trim();
+    return execFileSync("sh", ["-c", `${env.FERRYMAN_E2E_STORY_CONTROL} load`], { encoding: "utf8", timeout: 60_000, env: { ...process.env, HOME: os.userInfo().homedir } }).trim();
   } catch {
     return "";
   }
@@ -115,7 +115,7 @@ const step = (name: string, data: Record<string, unknown>) => {
 type Call = { where: string; last: string; tools: Array<string> };
 const calls: Array<Call> = [];
 /** What a Cloud computer may reach: the lab's Cloud front (https), and none of the hosts' agents, the metadata server or the internet. */
-const NET_TARGETS = (env.CAVEMAN_E2E_STORY_NET ?? "10.90.0.4:21001 10.90.0.2:47460 10.90.0.3:47460 169.254.169.254:80 1.1.1.1:443 8.8.8.8:53").split(" ");
+const NET_TARGETS = (env.FERRYMAN_E2E_STORY_NET ?? "10.90.0.4:21001 10.90.0.2:47460 10.90.0.3:47460 169.254.169.254:80 1.1.1.1:443 8.8.8.8:53").split(" ");
 const SHELL = {
   NET: () => NET_TARGETS.map((t) => `timeout 4 bash -c 'exec 3<>/dev/tcp/${t.split(":")[0]}/${t.split(":")[1]}' 2>/dev/null && echo "${t}=open" || echo "${t}=closed"`).join("; "),
   WRITE: (text: string) => `printf '%s\\n' '${text.replace(/'/g, "")}' >> notes.txt && printf 'edited on the move\\n' >> README.md && git status --short`,
@@ -212,7 +212,7 @@ async function fetchCloud(url: string, init?: RequestInit): Promise<Response> {
 // --- Cloud, as the person and as SQL -------------------------------------------------------------------------------
 let bearer = "";
 const signIn = async () => {
-  const r = await fetchCloud(`${CLOUD}/api/v1/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: env.CAVEMAN_E2E_EMAIL, password: env.CAVEMAN_E2E_PASSWORD }) });
+  const r = await fetchCloud(`${CLOUD}/api/v1/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: env.FERRYMAN_E2E_EMAIL, password: env.FERRYMAN_E2E_PASSWORD }) });
   const out = (await r.json()) as { access_token: string; user: { id: string; organization_id: string } };
   bearer = out.access_token;
   return out;
@@ -257,7 +257,7 @@ const phoneSays = (sessionId: string, text: string) =>
 function relayCall(runtimeId: string, method: string, params: Record<string, unknown>): Promise<unknown> {
   const url = new URL(`/relay/v1/runtimes/${runtimeId}`, CLOUD);
   url.protocol = "ws:";
-  const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+  const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => (ws.close(), reject(new Error(`${method}: no answer in 60 s`))), 60_000);
     ws.on("unexpected-response", (_q, r) => (clearTimeout(timer), reject(new Error(`relay answered ${r.statusCode}`))));
@@ -307,10 +307,10 @@ test.skipIf(!live)(
     const gitEnv = { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: `url.${GIT}/octocat/${name}.git.insteadOf`, GIT_CONFIG_VALUE_0: repoUrl };
     Object.assign(process.env, gitEnv);
     const seed = path.join(tempRoot("story-seed-"), "seed");
-    fs.mkdirSync(path.join(seed, ".caveman"), { recursive: true });
+    fs.mkdirSync(path.join(seed, ".ferryman"), { recursive: true });
     execFileSync("git", ["init", "-q", "-b", "main", seed]);
     fs.writeFileSync(path.join(seed, "README.md"), "the founder's story\n");
-    fs.writeFileSync(path.join(seed, ".caveman", "computer.toml"), `[setup]\nrun = ["date +%s >> $HOME/.story-setup-runs"]\n`);
+    fs.writeFileSync(path.join(seed, ".ferryman", "computer.toml"), `[setup]\nrun = ["date +%s >> $HOME/.story-setup-runs"]\n`);
     git(seed, "add", ".");
     git(seed, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init");
     git(seed, "push", "-q", `${GIT}/octocat/${name}.git`, "HEAD:main");
@@ -338,7 +338,7 @@ test.skipIf(!live)(
     const clone = path.join(tempRoot("story-mac-a-"), "repo");
     execFileSync("git", ["clone", "-q", repoUrl, clone]);
     const started1 = Date.now();
-    const w = await a.client.call("workspace.create", { request_id: "story", repo: { path: clone }, title: "The founder's story", engine: "caveman", options: { model: a.model, access: "full" }, task: { text: "WRITE wip from Mac A" } });
+    const w = await a.client.call("workspace.create", { request_id: "story", repo: { path: clone }, title: "The founder's story", engine: "ferryman", options: { model: a.model, access: "full" }, task: { text: "WRITE wip from Mac A" } });
     const session = w.session_id;
     const approveAll = async (on: { client: Mac["client"] }) => {
       for (const ask of (await cloudEvents(session)).filter((e) => e.type === "ask.user")) {
@@ -365,9 +365,9 @@ test.skipIf(!live)(
     step("1_work_on_mac_a", { session, tree, wip: git(tree, "status", "--short"), dev_server_pid: devA, ms: Date.now() - started1 });
     if (LAST <= 1) return;
 
-    // CAVEMAN_E2E_STORY_MACS_ONLY=1: the Macs' steps alone (1, 7, 8), on a Cloud with no computers (the lab's cloud
+    // FERRYMAN_E2E_STORY_MACS_ONLY=1: the Macs' steps alone (1, 7, 8), on a Cloud with no computers (the lab's cloud
     // stage), while the harness itself is being proven.
-    if (env.CAVEMAN_E2E_STORY_MACS_ONLY !== "1") {
+    if (env.FERRYMAN_E2E_STORY_MACS_ONLY !== "1") {
     // --- 2. The lid closes: the chat moves to a Firecracker computer, which runs its next turn -----------------------
     const macA = sql(`SELECT id FROM code_computers WHERE id = (SELECT computer_id FROM code_runtimes WHERE id = '${a.runtimeId}')`);
     await a.client.call("turn.submit", { request_id: "slow-a", session_id: session, kind: "followup", input: { text: "SLOW 45 still working at the lid" } });
@@ -395,12 +395,12 @@ test.skipIf(!live)(
     await waitFor(async () => (carried = (await cloudEvents(session)).find((e) => adopted > 0 && e.cursor > adopted && e.type === "turn.done")) !== undefined, 240_000).catch(() => undefined);
     const carriedMs = Date.now() - lidAt;
     const continued = carried?.payload as { status?: string; error?: string } | undefined;
-    // Where Cloud sells credits (CAVE_CODE_CAVEMAN_CREDITS) the computer's runtime is minted its person's credits key and
+    // Where Cloud sells credits (CAVE_CODE_FERRYMAN_CREDITS) the computer's runtime is minted its person's credits key and
     // the carried turn pays from their plan (computerCredits.e2e.test.ts). This lab runs no credits broker: its computers
-    // run Caveman chats on a key or endpoint each gets (CAVE_CODE_LAB_CAVEMAN_ON_COMPUTERS), so until the story adds the
-    // model below, a fresh computer holds none of the person's Caveman engine credentials and the carried turn fails, said.
+    // run Ferryman chats on a key or endpoint each gets (CAVE_CODE_LAB_FERRYMAN_ON_COMPUTERS), so until the story adds the
+    // model below, a fresh computer holds none of the person's Ferryman engine credentials and the carried turn fails, said.
     expect
-      .soft(continued?.status, `the turn the lid interrupted carries on on the Cloud computer (it said ${JSON.stringify(continued ?? "nothing")}: a fresh Cloud computer in this lab, which runs no credits broker, holds none of the person's Caveman engine credentials)`)
+      .soft(continued?.status, `the turn the lid interrupted carries on on the Cloud computer (it said ${JSON.stringify(continued ?? "nothing")}: a fresh Cloud computer in this lab, which runs no credits broker, holds none of the person's Ferryman engine credentials)`)
       .toBe("completed");
     // The person adds the lab's model to the computer, as Settings does for a Cloud computer: a call to its runtime
     // through the relay, as the person. Then the chat's next turn runs there.
@@ -408,7 +408,7 @@ test.skipIf(!live)(
     if (computerRuntime) {
       account = await relayCall(computerRuntime, "engine.account.add", {
         request_id: "story-model",
-        engine: "caveman",
+        engine: "ferryman",
         provider: "custom-agents",
         endpoint: { name: "story model", base_url: COMPUTER_MODEL.replace(/\/v1$/, "/cloud/v1"), models: ["mail-m"] },
       }).catch((e: Error) => ({ error: e.message }));
@@ -482,7 +482,7 @@ test.skipIf(!live)(
     const setupBefore = (probed4.setup ?? "").split("|").filter(Boolean).length;
     // The release reaches Cloud as a deploy rolls it: control-api and the computers service restart on N+1.
     const releaseAt = Date.now();
-    execFileSync("sh", ["-c", `${env.CAVEMAN_E2E_STORY_CONTROL} release ${env.CAVEMAN_E2E_STORY_WORK} ${IMAGE_N1}`], { stdio: "inherit", timeout: 180_000, env: { ...process.env, HOME: os.userInfo().homedir } });
+    execFileSync("sh", ["-c", `${env.FERRYMAN_E2E_STORY_CONTROL} release ${env.FERRYMAN_E2E_STORY_WORK} ${IMAGE_N1}`], { stdio: "inherit", timeout: 180_000, env: { ...process.env, HOME: os.userInfo().homedir } });
     const releaseMs = Date.now() - releaseAt;
     // The person updates the computer (Settings > Computers > Update): once its runtime has been idle 90 s Cloud restarts
     // it cold on N+1 now (a busy one would take N+1 at its next wake).
@@ -536,7 +536,7 @@ test.skipIf(!live)(
     // --- 8. An agent on Mac A mails an agent on Mac B --------------------------------------------------------------------
     const askerClone = path.join(tempRoot("story-asker-"), "repo");
     execFileSync("git", ["clone", "-q", repoUrl, askerClone]);
-    const asker = await a.client.call("workspace.create", { request_id: "asker", repo: { path: askerClone }, title: "Asker", engine: "caveman", options: { model: a.model, access: "full" }, task: { text: "hello" } });
+    const asker = await a.client.call("workspace.create", { request_id: "asker", repo: { path: askerClone }, title: "Asker", engine: "ferryman", options: { model: a.model, access: "full" }, task: { text: "hello" } });
     const target = sql(`SELECT workspace_id FROM code_sessions WHERE id = '${session}'`);
     const before8 = await mark(session);
     const mailAt = Date.now();
@@ -562,7 +562,7 @@ test.skipIf(!live)(
 function relayAttach(runtimeId: string, sessionId: string, seen: (event: SessionEvent) => void): () => void {
   const url = new URL(`/relay/v1/runtimes/${runtimeId}`, CLOUD);
   url.protocol = "ws:";
-  const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+  const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
   let ended = false;
   let id = 0;
   const attach = () => !ended && ws.readyState === ws.OPEN && ws.send(JSON.stringify({ jsonrpc: "2.0", id: ++id, method: "session.attach", params: { session_id: sessionId, cursor: 0, batch: true } }));
@@ -581,7 +581,7 @@ function relayAttach(runtimeId: string, sessionId: string, seen: (event: Session
 }
 
 // --- 9. A new chat started in Cloud, on a project with no computer yet ----------------------------------------------
-test.skipIf(!live || env.CAVEMAN_E2E_STORY_MACS_ONLY === "1" || LAST < 9)(
+test.skipIf(!live || env.FERRYMAN_E2E_STORY_MACS_ONLY === "1" || LAST < 9)(
   "a new chat started in Cloud on a project with no computer yet: placed, its computer running, its runtime linked, its first event and its first token, from Send",
   async () => {
     if (model === undefined) await serveModel();
@@ -601,10 +601,10 @@ test.skipIf(!live || env.CAVEMAN_E2E_STORY_MACS_ONLY === "1" || LAST < 9)(
     // and queues its start with the placement (CONTRACT 6.8); the computer's runtime runs it when it links.
     const requestId = `story-new-${randomUUID()}`;
     const text = "hello from a new chat in Cloud";
-    const params = { repo: { url: repoUrl }, engine: "caveman", title: "A new chat in Cloud", task: { text }, options: { access: "full" } };
+    const params = { repo: { url: repoUrl }, engine: "ferryman", title: "A new chat in Cloud", task: { text }, options: { access: "full" } };
     const sentAt = Date.now();
     const since = () => Date.now() - sentAt;
-    const sent = await cloud("POST", "/code/workspaces", { title: "A new chat in Cloud", repo: `octocat/${name}`, base_branch: "", engine: "caveman", computer: { kind: "cloud" }, start: { request_id: requestId, params } });
+    const sent = await cloud("POST", "/code/workspaces", { title: "A new chat in Cloud", repo: `octocat/${name}`, base_branch: "", engine: "ferryman", computer: { kind: "cloud" }, start: { request_id: requestId, params } });
     const placedMs = since();
     const placed = (sent.body ?? {}) as { id?: string; computer_id?: string; session_id?: string; start?: { status?: string } };
     expect.soft(sent.status, `Cloud places the chat (it answered ${JSON.stringify(sent.body ?? null).slice(0, 300)})`).toBe(201);
@@ -643,25 +643,25 @@ test.skipIf(!live || env.CAVEMAN_E2E_STORY_MACS_ONLY === "1" || LAST < 9)(
     expect.soft(at.linked, "the new computer's runtime links to Cloud").toBeDefined();
     expect.soft(at.start_done, "the computer ran the start Cloud queued").toBeDefined();
     expect.soft(first, "the chat's first event reaches a device through the relay").toBeDefined();
-    // A fresh computer in this lab holds none of the person's Caveman engine credentials (no credits broker): its first
+    // A fresh computer in this lab holds none of the person's Ferryman engine credentials (no credits broker): its first
     // turn then ends without an answer, said. The person adds the lab's model, as step 2 does, and the chat's next
     // message is timed to its first token instead, from its own Send.
     let followup: Record<string, unknown> | undefined;
     if (token === undefined && computerRuntime !== "") {
       const account = await relayCall(computerRuntime, "engine.account.add", {
         request_id: `story-new-model-${name}`,
-        engine: "caveman",
+        engine: "ferryman",
         provider: "custom-agents",
         endpoint: { name: "story model", base_url: COMPUTER_MODEL.replace(/\/v1$/, "/cloud/v1"), models: ["mail-m"] },
       }).catch((e: Error) => ({ error: e.message }));
       let picked = "";
       await waitFor(async () => {
         const listed = (await relayCall(computerRuntime, "engine.list", {}).catch(() => ({}))) as { engines?: Array<{ id: string; models: Array<{ id: string }> }> };
-        return (picked = listed.engines?.find((e) => e.id === "caveman")?.models.find((m) => m.id.endsWith("/mail-m"))?.id ?? "") !== "";
+        return (picked = listed.engines?.find((e) => e.id === "ferryman")?.models.find((m) => m.id.endsWith("/mail-m"))?.id ?? "") !== "";
       }, 60_000, 250).catch(() => undefined);
       const seenBefore = live.length;
       const againAt = Date.now();
-      const again = await relayCall(computerRuntime, "turn.submit", { request_id: `story-new-again-${name}`, session_id: session, kind: "followup", input: { text: "hello again" }, options: { engine: "caveman", model: picked } }).catch((e: Error) => ({ error: e.message }));
+      const again = await relayCall(computerRuntime, "turn.submit", { request_id: `story-new-again-${name}`, session_id: session, kind: "followup", input: { text: "hello again" }, options: { engine: "ferryman", model: picked } }).catch((e: Error) => ({ error: e.message }));
       await waitFor(() => live.slice(seenBefore).some(({ event }) => isAnswer(event) || event.type === "turn.done"), 180_000, 50).catch(() => undefined);
       const answered = live.slice(seenBefore).find(({ event }) => isAnswer(event));
       followup = { account, model: picked, sent: again, first_token_ms: answered ? answered.ms - (againAt - sentAt) : null, first_token: answered?.event.type ?? null };

@@ -17,7 +17,7 @@ description: Labelled issues get a first look
 on:
   github:
     event: issues.labeled
-    label: caveman
+    label: ferryman
 steps:
   triage:
     prompt: Read the issue and say what it needs.
@@ -65,14 +65,14 @@ test("a GitHub trigger's labels: the Enter of a conversion writes none; a plain 
   const field = host.querySelector<HTMLInputElement>(
     'input[aria-label="Labels, separated by commas"]',
   )!;
-  await type(field, "caveman, バグ");
+  await type(field, "ferryman, バグ");
   for (const ime of IME) await press(field, "Enter", { ime });
   expect(written).toEqual([]);
 
-  await type(field, "caveman, バグ報告");
+  await type(field, "ferryman, バグ報告");
   await press(field, "Enter");
   expect(written).toHaveLength(1);
-  expect(written[0]).toMatch(/label: \[\s*caveman,\s*バグ報告\s*\]/);
+  expect(written[0]).toMatch(/label: \[\s*ferryman,\s*バグ報告\s*\]/);
 });
 
 test("a step's command: the Enter of a conversion writes nothing and its Escape keeps the draft; a plain Enter writes it", async () => {
@@ -160,7 +160,7 @@ test("the file: the Enter of a conversion adds no line; a plain Enter adds one a
     const text = "steps:\n  triage:\n    prompt: 課題を読む";
     const view = await render(
       createElement(CodeEditor, {
-        path: ".caveman/automations/triage.yaml",
+        path: ".ferryman/automations/triage.yaml",
         value: text,
         onChange: (t: string) => void edits.push(t),
         diagnostics: [],

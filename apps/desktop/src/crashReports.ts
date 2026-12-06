@@ -1,16 +1,16 @@
-// Crash reports to Caveman's crash service, Sentry (docs/): what failed and where, so a crash
+// Crash reports to Ferryman's crash service, Sentry (docs/): what failed and where, so a crash
 // can be found and fixed. The app's main process, its page (over IPC, src/preload.ts), its native crashes
 // (Crashpad's minidumps) and the runtime (its spool, below) all leave through the one transport here, which asks
 // the telemetry gate (src/telemetry.ts crashGate) before anything goes:
-//   - telemetry off, DO_NOT_TRACK or CAVEMAN_TELEMETRY=0: dropped;
+//   - telemetry off, DO_NOT_TRACK or FERRYMAN_TELEMETRY=0: dropped;
 //   - before a line naming crash reports has shown (onboarding, Settings, or the one-time notice): held in memory,
 //     sent once one has, dropped if the app quits first;
-//   - the Cloud in use is a company's own: dropped. They never go to Caveman, and that Cloud gets none either.
+//   - the Cloud in use is a company's own: dropped. They never go to Ferryman, and that Cloud gets none either.
 // Every event is scrubbed first by the problem report rules (@ferryman/bug-report/crash): the error, its stack
 // and app context stay; secrets, emails, the home folder, local variables, source lines, the request and every
 // breadcrumb but lifecycle and navigation go.
 //
-// Loaded only where reports could go (a DSN in this build, telemetry on, Caveman's Cloud): elsewhere minidumps stay in
+// Loaded only where reports could go (a DSN in this build, telemetry on, Ferryman's Cloud): elsewhere minidumps stay in
 // the crashDumps folder as before and the SDK never loads. Main-process errors come from the existing monitor in
 // main.ts, which reports without changing what Electron does with them; the SDK's own handlers would.
 import type * as SentryMain from "@sentry/electron/main";
@@ -134,7 +134,7 @@ export interface CrashReportsOptions {
   /** Runs its listener when the choice or a disclosure changes: held reports are sent or dropped then. */
   readonly onChange: (listener: () => void) => void;
   readonly anonymousId: () => string | undefined;
-  /** Where the runtime this app starts writes its reports (CAVEMAN_CRASH_SPOOL). */
+  /** Where the runtime this app starts writes its reports (FERRYMAN_CRASH_SPOOL). */
   readonly spoolDir: string;
   readonly homeDir: string;
   readonly userName: string | undefined;
@@ -155,7 +155,7 @@ export async function startCrashReports(options: CrashReportsOptions): Promise<C
   let transport: GatedTransport | undefined;
   Sentry.init({
     dsn: options.dsn,
-    release: `caveman-code@${options.version}`,
+    release: `ferryman-code@${options.version}`,
     environment: options.channel,
     // IPC only: a custom scheme must be registered before the app is ready, and this loads after.
     ipcMode: Sentry.IPCMode.Classic,

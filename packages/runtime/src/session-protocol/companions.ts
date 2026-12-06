@@ -1,4 +1,4 @@
-// companion.list: the companions folder (~/.caveman/companions), where a chat saves the
+// companion.list: the companions folder (~/.ferryman/companions), where a chat saves the
 // companions people make from an image (Settings > Appearance > Companion > Create). The
 // runtime keeps the folder and its README (the guide the chat follows, so no engine carries
 // it in its context by default) and hands each <id>.json over as written; the client checks
@@ -12,7 +12,7 @@ import * as Effect from "effect/Effect";
 
 import { type Handler, ProtocolError } from "./handlers.ts";
 
-export const companionsFolder = (home: string) => path.join(home, ".caveman", "companions");
+export const companionsFolder = (home: string) => path.join(home, ".ferryman", "companions");
 
 /** The folder, made with a current README, and its companion files by name (regular files only, each and their number capped). */
 export async function listCompanions(folder: string): Promise<{ folder: string; files: Array<{ id: string; text?: string; problem?: string }> }> {

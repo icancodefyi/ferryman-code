@@ -1,4 +1,4 @@
-// The test Cloud's session mailbox for trees that span computers (Caveman Cloud Caveman Cloud API
+// The test Cloud's session mailbox for trees that span computers (Ferryman Cloud Ferryman Cloud API
 // mailbox.go, as the app calls it; builders.ts, mail.ts). A lead's own Cloud workspace is the one its chat's
 // registration made (the chat stand-in in testCloud.ts answers PUT runtime/sessions/{id}; observeRegistration keeps
 // what the runtime sent, so the tree knows the lead's repo and branch). It keeps Cloud's rules
@@ -144,7 +144,7 @@ function lookup(st: TreeState, id: string): TreeWorkspace | undefined {
     repo: String(fields.repo ?? ""),
     base_branch: String(fields.base_branch ?? ""),
     branch: String(fields.branch ?? ""),
-    engine: String(fields.engine ?? "caveman"),
+    engine: String(fields.engine ?? "ferryman"),
     session_id: chat.session_id,
   };
   st.workspaces.set(id, made);
@@ -354,8 +354,8 @@ export async function treeRoutes(
     const laptop = st.laptops.has(lead.computer);
     const made = named === undefined && (!laptop || body.where === "cloud");
     const engine = String(body.engine || lead.engine);
-    if (made && laptop && engine !== "caveman" && engine !== "claude-agent" && engine !== "codex")
-      return refuse(400, "cave_code_engine_unavailable", "ACP agents don't run on a Cloud computer yet: their CLI isn't on the computer. Pick the Caveman engine, Claude Agent or Codex.");
+    if (made && laptop && engine !== "ferryman" && engine !== "claude-agent" && engine !== "codex")
+      return refuse(400, "cave_code_engine_unavailable", "ACP agents don't run on a Cloud computer yet: their CLI isn't on the computer. Pick the Ferryman engine, Claude Agent or Codex.");
     // The scheduler's part (SPEC §2 rule 6): among the project's cells, the first whose reported capacity still has
     // room for one more chat, counting the builders placed there that it may not have reported yet.
     const placedOn = (computer: string) => [...st.workspaces.values()].filter((w) => w.computer === computer && w.parent !== null && w.status === "active").length;

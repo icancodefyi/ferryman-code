@@ -46,7 +46,7 @@ describe("a runtime that refuses its data", () => {
 
 describe("an attached runtime's version", () => {
   const record = (fields: Record<string, unknown>) => {
-    const home = mkdtempSync(join(tmpdir(), "caveman-desktop-version-"));
+    const home = mkdtempSync(join(tmpdir(), "ferryman-desktop-version-"));
     mkdirSync(join(home, "userdata"));
     writeFileSync(join(home, "userdata", "server-runtime.json"), JSON.stringify({ version: 1, pid: 1, ...fields }));
     return home;
@@ -56,7 +56,7 @@ describe("an attached runtime's version", () => {
     expect(publishedVersion(record({ serverVersion: "0.0.0" }))).toBeUndefined();
     expect(publishedVersion(record({}))).toBeUndefined();
     expect(publishedVersion(record({ version: "0.4.1" }))).toBe("0.4.1");
-    expect(publishedVersion(join(tmpdir(), "caveman-desktop-no-such-home"))).toBeUndefined();
+    expect(publishedVersion(join(tmpdir(), "ferryman-desktop-no-such-home"))).toBeUndefined();
   });
   it("differs only when both are known", () => {
     expect(versionSkew("0.4.2", "0.4.1")).toBe(true);
@@ -103,31 +103,31 @@ describe("runtimeCommand", () => {
 
 describe("bundledNode", () => {
   it("is the Node beside the packaged runtime bundle, node.exe on Windows", () => {
-    expect(bundledNode("/Applications/Relay.app/Contents/Resources", "darwin")).toBe(join("/Applications/Relay.app/Contents/Resources", "runtime", "node"));
-    expect(bundledNode("C:\\Program Files\\Relay\\resources", "win32")).toBe(join("C:\\Program Files\\Relay\\resources", "runtime", "node.exe"));
+    expect(bundledNode("/Applications/Ferryman.app/Contents/Resources", "darwin")).toBe(join("/Applications/Ferryman.app/Contents/Resources", "runtime", "node"));
+    expect(bundledNode("C:\\Program Files\\Ferryman\\resources", "win32")).toBe(join("C:\\Program Files\\Ferryman\\resources", "runtime", "node.exe"));
   });
 });
 
 describe("RuntimeSupervisor", () => {
   it("hands the child its port and token on fd 3, waits for engine.list, and stops it", async () => {
     const lines: string[] = [];
-    const supervisor = await RuntimeSupervisor.create(command, (line) => lines.push(line), { stateDir: "/tmp/caveman-state" });
+    const supervisor = await RuntimeSupervisor.create(command, (line) => lines.push(line), { stateDir: "/tmp/ferryman-state" });
     started.push(supervisor);
     expect(supervisor.endpoint.url).toMatch(/^ws:\/\/127\.0\.0\.1:\d+\/session\/v1$/);
     expect(supervisor.endpoint.token).toMatch(/^[0-9a-f]{64}$/);
     supervisor.start();
     const engines = await supervisor.waitReady(10_000);
-    expect(engines.map((e) => e.id)).toEqual(["caveman"]);
+    expect(engines.map((e) => e.id)).toEqual(["ferryman"]);
     // The token is the gate: a wrong one never gets an answer.
     const wrong = await new Promise<string>((done) => {
-      const ws = new WebSocket(supervisor.endpoint.url, ["caveman.session.v1", "base64url.bearer.d3Jvbmc"]);
+      const ws = new WebSocket(supervisor.endpoint.url, ["ferryman.session.v1", "base64url.bearer.d3Jvbmc"]);
       ws.onerror = () => done("refused");
       ws.onopen = () => done("opened");
     });
     expect(wrong).toBe("refused");
     expect(await supervisor.stop()).toEqual({ code: 0, signal: null });
     expect(lines.some((l) => l.includes("fixture runtime listening"))).toBe(true);
-    expect(lines).toContain("runtime: fixture runtime t3Home=/tmp/caveman-state");
+    expect(lines).toContain("runtime: fixture runtime t3Home=/tmp/ferryman-state");
   });
 
   it("restarts a child that dies, on the same endpoint", async () => {
@@ -169,7 +169,7 @@ describe("RuntimeSupervisor", () => {
     expect(squatter).toBeDefined();
     try {
       await new Promise((r) => setTimeout(r, 700));
-      expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["caveman"]);
+      expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["ferryman"]);
       expect(Number(new URL(supervisor.endpoint.url).port)).not.toBe(port);
       expect(supervisor.endpoint.token).toBe(before.token);
       expect(changed).toBe(1);
@@ -248,13 +248,13 @@ describe("RuntimeSupervisor", () => {
   };
 
   it("counts a runtime Node that is missing as a failed run: restarts it, reports it, asks, and starts again on retry", async () => {
-    const node = join(mkdtempSync(join(tmpdir(), "caveman-desktop-no-node-")), "runtime", "node");
+    const node = join(mkdtempSync(join(tmpdir(), "ferryman-desktop-no-node-")), "runtime", "node");
     const reasons = await unspawnable(node);
     expect(reasons[0]).toMatch(/ENOENT/);
   }, 30_000);
 
   it.skipIf(process.platform === "win32")("counts a runtime Node that cannot be run as a failed run, and asks", async () => {
-    const node = join(mkdtempSync(join(tmpdir(), "caveman-desktop-no-exec-")), "node");
+    const node = join(mkdtempSync(join(tmpdir(), "ferryman-desktop-no-exec-")), "node");
     writeFileSync(node, "#!/bin/sh\nexit 0\n", { mode: 0o644 });
     const reasons = await unspawnable(node);
     expect(reasons[0]).toMatch(/EACCES/);
@@ -277,7 +277,7 @@ describe("RuntimeSupervisor", () => {
         threw: undefined,
         uncaught: [],
         exits: 1,
-        ready: ["caveman"],
+        ready: ["ferryman"],
       });
       expect(report.lines).toContainEqual(expect.stringMatching(/^runtime: spawn failed: spawn .+ EMFILE$/));
     },
@@ -351,13 +351,13 @@ describe("RuntimeSupervisor", () => {
     const refused = new Promise<string>((done) => (message = done));
     const lines: string[] = [];
     const supervisor = await RuntimeSupervisor.create(
-      withEnv({ FIXTURE_REFUSE_DATA: "This database was last used by Relay 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72)." }),
+      withEnv({ FIXTURE_REFUSE_DATA: "This database was last used by Ferryman 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72)." }),
       (line) => lines.push(line),
       { restartMinMs: 10, onRefusedData: (text) => message(text) },
     );
     started.push(supervisor);
     supervisor.start();
-    expect(await refused).toBe("This database was last used by Relay 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72).");
+    expect(await refused).toBe("This database was last used by Ferryman 0.4.3 (migration 74); this runtime is 0.4.2 (migration 72).");
     await new Promise((r) => setTimeout(r, 200));
     expect(lines.filter((l) => l.startsWith("runtime: started"))).toHaveLength(1);
   }, 30_000);
@@ -373,7 +373,7 @@ describe("RuntimeSupervisor", () => {
       process.kill(supervisor.pid!, "SIGKILL");
       while (supervisor.pid !== undefined) await new Promise((r) => setTimeout(r, 10));
     }
-    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["caveman"]);
+    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["ferryman"]);
     expect(gaveUp).toBe(false);
   }, 60_000);
 
@@ -384,7 +384,7 @@ describe("RuntimeSupervisor", () => {
     const reported = new Promise<void>((done) => (owned = done));
     const supervisor = await RuntimeSupervisor.create(withEnv({ FIXTURE_EXIT_CODE: "78" }), (line) => lines.push(line), {
       // An owner that published nothing: there is no runtime to attach to.
-      stateDir: mkdtempSync(join(tmpdir(), "caveman-desktop-owned-")),
+      stateDir: mkdtempSync(join(tmpdir(), "ferryman-desktop-owned-")),
       onStateDirOwned: () => owned(),
     });
     started.push(supervisor);
@@ -402,7 +402,7 @@ describe("RuntimeSupervisor", () => {
     owner.start();
     await owner.waitReady(10_000);
     // What a runtime publishes once it serves: T3's server-runtime.json and its 0600 token file.
-    const base = mkdtempSync(join(tmpdir(), "caveman-desktop-attach-"));
+    const base = mkdtempSync(join(tmpdir(), "ferryman-desktop-attach-"));
     mkdirSync(join(base, "userdata"));
     const origin = owner.endpoint.url.replace(/^ws/, "http").replace(/\/session\/v1$/, "");
     writeFileSync(
@@ -421,7 +421,7 @@ describe("RuntimeSupervisor", () => {
     });
     started.push(supervisor);
     supervisor.start();
-    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["caveman"]);
+    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["ferryman"]);
     expect(supervisor.endpoint).toEqual(owner.endpoint);
     expect(refused).toBe(false);
     expect(attached).toBe(1);
@@ -434,7 +434,7 @@ describe("RuntimeSupervisor", () => {
     expect(supervisor.attachedPid).toBe(owner.pid);
     expect(await supervisor.stop()).toBeNull();
     supervisor.kill();
-    expect((await owner.waitReady(2_000)).map((e) => e.id)).toEqual(["caveman"]);
+    expect((await owner.waitReady(2_000)).map((e) => e.id)).toEqual(["ferryman"]);
   });
 
   it("starts its own runtime again once the state-dir owner it attached to exits", async () => {
@@ -442,7 +442,7 @@ describe("RuntimeSupervisor", () => {
     started.push(owner);
     owner.start();
     await owner.waitReady(10_000);
-    const base = mkdtempSync(join(tmpdir(), "caveman-desktop-takeover-"));
+    const base = mkdtempSync(join(tmpdir(), "ferryman-desktop-takeover-"));
     mkdirSync(join(base, "userdata"));
     const origin = owner.endpoint.url.replace(/^ws/, "http").replace(/\/session\/v1$/, "");
     writeFileSync(
@@ -468,7 +468,7 @@ describe("RuntimeSupervisor", () => {
     // Within a poll or two the app serves on its own endpoint again.
     const deadline = Date.now() + 10_000;
     while (supervisor.pid === undefined && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
-    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["caveman"]);
+    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["ferryman"]);
     expect(supervisor.endpoint).not.toEqual(owner.endpoint);
     expect(supervisor.attachedPid).toBeUndefined();
     expect(supervisor.pid).toBeDefined();
@@ -537,7 +537,7 @@ describe("RuntimeSupervisor", () => {
     const supervisor = await RuntimeSupervisor.create(withEnv({ FIXTURE_HANG_FIRST_UPGRADE: "1" }), () => {});
     started.push(supervisor);
     supervisor.start();
-    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["caveman"]);
+    expect((await supervisor.waitReady(10_000)).map((e) => e.id)).toEqual(["ferryman"]);
   });
 
   it("SIGKILLs a runtime that ignores SIGTERM after the grace period, and the processes it started", async () => {

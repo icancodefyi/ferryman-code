@@ -9,7 +9,7 @@ import { cleanDeviceName, deviceIdOf, publicKeyOf, toBase64url, verifyDeviceSign
 
 /** The thread id a chat on another of the person's Macs goes by (`mac:<its workspace>`). */
 export const MAC_THREAD = "mac:";
-export const AGENT_MAIL_CONTEXT = "caveman-agent-mail-v1";
+export const AGENT_MAIL_CONTEXT = "ferryman-agent-mail-v1";
 /** A sending chat's title is cut to this many characters and loses control characters. */
 export const AGENT_MAIL_TITLE_MAX = 200;
 /** The most a mail's body takes, as UTF-8. Cloud refuses more. */

@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ResourceCleanupService.ts @ ab3a3cd1.
 import { ThreadId } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, forgetCavemanThreads } from "@ferryman/provider-caveman/server";
+import { FERRYMAN_PROVIDER, forgetFerrymanThreads } from "@ferryman/provider-ferryman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -45,7 +45,7 @@ export class ResourceCleanupService extends Context.Reference<{
     attachmentIds: ReadonlyArray<string>,
   ) => Effect.Effect<void, ResourceCleanupError>;
   /**
-   * Removes what the Caveman engine keeps in the state dir (its journal, harness checkpoints and SessionStart records) for native threads
+   * Removes what the Ferryman engine keeps in the state dir (its journal, harness checkpoints and SessionStart records) for native threads
    * only deleted threads name, keeping what a live thread continues from. Every deleted thread's, not only the one
    * being deleted: a run kept for a live thread goes at the next deletion after that thread moved past it.
    */
@@ -184,10 +184,10 @@ export const layer = Layer.effect(
       cleanupEngineState: () =>
         Option.isNone(projections)
           ? Effect.void
-          : projections.value.getNativeThreadReferences(CAVEMAN_PROVIDER).pipe(
+          : projections.value.getNativeThreadReferences(FERRYMAN_PROVIDER).pipe(
               Effect.flatMap((references) =>
                 Effect.tryPromise(() =>
-                  forgetCavemanThreads(config.stateDir, nativeStateToForget(references)),
+                  forgetFerrymanThreads(config.stateDir, nativeStateToForget(references)),
                 ),
               ),
               Effect.mapError(

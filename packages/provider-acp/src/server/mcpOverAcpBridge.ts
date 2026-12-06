@@ -80,7 +80,7 @@ export interface AcpMcpOverAcpBridge {
   readonly dispose: Effect.Effect<void>;
 }
 
-/** Bridges the unstable ACP transport to Caveman Code's authenticated streamable-HTTP MCP endpoint. */
+/** Bridges the unstable ACP transport to Ferryman Code's authenticated streamable-HTTP MCP endpoint. */
 export const makeAcpMcpOverAcpBridge = Effect.fn("AcpMcpOverAcpBridge.make")(function* (
   options: AcpMcpOverAcpBridgeOptions,
 ): Effect.fn.Return<AcpMcpOverAcpBridge> {
@@ -138,7 +138,7 @@ export const makeAcpMcpOverAcpBridge = Effect.fn("AcpMcpOverAcpBridge.make")(fun
             () => response.body?.cancel().catch(() => undefined) ?? Promise.resolve(),
           );
           return yield* Effect.fail(
-            new AcpMcpOverAcpError(`Caveman Code MCP endpoint responded with HTTP ${response.status}.`),
+            new AcpMcpOverAcpError(`Ferryman Code MCP endpoint responded with HTTP ${response.status}.`),
           );
         }
         const payloads = [...(yield* Stream.runCollect(responsePayloads(response, bridgeError)))];
@@ -175,7 +175,7 @@ export const makeAcpMcpOverAcpBridge = Effect.fn("AcpMcpOverAcpBridge.make")(fun
         if (!response.ok && response.status !== 404) {
           return yield* Effect.fail(
             new AcpMcpOverAcpError(
-              `Caveman Code MCP endpoint rejected disconnect with HTTP ${response.status}.`,
+              `Ferryman Code MCP endpoint rejected disconnect with HTTP ${response.status}.`,
             ),
           );
         }
@@ -189,7 +189,7 @@ export const makeAcpMcpOverAcpBridge = Effect.fn("AcpMcpOverAcpBridge.make")(fun
   return {
     connect: (request) =>
       Effect.gen(function* () {
-        if (request.serverId !== "caveman-code") {
+        if (request.serverId !== "ferryman-code") {
           return yield* Effect.fail(
             new AcpMcpOverAcpError(`Unknown ACP MCP server "${request.serverId}".`),
           );

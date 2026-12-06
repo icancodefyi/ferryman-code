@@ -19,13 +19,13 @@ export function sourceLine(feed: FeedState | null, where: WhereView | undefined,
     case "ended":
       return `${feed.message} Reconnecting`;
     case "copy":
-      if (!where) return "Showing Caveman's copy. Reconnecting";
+      if (!where) return "Showing Ferryman's copy. Reconnecting";
       // Something was sent: it is waking now, not something sending would do.
       if (where.kind === "cloud" && (where.asleep || !where.online) && queued) return `Waking ${where.name}`;
       if (where.kind === "cloud" && where.asleep) return "Asleep. Sending wakes it.";
       if (!where.online && where.kind !== "cloud") return `${where.name} is asleep. Sending continues this chat on a Cloud computer.`;
       if (!where.online) return `${where.name} is not answering. Sending wakes it.`;
-      return `Can't reach ${where.name} right now. Showing Caveman's copy. Reconnecting`;
+      return `Can't reach ${where.name} right now. Showing Ferryman's copy. Reconnecting`;
   }
 }
 

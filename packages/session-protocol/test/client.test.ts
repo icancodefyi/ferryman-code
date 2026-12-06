@@ -35,7 +35,7 @@ const at = "2026-10-14T12:00:00.000Z";
 const session = {
   id: "s1",
   workspace_id: "w1",
-  engine: "caveman",
+  engine: "ferryman",
   state: "live",
   head: 0,
   created_at: at,
@@ -1021,7 +1021,7 @@ test("a call carrying a credential or typed text never lands in the durable outb
   };
   const calls = [
     client.call("secret.set", { request_id: "c1", repo: { path: "/w" }, secrets: [{ name: "API_TOKEN", value: secrets.project }] }),
-    client.call("engine.account.add", { request_id: "c2", engine: "caveman", provider: "anthropic", key: secrets.apiKey }),
+    client.call("engine.account.add", { request_id: "c2", engine: "ferryman", provider: "anthropic", key: secrets.apiKey }),
     client.call("credential.grant", { request_id: "c3", marketplace: "personal", name: "github", value: secrets.grant }),
     client.call("cloud.enroll", { request_id: "c4", cloud_url: "https://cloud.test", token: secrets.enroll }),
     client.call("web.keys.set", { request_id: "c5", provider: "brave", key: secrets.webKey }),

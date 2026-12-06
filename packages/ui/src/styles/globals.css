@@ -28,7 +28,7 @@
 
 
 /*
-  Caveman Cloud design tokens — "dark instrument deck."
+  Ferryman Cloud design tokens — "dark instrument deck."
   A cool, near-black onyx canvas (Linear-grade) with a single rationed accent:
   savings-green. Green is BOTH the primary action color and the savings/positive
   semantic — money is the action. Everything else lives in a tight cool-gray
@@ -1007,7 +1007,7 @@
 }
 
 
-/* Ask Caveman: the live turn.
+/* Ask Ferryman: the live turn.
  * A label that shimmers while the agent works, and a chart that draws in from
  * the left when its JSON has landed. Both collapse to static under reduced
  * motion: the wait is still shown, just not animated. */

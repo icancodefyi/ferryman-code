@@ -43,7 +43,7 @@ const workspace = (id: string, title: string, over: Partial<Workspace> = {}): Wo
     engine: "claude-agent",
     repo: { url: "https://github.com/acme/web" },
     base_ref: "main",
-    branch: `caveman/${id}`,
+    branch: `ferryman/${id}`,
     created_at: at(0),
     updated_at: at(600),
     computer: CLOUD,
@@ -140,7 +140,7 @@ const ITEMS: TranscriptItem[] = [
   say("ack-2", 405, "The appearance page stopped before its tests ran; it is back in the queue."),
   end("end-3", 406),
   made("done", 900, {
-    text: "[Relay] Your builders have finished. (the lead's instructions)",
+    text: "[Ferryman] Your builders have finished. (the lead's instructions)",
     generated: { shown: "Builders finished" },
     builders_result: RESULT,
   }),
@@ -274,10 +274,10 @@ function Page() {
           items={ITEMS}
           engine="claude-agent"
           engineLabel="Claude Agent"
-          engineIsCaveman={false}
+          engineIsFerryman={false}
           running={false}
           onAnswer={() => {}}
-          cavemanVersion={null}
+          ferrymanVersion={null}
         />
       </Conversation>
     </>
@@ -330,7 +330,7 @@ const SAYS: Record<string, ReadonlyArray<string>> = {
   "changes-loaded": ["Keys.tsx", "rows.tsx"],
 };
 const NEVER: Record<string, ReadonlyArray<string>> = {
-  result: ["[Builder", "[Relay]", "(what the lead is told", "the lead's instructions"],
+  result: ["[Builder", "[Ferryman]", "(what the lead is told", "the lead's instructions"],
   builders: ["Builders", "Subagents"],
   filtered: ["Port the account page", "Port the theme page", "builders"],
   "changes-waking": ["Couldn't load the changes", "Retry", "asleep"],

@@ -11,4 +11,4 @@ export const browserApiCorsAllowedHeaders = [
 ] as const;
 
 /** Origins of the Electron renderer, packaged and dev. */
-export const DESKTOP_RENDERER_ORIGINS = ["caveman-code://app"] as const;
+export const DESKTOP_RENDERER_ORIGINS = ["ferryman-code://app"] as const;

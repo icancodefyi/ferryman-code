@@ -1,4 +1,4 @@
-// Agent mail between a person's Macs in Caveman Cloud (Caveman Cloud Caveman Cloud API): a
+// Agent mail between a person's Macs in Ferryman Cloud (Ferryman Cloud Ferryman Cloud API): a
 // chat here mails a chat on another of the person's Macs (`mac:<its workspace>`), and this Mac takes the mail its own
 // chats get, on channel "mac", numbered per receiving chat. Cloud takes the organization, computer and person from the
 // runtime's token, and carries each mail as the sending Mac's agents key signed it (session-protocol macMail.ts).

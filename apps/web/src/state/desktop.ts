@@ -46,15 +46,15 @@ export type FunnelStep =
   | "offer_gift_open";
 
 /** One onboarding funnel step; the desktop sends each once per install and ignores names it does not know. */
-export const funnelStep = (name: FunnelStep): void => window.cavemanDesktop?.telemetry?.step(name);
+export const funnelStep = (name: FunnelStep): void => window.ferrymanDesktop?.telemetry?.step(name);
 
 /** Counts one page crash by its error's name alone (TypeError, …); the desktop logs nothing else of it. */
 export const countPageCrash = (error: unknown): void =>
-  window.cavemanDesktop?.telemetry?.crash(error instanceof Error ? error.name : "NonError");
+  window.ferrymanDesktop?.telemetry?.crash(error instanceof Error ? error.name : "NonError");
 
 /** Counts uncaught page errors (countPageCrash). */
 export function reportPageErrors(): void {
-  if (!window.cavemanDesktop?.telemetry) return;
+  if (!window.ferrymanDesktop?.telemetry) return;
   window.addEventListener("error", (event) => countPageCrash(event.error));
   window.addEventListener("unhandledrejection", (event) => countPageCrash(event.reason));
 }
@@ -64,7 +64,7 @@ export function reportPageErrors(): void {
  * window keeps it running), so a ready update would otherwise wait in Settings > General for days.
  */
 export function useUpdateReady(): string | null {
-  const updates = window.cavemanDesktop?.updates;
+  const updates = window.ferrymanDesktop?.updates;
   const [next, setNext] = useState<string | null>(null);
   useEffect(() => {
     if (!updates) return;

@@ -13,7 +13,7 @@ export interface StoredProfile extends ChiefProfile {
   readonly removed_at?: string;
 }
 
-export const DEFAULT_AVATAR: ChiefAvatar = { character: "caveman", tone: "medium-light" };
+export const DEFAULT_AVATAR: ChiefAvatar = { character: "ferryman", tone: "medium-light" };
 
 const STANDING = "- (Anything it should always keep in mind.)";
 const CREW = "- (Goes to every chat it starts.)";

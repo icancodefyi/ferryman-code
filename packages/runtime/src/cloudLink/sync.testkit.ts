@@ -1,4 +1,4 @@
-// Sync end to end against the test Cloud (Caveman Cloud the spec, CONTRACT §1-§3): This Mac with sync on copies every
+// Sync end to end against the test Cloud (Ferryman Cloud the spec, CONTRACT §1-§3): This Mac with sync on copies every
 // engine's chat to Cloud as it runs and keeps its summary; a crash after a turn and before its upload catches up at the
 // next start; an upload that fails is tried again and never dropped; a turn past Cloud's 8 MiB segment cap copies as
 // several segments and later turns keep copying; a journal that lost its tail here is rebuilt from Cloud's copy under a
@@ -44,12 +44,12 @@ export const grabbing = () => {
   return { box, layer };
 };
 
-/** This Mac, enrolled with the test Cloud, sync on. `alsoAs`: engines the stand-in CLI also serves (the Chief's Caveman engine). */
+/** This Mac, enrolled with the test Cloud, sync on. `alsoAs`: engines the stand-in CLI also serves (the Chief's Ferryman engine). */
 export async function syncedMac(
   cloud: Awaited<ReturnType<typeof startTestCloud>>,
   config: Awaited<ReturnType<typeof makeConfig>>,
   provide?: Layer.Layer<any, never, any>,
-  alsoAs?: ReadonlyArray<"caveman">,
+  alsoAs?: ReadonlyArray<"ferryman">,
 ) {
   const runtime = await startRuntime(config, "fake-claude", undefined, {
     ...(provide ? { provide } : {}),
@@ -59,18 +59,18 @@ export async function syncedMac(
   return { runtime, client, close: async () => (client.close(), await runtime.close()) };
 }
 
-/** The Caveman engine's key store, for a runtime whose stand-in claude also serves the `caveman` instance (the Chief's). */
+/** The Ferryman engine's key store, for a runtime whose stand-in claude also serves the `ferryman` instance (the Chief's). */
 export const keyStore = () => TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer));
 
 /**
- * The person's own Chief on This Mac, on the Caveman engine and a key of theirs: a project's default Chief, made by
+ * The person's own Chief on This Mac, on the Ferryman engine and a key of theirs: a project's default Chief, made by
  * chief.get, with its profile. A chat merely marked as a Chief is no Chief (a removed one's thread), and its turn never
  * starts.
  */
 export async function homeChief(mac: Awaited<ReturnType<typeof syncedMac>>) {
   await mac.client.call("engine.account.add", {
     request_id: "chief-key",
-    engine: "caveman",
+    engine: "ferryman",
     provider: "anthropic",
     key: "sk-" + "ant-lid-test-0123456789abcdef",
   });

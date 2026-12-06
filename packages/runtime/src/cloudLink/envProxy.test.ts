@@ -18,13 +18,13 @@ afterEach(async () => {
 });
 
 test("proxyFor: HTTPS_PROXY for wss and https, HTTP_PROXY for ws, and NO_PROXY by host, suffix or port", () => {
-  const env = { HTTPS_PROXY: "http://egress.caveman.svc:3128", HTTP_PROXY: "http://plain:3128", NO_PROXY: "127.0.0.1,localhost,.internal.example,api.example.com:8443" };
-  expect(proxyFor(new URL("wss://app.caveman.so/relay/v1"), env)?.host).toBe("egress.caveman.svc:3128");
+  const env = { HTTPS_PROXY: "http://egress.ferryman.svc:3128", HTTP_PROXY: "http://plain:3128", NO_PROXY: "127.0.0.1,localhost,.internal.example,api.example.com:8443" };
+  expect(proxyFor(new URL("wss://app.caveman.so/relay/v1"), env)?.host).toBe("egress.ferryman.svc:3128");
   expect(proxyFor(new URL("ws://app.caveman.so/relay/v1"), env)?.host).toBe("plain:3128");
   expect(proxyFor(new URL("ws://127.0.0.1:4000/relay/v1"), env)).toBeUndefined();
   expect(proxyFor(new URL("https://db.internal.example/x"), env)).toBeUndefined();
   expect(proxyFor(new URL("https://api.example.com:8443/x"), env)).toBeUndefined();
-  expect(proxyFor(new URL("https://api.example.com/x"), env)?.host).toBe("egress.caveman.svc:3128");
+  expect(proxyFor(new URL("https://api.example.com/x"), env)?.host).toBe("egress.ferryman.svc:3128");
   expect(proxyFor(new URL("wss://app.caveman.so/relay/v1"), {})).toBeUndefined();
 });
 
@@ -99,9 +99,9 @@ test("a tunnel the egress proxy never answers, or answers and then goes silent o
       });
       request.end();
     });
-  expect(await dial(silent, "http://relay.caveman.test:8080/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
-  expect(await dial(silent, "https://relay.caveman.test/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
-  expect(await dial(opens, "https://relay.caveman.test/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
+  expect(await dial(silent, "http://relay.ferryman.test:8080/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
+  expect(await dial(silent, "https://relay.ferryman.test/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
+  expect(await dial(opens, "https://relay.ferryman.test/relay/v1")).toBe("the egress proxy did not answer within 0.3 s after <2 s");
 });
 
 // A test-only self-signed certificate for 127.0.0.1 (outboundHttp.test.ts's), not a secret.
@@ -164,7 +164,7 @@ test("an https:// egress proxy that names no port is dialled on 443, an http:// 
     return Reflect.apply(connect, this, args) as net.Socket;
   });
   cleanups.push(() => spy.mockRestore());
-  const target = new URL("wss://relay.caveman.test/relay/v1/runtime");
+  const target = new URL("wss://relay.ferryman.test/relay/v1/runtime");
   for (const proxy of ["https://proxy.corp.invalid", "http://proxy.corp.invalid"])
     await new Promise<void>((resolve) => {
       const request = https.request({ host: target.hostname, port: 443, path: "/", agent: tunnelAgent(new URL(proxy), target, { timeoutMs: 2_000 }) });

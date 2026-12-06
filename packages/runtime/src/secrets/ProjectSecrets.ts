@@ -3,7 +3,7 @@
  * pasted, imported or typed into a secret card. They belong to the
  * repository, not to this computer: every method is keyed by the repository
  * key (`repositoryKey`: `host/owner/name` from the checkout's origin, the key
- * Caveman Cloud stores them under, or `local:<realpath>` without one), so a
+ * Ferryman Cloud stores them under, or `local:<realpath>` without one), so a
  * session that moves between computers finds the same names.
  *
  * Values go in through `set` and come out only through `resolve`, which the
@@ -71,7 +71,7 @@ export class ProjectSecrets extends Context.Service<
     readonly scrubber: Effect.Effect<Scrubber>;
     readonly changes: Stream.Stream<SecretsChanged>;
   }
->()("caveman/secrets/ProjectSecrets") {}
+>()("ferryman/secrets/ProjectSecrets") {}
 
 /**
  * The environment variable an agent's request_secret label names: the label

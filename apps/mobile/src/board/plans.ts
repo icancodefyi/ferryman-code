@@ -212,7 +212,7 @@ const DIRECTIONS: Record<string, readonly { ack: string; line: string; steps: St
       line: "Removing legacy_backoff",
       steps: [step("edit", "Removed legacy_backoff", "−46"), step("run", "Ran the relay tests", "go test ./relay  63/63 passed")],
       moment: change(
-        "Relay rate limits are in",
+        "Ferryman rate limits are in",
         "relay-token-bucket",
         "63 tests pass",
         [
@@ -228,7 +228,7 @@ const DIRECTIONS: Record<string, readonly { ack: string; line: string; steps: St
       line: "Turning legacy_backoff off by default",
       steps: [step("edit", "Turned legacy_backoff off by default", "+4 −2"), step("run", "Ran the relay tests", "go test ./relay  64/64 passed")],
       moment: change(
-        "Relay rate limits are in",
+        "Ferryman rate limits are in",
         "relay-token-bucket",
         "64 tests pass",
         [
@@ -241,7 +241,7 @@ const DIRECTIONS: Record<string, readonly { ack: string; line: string; steps: St
     },
   ],
   "launch-email": [0, 1, 2].map((i) => {
-    const subject = ["Your agents, in your pocket", "Answer your agents from anywhere", "Caveman Code is on your phone"][i]!;
+    const subject = ["Your agents, in your pocket", "Answer your agents from anywhere", "Ferryman Code is on your phone"][i]!;
     return {
       ack: `“${subject}” it is.`,
       line: "Sending a test email",

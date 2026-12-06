@@ -2080,8 +2080,8 @@ it.effect(
       yield* fileSystem.writeFileString(path.join(cwd, "model.bin"), "the person's weights\n");
       const before = snapshotTree(cwd);
       for (const filter of [
-        ["filter.lfs.clean=caveman-no-such-git-lfs clean -- %f"],
-        ["filter.lfs.process=caveman-no-such-git-lfs filter-process"],
+        ["filter.lfs.clean=ferryman-no-such-git-lfs clean -- %f"],
+        ["filter.lfs.process=ferryman-no-such-git-lfs filter-process"],
       ]) {
         yield* runGit(root, ["config", "filter.lfs.required", "true"]);
         const [key, value] = filter[0]!.split(/=(.*)/s) as [string, string];
@@ -2093,7 +2093,7 @@ it.effect(
             ),
           ),
           "Git could not run a filter this repository needs, such as Git LFS, to compare the files restoring " +
-            "would write over with this checkpoint's. Install it where Caveman Code runs git, then restore again.",
+            "would write over with this checkpoint's. Install it where Ferryman Code runs git, then restore again.",
           key,
         );
         yield* runGit(root, ["config", "--unset", key]);

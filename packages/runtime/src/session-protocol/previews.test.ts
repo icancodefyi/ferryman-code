@@ -235,7 +235,7 @@ describe.runIf(posix)("on real processes", () => {
     const servers = makePreviewServers({ stateDir: path.join(root, "state-d") });
     const cwd = worktree("delta");
     const port = await freePort();
-    const announce = `echo CAVEMAN_PREVIEW_URL=http://localhost:{port}/?token=abc; PORT={port} node server.js`;
+    const announce = `echo FERRYMAN_PREVIEW_URL=http://localhost:{port}/?token=abc; PORT={port} node server.js`;
     const opened = await servers.open({
       workspaceId: "w-d",
       cwd,

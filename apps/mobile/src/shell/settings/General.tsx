@@ -1,6 +1,6 @@
 // Settings > General (apps/web/src/routes/settings/General.tsx): how new chats start (their permissions, and each
 // engine's model at the effort and speed it starts on), when a chat goes to the inbox's Done shelf by itself and when
-// it is archived, and Caveman's credit on commits. The desktop's Notifications card has its own section here.
+// it is archived, and Ferryman's credit on commits. The desktop's Notifications card has its own section here.
 //
 // A model row opens the app's model picker on that engine's models alone, as the desktop's NewChatModelPicker opens
 // the composer's: a pick is the model new chats there start on, and its slider and bolt set where that model starts.
@@ -91,15 +91,15 @@ export function GeneralSettings({ description }: { description: string }) {
 
       <Card title="Git">
         <SettingRow
-          label="Credit Caveman on commits and pull requests"
+          label="Credit Ferryman on commits and pull requests"
           description={
             <Text style={t.small}>
-              Commits engines make get <Text style={{ fontFamily: mono, fontSize: 12, color: c.soft }}>Co-Authored-By: Caveman</Text>, and pull requests get "Made with Caveman Code". Commits you make
+              Commits engines make get <Text style={{ fontFamily: mono, fontSize: 12, color: c.soft }}>Co-Authored-By: Ferryman</Text>, and pull requests get "Made with Ferryman Code". Commits you make
               yourself stay as they are.
             </Text>
           }
         >
-          <Toggle label="Credit Caveman on commits and pull requests" value={s.git_co_author} onChange={(git_co_author) => save({ git_co_author })} />
+          <Toggle label="Credit Ferryman on commits and pull requests" value={s.git_co_author} onChange={(git_co_author) => save({ git_co_author })} />
         </SettingRow>
       </Card>
     </Page>

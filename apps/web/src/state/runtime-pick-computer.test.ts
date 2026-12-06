@@ -152,26 +152,26 @@ const B = computer("rt-B", "web-box");
 const settingsOf = (theme: string, favorite_models: string[]) =>
   ({
     theme,
-    default_engine: "caveman",
+    default_engine: "ferryman",
     default_computer_id: "this-mac",
     engines: {},
     notifications: { needs_input: true, turn_done: true },
     favorite_models,
   }) as unknown as Settings;
-const A_SETTINGS = settingsOf("dark", ["caveman/a-model"]);
-const B_SETTINGS = settingsOf("light", ["caveman/b-model"]);
+const A_SETTINGS = settingsOf("dark", ["ferryman/a-model"]);
+const B_SETTINGS = settingsOf("light", ["ferryman/b-model"]);
 
 let unmount: (() => Promise<void>) | null = null;
 beforeEach(() => {
   dom.localStorage.clear();
   computers.state.set("rt-A", {
     settings: structuredClone(A_SETTINGS) as never,
-    engines: [{ id: "caveman", label: "Caveman on api-box" }],
+    engines: [{ id: "ferryman", label: "Ferryman on api-box" }],
     projects: [{ id: "p-a", name: "api" }],
   });
   computers.state.set("rt-B", {
     settings: structuredClone(B_SETTINGS) as never,
-    engines: [{ id: "caveman", label: "Caveman on web-box" }],
+    engines: [{ id: "ferryman", label: "Ferryman on web-box" }],
     projects: [{ id: "p-b", name: "web" }],
   });
   computers.slow.clear();
@@ -221,7 +221,7 @@ test("while a computer picked in place connects, nothing on screen is the last c
   });
   await settle();
   expect(now().settings).toEqual(B_SETTINGS);
-  expect(now().engines).toEqual([{ id: "caveman", label: "Caveman on web-box" }]);
+  expect(now().engines).toEqual([{ id: "ferryman", label: "Ferryman on web-box" }]);
 });
 
 test("a save still out on the last computer when another is picked does not hold back the new computer's Settings", async () => {
@@ -231,7 +231,7 @@ test("a save still out on the last computer when another is picked does not hold
   let saving!: Promise<string>;
   await act(async () => {
     saving = now().saveSettings!({
-      favorite_models: [...now().settings!.favorite_models!, "caveman/another"],
+      favorite_models: [...now().settings!.favorite_models!, "ferryman/another"],
     } as never).then(
       () => "saved",
       (e: unknown) => (e as Error).message,
@@ -264,7 +264,7 @@ test("a save still out on the last computer when another is picked says nothing 
   let saving!: Promise<void>;
   await act(async () => {
     saving = saveFromSettings({
-      favorite_models: [...now().settings!.favorite_models!, "caveman/another"],
+      favorite_models: [...now().settings!.favorite_models!, "ferryman/another"],
     } as never);
   });
   computers.holdSaves = false;

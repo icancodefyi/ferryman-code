@@ -1,9 +1,9 @@
-// A person's settings across two computers against a REAL Caveman Cloud (control-api, Postgres, Valkey; the spec):
+// A person's settings across two computers against a REAL Ferryman Cloud (control-api, Postgres, Valkey; the spec):
 // both runtimes enroll as the person, run the settings loop, and a choice made on one, a Chief's limit included,
 // reaches the other through Cloud's wait in well under a second; a computer that starts with only defaults takes
 // the person's choices and seeds nothing.
 //
-// Skipped unless CAVEMAN_E2E_CLOUD_URL names a Cloud and CAVEMAN_E2E_EMAIL / CAVEMAN_E2E_PASSWORD sign a person in
+// Skipped unless FERRYMAN_E2E_CLOUD_URL names a Cloud and FERRYMAN_E2E_EMAIL / FERRYMAN_E2E_PASSWORD sign a person in
 // there (legacy auth: a local stack's seeded owner), as realCloud.e2e.test.ts.
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -17,9 +17,9 @@ import { afterEach, expect, test } from "vitest";
 import { enroll } from "./identity.ts";
 import { makeSettingsSync } from "./personSettings.ts";
 
-const CLOUD = process.env.CAVEMAN_E2E_CLOUD_URL;
-const EMAIL = process.env.CAVEMAN_E2E_EMAIL;
-const PASSWORD = process.env.CAVEMAN_E2E_PASSWORD;
+const CLOUD = process.env.FERRYMAN_E2E_CLOUD_URL;
+const EMAIL = process.env.FERRYMAN_E2E_EMAIL;
+const PASSWORD = process.env.FERRYMAN_E2E_PASSWORD;
 
 const DEFAULTS = { default_engine: "claude-agent", default_computer_id: "this-mac", engines: {}, theme: "system", notifications: { needs_input: true, turn_done: true }, git_co_author: true } as Settings;
 

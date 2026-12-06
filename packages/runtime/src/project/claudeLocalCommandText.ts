@@ -1,4 +1,4 @@
-// Relay: Claude Code writes its own slash commands into the session file as user messages ("/model", "Set model to X",
+// Ferryman: Claude Code writes its own slash commands into the session file as user messages ("/model", "Set model to X",
 // "/clear" and their output). They are the CLI talking about itself, not part of the conversation, so imports and syncs
 // leave them out.
 const WRAPPERS = ["<command-name>", "<command-message>", "<command-args>", "<local-command-stdout>", "<local-command-stderr>", "<local-command-caveat>"];

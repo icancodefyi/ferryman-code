@@ -92,11 +92,11 @@ const codex = (auth: Auth = signedIn([own], "available")) =>
     AUTO,
     { id: "gpt-5-5", label: "GPT-5.5", efforts: ["low", "medium", "high"] },
   ]);
-const caveman = (auth: Auth = { state: "api_key", accounts: [] }) =>
-  engine("caveman", "Caveman", auth, [
+const ferryman = (auth: Auth = { state: "api_key", accounts: [] }) =>
+  engine("ferryman", "Ferryman", auth, [
     AUTO,
     { id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", efforts: ["low", "high"] },
-    { id: "caveman/moonshot/kimi-k3", label: "Kimi K3", efforts: [] },
+    { id: "ferryman/moonshot/kimi-k3", label: "Kimi K3", efforts: [] },
   ]);
 
 describe("what a computer offers", () => {
@@ -147,13 +147,13 @@ describe("what a computer offers", () => {
     expect(only).not.toHaveProperty("defaultModel");
   });
 
-  it("puts a Caveman engine model under whose key it runs on, and leaves out an agent the board cannot hold a chat on", () => {
-    const [mine] = catalogOf([caveman(), engine("muse", "Muse", signedIn())]);
-    expect(mine!.id).toBe("caveman");
+  it("puts a Ferryman engine model under whose key it runs on, and leaves out an agent the board cannot hold a chat on", () => {
+    const [mine] = catalogOf([ferryman(), engine("muse", "Muse", signedIn())]);
+    expect(mine!.id).toBe("ferryman");
     expect(mine!.models.map((m) => [m.label, m.source])).toEqual([
       ["Auto", undefined],
       ["Claude Opus 5.5", "Anthropic"],
-      ["Kimi K3", "Caveman credits"],
+      ["Kimi K3", "Ferryman credits"],
     ]);
   });
 
@@ -165,7 +165,7 @@ describe("what a computer offers", () => {
 });
 
 describe("what a chat in Cloud still needs, read from a Mac's list", () => {
-  it("is nothing where a plan or key kept by Caveman works there, or will again by itself", () => {
+  it("is nothing where a plan or key kept by Ferryman works there, or will again by itself", () => {
     expect(cloudNeed(claude(signedIn([plan("claude_plan")], "available")), NOW)).toBeNull();
     expect(
       cloudNeed(
@@ -178,8 +178,8 @@ describe("what a chat in Cloud still needs, read from a Mac's list", () => {
         NOW,
       ),
     ).toBeNull();
-    // The Caveman engine runs in Cloud on the Caveman plan; before plans connected once, nothing is asked.
-    expect(cloudNeed(caveman(), NOW)).toBeNull();
+    // The Ferryman engine runs in Cloud on the Ferryman plan; before plans connected once, nothing is asked.
+    expect(cloudNeed(ferryman(), NOW)).toBeNull();
     expect(cloudNeed(claude(signedIn([own])), NOW)).toBeNull();
     expect(cloudNeed(undefined, NOW)).toBeNull();
   });
@@ -220,7 +220,7 @@ describe("what a chat in Cloud still needs, read from a Mac's list", () => {
     });
     expect(cloudNeed(engine("cursor", "Cursor", signedIn()), NOW)).toEqual({
       kind: "unsupported",
-      line: "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Caveman.",
+      line: "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.",
     });
   });
 });
@@ -228,14 +228,14 @@ describe("what a chat in Cloud still needs, read from a Mac's list", () => {
 describe("what Cloud would run, read from a Mac's list", () => {
   it("lists the agents Cloud runs that need nothing more there, without the Mac's own router for Claude Agent and Codex", () => {
     const mac = [
-      caveman(),
+      ferryman(),
       claude(signedIn([plan("claude_plan")], "available")),
       codex(signedIn([own], "available")),
       engine("cursor", "Cursor", signedIn()),
     ];
     const read = cloudFromMac(mac, NOW);
-    expect(read.engines.map((e) => e.id)).toEqual(["caveman", "claude-agent"]);
-    // Auto is the Caveman engine's own in Cloud; a Cloud computer does not run it for Claude Agent.
+    expect(read.engines.map((e) => e.id)).toEqual(["ferryman", "claude-agent"]);
+    // Auto is the Ferryman engine's own in Cloud; a Cloud computer does not run it for Claude Agent.
     expect(read.engines[0]!.models.map((m) => m.id)).toContain("auto");
     expect(read.engines[1]!.models.map((m) => m.id)).toEqual([
       "claude-opus-5-5",
@@ -252,10 +252,10 @@ describe("what Cloud would run, read from a Mac's list", () => {
     expect(cloudFromMac(mac, NOW)).toBe(read);
   });
 
-  it("offers the Caveman engine by name where the Mac does not run it: Cloud runs it on the Caveman plan", () => {
+  it("offers the Ferryman engine by name where the Mac does not run it: Cloud runs it on the Ferryman plan", () => {
     const read = cloudFromMac([claude(signedIn([own], "off"))], NOW);
     expect(read.engines).toEqual([
-      { id: "caveman", label: "Caveman", models: [{ id: "", label: "Caveman", efforts: [] }] },
+      { id: "ferryman", label: "Ferryman", models: [{ id: "", label: "Ferryman", efforts: [] }] },
     ]);
     expect(read.missing).toEqual([
       {
@@ -384,7 +384,7 @@ describe("what a picker lists for a place", () => {
       missing: [],
     });
     expect(CLOUD_BY_NAME.map((e) => [e.label, e.models.map((m) => m.id)])).toEqual([
-      ["Caveman", [""]],
+      ["Ferryman", [""]],
       ["Claude Agent", [""]],
       ["Codex", [""]],
     ]);
@@ -423,15 +423,15 @@ describe("a new chat's pick, settled on its place", () => {
   });
 
   it("takes the first agent the place does run where it lacks the one wanted: never one it lacks", () => {
-    // The phone's own default is the Caveman engine, which this Mac does not run.
-    expect(settlePick(offer, { engine: "caveman", model: "auto" })).toEqual({
+    // The phone's own default is the Ferryman engine, which this Mac does not run.
+    expect(settlePick(offer, { engine: "ferryman", model: "auto" })).toEqual({
       engine: "claude-agent",
       model: "claude-opus-5-5",
     });
     expect(
-      settlePick(catalogOf([codex(), caveman()]), { engine: "cursor", model: "composer-2" }),
-    ).toEqual({ engine: "caveman", model: "auto" });
+      settlePick(catalogOf([codex(), ferryman()]), { engine: "cursor", model: "composer-2" }),
+    ).toEqual({ engine: "ferryman", model: "auto" });
     expect(settlePick(offer, null)).toEqual({ engine: "claude-agent", model: "claude-opus-5-5" });
-    expect(settlePick([], { engine: "caveman", model: "auto" })).toBeNull();
+    expect(settlePick([], { engine: "ferryman", model: "auto" })).toBeNull();
   });
 });

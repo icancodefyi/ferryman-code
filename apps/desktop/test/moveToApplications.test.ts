@@ -18,7 +18,7 @@ import {
 } from "../src/moveToApplications.ts";
 
 const offer = { platform: "darwin" as const, packaged: true, smoke: false, inApplications: false, version: "0.1.0", record: {} };
-const APP = "/Volumes/Relay/Relay.app";
+const APP = "/Volumes/Ferryman/Ferryman.app";
 
 describe("move to Applications", () => {
   it("asks a packaged Mac app outside Applications, once per version, never in development, the smoke test or elsewhere", () => {
@@ -33,24 +33,24 @@ describe("move to Applications", () => {
   });
 
   it("asks in the words of the spec, Move and Reopen first", () => {
-    expect(MOVE_QUESTION.message).toBe("Move Relay to Applications?");
+    expect(MOVE_QUESTION.message).toBe("Move Ferryman to Applications?");
     expect(MOVE_QUESTION.detail).toBe("It's running from the installer, where it can't update itself. Moving it takes a second, then it reopens.");
     expect(MOVE_QUESTION.buttons).toEqual(["Move and Reopen", "Not Now"]);
     expect([MOVE_QUESTION.defaultId, MOVE_QUESTION.cancelId]).toEqual([0, 1]);
   });
 
   it("finds the bundle and the volume it runs from", () => {
-    expect(bundleOf(`${APP}/Contents/MacOS/Relay`)).toBe(APP);
-    expect(volumeOf(APP)).toBe("/Volumes/Relay");
-    expect(volumeOf("/Volumes/Relay 1/Relay.app")).toBe("/Volumes/Relay 1");
-    expect(volumeOf("/Users/me/Downloads/Relay.app")).toBeNull();
+    expect(bundleOf(`${APP}/Contents/MacOS/Ferryman`)).toBe(APP);
+    expect(volumeOf(APP)).toBe("/Volumes/Ferryman");
+    expect(volumeOf("/Volumes/Ferryman 1/Ferryman.app")).toBe("/Volumes/Ferryman 1");
+    expect(volumeOf("/Users/me/Downloads/Ferryman.app")).toBeNull();
     expect(volumeOf("/Volumes")).toBeNull();
-    expect(volumeOf("/Volumes/../Users/me/Relay.app")).toBeNull();
+    expect(volumeOf("/Volumes/../Users/me/Ferryman.app")).toBeNull();
   });
 
-  it("ejects the installer it moved from, once in Applications, only while that volume is a disk image with Relay on it", () => {
-    const eject = { inApplications: true, record: { movedFrom: APP }, diskImageMounts: ["/Volumes/Relay"], bundleIdOnVolume: "so.caveman.code", bundleId: "so.caveman.code" };
-    expect(installerToEject(eject)).toBe("/Volumes/Relay");
+  it("ejects the installer it moved from, once in Applications, only while that volume is a disk image with Ferryman on it", () => {
+    const eject = { inApplications: true, record: { movedFrom: APP }, diskImageMounts: ["/Volumes/Ferryman"], bundleIdOnVolume: "so.ferryman.code", bundleId: "so.ferryman.code" };
+    expect(installerToEject(eject)).toBe("/Volumes/Ferryman");
     // Still outside Applications (Not Now, or the move failed): the installer stays.
     expect(installerToEject({ ...eject, inApplications: false })).toBeNull();
     // Already ejected (Electron's own detach, or the person), or an external drive rather than a disk image.
@@ -59,23 +59,23 @@ describe("move to Applications", () => {
     expect(installerToEject({ ...eject, bundleIdOnVolume: "com.example.other" })).toBeNull();
     expect(installerToEject({ ...eject, bundleIdOnVolume: null })).toBeNull();
     // Moved from Downloads: Electron trashed the original; nothing to eject.
-    expect(installerToEject({ ...eject, record: { movedFrom: "/Users/me/Downloads/Relay.app" } })).toBeNull();
+    expect(installerToEject({ ...eject, record: { movedFrom: "/Users/me/Downloads/Ferryman.app" } })).toBeNull();
     expect(installerToEject({ ...eject, record: {} })).toBeNull();
   });
 
   it("reads hdiutil's mount points and an Info.plist's strings", () => {
     const info = `<?xml version="1.0"?><plist version="1.0"><dict><key>images</key><array><dict>
-      <key>image-path</key><string>/Users/me/Downloads/Caveman-Code-arm64.dmg</string>
+      <key>image-path</key><string>/Users/me/Downloads/Ferryman-Code-arm64.dmg</string>
       <key>system-entities</key><array>
         <dict><key>content-hint</key><string>GUID_partition_scheme</string><key>dev-entry</key><string>/dev/disk8</string></dict>
         <dict><key>content-hint</key><string>Apple_HFS</string><key>dev-entry</key><string>/dev/disk8s1</string>
-          <key>mount-point</key><string>/Volumes/Relay</string></dict>
+          <key>mount-point</key><string>/Volumes/Ferryman</string></dict>
       </array></dict><dict><key>mount-point</key>
       <string>/Volumes/R&amp;D</string></dict></array></dict></plist>`;
-    expect(diskImageMounts(info)).toEqual(["/Volumes/Relay", "/Volumes/R&D"]);
+    expect(diskImageMounts(info)).toEqual(["/Volumes/Ferryman", "/Volumes/R&D"]);
     expect(diskImageMounts("")).toEqual([]);
-    const plist = "<dict><key>CFBundleIdentifier</key>\n\t<string>so.caveman.code</string><key>CFBundleShortVersionString</key><string>0.1.0-beta.1</string></dict>";
-    expect(plistString(plist, "CFBundleIdentifier")).toBe("so.caveman.code");
+    const plist = "<dict><key>CFBundleIdentifier</key>\n\t<string>so.ferryman.code</string><key>CFBundleShortVersionString</key><string>0.1.0-beta.1</string></dict>";
+    expect(plistString(plist, "CFBundleIdentifier")).toBe("so.ferryman.code");
     expect(plistString(plist, "CFBundleShortVersionString")).toBe("0.1.0-beta.1");
     expect(plistString(plist, "CFBundleName")).toBeNull();
   });
@@ -87,8 +87,8 @@ describe("move to Applications", () => {
     expect(conflictOf("exists", "0.2.0", "0.1.1")).toBe("newer");
     expect(conflictOf("existsAndRunning", "0.1.0", "0.1.1")).toBe("running");
     expect(conflictMessage("replace", "0.1.0", "0.1.1")).toBeNull();
-    expect(conflictMessage("running", "0.1.0", "0.1.1")?.message).toBe("Relay is already open from Applications.");
-    expect(conflictMessage("newer", "0.2.0", "0.1.1")?.detail).toBe("Applications has 0.2.0; this installer has 0.1.1. Open Relay from Applications instead.");
+    expect(conflictMessage("running", "0.1.0", "0.1.1")?.message).toBe("Ferryman is already open from Applications.");
+    expect(conflictMessage("newer", "0.2.0", "0.1.1")?.detail).toBe("Applications has 0.2.0; this installer has 0.1.1. Open Ferryman from Applications instead.");
   });
 
   it("orders versions as semver does", () => {
@@ -100,7 +100,7 @@ describe("move to Applications", () => {
   });
 
   it("keeps the record in a small JSON, and removes the file when it is empty", () => {
-    const file = join(mkdtempSync(join(tmpdir(), "caveman-move-")), "move-to-applications.json");
+    const file = join(mkdtempSync(join(tmpdir(), "ferryman-move-")), "move-to-applications.json");
     expect(readMoveRecord(file)).toEqual({});
     writeFileSync(file, "{");
     expect(readMoveRecord(file)).toEqual({});

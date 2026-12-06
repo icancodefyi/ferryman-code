@@ -70,7 +70,7 @@ export function useSpawnAgent(detail: PrDetail | undefined, where: AskWhere = AS
       const title = agentTitle(mode, text, passage);
       const task = agentTask({ pr: detail, mode, passage, text });
       if (where.kind === "computer") {
-        if (!hub) throw new Error("Caveman is not connected on this device.");
+        if (!hub) throw new Error("Ferryman is not connected on this device.");
         const api = computersCloud ?? hub.cloud();
         const created = await startOnComputer({
           computer: where,
@@ -322,7 +322,7 @@ export function SelectionBar({
           }}
           className="flex items-center gap-1.5"
         >
-          <Glyph name={mode === "comment" ? "artifact-pr" : "engine-caveman"} className="ml-1.5 shrink-0" />
+          <Glyph name={mode === "comment" ? "artifact-pr" : "engine-ferryman"} className="ml-1.5 shrink-0" />
           <input
             autoFocus
             value={text}
@@ -343,7 +343,7 @@ export function SelectionBar({
         </form>
       ) : (
         <div className="flex items-center">
-          {canAsk ? <BarButton onClick={() => start("ask")} label="Ask" k="A" icon={<Glyph name="engine-caveman" className="size-3.5" />} /> : null}
+          {canAsk ? <BarButton onClick={() => start("ask")} label="Ask" k="A" icon={<Glyph name="engine-ferryman" className="size-3.5" />} /> : null}
           {canAsk ? <BarButton onClick={() => start("fix")} label="Fix" k="F" icon={<Icon icon={Wrench01Icon} className="size-3.5" />} /> : null}
           {canComment && picked.line ? <BarButton onClick={() => start("comment")} label="Comment" k="C" icon={<Icon icon={Comment01Icon} className="size-3.5" />} /> : null}
         </div>

@@ -71,7 +71,7 @@ function useInFront(): boolean {
 }
 
 function Feed() {
-  const bridge = window.cavemanDesktop!.notch!;
+  const bridge = window.ferrymanDesktop!.notch!;
   const workspaces = useRuntimeSelector((v) => v.workspaces);
   const markSeen = useRuntimeSelector((v) => v.markSeen);
   const inbox = useRuntimeSelector((v) => v.inbox);
@@ -233,7 +233,7 @@ function Feed() {
       typeof action.id === "string" ? workspaces.find((x) => x.id === action.id) : undefined;
     const go = () => {
       // The shell showed the window for an open; a key that opens the chat asks for it here.
-      window.cavemanDesktop?.showWindow?.();
+      window.ferrymanDesktop?.showWindow?.();
       window.focus();
       if (w) navigate(chatPath(w.id));
     };

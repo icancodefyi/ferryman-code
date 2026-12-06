@@ -1,4 +1,4 @@
-// Whether a chat can run somewhere else than where it is, as its summary tells Caveman Cloud and Cloud tells every
+// Whether a chat can run somewhere else than where it is, as its summary tells Ferryman Cloud and Cloud tells every
 // device (CONTRACT §11): `movable`, and when it is not, `stays: { code }`. A code, never a sentence: each client words
 // the codes it knows, so a phone and a browser say the same thing without asking the chat's Mac, and no device draws a
 // control Cloud would refuse.
@@ -13,7 +13,7 @@ export const STAYS_CODE_FORM = /^[a-z][a-z0-9_]{0,39}$/;
 
 /** Every code a runtime sends, and what it stands for. */
 export const STAYS = {
-  /** Its agent's chats stay where they started (not Caveman, Claude Agent or Codex). */
+  /** Its agent's chats stay where they started (not Ferryman, Claude Agent or Codex). */
   agent: "agent",
   /** It works in a folder itself, with no branch of its own to carry. */
   folder: "folder",
@@ -23,23 +23,23 @@ export const STAYS = {
   kind: "kind",
   /** Its project is not on GitHub. */
   not_on_github: "not_on_github",
-  /** Its Mac is not signed in to Caveman. */
+  /** Its Mac is not signed in to Ferryman. */
   not_signed_in: "not_signed_in",
-  /** Its person has not chosen what the Mac's chats do when it sleeps, so nothing is saved to Caveman. */
+  /** Its person has not chosen what the Mac's chats do when it sleeps, so nothing is saved to Ferryman. */
   not_chosen: "not_chosen",
-  /** Its person chose that chats pause: nothing is saved to Caveman. */
+  /** Its person chose that chats pause: nothing is saved to Ferryman. */
   lid_off: "lid_off",
-  /** This Caveman runs no Cloud. */
+  /** This Ferryman runs no Cloud. */
   cloud_off: "cloud_off",
-  /** Caveman chats cannot run in Cloud here. */
+  /** Ferryman chats cannot run in Cloud here. */
   caveman_not_on_cloud: "caveman_not_on_cloud",
   /** The plan is used up and there are no credits. */
   unpaid: "unpaid",
   /** No plan or key is connected for its agent in Cloud. */
   no_plan: "no_plan",
-  /** Not saved to Caveman yet. */
+  /** Not saved to Ferryman yet. */
   not_saved: "not_saved",
-  /** Its last save is not reaching Caveman. */
+  /** Its last save is not reaching Ferryman. */
   save_failing: "save_failing",
   /** Its uncommitted changes were not saved. */
   changes_not_saved: "changes_not_saved",
@@ -70,7 +70,7 @@ export type ChatPlace =
 
 /** What `placeOf` reads: the chat's own nature, and on a Mac what the lid's plan says with the lid's own two switches on. */
 export interface PlaceFacts {
-  /** Caveman, Claude Agent or Codex: the agents whose chats move. */
+  /** Ferryman, Claude Agent or Codex: the agents whose chats move. */
   readonly agentMoves: boolean;
   /** It runs in its project's folder itself. */
   readonly folder: boolean;

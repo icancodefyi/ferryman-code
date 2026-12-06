@@ -1432,7 +1432,7 @@ it.effect("queues a plain send behind the stopped queue instead of steering a st
           ),
           ["queued", "sent"],
         );
-        // T3 lets the stopped queue go here (#21473). In Caveman Code the Session Protocol submit
+        // T3 lets the stopped queue go here (#21473). In Ferryman Code the Session Protocol submit
         // does that (handlers.ts releasesHeldQueue, then queue.resume), so the orchestrator keeps it.
         assert.isTrue(queued.every((run) => run.queueHeld === true));
       }).pipe(Effect.provide(layer));

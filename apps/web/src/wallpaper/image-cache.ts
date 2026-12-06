@@ -1,7 +1,7 @@
 import type { WallpaperArtwork } from "../state/wallpaper-catalog.ts";
 import { sha256 } from "@noble/hashes/sha2";
 
-const CACHE = "caveman-wallpapers-v1";
+const CACHE = "ferryman-wallpapers-v1";
 const MAX_FILES = 8;
 const MAX_BYTES = 32 * 1024 * 1024;
 type Asset = Pick<WallpaperArtwork, "image" | "bytes" | "sha256">;

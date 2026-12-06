@@ -67,8 +67,8 @@ function page(create: () => Promise<unknown>, ...children: Parameters<typeof cre
   };
   const engines = [
     {
-      id: "caveman",
-      label: "Caveman",
+      id: "ferryman",
+      label: "Ferryman",
       capabilities: {},
       access_modes: ["auto"],
       auth: { state: "api_key", accounts: [] },
@@ -85,7 +85,7 @@ function page(create: () => Promise<unknown>, ...children: Parameters<typeof cre
     raw: new Map(),
     projects: [],
     engines,
-    settings: { default_engine: "caveman", engines: {}, model_defaults: {} },
+    settings: { default_engine: "ferryman", engines: {}, model_defaults: {} },
     refresh: async () => undefined,
     markSeen: () => undefined,
   } as unknown as RuntimeContextValue;
@@ -111,7 +111,7 @@ async function failedOnCloud1() {
   holdPendingStart(sessionStorage, {
     computer_id: "cmp_1",
     repo: "acme/billing",
-    engine: "caveman",
+    engine: "ferryman",
     task,
   });
   chooseRuntime(localStorage, runtime(1));

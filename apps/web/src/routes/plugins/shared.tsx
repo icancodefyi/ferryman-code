@@ -37,7 +37,7 @@ export const KEY_ELSEWHERE = "Add it on your own device.";
 export const useConnectsElsewhere = (): boolean => credentialsOutside(useRuntimeSelector((v) => v.engines));
 
 const ENGINE_ICON: Record<EngineKey, PixelIconName> = {
-  caveman: "engine-caveman",
+  ferryman: "engine-ferryman",
   "claude-agent": "engine-claude-agent",
   codex: "engine-codex",
   acp: "engine-acp",

@@ -19,15 +19,15 @@ const render = (element: ReactElement) =>
 const chat = (engine: string, extra: Partial<Workspace> = {}) =>
   ({ id: "w", session_id: "s", engine, status: "idle", title: "Chat", repo: { path: "/Users/ada/code/handbook" }, computer: { id: "mac", kind: "this_mac", label: "This Mac", status: "online" }, ...extra }) as Workspace;
 
-test("the move card says which login pays where a Claude Agent or Codex chat lands; nothing for the Caveman engine", () => {
-  expect(loginLine("claude-agent", "vault_key")).toBe("It runs there on your Anthropic API key, kept by Caveman.");
-  expect(loginLine("codex", "vault_key")).toBe("It runs there on your OpenAI API key, kept by Caveman.");
+test("the move card says which login pays where a Claude Agent or Codex chat lands; nothing for the Ferryman engine", () => {
+  expect(loginLine("claude-agent", "vault_key")).toBe("It runs there on your Anthropic API key, kept by Ferryman.");
+  expect(loginLine("codex", "vault_key")).toBe("It runs there on your OpenAI API key, kept by Ferryman.");
   expect(loginLine("claude-agent", "computer_sign_in")).toBe("It runs there on the Claude sign-in made on that computer.");
   expect(loginLine("codex", "computer_sign_in")).toBe("It runs there on the Codex sign-in made on that computer.");
-  // The person's plan, kept sealed by Caveman: no line says a sign-in follows them from a Cloud computer.
-  expect(loginLine("claude-agent", "followed_sign_in")).toBe("It runs there on your Claude plan, kept by Caveman.");
-  expect(loginLine("codex", "followed_sign_in")).toBe("It runs there on your ChatGPT plan, kept by Caveman.");
-  expect(loginLine("caveman", "vault_key")).toBeNull();
+  // The person's plan, kept sealed by Ferryman: no line says a sign-in follows them from a Cloud computer.
+  expect(loginLine("claude-agent", "followed_sign_in")).toBe("It runs there on your Claude plan, kept by Ferryman.");
+  expect(loginLine("codex", "followed_sign_in")).toBe("It runs there on your ChatGPT plan, kept by Ferryman.");
+  expect(loginLine("ferryman", "vault_key")).toBeNull();
   expect(loginLine("claude-agent", null)).toBeNull();
 });
 
@@ -37,23 +37,23 @@ test("the lid notice sends to where a Cloud computer's engine is connected: Mode
 });
 
 test("Move to is offered in a live chat of every engine that moves, never in a parked, archived or Chief chat", () => {
-  expect([...MOVABLE_ENGINES].sort()).toEqual(["caveman", "claude-agent", "codex"]);
+  expect([...MOVABLE_ENGINES].sort()).toEqual(["ferryman", "claude-agent", "codex"]);
   for (const engine of MOVABLE_ENGINES) expect(canMove(chat(engine))).toBe(true);
   expect(canMove(chat("cursor"))).toBe(false);
   expect(canMove(chat("claude-agent", { status: "parked" }))).toBe(false);
   expect(canMove(chat("claude-agent", { status: "archived" }))).toBe(false);
-  expect(canMove(chat("caveman", { kind: "chief" } as Partial<Workspace>))).toBe(false);
+  expect(canMove(chat("ferryman", { kind: "chief" } as Partial<Workspace>))).toBe(false);
 });
 
 /** The foot of a chat's box, as it is drawn for `workspace` (no call is made: nothing is opened). */
 const foot = (workspace: Workspace) => render(createElement(WhereItRuns, { client: { call: async () => ({}) } as never, workspace }));
 
 test("under its box a chat names the branch its changes land on, whole, on its own branch or on its base", () => {
-  const branch = "caveman/ui-reference-demo-work-only-in-this-neutral-1a2b3c";
+  const branch = "ferryman/ui-reference-demo-work-only-in-this-neutral-1a2b3c";
   const own = foot(chat("claude-agent", { branch, base_ref: "main" }));
   // The full name: the foot cuts it at its end, where the hash is, never through the chat's own words.
   expect(own).toContain(`>${branch}</span>`);
-  expect(own).toContain("Changes land on caveman/ui-reference-demo-work-only-in-this-neutral-1a2b3c, a copy of main");
+  expect(own).toContain("Changes land on ferryman/ui-reference-demo-work-only-in-this-neutral-1a2b3c, a copy of main");
   // A chat that works on its base says that branch: the foot is where a chat's branch is read, all through the chat.
   expect(foot(chat("claude-agent", { branch: "main", base_ref: "main" }))).toContain('title="Changes land on main"');
   // A chat in a plain folder has no branch to name.
@@ -102,35 +102,35 @@ test("under its box a chat names the computer it runs on: a button to move it wh
 });
 
 test("the move card names the secret-shaped files that stay where the chat leaves (decision 24)", () => {
-  expect(leftLine([".env", "server.pem"], chat("caveman"))).toBe(`Left on ${THIS_COMPUTER}: .env, server.pem.`);
-  expect(leftLine([".env"], chat("caveman", { computer: { id: "c1", kind: "caveman_cloud", label: "devbox", status: "online" } } as Partial<Workspace>))).toBe("Left on devbox: .env.");
-  expect(leftLine([".env/", ".env.local", "a.pem", "b.key", "id_rsa"], chat("caveman"))).toBe(`Left on ${THIS_COMPUTER}: .env/, .env.local, a.pem and 2 more.`);
-  expect(leftLine([], chat("caveman"))).toBeNull();
-  expect(leftLine(undefined, chat("caveman"))).toBeNull();
+  expect(leftLine([".env", "server.pem"], chat("ferryman"))).toBe(`Left on ${THIS_COMPUTER}: .env, server.pem.`);
+  expect(leftLine([".env"], chat("ferryman", { computer: { id: "c1", kind: "caveman_cloud", label: "devbox", status: "online" } } as Partial<Workspace>))).toBe("Left on devbox: .env.");
+  expect(leftLine([".env/", ".env.local", "a.pem", "b.key", "id_rsa"], chat("ferryman"))).toBe(`Left on ${THIS_COMPUTER}: .env/, .env.local, a.pem and 2 more.`);
+  expect(leftLine([], chat("ferryman"))).toBeNull();
+  expect(leftLine(undefined, chat("ferryman"))).toBeNull();
   // Another Mac's chat, or a Mac's chat seen from a browser: never "This Mac" (m-e).
-  expect(leftLine([".env"], chat("caveman", { computer: { id: "c2", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>), false)).toBe("Left on Studio: .env.");
-  expect(leftLine([".env"], chat("caveman"), false)).toBe("Left on its Mac: .env.");
+  expect(leftLine([".env"], chat("ferryman", { computer: { id: "c2", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>), false)).toBe("Left on Studio: .env.");
+  expect(leftLine([".env"], chat("ferryman"), false)).toBe("Left on its Mac: .env.");
 });
 
 test("moving a working chat by hand is one action, Stop this turn and move, saying what happens; an idle chat just moves (decision 29)", () => {
-  expect(moveAction(chat("caveman", { status: "working" } as Partial<Workspace>))).toEqual({
+  expect(moveAction(chat("ferryman", { status: "working" } as Partial<Workspace>))).toEqual({
     label: "Stop this turn and move",
     line: "Its turn stops here first, then it moves. The rest of that turn doesn't run there; follow-ups you queued do.",
   });
   expect(moveAction(chat("claude-agent", { status: "needs_input" } as Partial<Workspace>)).label).toBe("Stop this turn and move");
   // A chat waiting on its agents is at work too, as its computer counts it: Move to's pull to This Mac signs the stop then.
-  expect(moveAction(chat("caveman", { status: "waiting" } as Partial<Workspace>)).label).toBe("Stop this turn and move");
-  expect(moveAction(chat("caveman", { status: "idle" } as Partial<Workspace>))).toEqual({ label: "Move", line: null });
+  expect(moveAction(chat("ferryman", { status: "waiting" } as Partial<Workspace>)).label).toBe("Stop this turn and move");
+  expect(moveAction(chat("ferryman", { status: "idle" } as Partial<Workspace>))).toEqual({ label: "Move", line: null });
 });
 
 test("a move asked through Cloud waits for the turn, and says so: only the chat's own runtime, or This Mac's signed pull, stops it (m-16)", () => {
   // Through Cloud (a chat on another computer, moved from this window): mail its computer acts on at the turn's end.
-  expect(moveAction(chat("caveman", { status: "working" } as Partial<Workspace>), false)).toEqual({
+  expect(moveAction(chat("ferryman", { status: "working" } as Partial<Workspace>), false)).toEqual({
     label: "Move when this turn ends",
     line: "Its turn there runs to its end first, then it moves.",
   });
   expect(moveAction(chat("claude-agent", { status: "needs_input" } as Partial<Workspace>), false).label).toBe("Move when this turn ends");
-  expect(moveAction(chat("caveman", { status: "idle" } as Partial<Workspace>), false)).toEqual({ label: "Move", line: null });
+  expect(moveAction(chat("ferryman", { status: "idle" } as Partial<Workspace>), false)).toEqual({ label: "Move", line: null });
   // The chat's own runtime makes the move (this window holds it), or This Mac pulls it with a signed stop.
   const own = { call: async () => undefined } as unknown as Parameters<typeof stopsTurn>[1];
   const other = { call: async () => undefined } as unknown as Parameters<typeof stopsTurn>[1];
@@ -138,7 +138,7 @@ test("a move asked through Cloud waits for the turn, and says so: only the chat'
   expect(stopsTurn({ to: { computer_id: "c-box" } }, other, own)).toBe(false);
   expect(stopsTurn({ to: "this_mac" }, other, own)).toBe(true);
   expect(stopsTurn({ to: "this_mac" }, other, null)).toBe(false);
-  expect(moveWaitingLine(chat("caveman", { status: "working", computer: { id: "c1", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>))).toBe(
+  expect(moveWaitingLine(chat("ferryman", { status: "working", computer: { id: "c1", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>))).toBe(
     "Waiting for its turn on Studio to end. It moves then.",
   );
 });
@@ -224,20 +224,20 @@ test("Move to lists each other online Mac of the person by name; never this wind
   const studio = { to: { computer_id: "pc-studio" }, label: "Studio", mac: true };
   const mini = { to: { computer_id: "pc-mini" }, label: "Mini", mac: true };
   // On this Mac (the window's own runtime, as the hub and cloud.status name it): Cloud and its computers as before, then each other Mac.
-  expect(moveOptions(chat("caveman"), boxes, runtimes, ["rt-here", null])).toEqual([{ to: "cloud", label: "Cloud" }, { to: { computer_id: "pc-box" }, label: "widgets" }, mini, studio]);
+  expect(moveOptions(chat("ferryman"), boxes, runtimes, ["rt-here", null])).toEqual([{ to: "cloud", label: "Cloud" }, { to: { computer_id: "pc-box" }, label: "widgets" }, mini, studio]);
   // On the Studio, seen from this Mac: never the Studio, and never this Mac (it does not pull a chat to itself).
-  const onStudio = chat("caveman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>);
+  const onStudio = chat("ferryman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>);
   expect(moveOptions(onStudio, boxes, runtimes, ["rt-here"]).map((o) => o.label)).toEqual(["Cloud", "widgets", "Mini"]);
   // On a Cloud computer: the Mac it came from and the other Cloud computers, as before (a push between Macs starts on a Mac).
-  const onBox = chat("caveman", { computer: { id: "pc-box", kind: "caveman_cloud", label: "widgets", status: "online" } } as Partial<Workspace>);
+  const onBox = chat("ferryman", { computer: { id: "pc-box", kind: "caveman_cloud", label: "widgets", status: "online" } } as Partial<Workspace>);
   expect(moveOptions(onBox, boxes, runtimes, ["rt-here"])).toEqual([{ to: "this_mac", label: THIS_COMPUTER }]);
   // Before Cloud's lists come: what was offered before.
-  expect(moveOptions(chat("caveman"), null, [], [])).toEqual([{ to: "cloud", label: "Cloud" }]);
+  expect(moveOptions(chat("ferryman"), null, [], [])).toEqual([{ to: "cloud", label: "Cloud" }]);
 });
 
 test("a Mac without a checkout of the chat's repository stays in Move to, disabled, saying where to open it (decision 30)", () => {
   const runtimes = [mac("rt-here", "pc-here", "MacBook"), mac("rt-studio", "pc-studio", "Studio"), mac("rt-mini", "pc-mini", "Mini")];
-  const options = moveOptions(chat("caveman"), [box("pc-box", "widgets")], runtimes, ["rt-here"]);
+  const options = moveOptions(chat("ferryman"), [box("pc-box", "widgets")], runtimes, ["rt-here"]);
   const missing = new Map([["pc-studio", "Open acme/web on Studio first, then move the chat again."], ["pc-box", "not a Mac"]]);
   expect(withUnavailable(options, missing)).toEqual([
     { to: "cloud", label: "Cloud" },
@@ -256,17 +256,17 @@ test("a Mac without a checkout of the chat's repository stays in Move to, disabl
 test("in the browser, the Mac it is on is one more place for a chat on another Mac, and never for a chat on that Mac", () => {
   const runtimes = [mac("rt-here", "pc-here", "MacBook"), mac("rt-studio", "pc-studio", "Studio"), mac("rt-mini", "pc-mini", "Mini")];
   // The tab is on the MacBook (its chosen runtime): a chat on the Studio can go there, pushed through Cloud.
-  const onStudio = chat("caveman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>);
+  const onStudio = chat("ferryman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "online" } } as Partial<Workspace>);
   expect(moveOptions(onStudio, null, runtimes, ["rt-here", "rt-here"], true).map((o) => o.label)).toEqual(["Cloud", "MacBook", "Mini"]);
   // A chat on the MacBook itself (its record there names it this-mac): never the MacBook.
-  expect(moveOptions(chat("caveman"), null, runtimes, ["rt-here", "rt-here"], true).map((o) => o.label)).toEqual(["Cloud", "Mini", "Studio"]);
+  expect(moveOptions(chat("ferryman"), null, runtimes, ["rt-here", "rt-here"], true).map((o) => o.label)).toEqual(["Cloud", "Mini", "Studio"]);
   // On the desktop, never the window's own Mac, whatever the chat.
   expect(moveOptions(onStudio, null, runtimes, ["rt-here"], false).map((o) => o.label)).toEqual(["Cloud", "Mini"]);
 });
 
 test("a chat whose Mac is asleep is offered no other Mac: only its own Mac lets it go to one, and says where", () => {
   const runtimes = [mac("rt-here", "pc-here", "MacBook"), mac("rt-studio", "pc-studio", "Studio", false), mac("rt-mini", "pc-mini", "Mini")];
-  const asleep = chat("caveman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "suspended" } } as Partial<Workspace>);
+  const asleep = chat("ferryman", { computer: { id: "pc-studio", kind: "pool", label: "Studio", status: "suspended" } } as Partial<Workspace>);
   for (const hosted of [true, false]) expect(moveOptions(asleep, [box("pc-box", "widgets")], runtimes, ["rt-here"], hosted).map((o) => o.label)).toEqual(["Cloud", "widgets"]);
 });
 
@@ -289,10 +289,10 @@ test("a move to a Mac carries this device's signature over exactly that move, un
 
 test("a chat this Mac let go to another Mac says it is on that Mac, by name", () => {
   const client = { call: async () => ({}) } as never;
-  const parked = (label: string) => chat("caveman", { status: "parked", computer: { id: "pc-studio", kind: "this_mac", label, status: "online" } } as Partial<Workspace>);
+  const parked = (label: string) => chat("ferryman", { status: "parked", computer: { id: "pc-studio", kind: "this_mac", label, status: "online" } } as Partial<Workspace>);
   const there = render(createElement(MovedCard, { client, workspace: parked("Studio"), to: "this_mac" }));
   expect(there).toContain("On Studio");
-  expect(there).toContain("It continues in Relay on Studio.");
+  expect(there).toContain("It continues in Ferryman on Studio.");
   // The runtime names none (an older one, or a move it could not name): as before.
   expect(render(createElement(MovedCard, { client, workspace: parked(THIS_COMPUTER), to: "this_mac" }))).toContain(`On ${THIS_COMPUTER}`);
 });
@@ -368,7 +368,7 @@ test("Continue on This Mac shows in the desktop app for a live chat on another M
 test("in the browser, a chat on a Cloud computer offers no This Mac: only Back to the Mac it came from, by its computer, when Cloud lists that Mac (C2)", () => {
   const runtimes = [mac("rt-a", "pc-a", "Mac A"), mac("rt-b", "pc-b", "Mac B"), { runtime_id: "rt-box", computer_id: "pc-box", name: "widgets", kind: "cloud" as const, online: true }];
   const boxes = [box("pc-box", "widgets"), box("pc-other", "other")];
-  const onBox = chat("caveman", { computer: { id: "pc-box", kind: "caveman_cloud", label: "widgets", status: "online" } } as Partial<Workspace>);
+  const onBox = chat("ferryman", { computer: { id: "pc-box", kind: "caveman_cloud", label: "widgets", status: "online" } } as Partial<Workspace>);
   const back = { to: { computer_id: "pc-a" }, label: "Mac A", mac: true };
   // Born on Cloud (it came from no Mac): the other Cloud computers only.
   expect(moveOptions(onBox, boxes, runtimes, ["rt-b"], true)).toEqual([{ to: { computer_id: "pc-other" }, label: "other" }]);
@@ -392,9 +392,9 @@ test("Continue on This Mac goes through this window's own runtime, to its own co
   const params = calls[1]!.params;
   expect(params).toMatchObject({ session_id: "s1", to: { computer_id: "pc-b" }, device: { device_id: desktop.device_id } });
   expect(await verifyMove(desktop.public_key, { session_id: "s1", request_id: params.request_id, to: { computer_id: "pc-b" }, at: params.device.at }, params.device.signature)).toBe(true);
-  // Not signed in to Caveman here: said so, and nothing moves.
+  // Not signed in to Ferryman here: said so, and nothing moves.
   const unsigned = { call: async (method: string) => (method === "cloud.status" ? {} : { pending: true }) } as never;
-  await expect(pullToThisMac(unsigned, "s1", { device: async () => desktop })).rejects.toThrow(/Sign .* in to Caveman first/);
+  await expect(pullToThisMac(unsigned, "s1", { device: async () => desktop })).rejects.toThrow(/Sign .* in to Ferryman first/);
 });
 
 test("Cloud's held-back changes are shown before they can apply: Apply waits for the review, and a hook Cloud added is named (A-8)", () => {
@@ -445,7 +445,7 @@ test("Apply Cloud's stays off for held files the review could not show whole, an
     expect(heldApplyReady(held, true)).toBe(false);
     const open = render(createElement(HeldReview, { held, reviewing: true, ...props }));
     expect(open).toMatch(/<button[^>]*disabled=""[^>]*>Apply Cloud&#x27;s<\/button>/);
-    expect(open).toContain("refs/caveman/held/s1");
+    expect(open).toContain("refs/ferryman/held/s1");
   }
   expect(render(createElement(HeldReview, { held: cases[3]!, reviewing: true, ...props }))).toContain("and 1 more not shown");
   expect(render(createElement(HeldReview, { held: cases[4]!, reviewing: true, ...props }))).toContain("101 files are more than a review shows here");
@@ -468,7 +468,7 @@ test("Keep this Mac's is remembered for the hold it answered, by its commit: a l
 
 test("coming back over changes made here is asked once, naming them, and the yes travels with the same signed move (R4)", async () => {
   // What the question names: the files, a count past five, and commits made here.
-  expect(setAsideLine({ files: ["notes.txt"], total: 1, commits: 0, kept_ref: "refs/caveman/kept/s1" })).toBe("notes.txt");
+  expect(setAsideLine({ files: ["notes.txt"], total: 1, commits: 0, kept_ref: "refs/ferryman/kept/s1" })).toBe("notes.txt");
   expect(setAsideLine({ files: ["a", "b", "c", "d", "e", "f"], total: 9, commits: 0, kept_ref: "r" })).toBe("a, b, c, d, e and 4 more");
   expect(setAsideLine({ files: [], total: 0, commits: 2, kept_ref: "r" })).toBe("2 commits");
   expect(setAsideLine({ files: ["a"], total: 1, commits: 1, kept_ref: "r" })).toBe("a, and 1 commit");

@@ -1,11 +1,11 @@
-// Computer use on this Mac with the real agent-desktop (run only with CAVEMAN_LIVE_COMPUTER_USE=1, on a Mac where
-// the app that started the test — Caveman Code, a terminal — is allowed under Accessibility and Screen Recording):
+// Computer use on this Mac with the real agent-desktop (run only with FERRYMAN_LIVE_COMPUTER_USE=1, on a Mac where
+// the app that started the test — Ferryman Code, a terminal — is allowed under Accessibility and Screen Recording):
 // Calculator, in the background, through the same MacDesktop service the `desktop` tool calls. The person's approval
 // is answered here as the card would be. Calculator is quit at the end only if it wasn't running before.
 //
-//   CAVEMAN_LIVE_COMPUTER_USE=1 AGENT_DESKTOP_BIN=<dir>/bin/agent-desktop vitest run src/session-protocol/macDesktop/macDesktop.live.test.ts
+//   FERRYMAN_LIVE_COMPUTER_USE=1 AGENT_DESKTOP_BIN=<dir>/bin/agent-desktop vitest run src/session-protocol/macDesktop/macDesktop.live.test.ts
 //
-// (node scripts/agentDesktopBinary.ts <dir> installs the pinned binary.) CAVEMAN_LIVE_COMPUTER_USE_OUT names a
+// (node scripts/agentDesktopBinary.ts <dir> installs the pinned binary.) FERRYMAN_LIVE_COMPUTER_USE_OUT names a
 // directory for the screenshot and a frame, to look at afterwards.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -20,8 +20,8 @@ import { loadTranscript, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, un
 import { findAgentDesktop } from "./cli.ts";
 import { layerWith, MacDesktop } from "./service.ts";
 
-const live = process.env.CAVEMAN_LIVE_COMPUTER_USE === "1";
-const out = process.env.CAVEMAN_LIVE_COMPUTER_USE_OUT;
+const live = process.env.FERRYMAN_LIVE_COMPUTER_USE === "1";
+const out = process.env.FERRYMAN_LIVE_COMPUTER_USE_OUT;
 
 let root: string;
 let runtime: Awaited<ReturnType<typeof startRuntime>>;

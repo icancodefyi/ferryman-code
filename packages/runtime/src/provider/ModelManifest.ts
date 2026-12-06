@@ -4,9 +4,9 @@
  * fallback.
  *
  * Provider catalogs, legacy classification and compatibility policies live in
- * `model-manifest.json`, which Caveman Code owns. The bundled copy ships with
+ * `model-manifest.json`, which Ferryman Code owns. The bundled copy ships with
  * every release; the service refreshes it only from
- * `CAVEMAN_CODE_MODEL_MANIFEST_URL` when that is set. Preference order is
+ * `FERRYMAN_CODE_MODEL_MANIFEST_URL` when that is set. Preference order is
  * remote, then the last successful on-disk copy, then the bundle. A failed
  * fetch never fails a provider check.
  *
@@ -46,13 +46,13 @@ import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
 import { loadModelsDevCache, refreshModelsDev } from "@ferryman/engine-core/server/modelsDev";
 
 /**
- * Where a newer model manifest may be fetched from. Caveman Code ships its
+ * Where a newer model manifest may be fetched from. Ferryman Code ships its
  * manifest in the build and fetches nothing unless this is set: upstream upstream
  * manifest describes T3's releases, not ours, and a closed app does not phone
  * a third party's repository.
  */
 const modelManifestUrl = (): string | undefined =>
-  process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL?.trim() || undefined;
+  process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL?.trim() || undefined;
 
 /** How long a fetched manifest stays fresh before the next probe re-fetches. */
 const MANIFEST_TTL_MS = 60 * 60 * 1000;

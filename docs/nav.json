@@ -1,17 +1,17 @@
 {
-  "product": "caveman-code",
-  "label": "Caveman Code",
+  "product": "ferryman-code",
+  "label": "Ferryman Code",
   "repo": "caveman-ai/caveman-code",
   "visibility": "public-ready",
   "groups": [
     {
-      "title": "Caveman Code",
+      "title": "Ferryman Code",
       "items": [
         {
           "slug": "code/overview",
           "title": "Overview",
           "file": "index.mdx",
-          "blurb": "Desktop, CLI, Web, and Mobile coding agent powered by Caveman Harness."
+          "blurb": "Desktop, CLI, Web, and Mobile coding agent powered by Ferryman Harness."
         },
         {
           "slug": "code/desktop",
@@ -23,7 +23,7 @@
           "slug": "code/cli",
           "title": "CLI & Daemon",
           "file": "cli.mdx",
-          "blurb": "Run caveman-code from the terminal on the exact same runtime as Desktop."
+          "blurb": "Run ferryman-code from the terminal on the exact same runtime as Desktop."
         },
         {
           "slug": "code/cloud-computers",

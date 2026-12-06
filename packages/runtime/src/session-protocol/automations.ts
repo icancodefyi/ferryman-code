@@ -1,4 +1,4 @@
-// automation.*: automation files (.caveman/automations/*.yaml, packages/automations/README.md) beside the runtime's
+// automation.*: automation files (.ferryman/automations/*.yaml, packages/automations/README.md) beside the runtime's
 // scheduled tasks (ScheduledTaskService, ported from T3), on one Session Protocol API.
 //
 // Files: listed with their steps, problems, triggers and runs; checked live (unsaved editor text included);
@@ -9,7 +9,7 @@
 // Scheduled tasks saved in the app before files (`source: "app"`) keep working and are listed beside them.
 // Each run is a new workspace in the automation's project (the projector adopts it, daemon.ts). Triggers:
 // an interval, a daily time, a webhook (the runtime's /api/hooks route, HMAC-checked when it has a secret),
-// and GitHub: a comment of the signed-in GitHub user's mentioning @caveman, found by polling the
+// and GitHub: a comment of the signed-in GitHub user's mentioning @ferryman, found by polling the
 // repository's comments each minute and handed to the automation as a webhook delivery, so its prompt
 // template, delivery log and rate limits apply unchanged.
 import * as fs from "node:fs";
@@ -129,7 +129,7 @@ export function deliveryOf(d: DeliveryRecord) {
   };
 }
 
-const ME_FILE = /^\.caveman\/local\/automations\/([a-z][a-z0-9_-]{0,39})\.yaml$/;
+const ME_FILE = /^\.ferryman\/local\/automations\/([a-z][a-z0-9_-]{0,39})\.yaml$/;
 
 /** A GitHub trigger: which repository, and the newest comment already seen. */
 interface GitHubSource {
@@ -143,7 +143,7 @@ const FOLLOWS_DEFAULT_KEY = "automation_follows_default";
 /** The placeholders in GITHUB_MENTION_TEMPLATE that carry the signed-in user's own words. */
 export const GITHUB_MENTION_TRUSTED_PATHS = ["body.comment.user.login", "body.comment.body"] as const;
 export const GITHUB_MENTION_TEMPLATE = "\n\n{{body.comment.user.login}} on {{body.issue.html_url}} ({{body.issue.title}}):\n{{body.comment.body}}";
-const MENTION = /(^|[^\w@])@caveman\b/i;
+const MENTION = /(^|[^\w@])@ferryman\b/i;
 
 export interface GitHubComment {
   readonly id: number;
@@ -154,7 +154,7 @@ export interface GitHubComment {
   readonly html_url: string;
 }
 
-/** Comments that start a run: newer than `since`, by `me`, mentioning @caveman; oldest first. */
+/** Comments that start a run: newer than `since`, by `me`, mentioning @ferryman; oldest first. */
 export function mentionsToRun(comments: ReadonlyArray<GitHubComment>, me: string, since: string): GitHubComment[] {
   return comments
     .filter((c) => c.created_at > since && c.user?.login.toLowerCase() === me.toLowerCase() && MENTION.test(c.body))
@@ -454,7 +454,7 @@ export const makeAutomationHandlers = (deps: {
       );
 
     // GitHub: each trigger's repository comments since the newest seen, the signed-in user's
-    // @caveman mentions handed to its task as a webhook delivery.
+    // @ferryman mentions handed to its task as a webhook delivery.
     const pollGitHub = Effect.gen(function* () {
       if (Option.isNone(tasks) || Option.isNone(github)) return;
       if (Object.keys(yield* sources).length === 0) return;
@@ -463,7 +463,7 @@ export const makeAutomationHandlers = (deps: {
       const api = (url: string) =>
         Effect.tryPromise(() =>
           fetch(url.startsWith("http") ? url : `https://api.github.com${url}`, {
-            headers: { authorization: `Bearer ${token.value}`, accept: "application/vnd.github+json", "user-agent": "caveman-code" },
+            headers: { authorization: `Bearer ${token.value}`, accept: "application/vnd.github+json", "user-agent": "ferryman-code" },
           }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`GitHub ${r.status} for ${url}`)))),
         );
       const me = ((yield* api("/user")) as { login: string }).login;
@@ -499,10 +499,10 @@ export const makeAutomationHandlers = (deps: {
               method: "POST",
               path: `${ScheduledTaskService.WEBHOOK_ROUTE_PREFIX}/${encodeURIComponent(hook.id)}`,
               query: "",
-              headers: { "content-type": "application/json", "x-caveman-source": "github" },
+              headers: { "content-type": "application/json", "x-ferryman-source": "github" },
               body: new TextEncoder().encode(bodyText),
               bodyText,
-              // The comment is the signed-in user's own (mentionsToRun), so "@caveman run /review"
+              // The comment is the signed-in user's own (mentionsToRun), so "@ferryman run /review"
               // keeps its command; the issue's title and the rest stay framed as request data.
               trustedPaths: GITHUB_MENTION_TRUSTED_PATHS,
             })
@@ -534,7 +534,7 @@ export const makeAutomationHandlers = (deps: {
     const runnerOpt = yield* Effect.serviceOption(AutomationRunner);
     const readEnv = yield* makeEnvReader;
     const needFiles: Effect.Effect<AutomationProjects["Service"], ProtocolError> = Option.isNone(projectsOpt)
-      ? Effect.fail(fail("unsupported", "This runtime does not serve automation files; update Caveman Code."))
+      ? Effect.fail(fail("unsupported", "This runtime does not serve automation files; update Ferryman Code."))
       : Effect.succeed(projectsOpt.value);
     const rootOf = (projectId: string) => needFiles.pipe(Effect.flatMap((files) => files.rootOf(projectId).pipe(Effect.mapError(filesProblem))));
     const envFor = (root: string) =>
@@ -599,7 +599,7 @@ export const makeAutomationHandlers = (deps: {
         // A file that does not load is listed too, with its problems, so an edit that breaks it never makes it vanish.
         const broken = new Map<string, { scope: Scope; name: string; count: number; errors: number }>();
         for (const d of check.diagnostics) {
-          const match = /^\.caveman\/(local\/)?automations\/([a-z][a-z0-9_-]{0,39})\.yaml$/.exec(d.path);
+          const match = /^\.ferryman\/(local\/)?automations\/([a-z][a-z0-9_-]{0,39})\.yaml$/.exec(d.path);
           if (match === null || !inDraft(d.path) || shown.some((s) => s.automation.path === d.path)) continue;
           const seen = broken.get(d.path);
           broken.set(d.path, { scope: match[1] ? "me" : "project", name: match[2]!, count: (seen?.count ?? 0) + 1, errors: (seen?.errors ?? 0) + (d.severity === "error" ? 1 : 0) });
@@ -715,7 +715,7 @@ export const makeAutomationHandlers = (deps: {
       return parsed === undefined ? Effect.fail(fail("invalid_params", `${id} is not an automation id; take one from automation.list.`)) : Effect.succeed(parsed);
     };
     const needTriggers: Effect.Effect<AutomationTriggers["Service"], ProtocolError> = Option.isNone(triggersOpt)
-      ? Effect.fail(fail("unsupported", "This runtime cannot turn automation files on or off; update Caveman Code."))
+      ? Effect.fail(fail("unsupported", "This runtime cannot turn automation files on or off; update Ferryman Code."))
       : Effect.succeed(triggersOpt.value);
     const projectRows = (projectId: string | undefined) =>
       needFiles.pipe(
@@ -749,12 +749,12 @@ export const makeAutomationHandlers = (deps: {
             return yield* Effect.fail(fail("invalid_params", `${name} needs the input ${key}${input.description ? ` (${input.description})` : ""}; pass it as ${key}=<value>.`));
           }
         }
-        if (Option.isNone(runnerOpt)) return yield* Effect.fail(fail("unsupported", "This runtime cannot run automations yet; update Caveman Code."));
+        if (Option.isNone(runnerOpt)) return yield* Effect.fail(fail("unsupported", "This runtime cannot run automations yet; update Ferryman Code."));
         const trigger = Option.isSome(triggersOpt)
           ? yield* triggersOpt.value.manualTrigger({ root, automation: revision.automation, subject }).pipe(Effect.mapError(filesProblem))
           : subject === undefined
             ? { kind: "manual" as const, subject: `manual:${ulid()}`, trusted: true, receivedAt: new Date().toISOString() }
-            : yield* Effect.fail(fail("unsupported", "This runtime cannot run an automation on an issue; update Caveman Code."));
+            : yield* Effect.fail(fail("unsupported", "This runtime cannot run an automation on an issue; update Ferryman Code."));
         // A draft runs its worktree's file, recorded under the project itself: the run, its branch and its outputs are the project's.
         const result = yield* runnerOpt.value.admit({ projectId: splitProjectRef(projectId).projectId, revision, trigger, inputs: given, apply: apply ?? false });
         if ("refused" in result) return yield* Effect.fail(fail(result.refused === "engine_unavailable" ? "unsupported" : "invalid_state", result.message));
@@ -939,7 +939,7 @@ export const makeAutomationHandlers = (deps: {
               const { projectId, scope, name } = yield* fileId(p.id);
               const root = yield* rootOf(projectId);
               const files = yield* needFiles;
-              const rel = scope === "me" ? `.caveman/local/automations/${name}.yaml` : `.caveman/automations/${name}.yaml`;
+              const rel = scope === "me" ? `.ferryman/local/automations/${name}.yaml` : `.ferryman/automations/${name}.yaml`;
               yield* Effect.tryPromise({
                 try: () => editablePath(root, rel, "write").then((abs) => fs.promises.rm(abs, { force: true })),
                 catch: (error) => (error instanceof AutomationFilesError ? filesProblem(error) : fail("invalid_state", `${rel} could not be deleted: ${(error as Error).message}.`)),
@@ -974,7 +974,7 @@ export const makeAutomationHandlers = (deps: {
         ),
       "automation.rotate_url": (p) =>
         p.id.startsWith("file:")
-          ? Effect.fail(fail("invalid_params", "An automation file has no URL; Caveman Code does not serve file webhooks yet."))
+          ? Effect.fail(fail("invalid_params", "An automation file has no URL; Ferryman Code does not serve file webhooks yet."))
           : one(p.id).pipe(
           Effect.flatMap((task) =>
             task.schedule.type === "webhook" ? Effect.succeed(task) : Effect.fail(fail("invalid_params", `${task.title} has no URL`)),

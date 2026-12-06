@@ -87,7 +87,7 @@ export function FileTab({ automation: a, explanation, onDirty }: { automation: A
     return used.map((g) => {
       const t = types.value?.find((x) => x.name === g.name);
       const source = t?.source ?? (g.from === "built-in" ? "builtin" : g.from ? "project" : undefined);
-      return { name: g.name, source, path: source === "project" ? (t?.path ?? (g.from?.startsWith("agents/") ? `.caveman/${g.from}` : agentPath(g.name))) : null };
+      return { name: g.name, source, path: source === "project" ? (t?.path ?? (g.from?.startsWith("agents/") ? `.ferryman/${g.from}` : agentPath(g.name))) : null };
     });
   }, [explanation, types.value, a.steps]);
   const mine = new Set([main, ...open, ...agents.flatMap((g) => (g.path ? [g.path] : []))]);
@@ -291,7 +291,7 @@ export function FileTab({ automation: a, explanation, onDirty }: { automation: A
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] text-foreground">{g.name}</span>
                       <span className="block truncate text-[11.5px] text-muted-foreground">
-                        {g.path ?? (g.source === "builtin" ? "built in" : g.source === "user" ? "yours, in ~/.caveman/agents" : g.source === "plugin" ? "from a plugin" : "not found")}
+                        {g.path ?? (g.source === "builtin" ? "built in" : g.source === "user" ? "yours, in ~/.ferryman/agents" : g.source === "plugin" ? "from a plugin" : "not found")}
                       </span>
                     </span>
                     {g.path ? <span className="text-[11.5px] text-[hsl(var(--subtle-foreground))]">Open</span> : null}

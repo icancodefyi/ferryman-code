@@ -64,7 +64,7 @@ export function pickOffer(input: {
   if (full && !quiet("window")) {
     const reset = full.resetsAt ? `It opens again ${when(full.resetsAt, now)}. ` : "";
     const plan = cheapest ? `$${cheapest.usdMonth} a month comes with up to $${cheapest.upTo} of usage.` : "A plan comes with usage of its own.";
-    return { id: "window", title: `Your ${full.who} limit is used up`, body: `${reset}Keep going on the Caveman engine: ${plan}`, action: "unlock" };
+    return { id: "window", title: `Your ${full.who} limit is used up`, body: `${reset}Keep going on the Ferryman engine: ${plan}`, action: "unlock" };
   }
   const gifts = input.giftsToGive;
   if (paidPlan(account) && gifts > 0 && input.merged && !quiet("gift")) {

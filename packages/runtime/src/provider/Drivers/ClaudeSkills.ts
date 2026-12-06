@@ -505,7 +505,7 @@ const decodeSettingsEnv = Schema.decodeUnknownEffect(
 );
 
 /**
- * The `env` values Caveman Code reads from Claude's user and managed settings, which Claude
+ * The `env` values Ferryman Code reads from Claude's user and managed settings, which Claude
  * Code applies over the process env; later files win.
  */
 export const readClaudeSettingsEnv = Effect.fn("readClaudeSettingsEnv")(function* (

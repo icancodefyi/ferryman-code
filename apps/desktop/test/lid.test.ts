@@ -10,7 +10,7 @@ test("the lid asks the runtime once to hand off every chat working on this Mac (
     call: async (method: string, params: unknown) => {
       calls.push([method, params]);
       if (method === "workspace.list")
-        return { workspaces: [chat("a", "caveman", "working"), chat("b", "claude-agent", "working"), chat("c", "codex", "needs_input"), chat("d", "caveman", "idle"), chat("e", "caveman", "working", "caveman_cloud")] };
+        return { workspaces: [chat("a", "ferryman", "working"), chat("b", "claude-agent", "working"), chat("c", "codex", "needs_input"), chat("d", "ferryman", "idle"), chat("e", "ferryman", "working", "caveman_cloud")] };
       if (method === "cloud.suspend") return { handed_off: ["s-a", "s-b", "s-c"], paused: [], flushed: 4 };
       return {};
     },
@@ -27,7 +27,7 @@ test("a chat the runtime keeps here (no Cloud login, the setting off, moves off)
   const client = {
     call: async (method: string, params: unknown) => {
       calls.push([method, params]);
-      if (method === "workspace.list") return { workspaces: [chat("a", "claude-agent", "working"), chat("b", "codex", "working"), chat("c", "caveman", "working")] };
+      if (method === "workspace.list") return { workspaces: [chat("a", "claude-agent", "working"), chat("b", "codex", "working"), chat("c", "ferryman", "working")] };
       if (method === "cloud.suspend") return { handed_off: ["s-b", "s-c"], paused: ["s-a"], flushed: 0 };
       return {};
     },
@@ -41,13 +41,13 @@ test("a chat the runtime keeps here (no Cloud login, the setting off, moves off)
   expect(calls.filter(([method]) => method === "turn.interrupt")).toEqual([]);
 });
 
-test("a working chat the runtime answered nothing for (signed out of Caveman Cloud, or the call failed) stops its turn here", async () => {
+test("a working chat the runtime answered nothing for (signed out of Ferryman Cloud, or the call failed) stops its turn here", async () => {
   for (const suspend of [async () => ({ handed_off: [], paused: [], flushed: 0 }), async () => Promise.reject(new Error("internal"))]) {
     const calls: Array<[string, unknown]> = [];
     const client = {
       call: async (method: string, params: unknown) => {
         calls.push([method, params]);
-        if (method === "workspace.list") return { workspaces: [chat("a", "caveman", "working"), chat("b", "caveman", "needs_input"), chat("c", "caveman", "idle")] };
+        if (method === "workspace.list") return { workspaces: [chat("a", "ferryman", "working"), chat("b", "ferryman", "needs_input"), chat("c", "ferryman", "idle")] };
         if (method === "cloud.suspend") return suspend();
         return {};
       },
@@ -60,7 +60,7 @@ test("a working chat the runtime answered nothing for (signed out of Caveman Clo
 
 test("the lid waits no longer than its budget, and stops nothing the runtime is still handing off", async () => {
   const calls: Array<string> = [];
-  const client = { call: async (method: string) => (calls.push(method), method === "workspace.list" ? { workspaces: [chat("a", "caveman", "working")] } : new Promise(() => {})) };
+  const client = { call: async (method: string) => (calls.push(method), method === "workspace.list" ? { workspaces: [chat("a", "ferryman", "working")] } : new Promise(() => {})) };
   const started = Date.now();
   expect(await onLidClose(client as never, () => "r", 50)).toEqual({ moving: 1, paused: 0 });
   // onLidClose keeps the counts-only shape Cloud's lid tests compare with toEqual.

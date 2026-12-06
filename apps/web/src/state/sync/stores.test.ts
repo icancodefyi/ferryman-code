@@ -916,7 +916,7 @@ test("a page is open while its Web Lock is held, and the lock goes with it", asy
   await here.ready;
   const other = `other-${Math.random()}`;
   let close!: () => void;
-  await new Promise<void>((held) => void locks.request(`caveman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
+  await new Promise<void>((held) => void locks.request(`ferryman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
   expect([await here.alive(here.id), await here.alive(other), await here.alive("never")]).toEqual([true, true, false]);
   const went: string[] = [];
   here.onGone((id) => went.push(id));
@@ -979,7 +979,7 @@ test("a page open beside one that closes takes over what that page left once it 
   // Page A is open, with a send waiting in each outbox.
   const a = `a-${Math.random()}`;
   let closeA!: () => void;
-  await new Promise<void>((held) => void locks.request(`caveman-page/${a}`, () => (held(), new Promise<void>((r) => (closeA = r)))));
+  await new Promise<void>((held) => void locks.request(`ferryman-page/${a}`, () => (held(), new Promise<void>((r) => (closeA = r)))));
   const at = Date.now();
   store.data.set("outbox/cloud/from-a", { request_id: "from-a", method: "turn.submit", params: { session_id: "s2", call: { request_id: "from-a", input: { text: "hi" } } }, at, page: a });
   store.data.set("outbox/runtime/rt-b/from-a-rt", { request_id: "from-a-rt", method: "turn.submit", params: { session_id: SESSION, request_id: "from-a-rt", input: { text: "hi" } }, at, page: a });
@@ -1113,7 +1113,7 @@ test("a page going into the back/forward cache lets go of its lock: the others t
 
 test("a page refused Web Locks neither says it is open nor answers one that does; a page's onGone listener that throws stops no other", async () => {
   const denied = () => Promise.reject(new DOMException("Access to the Locks API is denied in this context.", "SecurityError"));
-  const ear = new BroadcastChannel("caveman-pages");
+  const ear = new BroadcastChannel("ferryman-pages");
   const heard: Array<{ open?: string; here?: string }> = [];
   ear.onmessage = (message: MessageEvent<{ open?: string; here?: string }>) => void heard.push(message.data);
   const refused = lockedPages({ request: denied, query: denied } as unknown as LockManager, `refused-${Math.random()}`);
@@ -1128,7 +1128,7 @@ test("a page refused Web Locks neither says it is open nor answers one that does
   await here.ready;
   const other = `other-${Math.random()}`;
   let close!: () => void;
-  await new Promise<void>((held) => void locks.request(`caveman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
+  await new Promise<void>((held) => void locks.request(`ferryman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
   const went: string[] = [];
   here.onGone(() => {
     throw new Error("a listener that throws");
@@ -1392,7 +1392,7 @@ test("a page that lost its lock runs work under an outbox's lock only while no o
   const c = lockedPages(refusing, `c-${Math.random()}`, { lifecycle: life });
   await c.ready;
   expect(await c.exclusive("cloud", async () => "ran"), "refused before it was granted, it owns every entry and runs it").toBe("ran");
-  const d = lockedPages({ request: (name: string, granted: LockGrantedCallback<unknown>) => (name.startsWith("caveman-outbox/") ? refusing.request(name, granted) : locks.request(name, granted)), query: () => locks.query() } as unknown as LockManager, `d-${Math.random()}`, { lifecycle: life });
+  const d = lockedPages({ request: (name: string, granted: LockGrantedCallback<unknown>) => (name.startsWith("ferryman-outbox/") ? refusing.request(name, granted) : locks.request(name, granted)), query: () => locks.query() } as unknown as LockManager, `d-${Math.random()}`, { lifecycle: life });
   await d.ready;
   life.dispatchEvent(pageEvent("pagehide", true));
   let wrote = false;
@@ -1469,13 +1469,13 @@ test("a page that lost its lock watches no page: it is not told one it waited fo
   await a.ready;
   const other = `other-${Math.random()}`;
   let close!: () => void;
-  await new Promise<void>((held) => void locks.request(`caveman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
+  await new Promise<void>((held) => void locks.request(`ferryman-page/${other}`, () => (held(), new Promise<void>((r) => (close = r)))));
   const went: string[] = [];
   a.onGone((id) => void went.push(id));
   // A waits for the other's lock, and loses its own meanwhile; the other goes.
   a.watch(other);
   await sleep(20);
-  expect(asked).toContain(`caveman-page/${other}`);
+  expect(asked).toContain(`ferryman-page/${other}`);
   window.dispatchEvent(pageEvent("pagehide", true));
   close();
   await sleep(30);
@@ -1484,7 +1484,7 @@ test("a page that lost its lock watches no page: it is not told one it waited fo
   const another = `another-${Math.random()}`;
   a.watch(another);
   await sleep(20);
-  expect(asked).not.toContain(`caveman-page/${another}`);
+  expect(asked).not.toContain(`ferryman-page/${another}`);
 
   // Told a page went all the same, an outbox whose page lost its lock hands nothing on and renames nothing.
   const store = deviceStore();
@@ -1504,8 +1504,8 @@ test("a page that goes into the back/forward cache while it still asks for its l
   const id = `a-${Math.random()}`;
   // Its lock is not free yet: the page asks.
   let free!: () => void;
-  await new Promise<void>((held) => void locks.request(`caveman-page/${id}`, () => (held(), new Promise<void>((r) => (free = r)))));
-  const ear = new BroadcastChannel("caveman-pages");
+  await new Promise<void>((held) => void locks.request(`ferryman-page/${id}`, () => (held(), new Promise<void>((r) => (free = r)))));
+  const ear = new BroadcastChannel("ferryman-pages");
   const heard: Array<{ open?: string; here?: string }> = [];
   ear.onmessage = (message: MessageEvent<{ open?: string; here?: string }>) => void heard.push(message.data);
   const window = new EventTarget();
@@ -1523,7 +1523,7 @@ test("a page that goes into the back/forward cache while it still asks for its l
   expect(a.owns()).toBe(false);
   expect(reloads, "the lock coming changes nothing: the page is lost, and loads anew once").toEqual(["shown"]);
   expect(heard.filter((m) => m.open === id || m.here === id)).toEqual([]);
-  expect(((await locks.query()).held ?? []).some((lock) => lock.name === `caveman-page/${id}`)).toBe(false);
+  expect(((await locks.query()).held ?? []).some((lock) => lock.name === `ferryman-page/${id}`)).toBe(false);
 });
 
 test("the window's page reloads once its lock is lost: shown again from the back/forward cache at once, lost while shown after the tab's back-off", async () => {
@@ -1539,7 +1539,7 @@ test("the window's page reloads once its lock is lost: shown again from the back
   const reloads: number[] = [];
   vi.useFakeTimers({ toFake: ["setTimeout", "Date"] });
   vi.setSystemTime(10_000_000);
-  kept.set("caveman-page/reloads", JSON.stringify([9_970_000, 9_980_000, 9_990_000]));
+  kept.set("ferryman-page/reloads", JSON.stringify([9_970_000, 9_980_000, 9_990_000]));
   vi.stubGlobal("navigator", { locks });
   vi.stubGlobal("addEventListener", (type: string, listener: EventListener) => window.addEventListener(type, listener));
   vi.stubGlobal("location", { reload: () => void reloads.push(Date.now()) });
@@ -1561,7 +1561,7 @@ test("the window's page reloads once its lock is lost: shown again from the back
     expect(reloads).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
     expect(reloads).toEqual([10_001_000]);
-    expect(JSON.parse(kept.get("caveman-page/reloads")!)).toHaveLength(4);
+    expect(JSON.parse(kept.get("ferryman-page/reloads")!)).toHaveLength(4);
   } finally {
     vi.unstubAllGlobals();
   }

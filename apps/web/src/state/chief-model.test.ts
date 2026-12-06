@@ -110,7 +110,7 @@ const w = (id: string, over: Partial<WorkspaceView> = {}): WorkspaceView => ({
   state: "working",
   asleep: false,
   detail: null,
-  engine: { id: "caveman", label: "Caveman" },
+  engine: { id: "ferryman", label: "Ferryman" },
   computer: { kind: "this_mac", label: "This Mac" },
   parentId: null,
   sessionId: `s-${id}`,
@@ -149,7 +149,7 @@ describe("while you were away", () => {
 });
 
 describe("Chief cards", () => {
-  // The Caveman engine gives a declared tool's answer back as text: JSON for objects, plain words otherwise.
+  // The Ferryman engine gives a declared tool's answer back as text: JSON for objects, plain words otherwise.
   const tool = (id: string, name: string, input: unknown, answer: unknown, status: ToolItem["status"] = "done"): ToolItem => ({
     kind: "tool",
     id,
@@ -176,14 +176,14 @@ describe("Chief cards", () => {
       tool("3", "chat_start", { title: "Bench Claude", project_ids: ["p-app"] }, { state: "proposed", item_id: "i3" }),
       tool("4", "queue_add", { title: "dark mode for runs" }, {}),
       tool("5", "remember", { text: "never push agent-sdk origin", quote: "never push agent-sdk origin" }, { id: "n1", vid: "v1" }),
-      tool("6", "ask", { question: "Which repo?", recommended: "Caveman Cloud" }, null, "running"),
+      tool("6", "ask", { question: "Which repo?", recommended: "Ferryman Cloud" }, null, "running"),
     ]);
     expect(cards.map((c) => c.kind)).toEqual(["started", "suggested", "line", "remembered", "ask"]);
     expect(cards[0]).toMatchObject({ chats: [{ workspaceId: "ws1", title: "Renumber 0391" }], projects: ["p-cloud"] });
     expect(cards[1]).toMatchObject({ chats: [{ itemId: "i2", title: "Bench Codex" }, { itemId: "i3", title: "Bench Claude" }] });
     expect(cards[2]).toMatchObject({ text: "Queued “dark mode for runs”" });
     expect(cards[3]).toMatchObject({ noteId: "n1", vid: "v1", failed: false });
-    expect(cards[4]).toMatchObject({ question: "Which repo?", recommended: "Caveman Cloud" });
+    expect(cards[4]).toMatchObject({ question: "Which repo?", recommended: "Ferryman Cloud" });
   });
 
   it("Smart View: a quiet line for what opened beside the person; what the rules held back shows nothing", () => {
@@ -334,19 +334,19 @@ describe("the capture shortcut", () => {
 
 describe("the Chief's model picker", () => {
   const engines = [
-    { id: "caveman", label: "Caveman", models: [{ id: "auto", label: "Auto", efforts: [] }, { id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: ["low", "high"] }] },
+    { id: "ferryman", label: "Ferryman", models: [{ id: "auto", label: "Auto", efforts: [] }, { id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: ["low", "high"] }] },
     { id: "claude-agent", label: "Claude Agent", models: [{ id: "claude-opus-5-5", label: "Claude Opus 5.5", efforts: ["high"] }] },
     { id: "codex", label: "Codex", models: [{ id: "gpt-6-astra", label: "GPT-6 Astra", efforts: [] }] },
   ];
   const options = [
-    { engine: "caveman", models: ["auto", "anthropic/claude-sonnet-5-5", "deepseek/deepseek-v4"] },
+    { engine: "ferryman", models: ["auto", "anthropic/claude-sonnet-5-5", "deepseek/deepseek-v4"] },
     { engine: "claude-agent", models: ["claude-opus-5-5"], label: "Plan · via Claude Code", hint: "Claude models only. Counts against your Claude plan's limits." },
   ];
 
   it("offers only what the runtime says is connected, a Claude plan with its quiet label and tooltip", () => {
     const picker = chiefPickerEngines(options, engines);
     expect(picker.map((e) => [e.id, e.label, e.models.map((m) => m.id)])).toEqual([
-      ["caveman", "Caveman", ["auto", "anthropic/claude-sonnet-5-5", "deepseek/deepseek-v4"]],
+      ["ferryman", "Ferryman", ["auto", "anthropic/claude-sonnet-5-5", "deepseek/deepseek-v4"]],
       ["claude-agent", "Plan · via Claude Code", ["claude-opus-5-5"]],
     ]);
     expect(picker[1]!.hint).toContain("Claude models only");
@@ -358,14 +358,14 @@ describe("the Chief's model picker", () => {
     const withLogins = [
       options[0]!,
       { engine: "claude-agent", models: ["claude-opus-5-5"], account_id: "claudeAgent-account-5e6f7a8b" },
-      { engine: "codex", models: ["caveman-auto", "gpt-6-astra"], account_id: "codex" },
+      { engine: "codex", models: ["ferryman-auto", "gpt-6-astra"], account_id: "codex" },
     ];
     const logins = engines.map((e) =>
       e.id === "claude-agent" ? { ...e, auth: { accounts: [{ id: "claudeAgent-account-5e6f7a8b", label: "Anthropic API key" }] } } : e.id === "codex" ? { ...e, auth: { accounts: [{ id: "codex", label: "me@example.com" }] } } : e,
     );
     const picker = chiefPickerEngines(withLogins, logins);
     expect(picker.map((e) => [e.id, e.harness, e.label, e.account])).toEqual([
-      ["caveman", undefined, "Caveman", undefined],
+      ["ferryman", undefined, "Ferryman", undefined],
       ["claude-agent#claudeAgent-account-5e6f7a8b", "claude-agent", "Claude Agent", undefined],
       ["codex#codex", "codex", "Codex", undefined],
     ]);
@@ -376,10 +376,10 @@ describe("the Chief's model picker", () => {
 
   it("shows the pick while it is offered, else Auto; Auto is stored as no pick", () => {
     const picker = chiefPickerEngines(options, engines);
-    expect(chiefPickerValue(null, picker)).toEqual({ engine: "caveman", model: "auto" });
+    expect(chiefPickerValue(null, picker)).toEqual({ engine: "ferryman", model: "auto" });
     expect(chiefPickerValue({ engine: "claude-agent", model: "claude-opus-5-5" }, picker)).toEqual({ engine: "claude-agent", model: "claude-opus-5-5" });
-    expect(chiefPickerValue({ engine: "caveman", model: "openai/gpt-6-luna" }, picker)).toEqual({ engine: "caveman", model: "auto" });
-    expect(chiefModelSetting("caveman", "auto")).toBeNull();
+    expect(chiefPickerValue({ engine: "ferryman", model: "openai/gpt-6-luna" }, picker)).toEqual({ engine: "ferryman", model: "auto" });
+    expect(chiefModelSetting("ferryman", "auto")).toBeNull();
     expect(chiefModelSetting("claude-agent", "claude-opus-5-5", "high")).toEqual({ engine: "claude-agent", model: "claude-opus-5-5", effort: "high" });
   });
 
@@ -393,7 +393,7 @@ describe("the Chief's model picker", () => {
     const logins = engines.map((e) => (e.id === "claude-agent" ? { ...e, auth: { accounts: [{ id: "claudeAgent:default", label: "Work" }, { id: "claudeAgent-account-1a2b3c4d", label: "Personal" }] } } : e));
     const picker = chiefPickerEngines(two, logins);
     expect(picker.map((e) => [e.id, e.harness, e.account])).toEqual([
-      ["caveman", undefined, undefined],
+      ["ferryman", undefined, undefined],
       ["claude-agent#claudeAgent:default", "claude-agent", "Work"],
       ["claude-agent#claudeAgent-account-1a2b3c4d", "claude-agent", "Personal"],
     ]);
@@ -402,7 +402,7 @@ describe("the Chief's model picker", () => {
     expect(chiefPickerValue(setting, picker)).toEqual({ engine: "claude-agent#claudeAgent-account-1a2b3c4d", model: "claude-opus-5-5" });
     // A pick from before logins were named shows in the first Claude section; one on a login that is gone, Auto.
     expect(chiefPickerValue({ engine: "claude-agent", model: "claude-opus-5-5" }, picker)?.engine).toBe("claude-agent#claudeAgent:default");
-    expect(chiefPickerValue({ engine: "claude-agent", model: "claude-opus-5-5", account_id: "claudeAgent-account-gone" }, picker)).toEqual({ engine: "caveman", model: "auto" });
+    expect(chiefPickerValue({ engine: "claude-agent", model: "claude-opus-5-5", account_id: "claudeAgent-account-gone" }, picker)).toEqual({ engine: "ferryman", model: "auto" });
   });
 });
 
@@ -411,23 +411,23 @@ describe("vendor marks in the model picker", () => {
     const { modelVendor } = await import("@ferryman/ui/components/model-picker");
     expect(modelVendor("claude-agent", "claude-opus-5-5")).toBe("claude");
     expect(modelVendor("codex", "gpt-6-astra")).toBe("openai");
-    expect(modelVendor("caveman", "anthropic/claude-sonnet-5-5")).toBe("claude");
-    expect(modelVendor("caveman", "caveman/anthropic/claude-haiku-5-5")).toBe("claude");
-    expect(modelVendor("caveman", "chatgpt/openai/gpt-6-luna")).toBe("openai");
-    expect(modelVendor("caveman", "deepseek/deepseek-v4")).toBe("deepseek");
-    expect(modelVendor("caveman", "google/gemini-4-argon")).toBe("gemini");
-    expect(modelVendor("caveman", "openai~2/gpt-6-luna")).toBe("openai");
-    expect(modelVendor("caveman", "openrouter/moonshotai/kimi-k3")).toBe("moonshot");
-    expect(modelVendor("caveman", "together/qwen-3.8")).toBeUndefined();
-    expect(modelVendor("caveman", "constructor/x")).toBeUndefined();
-    expect(modelVendor("caveman", "auto")).toBeUndefined();
+    expect(modelVendor("ferryman", "anthropic/claude-sonnet-5-5")).toBe("claude");
+    expect(modelVendor("ferryman", "ferryman/anthropic/claude-haiku-5-5")).toBe("claude");
+    expect(modelVendor("ferryman", "chatgpt/openai/gpt-6-luna")).toBe("openai");
+    expect(modelVendor("ferryman", "deepseek/deepseek-v4")).toBe("deepseek");
+    expect(modelVendor("ferryman", "google/gemini-4-argon")).toBe("gemini");
+    expect(modelVendor("ferryman", "openai~2/gpt-6-luna")).toBe("openai");
+    expect(modelVendor("ferryman", "openrouter/moonshotai/kimi-k3")).toBe("moonshot");
+    expect(modelVendor("ferryman", "together/qwen-3.8")).toBeUndefined();
+    expect(modelVendor("ferryman", "constructor/x")).toBeUndefined();
+    expect(modelVendor("ferryman", "auto")).toBeUndefined();
   });
 });
 
 describe("a project waits on you", () => {
   const at = "2026-11-15T09:00:00.000Z";
   const chat = (id: string, over: Partial<WorkspaceView> = {}) =>
-    ({ id, title: id, repo: "app", repoRef: { path: "/app" }, branch: null, state: "completed", asleep: false, detail: null, engine: { id: "caveman", label: "Caveman" }, computer: { kind: "this_mac", label: "This Mac" }, parentId: null, sessionId: null, projectId: "p-app", createdAt: at, updatedAt: at, unread: false, ...over }) as WorkspaceView;
+    ({ id, title: id, repo: "app", repoRef: { path: "/app" }, branch: null, state: "completed", asleep: false, detail: null, engine: { id: "ferryman", label: "Ferryman" }, computer: { kind: "this_mac", label: "This Mac" }, parentId: null, sessionId: null, projectId: "p-app", createdAt: at, updatedAt: at, unread: false, ...over }) as WorkspaceView;
   const waits = (chats: WorkspaceView[]) => projectWaitsOnYou(foldersForSidebar([{ id: "p-app", name: "app", path: "/app" }], chats)[0]!.rows, (w) => chatStatus(w));
   const asks = { ask: { kind: "approval" as const, prompt: "Run pnpm test" }, turnStartedAt: null, lastOutcome: null, turnEndedAt: null, todos: null, readyToBuild: false };
 

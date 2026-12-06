@@ -183,7 +183,7 @@ function getHighlighter() {
   highlighter ??= Promise.all([import("shiki/core"), import("shiki/engine/oniguruma")])
     .then(([core, engine]) =>
       core.createHighlighterCore({
-        themes: [core.createCssVariablesTheme({ name: "caveman", variablePrefix: "--shiki-", fontStyle: true })],
+        themes: [core.createCssVariablesTheme({ name: "ferryman", variablePrefix: "--shiki-", fontStyle: true })],
         langs: [],
         engine: engine.createOnigurumaEngine(import("shiki/wasm")),
       }),
@@ -210,7 +210,7 @@ async function loadHighlighter(lang: Lang): Promise<Highlighter> {
     highlight(code, state) {
       const result = shiki.codeToTokens(code, {
         lang,
-        theme: "caveman",
+        theme: "ferryman",
         tokenizeMaxLineLength: 4000, // a minified line stays plain instead of stalling the tokenizer
         ...(state ? { grammarState: state } : {}),
       });

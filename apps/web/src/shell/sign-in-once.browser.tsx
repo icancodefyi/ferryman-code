@@ -132,7 +132,7 @@ const NEVER = [
 ];
 
 const CASES: Record<string, Case> = {
-  // Signed in to Caveman, nothing connected: each plan is only this Mac's, and one button makes it work everywhere.
+  // Signed in to Ferryman, nothing connected: each plan is only this Mac's, and one button makes it work everywhere.
   nothing: {
     engines: [claude([CLAUDE_OWN]), codex([CHATGPT_OWN]), cursor()],
     says: [
@@ -297,8 +297,8 @@ const CASES: Record<string, Case> = {
       codex([], { ...THERE, state: "signed_out" }),
       cursor({ no_sign_in_here: true }),
       engine(
-        "caveman",
-        "Caveman",
+        "ferryman",
+        "Ferryman",
         [],
         [connection("k1", "Anthropic key", { kind: "api_key" }, { kind: "api_key", active: true })],
         { no_sign_in_here: true, state: "api_key" },
@@ -323,7 +323,7 @@ const CASES: Record<string, Case> = {
         label: "",
         position: 1,
         status: "ready",
-        serves: ["claude-agent", "caveman"],
+        serves: ["claude-agent", "ferryman"],
       },
     ],
     says: ["Everywhere", "Not signed in · connect from the desktop app", "Models"],

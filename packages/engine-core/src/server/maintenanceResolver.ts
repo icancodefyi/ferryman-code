@@ -467,7 +467,7 @@ const resolvePnpmGlobalLatestVersion = Effect.fn("resolvePnpmGlobalLatestVersion
 /**
  * Derive update capabilities from where the executable actually lives. Every
  * package-manager branch has evidence that the named tool owns that path, so
- * Caveman Code never runs a package manager against an install it did not create.
+ * Ferryman Code never runs a package manager against an install it did not create.
  * An unproven install falls back to the provider's own updater, which detects
  * its installer itself, and stays manual-only without one.
  */
@@ -905,12 +905,12 @@ export const makeCachedProviderMaintenanceResolution = Effect.fn(
 });
 
 /**
- * An install Caveman Code cannot update gets no Update button or command, so its
+ * An install Ferryman Code cannot update gets no Update button or command, so its
  * message names the version and the executable instead.
  */
 function manualUpdateMessage(latestVersion: string, installPath: string | undefined): string {
   return installPath
-    ? `Version ${latestVersion} is out. Caveman Code runs ${installPath}; update it with the app or tool that installed it.`
+    ? `Version ${latestVersion} is out. Ferryman Code runs ${installPath}; update it with the app or tool that installed it.`
     : `Version ${latestVersion} is out. Update it with the app or tool that installed it.`;
 }
 

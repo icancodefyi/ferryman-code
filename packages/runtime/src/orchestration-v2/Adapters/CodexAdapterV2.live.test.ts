@@ -4,7 +4,7 @@
  * resume, against the installed `codex` app-server. Codex rejoins a thread it
  * still holds as it is, ignoring a new provider, so the adapter unsubscribes
  * and resumes again; the replay test only restates that, this pins it to the
- * real CLI. No model call is made, so it needs no login and no caveman-proxy,
+ * real CLI. No model call is made, so it needs no login and no ferryman-proxy,
  * and it runs in a throwaway CODEX_HOME. Skipped when `codex` is not on PATH.
  *
  *   pnpm --filter @ferryman/runtime exec vitest run \
@@ -106,7 +106,7 @@ it.layer(
         });
         const threadId = ThreadId.make("thread-codex-auto-live");
         const plain = { instanceId: CodexAdapterV2.CODEX_DEFAULT_INSTANCE_ID, model: "gpt-5.4" };
-        const auto = { ...plain, model: "caveman-auto" };
+        const auto = { ...plain, model: "ferryman-auto" };
         const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
           runtimeMode: "full-access",
           interactionMode: "default",
@@ -145,7 +145,7 @@ it.layer(
 
         // Codex first rejoins the loaded thread on its old provider; the adapter reloads it.
         assert.deepEqual(yield* switchTo(auto), ["thread/resume", "thread/unsubscribe", "thread/resume"]);
-        assert.deepEqual(settled("thread/resume"), { model: "caveman-auto", modelProvider: "caveman" });
+        assert.deepEqual(settled("thread/resume"), { model: "ferryman-auto", modelProvider: "ferryman" });
         assert.deepEqual(yield* switchTo(plain), ["thread/resume", "thread/unsubscribe", "thread/resume"]);
         assert.deepEqual(settled("thread/resume"), { model: "gpt-5.4", modelProvider: "openai" });
       }).pipe(Effect.scoped, Effect.timeout("60 seconds")),

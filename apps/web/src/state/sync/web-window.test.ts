@@ -1,4 +1,4 @@
-// A browser window Caveman Cloud serves has no runtime of its own (web-window.ts): its sidebar is Cloud's list of every
+// A browser window Ferryman Cloud serves has no runtime of its own (web-window.ts): its sidebar is Cloud's list of every
 // chat, an open chat rides the pool and follows its computer across a wake, and nothing here wakes a computer but a
 // send. The hub, the list and the feeds are the real ones; Cloud and the runtimes behind the relay are the fakes.
 import type { SessionEvent } from "@ferryman/session-protocol";
@@ -296,7 +296,7 @@ test("where a new chat can run: Cloud, or a Mac that is on line by its name; wit
   });
   expect(CLOUD_OFF_LINE).toBe("Cloud is off. Ask your admin.");
   expect(MAC_HERE_LINE).toBe(
-    "To use your Mac here, turn on Settings > Remote control in Relay on it.",
+    "To use your Mac here, turn on Settings > Remote control in Ferryman on it.",
   );
   // Until Cloud has said, nothing is claimed either way.
   expect(chatPlaces(null, null)).toEqual({ places: [], cloud: null, lines: [] });

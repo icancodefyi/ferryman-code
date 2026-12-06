@@ -1,21 +1,21 @@
 // `agent exec --sandbox-file`: where a coding agent's commands and files run when they do not run here. Tier linux on
-// Cloud's harness pool (Caveman Cloud docs/ §3.1-3.2): the harness stays
-// on the pool and drives the session's one bare Caveman sandbox through the public sandbox API with the session's own
-// key, the endpoint's (CAVEMAN_MODEL_API_KEY_FILE). The pool writes this file from its claim; it holds no secret, and
-// its shape is Caveman Cloud's public/shared/contracts/examples/sandbox-file.json and sandbox-file-repository.json
+// Cloud's harness pool (Ferryman Cloud docs/ §3.1-3.2): the harness stays
+// on the pool and drives the session's one bare Ferryman sandbox through the public sandbox API with the session's own
+// key, the endpoint's (FERRYMAN_MODEL_API_KEY_FILE). The pool writes this file from its claim; it holds no secret, and
+// its shape is Ferryman Cloud's public/shared/contracts/examples/sandbox-file.json and sandbox-file-repository.json
 // (fixtures/):
 //
 //   {"session_id": "...", "api_url": "https://...", "relay_url": "https://...", "computer_id": "...",
 //    "repository": {"owner": "...", "name": "...", "base_branch": "...", "git_url": "http://..."}}
 //
-// session_id names the create's Idempotency-Key (`session-<id>`); api_url is the Caveman Cloud API's origin, relay_url
+// session_id names the create's Idempotency-Key (`session-<id>`); api_url is the Ferryman Cloud API's origin, relay_url
 // the origin of its /relay (the streams); computer_id, when the session has its computer already (an earlier claim's),
 // is attached instead of making one; repository, when the session names one, is cloned into the computer from its
 // git_url (the computer's host's git lane: no credential in the computer), base_branch (optional: the default branch)
 // checked out, and the GitHub URL sent to git_url by the clone's own config. Nothing else: control-api decides a
 // session computer's size, network, lifetime and idle, and its working directory is the image's /workspace. The computer is made at the first tool call that
 // needs one (the harness's SandboxEnv), never at start, and the build's own files (--cwd) are written into it then.
-// A build's secrets come apart from it, in the 0600 file CAVEMAN_SANDBOX_SECRETS_FILE names (readSandboxSecrets).
+// A build's secrets come apart from it, in the 0600 file FERRYMAN_SANDBOX_SECRETS_FILE names (readSandboxSecrets).
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -151,8 +151,8 @@ export function readSandboxFile(file: string): SandboxFile | string {
   };
 }
 
-/** Where the pool names a linux session's build secrets (Caveman Cloud harness pool). */
-export const SECRETS_ENV = "CAVEMAN_SANDBOX_SECRETS_FILE";
+/** Where the pool names a linux session's build secrets (Ferryman Cloud harness pool). */
+export const SECRETS_ENV = "FERRYMAN_SANDBOX_SECRETS_FILE";
 
 export interface SandboxSecret {
   readonly name: string;
@@ -166,7 +166,7 @@ const SECRET_VALUE_MIN = 8;
 const SECRET_VALUE_MAX = 64 * 1024;
 
 /**
- * The build's secrets SECRETS_ENV names, its shape Caveman Cloud's public/shared/contracts/examples/secrets-file.json
+ * The build's secrets SECRETS_ENV names, its shape Ferryman Cloud's public/shared/contracts/examples/secrets-file.json
  * (fixtures/): {"secrets": [{"name": "...", "value": "..."}]}, at most 64, each name an environment variable NAME the
  * computer does not set itself (the runtime's reserved list, Cloud's too), once, each value 8 bytes to 64 KiB of text
  * without NUL. The organization's own values for the commands the session's computer runs: they go in each command's

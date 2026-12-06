@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/codexLaunchArgs.ts @ ab3a3cd1.
 import { tokenizeCliArgs } from "@ferryman/shared/cliArgs";
 
-const CAVEMAN_CODE_CODEX_LAUNCH_ARGS_ENV = "CAVEMAN_CODE_CODEX_LAUNCH_ARGS";
+const FERRYMAN_CODE_CODEX_LAUNCH_ARGS_ENV = "FERRYMAN_CODE_CODEX_LAUNCH_ARGS";
 
 export const resolveCodexLaunchArgs = (
   launchArgs?: string,
   environment: NodeJS.ProcessEnv = process.env,
-) => environment[CAVEMAN_CODE_CODEX_LAUNCH_ARGS_ENV]?.trim() || launchArgs?.trim() || "";
+) => environment[FERRYMAN_CODE_CODEX_LAUNCH_ARGS_ENV]?.trim() || launchArgs?.trim() || "";
 
 const codexLaunchArgv = (launchArgs?: string): ReadonlyArray<string> => tokenizeCliArgs(launchArgs);
 

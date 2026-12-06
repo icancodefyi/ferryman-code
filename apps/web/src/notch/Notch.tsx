@@ -192,7 +192,7 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
    */
   const hear = useEffectEvent((next: NotchFeedState) => {
     // A companion the person made comes drawn with the state (model.ts `made`), and the cast takes it when it
-    // changed. With none, the cast is told so: the caveman stands in, never an empty ear.
+    // changed. With none, the cast is told so: the ferryman stands in, never an empty ear.
     const made = next.state.made ?? null;
     const madeText = JSON.stringify(made);
     if (madeText !== toldMade.current) {
@@ -395,7 +395,7 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`${label}. Open Relay`}
+          aria-label={`${label}. Open Ferryman`}
           className="notch-band"
           style={{ width: boxes.rest.width, height: band }}
           onClick={(e) => openChat(e)}

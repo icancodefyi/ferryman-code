@@ -68,7 +68,7 @@ export function accessFor(level: OutsideAgentLevel, name: string, asked: AccessM
     ok: false,
     text: [
       `access "${asked}" (${ACCESS_LABEL[asked]}) is above your level, ${LEVEL_LABEL[level]}: ${LEVEL_MEANS[level]}.`,
-      `Leave access out (your chats run at "${ceiling}"), or tell your user they can raise ${name} in Caveman Code > Settings > Caveman MCP.`,
+      `Leave access out (your chats run at "${ceiling}"), or tell your user they can raise ${name} in Ferryman Code > Settings > Ferryman MCP.`,
     ].join("\n"),
   };
 }
@@ -76,8 +76,8 @@ export function accessFor(level: OutsideAgentLevel, name: string, asked: AccessM
 /** A tool this agent's level doesn't reach, said as what to do next. */
 export function levelRefusal(level: OutsideAgentLevel, name: string, what: string): string {
   return [
-    `Your level in Caveman Code is ${LEVEL_LABEL[level]}: ${LEVEL_MEANS[level]}. It doesn't let you ${what}.`,
-    `Tell your user they can raise ${name} in Caveman Code > Settings > Caveman MCP.`,
+    `Your level in Ferryman Code is ${LEVEL_LABEL[level]}: ${LEVEL_MEANS[level]}. It doesn't let you ${what}.`,
+    `Tell your user they can raise ${name} in Ferryman Code > Settings > Ferryman MCP.`,
   ].join("\n");
 }
 

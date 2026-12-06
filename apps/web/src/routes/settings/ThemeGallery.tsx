@@ -20,7 +20,7 @@ import {
   type ThemeKind,
 } from "./theme-gallery-model.ts";
 
-const CAVEMAN_PREVIEW: Record<ThemeAppearance, ThemePalette> = {
+const FERRYMAN_PREVIEW: Record<ThemeAppearance, ThemePalette> = {
   dark: palette({
     shell: "#09090a",
     panel: "#121213",
@@ -339,7 +339,7 @@ function ThemeCard({
   wallpaperOnly: boolean;
 }) {
   const half = themeHalf(theme, wanted);
-  const p = half.palette ?? CAVEMAN_PREVIEW[half.appearance];
+  const p = half.palette ?? FERRYMAN_PREVIEW[half.appearance];
   return (
     <div className="group/theme relative min-w-0">
       <button

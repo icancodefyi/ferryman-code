@@ -7,7 +7,7 @@ type LidChat = LidSummary["chats"][number];
 export type LidFix =
   /** Its agent's plan is not connected for Cloud: the same sign-in as Settings > Models & keys. */
   | { readonly kind: "connect"; readonly engine: "claude-agent" | "codex" }
-  /** This Mac is not signed in to Caveman: Settings > Account. */
+  /** This Mac is not signed in to Ferryman: Settings > Account. */
   | { readonly kind: "sign_in" }
   /** The plan is used up: Settings > Plan. */
   | { readonly kind: "plan" }
@@ -51,15 +51,15 @@ function shortReason(reason: string, facts: LidChatFacts | undefined): { readonl
   const plan = engine ? PLAN_OF[engine.id] : undefined;
   if (/needs a login on Cloud/.test(reason)) return plan && (engine!.id === "claude-agent" || engine!.id === "codex") ? { why: `${plan} isn't connected`, fix: { kind: "connect", engine: engine!.id } } : { why: "its plan isn't connected" };
   if (/chats stay on this Mac when the lid closes/.test(reason)) return { why: `${engine?.label ?? "These"} chats turned off`, fix: { kind: "agents_on" } };
-  if (/Sign in to Caveman first/.test(reason)) return { why: "not signed in to Caveman", fix: { kind: "sign_in" } };
+  if (/Sign in to Ferryman first/.test(reason)) return { why: "not signed in to Ferryman", fix: { kind: "sign_in" } };
   if (/neither can pay now/.test(reason)) return { why: "plan used up", fix: { kind: "plan" } };
-  if (/don't move to Cloud computers yet/.test(reason)) return { why: "Caveman agent isn't in Cloud yet" };
+  if (/don't move to Cloud computers yet/.test(reason)) return { why: "Ferryman agent isn't in Cloud yet" };
   if (/runs no Cloud computers/.test(reason)) return { why: "Cloud turned off by your admin" };
   if (/isn't on GitHub/.test(reason)) return { why: facts?.folder ? "folder project" : "repository isn't on GitHub" };
   if (/Chief, setup chats/.test(reason)) return { why: "Chiefs and agents stay here" };
   if (/engine's chats stay on the computer/.test(reason)) return { why: `${engine?.label ?? "this agent"} runs only here` };
   if (/hasn't copied itself/.test(reason)) return { why: "saves after its next turn" };
-  if (/isn't reaching Caveman/.test(reason)) return { why: "can't reach Caveman" };
+  if (/isn't reaching Ferryman/.test(reason)) return { why: "can't reach Ferryman" };
   if (/didn't go into its copy/.test(reason)) return { why: "saving its changes again" };
   if (/uncommitted changes are|as many large files/.test(reason)) return { why: "uncommitted files too large" };
   return { why: "can't run in Cloud yet" };
@@ -93,7 +93,7 @@ export function lidLines(summary: LidSummary, factsOf: (sessionId: string) => Li
 
 /**
  * Settings > Computers' "When this Mac sleeps", as the runtime decides it (C1): chats keep going in Cloud only while
- * they are saved to Caveman (sync_chats, or move_to_cloud until sync was answered; the spec/0135) and the lid's own
+ * they are saved to Ferryman (sync_chats, or move_to_cloud until sync was answered; the spec/0135) and the lid's own
  * setting is not off. `unset` while neither is answered: nothing is saved and sleeping pauses chats, exactly as off.
  */
 export function lidMoves(settings: Pick<Settings, "sync_chats" | "move_to_cloud"> | null | undefined): "on" | "off" | "unset" {

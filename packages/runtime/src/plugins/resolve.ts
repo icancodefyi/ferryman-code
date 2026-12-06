@@ -7,7 +7,7 @@
  * `sandboxLaunch.mjs` (see `LaunchPolicy`). It drops every environment
  * variable not on the allowlist, keeps the process out of the runtime's
  * state directory and the credential files in `containmentFor`, and lets it
- * write only to the session's worktree (minus its .git, .caveman and .claude)
+ * write only to the session's worktree (minus its .git, .ferryman and .claude)
  * and a package cache holding its temp dir: with sandbox-exec on macOS,
  * bubblewrap on Linux when it works, else the environment filter alone
  * (`detectSandbox`). What stays
@@ -37,7 +37,7 @@ import * as Redacted from "effect/Redacted";
 
 import type {
   AcpPluginMcpServer,
-  CavemanPluginOptions,
+  FerrymanPluginOptions,
   ClaudeAgentPluginOptions,
   CodexPluginOptions,
   PluginMcpServer,
@@ -77,7 +77,7 @@ export const BASE_ENV_ALLOWLIST: ReadonlyArray<string> = [
 const HOOK_ENV = ["CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_DATA", "CLAUDE_ENV_FILE"];
 const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** A plugin's own MCP `env` reaches the launcher under this prefix; the launcher unwraps it for the child only. */
-export const PLUGIN_ENV_PREFIX = "CAVEMAN_PLUGIN_ENV_";
+export const PLUGIN_ENV_PREFIX = "FERRYMAN_PLUGIN_ENV_";
 /** Unset before the launcher starts: each could run code inside it, before it filters anything. */
 const LOADER_ENV = [
   "NODE_OPTIONS",
@@ -106,7 +106,7 @@ export interface LaunchPolicy {
   readonly read: ReadonlyArray<string>;
   /**
    * The only places it may write besides `cache` (never a root's `.git`,
-   * `.caveman` or `.claude`): a session's MCP servers get its worktree, and
+   * `.ferryman` or `.claude`): a session's MCP servers get its worktree, and
    * so do its hooks when it lies outside `worktrees`. Absent: no write limit.
    */
   readonly write?: ReadonlyArray<string>;
@@ -144,7 +144,7 @@ export function detectSandbox(platform: NodeJS.Platform = process.platform): San
 /**
  * `detectSandbox` without holding the caller: the bubblewrap probe runs as a child the event loop does not wait on.
  * A runtime starts it as it builds its plugin registry and waits for the answer only where a plugin is listed or
- * launched; the synchronous probe held a Cloud computer's start about 0.35 s under gVisor (Caveman Cloud ADR
+ * launched; the synchronous probe held a Cloud computer's start about 0.35 s under gVisor (Ferryman Cloud ADR
  * 0136 addendum 2026-10-24). Never rejects: a probe that cannot run answers "none", as `detectSandbox` does.
  */
 export function detectSandboxLater(platform: NodeJS.Platform = process.platform): Promise<Sandbox> {
@@ -176,7 +176,7 @@ export function containmentFor(
   stateDir: string,
   home: string = os.homedir(),
   // A Cloud computer's runtime identity (runtime.key), mounted outside the state dir.
-  linkDir: string | undefined = process.env.CAVEMAN_CLOUD_LINK_DIR,
+  linkDir: string | undefined = process.env.FERRYMAN_CLOUD_LINK_DIR,
 ): Pick<LaunchPolicy, "deny" | "read" | "write"> {
   // Best effort: a denylist can never name every credential store, so the real
   // guarantee is the file sandbox over the paths below, not completeness.
@@ -413,9 +413,9 @@ export const mcpServerKey = (pluginName: string, server: string) =>
  * personal server by its own name, the same plugin name from a second
  * marketplace by its full id, numbered when that is taken too (`a@b` keys as
  * `a_b`, the plugin `a_b`'s own name). A server whose key would pass for one
- * of the runtime's own is left out (`reserved` hears of it): `caveman` from a
- * marketplace named `setup`, next to another `caveman`, would be keyed
- * `caveman_setup__<server>`, whose tools the Caveman engine runs as a setup
+ * of the runtime's own is left out (`reserved` hears of it): `ferryman` from a
+ * marketplace named `setup`, next to another `ferryman`, would be keyed
+ * `caveman_setup__<server>`, whose tools the Ferryman engine runs as a setup
  * chat's, without a card. The loader checks names alone (load.ts
  * reservedServerName); this is the key every engine sees.
  */
@@ -535,7 +535,7 @@ export const resolveBundle = Effect.fn("plugins.resolveBundle")(function* (
   const reserved: Array<string> = [];
   // A server we cannot sign in to yet (no registered client for the service) reaches no engine, nor one keyed like the
   // runtime's own.
-  const keys = serverKeys(plugins, (plugin, server, key) => reserved.push(`${plugin.id}'s server ${server} is left out: its key ${key} is reserved by Caveman Code`));
+  const keys = serverKeys(plugins, (plugin, server, key) => reserved.push(`${plugin.id}'s server ${server} is left out: its key ${key} is reserved by Ferryman Code`));
   for (const message of reserved) yield* Effect.logWarning(message);
   for (const [key, { plugin, server }] of keys) {
     const config = plugin.mcpServers[server]!;
@@ -1038,15 +1038,15 @@ export function projectForCodex(bundle: PluginBundle): CodexPluginOptions {
 }
 
 /**
- * The Caveman engine gets the MCP servers (stdio and streamable HTTP; its MCP
+ * The Ferryman engine gets the MCP servers (stdio and streamable HTTP; its MCP
  * client has no SSE), the skills' directories for its agent environment, and
  * its instructions as composed (instructions/EngineInstructions.ts). Plugin
  * hooks, commands and agents are left out.
  */
-export function projectForCaveman(
+export function projectForFerryman(
   bundle: PluginBundle,
-  instructionSections: CavemanPluginOptions["instructionSections"],
-): CavemanPluginOptions {
+  instructionSections: FerrymanPluginOptions["instructionSections"],
+): FerrymanPluginOptions {
   return {
     mcpServers: Object.fromEntries(Object.entries(bundle.mcpServers).filter(([, server]) => server.type !== "sse")),
     skillRoots: [...new Set(bundle.skills.map((skill) => path.dirname(path.dirname(skill.path))))],

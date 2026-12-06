@@ -131,7 +131,7 @@ describe("activityOf", () => {
   });
 
   it("takes only its own project's automations", () => {
-    const elsewhere = all.map((a) => (a.id === "pr-review" ? { ...a, project: "Caveman Cloud" } : a));
+    const elsewhere = all.map((a) => (a.id === "pr-review" ? { ...a, project: "Ferryman Cloud" } : a));
     expect(activityOf(reviewer!, elsewhere).map((x) => x.id)).toEqual(["c-rv-1"]);
   });
 

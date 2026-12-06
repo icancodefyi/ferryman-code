@@ -5,7 +5,7 @@ test("a path with spaces and parentheses becomes an image; valid ones stay byte 
   const md = [
     "Done. Proof:",
     "",
-    "![After](/Users/me/Library/Application Support/Caveman Code (Dev)/after.png)",
+    "![After](/Users/me/Library/Application Support/Ferryman Code (Dev)/after.png)",
     '![Titled](my shot.png "Caption")',
     "![Plain](/tmp/a.png) and ![Paren](/tmp/(x)/b.png)",
   ].join("\n");
@@ -13,7 +13,7 @@ test("a path with spaces and parentheses becomes an image; valid ones stay byte 
   expect(out.split("\n")).toEqual([
     "Done. Proof:",
     "",
-    "![After](</Users/me/Library/Application Support/Caveman Code (Dev)/after.png>)",
+    "![After](</Users/me/Library/Application Support/Ferryman Code (Dev)/after.png>)",
     '![Titled](<my shot.png> "Caption")',
     "![Plain](/tmp/a.png) and ![Paren](/tmp/(x)/b.png)",
   ]);

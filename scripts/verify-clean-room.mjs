@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Proves caveman-code contains zero private internal memos, design drafts,
+// Proves ferryman-code contains zero private internal memos, design drafts,
 // debug screenshots, internal .claude skills, vendored tarballs, or private
 // repo/user path leaks before any public push.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -27,28 +27,28 @@ for (const required of ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md']) {
     failures.push(`Missing required licensing file: ${required}`);
   }
 }
-if (!existsSync(join(root, 'apps/cli/bin/caveman-code.mjs'))) {
-  failures.push('Missing unified apps/cli/bin/caveman-code.mjs');
+if (!existsSync(join(root, 'apps/cli/bin/ferryman-code.mjs'))) {
+  failures.push('Missing unified apps/cli/bin/ferryman-code.mjs');
 }
 if (!existsSync(join(root, 'docs/nav.json'))) {
   failures.push('Missing docs/nav.json');
 }
 
-const provPkg = JSON.parse(readFileSync(join(root, 'packages/provider-caveman/package.json'), 'utf8'));
+const provPkg = JSON.parse(readFileSync(join(root, 'packages/provider-ferryman/package.json'), 'utf8'));
 for (const dep of ['@caveman-ai/harness', '@caveman-ai/agent']) {
   if ((provPkg.dependencies?.[dep] ?? '').includes('vendor/')) {
-    failures.push(`provider-caveman still points at vendor/ for ${dep}`);
+    failures.push(`provider-ferryman still points at vendor/ for ${dep}`);
   }
 }
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.turbo', '.next']);
 const FORBIDDEN_CONTENT = [
-  ['Caveman-Cloud', /\bCaveman-Cloud\b/],
-  ['caveman-code-app', /\bcaveman-code-app\b/],
+  ['Ferryman-Cloud', /\bFerryman-Cloud\b/],
+  ['ferryman-code-app', /\bferryman-code-app\b/],
   ['agent-sdk-private', /\bagent-sdk-private\b/],
-  ['caveman-site', /\bcaveman-site\b/],
-  ['caveman-model-research', /\bcaveman-model-research\b/],
-  ['caveman-v5-staging', /\bcaveman-v5-staging\b/],
+  ['ferryman-site', /\bferryman-site\b/],
+  ['ferryman-model-research', /\bferryman-model-research\b/],
+  ['ferryman-v5-staging', /\bferryman-v5-staging\b/],
   ['local-user-path', /\/Users\/(?:julb|julius)\b/],
   ['vendor-tgz', /vendor\/caveman-ai-/],
   ['internal-design-doc', /\bdocs\/(design\/|decisions\/|WHY\.md|implementation\/)/],

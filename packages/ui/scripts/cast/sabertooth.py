@@ -9,7 +9,7 @@ Idle breathes (the head dips a row) and fidgets once a loop: the bobbed tail
 flicks and an ear twitches. It winds a paw up and swipes the rock, crouches
 and springs for done with a roar, loafs asleep, and lifts a paw to wave."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'K': 'glint', 'D': 'hair-hi', 'P': 'pink'}
 LID = 'T'

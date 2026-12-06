@@ -1,9 +1,9 @@
-// The one live row that closes a running turn (DECISIONS.md "Live run", O5): the working caveman at 16pt, his rock
+// The one live row that closes a running turn (DECISIONS.md "Live run", O5): the working ferryman at 16pt, his rock
 // tapping in place (he never hops), then one present-tense sentence on one line, so the row is always 32pt tall and
 // never moves the screen. What the run has finished is said in the description grey ("…edited lines.ts"), the oldest
 // clauses giving way first; only what it is doing now shimmers ("running the relay suite"). No line counts, no
 // spinner, no clock (the status capsule holds the screen's only one), no stop button (the box has it). A parent
-// waiting on its agents says how many ("Waiting on 2 agents"). A tap opens the steps the run has finished, above it. Under Reduce Motion the caveman holds still and the words
+// waiting on its agents says how many ("Waiting on 2 agents"). A tap opens the steps the run has finished, above it. Under Reduce Motion the ferryman holds still and the words
 // don't shimmer; VoiceOver hears what it is doing at most every ten seconds.
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Text, type TextStyle, View } from "react-native";
@@ -176,7 +176,7 @@ export function LiveRow({ steps, line, tool, kids = [] }: { steps: readonly Step
   const row = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: LIVE_ROW }}>
       <View style={{ width: 16, height: 20, alignItems: "center", justifyContent: "center" }}>
-        <Sprite character="caveman" tone="medium-light" pose="working" size={16} />
+        <Sprite character="ferryman" tone="medium-light" pose="working" size={16} />
       </View>
       <Sentence done={done} now={nowParts} />
       {steps.length ? (

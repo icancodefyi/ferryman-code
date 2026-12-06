@@ -43,7 +43,7 @@ export function ImageGenerationStyleSection() {
       <h2 id="image-generation-h" className="text-[14px] font-medium">Image generation</h2>
       <p className="mt-1 max-w-[76ch] text-[13px] text-muted-foreground">Native generation stays in the conversation: a quiet working state, artwork that stays outside the folded trace, an expandable prompt, and the shared image viewer. Demo artwork below is drawn locally.</p>
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
-        {states.map(({ state, items }) => <div key={state} className="min-w-0"><div className="mb-2 text-[12px] capitalize text-muted-foreground">{state}</div><Transcript items={items} engine="codex" engineLabel="Codex" engineIsCaveman={false} running={state === "running"} onAnswer={() => {}} cavemanVersion={null} /></div>)}
+        {states.map(({ state, items }) => <div key={state} className="min-w-0"><div className="mb-2 text-[12px] capitalize text-muted-foreground">{state}</div><Transcript items={items} engine="codex" engineLabel="Codex" engineIsFerryman={false} running={state === "running"} onAnswer={() => {}} ferrymanVersion={null} /></div>)}
       </div>
     </section>
   );

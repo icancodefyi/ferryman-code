@@ -106,7 +106,7 @@ describe("the capture shortcut", () => {
 
 describe("the capture window", () => {
   it("opens a live page on the next shortcut after its renderer died", () => {
-    const capture = new CaptureWindow("relay-code://app/capture.html", "/capture-preload.cjs", () => undefined);
+    const capture = new CaptureWindow("ferryman-code://app/capture.html", "/capture-preload.cjs", () => undefined);
     const first = capture.show() as unknown as InstanceType<typeof fake.FakeWindow>;
     capture.hide();
     // Killed by macOS for memory, or crashed: Electron keeps the window, with no page in it.

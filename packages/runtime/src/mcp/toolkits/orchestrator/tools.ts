@@ -69,7 +69,7 @@ const OrchestratorCapabilitiesTool = Tool.make("orchestrator_capabilities", {
 
 export const DelegateTaskTool = Tool.make("delegate_task", {
   description:
-    "Start one child agent with only `task`. No parent history. Without `target`, a pin or agent type's model wins, else Auto asks Caveman: set `role` and leave `target` out unless a specific model is needed. Separate checkout or PR per child: `isolation:'worktree'`; children sharing a checkout overwrite each other. Another computer: `computerId` from `orchestrator_capabilities` computers (or `where:'cloud'` for a new one), never both; it runs async on your pushed branch, `target` picks its harness and model there. Keep `taskId` for `task_status` and `task_cancel`. No secrets in `task`. Completion wakes you with the result inline. `hasPendingQuestion`: answer with `pending_request` on `childThreadId`, or ask the user.",
+    "Start one child agent with only `task`. No parent history. Without `target`, a pin or agent type's model wins, else Auto asks Ferryman: set `role` and leave `target` out unless a specific model is needed. Separate checkout or PR per child: `isolation:'worktree'`; children sharing a checkout overwrite each other. Another computer: `computerId` from `orchestrator_capabilities` computers (or `where:'cloud'` for a new one), never both; it runs async on your pushed branch, `target` picks its harness and model there. Keep `taskId` for `task_status` and `task_cancel`. No secrets in `task`. Completion wakes you with the result inline. `hasPendingQuestion`: answer with `pending_request` on `childThreadId`, or ask the user.",
   parameters: OrchestratorMcpDelegateTaskInput,
   success: OrchestratorMcpDelegateTaskResult,
   failure: OrchestratorMcpFailure,

@@ -216,7 +216,7 @@ const NEWEST_MIGRATION_ID = Math.max(...migrationEntries.map(([id]) => id));
 
 /**
  * A database a newer build migrated, opened by an older one (a nightly's database under a stable build, a newer
- * desktop's under an older `caveman-code`): refused before anything runs, so the older build never writes to a
+ * desktop's under an older `ferryman-code`): refused before anything runs, so the older build never writes to a
  * schema it does not know. T3 lets it start; we don't. The process exits 79 (SERVER_EXIT_CODE_DATABASE_NEWER) and
  * prints its name and message, which the desktop shows, and it stops restarting it. A MigrationError ("BadState", like
  * assertV2MigrationsCanRun's), so runMigrations' error channel stays as upstream.
@@ -236,11 +236,11 @@ export class DatabaseNewerThanRuntime extends Migrator.MigrationError {
     readonly runtimeVersion: string;
   }) {
     const by = versions.databaseVersion
-      ? `Caveman Code ${versions.databaseVersion}`
-      : "a newer Caveman Code";
+      ? `Ferryman Code ${versions.databaseVersion}`
+      : "a newer Ferryman Code";
     super({
       kind: "BadState",
-      message: `This database was last used by ${by} (migration ${versions.databaseMigration}); this runtime is ${versions.runtimeVersion} (migration ${versions.runtimeMigration}) and won't open it. Update Caveman Code; nothing was changed.`,
+      message: `This database was last used by ${by} (migration ${versions.databaseMigration}); this runtime is ${versions.runtimeVersion} (migration ${versions.runtimeMigration}) and won't open it. Update Ferryman Code; nothing was changed.`,
     });
     this.databaseMigration = versions.databaseMigration;
     this.databaseVersion = versions.databaseVersion;
@@ -279,7 +279,7 @@ const assertDatabaseNotNewer = Effect.fn("assertDatabaseNotNewer")(function* () 
 /**
  * This build as the last to open the database at its newest migration, for an older build's refusal to name. Not a
  * numbered migration: older builds ignore the table. A build that doesn't know its version (0.0.0, from source) leaves
- * no record, so the refusal says "a newer Caveman Code" rather than naming it.
+ * no record, so the refusal says "a newer Ferryman Code" rather than naming it.
  */
 const recordWriter = Effect.fn("recordWriter")(function* () {
   if (RUNTIME_VERSION === "0.0.0") return;

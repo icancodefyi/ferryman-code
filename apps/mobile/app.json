@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "Caveman Code",
-    "slug": "caveman-code",
-    "scheme": "caveman",
+    "name": "Ferryman Code",
+    "slug": "ferryman-code",
+    "scheme": "ferryman",
     "version": "0.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#121213",
     "icon": "../desktop/resources/icon.png",
     "ios": {
-      "bundleIdentifier": "so.caveman.code",
+      "bundleIdentifier": "so.ferryman.code",
       "supportsTablet": false,
       "infoPlist": {
         "PHPhotoLibraryPreventAutomaticLimitedAccessAlert": true
       }
     },
     "android": {
-      "package": "so.caveman.code",
+      "package": "so.ferryman.code",
       "edgeToEdgeEnabled": true
     },
     "web": {
@@ -28,13 +28,13 @@
       [
         "expo-widgets",
         {
-          "bundleIdentifier": "so.caveman.code.widgets",
-          "groupIdentifier": "group.so.caveman.code",
+          "bundleIdentifier": "so.ferryman.code.widgets",
+          "groupIdentifier": "group.so.ferryman.code",
           "frequentUpdates": true,
           "widgets": [
             {
               "name": "Glance",
-              "displayName": "Caveman",
+              "displayName": "Ferryman",
               "description": "What needs you and what's working, across your Chiefs.",
               "android": null,
               "ios": {
@@ -50,8 +50,8 @@
         {
           "ios": {
             "enabled": true,
-            "extensionBundleIdentifier": "so.caveman.code.share",
-            "appGroupId": "group.so.caveman.code",
+            "extensionBundleIdentifier": "so.ferryman.code.share",
+            "appGroupId": "group.so.ferryman.code",
             "activationRule": {
               "supportsText": true,
               "supportsWebUrlWithMaxCount": 1,
@@ -68,7 +68,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Caveman Code listens while you dictate, talk in voice chat or call your Chief, and keeps listening when you lock your phone.",
+          "microphonePermission": "Ferryman Code listens while you dictate, talk in voice chat or call your Chief, and keeps listening when you lock your phone.",
           "enableBackgroundRecording": true,
           "enableBackgroundPlayback": true
         }
@@ -76,7 +76,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Caveman Code shows your recent photos and screenshots under + so you can attach one in a tap.",
+          "photosPermission": "Ferryman Code shows your recent photos and screenshots under + so you can attach one in a tap.",
           "savePhotosPermission": false,
           "isAccessMediaLocationEnabled": false
         }
@@ -84,8 +84,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Caveman Code shows your recent photos and screenshots under + so you can attach one in a tap.",
-          "cameraPermission": "Caveman Code uses the camera when you take a photo to attach to a chat.",
+          "photosPermission": "Ferryman Code shows your recent photos and screenshots under + so you can attach one in a tap.",
+          "cameraPermission": "Ferryman Code uses the camera when you take a photo to attach to a chat.",
           "microphonePermission": false
         }
       ],
@@ -93,9 +93,9 @@
         "expo-quick-actions",
         {
           "iosActions": [
-            { "id": "new", "title": "New chat", "icon": "symbol:square.and.pencil", "params": { "href": "caveman://new" } },
-            { "id": "call", "title": "Call the Chief", "icon": "symbol:phone.fill", "params": { "href": "caveman://chief/home?call=1" } },
-            { "id": "voice", "title": "Voice chat", "icon": "symbol:waveform", "params": { "href": "caveman://new?voice=1" } }
+            { "id": "new", "title": "New chat", "icon": "symbol:square.and.pencil", "params": { "href": "ferryman://new" } },
+            { "id": "call", "title": "Call the Chief", "icon": "symbol:phone.fill", "params": { "href": "ferryman://chief/home?call=1" } },
+            { "id": "voice", "title": "Voice chat", "icon": "symbol:waveform", "params": { "href": "ferryman://new?voice=1" } }
           ]
         }
       ]

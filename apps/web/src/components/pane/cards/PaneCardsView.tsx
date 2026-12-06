@@ -250,7 +250,7 @@ function RemoteRow({ remote }: { remote: PaneCardsViewProps["remote"] }) {
         className="scale-90"
       />
       <span id={`${id}-why`} className="sr-only">
-        {remote ? "Keeps this runtime reachable through Caveman from your other devices." : "This runtime cannot share sessions remotely yet."}
+        {remote ? "Keeps this runtime reachable through Ferryman from your other devices." : "This runtime cannot share sessions remotely yet."}
       </span>
     </div>
   );

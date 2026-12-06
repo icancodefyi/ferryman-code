@@ -6,7 +6,7 @@ import { MASCOT_GRID, MASCOT_POSES, type MascotProps } from "./poses";
 import { MASCOT_SPRITES, type MascotPath } from "./sprites";
 import { RelayMark } from "./RelayMark";
 
-/** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
+/** Ferryman: Ferryman's pixel mascot is replaced by Ferryman's mark. */
 const RELAY_MARK = true;
 
 // The idle blink: the shut-eye layer shows for the last 4% of a 4.3 s cycle,
@@ -20,7 +20,7 @@ function Paths({ paths }: { paths: readonly MascotPath[] }) {
 }
 
 /**
- * The pixel caveman (STYLE.md section 10). Frames of the pose sit side by side
+ * The pixel ferryman (STYLE.md section 10). Frames of the pose sit side by side
  * in one inline SVG strip that pixel.css steps through (`.px-strip`); looping
  * poses loop, the others play once and hold their last frame. Integer scale
  * only; reduced motion and `animate={false}` show frame 0.
@@ -30,11 +30,11 @@ function Paths({ paths }: { paths: readonly MascotPath[] }) {
  * sheet loads, the strip keeps its size and stays empty.
  */
 export function Mascot({ pose = "idle", cut = "body", scale = 1, animate = true, label, className, character, tone }: MascotProps) {
-  // Relay: the caveman sprite is replaced by Relay's mark, at the same footprint.
+  // Ferryman: the ferryman sprite is replaced by Ferryman's mark, at the same footprint.
   if (RELAY_MARK) return <RelayMark size={MASCOT_GRID[cut].w * scale} label={label} className={className} />;
   const mine = useCompanion();
   const isBody = cut === "body";
-  const who = isBody ? (character ?? mine.character) : "caveman";
+  const who = isBody ? (character ?? mine.character) : "ferryman";
   const skin = isBody ? (tone ?? mine.tone) : DEFAULT_COMPANION.tone;
   const body = useBody(who);
   const { w, h } = MASCOT_GRID[cut];
@@ -77,7 +77,7 @@ export function Mascot({ pose = "idle", cut = "body", scale = 1, animate = true,
         </svg>
       ) : null}
       {blinks ? (
-        <style href="caveman-mascot-blink" precedence="default">
+        <style href="ferryman-mascot-blink" precedence="default">
           {BLINK_KEYFRAMES}
         </style>
       ) : null}

@@ -1,4 +1,4 @@
-// The runtime's identity in Caveman Cloud (Cloud's runtime token contract):
+// The runtime's identity in Ferryman Cloud (Cloud's runtime token contract):
 // an Ed25519 key kept beside the runtime id Cloud issued, and the short-lived
 // ccrt_ tokens minted by signing an assertion with that key. The key never
 // leaves the directory: This Mac makes it in the runtime's state dir; on a
@@ -78,21 +78,21 @@ export function loadIdentity(dir: string): Identity {
   };
 }
 
-/** CAVEMAN_CLOUD_URL as set: the origin, or the raw value when it is not one (then nothing signs in anywhere). */
+/** FERRYMAN_CLOUD_URL as set: the origin, or the raw value when it is not one (then nothing signs in anywhere). */
 export interface PinnedCloud {
   readonly cloudUrl: string;
   readonly valid: boolean;
 }
 
 /**
- * CAVEMAN_CLOUD_URL, the Cloud an IT team pins This Mac to (`caveman-runtime
+ * FERRYMAN_CLOUD_URL, the Cloud an IT team pins This Mac to (`ferryman-runtime
  * apply` and the desktop's telemetry read the same variable): Settings shows
  * it and cannot change it, and an enrollment, sign-in or credits key kept for
  * another Cloud is not used, nor told. Unset or empty: no pin. Never on a
  * Cloud computer, whose Cloud the computers service names.
  */
 export function pinnedCloud(env: NodeJS.ProcessEnv = process.env): PinnedCloud | undefined {
-  const raw = env.CAVEMAN_CLOUD_URL?.trim();
+  const raw = env.FERRYMAN_CLOUD_URL?.trim();
   if (!raw || toolsSocket(env) !== undefined) return undefined;
   try {
     return { cloudUrl: cloudOrigin(raw), valid: true };
@@ -116,10 +116,10 @@ export function readIdentity(dir: string): Identity | undefined {
 
 /**
  * A warm Cloud computer's runtime before its claim: started by the computer image's entrypoint with
- * CAVEMAN_RUNTIME_LINK_WAIT=1 and no identity in its link dir yet (cloudLink/index.ts `claimed`).
+ * FERRYMAN_RUNTIME_LINK_WAIT=1 and no identity in its link dir yet (cloudLink/index.ts `claimed`).
  */
 export const awaitingClaim = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  env.CAVEMAN_RUNTIME_LINK_WAIT === "1" && !!env.CAVEMAN_CLOUD_LINK_DIR && readIdentity(env.CAVEMAN_CLOUD_LINK_DIR) === undefined;
+  env.FERRYMAN_RUNTIME_LINK_WAIT === "1" && !!env.FERRYMAN_CLOUD_LINK_DIR && readIdentity(env.FERRYMAN_CLOUD_LINK_DIR) === undefined;
 
 /** The enrollment `dir` signed out of (LEFT_FILE), if any. */
 function leftEnrollment(dir: string): Pick<Identity, "cloudUrl" | "runtimeId" | "computerId"> | undefined {
@@ -150,7 +150,7 @@ export const publicKeyOf = (key: KeyObject) => createPublicKey(key).export({ for
 
 /** The exact bytes Cloud verifies (code.AssertionMessage). */
 export const assertionMessage = (organizationId: string, runtimeId: string, issuedAt: number) =>
-  `caveman-code-runtime-token/v1\n${organizationId}\n${runtimeId}\n${issuedAt}`;
+  `ferryman-code-runtime-token/v1\n${organizationId}\n${runtimeId}\n${issuedAt}`;
 
 export const signAssertion = (identity: Identity, issuedAt: number) =>
   sign(null, Buffer.from(assertionMessage(identity.organizationId, identity.runtimeId, issuedAt)), identity.key).toString("base64");
@@ -164,7 +164,7 @@ export async function cloudFailure(response: Response): Promise<CloudError> {
 }
 
 /**
- * Enrolls this runtime with a person's Caveman Cloud session (a bearer Cloud
+ * Enrolls this runtime with a person's Ferryman Cloud session (a bearer Cloud
  * accepts for code:write: the access token of a Cloud sign-in). The bearer is
  * used for this enrollment only and never stored. Every enrollment makes a
  * fresh key, so signing in again after a revoke (a leaked key, say) never

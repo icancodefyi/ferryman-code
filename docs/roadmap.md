@@ -1,4 +1,4 @@
-# Relay roadmap to launch
+# Ferryman Code roadmap to launch
 
 Approved December 2026. Work follows this order. Each step is built, tested and checked on its own before the next
 starts. The user's running app is restarted only with their approval. Nothing is pushed unless they ask. Commits carry
@@ -29,15 +29,15 @@ Done when: a new agent continues a chat without re-reading the repo, and the ben
 - [ ] 8. First-run setup: detect each agent, show whether it is signed in, say what to do if not.
 - [ ] 9. Limits for every agent, with a clear "unknown" for OpenCode and Antigravity.
 - [ ] 10. Reliability: no lost chats if the app closes mid-turn; a check that the agents' own files are never modified.
-- [ ] 11. Caveman cleanup: delete unused Chief, call and cloud code and cloud settings pages; fix Settings > Usage.
+- [ ] 11. Ferryman cleanup: delete unused Chief, call and cloud code and cloud settings pages; fix Settings > Usage.
 - [ ] 12. Privacy: confirm telemetry and cloud calls are off.
 
 Done when: a fresh install on a clean machine works with no manual steps.
 
 ## Phase 4: Launch prep
 
-- [ ] 13. Final name and assets.
-- [ ] 14. Signed and notarized macOS build with auto-update; point the update feed and release workflows away from the Caveman servers. macOS only at launch (decided 6 December 2026); Windows and Linux are out of scope until after launch.
+- [~] 13. Final name and assets. Name decided on 6 December 2026: **Ferryman Code**. The rename is done in code (packages are @ferryman/*, the app, data folder, protocol scheme and wording); assets (icon, logo) are still to come.
+- [ ] 14. Signed and notarized macOS build with auto-update; point the update feed and release workflows away from the Ferryman servers. macOS only at launch (decided 6 December 2026); Windows and Linux are out of scope until after launch.
 - [ ] 15. Apache-2.0 notices for the fork; a pass on vendor-terms wording.
 - [ ] 16. README, install steps, short demo.
 - [ ] 17. Try it on two or three other Macs.
@@ -45,7 +45,7 @@ Done when: a fresh install on a clean machine works with no manual steps.
 
 ## After launch
 
-Windows and Linux builds (the packager has Windows x64 only; every place Relay finds an agent, session file or login needs a portability pass first), and Relay Auto (the recommender), using the benchmark data from step 7.
+Windows and Linux builds (the packager has Windows x64 only; every place Ferryman Code finds an agent, session file or login needs a portability pass first), and Ferryman Code Auto (the recommender), using the benchmark data from step 7.
 
 ## Already built
 

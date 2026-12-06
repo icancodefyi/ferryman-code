@@ -61,9 +61,9 @@ export function childRunner(workspace: Workspace | undefined): WireRunner | null
 export function loginEngines(engines: ReadonlyArray<EngineDescriptor>): PickerEngine[] {
   return engines.flatMap((e): PickerEngine[] => {
     const accounts = pickableLogins(e.auth.accounts);
-    // The Caveman engine's accounts are provider keys, on its models (withModelSources), not logins.
+    // The Ferryman engine's accounts are provider keys, on its models (withModelSources), not logins.
     // Its `auto` is a router, not a model a pin can name.
-    if (e.id === "caveman") return [{ id: e.id, label: e.label, models: e.models.filter((m) => m.id !== "auto") }];
+    if (e.id === "ferryman") return [{ id: e.id, label: e.label, models: e.models.filter((m) => m.id !== "auto") }];
     if (accounts.length <= 1) return [{ id: e.id, label: e.label, models: e.models }];
     return accounts.map((a) => ({ id: `${e.id}#${a.id}`, harness: e.id, label: e.label, account: a.label, models: e.models }));
   });
@@ -83,10 +83,10 @@ export function instanceOf(engines: ReadonlyArray<EngineLike>, sectionId: string
 }
 
 /**
- * A pin's section id in loginEngines (and the composer's chatPickerEngines). The Caveman engine is one section
+ * A pin's section id in loginEngines (and the composer's chatPickerEngines). The Ferryman engine is one section
  * however many keys it holds: its accounts are provider keys, not logins.
  */
 export function sectionOf(engines: ReadonlyArray<EngineLike>, pin: { readonly engine: string; readonly instance_id: string }): string {
   const e = engines.find((x) => x.id === pin.engine);
-  return e && e.id !== "caveman" && pickableLogins(e.auth.accounts).length > 1 ? `${pin.engine}#${pin.instance_id}` : pin.engine;
+  return e && e.id !== "ferryman" && pickableLogins(e.auth.accounts).length > 1 ? `${pin.engine}#${pin.instance_id}` : pin.engine;
 }

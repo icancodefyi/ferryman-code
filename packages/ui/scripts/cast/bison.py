@@ -8,7 +8,7 @@ Idle breathes through the hump then swishes the tail with a nod; working
 butts the rock with its brow, paws the ground (dust) and charges again. No
 skin letters, so a skin tone never touches it."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'f': 'sand', 'F': 'fur-hi', 'n': 'fur', 'r': 'fur', 'N': 'hair-hi', 'M': 'hair', 'Y': 'fur-hi', 'k': 'rock-dark', 'm': 'rock-mid', 'p': 'pink'}
 LID = 'r'

@@ -42,7 +42,7 @@ import { tourPending } from "../shell/tour-state.ts";
 import { FirstRunGate } from "./FirstRun.tsx";
 
 afterEach(() => {
-  delete (window as { cavemanDesktop?: unknown }).cavemanDesktop;
+  delete (window as { ferrymanDesktop?: unknown }).ferrymanDesktop;
   localStorage.clear();
 });
 
@@ -72,7 +72,7 @@ function Page(): ReactNode {
 }
 
 async function firstRun() {
-  (window as { cavemanDesktop?: unknown }).cavemanDesktop = {
+  (window as { ferrymanDesktop?: unknown }).ferrymanDesktop = {
     runtime: { url: "ws://127.0.0.1:1", token: "t" },
   };
   const app = createElement(
@@ -108,7 +108,7 @@ test("Start on a first task opens its chat; the tour does not run then or later,
   expect(started).not.toHaveBeenCalled();
   expect(tourShown(host)).toBe(false);
   expect(tourPending()).toBe(false);
-  expect(localStorage.getItem("caveman.firstRunDone")).toBe("1");
+  expect(localStorage.getItem("ferryman.firstRunDone")).toBe("1");
   // The next visit to the Chief does not open it either, and the tour is still not loaded.
   await click(buttons(host, "Go to the Chief")[0]);
   await settle(3);

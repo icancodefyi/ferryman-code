@@ -42,9 +42,9 @@ const call = async (token: string, method: string, path: string, body?: unknown,
 const summary = (sessionId: string, extra: Record<string, unknown> = {}) => ({
   workspace_id: `ws-${sessionId}`,
   title: "Fix the login page",
-  engine: "caveman",
+  engine: "ferryman",
   repo: "acme/web",
-  branch: "caveman/fix-login",
+  branch: "ferryman/fix-login",
   kind: "chat",
   status: "idle",
   last_activity_at: new Date().toISOString(),
@@ -62,7 +62,7 @@ const event = (cursor: number, type = "message.done") => ({
 });
 
 /** The runtime registers a chat that moves (RegisterSession, follow): only those move (M-4). */
-const follow = (token: string, sessionId: string) => call(token, "PUT", `runtime/sessions/${sessionId}`, { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "caveman/fix-login", engine: "caveman", follow: true });
+const follow = (token: string, sessionId: string) => call(token, "PUT", `runtime/sessions/${sessionId}`, { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "ferryman/fix-login", engine: "ferryman", follow: true });
 
 /** A runtime that copies one segment of `from..through` at `epoch` and counts it. */
 async function copy(token: string, sessionId: string, from: number, through: number, epoch = 1, boundary = true) {
@@ -72,7 +72,7 @@ async function copy(token: string, sessionId: string, from: number, through: num
   const n = lease.body!.segments as number;
   const events = Array.from({ length: through - from + 1 }, (_, i) => event(from + i));
   const body = gzipSync(JSON.stringify({ v: 2, epoch, from, through, boundary, runtime_id: "r", after: from - 1, repo: "acme/web", record: {}, events, display: [], engine: null, wip: null }));
-  const put = await call(token, "PUT", `runtime/sessions/${sessionId}/journal/segments/${n}`, body, { "x-caveman-lease": lease.body!.lease_token, "content-type": "application/octet-stream" });
+  const put = await call(token, "PUT", `runtime/sessions/${sessionId}/journal/segments/${n}`, body, { "x-ferryman-lease": lease.body!.lease_token, "content-type": "application/octet-stream" });
   if (put.status !== 204) return put;
   return call(token, "PUT", `runtime/sessions/${sessionId}/journal`, { lease_token: lease.body!.lease_token, cursor_seq: through, segments: n + 1, size_bytes: body.length });
 }
@@ -139,8 +139,8 @@ describe("test Cloud chat sync", () => {
     const box = cloud.enrollRuntime({ kind: "cloud" });
     const mac = cloud.enrollRuntime();
     const person = cloud.state.personToken;
-    const ask = (start?: unknown, token = person, route = "workspaces") => call(token, "POST", route, { title: "Fix the build", repo: "acme/web", engine: "caveman", computer: { kind: "cloud" }, ...(start === undefined ? {} : { start }) });
-    const params = { repo: { url: "https://github.com/acme/web" }, engine: "caveman", task: { text: "make the build green" } };
+    const ask = (start?: unknown, token = person, route = "workspaces") => call(token, "POST", route, { title: "Fix the build", repo: "acme/web", engine: "ferryman", computer: { kind: "cloud" }, ...(start === undefined ? {} : { start }) });
+    const params = { repo: { url: "https://github.com/acme/web" }, engine: "ferryman", task: { text: "make the build green" } };
 
     // Without a start: placed and no more, and the answer names neither session nor call.
     const plain = await ask();
@@ -165,7 +165,7 @@ describe("test Cloud chat sync", () => {
     expect([...cloud.state.chats.calls.values()]).toHaveLength(1);
 
     // What a start never is: on no Cloud computer, naming a computer, or queued by a device for a chat.
-    expect((await call(person, "POST", "workspaces", { title: "x", repo: "acme/web", engine: "caveman", start: { request_id: "start-2", params } })).body!.error.code).toBe("cave_code_start_not_placed");
+    expect((await call(person, "POST", "workspaces", { title: "x", repo: "acme/web", engine: "ferryman", start: { request_id: "start-2", params } })).body!.error.code).toBe("cave_code_start_not_placed");
     expect((await ask({ request_id: "start-2", params: { ...params, computer_id: box.computerId } })).status).toBe(400);
     expect((await ask({ request_id: "", params })).status).toBe(400);
     expect((await call(person, "POST", `chats/${session}/calls`, { request_id: "start-3", method: "workspace.create", params })).body!.error.code).toBe("cave_code_call_method");
@@ -396,7 +396,7 @@ describe("test Cloud chat sync", () => {
     const mac = cloud.enrollRuntime();
     cloud.enrollRuntime({ kind: "cloud" });
     await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { engine: "claude-agent", status: "working" }));
-    await call(mac.token, "PUT", "runtime/sessions/s1", { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "caveman/fix-login", engine: "claude-agent", follow: true });
+    await call(mac.token, "PUT", "runtime/sessions/s1", { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "ferryman/fix-login", engine: "claude-agent", follow: true });
     await copy(mac.token, "s1", 1, 2);
     const refusal = { code: "cave_code_engine_login_needed", message: "Add your Anthropic key for Cloud computers, or sign Claude in on one." };
     expect((await call(mac.token, "POST", "runtime/sessions/s1/move-check", { to: "cloud", offer: false })).body!.error).toMatchObject(refusal);
@@ -412,7 +412,7 @@ describe("test Cloud chat sync", () => {
     const other = cloud.enrollRuntime({ name: "Mac B" });
     const box = cloud.enrollRuntime({ kind: "cloud" });
     await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { engine: "claude-agent" }));
-    await call(mac.token, "PUT", "runtime/sessions/s1", { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "caveman/fix-login", engine: "claude-agent", follow: true });
+    await call(mac.token, "PUT", "runtime/sessions/s1", { title: "Fix the login page", repo: "acme/web", base_branch: "main", branch: "ferryman/fix-login", engine: "claude-agent", follow: true });
     await copy(mac.token, "s1", 1, 1);
     await call(other.token, "POST", "runtime/heartbeat", { active: true });
     // No Cloud login for Claude: a Cloud computer is refused it, the other Mac is not.
@@ -538,7 +538,7 @@ describe("test Cloud chat sync", () => {
     expect((await call(cloud.state.personToken, "POST", "chats/builder/move", { to: "cloud" })).body!.error.code).toBe("cave_code_session_not_movable");
     expect((await call(mac.token, "POST", "runtime/sessions/lead/handoff", { through: 2, reason: "lid" })).body).toMatchObject({ moved: true, computer_id: box.computerId });
     // Follow off clears it.
-    await call(box.token, "PUT", "runtime/sessions/lead", { title: "t", repo: "acme/web", base_branch: "main", branch: "b", engine: "caveman", follow: false });
+    await call(box.token, "PUT", "runtime/sessions/lead", { title: "t", repo: "acme/web", base_branch: "main", branch: "b", engine: "ferryman", follow: false });
     expect(cloud.state.chats.sessions.get("lead")!.movable_flag).toBeUndefined();
   });
 
@@ -664,7 +664,7 @@ describe("test Cloud chat sync", () => {
     expect((await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { colour: "blue" }))).status).toBe(400);
     expect((await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { head: "7" }))).status).toBe(400);
     expect((await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { needs_you: { kind: "question", summary: "?", extra: 1 } }))).status).toBe(400);
-    expect((await call(mac.token, "PUT", "runtime/sessions/s1", { title: "t", repo: "acme/web", engine: "caveman", follow: true, model: "x" })).status).toBe(400);
+    expect((await call(mac.token, "PUT", "runtime/sessions/s1", { title: "t", repo: "acme/web", engine: "ferryman", follow: true, model: "x" })).status).toBe(400);
     expect((await call(mac.token, "PUT", "runtime/chats", { chats: [summary("s1")], extra: true })).status).toBe(400);
     expect(refused.map((r) => r.route)).toEqual(["summary", "summary", "summary", "register", "summaries"]);
     expect((await call(mac.token, "PUT", "runtime/chats/s1", summary("s1"))).body).toEqual({ session_id: "s1", seq: expect.any(Number) });

@@ -1,7 +1,7 @@
 // The exec channel spoken from the runtime's own process. On a Cloud computer every child the runtime starts
 // runs in the tools container (tools.ts); started through `node toolsExec.mjs exec`, each one first booted a Node
 // client in the runtime container, which under gVisor took about 95 ms of every call: three quarters of a
-// `git status` or a file read (Caveman Cloud docs/cavebench/COMPUTERS.md, "What a computer uses while an agent
+// `git status` or a file read (Ferryman Cloud docs/cavebench/COMPUTERS.md, "What a computer uses while an agent
 // works"). Here the runtime connects to the channel itself and speaks the frames toolsExec.mjs serves (its header
 // documents them): the command, its cwd and env, the exit code and the process group's fate are what the client
 // gave. A terminal (a pty), an engine the SDKs start themselves, or a command whose stdio is not piped still take

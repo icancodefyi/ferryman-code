@@ -143,7 +143,7 @@ it.effect.each(["sqlite", "memory"] as const)(
         streaming: false, createdBy: "user", creationSource: "web", createdAt: now, updatedAt: now,
       },
     });
-    yield* publish(source, "html", [{ type: "text", text: JSON.stringify({ htmlRender: { attachmentId: htmlId, title: "page", height: 300 } }) }], "mcp__caveman-code__html_render");
+    yield* publish(source, "html", [{ type: "text", text: JSON.stringify({ htmlRender: { attachmentId: htmlId, title: "page", height: 300 } }) }], "mcp__ferryman-code__html_render");
     yield* publish(source, "mcp", { t3McpApp: { attachmentId: appId, server: "art", tool: "generate", resourceUri: "ui://art/result" } }, "art.generate");
     // While the fork lives it shows the run it inherited, so the files that run published stay;
     // the source's message outside any run is not in the fork's history.
@@ -452,7 +452,7 @@ it.effect.each(["sqlite", "memory"] as const)(
         id: TurnItemId.make("minted-page"), threadId: source, runId: forkRun, nodeId: null,
         providerThreadId: null, providerTurnId: null, nativeItemRef: null, parentItemId: null,
         ordinal: 1, status: "completed", title: "Render", startedAt: now, completedAt: now, updatedAt: now,
-        type: "dynamic_tool", toolName: "mcp__caveman-code__html_render", input: {},
+        type: "dynamic_tool", toolName: "mcp__ferryman-code__html_render", input: {},
         output: [{ type: "text", text: JSON.stringify({ htmlRender: { attachmentId: page, title: "page", height: 300 } }) }],
       } satisfies OrchestrationV2TurnItem,
     });

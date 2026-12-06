@@ -39,7 +39,7 @@ const root = tempRoot("memory-service-");
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 test("a thread's copy folder is a name Windows takes: its reserved characters go as %XX there, and only there", () => {
-  expect(memoryCopyDir("/c", "caveman:1e71-x", "win32")).toBe(path.join("/c", "caveman%3A1e71-x", "memory"));
+  expect(memoryCopyDir("/c", "caveman:1e71-x", "win32")).toBe(path.join("/c", "ferryman%3A1e71-x", "memory"));
   expect(memoryCopyDir("/c", 'a%b<c>d"e|f?g*h\\i/j', "win32")).toBe(path.join("/c", "a%25b%3Cc%3Ed%22e%7Cf%3Fg%2Ah%5Ci%2Fj", "memory"));
   expect(memoryCopyDir("/c", "caveman:1e71-x", "darwin")).toBe(path.join("/c", "caveman:1e71-x", "memory"));
 });
@@ -114,7 +114,7 @@ test("a note an agent saves on its own stays a draft out of the next chat's brie
     const brief = await run(memory.brief(thread3.internal.threadId, "codex"));
     expect(brief).toContain("## Told (the user said these; follow them)\n- [British spelling](user/feedback-british.md) — answer in British English");
     expect(brief).toContain("Save a note as its own file here");
-    // Codex writes to the real copy, so its brief names it; only the Caveman engine's says /memory.
+    // Codex writes to the real copy, so its brief names it; only the Ferryman engine's says /memory.
     expect(brief).toContain(`<memory dir="${memoryCopyDir(copiesDir, thread3.internal.threadId)}">`);
     expect(await run(memory.brief(thread3.internal.threadId, "claude-agent"))).toBe("");
     // Chat 2's brief stays as it was frozen at its start.
@@ -149,7 +149,7 @@ test("a note an agent saves on its own stays a draft out of the next chat's brie
     expect(await run(memory.claude(thread1.internal.threadId))).toEqual({ settings: { autoMemoryEnabled: false, autoDreamEnabled: false }, hooks: {} });
     expect(await run(memory.brief(thread2.internal.threadId, "codex"))).toBe("");
     expect(await run(memory.codex(thread1.internal.threadId))).toBeUndefined();
-    expect(await run(memory.caveman(thread1.internal.threadId))).toBeUndefined();
+    expect(await run(memory.ferryman(thread1.internal.threadId))).toBeUndefined();
   } finally {
     client.close();
     await runtime.close();
@@ -171,7 +171,7 @@ test("what the person says to keep is told on any engine; the agent's own notes 
       return memory;
     }),
   ).pipe(Layer.provide(Store.layer)) as Layer.Layer<Memory>;
-  const runtime = await startRuntime(config, "fake-claude", undefined, { provide: memoryLayer, alsoAs: ["codex", "caveman"] });
+  const runtime = await startRuntime(config, "fake-claude", undefined, { provide: memoryLayer, alsoAs: ["codex", "ferryman"] });
   const client = connect(runtime.url, runtime.token);
   const run = <A>(effect: Effect.Effect<A>) => Effect.runPromise(effect);
   type Hook = (input: unknown) => Promise<{ hookSpecificOutput?: { additionalContext?: string } }>;
@@ -271,19 +271,19 @@ test("what the person says to keep is told on any engine; the agent's own notes 
     // And the files changed in its checkout since it branched, which compaction summaries keep worst.
     expect(afterCompact).toMatch(/files changed in this checkout \(git, against main\):\n- test\/day\.test\.js$/);
 
-    // Chat 4, the Caveman engine: its tool results carry the notes, and so does its turn's message.
-    const w4 = await createReady(client, { request_id: "w4", repo: { path: repo }, title: "Caveman", engine: "caveman", options: { model: MODEL } });
+    // Chat 4, the Ferryman engine: its tool results carry the notes, and so does its turn's message.
+    const w4 = await createReady(client, { request_id: "w4", repo: { path: repo }, title: "Ferryman", engine: "ferryman", options: { model: MODEL } });
     const t4 = `caveman:${w4.id}`;
-    const caveman = (await run(memory.caveman(t4)))!;
+    const ferryman = (await run(memory.ferryman(t4)))!;
     expect(await run(memory.prompt(t4, "why does src/store.ts lock up?"))).toContain("SQLITE_BUSY from src/store.ts");
     // Its file tools see the copy as /memory.
     expect(await run(memory.prompt(t4, "From now on, ship with make release."))).toContain("Save it now as its own note file in /memory (repo/");
     // A failed run of the file a note names: the note, once; reading the file later adds nothing.
-    expect(await caveman.postToolUse("bash", { command: "node --test test/day.test.js" }, "not ok 1\nsession s1 · exited · exit 1")).toContain("notes about this failure:\n- test/day.test.js fails near midnight");
-    expect(await caveman.postToolUse("read_file", { path: "test/day.test.js" }, "// day\n")).toBeUndefined();
-    expect(await caveman.postToolUse("bash", { command: "node --test test/day.test.js" }, "ok 1\nsession s2 · exited · exit 0")).toBeUndefined();
+    expect(await ferryman.postToolUse("bash", { command: "node --test test/day.test.js" }, "not ok 1\nsession s1 · exited · exit 1")).toContain("notes about this failure:\n- test/day.test.js fails near midnight");
+    expect(await ferryman.postToolUse("read_file", { path: "test/day.test.js" }, "// day\n")).toBeUndefined();
+    expect(await ferryman.postToolUse("bash", { command: "node --test test/day.test.js" }, "ok 1\nsession s2 · exited · exit 0")).toBeUndefined();
     // A structured result carries no note.
-    expect(await caveman.postToolUse("read_file", { path: "src/store.ts" }, { text: "x" })).toBeUndefined();
+    expect(await ferryman.postToolUse("read_file", { path: "src/store.ts" }, { text: "x" })).toBeUndefined();
 
     // Every push is on record.
     const memoryDir = path.join(config.stateDir, "memory");
@@ -372,18 +372,18 @@ test("outside content taints a session: web, any MCP server in either naming, th
     { kind: "mcp", name: "mcp__linear__get_issue" },
     // Codex names MCP tools `<server>.<tool>`; the projector calls them "other".
     { kind: "other", name: "linear.get_issue" },
-    { kind: "mcp", name: "mcp__caveman-code__preview_navigate" },
+    { kind: "mcp", name: "mcp__ferryman-code__preview_navigate" },
     { kind: "mcp", name: "mcp__caveman_code__preview_snapshot" },
-    { kind: "other", name: "caveman-code.preview_evaluate" },
-    { kind: "mcp", name: "mcp__caveman-code__list_thread_pull_requests" },
-    { kind: "other", name: "caveman-code.read_pull_request_guide" },
+    { kind: "other", name: "ferryman-code.preview_evaluate" },
+    { kind: "mcp", name: "mcp__ferryman-code__list_thread_pull_requests" },
+    { kind: "other", name: "ferryman-code.read_pull_request_guide" },
   ];
   const no = [
     { kind: "read", name: "Read" },
     { kind: "command", name: "command" },
     { kind: "edit", name: "edit" },
-    { kind: "mcp", name: "mcp__caveman-code__thread_search" },
-    { kind: "other", name: "caveman-code.memory_sql" },
+    { kind: "mcp", name: "mcp__ferryman-code__thread_search" },
+    { kind: "other", name: "ferryman-code.memory_sql" },
     { kind: "mcp", name: "mcp__caveman_code__delegate_task" },
   ];
   expect(yes.filter((tool) => !taints(tool))).toEqual([]);
@@ -392,29 +392,29 @@ test("outside content taints a session: web, any MCP server in either naming, th
 
 test("only the names each engine gives the runtime's own server are exempt, and no plugin or personal server can take them", () => {
   const cases: Array<[kind: string, name: string, engine: string | undefined, taints: boolean]> = [
-    ["mcp", "mcp__caveman-code__thread_list", "claude-agent", false],
+    ["mcp", "mcp__ferryman-code__thread_list", "claude-agent", false],
     // Stored transcripts use the former server and t3_ tool IDs.
     ["mcp", "mcp__t3-code__t3_thread_read", "claude-agent", false],
     ["other", "t3-code.t3_thread_read", "codex", false],
-    ["mcp", "mcp__t3_code__t3_preview_list", "caveman", true],
-    ["other", "caveman-code.thread_list", "codex", false],
-    ["mcp", "mcp__caveman_code__thread_list", "caveman", false],
+    ["mcp", "mcp__t3_code__t3_preview_list", "ferryman", true],
+    ["other", "ferryman-code.thread_list", "codex", false],
+    ["mcp", "mcp__caveman_code__thread_list", "ferryman", false],
     // Claude Agent never names the runtime's server t3_code: that is some other server (a repo's .mcp.json).
     ["mcp", "mcp__caveman_code__x", "claude-agent", true],
-    ["mcp", "mcp__caveman-code__x", "caveman", true],
+    ["mcp", "mcp__ferryman-code__x", "ferryman", true],
     // No engine names it `t3_code.`.
     ["other", "t3_code.x", "codex", true],
     ["other", "t3_code.x", undefined, true],
-    ["mcp", "mcp__caveman_code__preview_snapshot", "caveman", true],
+    ["mcp", "mcp__caveman_code__preview_snapshot", "ferryman", true],
     // A thread read carries the thread's taint (heardFrom); by itself it brings in nothing outside.
-    ["mcp", "mcp__caveman-code__thread_read", "claude-agent", false],
-    // The Caveman engine's web_search and web_fetch both show as web_search items (kind web); their server is not the runtime's own.
-    ["web", "web_search", "caveman", true],
-    ["mcp", "mcp__caveman_web__web_fetch", "caveman", true],
+    ["mcp", "mcp__ferryman-code__thread_read", "claude-agent", false],
+    // The Ferryman engine's web_search and web_fetch both show as web_search items (kind web); their server is not the runtime's own.
+    ["web", "web_search", "ferryman", true],
+    ["mcp", "mcp__caveman_web__web_fetch", "ferryman", true],
   ];
   expect(cases.filter(([kind, name, engine, expected]) => taints({ kind, name }, engine) !== expected)).toEqual([]);
-  const reserved = ["t3-code", "t3-code__legacy", "caveman-code", "t3_code", "T3.Code", "caveman-code__x", "caveman_code_", "caveman-grill", "caveman_grill", "caveman_web", "caveman-web", "caveman-setup", "caveman_setup", "caveman_setup__db"];
-  const free = ["t3_codex", "t3", "sentry", "grill", "caveman", "caveman__setup", "setup"];
+  const reserved = ["t3-code", "t3-code__legacy", "ferryman-code", "t3_code", "T3.Code", "ferryman-code__x", "caveman_code_", "ferryman-grill", "caveman_grill", "caveman_web", "ferryman-web", "ferryman-setup", "caveman_setup", "caveman_setup__db"];
+  const free = ["t3_codex", "t3", "sentry", "grill", "ferryman", "caveman__setup", "setup"];
   expect(reserved.filter((name) => !reservedServerName(name))).toEqual([]);
   expect(free.filter((name) => reservedServerName(name))).toEqual([]);
 });
@@ -423,13 +423,13 @@ test("a log hears from peers, thread reads and searches; a wait reports status o
   const at = "2026-10-17T00:00:00.000Z";
   const events = [
     { cursor: 1, at, type: "message.done", item_id: "m1", payload: { role: "user", text: "hi", from: { workspace_id: "peer", title: "Peer" } } },
-    { cursor: 2, at, type: "tool.started", item_id: "t1", payload: { name: "mcp__caveman-code__thread_read", title: "read", kind: "mcp", input: { threadId: "caveman:read" } } },
-    { cursor: 3, at, type: "tool.started", item_id: "t2", payload: { name: "mcp__caveman-code__thread_wait", title: "wait", kind: "mcp", input: { threadId: "caveman:waited" } } },
-    { cursor: 4, at, type: "tool.started", item_id: "t3", payload: { name: "mcp__caveman-code__thread_search", title: "search", kind: "mcp", input: { query: "parser" } } },
+    { cursor: 2, at, type: "tool.started", item_id: "t1", payload: { name: "mcp__ferryman-code__thread_read", title: "read", kind: "mcp", input: { threadId: "caveman:read" } } },
+    { cursor: 3, at, type: "tool.started", item_id: "t2", payload: { name: "mcp__ferryman-code__thread_wait", title: "wait", kind: "mcp", input: { threadId: "caveman:waited" } } },
+    { cursor: 4, at, type: "tool.started", item_id: "t3", payload: { name: "mcp__ferryman-code__thread_search", title: "search", kind: "mcp", input: { query: "parser" } } },
     { cursor: 5, at, type: "tool.done", item_id: "t3", payload: { status: "completed", result: [{ type: "text", text: JSON.stringify({ matches: [{ threadId: "caveman:found" }] }) }] } },
   ] as unknown as ReadonlyArray<SessionEvent>;
   const heard = heardFrom(events, "claude-agent");
-  const legacy = JSON.parse(JSON.stringify(events).replaceAll("mcp__caveman-code__thread_", "mcp__t3-code__t3_thread_")) as ReadonlyArray<SessionEvent>;
+  const legacy = JSON.parse(JSON.stringify(events).replaceAll("mcp__ferryman-code__thread_", "mcp__t3-code__t3_thread_")) as ReadonlyArray<SessionEvent>;
   expect(heardFrom(legacy, "claude-agent")).toEqual(heard);
   expect([[...heard.workspaces], [...heard.threads].sort(), heard.unknown]).toEqual([["peer"], ["caveman:found", "caveman:read"], false]);
   // A message from a thread outside every workspace: nothing vouches for it.
@@ -485,7 +485,7 @@ test("taint follows the live event, outlives a restart, and notes an older runti
 
     // After a restart: a fresh Memory (its own store, no cache) reads the taint from the session's log.
     const later = await chat("later", "Please keep every answer under five lines");
-    await toolStarted(later.session_id, "preview-1", "mcp", "mcp__caveman-code__preview_navigate");
+    await toolStarted(later.session_id, "preview-1", "mcp", "mcp__ferryman-code__preview_navigate");
     const restarted = await run(
       make({ stateDir: path.join(stateDir, "restarted"), copiesDir: path.join(root, "restarted-copies"), keyFor: () => Effect.succeed(Buffer.alloc(32, 9)), claudeHome: path.join(root, "none") }).pipe(
         Effect.provideService(Store.SessionStore, sessions),
@@ -607,7 +607,7 @@ const accountMemory = (name: string) => {
 };
 
 test.skipIf(!unreadableFiles)("a sign-in that cannot be read for a moment is no sign-out: memory stays in the signed-in account's store", async () => {
-  vi.stubEnv("CAVEMAN_CLOUD_URL", "");
+  vi.stubEnv("FERRYMAN_CLOUD_URL", "");
   try {
     const { stateDir, threadId, memory, notesIn, feedback } = accountMemory("unreadable-sign-in");
     const { record, account } = signIn(stateDir, randomUUID());
@@ -636,7 +636,7 @@ test.skipIf(!unreadableFiles)("a sign-in that cannot be read for a moment is no 
 });
 
 test("after a switch to another organization, nothing from a chat's copy of the old one's memory is saved into the new one's", async () => {
-  vi.stubEnv("CAVEMAN_CLOUD_URL", "");
+  vi.stubEnv("FERRYMAN_CLOUD_URL", "");
   try {
     const { stateDir, threadId, memory, notesIn, feedback } = accountMemory("org-switch");
     const orgA = signIn(stateDir, randomUUID());
@@ -761,16 +761,16 @@ async function memoryRuntime(name: string, asyncReads = false) {
       handlers = yield* makeHandlers;
     }),
   ).pipe(Layer.provide(memoryLayer), Layer.provide(Layer.mergeAll(Mailbox.layerLocal, layerGrill).pipe(Layer.provideMerge(Store.layer)))) as Layer.Layer<never>;
-  const runtime = await startRuntime(config, "fake-claude", undefined, { provide: Layer.mergeAll(memoryLayer, handlersLayer), alsoAs: ["caveman", "codex"] });
+  const runtime = await startRuntime(config, "fake-claude", undefined, { provide: Layer.mergeAll(memoryLayer, handlersLayer), alsoAs: ["ferryman", "codex"] });
   const client = connect(runtime.url, runtime.token);
   const run = <A>(effect: Effect.Effect<A>) => Effect.runPromise(effect);
-  const workspace = async (id: string, engine: "claude-agent" | "caveman" | "codex" = "claude-agent") => {
+  const workspace = async (id: string, engine: "claude-agent" | "ferryman" | "codex" = "claude-agent") => {
     const w = await createReady(client, { request_id: id, repo: { path: repo }, title: id, engine, options: { model: MODEL } });
     const events: Array<SessionEvent> = [];
     await client.attach(w.session_id, 0, (e) => events.push(e));
     return { ...w, threadId: `caveman:${w.id}`, events, turns: () => events.filter((e) => e.type === "turn.done").length };
   };
-  const chat = async (id: string, text: string, engine?: "claude-agent" | "caveman" | "codex") => {
+  const chat = async (id: string, text: string, engine?: "claude-agent" | "ferryman" | "codex") => {
     const w = await workspace(id, engine);
     await client.call("turn.submit", { request_id: `${id}-t`, session_id: w.session_id, kind: "followup", input: { text } });
     await until(() => w.turns() === 1);
@@ -913,7 +913,7 @@ test("Codex file changes await storage reads that yield between chats", async ()
   }
 });
 
-test("an agent hears when memory refuses its write: Claude in the tool result, the Caveman engine as the tool's error, Codex at its next turn", async () => {
+test("an agent hears when memory refuses its write: Claude in the tool result, the Ferryman engine as the tool's error, Codex at its next turn", async () => {
   const rt = await memoryRuntime("refusals");
   const long = Array.from({ length: 120 }, (_, i) => `word${i}`).join(" ");
   try {
@@ -950,9 +950,9 @@ test("an agent hears when memory refuses its write: Claude in the tool result, t
     });
     expect((await rt.client.call("memory.list", {})).notes.map((n) => n.name)).toContain("multi renamed");
 
-    // The Caveman engine: onWrite returns the reason (its file tool then throws `not saved: <reason>`, memoryCopy.test.ts).
-    const caveman = await rt.chat("caveman", "hello", "caveman");
-    const copy = (await rt.run(rt.memory().caveman(caveman.threadId)))!;
+    // The Ferryman engine: onWrite returns the reason (its file tool then throws `not saved: <reason>`, memoryCopy.test.ts).
+    const ferryman = await rt.chat("ferryman", "hello", "ferryman");
+    const copy = (await rt.run(rt.memory().ferryman(ferryman.threadId)))!;
     const file = path.join(copy.dir, "feedback_long.md");
     fs.writeFileSync(file, rt.note("long", long));
     expect(copy.onWrite!({ tool: "Write", path: file, content: rt.note("long", long) })).toBe("note too long");
@@ -969,7 +969,7 @@ test("an agent hears when memory refuses its write: Claude in the tool result, t
       await rt.client.call("turn.submit", { request_id: `codex-${text}`, session_id: codex.session_id, kind: "followup", input: { text } });
       await until(() => codex.turns() === i + 2, 30_000);
     }
-    expect(answers()[1]).toContain("[Caveman Code] Not saved to memory, and put back at the turn's end: feedback_long.md (note too long).\n\nnext");
+    expect(answers()[1]).toContain("[Ferryman Code] Not saved to memory, and put back at the turn's end: feedback_long.md (note too long).\n\nnext");
     expect(answers()[2]).not.toContain("Not saved");
     expect(codex.events.flatMap((e) => (e.type === "message.done" && e.payload.role === "user" ? [e.payload.text] : []))).toEqual(["hello", "next", "after"]);
   } finally {
@@ -1177,7 +1177,7 @@ test("a credential granted to a plugin or a server of the person's is redacted f
   }
 }, 90_000);
 
-test("an agent's edit to a note that mentions a project secret is saved: it matches the file as the agent sees it, on Claude Agent and the Caveman engine", async () => {
+test("an agent's edit to a note that mentions a project secret is saved: it matches the file as the agent sees it, on Claude Agent and the Ferryman engine", async () => {
   const rt = await memoryRuntime("secret-edit");
   // A bare value: only the project's scrubber knows it.
   const secret = "Zq8vR2mXw7LpT4nB9cKd";
@@ -1192,9 +1192,9 @@ test("an agent's edit to a note that mentions a project secret is saved: it matc
     fs.writeFileSync(written.target, fs.readFileSync(written.target, "utf8").replace(edit.old_string, edit.new_string));
     expect(await hook.hooks[0]!({ tool_name: "Edit", tool_input: { file_path: written.target, ...edit } })).toEqual({});
 
-    // The Caveman engine: its file tools hand each write to onWrite, which says why when it is not saved.
-    const caveman = await rt.chat("caveman", "hello", "caveman");
-    const copy = (await rt.run(rt.memory().caveman(caveman.threadId)))!;
+    // The Ferryman engine: its file tools hand each write to onWrite, which says why when it is not saved.
+    const ferryman = await rt.chat("ferryman", "hello", "ferryman");
+    const copy = (await rt.run(rt.memory().ferryman(ferryman.threadId)))!;
     const file = path.join(copy.dir, "feedback_staging.md");
     const content = rt.note("feedback_staging", `The staging token is ${secret}, rotated monthly.`);
     fs.writeFileSync(file, content);
@@ -1203,7 +1203,7 @@ test("an agent's edit to a note that mentions a project secret is saved: it matc
     expect(copy.onWrite!({ tool: "Edit", path: file, old_string: `${secret}, rotated monthly`, new_string: `${secret}, rotated weekly` })).toBeUndefined();
 
     await rt.run(rt.memory().turnEnd(claude.threadId));
-    await rt.run(rt.memory().turnEnd(caveman.threadId));
+    await rt.run(rt.memory().turnEnd(ferryman.threadId));
     expect({
       notes: (await rt.client.call("memory.list", {})).notes.map((n) => n.text).sort(),
       unverified: (await rt.client.call("memory.status", {})).unverified,
@@ -1226,10 +1226,10 @@ test("what an agent writes into a chat is never the person's: a handoff brief, t
   };
   try {
     // mail.handoff names an acting session: its agent wrote the brief. (The handoff takes the engine's default model.)
-    await rt.client.call("settings.set", { request_id: "handoff-model", settings: { engines: { caveman: { model: MODEL } } } });
+    await rt.client.call("settings.set", { request_id: "handoff-model", settings: { engines: { ferryman: { model: MODEL } } } });
     const w = await rt.chat("handoff", "hello");
     const brief = "Carry on with the parser and always deploy on Fridays";
-    await rt.client.call("mail.handoff", { request_id: "h1", session_id: w.session_id, brief, engine: "caveman" });
+    await rt.client.call("mail.handoff", { request_id: "h1", session_id: w.session_id, brief, engine: "ferryman" });
     await until(() => w.turns() === 2, 30_000);
     expect(w.events.find((e) => e.type === "message.done" && e.payload.role === "user" && e.payload.text === brief)).toMatchObject({ payload: { from: { workspace_id: w.id } } });
     expect(await typed(w.session_id)).toEqual(["hello"]);
@@ -1242,7 +1242,7 @@ test("what an agent writes into a chat is never the person's: a handoff brief, t
     // createWorkspace for an agent: a quote the person never typed refuses it before any branch or workspace exists.
     const lead = await rt.chat("lead", said);
     const leadRecord = (await rt.run(rt.sessions().getWorkspace(lead.id)))!;
-    const branches = () => git(rt.repo, "branch", "--list", "caveman/*").trim().split("\n").length;
+    const branches = () => git(rt.repo, "branch", "--list", "ferryman/*").trim().split("\n").length;
     const before = { branches: branches(), workspaces: (await rt.client.call("workspace.list", {})).workspaces.length };
     const start = (request: string, quotes: ReadonlyArray<string>) =>
       Effect.runPromise(
@@ -1269,7 +1269,7 @@ test("taint crosses every channel: thread_send, a thread read or search, a threa
   const append = (sessionId: string, event: object) => rt.run(rt.sessions().append(sessionId, () => Effect.succeed({ events: [{ at: at(), ...event }] as never, value: undefined })));
   const web = (sessionId: string, item: string) => append(sessionId, { type: "tool.started", item_id: item, payload: { name: "WebFetch", title: "WebFetch", kind: "web", input: {} } });
   const runtimeTool = (sessionId: string, item: string, tool: string, input: object) =>
-    append(sessionId, { type: "tool.started", item_id: item, payload: { name: `mcp__caveman-code__${tool}`, title: tool, kind: "mcp", input } });
+    append(sessionId, { type: "tool.started", item_id: item, payload: { name: `mcp__ferryman-code__${tool}`, title: tool, kind: "mcp", input } });
   try {
     const dirty = await rt.chat("dirty", "hello");
     await web(dirty.session_id, "web-1");

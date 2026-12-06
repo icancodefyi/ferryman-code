@@ -14,7 +14,7 @@ export interface Editors {
 }
 
 const NONE: Editors = { editors: [], reveal: false };
-const PREFERRED = "caveman.files.editor";
+const PREFERRED = "ferryman.files.editor";
 let known: { client: Client; connection: number; editors: Editors } | null = null;
 let pending: Client | null = null;
 const listeners = new Set<() => void>();

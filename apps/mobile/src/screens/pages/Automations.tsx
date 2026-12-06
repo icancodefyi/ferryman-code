@@ -2,7 +2,7 @@
 // the list or what it opened. The list leads with the frame's two sections as two words, Automations
 // and Agents, the one you're on in ink; under Automations, Active and Paused, each row its state as one ring, its name
 // and one line (what starts it, or the one thing wrong with it), and New automation last. Agents lists the agent files,
-// each its engine and model, its name, its project and the version Caveman Cloud runs. What a row opens is a page of
+// each its engine and model, its name, its project and the version Ferryman Cloud runs. What a row opens is a page of
 // its own, slid in over the list (./AutomationPage.tsx, ./AgentPage.tsx), and what it names inside pushes another (an
 // automation's agent, an agent's automation), Back taking you down one at a time to the list as you left it. What you
 // do here (a run, a pause, a publish, a delete, a new one) is kept while the app runs (./automations-store.ts).
@@ -152,7 +152,7 @@ const WHOSE: Record<Whose, { chip: string; label: string; hint: string; icon: "a
   me: { chip: "Just me", label: "Just me", hint: "Kept out of git, live at once", icon: "account" },
   project: { chip: "Everyone", label: "Everyone on the repo", hint: "Shared in git, live once merged", icon: "repo" },
 };
-const MODELS = { Auto: "Caveman Auto picks per turn", Fast: "Quick and cheap: triage, summaries", Base: "The everyday model", Frontier: "The strongest, for hard changes" } as const;
+const MODELS = { Auto: "Ferryman Auto picks per turn", Fast: "Quick and cheap: triage, summaries", Base: "The everyday model", Frontier: "The strongest, for hard changes" } as const;
 type ModelClass = keyof typeof MODELS;
 
 /** The mark of when it runs (marks.tsx TriggerMark): GitHub's for its events, the bolt for a schedule or by hand. */
@@ -247,7 +247,7 @@ function NewSheet({ open, onClose, onCreate }: { open: boolean; onClose: () => v
           />
           <Chip
             label="Model"
-            mark={<PixelIcon name="engine-caveman" />}
+            mark={<PixelIcon name="engine-ferryman" />}
             words={d.model}
             entries={[
               { type: "heading", label: "Model" },
@@ -385,7 +385,7 @@ export function AutomationsScreen({ below = CARD_ROOM, onNotify, onBack }: { bel
                 <PanelEmpty
                   icon="tool-subagent"
                   title={q ? "No match" : "No agents yet"}
-                  line={q ? `No agent matches “${agentQuery.trim()}”.` : "An agent is one Markdown file in .caveman/agents. Describe one and Caveman writes it."}
+                  line={q ? `No agent matches “${agentQuery.trim()}”.` : "An agent is one Markdown file in .ferryman/agents. Describe one and Ferryman writes it."}
                 />
               )}
             </View>
@@ -407,8 +407,8 @@ export function AutomationsScreen({ below = CARD_ROOM, onNotify, onBack }: { bel
                   title: d.title.trim(),
                   description: "",
                   project: d.project,
-                  path: `.caveman/automations/${slug || "automation"}.md`,
-                  engine: "caveman",
+                  path: `.ferryman/automations/${slug || "automation"}.md`,
+                  engine: "ferryman",
                   model: d.model,
                   enabled: true,
                   trigger: WHEN[d.when].chip,

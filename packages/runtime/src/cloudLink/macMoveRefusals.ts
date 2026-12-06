@@ -27,7 +27,7 @@ export const MAC_MOVE_REFUSALS = {
   /** The receiving Mac's moves are off. */
   movesOffThere: (mac: string) => `Moving chats is off on ${mac}: its chats don't sync (Settings, Computers there).`,
   /** The receiving Mac's sign-in names no person, so no device's word counts there. */
-  signInAgain: (mac: string) => `${opening(mac)}'s Caveman sign-in is from before Caveman named its person: sign in again there (Settings, Remote control) to move chats to it from your devices.`,
+  signInAgain: (mac: string) => `${opening(mac)}'s Ferryman sign-in is from before Ferryman named its person: sign in again there (Settings, Remote control) to move chats to it from your devices.`,
   /** The receiving Mac took this very move already. */
   spent: () => "That move was made once already: move the chat again.",
   /** The receiving Mac's check of the device's move found it too old (signed more than 23 hours before). */
@@ -51,7 +51,7 @@ export const MAC_MOVE_REFUSALS = {
     const code = removed ? codeOf(deviceId) : undefined;
     if (code) return `The device that asked (${code}) was removed from this Mac, so the chat stays here. Move it from this Mac, or from a device you allowed ${allowOn("this Mac")}.`;
     if (deviceId !== undefined)
-      return "A device this Mac doesn't know asked for it, so the chat stays here. Move it from this Mac, or open Caveman Code on the device you want to move it from: this Mac then asks you, and you allow it only if the code here matches the one that device shows.";
+      return "A device this Mac doesn't know asked for it, so the chat stays here. Move it from this Mac, or open Ferryman Code on the device you want to move it from: this Mac then asks you, and you allow it only if the code here matches the one that device shows.";
     return `No device you allowed on this Mac asked for it, so the chat stays here. Move it from this Mac, or from a device you allowed ${allowOn("this Mac")}.`;
   },
   /** In the chat a Mac kept, when a device it allows asked more than 23 hours before the move reached it. */

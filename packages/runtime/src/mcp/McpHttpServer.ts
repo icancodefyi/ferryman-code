@@ -82,7 +82,7 @@ const mcpResourceMetadataUrl = (request: HttpServerRequest.HttpServerRequest) =>
   );
 
 /**
- * Agents Caveman Code launched carry a registry token and must never be sent into
+ * Agents Ferryman Code launched carry a registry token and must never be sent into
  * an OAuth flow when it dies: they cannot open a browser, and a sign-in
  * would mint a credential that outlives their session. Only a request that
  * does not look like a provider token is pointed at the OAuth metadata.
@@ -107,7 +107,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid Caveman Code MCP credential is required.",
+      message: "A valid Ferryman Code MCP credential is required.",
     },
     {
       status: 401,
@@ -130,7 +130,7 @@ export class McpClientAuthenticator extends Context.Service<
       request: HttpServerRequest.HttpServerRequest,
     ) => Effect.Effect<McpInvocationContext.McpInvocationScope | undefined>;
   }
->()("caveman-code/mcp/McpHttpServer/McpClientAuthenticator") {}
+>()("ferryman-code/mcp/McpHttpServer/McpClientAuthenticator") {}
 
 type AuthenticatedHttpEffect = Effect.Effect<
   HttpServerResponse.HttpServerResponse,
@@ -175,7 +175,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
         : undefined);
     if (!invocation) {
       // Without this the only symptom of a dead credential is the agent
-      // quietly losing the whole `caveman-code` toolkit for the rest of its
+      // quietly losing the whole `ferryman-code` toolkit for the rest of its
       // session, with nothing on the server to explain why.
       yield* Effect.logWarning("rejected MCP request with an unusable credential", {
         reason:
@@ -1067,7 +1067,7 @@ const layerHttpEndpoint = <RA, RE, RR>(
   }).pipe(Layer.provide(layerMcpAuthMiddleware));
 
 export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE, RR>) =>
-  layerHttpEndpoint("Caveman Code", "/mcp", registrations);
+  layerHttpEndpoint("Ferryman Code", "/mcp", registrations);
 
 /**
  * Grill mode's tools on their own endpoint, with the same credentials as
@@ -1081,28 +1081,28 @@ export const GRILL_MCP_PATH = "/mcp/grill";
 // instance its toolkit registers into. Requirements (router, registry) stay shared.
 export const layerGrillToolkit = Layer.fresh(
   layerHttpEndpoint(
-    "Caveman Code grill",
+    "Ferryman Code grill",
     GRILL_MCP_PATH,
     toolkitRegistration(GrillToolkit, GrillHandlers.layer),
   ),
 );
 
-/** A setup chat's environment_build on its own endpoint, as grill mode's tools are (the Caveman adapter attaches it to setup chats only). */
+/** A setup chat's environment_build on its own endpoint, as grill mode's tools are (the Ferryman adapter attaches it to setup chats only). */
 export const layerSetupToolkit = Layer.fresh(
   layerHttpEndpoint(
-    "Caveman Code setup",
+    "Ferryman Code setup",
     SETUP_MCP_PATH,
     toolkitRegistration(SetupToolkit, SetupHandlers.layer),
   ),
 );
 
 /**
- * web_search and web_fetch on their own endpoint, as grill mode's tools are: the Caveman adapter attaches it to
+ * web_search and web_fetch on their own endpoint, as grill mode's tools are: the Ferryman adapter attaches it to
  * sessions whose credential carries the `web` capability, so no other engine sees their schemas.
  */
 export const layerWebToolkit = Layer.fresh(
   layerHttpEndpoint(
-    "Caveman Code web",
+    "Ferryman Code web",
     WEB_MCP_PATH,
     imageToolRegistration(registerWebTools(), WebHandlers.layer),
   ),

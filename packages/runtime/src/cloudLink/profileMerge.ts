@@ -9,7 +9,7 @@
 // - only in Cloud: this computer takes it (a removal too), unless it cannot hold it (a linked skill folder, a plugin
 //   in a folder on another Mac), when it keeps its own and says why;
 // - in both, the same way: nothing to do;
-// - in both, differently: an edit beats a removal; two edits keep Cloud's, as the person's other settings do (Caveman
+// - in both, differently: an edit beats a removal; two edits keep Cloud's, as the person's other settings do (Ferryman
 //   Cloud an edit made while another device changed the key loses to that change), and the one replaced
 //   here goes to the sync trash.
 //

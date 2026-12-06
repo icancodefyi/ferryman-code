@@ -1,4 +1,4 @@
-// Caveman Code on a phone: one native stack, the main panel, lying over the sidebar it slides aside to show
+// Ferryman Code on a phone: one native stack, the main panel, lying over the sidebar it slides aside to show
 // (nav/Navigator.tsx, shell/DrawerLayout.tsx), each screen drawing its own bar and box, and over both what any screen
 // can open: the sheets, the moment card and the toast (shell/Overlays.tsx). What it shows comes from the app's store
 // (store/), read from disk before the first frame, so it opens where you left it, the sidebar too. This file holds

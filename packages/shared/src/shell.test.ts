@@ -98,7 +98,7 @@ describe("readEnvironmentFromLoginShell probe", () => {
         args: ReadonlyArray<string>,
         options: { encoding: "utf8"; timeout: number },
       ) => string
-    >(() => "__CAVEMAN_CODE_ENV_PATH_START__\n/a:/b\n__CAVEMAN_CODE_ENV_PATH_END__\n");
+    >(() => "__FERRYMAN_CODE_ENV_PATH_START__\n/a:/b\n__FERRYMAN_CODE_ENV_PATH_END__\n");
 
     expect(readEnvironmentFromLoginShell("/opt/homebrew/bin/fish", ["PATH"], execFile).PATH).toBe(
       "/a:/b",
@@ -118,8 +118,8 @@ describe("readEnvironmentFromLoginShell probe", () => {
     expect(args).toHaveLength(2);
     expect(args?.[0]).toBe("-ilc");
     expect(args?.[1]).toContain("printenv PATH || true");
-    expect(args?.[1]).toContain("__CAVEMAN_CODE_ENV_PATH_START__");
-    expect(args?.[1]).toContain("__CAVEMAN_CODE_ENV_PATH_END__");
+    expect(args?.[1]).toContain("__FERRYMAN_CODE_ENV_PATH_START__");
+    expect(args?.[1]).toContain("__FERRYMAN_CODE_ENV_PATH_END__");
     expect(options).toEqual({
       encoding: "utf8",
       timeout: 5000,
@@ -132,7 +132,7 @@ describe("readEnvironmentFromLoginShell probe", () => {
 
 describe.skipIf(process.platform === "win32")("readEnvironmentFromLoginShellAsync", () => {
   it("reads the login environment from its own session, away from the caller's terminal", async () => {
-    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-probe-"));
+    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-probe-"));
     try {
       // A stand-in login shell: `$2` is the capture command. PROBE_GROUP is "<pgid>-<pid>",
       // equal halves only when the probe leads its own process group (spawned detached).
@@ -163,7 +163,7 @@ describe.skipIf(process.platform === "win32")("readEnvironmentFromLoginShellAsyn
     script: ReadonlyArray<string>,
     run: (shell: string) => Promise<void>,
   ) => {
-    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-probe-"));
+    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-probe-"));
     const jobPid = NodePath.join(dir, "job.pid");
     const shell = NodePath.join(dir, "shell");
     NodeFS.writeFileSync(
@@ -238,7 +238,7 @@ describe.skipIf(process.platform === "win32")("readEnvironmentFromLoginShellAsyn
   };
 
   it("kills a shell that ignores SIGTERM, and what it started, when the read times out", async () => {
-    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-probe-"));
+    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-probe-"));
     try {
       // An rc file that hangs: the shell ignores SIGTERM, and a background child holds stdout.
       const shell = NodePath.join(dir, "shell");
@@ -267,7 +267,7 @@ describe.skipIf(process.platform === "win32")("readEnvironmentFromLoginShellAsyn
   });
 
   it("gives up by a second after the timeout when something outside the shell's group holds stdout", async () => {
-    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-probe-"));
+    const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-probe-"));
     const escapedPidFile = NodePath.join(dir, "escaped.pid");
     try {
       // A grandchild that leaves the shell's process group keeps the pipe open after the group is
@@ -389,7 +389,7 @@ describe("readEnvironmentFromLoginShell", () => {
   // scratch HOME, so only shells whose login profile keeps the HOME it is given: CI's Blacksmith runners reset it to the
   // runner's own (/etc/profile.d/blacksmith.sh), and there the macOS job runs this file.
   const keepsHome = (shell: string) => {
-    const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-home-"));
+    const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-home-"));
     try {
       const said = NodeChildProcess.execFileSync(shell, ["-lc", 'printf %s "$HOME"'], {
         encoding: "utf8",
@@ -404,7 +404,7 @@ describe("readEnvironmentFromLoginShell", () => {
   it.each(["/bin/zsh", "/bin/bash"].filter((shell) => NodeFS.existsSync(shell) && keepsHome(shell)))(
     "gives up on %s when its rc hangs instead of waiting for the rc to finish",
     (shell) => {
-      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-shell-probe-"));
+      const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-shell-probe-"));
       try {
         const rcFinished = NodePath.join(home, "rc-finished");
         const rc = `sleep 4; touch '${rcFinished}'\n`;
@@ -436,12 +436,12 @@ describe("readEnvironmentFromLoginShell", () => {
       ) => string
     >(() =>
       [
-        "__CAVEMAN_CODE_ENV_PATH_START__",
+        "__FERRYMAN_CODE_ENV_PATH_START__",
         "/a:/b",
-        "__CAVEMAN_CODE_ENV_PATH_END__",
-        "__CAVEMAN_CODE_ENV_SSH_AUTH_SOCK_START__",
+        "__FERRYMAN_CODE_ENV_PATH_END__",
+        "__FERRYMAN_CODE_ENV_SSH_AUTH_SOCK_START__",
         "/tmp/secretive.sock",
-        "__CAVEMAN_CODE_ENV_SSH_AUTH_SOCK_END__",
+        "__FERRYMAN_CODE_ENV_SSH_AUTH_SOCK_END__",
       ].join("\n"),
     );
 
@@ -468,11 +468,11 @@ describe("readEnvironmentFromLoginShell", () => {
       ) => string
     >(() =>
       [
-        "__CAVEMAN_CODE_ENV_PATH_START__",
+        "__FERRYMAN_CODE_ENV_PATH_START__",
         "/a:/b",
-        "__CAVEMAN_CODE_ENV_PATH_END__",
-        "__CAVEMAN_CODE_ENV_SSH_AUTH_SOCK_START__",
-        "__CAVEMAN_CODE_ENV_SSH_AUTH_SOCK_END__",
+        "__FERRYMAN_CODE_ENV_PATH_END__",
+        "__FERRYMAN_CODE_ENV_SSH_AUTH_SOCK_START__",
+        "__FERRYMAN_CODE_ENV_SSH_AUTH_SOCK_END__",
       ].join("\n"),
     );
 
@@ -490,9 +490,9 @@ describe("readEnvironmentFromLoginShell", () => {
       ) => string
     >(() =>
       [
-        "__CAVEMAN_CODE_ENV_CUSTOM_VAR_START__",
+        "__FERRYMAN_CODE_ENV_CUSTOM_VAR_START__",
         "  first\nsecond  ",
-        "__CAVEMAN_CODE_ENV_CUSTOM_VAR_END__",
+        "__FERRYMAN_CODE_ENV_CUSTOM_VAR_END__",
       ].join("\n"),
     );
 

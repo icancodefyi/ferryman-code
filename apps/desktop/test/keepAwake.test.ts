@@ -22,7 +22,7 @@ test("holds idle sleep off only while chats work, once", () => {
 });
 
 test("off unless the person turned it on", () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-power-")), "power.json");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-power-")), "power.json");
   expect(readKeepAwake(file)).toBe(false);
   writeFileSync(file, "{");
   expect(readKeepAwake(file)).toBe(false);

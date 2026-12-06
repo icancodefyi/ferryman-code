@@ -26,7 +26,7 @@ import * as ProjectSecretsLive from "../secrets/ProjectSecretsLive.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import { DatabaseSync } from "node:sqlite";
-import { CavemanRewriter } from "./services.ts";
+import { FerrymanRewriter } from "./services.ts";
 import { ProjectSecrets } from "../secrets/ProjectSecrets.ts";
 import { leakIn, productionScrubber, SECRET } from "../secrets/testing.ts";
 import { git, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "./testHarness.ts";
@@ -219,8 +219,8 @@ test("the runtime's owner is the Cloud user its runtime.json names", () => {
 });
 
 test("secret.list names the values Cloud holds for a repository added to Cloud one value at a time", async () => {
-  const pinned = process.env.CAVEMAN_CLOUD_URL;
-  delete process.env.CAVEMAN_CLOUD_URL;
+  const pinned = process.env.FERRYMAN_CLOUD_URL;
+  delete process.env.FERRYMAN_CLOUD_URL;
   const cfg = await makeConfig();
   const link = linkDirOf(cfg.stateDir);
   fs.mkdirSync(link, { recursive: true });
@@ -246,7 +246,7 @@ test("secret.list names the values Cloud holds for a repository added to Cloud o
       return [yield* handlers["secret.list"]({ repo: gadgets }, ctx), yield* handlers["secret.list"]({ repo: widgets }, ctx)] as const;
     }).pipe(Effect.provide(layer), Effect.scoped),
   ).finally(() => {
-    if (pinned !== undefined) process.env.CAVEMAN_CLOUD_URL = pinned;
+    if (pinned !== undefined) process.env.FERRYMAN_CLOUD_URL = pinned;
   });
   // The repository's switch is off, yet Cloud computers read STRIPE_KEY: the list says so.
   expect({ cloud_available: byName.cloud_available, cloud_names: byName.cloud_names }).toEqual({ cloud_available: undefined, cloud_names: ["STRIPE_KEY"] });
@@ -304,7 +304,7 @@ let runtime: Awaited<ReturnType<typeof startRuntime>>;
 let client: ReturnType<typeof connect>;
 /** Every frame any client of this runtime received. */
 const frames: Array<string> = [];
-/** What the "Caveman version" side request was asked to rewrite. */
+/** What the "Ferryman version" side request was asked to rewrite. */
 const rewritten: Array<string> = [];
 
 beforeAll(async () => {
@@ -319,7 +319,7 @@ beforeAll(async () => {
   runtime = await startRuntime(config, "fake-claude", undefined, {
     provide: Layer.mergeAll(
       layerTerminal,
-      Layer.succeed(CavemanRewriter, { rewrite: (text: string) => Effect.sync(() => (rewritten.push(text), { text: "short" })) }),
+      Layer.succeed(FerrymanRewriter, { rewrite: (text: string) => Effect.sync(() => (rewritten.push(text), { text: "short" })) }),
     ),
   });
   client = connect(runtime.url, runtime.token);
@@ -371,7 +371,7 @@ test("env files: only git-ignored .env* at the top; import refuses every other p
 
 test("a canary set with secret.set reaches setup, archive and terminals, and never a client, a log of the call, or the database", async () => {
   const repo = makeRepo(root, {
-    ".caveman/computer.toml": [
+    ".ferryman/computer.toml": [
       "[setup]",
       `run = ["echo setup saw $CANARY_TOKEN; printf %s \\"$CANARY_TOKEN\\" | base64; exit 3"]`,
       "[env]",
@@ -477,7 +477,7 @@ test("a checkout whose origin changes keeps its secrets withheld until the perso
   expect(repository.startsWith("local:")).toBe(true);
 });
 
-test("the Caveman version of a message stored before its value became a secret sends the model no value", async () => {
+test("the Ferryman version of a message stored before its value became a secret sends the model no value", async () => {
   const OLD = "od-4Hs8Kq2Wm6Zx9Pv3";
   const repo = makeRepo(root, { "README.md": "older\n" });
   const w = await client.call("workspace.create", { request_id: "cv-w", repo: { path: repo }, engine: "claude-agent", options: { model: MODEL } });
@@ -531,7 +531,7 @@ test("a backlog stored before its values became secrets replays scrubbed, batche
   expect(replayed[1]).toEqual(stored[1]);
 });
 
-test("a message's Caveman version is rewritten once, and again only when what the model would be sent changes", async () => {
+test("a message's Ferryman version is rewritten once, and again only when what the model would be sent changes", async () => {
   const VALUE = "cv-9Lp2Rt5Xw8Nq4Bz7";
   const repo = makeRepo(root, { "README.md": "cached\n" });
   const w = await client.call("workspace.create", { request_id: "cvc-w", repo: { path: repo }, engine: "claude-agent", options: { model: MODEL } });

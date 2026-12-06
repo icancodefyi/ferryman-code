@@ -340,13 +340,13 @@ describe("notifications", () => {
 });
 
 describe("names", () => {
-  test("control, direction and invisible characters go; 40 at most; the person's, Caveman's and a Chief's names get ' (agent)'", () => {
+  test("control, direction and invisible characters go; 40 at most; the person's, Ferryman's and a Chief's names get ' (agent)'", () => {
     expect(sanitizeName("  Grok\u0007 Build\n", [])).toBe("Grok Build");
     expect(sanitizeName("‮evil‬⁦x⁩", [])).toBe("evilx");
     expect(sanitizeName("x".repeat(60), [])).toBe("x".repeat(40));
     expect(sanitizeName("You", [])).toBe("You (agent)");
     expect(sanitizeName("y​ou", [])).toBe("you (agent)");
-    expect(sanitizeName("ＣＡＶＥＭＡＮ", [])).toBe("CAVEMAN (agent)");
+    expect(sanitizeName("ＣＡＶＥＭＡＮ", [])).toBe("FERRYMAN (agent)");
     expect(sanitizeName("Ada", ["Ada"])).toBe("Ada (agent)");
     expect(sanitizeName("Claude Code", ["Ada"])).toBe("Claude Code");
     expect(sanitizeName("​\u0000 ", [])).toBeUndefined();

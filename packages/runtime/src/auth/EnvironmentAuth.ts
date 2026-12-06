@@ -70,7 +70,7 @@ export interface IssuedBearerSession {
 }
 
 /**
- * Sessions an MCP client (an agent Caveman Code did not launch) obtains through
+ * Sessions an MCP client (an agent Ferryman Code did not launch) obtains through
  * OAuth. They are accepted only by `/mcp`, where every action is capped by the
  * access the user approved; the HTTP API and WebSocket reject them so an agent
  * token cannot reach the full RPC surface around that cap.
@@ -674,7 +674,7 @@ export const make = Effect.gen(function* () {
     }
     return authenticateToken(credential.token).pipe(
       Effect.flatMap((session) =>
-        // Caveman Code does not verify DPoP proofs, so a proof-bound token
+        // Ferryman Code does not verify DPoP proofs, so a proof-bound token
         // (one a T3 build issued) is refused rather than accepted as a bearer.
         session.proofKeyThumbprint
           ? Effect.fail(

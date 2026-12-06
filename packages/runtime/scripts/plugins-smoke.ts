@@ -6,7 +6,7 @@
 // scripts/plugins-smoke/fake-codex.mjs; both record what the runtime sent them.
 // The smoke checks the plugin's MCP server reached Claude over stdin
 // (mcp_set_servers, never --mcp-config) and Codex in thread/start's
-// mcp_servers beside caveman-code, with the granted credential in neither, and then
+// mcp_servers beside ferryman-code, with the granted credential in neither, and then
 // starts that server exactly as an engine would to see what it gets.
 //
 //   node packages/runtime/scripts/plugins-smoke.ts
@@ -27,7 +27,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const bin = path.join(here, "..", "src", "bin.ts");
 const fakeClaude = path.join(here, "plugins-smoke", "fake-claude.mjs");
 const fakeCodex = path.join(here, "plugins-smoke", "fake-codex.mjs");
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-plugins-smoke-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-plugins-smoke-"));
 const home = path.join(scratch, "home");
 const runtimeHome = path.join(scratch, "runtime");
 const stateDir = path.join(runtimeHome, "userdata");
@@ -128,11 +128,11 @@ try {
     ...process.env,
     HOME: home,
     XDG_CONFIG_HOME: path.join(home, ".config"),
-    CAVEMAN_CODE_HOME: runtimeHome,
-    CAVEMAN_CODE_NO_BROWSER: "1",
+    FERRYMAN_CODE_HOME: runtimeHome,
+    FERRYMAN_CODE_NO_BROWSER: "1",
     PLUGINS_SMOKE_RECORD: records,
     // A secret in the runtime's own environment, which no plugin process may see.
-    CAVEMAN_SMOKE_RUNTIME_SECRET: RUNTIME_SECRET,
+    FERRYMAN_SMOKE_RUNTIME_SECRET: RUNTIME_SECRET,
     GIT_AUTHOR_NAME: "smoke",
     GIT_AUTHOR_EMAIL: "smoke@example.invalid",
     GIT_COMMITTER_NAME: "smoke",
@@ -175,10 +175,10 @@ try {
   log(`credential.grant of an undeclared name -> ${refused}`);
   if (refused !== "invalid_params") fail("an undeclared credential was granted");
 
-  // The Caveman catalog ships with the runtime; installing Linear for me asks to connect it.
+  // The Ferryman catalog ships with the runtime; installing Linear for me asks to connect it.
   const catalog = await client.call("plugin.list", { marketplace: CATALOG_NAME });
   log(`catalog: ${catalog.plugins.length} plugins, featured ${catalog.featured?.slice(0, 3).join(", ")}, categories ${catalog.categories?.join(", ")}`);
-  if (catalog.plugins.length < 10 || !catalog.plugins.every((p) => p.interface.display_name)) fail("the Caveman catalog did not load");
+  if (catalog.plugins.length < 10 || !catalog.plugins.every((p) => p.interface.display_name)) fail("the Ferryman catalog did not load");
   const linear = await client.call("plugin.install", { request_id: "ps-linear", id: `linear@${CATALOG_NAME}`, scope: "me" });
   log(`plugin.install linear@${CATALOG_NAME} -> needs_connect ${JSON.stringify(linear.needs_connect)}`);
   if (linear.needs_connect[0]?.server !== "linear") fail("Linear did not ask to connect");
@@ -229,7 +229,7 @@ try {
   await mcp.connect(transport);
   const seen = JSON.parse(((await mcp.callTool({ name: "env", arguments: {} })).content as Array<{ text: string }>)[0]!.text);
   await mcp.close();
-  log(`the plugin server sees: DD_API_KEY=${seen.DD_API_KEY === SECRET ? "<granted value>" : seen.DD_API_KEY} DD_SITE=${seen.DD_SITE} CAVEMAN_SMOKE_RUNTIME_SECRET=${seen.CAVEMAN_SMOKE_RUNTIME_SECRET ?? "unset"} env names=${Object.keys(seen).sort().join(",")}`);
+  log(`the plugin server sees: DD_API_KEY=${seen.DD_API_KEY === SECRET ? "<granted value>" : seen.DD_API_KEY} DD_SITE=${seen.DD_SITE} FERRYMAN_SMOKE_RUNTIME_SECRET=${seen.FERRYMAN_SMOKE_RUNTIME_SECRET ?? "unset"} env names=${Object.keys(seen).sort().join(",")}`);
   if (seen.DD_API_KEY !== SECRET || JSON.stringify(seen).includes(RUNTIME_SECRET)) fail("the server's environment is wrong");
 
   // Codex.
@@ -253,7 +253,7 @@ try {
   // Linear signs in through the runtime's hub: never its own URL in an engine's config.
   if (JSON.stringify(servers).includes("mcp.linear.app")) fail("Linear's URL reached Codex directly");
   if (!("ops__dd" in servers)) fail("ops__dd is not in Codex's thread config");
-  if (!("caveman-code" in servers)) fail("the runtime's caveman-code server is gone from Codex's thread config");
+  if (!("ferryman-code" in servers)) fail("the runtime's ferryman-code server is gone from Codex's thread config");
   if (JSON.stringify(readJsonl(codexLog)).includes(SECRET)) fail("the credential reached codex");
   log(`codex developerInstructions mention the skill: ${String(threadStart.developerInstructions ?? "").includes("triage")}`);
 

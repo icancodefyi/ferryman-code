@@ -1,6 +1,6 @@
 // Starts a plugin process (MCP server, hook, LSP server or monitor) contained:
 // - Environment: only the names in `keep` from what the engine passed, plus the
-//   plugin's own variables. Those arrive as CAVEMAN_PLUGIN_ENV_<NAME> so they
+//   plugin's own variables. Those arrive as FERRYMAN_PLUGIN_ENV_<NAME> so they
 //   never configure this node process (a plugin's NODE_OPTIONS would otherwise
 //   run its code here, before anything is filtered).
 // - Credentials: `secrets` names a 0600 JSON file of brokered values. They are
@@ -26,7 +26,7 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const PREFIX = "CAVEMAN_PLUGIN_ENV_";
+const PREFIX = "FERRYMAN_PLUGIN_ENV_";
 /** What any Windows process needs, kept beside `keep` there (as @ferryman/shared/processEnv's list). None is a credential. */
 const WINDOWS_ESSENTIAL_ENV = ["SystemRoot", "windir", "ComSpec", "PATHEXT", "TEMP", "TMP", "USERPROFILE", "APPDATA", "LOCALAPPDATA"];
 
@@ -76,10 +76,10 @@ export function spawnTarget(command, args, env, platform = process.platform, exi
 /**
  * Entries of a write root that stay read-only: what the runtime or an engine
  * later runs outside the sandbox. A worktree's .git (hooks, config, the gitdir
- * pointer), .caveman (computer.toml [setup]/[run]/[archive] and [env]) and
+ * pointer), .ferryman (computer.toml [setup]/[run]/[archive] and [env]) and
  * .claude (project settings hooks Claude Agent loads).
  */
-export const PROTECTED = [".git", ".caveman", ".claude"];
+export const PROTECTED = [".git", ".ferryman", ".claude"];
 
 /** The real path of `p`, resolving the part that exists (sandboxes match real paths). */
 export function real(p) {

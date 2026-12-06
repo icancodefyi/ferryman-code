@@ -44,7 +44,7 @@ export class CredentialBroker extends Context.Service<
       request: CredentialRequest,
     ) => Effect.Effect<Option.Option<Redacted.Redacted<string>>>;
   }
->()("caveman/plugins/CredentialBroker") {}
+>()("ferryman/plugins/CredentialBroker") {}
 
 export const layerDenyAll = Layer.succeed(CredentialBroker, {
   resolve: () => Effect.succeed(Option.none()),
@@ -64,21 +64,21 @@ export class CredentialGrants extends Context.Service<
     readonly revoke: (spaceUrl: string, name: string) => Effect.Effect<void, CredentialGrantError>;
     readonly isGranted: (spaceUrl: string, name: string) => Effect.Effect<boolean>;
   }
->()("caveman/plugins/CredentialGrants") {}
+>()("ferryman/plugins/CredentialGrants") {}
 
 /** The secret store entry for `name` granted to the space at `spaceUrl`. */
 export const credentialKey = (spaceUrl: string, name: string) =>
   `plugin-credential-${createHash("sha256").update(`${spaceUrl}\0${name}`).digest("hex").slice(0, 32)}`;
 
 /**
- * The name a granted credential has in Caveman Cloud's vault (repository
+ * The name a granted credential has in Ferryman Cloud's vault (repository
  * `caveman:servers`): the first 16 hex of `credentialKey`'s hash, a dot, the
  * variable. A computer's broker derives it from the same request.
  */
 export const cloudCredentialName = (spaceUrl: string, name: string) =>
   `${createHash("sha256").update(`${spaceUrl}\0${name}`).digest("hex").slice(0, 16)}.${name}`;
 
-/** The reserved repository key server credentials are kept under in Caveman Cloud. */
+/** The reserved repository key server credentials are kept under in Ferryman Cloud. */
 export const CLOUD_SERVERS_REPOSITORY = "caveman:servers";
 
 /**

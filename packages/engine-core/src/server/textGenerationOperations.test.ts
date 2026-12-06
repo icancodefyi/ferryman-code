@@ -78,7 +78,7 @@ describe("findChats", () => {
   const chats = [
     { title: "Billing page", about: "cloud, claude-agent, last active Tue 2026-11-03", places: ["You: set up the stripe webhook"] },
     { title: "Sidebar flicker", about: "app, codex, last active Wed 2026-11-04", places: [] },
-    { title: "Release notes", about: "app, caveman, last active Mon 2026-11-02", places: [] },
+    { title: "Release notes", about: "app, ferryman, last active Mon 2026-11-02", places: [] },
   ];
   const input = {
     cwd: "/state",

@@ -214,7 +214,7 @@ test("a stolen Cloud session or a device the Mac has not allowed gets no offer a
   const offer = async () => {
     const pc = new RTCPeerConnection({ iceServers: [] } as never);
     cleanups.push(() => pc.close());
-    pc.createDataChannel("caveman.session.v1");
+    pc.createDataChannel("ferryman.session.v1");
     await pc.setLocalDescription(await pc.createOffer());
     return pc.localDescription!.sdp;
   };

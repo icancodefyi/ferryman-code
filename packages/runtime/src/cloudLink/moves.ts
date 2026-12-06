@@ -1,8 +1,8 @@
-// Moves (Caveman Cloud the spec): a followed chat's copy in Caveman Cloud and
+// Moves (Ferryman Cloud the spec): a followed chat's copy in Ferryman Cloud and
 // its moves between computers, with the runtime's own token. After each turn
 // the chat's bundle goes up as one journal segment, under the journal lease,
 // holding only what is new since the last one: the events, the latest record,
-// the Caveman engine's head run (its conversation as what it adds to the one
+// the Ferryman engine's head run (its conversation as what it adds to the one
 // already sent) and the work in progress as a git bundle of the objects the
 // last segments and origin lack. Segments are append-only; the computer it
 // moves to reads them all, in order, and rebuilds the chat as the same session.
@@ -22,7 +22,7 @@ import { CloudError, cloudFailure, type Identity } from "./identity.ts";
 import type { LinkState } from "./index.ts";
 import { mergeNative, type NativeCopy } from "./nativeSessions.ts";
 
-/** Cloud's journal index for a session (Caveman Cloud API). */
+/** Cloud's journal index for a session (Ferryman Cloud API). */
 export interface JournalIndex {
   readonly session_id: string;
   /** The journal's epoch (CONTRACT §1): a move bumps it. Absent from a Cloud from before 2026-10-21. */
@@ -117,7 +117,7 @@ export interface MoveBundle {
   /** What the person typed for messages the engine got with more (caveman_sp_display_text). */
   readonly display: ReadonlyArray<{ readonly message_id: string; readonly text: string }>;
   /**
-   * The Caveman engine's conversation: its native thread and the head run's journal, which checkpoints all of it.
+   * The Ferryman engine's conversation: its native thread and the head run's journal, which checkpoints all of it.
    * null when the head run is as the last segment had it. Its conversation checkpoints travel packed
    * (packJournal): each says only what it adds to the one before it, the last segments' included.
    */
@@ -130,7 +130,7 @@ export interface MoveBundle {
     readonly interaction_mode: string;
     /**
      * Claude Agent and Codex: the CLI's own session file, as what this segment adds to the ones before it (merged
-     * whole by mergeBundles). Absent for the Caveman engine, and for a chat whose session file could not be read:
+     * whole by mergeBundles). Absent for the Ferryman engine, and for a chat whose session file could not be read:
      * that chat hands over its context where it lands.
      */
     readonly native?: NativeCopy;
@@ -144,7 +144,7 @@ export interface MoveBundle {
      */
     readonly heard?: number;
   } | null;
-  /** The work-in-progress commit (refs/caveman/sessions/<id>). */
+  /** The work-in-progress commit (refs/ferryman/sessions/<id>). */
   readonly wip: string | null;
   /**
    * base64 git bundle bringing `wip` to a checkout that has origin's commits and the earlier segments' bundles:
@@ -501,7 +501,7 @@ export const putJournal = (
 ) => request(identity, state, "PUT", `${session(sessionId)}/journal`, { json: input, timeoutMs: JOURNAL_CALL_MS }, fetchImpl).then((r) => json<JournalIndex & { lease_token: string | null }>(r));
 
 export const putSegment = (identity: Identity, state: LinkState, sessionId: string, n: number, lease: string, body: Uint8Array, fetchImpl?: typeof fetch, signal?: AbortSignal) =>
-  request(identity, state, "PUT", `${session(sessionId)}/journal/segments/${n}`, { body, headers: { "x-caveman-lease": lease }, timeoutMs: segmentCallMs(body.length), ...(signal !== undefined ? { signal } : {}) }, fetchImpl).then(() => undefined);
+  request(identity, state, "PUT", `${session(sessionId)}/journal/segments/${n}`, { body, headers: { "x-ferryman-lease": lease }, timeoutMs: segmentCallMs(body.length), ...(signal !== undefined ? { signal } : {}) }, fetchImpl).then(() => undefined);
 
 export const getSegment = (identity: Identity, state: LinkState, sessionId: string, n: number, fetchImpl?: typeof fetch) =>
   request(identity, state, "GET", `${session(sessionId)}/journal/segments/${n}`, { timeoutMs: segmentCallMs(SEGMENT_MAX_BYTES) }, fetchImpl).then(async (r) => new Uint8Array(await r.arrayBuffer()));
@@ -559,7 +559,7 @@ export const answerMove = (
 
 /**
  * Which login pays for a Claude Agent or Codex chat where it would land: a key in Cloud's vault, a sign-in made on that
- * computer, or a sign-in that follows the person to all their Cloud computers (Caveman Cloud the spec).
+ * computer, or a sign-in that follows the person to all their Cloud computers (Ferryman Cloud the spec).
  */
 export type TargetLogin = "vault_key" | "computer_sign_in" | "followed_sign_in";
 

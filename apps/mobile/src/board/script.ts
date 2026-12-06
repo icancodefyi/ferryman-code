@@ -10,7 +10,7 @@
 // given and reaches the engine only after `hold` (src/asks/decide.ts holds it for Undo); `takeBack` inside that time
 // puts the ask back as it was.
 //
-// Once someone has signed in to Caveman (src/live/seams.ts), the seams reach their own computers for their chats:
+// Once someone has signed in to Ferryman (src/live/seams.ts), the seams reach their own computers for their chats:
 // `send`, `respond` and `stop` go to the one a chat runs on, and the script plays nothing on a board that is theirs.
 import type { BoardAction } from "../store/board";
 import { dispatch, resetStore, store } from "../store/store";
@@ -346,7 +346,7 @@ export function respond(id: string, reply: Reply, hold = 0): Chat | null {
   };
   const chief = chiefOf(asked);
   const engine = ENGINE_NAME[asked.engine];
-  // Its place cannot hear it right now (it sleeps, and Caveman keeps the answer for it): the ask says the answer
+  // Its place cannot hear it right now (it sleeps, and Ferryman keeps the answer for it): the ask says the answer
   // waits, never that it was given, and nothing reads as at work.
   const queued = runtime ? runtime.holds(id, need.kind === "approval" ? (reply.kind === "allow" ? "allow" : "deny") : "answer") : null;
   const waiting = queued ? { phase: "working" as const, line: queued, wait: { words: queued, since: Date.now() } } : null;

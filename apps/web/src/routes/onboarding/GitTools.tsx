@@ -1,6 +1,6 @@
 // Git, which adding a project and every chat's worktree need (git.installed). A Mac without Apple's Command Line Tools
 // has only a stub that asks to install them; a Windows without Git for Windows has no git, nor the bash Claude Code and
-// the Caveman engine run commands in. Your setup shows the Tools card when git is missing, and on Windows when it is
+// the Ferryman engine run commands in. Your setup shows the Tools card when git is missing, and on Windows when it is
 // there too (docs/, Your setup); the project step shows it while git is missing. It says what to
 // do, starts Apple's installer or opens Git for Windows' page, and turns ready by itself once git runs.
 

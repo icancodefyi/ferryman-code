@@ -1,4 +1,4 @@
-"""Grid helpers for the mascot cast (caveman-avatar.py and scripts/cast/*.py).
+"""Grid helpers for the mascot cast (ferryman-avatar.py and scripts/cast/*.py).
 
 A sprite is a stack of parts; each part is a full-width grid of letters with
 '.' for transparent, so you can see where every pixel sits.

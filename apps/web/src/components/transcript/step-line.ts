@@ -48,7 +48,7 @@ function kindOf(t: ToolItem): Kind {
   if (a.includes("image_generation")) return "image";
   if (all(OTHER)) return "other";
   // The runtime's own tools: one on other threads (it wears the agent mark), a preview browser's, any other.
-  if (all(new Set(["caveman"]))) return t.icon === "agent" ? "threads" : t.icon === "browser" ? "app" : "other";
+  if (all(new Set(["ferryman"]))) return t.icon === "agent" ? "threads" : t.icon === "browser" ? "app" : "other";
   return "run";
 }
 
@@ -63,7 +63,7 @@ function shortName(t: ToolItem, root: string | null | undefined): string {
   if (first.action === "search" || first.action === "list" || first.action === "wait" || first.action === "web_search") return workspaceText(first.subject || t.subject, root);
   if (APP.has(first.action)) return first.subject;
   // A tool on other threads: the first it names.
-  if (first.action === "caveman") return t.threads?.find((n) => n.thread !== null)?.thread?.title ?? "";
+  if (first.action === "ferryman") return t.threads?.find((n) => n.thread !== null)?.thread?.title ?? "";
   return "";
 }
 

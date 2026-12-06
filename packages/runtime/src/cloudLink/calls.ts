@@ -1,4 +1,4 @@
-// Calls a device queued in Caveman Cloud for a chat on this computer: a send, a stop or an
+// Calls a device queued in Ferryman Cloud for a chat on this computer: a send, a stop or an
 // answer made while no device could reach this runtime. Cloud writes each as mail on channel `call` to the chat's
 // workspace; this runtime holds one long `mail/wait` for its computer, takes the mail as soon as it returns, runs each
 // call as the person (`cloud:<user_id>`) with the device's own request id (so a call that also came over the relay
@@ -49,7 +49,7 @@ export const RENEW_EVERY_MS = 10_000;
  * Whether a device the person approved sent a queued call to This Mac (lane R provides it; S13). The default refuses
  * every device, so nothing a device queued runs on a laptop before approval exists.
  */
-export class DeviceApproval extends Context.Reference<{ readonly approved: (deviceId: string | undefined, userId: string) => Effect.Effect<boolean> }>("caveman/cloudLink/DeviceApproval", {
+export class DeviceApproval extends Context.Reference<{ readonly approved: (deviceId: string | undefined, userId: string) => Effect.Effect<boolean> }>("ferryman/cloudLink/DeviceApproval", {
   defaultValue: () => ({ approved: () => Effect.succeed(false) }),
 }) {}
 
@@ -97,7 +97,7 @@ export interface Mail {
 }
 
 /**
- * Cloud's own call mail: a handoff a person's queued call made (Caveman Cloud chat_calls.go). Anything else on the
+ * Cloud's own call mail: a handoff a person's queued call made (Ferryman Cloud chat_calls.go). Anything else on the
  * channel (a runtime in the same tree can post there) is never run, on a Cloud computer too.
  */
 export const isCloudCall = (mail: Pick<Mail, "verb" | "channel" | "authority">) => mail.channel === "call" && mail.verb === "handoff" && mail.authority === "human";
@@ -225,7 +225,7 @@ export const takeCalls = (input: {
           holding.delete(mail.id);
           continue;
         }
-        const outcome = known ? yield* runOne(input, call) : refused("method_not_found", `This computer does not run ${call.method} from Caveman's queue.`);
+        const outcome = known ? yield* runOne(input, call) : refused("method_not_found", `This computer does not run ${call.method} from Ferryman's queue.`);
         // A lost lease refused the call before execution: it stays owed even if ownership already came back by this
         // check. So does a call This Mac could not check against its device log yet (TRUST_UNREAD): tried again once
         // Cloud hands it out again. Other absence/park refusals follow the chat only while it is actually elsewhere
@@ -243,7 +243,7 @@ export const takeCalls = (input: {
           Effect.as(true),
           // Cloud no longer has the call (expired, the chat gone): nothing to answer.
           Effect.catchIf((error) => error instanceof CloudError && error.status === 404, () => Effect.succeed(true)),
-          Effect.catch((error) => Effect.logWarning(`calls: the result of ${call.method} for ${call.session_id} did not reach Caveman Cloud: ${(error as Error).message}`).pipe(Effect.as(false))),
+          Effect.catch((error) => Effect.logWarning(`calls: the result of ${call.method} for ${call.session_id} did not reach Ferryman Cloud: ${(error as Error).message}`).pipe(Effect.as(false))),
         );
         if (posted) answered.push(mail.id);
       }
@@ -260,9 +260,9 @@ const runOne = (input: { readonly identity: Identity; readonly run: RunCall; rea
     if (start) {
       // A chat Cloud placed starts on the Cloud computer it was placed on: never on a Mac, whatever queued it, and
       // only for the placement Cloud names with it (the chat's registration takes up that workspace and no other).
-      if (input.laptop) return refused("unsupported", "A chat Caveman placed starts on its Cloud computer, not on a Mac.");
+      if (input.laptop) return refused("unsupported", "A chat Ferryman placed starts on its Cloud computer, not on a Mac.");
       const placed = call.params.placed_workspace_id;
-      if (typeof placed !== "string" || placed === "") return refused("invalid_params", "A queued start names the workspace Caveman placed for it.");
+      if (typeof placed !== "string" || placed === "") return refused("invalid_params", "A queued start names the workspace Ferryman placed for it.");
     }
     // A laptop runs calls for its own person only, from a device that person approved.
     if (input.laptop && input.identity.userId !== undefined && call.user_id !== input.identity.userId) return refused("forbidden", "This computer belongs to someone else.");

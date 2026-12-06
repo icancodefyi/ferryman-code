@@ -8,7 +8,7 @@
 //   time; neither reaches Session Protocol.
 
 /** The one data channel a device opens; the runtime closes any other. */
-export const DIRECT_CHANNEL_LABEL = "caveman.session.v1";
+export const DIRECT_CHANNEL_LABEL = "ferryman.session.v1";
 /** The largest message either end sends: every WebRTC stack takes 64 KiB, and SDP may say less. */
 export const DIRECT_MAX_MESSAGE = 64 * 1024;
 /** The longest frame reassembled: past it the channel is broken (the relay's own cap is 24 MiB). */

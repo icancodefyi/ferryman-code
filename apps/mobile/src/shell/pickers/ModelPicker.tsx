@@ -1,6 +1,6 @@
 // The model picker on a phone: the desktop's (packages/ui/src/components/model-picker.tsx, STYLE.md 11) with
 // its names and its order, at a finger's density. One list under the sheet's search, in
-// sections by harness with the sheet's grey heads (the Caveman engine's connections each under their own, "Caveman ·
+// sections by harness with the sheet's grey heads (the Ferryman engine's connections each under their own, "Ferryman ·
 // Anthropic"), no rail. A row is 52pt: the model's vendor mark at 20, its name at 17, "Default" in grey where new
 // chats start on it, and a check on the chat's model. Your favorites lead the list. Older models wait behind one
 // "Older models" row at the foot, and search finds every model, older ones too. Effort is the slider under the list,
@@ -34,16 +34,16 @@ import { FadeScroll } from "./parts";
 const ROW = 52;
 
 /**
- * A model's mark: its vendor's (Claude for Claude Agent, OpenAI for Codex, the connection's on the Caveman engine and
- * on OpenCode, so Kimi wears Moonshot's), else its harness's own logo. The caveman marks only the Caveman engine's own
+ * A model's mark: its vendor's (Claude for Claude Agent, OpenAI for Codex, the connection's on the Ferryman engine and
+ * on OpenCode, so Kimi wears Moonshot's), else its harness's own logo. The ferryman marks only the Ferryman engine's own
  * models (Auto).
  */
 function vendorOf(e: Entry): BrandName | undefined {
-  if (e.engine.id === "opencode") return modelVendor("caveman", e.model.id) ?? modelVendor(e.engine.id);
+  if (e.engine.id === "opencode") return modelVendor("ferryman", e.model.id) ?? modelVendor(e.engine.id);
   return modelVendor(e.engine.id, e.model.id);
 }
 
-/** A section: a harness, or one of the Caveman engine's connections ("Caveman · Anthropic"). */
+/** A section: a harness, or one of the Ferryman engine's connections ("Ferryman · Anthropic"). */
 interface Section {
   key: string;
   title: string;
@@ -51,8 +51,8 @@ interface Section {
 }
 
 /**
- * The catalog in the desktop's order, in sections. Caveman's own (Auto, what Caveman credits serve) sit under
- * "Caveman"; a connection of yours under "Caveman · <connection>". An agent that names no model is one row by its
+ * The catalog in the desktop's order, in sections. Ferryman's own (Auto, what Ferryman credits serve) sit under
+ * "Ferryman"; a connection of yours under "Ferryman · <connection>". An agent that names no model is one row by its
  * own name (live/engines.ts): such rows stand together under no head, which would only say each name twice.
  */
 function sectionsOf(engines: readonly CatalogEngine[], keep: (e: Entry) => boolean): Section[] {
@@ -61,7 +61,7 @@ function sectionsOf(engines: readonly CatalogEngine[], keep: (e: Entry) => boole
     for (const model of engine.models) {
       const e = { engine, model };
       if (!keep(e)) continue;
-      const own = !model.source || model.source === "Caveman credits" ? null : model.source;
+      const own = !model.source || model.source === "Ferryman credits" ? null : model.source;
       const bare = model.id === "";
       const key = bare ? "agents" : own ? `${engine.id}:${own}` : engine.id;
       const section = out.get(key) ?? { key, title: bare ? "" : sectionTitle(e), entries: [] };
@@ -71,9 +71,9 @@ function sectionsOf(engines: readonly CatalogEngine[], keep: (e: Entry) => boole
   return [...out.values()];
 }
 
-/** The head a model sits under: its harness, or "Caveman · <connection>". */
+/** The head a model sits under: its harness, or "Ferryman · <connection>". */
 const sectionTitle = (e: Entry) => {
-  const own = !e.model.source || e.model.source === "Caveman credits" ? null : e.model.source;
+  const own = !e.model.source || e.model.source === "Ferryman credits" ? null : e.model.source;
   return own ? `${e.engine.label} · ${own}` : e.engine.label;
 };
 

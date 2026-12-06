@@ -2,7 +2,7 @@
  * Session Protocol handlers for plugins and marketplaces: plugin.*,
  * marketplace.*, credential.grant and credential.revoke, connectors (the
  * catalog's plugins that sign in) and personal MCP servers (mcp.*), all on
- * the PluginRegistry. Project and team installs go to Caveman Cloud with the
+ * the PluginRegistry. Project and team installs go to Ferryman Cloud with the
  * person's own sign-in. A credential value goes from the request into the
  * secret store and is never returned or logged. On a Cloud computer whose
  * person's credentials stay outside it none is taken (credential.grant is
@@ -138,7 +138,7 @@ const serverNamed = (r: PluginRegistry["Service"], name: string) =>
   );
 
 /** Which of a plugin's parts reach each engine (resolve.ts projections). */
-function enginesOf(plugin: LoadedPlugin | undefined): Array<{ engine: "claude-agent" | "codex" | "caveman"; gets: string[]; misses: string[] }> {
+function enginesOf(plugin: LoadedPlugin | undefined): Array<{ engine: "claude-agent" | "codex" | "ferryman"; gets: string[]; misses: string[] }> {
   if (plugin === undefined) return [];
   const servers = Object.values(plugin.mcpServers);
   const sse = servers.some((s) => s.type === "sse");
@@ -158,9 +158,9 @@ function enginesOf(plugin: LoadedPlugin | undefined): Array<{ engine: "claude-ag
   return [
     { engine: "claude-agent", ...reach([]) },
     // Codex: no agents or hooks of its own (the runtime runs SessionStart hooks), no SSE. Commands reach Codex and the
-    // Caveman engine as their text (plugins/commands.ts).
+    // Ferryman engine as their text (plugins/commands.ts).
     { engine: "codex", ...reach(["agents", ...(itemHooks || hooks.some((h) => h !== "SessionStart") ? ["hooks"] : []), ...(sse && servers.every((s) => s.type === "sse") ? ["MCP servers"] : [])]) },
-    { engine: "caveman", ...reach(["agents", ...(itemHooks ? ["hooks"] : []), ...(sse && servers.every((s) => s.type === "sse") ? ["MCP servers"] : [])]) },
+    { engine: "ferryman", ...reach(["agents", ...(itemHooks ? ["hooks"] : []), ...(sse && servers.every((s) => s.type === "sse") ? ["MCP servers"] : [])]) },
   ];
 }
 
@@ -277,7 +277,7 @@ export const makePluginHandlersWith = (deps: {
             Effect.flatMap((project) => (project === undefined ? Effect.fail(new PluginRegistryError({ message: `no project at ${p.cwd}`, invalid: true })) : Effect.succeed(project))),
           )
         : Effect.succeed(undefined);
-  /** Project and team writes in Caveman Cloud, with the person's own sign-in; a project is found by its repository, or made. */
+  /** Project and team writes in Ferryman Cloud, with the person's own sign-in; a project is found by its repository, or made. */
   const cloudWrites: CloudWrites = {
     install: async (input) => {
       const projectId = input.scope === "project" ? await cloudProjectFor(input.project) : undefined;
@@ -294,7 +294,7 @@ export const makePluginHandlersWith = (deps: {
     },
     uninstall: async (input) => {
       const projectId = input.scope === "project" ? (await cloudProjectOf(input.project))?.id : undefined;
-      if (input.scope === "project" && projectId === undefined) throw new Error(`${input.project?.name ?? "this project"} has no plugins with Caveman`);
+      if (input.scope === "project" && projectId === undefined) throw new Error(`${input.project?.name ?? "this project"} has no plugins with Ferryman`);
       await uninstallPlugin(account, { scope: input.scope, ...(projectId === undefined ? {} : { project_id: projectId }), plugin_id: input.plugin_id });
     },
     addMarketplace: async (input) => {
@@ -529,7 +529,7 @@ export const makePluginHandlersWith = (deps: {
             }),
           ),
     "mcp.retry": (p) => (Option.isNone(stalled) ? Effect.void : stalled.value.retry(p.server)).pipe(done),
-    // Connectors are the Caveman catalog's plugins whose servers sign in; connecting one installs it for me.
+    // Connectors are the Ferryman catalog's plugins whose servers sign in; connecting one installs it for me.
     "connector.list": () =>
       run((r) =>
         catalogConnectors(r).pipe(

@@ -355,7 +355,7 @@ export const make = Effect.gen(function* () {
       return;
     }
     // A sweep for one thread reads only that thread's candidate row.
-    // Ours: Caveman Code workspaces never settle (settling closes their idle terminals).
+    // Ours: Ferryman Code workspaces never settle (settling closes their idle terminals).
     const threads = (yield* projections.getSettlementCandidates(threadId)).filter(
       (thread) => !isSessionProtocolProject(thread.projectId),
     );

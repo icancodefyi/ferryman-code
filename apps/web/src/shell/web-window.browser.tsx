@@ -1,4 +1,4 @@
-// What a browser window Caveman Cloud serves opens on, through the production shell, on fixture state: no runtime and
+// What a browser window Ferryman Cloud serves opens on, through the production shell, on fixture state: no runtime and
 // no Cloud. The web has no front door: signed in, it is the app with every chat the person has, on a Mac and in Cloud,
 // and nothing asks which computer. It checks what it draws, and prints PASS or what is missing.
 // /src/shell/web-window.browser.html?view=<state> (?light for the light theme). States: signed-out | nothing-yet |
@@ -166,7 +166,7 @@ const DOOR = [
   "Cloud computers",
   "Macs with Remote control",
   "sign-ins made there",
-  "Caveman need",
+  "Ferryman need",
   "Wake",
   ...MACHINES,
 ];
@@ -265,7 +265,7 @@ const CASES: Record<string, Case> = {
       // The card's name, and its Hide button's.
       ["Connect your Mac", 2],
       // The page's line and the card's step.
-      ["Get Relay for Mac", 2],
+      ["Get Ferryman for Mac", 2],
       ["Allow this browser", 1],
     ],
     never: DOOR,
@@ -279,7 +279,7 @@ const CASES: Record<string, Case> = {
     path: "/chief",
     says: [
       ["Your Chief is on your Mac", 1],
-      ["Studio isn't on line. Open Relay there and keep sync on.", 1],
+      ["Studio isn't on line. Open Ferryman there and keep sync on.", 1],
       ["Open it on Studio", 1],
     ],
     never: [...DOOR, "Download for Mac"],
@@ -347,7 +347,7 @@ const picked = CASES[view] ?? CASES.chats!;
 // A chat started in Cloud from this window, as New chat leaves it (state/cloud.ts): the shell's own wait reads it, and
 // a fixture Cloud answers what that wait asks (the runtimes it may reach, its computers, and "run it again").
 sessionStorage.clear();
-localStorage.removeItem("caveman.cloud.runtime");
+localStorage.removeItem("ferryman.cloud.runtime");
 const asked: string[] = [];
 if (picked.wait) {
   holdPendingStart(sessionStorage, {
@@ -357,7 +357,7 @@ if (picked.wait) {
     task: "Rewrite the quickstart for v2",
   });
   sessionStorage.setItem(
-    "caveman.cloud.wait",
+    "ferryman.cloud.wait",
     JSON.stringify({ computer_id: "c-rt-docs", since: NOW - picked.wait.ms }),
   );
   const row = {
@@ -384,7 +384,7 @@ const runtimes = new Map(picked.runtimes.map((r) => [r.runtime_id, r]));
 const LABEL: Record<string, string> = {
   "claude-agent": "Claude Agent",
   codex: "Codex",
-  caveman: "Caveman",
+  ferryman: "Ferryman",
 };
 // The rows as the real window makes them: Cloud's list through chats-view.ts, with no runtime of the window's own.
 const workspaces = picked.chats.map((c) =>
@@ -430,7 +430,7 @@ const value = {
   connection: picked.home ? 1 : 0,
   chiefHere: false,
   identity: {
-    orgName: "Relay",
+    orgName: "Ferryman",
     computerName: "Cloud",
     computerWord: "Cloud",
     computerOnline: true,
@@ -540,7 +540,7 @@ async function run() {
     if (count("Asleep") !== 1) problems.push(`"Asleep" marks ${count("Asleep")} rows, not 1`);
     if (count("Waking…") !== 1) problems.push(`"Waking…" marks ${count("Waking…")} rows, not 1`);
   }
-  // Spend never shows here, Claude's agent is never called Claude Code, and nothing is in caveman voice.
+  // Spend never shows here, Claude's agent is never called Claude Code, and nothing is in ferryman voice.
   if (/[$€£]\s?\d/.test(said())) problems.push("an amount of money is on the page");
   if (said().includes("Claude Code")) problems.push("says Claude Code");
   // The places stay in the sidebar with no runtime: Review reads Cloud, and the rest say where they are and what

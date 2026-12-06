@@ -22,7 +22,7 @@ import { containHook, type LaunchPolicy } from "./resolve.ts";
 import { spaceIdFor } from "./spaces.ts";
 import { makeSpaceRepo } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-hooks-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-hooks-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 /** One script per event, in Claude Code's hook protocol. */
@@ -45,7 +45,7 @@ const layer = () =>
     Layer.provideMerge(ServerSettingsModule.layer),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-hooks-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-hooks-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 
@@ -62,7 +62,7 @@ describe("the runtime's hook set", () => {
     expect(claudeToolName("mcp__x__y")).toBe("mcp__x__y");
   });
 
-  it("runs a trusted plugin's command hooks, contained, for the Caveman engine; an untrusted plugin's never", async () => {
+  it("runs a trusted plugin's command hooks, contained, for the Ferryman engine; an untrusted plugin's never", async () => {
     const [bare, commit] = makeSpaceRepo(path.join(tmp, "hooks-repo"), {
       ".claude-plugin/plugin.json": JSON.stringify({ name: "guard" }),
       "hooks/hooks.json": JSON.stringify({
@@ -90,12 +90,12 @@ describe("the runtime's hook set", () => {
         const settings = yield* ServerSettingsModule.ServerSettingsService;
         const sessions = yield* SessionPlugins;
         yield* settings.updateSettings({ plugins: { spaces: [{ url: bare, commit, enabled: true }] } });
-        const untrusted = yield* sessions.caveman!(ThreadId.make("h-untrusted"), cwd);
+        const untrusted = yield* sessions.ferryman!(ThreadId.make("h-untrusted"), cwd);
         // A bare id (no digest of the files trusted) is not trust.
         yield* settings.updateSettings({ plugins: { trusted: [plugin] } });
-        const bareId = yield* sessions.caveman!(ThreadId.make("h-bare-id"), cwd);
+        const bareId = yield* sessions.ferryman!(ThreadId.make("h-bare-id"), cwd);
         yield* (yield* PluginRegistry.PluginRegistry).setTrusted(plugin, true);
-        const trusted = yield* sessions.caveman!(ThreadId.make("h-trusted"), cwd);
+        const trusted = yield* sessions.ferryman!(ThreadId.make("h-trusted"), cwd);
         const hooks = trusted.hooks!;
         const codexResumed = yield* sessions.codex(ThreadId.make("h-codex"), "resume");
         return {
@@ -280,7 +280,7 @@ describe.skipIf(process.platform === "win32")("a hook's timeout", () => {
 // Skipped on Windows: a Cloud computer is Linux, and its tools channel a Unix socket.
 describe.skipIf(process.platform === "win32")("hooks on a Cloud computer", () => {
   it("run in the tools container through its exec channel, with the hook's environment and directory", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-hook-tools-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-hook-tools-"));
     const socket = path.join(dir, "tools.sock");
     // TOOLS_SIDE marks a process the tools container started; this (runtime) process has none.
     const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });

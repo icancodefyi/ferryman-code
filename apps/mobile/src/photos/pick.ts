@@ -106,7 +106,7 @@ export async function takePhoto(scope: string): Promise<number> {
       if (!allowed.granted) {
         notice({
           id: `camera-off-${Date.now()}`,
-          text: "The camera is off for Caveman Code",
+          text: "The camera is off for Ferryman Code",
           tone: "info",
           icon: "camera",
           action: { label: "Settings", onPress: () => void Linking.openSettings() },

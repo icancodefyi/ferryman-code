@@ -316,7 +316,7 @@ export function overSources(single: CheckpointStore["Service"]): CheckpointStore
         }
         if (input.dryRun === true) return true;
         // Each source as it is now, so one that fails after others went back can put them back.
-        const undo = CheckpointRef.make(`refs/caveman/restore-undo/${randomUUID()}`);
+        const undo = CheckpointRef.make(`refs/ferryman/restore-undo/${randomUUID()}`);
         const back: Array<string> = [];
         const dropUndo = Effect.forEach(
           held,

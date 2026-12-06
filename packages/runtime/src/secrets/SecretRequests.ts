@@ -62,7 +62,7 @@ const refFor = (salt: string, threadId: ThreadId, turnItemId: string) =>
 
 /**
  * A ref's value, the project it was entered for, and when it was saved. An
- * answer kept as a repository secret (Caveman Code's ask card) stores where
+ * answer kept as a repository secret (Ferryman Code's ask card) stores where
  * the value is instead of a copy of it: `secret`, read when the ref is used.
  */
 const StoredSecret = Schema.fromJsonString(

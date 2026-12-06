@@ -6,7 +6,7 @@
 // missing permission: in the desktop app, its own panel over it
 // (apps/desktop src/computerGuide.ts); elsewhere the runtime's
 // (computer.access.guide). "I added it" reads again at once; Screen Recording
-// macOS still reports off then waits on Relay reopening.
+// macOS still reports off then waits on Ferryman reopening.
 
 import { SessionProtocolError } from "@ferryman/session-protocol/client";
 import type { ComputerAccess } from "@ferryman/session-protocol";
@@ -52,9 +52,9 @@ export interface ComputerAccessState {
   readonly guideError: string | null;
   /** The person says they allowed it: read again now. */
   readonly added: () => void;
-  /** They said so for Screen Recording and macOS still reports it off: it applies once Relay reopens. */
+  /** They said so for Screen Recording and macOS still reports it off: it applies once Ferryman reopens. */
   readonly awaitsReopen: boolean;
-  /** Reopens Relay (the desktop app only); undefined elsewhere. */
+  /** Reopens Ferryman (the desktop app only); undefined elsewhere. */
   readonly reopen: (() => void) | undefined;
 }
 
@@ -105,7 +105,7 @@ export function useComputerAccess(active: boolean): ComputerAccessState {
   const [saidAdded, setSaidAdded] = useState(false);
   const guide = useCallback(() => {
     // The desktop app's own guide: a panel over System Settings that walks both permissions.
-    const shell = window.cavemanDesktop?.computerGuide;
+    const shell = window.ferrymanDesktop?.computerGuide;
     if (shell) {
       shell.open();
       setGuided(true);
@@ -125,7 +125,7 @@ export function useComputerAccess(active: boolean): ComputerAccessState {
         setGuiding(false);
         // Only this Mac's own window may open its System Settings.
         const reason = e instanceof SessionProtocolError ? e.error.data?.reason : undefined;
-        setGuideError(reason === "forbidden" ? "Open Relay on this Mac to change its permissions." : message(e));
+        setGuideError(reason === "forbidden" ? "Open Ferryman on this Mac to change its permissions." : message(e));
       },
     );
   }, [client]);
@@ -135,7 +135,7 @@ export function useComputerAccess(active: boolean): ComputerAccessState {
     setSaidAdded(true);
     setTick((n) => n + 1);
   }, []);
-  const shell = window.cavemanDesktop?.computerGuide;
+  const shell = window.ferrymanDesktop?.computerGuide;
   const awaitsReopen = saidAdded && access?.supported === true && access.accessibility === "granted" && access.screen_recording !== "granted";
   return { access, error, retry, guide, guiding, guided, guideError, added, awaitsReopen, reopen: shell?.reopen ? () => shell.reopen!() : undefined };
 }

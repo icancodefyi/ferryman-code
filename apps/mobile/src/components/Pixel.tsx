@@ -1,8 +1,8 @@
 // The identity layer (STYLE.md 1-2), drawn from the kit's own pixel set (packages/ui/src/icons/glyphs.ts) and
-// mascot sprites, so a state, a folder or the caveman looks the same on the phone as on the desktop. Whole cells, held
+// mascot sprites, so a state, a folder or the ferryman looks the same on the phone as on the desktop. Whole cells, held
 // frames, still under Reduce Motion. Pixel art is crisp only when each cell is a whole number of the screen's pixels,
 // so any size is drawn at the nearest size that is (16 on every iPhone; ask for 16 or 32) and centred in the box
-// asked for. Engines are logos, not pixels, except Caveman's bust and an ACP agent's tile: see ui/EngineLogo.tsx.
+// asked for. Engines are logos, not pixels, except Ferryman's bust and an ACP agent's tile: see ui/EngineLogo.tsx.
 import { CHECK_LAND_MS, DONE_CHECK, DONE_CHECK_WIDTH, DONE_DISC, PLAIN_CHECK, PLAIN_CHECK_WIDTH } from "@ferryman/ui/icons/check";
 import { FOLDER, GLYPHS, appearFrames, glyphPaths, STATE_STRIPS } from "@ferryman/ui/icons/glyphs";
 import type { PixelIconName } from "@ferryman/ui/icons/names";
@@ -70,7 +70,7 @@ const strips = STATE_STRIPS as Partial<Record<PixelIconName, Strip>>;
  * A glyph's still drawing. Working is the desktop's ring at rest (glyphs.ts STATE_STRIPS: eight 2x2 dots, the comet's
  * first frame), so a quiet tile, Reduce Motion or a mark that doesn't animate still reads as the spinner it is.
  */
-export const stillGrid = (name: Exclude<PixelIconName, "engine-caveman">): string[] => GLYPHS[name];
+export const stillGrid = (name: Exclude<PixelIconName, "engine-ferryman">): string[] => GLYPHS[name];
 
 /** The nearest size to `size` at which a grid of `cells` lands every cell on whole screen pixels. */
 export function crisp(size: number, cells = 16) {
@@ -125,8 +125,8 @@ export function PixelIcon({ name, size = 16, ink, label, animate = true, mono = 
   // The checks are real icons, not pixels (check.ts). Returned after the hooks above, so a mark that turns from the
   // working ring into the done check in place keeps its hooks in order.
   if (name === "state-done" || name === "state-connected") return <Check name={name} size={size} ink={ink} mono={mono} label={label} />;
-  if (name === "engine-caveman") {
-    // The Caveman engine is the mascot's bust (PixelIcon.tsx): frame 0 of its idle sheet, still.
+  if (name === "engine-ferryman") {
+    // The Ferryman engine is the mascot's bust (PixelIcon.tsx): frame 0 of its idle sheet, still.
     return (
       <Art size={size} label={label}>
         {MASCOT_SPRITES.bust.idle.paths.map(([token, d]) => (
@@ -167,7 +167,7 @@ export function StateMark({ name, size = 16, label }: { name: "state-stopped" | 
 }
 
 /** A glyph arriving where another stood: it dithers in over four held frames, a quarter of its pixels at a time. */
-export function PixelAppear({ name, size = 16, ink, label }: { name: Exclude<PixelIconName, "engine-caveman">; size?: number; ink?: string; label?: string }) {
+export function PixelAppear({ name, size = 16, ink, label }: { name: Exclude<PixelIconName, "engine-ferryman">; size?: number; ink?: string; label?: string }) {
   const [frames] = useState(() => appearFrames(GLYPHS[name]));
   const frame = useFrames(frames.length, 16, false, frames.length - 1);
   const { c } = useTheme();
@@ -349,11 +349,11 @@ export function ToolMark({ tool, ink }: { tool: Tool; ink?: string }) {
 }
 
 /**
- * The whole caveman with his club (the desktop's empty state): he waves once when he arrives, then idles, blinking
+ * The whole ferryman with his club (the desktop's empty state): he waves once when he arrives, then idles, blinking
  * now and then. The sheet holds every frame side by side, so a frame is a window onto it. Give it 48, 72 or 96: a
  * 24-cell sprite is crisp at multiples of 24.
  */
-export function Mascot({ size = 72, label = "Caveman" }: { size?: number; label?: string }) {
+export function Mascot({ size = 72, label = "Ferryman" }: { size?: number; label?: string }) {
   const [waved, setWaved] = useState(false);
   const wave = useFrames(waved ? 0 : 4, 8, false, 0);
   const idle = useFrames(waved ? 2 : 0, 2, true);

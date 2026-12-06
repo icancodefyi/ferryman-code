@@ -22,7 +22,7 @@ import { ModelPicker } from "./pickers/ModelPicker";
 import { AboutSettings } from "./settings/About";
 import { AccountSettings } from "./settings/Account";
 import { AppearanceSettings } from "./settings/Appearance";
-import { CavemanMcpSettings } from "./settings/CavemanMcp";
+import { FerrymanMcpSettings } from "./settings/FerrymanMcp";
 import { ChiefsSettings } from "./settings/Chiefs";
 import { ComputersSettings } from "./settings/Computers";
 import { GeneralSettings } from "./settings/General";
@@ -44,7 +44,7 @@ const BODIES: Record<SectionId, ComponentType<{ description: string }>> = {
   appearance: AppearanceSettings,
   chief: ChiefsSettings,
   models: ModelsSettings,
-  "caveman-mcp": CavemanMcpSettings,
+  "ferryman-mcp": FerrymanMcpSettings,
   computers: ComputersSettings,
   about: AboutSettings,
 };

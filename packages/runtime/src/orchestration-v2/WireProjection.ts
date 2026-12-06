@@ -257,7 +257,7 @@ function jsonObject(text: string): Record<string, unknown> | undefined {
 
 /**
  * A failed tool's text: the output as is, or its content blocks' text. An MCP result that came as JSON text (the
- * Caveman engine's declared tools) is read as that result, and the runtime's own refusal (OrchestratorMcpFailure)
+ * Ferryman engine's declared tools) is read as that result, and the runtime's own refusal (OrchestratorMcpFailure)
  * by its message, so the person reads "Not delegated: …", not the envelope.
  */
 function failureText(raw: unknown): string | undefined {

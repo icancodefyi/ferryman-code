@@ -76,7 +76,7 @@ export const ROLE_MAX = 140;
 export const CHIEF_NAMES = ["Ugg", "Thog", "Ruk", "Oona", "Brak", "Krag", "Mog", "Zug"] as const;
 /** The mascot cast, in order: a new Chief gets the first no Chief here uses, else they cycle. */
 export const CHIEF_CAST = [
-  "caveman",
+  "ferryman",
   "cavewoman",
   "elder",
   "kid",
@@ -135,7 +135,7 @@ export interface ChiefLogin {
 
 /**
  * What the Chief runs on, from what is connected: its pick while that account is
- * (`pick`: a Caveman engine model, or a Claude Agent or Codex model on the login it names); else Auto on the Caveman
+ * (`pick`: a Ferryman engine model, or a Claude Agent or Codex model on the login it names); else Auto on the Ferryman
  * engine's fast floor; else a Claude plan through Claude Code; with nothing, nothing (it captures). A login on a paid
  * key (an API key, a cloud lane) and Codex run a Chief only when it picked them. A pick that names no login (the
  * picker names one only past one login, as the composer does) runs on that engine's plan where it has one, never on a
@@ -143,7 +143,7 @@ export interface ChiefLogin {
  */
 export function chiefModelChoice(input: {
   readonly pick: ChiefModelPick | null | undefined;
-  /** The Caveman engine's connected models (connected.ts). */
+  /** The Ferryman engine's connected models (connected.ts). */
   readonly connected: ReadonlyArray<string>;
   /** The Claude Agent and Codex logins signed in, each engine's active login first. */
   readonly logins: ReadonlyArray<ChiefLogin>;
@@ -155,7 +155,7 @@ export function chiefModelChoice(input: {
 } {
   const pick = input.pick ?? undefined;
   if (pick !== undefined) {
-    if (pick.engine === "caveman") {
+    if (pick.engine === "ferryman") {
       if (input.connected.length > 0 && (pick.model === "auto" || input.connected.includes(pick.model))) return { choice: "pick", dropped: false };
     } else {
       const mine = input.logins.filter((l) => l.engine === pick.engine);
@@ -195,7 +195,7 @@ export interface ChiefDeps {
   readonly attachmentsDir: string;
   readonly computer: Workspace["computer"];
   /**
-   * What a Chief with this pick runs on now: the pick while its account is connected, else Auto (the Caveman
+   * What a Chief with this pick runs on now: the pick while its account is connected, else Auto (the Ferryman
    * engine's fast floor, or a Claude Agent or Codex login when that is all there is). `dropped`: the pick
    * gave way to Auto (its account is gone, or its model is not offered now).
    */
@@ -456,7 +456,7 @@ export const makeChief = (deps: ChiefDeps) =>
           updated_at: at,
         };
         const threadId = `caveman:${id}` as ThreadId;
-        const session: Session = { id: randomUUID(), workspace_id: id, engine: "caveman", state: "live", lease: { computer_id: deps.computer.id, expires_at: "9999-12-31T23:59:59.000Z" }, head: 0, created_at: at, updated_at: at };
+        const session: Session = { id: randomUUID(), workspace_id: id, engine: "ferryman", state: "live", lease: { computer_id: deps.computer.id, expires_at: "9999-12-31T23:59:59.000Z" }, head: 0, created_at: at, updated_at: at };
         const record: WorkspaceRecord = {
           workspace: {
             id,
@@ -464,7 +464,7 @@ export const makeChief = (deps: ChiefDeps) =>
             repo: { path: folder },
             base_ref: "",
             branch: "",
-            engine: "caveman",
+            engine: "ferryman",
             computer: deps.computer,
             session_id: session.id,
             status: "idle",
@@ -2073,7 +2073,7 @@ export const makeChief = (deps: ChiefDeps) =>
         const sources = yield* sourcesOf(me);
         openedSources.set(me.profile.id, sourcesKey(sources));
         const { full, rest } = yield* projectLines(me, sources);
-        const brief = Option.isSome(deps.memory) ? yield* deps.memory.value.brief(me.record.internal.threadId, "caveman") : "";
+        const brief = Option.isSome(deps.memory) ? yield* deps.memory.value.brief(me.record.internal.threadId, "ferryman") : "";
         const shared = soulSection((yield* deps.settings).chief_soul ?? "");
         const soul = soulSection(me.profile.soul);
         const learned = yield* lessons.of(me.profile.id);

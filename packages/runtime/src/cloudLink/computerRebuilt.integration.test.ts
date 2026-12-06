@@ -203,7 +203,7 @@ test.skipIf(process.platform === "win32")(
             .length,
           // Said plainly where Cloud's row for the computer says its disk was lost.
           diskLost: noted.startsWith(
-            "Caveman lost this Cloud computer's disk, so this chat continues from the copy Caveman keeps of it.",
+            "Ferryman lost this Cloud computer's disk, so this chat continues from the copy Ferryman keeps of it.",
           ),
           checkpoints:
             JSON.stringify(checkpointsOn(box, before.checkpoints)) ===
@@ -352,7 +352,7 @@ test.skipIf(process.platform === "win32")(
                   "rev-parse",
                   "--verify",
                   "--quiet",
-                  `refs/caveman/kept/${chat}`,
+                  `refs/ferryman/kept/${chat}`,
                 ).trim() !== ""
               );
             } catch {

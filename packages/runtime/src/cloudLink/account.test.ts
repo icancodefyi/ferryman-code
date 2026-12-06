@@ -9,7 +9,7 @@ import { CALL_TIMEOUT_MS } from "./computers.ts";
 /** Cloud's golden offer, less Pay as you go: each test says whether this Cloud sells it (`catalog`). */
 const { auto_topup: GOLDEN_AUTO_TOPUP, ...OFFER } = JSON.parse(readFileSync(new URL("../../../../apps/web/src/routes/settings/code-plans-offer.fixture.json", import.meta.url), "utf8")) as Record<string, unknown>;
 
-const CLOUD = "https://app.caveman.test";
+const CLOUD = "https://app.ferryman.test";
 
 /** Pay as you go in Cloud's plan catalog (`code.auto_topup`), as docs/ sets it. */
 const CATALOG = {
@@ -41,7 +41,7 @@ const VIEW = {
 
 /**
  * What a Cloud from before 2026-11-09 sent about what a plan holds, and what a Cloud with its changeover switch on
- * still sends beside the percent (Caveman Cloud the spec): the runtime reads none of it into account.get.
+ * still sends beside the percent (Ferryman Cloud the spec): the runtime reads none of it into account.get.
  */
 const LEGACY_OFFER = {
   basis: "list_price",
@@ -105,11 +105,11 @@ function cloud(opts: {
     if (!auth || !opts.valid.has(auth.replace("Bearer ", ""))) return json(401, { error: { code: "cave_unauthorized" } });
     switch (url.pathname) {
       case "/api/v1/auth/me":
-        return json(200, { user: { email: "ada@caveman.test", role: "owner" } });
+        return json(200, { user: { email: "ada@ferryman.test", role: "owner" } });
       case "/api/v1/org":
         return json(200, { name: "Analytical Engines" });
       case "/api/v1/org/members":
-        return json(200, { data: [{ user: { email: "ada@caveman.test", name: "Ada" }, role: "owner", status: "active" }, { user: { email: "fin@caveman.test" }, role: "billing", status: "pending" }] });
+        return json(200, { data: [{ user: { email: "ada@ferryman.test", name: "Ada" }, role: "owner", status: "active" }, { user: { email: "fin@ferryman.test" }, role: "billing", status: "pending" }] });
       case "/api/v1/code/credits":
         return opts.credits === 404
           ? json(404, { error: { code: "cave_code_credits_unavailable" } })
@@ -147,7 +147,7 @@ function cloud(opts: {
       case "/api/v1/code/plan/resume":
         return json(200, { plan: "pro", seats: 1, status: "active", cancel_at_period_end: false });
       case "/api/v1/code/plan/checkout":
-        if (opts.bound) return json(409, { error: { code: "cave_code_plan_exists", message: "This organization already has a Caveman Code plan. Change it instead." } });
+        if (opts.bound) return json(409, { error: { code: "cave_code_plan_exists", message: "This organization already has a Ferryman Code plan. Change it instead." } });
         return json(200, { url: "https://checkout.stripe.test/c/pay_1" });
       case "/api/v1/code/credits/checkout":
         return json(200, { url: "https://checkout.stripe.test/c/pay_1" });
@@ -175,7 +175,7 @@ describe("account", () => {
     const store = memory({ cloud_url: CLOUD, access_token: "a1", refresh_token: "r1" });
     const { fetchImpl } = cloud({ valid: new Set(["a1"]) });
     const summary = await accountSummary(store, fetchImpl);
-    expect(summary).toMatchObject({ email: "ada@caveman.test", role: "owner", organization_name: "Analytical Engines" });
+    expect(summary).toMatchObject({ email: "ada@ferryman.test", role: "owner", organization_name: "Analytical Engines" });
     expect(summary.credits).toMatchObject({ plan: "pro", balance_micros: 12_500_000 });
     // Plan usage is a percent and a reset; Cloud computers their share of the month's plan.
     expect(summary.credits?.windows).toEqual([

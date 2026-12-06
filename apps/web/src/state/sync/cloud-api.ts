@@ -1,4 +1,4 @@
-// The person's chat routes on Caveman Cloud (CONTRACT §3), from either kind of device:
+// The person's chat routes on Ferryman Cloud (CONTRACT §3), from either kind of device:
 // - the web build Cloud serves: same origin, the HttpOnly session cookie, a CSRF header on writes;
 // - the desktop: Cloud's own origin with a short-lived bearer its runtime mints (cloud.client_token).
 import type { LatencyReport } from "./latency.ts";
@@ -33,7 +33,7 @@ export class CloudError extends Error {
 /** Cloud's sign-in for this device ended: sign in again. */
 export class SignedOut extends CloudError {
   constructor() {
-    super(401, "unauthorized", "Your Caveman sign-in ended. Sign in again.");
+    super(401, "unauthorized", "Your Ferryman sign-in ended. Sign in again.");
     this.name = "SignedOut";
   }
 }
@@ -56,7 +56,7 @@ export async function webPerson(fetchImpl: typeof fetch = fetch): Promise<string
   // The cookie may only need renewing, as for every other route.
   if (response.status === 401 && (await cookieAuth(fetchImpl).renew())) response = await ask();
   if (response.status === 401 || response.status === 403) return null;
-  if (!response.ok) throw new CloudError(response.status, undefined, `Caveman answered ${response.status}`);
+  if (!response.ok) throw new CloudError(response.status, undefined, `Ferryman answered ${response.status}`);
   const me = (await response.json()) as { user?: { id?: unknown; organization_id?: unknown } };
   const { id, organization_id } = me.user ?? {};
   return typeof id === "string" && id !== "" && typeof organization_id === "string" && organization_id !== "" ? `${organization_id}:${id}` : null;
@@ -115,7 +115,7 @@ export const cloudRequester =
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: { code?: string; message?: string }; code?: string; message?: string } | null;
       const code = body?.error?.code ?? body?.code;
-      throw new CloudError(response.status, code, body?.error?.message ?? body?.message ?? `Caveman answered ${response.status}`);
+      throw new CloudError(response.status, code, body?.error?.message ?? body?.message ?? `Ferryman answered ${response.status}`);
     }
     return response;
   };
@@ -129,7 +129,7 @@ export function cloudApi(auth: CloudAuth, fetchImpl: typeof fetch = fetch): Clou
     let timer: ReturnType<typeof setTimeout> | undefined;
     const heard = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => abort.abort(new Error("Caveman stopped answering.")), silentMs);
+      timer = setTimeout(() => abort.abort(new Error("Ferryman stopped answering.")), silentMs);
     };
     heard();
     try {

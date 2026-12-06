@@ -1,5 +1,5 @@
 // Session Protocol v1 methods on top of T3's orchestrator. A workspace is a
-// T3 thread with its own worktree on caveman/<slug>; its session is the
+// T3 thread with its own worktree on ferryman/<slug>; its session is the
 // thread's conversation, journaled by daemon.ts.
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -76,7 +76,7 @@ import type {
   WorkspaceCheckout,
 } from "@ferryman/session-protocol";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
-import { cavemanSideText, cavemanRunCarries, gatewayOf, readCavemanKeys, resolveCavemanModel, readCavemanRun, setCreditsModels, writeCavemanRun } from "@ferryman/provider-caveman/server";
+import { ferrymanSideText, ferrymanRunCarries, gatewayOf, readFerrymanKeys, resolveFerrymanModel, readFerrymanRun, setCreditsModels, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
 import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
 import * as HostProcess from "@ferryman/shared/HostProcess";
 import { findGitBash } from "@ferryman/shared/posixShell";
@@ -123,12 +123,12 @@ import * as ProjectDiscovery from "../project/ProjectDiscovery.ts";
 import { autoLogo, fileLogoId, logoCandidates, pickedLogo } from "../project/ProjectLogo.ts";
 import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
-import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
-import { findAgy, inFolder, listAgySessions } from "../relay/agySessions.ts";
-import { newMessages } from "../relay/chatIngest.ts";
-import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
-import { configureImportedHistory, type PriorMessage } from "../relay/importedHistory.ts";
-import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
+import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCodeSessions.ts";
+import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
+import { newMessages } from "../ferryman/chatIngest.ts";
+import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../ferryman/chatDecisions.ts";
+import { configureImportedHistory, type PriorMessage } from "../ferryman/importedHistory.ts";
+import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../ferryman/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
 import { checkGit, gitProblem } from "./gitInstalled.ts";
@@ -275,7 +275,7 @@ import { waitComputerMail } from "../cloudLink/mail.ts";
 import { makeCopyOutbox, retryDelay } from "../cloudLink/copyOutbox.ts";
 import { makeSettingsSync, SYNC_KEY } from "../cloudLink/personSettings.ts";
 import { bundleFits, carriedKey, NewerCopyError, planSegments, type BoundaryParts, type CarriedReceipt } from "../cloudLink/copySegments.ts";
-import { CAVEMAN_NOT_ON_CLOUD, CAVEMAN_UNPAID, COPY_FULL, lidPlan, moveContext, NOT_COPIED, wipTooBig, type ChatKind, type LidFacts } from "../cloudLink/preflight.ts";
+import { FERRYMAN_NOT_ON_CLOUD, FERRYMAN_UNPAID, COPY_FULL, lidPlan, moveContext, NOT_COPIED, wipTooBig, type ChatKind, type LidFacts } from "../cloudLink/preflight.ts";
 import { WAKE_GAP_MS, wakeWatch } from "../cloudLink/wakeWatch.ts";
 import { BLOB_MAX_BYTES, BLOB_COPY_MAX_BYTES, BlobUnverified, getBlob, putBlob, type BlobRef } from "../cloudLink/blobs.ts";
 import { lastAssistantText, makeSummaryWriter, namesPlace, oneLine, putSummaries, putSummary, summaryOf, withoutAskedBy, withoutPlace, withoutPlaced, type SummaryFacts } from "../cloudLink/summaries.ts";
@@ -301,12 +301,12 @@ import { makeRequestSavingsReader, type RequestSavings } from "../router/request
 import * as PortScanner from "../preview/PortScanner.ts";
 import { AppProxyLauncher, privateHome, setAppProxyCloud, setAppProxyHome, writeAppProxyCloud } from "../router/proxyLauncher.ts";
 
-import { autoLeftNote, claudeRoutableIn, isRouterModel, proxySession, ROUTER_MODEL, ROUTER_MODEL_ENTRY, ROUTER_UNAVAILABLE, ROUTER_UNAVAILABLE_CODEX, ROUTER_UNAVAILABLE_HERE, routerOffered, routerUnavailableOnComputer } from "../router/cavemanRouter.ts";
+import { autoLeftNote, claudeRoutableIn, isRouterModel, proxySession, ROUTER_MODEL, ROUTER_MODEL_ENTRY, ROUTER_UNAVAILABLE, ROUTER_UNAVAILABLE_CODEX, ROUTER_UNAVAILABLE_HERE, routerOffered, routerUnavailableOnComputer } from "../router/ferrymanRouter.ts";
 import { codexRoutable } from "../router/codexRoutable.ts";
 import { limitsExhausted, providerReady } from "../router/subagentAuto.ts";
 import { classifyTask, warmTaskClassifier } from "../askModel/index.ts";
 import * as ExternalLauncher from "../process/externalLauncher.ts";
-import { CavemanRewriter, SkillWriter } from "./services.ts";
+import { FerrymanRewriter, SkillWriter } from "./services.ts";
 import { ProjectSecrets, secretNameFor } from "../secrets/ProjectSecrets.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import { makeSecretHandlers, refuseReservedNames, rejectSecretInput, repoEnv } from "./secrets.ts";
@@ -400,7 +400,7 @@ export class ProtocolError extends Schema.TaggedError<ProtocolError>()("Protocol
   message: Schema.String,
   capability: Schema.optional(Schema.String),
   retryAfterMs: Schema.optional(Schema.Number),
-  /** Caveman Cloud's own error code for a refusal the runtime passes on (cloudCallError): RpcError data.cloud_code. */
+  /** Ferryman Cloud's own error code for a refusal the runtime passes on (cloudCallError): RpcError data.cloud_code. */
   cloudCode: Schema.optional(Schema.String),
   /**
    * In-process only, never on the wire: T3 holds a refusal for this message's command (or one sent before it under
@@ -450,7 +450,7 @@ const clipStrings = <T>(value: T, max: number): T => {
 };
 
 /**
- * A Caveman Cloud refusal as a protocol error: Cloud's own sentence, its status as the reason. A 401 here is Cloud
+ * A Ferryman Cloud refusal as a protocol error: Cloud's own sentence, its status as the reason. A 401 here is Cloud
  * refusing the runtime's token even after a new one (computers.ts withRuntimeToken): on This Mac its person signs in
  * again; a Cloud computer's token is its own, which no person can sign in for (kind K14).
  */
@@ -462,24 +462,24 @@ const cloudCallError = (error: unknown, onCloudComputer = false) =>
           error.status !== 401
             ? error.message
             : onCloudComputer
-              ? `Caveman did not accept this Cloud computer's own sign-in (${error.message})`
-              : `Sign in to Caveman again: Caveman did not accept your sign-in (${error.message})`,
+              ? `Ferryman did not accept this Cloud computer's own sign-in (${error.message})`
+              : `Sign in to Ferryman again: Ferryman did not accept your sign-in (${error.message})`,
         // Cloud's code goes on to the client, which offers the way past a limit (m-21: Settings > Computers).
         ...(error.code ? { cloudCode: error.code } : {}),
       })
-    : new ProtocolError({ reason: "internal", message: `Could not reach Caveman: ${(error as Error).message}` });
+    : new ProtocolError({ reason: "internal", message: `Could not reach Ferryman: ${(error as Error).message}` });
 
 /** The store key holding the image a Cloud computer's setup was last decided on (startSetup). */
 const SETUP_IMAGE_KEY = "computer_setup_image";
 
-/** Cloud's update-head refusals that mean the pull request's fork is not Caveman's to write: a follow-up pull request instead. */
+/** Cloud's update-head refusals that mean the pull request's fork is not Ferryman's to write: a follow-up pull request instead. */
 const FORK_REFUSALS = new Set(["cave_code_pull_request_fork"]);
 /** Cloud's update-head refusal when the pull request's branch is not where the chat last left it. */
 const HEAD_MOVED = "cave_code_pull_request_head_moved";
 
 export { THIS_COMPUTER_LABEL, THIS_MAC };
 const FAR_FUTURE = "9999-12-31T23:59:59.000Z";
-/** The engine a runtime starts on when the Caveman engine cannot run here and the person chose none. */
+/** The engine a runtime starts on when the Ferryman engine cannot run here and the person chose none. */
 const INITIAL_ENGINE = "claude-agent";
 /** Settings' claude_idle_compaction onto T3's compactIdleThreads, and back. */
 const IDLE_COMPACTION_FROM_WIRE = {
@@ -495,7 +495,7 @@ const DEFAULT_SETTINGS: Settings = {
   engines: {},
   theme: "system",
   notifications: { needs_input: true, turn_done: true },
-  // Relay: no credit line on your commits or PRs unless you turn it on (Settings > General > Git).
+  // Ferryman: no credit line on your commits or PRs unless you turn it on (Settings > General > Git).
   git_co_author: false,
   // A done chat is archived a week later (its uncommitted work kept, Restore brings it back); null turns it off.
   inbox_archive_done_after_days: 7,
@@ -568,7 +568,7 @@ const FOLLOWUPS_KEPT_MS = 30 * 24 * 60 * 60_000;
 export const carriedAgent = (name: string) => ({ principal: `carried:${name}`, name });
 /** The longest sender name a hand-on's request id carries (agentRequestId), in characters. */
 const AGENT_NAME_CHARS = 80;
-/** Cloud's longest request id (Caveman Cloud mailbox.go checkRequest): a longer one is refused, and the message is not sent. */
+/** Cloud's longest request id (Ferryman Cloud mailbox.go checkRequest): a longer one is refused, and the message is not sent. */
 export const CLOUD_REQUEST_ID_MAX = 200;
 /**
  * The request id an agent's message is handed on under (passOn): its own, with who wrote it, so where the chat is it
@@ -595,9 +595,9 @@ const BUSY_STATUSES = new Set(["starting", "working", "needs_input", "waiting"])
 /** The sign-in (runtime and Cloud) this runtime's copies were registered under: another one registers them again. */
 const COPIED_AS_KEY = "sync:copied_as";
 const UNCHECKED_REASON =
-  "This chat is waiting for Caveman: this computer stopped unexpectedly, and the chat's last events may be only in its copy there. It continues once Caveman answers.";
+  "This chat is waiting for Ferryman: this computer stopped unexpectedly, and the chat's last events may be only in its copy there. It continues once Ferryman answers.";
 const UNCHECKED_SIGNED_OUT =
-  "This chat is waiting for Caveman: this computer stopped unexpectedly, and the chat's last events may be only in its copy there. It continues once this computer is signed in to Caveman again.";
+  "This chat is waiting for Ferryman: this computer stopped unexpectedly, and the chat's last events may be only in its copy there. It continues once this computer is signed in to Ferryman again.";
 /** How long one ask of the lid's handoff may take, at least (a far Cloud, a computer to wake). */
 const HANDOFF_ASK_MS = 1_500;
 /** One hold of Cloud's computer-wide wait for move mail (Cloud caps it at 25 s). */
@@ -650,9 +650,9 @@ const CHECKPOINTS_MAX_BYTES = 1024 * 1024;
 /** A turn checkpoint's ref as T3 names it (orchestration-v2/CheckpointService.ts): the only refs a copy's checkpoints may set. */
 const CHECKPOINT_REF = /^refs\/t3\/orchestration-v2\/checkpoints\/[A-Za-z0-9_-]+\/ordinal\/\d+$/;
 /** What a turn a stop parked is told when the journal has nothing of it (parking). */
-const STOPPED_CONTINUE = "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now. Carry on from where it stopped.";
+const STOPPED_CONTINUE = "[Ferryman Code] Your last turn stopped when this computer went to sleep, and continues now. Carry on from where it stopped.";
 /** What a chat the lease stop paused offline is told when no turn of its own was open (decision 26). */
-const OFFLINE_CONTINUE = "[Caveman Code] Your last turn stopped when this computer lost its connection to Caveman, and continues now. Carry on from where it stopped.";
+const OFFLINE_CONTINUE = "[Ferryman Code] Your last turn stopped when this computer lost its connection to Ferryman, and continues now. Carry on from where it stopped.";
 /** The turn after a move stopped one mid-way. */
 /**
  * How many of a copy's segments an adopt fetches at once, beside the first (asked for with the copy's index): a chat
@@ -712,9 +712,9 @@ export const stopwatch = (clock: () => number = Date.now) => {
  */
 const filesTimeOf = (cloud: boolean) => (iso: string) =>
   `${new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...(cloud ? { timeZone: "UTC" } : {}) })}${cloud ? " UTC" : ""}`;
-const MOVED_MID_TURN = "[Caveman Code] This chat moved to another computer in the middle of your last turn. Carry on with it from where it stopped.";
-/** The engines whose chats move between computers: Caveman's own, and Claude Agent and Codex with their CLI's own session. */
-const MOVABLE_ENGINES = new Set(["caveman", "claude-agent", "codex"]);
+const MOVED_MID_TURN = "[Ferryman Code] This chat moved to another computer in the middle of your last turn. Carry on with it from where it stopped.";
+/** The engines whose chats move between computers: Ferryman's own, and Claude Agent and Codex with their CLI's own session. */
+const MOVABLE_ENGINES = new Set(["ferryman", "claude-agent", "codex"]);
 /** A Claude Agent or Codex chat with no Cloud login for its engine: what makes it move next time (Cloud's own words when it says). */
 const LOGIN_FIX: Record<NativeEngine, string> = {
   "claude-agent": "Claude Agent needs a login on Cloud computers: connect your Claude plan or an Anthropic API key in Settings > Models & keys. Its chats then continue on Cloud.",
@@ -784,11 +784,11 @@ const IGNORE_CHECK_FOLDER_FIRST = 1000;
 const MAX_THREAD_REFERENCES = 10;
 /**
  * Engines that take grill mode: their adapters attach the grill tools only
- * while a session is in it and load the skill (the Caveman engine declares
+ * while a session is in it and load the skill (the Ferryman engine declares
  * them directly, outside its code cell's 120 s limit). ACP agents get their
  * MCP servers once per session, so they cannot.
  */
-const GRILL_MODE_ENGINES = new Set(["claude-agent", "codex", "caveman"]);
+const GRILL_MODE_ENGINES = new Set(["claude-agent", "codex", "ferryman"]);
 /** Why a turn cannot run in `mode` on `engine`, or null when it can. */
 export const grillModeRefusal = (engine: string, mode: string | undefined) =>
   mode === "grill" && !GRILL_MODE_ENGINES.has(engine) ? `${engine} has no grill mode` : null;
@@ -810,7 +810,7 @@ export function byTaskStart<P extends Params<"workspace.create">>(
   return { ...p, engine: pin.engine, options: { ...kept, model: pin.model, account_id: pin.instance_id, ...(pin.effort ? { effort: pin.effort } : {}) } };
 }
 /** The one line the first turn after grill mode carries. */
-const GRILL_ENDED = "[Caveman Code] Grill mode has ended; don't call the grill tools, work normally from here.";
+const GRILL_ENDED = "[Ferryman Code] Grill mode has ended; don't call the grill tools, work normally from here.";
 /** Which grill marker an engine text carries: the skill mention ("load") or the end notice. */
 const grillMarkerOf = (text: string) => (takeGrillSkillMention(text) !== undefined ? "load" : text.includes(GRILL_ENDED) ? "end" : undefined);
 /** The engine text with its grill marker; a leading slash command stays first, so it goes without (the next turn carries it). */
@@ -838,7 +838,7 @@ const NATIVE_GOAL_ENGINES = new Set(["codex"]);
 /** Engines whose adapter has compactThread, which a turn of just `/compact` runs (RunExecutionService). */
 const COMPACT_ENGINES = new Set(["claude-agent", "codex"]);
 /** What a turn sends an engine without native goals: the goal first, then the user's words. */
-const withGoal = (objective: string, text: string) => `[Caveman Code] The session goal; keep working toward it: ${objective}\n\n${text}`;
+const withGoal = (objective: string, text: string) => `[Ferryman Code] The session goal; keep working toward it: ${objective}\n\n${text}`;
 /** A model's effort levels, under its engine's own option name (provider/effortOption.ts). */
 const effortDescriptor = (model: Pick<ServerProviderModel, "capabilities">) =>
   effortDescriptorOf(model.capabilities?.optionDescriptors) as SelectProviderOptionDescriptor | undefined;
@@ -948,10 +948,10 @@ export const makeHandlers = Effect.gen(function* () {
   const secretHandlers = yield* makeSecretHandlers(secretsAllowed);
   const cloudSync = yield* makeCloudSyncHandlers(secretsAllowed);
   const accountStore = yield* makeAccountStore;
-  // The app's proxies keep a caveman home of their own here, never the person's ~/.caveman, and ask Cloud for
+  // The app's proxies keep a ferryman home of their own here, never the person's ~/.ferryman, and ask Cloud for
   // Auto with the paid routing credential; the sign-in stays fresh because the proxies never refresh it themselves.
   setAppProxyHome(path.join(config.stateDir, "proxy"));
-  // Private to the runtime's uid from the start, even where an older run left it wider (the proxies and caveman-mcp read it).
+  // Private to the runtime's uid from the start, even where an older run left it wider (the proxies and ferryman-mcp read it).
   yield* Effect.try(() => privateHome(path.join(config.stateDir, "proxy"))).pipe(Effect.ignore);
   setAppProxyCloud(async () => {
     const session = await freshSession(accountStore);
@@ -965,10 +965,10 @@ export const makeHandlers = Effect.gen(function* () {
   const launcher = yield* Effect.serviceOption(ExternalLauncher.ExternalLauncher);
   // ponytail: one queue.updated writer runtime-wide; per-session locks if queue edits ever contend.
   const queueLock = yield* Semaphore.make(1);
-  const rewriter = yield* CavemanRewriter;
-  // A Caveman version is paid for once: toggling back, a remount, a reload or a second window reads this. Keyed by the
+  const rewriter = yield* FerrymanRewriter;
+  // A Ferryman version is paid for once: toggling back, a remount, a reload or a second window reads this. Keyed by the
   // text the model was sent, so a value that became a secret since is never answered from a rewrite made before.
-  const cavemanVersions = new Map<string, string>();
+  const ferrymanVersions = new Map<string, string>();
   const skillWriter = yield* SkillWriter;
   const host = yield* Effect.serviceOption(ProviderHost.ProviderHost);
   const accounts = yield* makeEngineAccounts;
@@ -990,7 +990,7 @@ export const makeHandlers = Effect.gen(function* () {
     runRouting(
       Option.isNone(host)
         ? Effect.succeed(undefined)
-        : readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.map((keys) => keys.caveman), Effect.orElseSucceed(() => undefined)),
+        : readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.map((keys) => keys.ferryman), Effect.orElseSucceed(() => undefined)),
     );
   // On a Cloud computer the routing credential is the credits key Cloud mints its runtime (routerKey.ts): the same
   // source the engine's credits models read (ProviderHostLive), one per computer.
@@ -1002,8 +1002,8 @@ export const makeHandlers = Effect.gen(function* () {
     changed: async () => { await launchProxy(); },
   });
   /**
-   * What Caveman credits sell comes from the signed-in Cloud, read hourly while a credits key is held, so a model
-   * Cloud starts selling runs with no app release (provider-caveman credits.ts). A failed read keeps the last list.
+   * What Ferryman credits sell comes from the signed-in Cloud, read hourly while a credits key is held, so a model
+   * Cloud starts selling runs with no app release (provider-ferryman credits.ts). A failed read keeps the last list.
    */
   let creditsModelsReadAt = 0;
   const refreshCreditsModels = async () => {
@@ -1021,8 +1021,8 @@ export const makeHandlers = Effect.gen(function* () {
    * Cloud it came from, so it never runs on, or authenticates Auto at, the Cloud signed in to now.
    */
   /**
-   * Whether Caveman Cloud offers voice on credits, as its gateway last answered a call or dictation. One that answered
-   * it doesn't (a 404 from a gateway before Caveman Cloud the spec, or voice not configured there) is believed until the
+   * Whether Ferryman Cloud offers voice on credits, as its gateway last answered a call or dictation. One that answered
+   * it doesn't (a 404 from a gateway before Ferryman Cloud the spec, or voice not configured there) is believed until the
    * runtime restarts or the person signs in again, so voice reads as needing a key instead of offering a call that
    * cannot connect.
    */
@@ -1037,7 +1037,7 @@ export const makeHandlers = Effect.gen(function* () {
     if (session && held && !creditsFit(held, session)) await runRouting(accounts.setCredits(null).pipe(Effect.ignore));
     await accountStore.save(session);
   };
-  // Pinned (CAVEMAN_CLOUD_URL): a credits key that is not the pinned Cloud's sign-in's is dropped here at start, untold.
+  // Pinned (FERRYMAN_CLOUD_URL): a credits key that is not the pinned Cloud's sign-in's is dropped here at start, untold.
   if (pinnedCloud()) {
     yield* Effect.promise(async () => {
       const held = await heldCredits();
@@ -1061,7 +1061,7 @@ export const makeHandlers = Effect.gen(function* () {
     outbox: bugReportOutbox,
     sender: bugReportSender,
     env: reportEnvironment(),
-    sources: () => logSources({ runtimeLogsDir: config.logsDir, desktopLogsDir: process.env.CAVEMAN_DESKTOP_LOGS_DIR }),
+    sources: () => logSources({ runtimeLogsDir: config.logsDir, desktopLogsDir: process.env.FERRYMAN_DESKTOP_LOGS_DIR }),
     allowed: secretsAllowed,
     // Settings' text generation model, through the person's own engine; no model, no description (the template stays).
     describe:
@@ -1140,7 +1140,7 @@ export const makeHandlers = Effect.gen(function* () {
     Effect.suspend(() => {
       const identity = cloud ? undefined : readIdentity(linkDirOf(config.stateDir));
       return identity === undefined
-        ? fail("invalid_state", cloud ? "A Cloud computer has no Caveman sign-in of its own" : "Sign in to Caveman first (Settings, Remote control)")
+        ? fail("invalid_state", cloud ? "A Cloud computer has no Ferryman sign-in of its own" : "Sign in to Ferryman first (Settings, Remote control)")
         : Effect.tryPromise({ try: () => run(identity), catch: cloudCallError });
     });
   const signin = yield* CloudSigninState;
@@ -1329,7 +1329,7 @@ export const makeHandlers = Effect.gen(function* () {
     ? Effect.void
     : runtimeStartup.value.awaitCommandReady.pipe(
         Effect.mapError(
-          () => new ProtocolError({ reason: "invalid_state", message: "Caveman Code did not finish starting on this computer, or is closing, so this was not done. Try again in a moment." }),
+          () => new ProtocolError({ reason: "invalid_state", message: "Ferryman Code did not finish starting on this computer, or is closing, so this was not done. Try again in a moment." }),
         ),
       );
   const onceT3TakesCommands = <A>(command: Effect.Effect<A, ProtocolError>) => Effect.andThen(commandsReady, command);
@@ -1420,7 +1420,7 @@ export const makeHandlers = Effect.gen(function* () {
     record.internal.worktreePath && fs.existsSync(record.internal.worktreePath)
       ? Effect.succeed(record.internal.worktreePath)
       : fail("invalid_state", "the workspace has no worktree on this computer");
-  /** What file search and the file panel leave out of a workspace's checkout: the project's list and its .cavemanignore. */
+  /** What file search and the file panel leave out of a workspace's checkout: the project's list and its .ferrymanignore. */
   const hiddenIn = (record: WorkspaceRecord, worktree: string) =>
     hiddenPathsFor(store, record.workspace.project_id, worktree).pipe(Effect.map(compileIgnore));
   /**
@@ -1624,7 +1624,7 @@ export const makeHandlers = Effect.gen(function* () {
     const thread = yield* orchestrator.getThreadShell(ThreadId.make(record.internal.threadId)).pipe(Effect.orElseSucceed(() => null));
     const toolId = `worktree:${record.workspace.id}`;
     const closed = yield* store.sql`SELECT 1 FROM caveman_sp_events WHERE session_id = ${row.session_id} AND type = 'tool.done' AND json_extract(event, '$.item_id') = ${toolId}`.pipe(Effect.orDie);
-    const reason = "Caveman Code closed before this chat was ready.";
+    const reason = "Ferryman Code closed before this chat was ready.";
     yield* store.append(row.session_id, (current) => {
       const { preparing: _, ...internal } = current.internal;
       if (thread !== null) return Effect.succeed({ events: [], value: undefined, record: { ...current, internal } });
@@ -1654,7 +1654,7 @@ export const makeHandlers = Effect.gen(function* () {
     usage === undefined
       ? Effect.void
       : store.sql`INSERT INTO caveman_sp_spend (at, workspace_id, usage)
-          VALUES (${now()}, ${record.workspace.id}, ${JSON.stringify({ ...usage, engine: "caveman" })})`.pipe(Effect.asVoid, Effect.orDie);
+          VALUES (${now()}, ${record.workspace.id}, ${JSON.stringify({ ...usage, engine: "ferryman" })})`.pipe(Effect.asVoid, Effect.orDie);
 
   /** Settings > Usage by project: the repository's name. */
   const projectLabel = (ws: WorkspaceRecord | undefined) => {
@@ -1753,14 +1753,14 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * The default engine nobody chose (Settings.default_engine_chosen): the Caveman engine wherever it can run here,
-   * meaning it is installed and a credential it uses is stored (an API key, a plan sign-in, Caveman credits or an
+   * The default engine nobody chose (Settings.default_engine_chosen): the Ferryman engine wherever it can run here,
+   * meaning it is installed and a credential it uses is stored (an API key, a plan sign-in, Ferryman credits or an
    * endpoint: what makes it ready in engine.list), else Claude Agent. Read each time, so a key added or removed moves
    * it; a default the person chose never moves.
    */
   const initialEngine = Effect.gen(function* () {
-    if (Option.isSome(adapters) && !(yield* adapters.value.list()).includes(ProviderInstanceId.make(instanceForEngine("caveman")))) return INITIAL_ENGINE;
-    return (yield* accounts.hasCredential.pipe(Effect.orElseSucceed(() => false))) ? "caveman" : INITIAL_ENGINE;
+    if (Option.isSome(adapters) && !(yield* adapters.value.list()).includes(ProviderInstanceId.make(instanceForEngine("ferryman")))) return INITIAL_ENGINE;
+    return (yield* accounts.hasCredential.pipe(Effect.orElseSucceed(() => false))) ? "ferryman" : INITIAL_ENGINE;
   });
 
   /**
@@ -1789,7 +1789,7 @@ export const makeHandlers = Effect.gen(function* () {
     const pin = pinnedCloud();
     return {
       ...own,
-      // CAVEMAN_CLOUD_URL decides the Cloud; what the person saved stays saved for when the pin goes.
+      // FERRYMAN_CLOUD_URL decides the Cloud; what the person saved stays saved for when the pin goes.
       ...(pin ? { cloud_url: pin.cloudUrl, cloud_url_managed: true } : {}),
       // T3's setting, read by Cursor's driver; only a Mac keeps Cursor's login in the Keychain.
       ...(server && process.platform === "darwin" ? { cursor_keychain_usage: server.cursorKeychainUsageEnabled } : {}),
@@ -1885,13 +1885,13 @@ export const makeHandlers = Effect.gen(function* () {
       if (requested) return requested;
       const prefs = projectId === undefined ? {} : yield* readProjectPrefs(store, projectId);
       const configured = prefs.default_models?.[engine] ?? (yield* getSettings).engines[engine]?.model;
-      if (configured && !isRouterModel(configured) && !(engine === "caveman" && configured === "auto") && (yield* listed(engine, configured))) return configured;
+      if (configured && !isRouterModel(configured) && !(engine === "ferryman" && configured === "auto") && (yield* listed(engine, configured))) return configured;
       return yield* newChatDefaultModel(engine, cwd);
     });
 
   /** Whether `engine`'s provider snapshot lists `model`; true when there is no snapshot to ask. */
   const listed = (engine: string, model: string) =>
-    Option.isNone(providers) || (engine === "caveman" && Option.isSome(host))
+    Option.isNone(providers) || (engine === "ferryman" && Option.isSome(host))
       ? Effect.succeed(true)
       : Effect.gen(function* () {
           const active = yield* accounts.instanceOf(engine, instanceForEngine(engine));
@@ -1913,7 +1913,7 @@ export const makeHandlers = Effect.gen(function* () {
   });
 
   /**
-   * Why Auto can't run for `engine` (from `cwd`, when given), or undefined when it can: Caveman routes it (routerOffered),
+   * Why Auto can't run for `engine` (from `cwd`, when given), or undefined when it can: Ferryman routes it (routerOffered),
    * Claude Code's settings in `cwd` keep it on Anthropic, and Codex runs on OpenAI.
    */
   const autoRefusal = (engine: string, cwd?: string) =>
@@ -1925,7 +1925,7 @@ export const makeHandlers = Effect.gen(function* () {
         rule.join(() => askCredentialsOutside({ linkDir: cloud.linkDir, link: cloudLink }));
         if ((yield* Effect.promise(() => rule.outside().catch(() => false))) && rule.routesAuto(engine)) return undefined;
       }
-      // Otherwise the app's proxies hold no routing credential there (no Caveman sign-in is kept on a Cloud computer),
+      // Otherwise the app's proxies hold no routing credential there (no Ferryman sign-in is kept on a Cloud computer),
       // and an older Cloud routes nothing: say that, not "buy a plan".
       if (!(yield* Effect.promise(() => routerOffered(engine)))) return cloud === undefined ? ROUTER_UNAVAILABLE : routerUnavailableOnComputer(engine);
       if (engine === "claude-agent" && cwd !== undefined && !claudeRoutableIn(cwd)) return ROUTER_UNAVAILABLE_HERE;
@@ -1934,23 +1934,23 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
- * EngineDescriptor.default_model: Auto while Caveman can route `engine`, else the
+ * EngineDescriptor.default_model: Auto while Ferryman can route `engine`, else the
    * engine's own. With `cwd`, Auto must also run from there (a project whose Claude settings point elsewhere).
    */
   const newChatDefaultModel = (engine: string, cwd?: string) =>
-    engine === "caveman"
+    engine === "ferryman"
       ? Effect.promise(routerKey.offered).pipe(Effect.flatMap((offered) => offered ? Effect.succeed("auto") : engineDefaultModel(engine)))
       : autoRefusal(engine, cwd).pipe(Effect.flatMap((refusal) => (refusal === undefined ? Effect.succeed(ROUTER_MODEL) : engineDefaultModel(engine))));
 
  /** The engine's own default model, settings aside: its active account's (a compact login is not the default instance). */
   const engineDefaultModel = (engine: string) =>
     Effect.gen(function* () {
-      if (engine === "caveman" && Option.isSome(host)) {
+      if (engine === "ferryman" && Option.isSome(host)) {
         const instance = yield* accounts.instanceOf(engine, instanceForEngine(engine));
-        const keys = yield* readCavemanKeys(ProviderInstanceId.make(instance)).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed(() => ({})));
-        const model = resolveCavemanModel("default", keys);
+        const keys = yield* readFerrymanKeys(ProviderInstanceId.make(instance)).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed(() => ({})));
+        const model = resolveFerrymanModel("default", keys);
         if (model) return model;
-        return yield* fail("engine_unavailable", "The Caveman engine has no connected model. Add a key in Settings.");
+        return yield* fail("engine_unavailable", "The Ferryman engine has no connected model. Add a key in Settings.");
       }
       if (Option.isSome(providers)) {
         const active = yield* accounts.instanceOf(engine, instanceForEngine(engine));
@@ -2126,7 +2126,7 @@ export const makeHandlers = Effect.gen(function* () {
       const row = Option.getOrUndefined(yield* projects.get(projectId, { includeDeleted: true }).pipe(Effect.orDie));
       if (row?.deletedAt === null) return row;
       // Bringing a project back is a fresh project.created: createdAt and T3-only fields (scripts, default model,
-      // autoPull, icon) reset. Caveman Code never sets those on its projects, so nothing is lost.
+      // autoPull, icon) reset. Ferryman Code never sets those on its projects, so nothing is lost.
       const made = yield* commitProject({ type: "project.create", commandId: commandId(projectId, randomUUID()), projectId, title: name ?? row?.title ?? fallbackName, workspaceRoot: repoPath });
       // A repository new to this Mac: its heartbeat names it soon (repos in the heartbeat, below).
       reposChanged();
@@ -2363,8 +2363,8 @@ export const makeHandlers = Effect.gen(function* () {
       return { marker, setup, services } as const;
     });
 
-  /** The image this Cloud computer runs (CAVEMAN_COMPUTER_IMAGE, ref@digest, set by Cloud); undefined elsewhere. */
-  const computerImage = () => (cloud ? process.env.CAVEMAN_COMPUTER_IMAGE?.trim() || undefined : undefined);
+  /** The image this Cloud computer runs (FERRYMAN_COMPUTER_IMAGE, ref@digest, set by Cloud); undefined elsewhere. */
+  const computerImage = () => (cloud ? process.env.FERRYMAN_COMPUTER_IMAGE?.trim() || undefined : undefined);
   /** Records the image setup last ran or was skipped on, on this computer's volume (after the run: a crash runs it again). */
   const sawImage = Effect.suspend(() => {
     const image = computerImage();
@@ -2489,7 +2489,7 @@ export const makeHandlers = Effect.gen(function* () {
   }
   /** The base branch a clone fetches beside the default one, when the chat names one git can take as a ref. */
   const cloneBase = (base: string | undefined) => (base !== undefined && base !== "HEAD" && !base.startsWith("-") ? base : undefined);
-  const cloneRefusal = (name: string, why: string) => fail("invalid_state", `Could not clone ${name} into this Cloud computer through Caveman's git proxy: ${why.trim().replace(/\.$/, "").slice(0, 300)}.`);
+  const cloneRefusal = (name: string, why: string) => fail("invalid_state", `Could not clone ${name} into this Cloud computer through Ferryman's git proxy: ${why.trim().replace(/\.$/, "").slice(0, 300)}.`);
   /**
    * The part of a clone that waits on the network, with nothing of it in the checkout: the name of the repository's
    * default branch, and beside that ask (not after it) one fetch by the runtime's mirror of what HEAD names there and
@@ -2505,7 +2505,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (url === undefined || name === undefined) return yield* fail("invalid_state", "This Cloud computer has no copy of the repository yet, and this chat names no GitHub repository to clone.");
       const proxyEnv = gitProxyEnv(cloudLink);
       if (tools === undefined) return yield* cloneRefusal(name, "it has no tools container to clone into");
-      if (proxyEnv === undefined) return yield* cloneRefusal(name, "its link to Caveman has no token yet; try again in a moment");
+      if (proxyEnv === undefined) return yield* cloneRefusal(name, "its link to Ferryman has no token yet; try again in a moment");
       const other = cloneBase(base);
       const stage = (head: string) =>
         Effect.tryPromise({ try: () => stageFetch({ stateDir: config.stateDir, url, sources: [head, ...(other !== undefined ? [`refs/heads/${other}`] : [])], proxyEnv }), catch: (error) => error as Error }).pipe(Effect.result);
@@ -2992,7 +2992,7 @@ export const makeHandlers = Effect.gen(function* () {
               (error) =>
                 new ProtocolError({
                   reason: error.reason,
-                  message: `${error.message} A Cloud computer reaches only the repositories its chats were started with: add ${repo} to this chat in Caveman first.`,
+                  message: `${error.message} A Cloud computer reaches only the repositories its chats were started with: add ${repo} to this chat in Ferryman first.`,
                 }),
             ),
           );
@@ -3361,7 +3361,7 @@ export const makeHandlers = Effect.gen(function* () {
         id,
         repoPath,
         worktreePath: worktreePathFor({ repoPath, id, slug: "chat" }),
-        branch: `caveman/chat-${id.slice(0, 6)}`,
+        branch: `ferryman/chat-${id.slice(0, 6)}`,
         baseRef: "HEAD",
         commit: undefined,
         ports: {},
@@ -3510,7 +3510,7 @@ export const makeHandlers = Effect.gen(function* () {
       const folder = cloud ? { root: yield* cloudCheckout(cloud), git: true } : yield* resolveFolder(p.repo);
       const repoPath = folder.root;
       // A folder in no repository: the chat runs in the folder itself, with no worktree, branch or pull request.
-      // Relay: so does a repository's chat the person asked to run in their folder ("My folder", `in_folder`).
+      // Ferryman: so does a repository's chat the person asked to run in their folder ("My folder", `in_folder`).
       const inFolder = !folder.git || (p.in_folder === true && !cloud);
       if (inFolder && (p.pull_request || p.branch !== undefined)) return yield* fail("invalid_params", folder.git ? "A chat in your folder works on the folder's own branch, so it takes no branch or pull request of its own" : `${path.basename(repoPath)} is not a git repository, so a chat there has no branch or pull request`);
       // A pull request is read from this computer's own repository: one asked for another repository's (a client that
@@ -3595,7 +3595,7 @@ export const makeHandlers = Effect.gen(function* () {
       let owed = cloud === undefined || inFolder || p.session_id !== undefined ? undefined : placementWord(p.placed_workspace_id ?? (p.parent_workspace_id !== undefined ? "" : undefined));
       if (owed !== undefined) {
         // A pull request's chat registers under the branch its start gives it (startWorkspace), which Cloud's pull request routes read.
-        const registered = p.pull_request ? `caveman/pr-${p.pull_request.number}-${id.slice(0, 6)}` : branch;
+        const registered = p.pull_request ? `ferryman/pr-${p.pull_request.number}-${id.slice(0, 6)}` : branch;
         const place = yield* takePlace({ sessionId, title, repoPath, repo: p.repo, baseRef, branch: registered, engine, placed: owed }).pipe(Effect.onError(() => releasePlacement(id)));
         if (place === "registered") owed = undefined;
       }
@@ -3889,10 +3889,10 @@ export const makeHandlers = Effect.gen(function* () {
           if (p.pull_request && cloud) {
             // A Cloud computer has no GitHub login: Cloud reads the pull request as the repository's App, and its head
             // (refs/pull/N/head, on the base repository even for a fork) comes through the git proxy into the chat's
-            // own caveman/pr-N-* branch, which the proxy lets it push. A push then moves the pull request on (git.push).
+            // own ferryman/pr-N-* branch, which the proxy lets it push. A push then moves the pull request on (git.push).
             const number = p.pull_request.number;
             const identity = yield* computerIdentity;
-            branch = `caveman/pr-${number}-${id.slice(0, 6)}`;
+            branch = `ferryman/pr-${number}-${id.slice(0, 6)}`;
             // Cloud reads a pull request only for a session it knows on this computer, and this chat's first summary is
             // still to come: registered now (its copy, if it follows, registers again to follow).
             const repo = yield* originRepository(repoPath);
@@ -3910,7 +3910,7 @@ export const makeHandlers = Effect.gen(function* () {
                 : yield* gitOrFail(git(driver, repoPath, ["fetch", "origin", `+${source}:refs/heads/${branch}`], { ...(yield* remoteGit), allowNonZeroExit: true })).pipe(
                     Effect.map((r) => ({ code: r.exitCode, stderr: r.stderr })),
                   );
-            if (fetched.code !== 0) return yield* fail("invalid_state", `Could not fetch #${number} through Caveman's git proxy: ${fetched.stderr.trim().slice(0, 500)}`);
+            if (fetched.code !== 0) return yield* fail("invalid_state", `Could not fetch #${number} through Ferryman's git proxy: ${fetched.stderr.trim().slice(0, 500)}`);
             const at = (yield* gitOrFail(git(driver, repoPath, ["rev-parse", "--verify", `refs/heads/${branch}^{commit}`]))).stdout.trim();
             pullRequest = {
               pill: { number, url: info.url, state: info.state === "closed" || info.state === "merged" || info.state === "draft" ? info.state : "open" },
@@ -4013,7 +4013,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.catchCause((cause) =>
           Cause.hasInterruptsOnly(cause)
             ? Effect.failCause(cause)
-            : Effect.logError("session protocol: a workspace could not start", cause).pipe(Effect.andThen(failStart("Caveman Code hit an error while setting it up."))),
+            : Effect.logError("session protocol: a workspace could not start", cause).pipe(Effect.andThen(failStart("Ferryman Code hit an error while setting it up."))),
         ),
       );
     });
@@ -4364,7 +4364,7 @@ export const makeHandlers = Effect.gen(function* () {
       }
       // Notes the person's message names, in front of it, for engines without their own per-turn recall
       // (Claude Agent has its own). The transcript keeps what they typed, so a note never passes for their words.
-      if ((engine === "codex" || engine === "caveman") && Option.isSome(memory) && !(p.instructions ?? p.input.text).trimStart().startsWith("/")) {
+      if ((engine === "codex" || engine === "ferryman") && Option.isSome(memory) && !(p.instructions ?? p.input.text).trimStart().startsWith("/")) {
         const notes = yield* memory.value.prompt(record.internal.threadId, p.input.text);
         if (notes) p = { ...p, instructions: `${notes}\n\n${p.instructions ?? p.input.text}` };
       }
@@ -4385,7 +4385,7 @@ export const makeHandlers = Effect.gen(function* () {
         const text = p.instructions ?? p.input.text;
         if (marker) p = { ...p, instructions: withGrillMarker(marker, text) };
       }
-      // A plugin mention (`[@Slack](plugin://slack@caveman)`) brings that plugin's capabilities, as Codex does, for every engine.
+      // A plugin mention (`[@Slack](plugin://slack@ferryman)`) brings that plugin's capabilities, as Codex does, for every engine.
       const mentioned = pluginMentions(p.input.text);
       if (mentioned.length > 0 && Option.isSome(pluginRegistry)) {
         const blocks = yield* pluginRegistry.value.capabilities(mentioned, record.internal.worktreePath || undefined).pipe(Effect.orElseSucceed(() => []));
@@ -4979,10 +4979,10 @@ export const makeHandlers = Effect.gen(function* () {
     return rest as Session;
   };
 
-  // ---------------------------------------------------------------- moves (Caveman Cloud the spec)
+  // ---------------------------------------------------------------- moves (Ferryman Cloud the spec)
 
   /**
-   * The work in progress on refs/caveman/sessions/<id>, pushed to origin (through the git proxy on a Cloud
+   * The work in progress on refs/ferryman/sessions/<id>, pushed to origin (through the git proxy on a Cloud
    * computer): the commit, or null when the chat has no checkout or no origin. Parking only (session.park, a
    * handoff); a move carries its work in progress sealed in its copy instead (wipCopy), never on GitHub.
    */
@@ -4994,9 +4994,9 @@ export const makeHandlers = Effect.gen(function* () {
   const pushWorkInProgressOf = (record: WorkspaceRecord, worktree: string | null) =>
     Effect.gen(function* () {
       if (!worktree || !fs.existsSync(worktree)) return null;
-      const ref = `refs/caveman/sessions/${record.session.id}`;
+      const ref = `refs/ferryman/sessions/${record.session.id}`;
       // It goes to GitHub: secret-shaped files git does not ignore stay here, as for a move (decision 24).
-      const { commit } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `caveman: work in progress of session ${record.session.id}`, { leave: true }));
+      const { commit } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `ferryman: work in progress of session ${record.session.id}`, { leave: true }));
       const remote = yield* git(driver, worktree, ["remote"]).pipe(Effect.map((r) => r.stdout.split("\n").includes("origin")), Effect.orElseSucceed(() => false));
       if (!remote) return null;
       if (tools !== undefined) {
@@ -5047,12 +5047,12 @@ export const makeHandlers = Effect.gen(function* () {
     }).pipe(Effect.orElseSucceed(() => lastFetched));
 
   /**
-   * The work in progress for a copy: a commit on refs/caveman/sessions/<id>, and a git bundle (base64) of what GitHub's
+   * The work in progress for a copy: a commit on refs/ferryman/sessions/<id>, and a git bundle (base64) of what GitHub's
    * commits (onGitHub) and the last copy's commit (`since`) lack, so local commits and a base GitHub lacks travel too.
    * Never pushed anywhere: it goes only into the sealed segment.
    */
   /**
-   * The chat's work in progress here as a commit on refs/caveman/sessions/<id> (null with no checkout), as it leaves this
+   * The chat's work in progress here as a commit on refs/ferryman/sessions/<id> (null with no checkout), as it leaves this
    * computer: without the secret-shaped files git does not ignore, which `left` names (decision 24). On This Mac, none
    * of them goes (a tracked one at HEAD's version). On a Cloud computer, only new ones stay: its edits to tracked ones
    * go with the chat, which This Mac holds for review (A-5), as that computer and its disk are deleted once the chat
@@ -5070,7 +5070,7 @@ export const makeHandlers = Effect.gen(function* () {
       // Files this Mac's git ignores that a return kept as its own (F-2): never sent, though what came back tracks them.
       const keepHere = cloud ? [] : yield* ignoredKeptOf(record.session.id);
       return yield* gitOrFail(
-        snapshotWorkInProgress(driver, worktree, `refs/caveman/sessions/${record.session.id}`, `caveman: work in progress of session ${record.session.id}`, {
+        snapshotWorkInProgress(driver, worktree, `refs/ferryman/sessions/${record.session.id}`, `ferryman: work in progress of session ${record.session.id}`, {
           leave: cloud ? "untracked" : true,
           ...(keepHere.length > 0 ? { keepHere } : {}),
         }),
@@ -5104,7 +5104,7 @@ export const makeHandlers = Effect.gen(function* () {
       const leaving = yield* wipLeaving(record);
       if (leaving === null || !worktree) return { wip: null, left: [] as ReadonlyArray<string> };
       const { commit, left } = leaving;
-      const ref = `refs/caveman/sessions/${record.session.id}`;
+      const ref = `refs/ferryman/sessions/${record.session.id}`;
       // The same files on the same parent make the same commit: nothing new to carry.
       const unchanged = commit === since;
       // A gc may have dropped the last copy's commit here: the bundle then carries everything origin lacks.
@@ -5160,18 +5160,18 @@ export const makeHandlers = Effect.gen(function* () {
       for (const sha of new Set(shas)) {
         if (yield* hasCommit(root, sha)) continue;
         if (tools === undefined) yield* git(driver, root, ["fetch", "-q", "origin", sha], { allowNonZeroExit: true, ...(yield* remoteGit) }).pipe(Effect.timeoutOption("60 seconds"), Effect.ignore);
-        else yield* viaMirror(root, { push: false, source: sha, target: `refs/caveman/base/${sha}` }).pipe(Effect.ignore);
+        else yield* viaMirror(root, { push: false, source: sha, target: `refs/ferryman/base/${sha}` }).pipe(Effect.ignore);
       }
     });
 
   /**
-   * A copy's WIP bundles into `root`'s refs/caveman/sessions/<id>, origin fetched once should they need commits it
+   * A copy's WIP bundles into `root`'s refs/ferryman/sessions/<id>, origin fetched once should they need commits it
    * lacks (its branches, then the missing commits by id). All of them at once as one pack (wipPack.ts: a few processes
    * in tools however many turns were copied, K10); should that not take, one bundle at a time in segment order.
    */
   const applyWip = (root: string, bundle: ReturnType<typeof mergeBundles>) =>
     Effect.gen(function* () {
-      const ref = `refs/caveman/sessions/${bundle.record.session.id}`;
+      const ref = `refs/ferryman/sessions/${bundle.record.session.id}`;
       // One pack through sh where there is one; Windows has none, so it applies the bundles one at a time in Node.
       // A segment's bundle comes as base64, a chunked one as its bytes (placeRefs).
       const bytesOf = (bundled: string | Buffer) => (typeof bundled === "string" ? Buffer.from(bundled, "base64") : bundled);
@@ -5255,7 +5255,7 @@ export const makeHandlers = Effect.gen(function* () {
   /** The computer's own link identity: what Cloud's runtime routes take (never a person's sign-in, cloudCall). */
   const computerIdentity = Effect.suspend(() => {
     const identity = cloud ? linkIdentity() : undefined;
-    return identity === undefined ? fail("invalid_state", "This Cloud computer is not linked to Caveman yet; retry shortly") : Effect.succeed(identity);
+    return identity === undefined ? fail("invalid_state", "This Cloud computer is not linked to Ferryman yet; retry shortly") : Effect.succeed(identity);
   });
   /** The pull request on the chat's record at once, and to its clients (the sidebar's pill), as the lookup would. */
   const showPullRequest = (record: WorkspaceRecord, pr: PullRequest, change: (internal: WorkspaceInternal) => WorkspaceInternal = (internal) => internal) =>
@@ -5267,7 +5267,7 @@ export const makeHandlers = Effect.gen(function* () {
     git(driver, worktree, ["remote", "get-url", "origin"]).pipe(
       Effect.map((r) => parseRepositoryNameWithOwnerFromRemoteUrl(r.stdout.trim())),
       Effect.orElseSucceed(() => null),
-      Effect.flatMap((repo) => (repo ? Effect.succeed(repo) : fail("invalid_state", "This checkout's origin is not a GitHub repository Caveman serves"))),
+      Effect.flatMap((repo) => (repo ? Effect.succeed(repo) : fail("invalid_state", "This checkout's origin is not a GitHub repository Ferryman serves"))),
     );
   // ------------------------------------------------- a chat's place on a Cloud computer (CONTRACT §6.3)
 
@@ -5344,7 +5344,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * The workspace's caveman/* branch to GitHub through Cloud's git proxy (a Cloud computer): the mirror when git runs
+   * The workspace's ferryman/* branch to GitHub through Cloud's git proxy (a Cloud computer): the mirror when git runs
    * in the tools container, else git with the link's token. Answers what was pushed.
    */
   const pushOnComputer = (record: WorkspaceRecord, worktree: string, branch: string = record.workspace.branch) =>
@@ -5352,14 +5352,14 @@ export const makeHandlers = Effect.gen(function* () {
       // On a Cloud computer this refuses a checkout the agent can write, before any git runs in it.
       const remote = yield* remoteGit;
       const sha = (yield* gitOrFail(git(driver, worktree, ["rev-parse", "HEAD"]))).stdout.trim();
-      // Cloud's git proxy takes caveman/* branches only; the workspace branch is one (in every source it works in).
+      // Cloud's git proxy takes ferryman/* branches only; the workspace branch is one (in every source it works in).
       const push =
         tools !== undefined
           ? yield* viaMirror(worktree, { push: true, source: "HEAD", target: `refs/heads/${branch}` }).pipe(Effect.map((r) => ({ exitCode: r.code, stderr: r.stderr })))
           : yield* gitOrFail(git(driver, worktree, ["push", "--set-upstream", "origin", `HEAD:refs/heads/${branch}`], { ...remote, allowNonZeroExit: true }));
       // Only the proxy's own `remote:` lines: the URL holds no credential, and the token travels in a header git never prints.
       const said = push.stderr.split("\n").filter((line) => line.startsWith("remote: ")).map((line) => line.slice(8)).join(" ").trim();
-      if (push.exitCode !== 0) return yield* fail("invalid_state", `Caveman's git proxy refused the push${said ? `: ${said}` : ""}`);
+      if (push.exitCode !== 0) return yield* fail("invalid_state", `Ferryman's git proxy refused the push${said ? `: ${said}` : ""}`);
       return { branch, sha };
     });
   /** The pull request body as This Mac's would read (the co-author footer per Settings); Cloud adds who opened it. */
@@ -5393,7 +5393,7 @@ export const makeHandlers = Effect.gen(function* () {
           yield* showPullRequest(record, pr, (internal) => (internal.pullRequestHead ? { ...internal, pullRequestHead: { ...internal.pullRequestHead, followUp: pr.number } } : internal));
           return pr;
         });
-      if (head.followUp !== undefined || (head.fork && !head.maintainerCanModify)) return yield* followUp("comes from a fork Caveman cannot write to");
+      if (head.followUp !== undefined || (head.fork && !head.maintainerCanModify)) return yield* followUp("comes from a fork Ferryman cannot write to");
       // Already there (a retry after Cloud moved it): nothing to move.
       if (head.headSha === pushed.sha) return { number: head.number, url: head.url, state: "open" as const };
       const move = (expected: string) => cloudTry(() => updatePullRequestHead(identity, cloudLink, head.number, { session_id: record.session.id, sha: pushed.sha, expected_head_sha: expected }));
@@ -5416,13 +5416,13 @@ export const makeHandlers = Effect.gen(function* () {
         ),
         Effect.as(true),
         Effect.catch((error) =>
-          // A fork whose owner lets maintainers in, but without Caveman's App on it: a follow-up pull request instead.
+          // A fork whose owner lets maintainers in, but without Ferryman's App on it: a follow-up pull request instead.
           head.fork && FORK_REFUSALS.has(codes.get(error) ?? "")
             ? Effect.succeed(false)
             : Effect.fail(new ProtocolError({ reason: error.reason, message: `${pushed.branch} was pushed, but #${head.number} was not moved to it: ${error.message}` })),
         ),
       );
-      if (!moved) return yield* followUp("comes from a fork Caveman cannot write to");
+      if (!moved) return yield* followUp("comes from a fork Ferryman cannot write to");
       yield* update(record, (current) => ({ ...current, internal: current.internal.pullRequestHead ? { ...current.internal, pullRequestHead: { ...current.internal.pullRequestHead, headSha: pushed.sha } } : current.internal }));
       return { number: head.number, url: head.url, state: "open" as const };
     });
@@ -5687,24 +5687,24 @@ export const makeHandlers = Effect.gen(function* () {
   const unfollow = followedLogins.onChange(() => void Effect.runFork(knownProviders.pipe(Effect.flatMap(engineLoginsNow), Effect.ignore)));
   yield* Effect.addFinalizer(() => Effect.sync(unfollow));
   // Cloud computers on offer for this account, asked at most every 5 minutes (the setting's default).
-  // With them, whether they run Caveman chats (preflight cavemanOnCloud): a Cloud that does not say runs none.
-  // And where those pay from the person's credits, whether anything can pay now (preflight cavemanPaid; undefined unsaid).
-  type Offered = { readonly available: boolean; readonly caveman: boolean; readonly cavemanPaid?: boolean | undefined };
+  // With them, whether they run Ferryman chats (preflight ferrymanOnCloud): a Cloud that does not say runs none.
+  // And where those pay from the person's credits, whether anything can pay now (preflight ferrymanPaid; undefined unsaid).
+  type Offered = { readonly available: boolean; readonly ferryman: boolean; readonly ferrymanPaid?: boolean | undefined };
   let offered: (Offered & { readonly at: number }) | undefined;
   const offeredNow = Effect.suspend((): Effect.Effect<Offered> => {
     const identity = linkIdentity();
-    if (identity === undefined) return Effect.succeed({ available: false, caveman: false });
+    if (identity === undefined) return Effect.succeed({ available: false, ferryman: false });
     if (offered && Date.now() - offered.at < 5 * 60_000) return Effect.succeed(offered);
     return Effect.promise(() =>
       listCloudComputers(identity, cloudLink).then(
-        (c): Offered => ({ available: c.available, caveman: c.caveman, cavemanPaid: c.cavemanPaid }),
-        (): Offered => ({ available: offered?.available ?? false, caveman: offered?.caveman ?? false, cavemanPaid: offered?.cavemanPaid }),
+        (c): Offered => ({ available: c.available, ferryman: c.ferryman, ferrymanPaid: c.ferrymanPaid }),
+        (): Offered => ({ available: offered?.available ?? false, ferryman: offered?.ferryman ?? false, ferrymanPaid: offered?.ferrymanPaid }),
       ),
     ).pipe(Effect.tap((now) => Effect.sync(() => (offered = { at: Date.now(), ...now }))));
   });
   const cloudComputersOffered = offeredNow.pipe(Effect.map((o) => o.available));
-  const cavemanOnComputers = offeredNow.pipe(Effect.map((o) => o.caveman));
-  const cavemanPaidOnComputers = offeredNow.pipe(Effect.map((o) => o.cavemanPaid));
+  const ferrymanOnComputers = offeredNow.pipe(Effect.map((o) => o.ferryman));
+  const ferrymanPaidOnComputers = offeredNow.pipe(Effect.map((o) => o.ferrymanPaid));
   /**
    * Chats copy to Cloud: always on a Cloud computer; on This Mac once the person said yes ("Keep on" in the chat's
    * one-time notice, or Settings > Computers). Until then nothing leaves this Mac, and the lid pauses chats.
@@ -5850,8 +5850,8 @@ export const makeHandlers = Effect.gen(function* () {
   const intentKey = (intent: Pick<OpenIntent, "items" | "at">) => `${intent.at}\n${intent.items.join("\n")}`;
   /** Off only for a test that shows the findings (NothingLost.tla's WriteAhead = FALSE): every tool then runs as before the gate. */
   const gateOn = toolGateOn();
-  /** Where a test has each write-ahead's time written, a line of ms each (CAVEMAN_GATE_TIMINGS): what the gate adds to a tool. */
-  const gateTimings = process.env.CAVEMAN_GATE_TIMINGS;
+  /** Where a test has each write-ahead's time written, a line of ms each (FERRYMAN_GATE_TIMINGS): what the gate adds to a tool. */
+  const gateTimings = process.env.FERRYMAN_GATE_TIMINGS;
   /** The tools the gate holds while their chat is being stopped, by chat: none of them has run. */
   const gateHeld = new Map<string, Set<string>>();
   /** The tools the gate let through that the journal does not show yet, by chat, with when: each may be running. */
@@ -5865,16 +5865,16 @@ export const makeHandlers = Effect.gen(function* () {
    * watch look too, and whoever looks first counts the wake), and the chats Cloud may have moved meanwhile that it has
    * not asked about since. Nothing is added to one of those (a message, a tool) before Cloud says it still lives here
    * (stillHere): the pass's own look at every chat (checkMovedAway) runs beside the person, who may type the moment the
-   * lid opens. Off only for a test that shows what that costs (CAVEMAN_LID_RECHECK=off).
+   * lid opens. Off only for a test that shows what that costs (FERRYMAN_LID_RECHECK=off).
    */
   const clockWatch = wakeWatch();
   /**
-   * CAVEMAN_WAKE_LOG names a file: every sleep the watch counts and every time this Mac stops saying it is going to
+   * FERRYMAN_WAKE_LOG names a file: every sleep the watch counts and every time this Mac stops saying it is going to
    * sleep is a line there, written at once (a Mac stopped a moment later still has it). For a run that asks what
    * un-marked a Mac; unset, nothing is written.
    */
   const wakeLog = (line: string) => {
-    const file = process.env.CAVEMAN_WAKE_LOG;
+    const file = process.env.FERRYMAN_WAKE_LOG;
     if (file) fs.appendFileSync(file, `${new Date().toISOString().slice(11, 23)} pid ${process.pid} ${line}\n`);
   };
   /** Looks at the clock (wakeWatch.look), saying so in the wake log when it counts a sleep. */
@@ -5883,7 +5883,7 @@ export const makeHandlers = Effect.gen(function* () {
     if (slept) wakeLog(`${who} counted a sleep: ${clockWatch.lastGapMs} ms between two looks (wakes ${clockWatch.wakes}, suspending ${cloudLink.suspending === true})`);
     return slept;
   };
-  const lidRecheck = process.env.CAVEMAN_LID_RECHECK !== "off";
+  const lidRecheck = process.env.FERRYMAN_LID_RECHECK !== "off";
   const afterWake = new Set<string>();
   let wakesFenced = 0;
   const fenceIfWoke = Effect.gen(function* () {
@@ -6005,7 +6005,7 @@ export const makeHandlers = Effect.gen(function* () {
       Effect.map((link) => (link?.host === "github.com" ? link.full_name : undefined)),
     );
   /**
-   * Chats that copy themselves to Cloud: Caveman, Claude Agent and Codex chats of a repository, never the Chief, a
+   * Chats that copy themselves to Cloud: Ferryman, Claude Agent and Codex chats of a repository, never the Chief, a
    * setup chat or a delegated agent.
    */
   const followable = (record: WorkspaceRecord) =>
@@ -6020,7 +6020,7 @@ export const makeHandlers = Effect.gen(function* () {
     record.workspace.status !== "archived";
   const moved = yield* PubSub.unbounded<NotificationParams<"session.moved">>();
 
-  /** The Caveman engine's conversation as the head run's journal checkpoints it. */
+  /** The Ferryman engine's conversation as the head run's journal checkpoints it. */
   const engineCopy = (record: WorkspaceRecord) =>
     Effect.gen(function* () {
       const projection = yield* orchestrator.getThreadProjection(ThreadId.make(record.internal.threadId)).pipe(Effect.orElseSucceed(() => undefined));
@@ -6029,9 +6029,9 @@ export const makeHandlers = Effect.gen(function* () {
       const nativeThreadId = provider?.nativeThreadRef?.nativeId;
       if (!nativeThreadId) return null;
       const head = provider.nativeConversationHeadRef?.nativeId ?? null;
-      const journal = head !== null && Option.isSome(host) ? yield* Effect.promise(() => readCavemanRun(host.value.paths.stateDir, head)) : [];
+      const journal = head !== null && Option.isSome(host) ? yield* Effect.promise(() => readFerrymanRun(host.value.paths.stateDir, head)) : [];
       // A run that has not journaled its start yet checkpoints nothing: an earlier copy's engine stands.
-      if (head !== null && !cavemanRunCarries(journal)) return null;
+      if (head !== null && !ferrymanRunCarries(journal)) return null;
       const { instanceId: _instance, ...selection } = projection.thread.modelSelection;
       return { native_thread_id: nativeThreadId, head_run_id: head, journal, model: JSON.stringify(selection), runtime_mode: projection.thread.runtimeMode, interaction_mode: projection.thread.interactionMode };
     });
@@ -6068,14 +6068,14 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * The chat's engine as one more copy carries it, with what the copy records of it: the Caveman engine's head run
+   * The chat's engine as one more copy carries it, with what the copy records of it: the Ferryman engine's head run
    * (its conversation packed against the last one sent), or a Claude Agent or Codex chat's selection and its CLI's own
    * session file as what it adds to the one sent (native, scrubbed line by line). undefined when nothing changed.
    */
   const engineForCopy = (record: WorkspaceRecord, copy: MoveCopy) =>
     Effect.gen(function* () {
       const engineId = record.workspace.engine;
-      if (engineId === "caveman") {
+      if (engineId === "ferryman") {
         const engine = yield* engineCopy(record);
         const engineAt = engine ? `${engine.head_run_id}:${engine.journal.length}` : undefined;
         if (engine === null || engineAt === undefined || engineAt === copy.engineAt) return undefined;
@@ -6309,10 +6309,10 @@ export const makeHandlers = Effect.gen(function* () {
           yield* Effect.logInfo(`moves: ${record.session.id}: a message taken in after its last copy goes on where the chat is now`);
           continue;
         }
-        const why = out === undefined ? "this computer is not linked to Caveman" : (out.failure as Error).message;
+        const why = out === undefined ? "this computer is not linked to Ferryman" : (out.failure as Error).message;
         // Cloud's answer, final: not the source of the chat's last move, moved again, too many, not a send.
         const refusedNow = out !== undefined && out.failure instanceof CloudError && out.failure.status >= 400 && out.failure.status < 500 && out.failure.status !== 408 && out.failure.status !== 429;
-        yield* Effect.logWarning(`moves: a message for ${record.session.id} taken in after its last copy ${refusedNow ? "was refused by" : "did not reach"} Caveman Cloud: ${why}`);
+        yield* Effect.logWarning(`moves: a message for ${record.session.id} taken in after its last copy ${refusedNow ? "was refused by" : "did not reach"} Ferryman Cloud: ${why}`);
         if (!refusedNow && options.unasked === "owed") unasked.push(item);
         else yield* notSent(record, item);
       }
@@ -6466,7 +6466,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
   const lostHere = (sessionId: string) =>
     store.getBySession(sessionId).pipe(
-      Effect.flatMap((record) => (record && record.workspace.computer.id === HERE.id ? markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" }) : Effect.void)),
+      Effect.flatMap((record) => (record && record.workspace.computer.id === HERE.id ? markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" }) : Effect.void)),
     );
   /**
    * A lease Cloud refused (lost, held, a count behind): parked as moved only when Cloud says the chat sits on another
@@ -6485,7 +6485,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * Sync (Caveman Cloud the spec): chats copy to Cloud so the person's other devices list and read them. Every chat on
+   * Sync (Ferryman Cloud the spec): chats copy to Cloud so the person's other devices list and read them. Every chat on
    * a Cloud computer; on This Mac while Settings.sync_chats is on (the answer the person gave moves, move_to_cloud,
    * until they set it). Nothing leaves this Mac before the person answered.
    */
@@ -6556,7 +6556,7 @@ export const makeHandlers = Effect.gen(function* () {
   const toldNotSaved = new Set<string>();
   /**
    * Cloud refused a chat's first summary because this computer is full by its count, though the chat exists (Cloud was
-   * not reached when it started, takePlace): the chat is told once that it is not saved to Caveman until a chat here
+   * not reached when it started, takePlace): the chat is told once that it is not saved to Ferryman until a chat here
    * is archived. Its summary is tried again by itself and lands once a place is free.
    */
   const notSavedWhileFull = (sessionId: string) =>
@@ -6564,7 +6564,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (toldNotSaved.has(sessionId)) return;
       toldNotSaved.add(sessionId);
       const record = yield* store.getBySession(sessionId);
-      if (record !== undefined) yield* note(record, "warning", "This chat is not saved to Caveman yet", "This Cloud computer is full. Archive one of its chats and this one is saved by itself.").pipe(Effect.ignore);
+      if (record !== undefined) yield* note(record, "warning", "This chat is not saved to Ferryman yet", "This Cloud computer is full. Archive one of its chats and this one is saved by itself.").pipe(Effect.ignore);
     });
   /**
    * A summary that names the chat's placement, written as Cloud takes it: a Cloud from before the field gets it without
@@ -6664,7 +6664,7 @@ export const makeHandlers = Effect.gen(function* () {
     putMany: (batch) =>
       Effect.gen(function* () {
         const identity = linkIdentity();
-        if (identity === undefined) return yield* fail("invalid_state", "signed out of Caveman");
+        if (identity === undefined) return yield* fail("invalid_state", "signed out of Ferryman");
         const write = (as: ReadonlyArray<ChatSummaryInput>) => askedByFallback(as.some((s) => s.asked_by_session_id !== undefined), (older) => cloudTry(() => putSummaries(identity, cloudLink, older ? as.map(withoutAskedBy) : as)));
         // A Cloud from before placed_workspace_id refuses the whole batch for the field: it goes again without it.
         const names = batch.some((s) => s.placed_workspace_id !== undefined);
@@ -6807,7 +6807,7 @@ export const makeHandlers = Effect.gen(function* () {
         // Cloud's counts are read again, so a held chat still takes its new one. Its cursors count in another epoch, so
         // they are never compared with this journal's head.
         if (index.epoch !== undefined && index.epoch < epoch) {
-          if (attempt >= 2) return yield* fail("internal", `this chat's copy with Caveman stays at epoch ${index.epoch} where this journal is at ${epoch}`);
+          if (attempt >= 2) return yield* fail("internal", `this chat's copy with Ferryman stays at epoch ${index.epoch} where this journal is at ${epoch}`);
           // The copy moves up as it is, so what it holds must be this journal's. Uncounted here (another sign-in forgets
           // the counts, not Cloud's copy), it may hold events an OS crash took from this journal, whose cursors this run
           // journaled others at: the chat is held from where it parts, and rebuilt from the copy with its own after it,
@@ -6824,7 +6824,7 @@ export const makeHandlers = Effect.gen(function* () {
           for (let at = index.epoch; at < epoch; ) at = Math.max(at + 1, (yield* cloudTry(() => bumpEpoch(identity, cloudLink, sessionId, taken.lease_token!))).epoch ?? epoch);
           // Cloud's copy, as it was, now counts in this journal's epoch.
           if ((copy.epoch ?? epoch) !== epoch) yield* setCopy(sessionId, { ...copy, epoch });
-          yield* Effect.logInfo(`copy: ${sessionId}'s copy with Caveman Cloud moves up from epoch ${index.epoch} to this journal's, ${epoch}`);
+          yield* Effect.logInfo(`copy: ${sessionId}'s copy with Ferryman Cloud moves up from epoch ${index.epoch} to this journal's, ${epoch}`);
           return yield* copyHeld(sessionId, options, attempt + 1);
         }
         // Cloud answers a journal only to the computer its workspace sits on, so the chat is still here: Cloud's copy
@@ -6839,7 +6839,7 @@ export const makeHandlers = Effect.gen(function* () {
           if (index.epoch !== undefined && index.cursor_seq <= kept && index.cursor_seq === Math.max(copy.cursor, floor) && index.segments === copy.segments) {
             yield* store.transact(Effect.succeed({ value: undefined, published: [], changed: [record.workspace], epochs: [{ session_id: sessionId, epoch: index.epoch }] }));
             yield* setCopy(sessionId, { ...copy, epoch: index.epoch });
-            yield* Effect.logInfo(`copy: ${sessionId} takes Caveman Cloud's epoch ${index.epoch}; its copy holds nothing this journal lacks`);
+            yield* Effect.logInfo(`copy: ${sessionId} takes Ferryman Cloud's epoch ${index.epoch}; its copy holds nothing this journal lacks`);
             return yield* copyHeld(sessionId, options, attempt);
           }
           return yield* rebuildFromCopy(identity, record, index).pipe(Effect.as("copied" as const));
@@ -6849,7 +6849,7 @@ export const makeHandlers = Effect.gen(function* () {
           return yield* copyHeld(sessionId, options, attempt);
         }
         if (index.segments > copy.segments || (index.segments === copy.segments && index.cursor_seq !== Math.max(copy.cursor, floor))) {
-          if (attempt >= 2) return yield* fail("internal", `this chat's copy with Caveman has ${index.segments} segments through cursor ${index.cursor_seq} where this computer counted ${copy.segments} through ${copy.cursor}`);
+          if (attempt >= 2) return yield* fail("internal", `this chat's copy with Ferryman has ${index.segments} segments through cursor ${index.cursor_seq} where this computer counted ${copy.segments} through ${copy.cursor}`);
           // Segments this Cloud computer's disk never counted: the copy may be a later life of the chat than this disk
           // (an older disk that journaled since it came up, R2). It goes on after the copy only where the copy is this
           // journal's own beginning; where they part, the chat is held from there and rebuilt from the copy, as a copy
@@ -6943,7 +6943,7 @@ export const makeHandlers = Effect.gen(function* () {
               lastWip: copy!.wip ?? null,
               ...(options.intent === true ? { always: true } : {}),
             }),
-          catch: (error) => new ProtocolError({ reason: "invalid_state", message: `this chat's copy does not fit Caveman's segments: ${(error as Error).message}` }),
+          catch: (error) => new ProtocolError({ reason: "invalid_state", message: `this chat's copy does not fit Ferryman's segments: ${(error as Error).message}` }),
         });
       // AC-08: work in progress past what a segment holds goes up first as chunks of the copy, which the boundary names;
       // one that cannot ride in a segment at all is never planned inline.
@@ -7025,7 +7025,7 @@ export const makeHandlers = Effect.gen(function* () {
       }
       // Nothing of the journal moved: devices and the summary hear nothing new.
       if (options.intent === true) return "copied" as const;
-      yield* Effect.logInfo(`copy: ${sessionId} copied to Caveman Cloud through cursor ${through} (${plan.segments.length} segment${plan.segments.length === 1 ? "" : "s"}${plan.cut > 0 ? `, ${plan.cut} cut to fit` : ""})`);
+      yield* Effect.logInfo(`copy: ${sessionId} copied to Ferryman Cloud through cursor ${through} (${plan.segments.length} segment${plan.segments.length === 1 ? "" : "s"}${plan.cut > 0 ? `, ${plan.cut} cut to fit` : ""})`);
       // A boundary whose snapshot failed landed saying so: owed again later, backing off, until a snapshot works.
       if (parts?.failed !== undefined) yield* copies.mark(sessionId, retryDelay(state.wipTries ?? 1));
       if (plan.wipCarried && mid !== undefined) midCarried.set(sessionId, { turn: lastDone, bytes: spent + (mid.bytes?.length ?? 0) });
@@ -7070,7 +7070,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (stop !== undefined) uploads.set(sessionId, stop);
       // The copy holds the chat's move lock for the whole upload, which keepLeases' renewal waits behind: the lease is
       // renewed here between chunks instead, as renewLease would (every 30 s), so a running turn's lease never lapses
-      // under a long upload and the turn never stops as though Caveman were out of reach (m-8). A renewal Cloud refuses
+      // under a long upload and the turn never stops as though Ferryman were out of reach (m-8). A renewal Cloud refuses
       // is left to the copy's own next call, which says why.
       const renew = async () => {
         const held = leases.get(sessionId);
@@ -7082,7 +7082,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.map((ref): { readonly ref?: BlobRef; readonly full?: true } => (ref === undefined ? {} : { ref })),
         Effect.catchIf(
           (error) => ["cave_code_blob_too_large", "cave_code_blobs_full"].includes(codes.get(error) ?? ""),
-          (error) => Effect.logWarning(`copy: Caveman Cloud took no more of ${sessionId}'s large files: ${error.message}`).pipe(Effect.as(codes.get(error) === "cave_code_blobs_full" ? { full: true as const } : {})),
+          (error) => Effect.logWarning(`copy: Ferryman Cloud took no more of ${sessionId}'s large files: ${error.message}`).pipe(Effect.as(codes.get(error) === "cave_code_blobs_full" ? { full: true as const } : {})),
         ),
         Effect.ensuring(Effect.sync(() => void (uploads.get(sessionId) === stop && uploads.delete(sessionId)))),
       );
@@ -7253,7 +7253,7 @@ export const makeHandlers = Effect.gen(function* () {
       const events = new Map<number, SessionEvent>();
       for (const segment of segments) for (const event of segment.events) events.set(event.cursor, event);
       const ordered = [...events.values()].sort((a, b) => a.cursor - b.cursor);
-      if (ordered.some((event, i) => event.cursor !== i + 1)) return yield* fail("internal", `this chat's copy with Caveman is missing events, so its lost tail cannot be rebuilt`);
+      if (ordered.some((event, i) => event.cursor !== i + 1)) return yield* fail("internal", `this chat's copy with Ferryman is missing events, so its lost tail cannot be rebuilt`);
       return ordered;
     });
   /**
@@ -7291,7 +7291,7 @@ export const makeHandlers = Effect.gen(function* () {
         yield* setCopy(sessionId, { segments: 0, cursor: 0, size: 0, workspaceId: copy?.workspaceId ?? "", epoch, ...(index.cursor_seq > 0 ? { floor: index.cursor_seq } : {}) });
         yield* endHold(sessionId);
         yield* copies.mark(sessionId, true);
-        return yield* Effect.logWarning(`copy: ${sessionId}'s copy with Caveman Cloud holds no events, so this journal stays as it is under epoch ${epoch} and copies again`);
+        return yield* Effect.logWarning(`copy: ${sessionId}'s copy with Ferryman Cloud holds no events, so this journal stays as it is under epoch ${epoch} and copies again`);
       }
       const head = ordered.at(-1)?.cursor ?? 0;
       // A chat this start has not checked: what it journaled since the stop (T3's recovery ending the turn the stop cut,
@@ -7324,10 +7324,10 @@ export const makeHandlers = Effect.gen(function* () {
       if (cloud) {
         const current = yield* store.getBySession(sessionId);
         if (current !== undefined)
-          yield* note(current, "info", "Continued from its last copy", "This Cloud computer came back without the end of this chat, so its history continues from the copy Caveman keeps of it. The files here are this computer's own, as they were.").pipe(Effect.ignore);
+          yield* note(current, "info", "Continued from its last copy", "This Cloud computer came back without the end of this chat, so its history continues from the copy Ferryman keeps of it. The files here are this computer's own, as they were.").pipe(Effect.ignore);
       }
       yield* Effect.logWarning(
-        `copy: ${sessionId} had lost events ${lost + 1}..${head} here; rebuilt from Caveman Cloud's copy under epoch ${epoch}${carried.length > 0 ? `, with the ${carried.length} journaled here since after it` : ""}`,
+        `copy: ${sessionId} had lost events ${lost + 1}..${head} here; rebuilt from Ferryman Cloud's copy under epoch ${epoch}${carried.length > 0 ? `, with the ${carried.length} journaled here since after it` : ""}`,
       );
     });
 
@@ -7387,7 +7387,7 @@ export const makeHandlers = Effect.gen(function* () {
     Effect.suspend(() => (unchecked.delete(sessionId) ? store.sql`DELETE FROM caveman_sp_kv WHERE key = ${uncheckedKey(sessionId)}`.pipe(Effect.orDie, Effect.asVoid) : Effect.void));
   /** A held chat Cloud holds no copy of: nothing to check it against, so it takes its new epoch here. Holding its move lock. */
   const endHoldHere = (sessionId: string) =>
-    Effect.suspend(() => (unchecked.has(sessionId) ? localEpoch(sessionId, " and Caveman Cloud holds no copy of it").pipe(Effect.andThen(endHold(sessionId))) : Effect.void));
+    Effect.suspend(() => (unchecked.has(sessionId) ? localEpoch(sessionId, " and Ferryman Cloud holds no copy of it").pipe(Effect.andThen(endHold(sessionId))) : Effect.void));
 
   /**
    * A synced chat of a crashed run whose copy in Cloud holds nothing it lost: a new epoch from Cloud, under the lease,
@@ -7438,8 +7438,8 @@ export const makeHandlers = Effect.gen(function* () {
         moveToCloud: settings.move_to_cloud !== false,
         moveOtherEngines: settings.move_other_engines !== false,
         cloudComputers: identity !== undefined && (options.cached ? (offered?.available ?? true) : yield* cloudComputersOffered),
-        cavemanOnCloud: identity !== undefined && (options.cached ? (offered?.caveman ?? false) : yield* cavemanOnComputers),
-        cavemanPaid: identity === undefined ? undefined : options.cached ? offered?.cavemanPaid : yield* cavemanPaidOnComputers,
+        ferrymanOnCloud: identity !== undefined && (options.cached ? (offered?.ferryman ?? false) : yield* ferrymanOnComputers),
+        ferrymanPaid: identity === undefined ? undefined : options.cached ? offered?.ferrymanPaid : yield* ferrymanPaidOnComputers,
         logins: holdings?.logins,
       };
     });
@@ -7459,8 +7459,8 @@ export const makeHandlers = Effect.gen(function* () {
         moveOtherEngines: shared.moveOtherEngines,
         gitHubRepo: (yield* gitHubRepoOf(record)) !== undefined,
         cloudComputers: shared.cloudComputers,
-        cavemanOnCloud: shared.cavemanOnCloud,
-        cavemanPaid: shared.cavemanPaid,
+        ferrymanOnCloud: shared.ferrymanOnCloud,
+        ferrymanPaid: shared.ferrymanPaid,
         cloudLogin: shared.logins === undefined ? undefined : hasCloudLogin(shared.logins, workspace.engine),
         copy: copy === undefined || record.session.follow !== true ? "none" : owed === undefined ? "current" : owed.attempts > 0 && owed.last_error ? "failing" : "behind",
         ...(owed?.last_error ? { copyError: owed.last_error } : {}),
@@ -7505,7 +7505,7 @@ export const makeHandlers = Effect.gen(function* () {
           yield* cloudTry(() => cloudRuntimeCall(identity, cloudLink, "PUT", `workspaces/${encodeURIComponent(copy.workspaceId)}/run-state`, { run_state: "idle" }));
           yield* store.kvSet(`moves:${sessionId}:run`, `${copy.workspaceId}:idle`);
         }),
-      ).pipe(Effect.catch((error) => Effect.logWarning(`moves: Caveman Cloud did not hear that the lid kept ${sessionId} here: ${error.message}`)));
+      ).pipe(Effect.catch((error) => Effect.logWarning(`moves: Ferryman Cloud did not hear that the lid kept ${sessionId} here: ${error.message}`)));
       const done = yield* Deferred.make<void>();
       yield* said.pipe(Effect.ensuring(Deferred.succeed(done, undefined)), Effect.forkIn(scope));
       yield* Deferred.await(done).pipe(Effect.timeoutOption(Math.max(0, deadline - Date.now())));
@@ -7706,7 +7706,7 @@ export const makeHandlers = Effect.gen(function* () {
         // parked, and the move is made again once this Mac is awake (settleHandoffs).
         if (Outcome.isFailure(flushed) && transient(flushed.failure)) {
           yield* store.kvSet(handoffKey(sessionId), JSON.stringify({ unsent: true, interrupted, at: Date.now() }));
-          yield* Effect.logWarning(`moves: the last copy of ${sessionId} did not reach Caveman Cloud when the lid closed (${why}); it moves once this Mac is awake`);
+          yield* Effect.logWarning(`moves: the last copy of ${sessionId} did not reach Ferryman Cloud when the lid closed (${why}); it moves once this Mac is awake`);
           return { moved: true, copied: false };
         }
         // Its own copy says no computer can continue it (its work in progress did not fit, F-5): it stays, saying why.
@@ -7715,8 +7715,8 @@ export const makeHandlers = Effect.gen(function* () {
           yield* stayHere(sessionId, why);
           return { moved: false, copied: false };
         }
-        yield* Effect.logWarning(`moves: the last copy of ${sessionId} did not reach Caveman Cloud when the lid closed (${why}); it stays here`);
-        yield* stayHere(sessionId, "its copy did not reach Caveman before the lid closed");
+        yield* Effect.logWarning(`moves: the last copy of ${sessionId} did not reach Ferryman Cloud when the lid closed (${why}); it stays here`);
+        yield* stayHere(sessionId, "its copy did not reach Ferryman before the lid closed");
         return { moved: false, copied: false };
       }
       const through = (yield* copyOf(sessionId))?.cursor ?? 0;
@@ -7771,16 +7771,16 @@ export const makeHandlers = Effect.gen(function* () {
       const record = yield* store.getBySession(sessionId);
       if (record === undefined) return { moved: false, copied: true };
       if (Outcome.isSuccess(answer) && answer.success.moved) {
-        yield* markMovedAway(record, { computer_id: answer.success.computer_id ?? "caveman-cloud", kind: "caveman_cloud" });
+        yield* markMovedAway(record, { computer_id: answer.success.computer_id ?? "ferryman-cloud", kind: "caveman_cloud" });
         yield* markReturns(sessionId);
         yield* tellMoved(identity, sessionId, answer.success);
-        yield* Effect.logInfo(`moves: ${sessionId} handed to Caveman Cloud through cursor ${through} (lid)`);
+        yield* Effect.logInfo(`moves: ${sessionId} handed to Ferryman Cloud through cursor ${through} (lid)`);
         // Every window here hears where it went, as for any move: they follow it to the Cloud computer.
         yield* PubSub.publish(moved, { session_id: sessionId, to: { runtime_id: answer.success.runtime_id ?? "", computer_id: answer.success.computer_id ?? null, open_url: `${identity.cloudUrl}/code/` } });
         return { moved: true, copied: true };
       }
       if (Outcome.isFailure(answer) && elsewhere(answer.failure)) {
-        yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+        yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
         yield* markReturns(sessionId);
         return { moved: true, copied: true };
       }
@@ -7792,19 +7792,19 @@ export const makeHandlers = Effect.gen(function* () {
         // The move it let the chat go by, where a hand back of it is matched (adoptMail): a target that cannot adopt it
         // returns it here under this id, and this Mac takes it back rather than refusing its own chat (m-a).
         if (answer.success.move_id) yield* store.kvSet(leftKey(sessionId), JSON.stringify({ move_id: answer.success.move_id, at: Date.now() }));
-        yield* Effect.logInfo(`moves: Caveman Cloud is handing ${sessionId} to a Cloud computer (move ${answer.success.move_id ?? "?"}); it stays parked until it lands`);
+        yield* Effect.logInfo(`moves: Ferryman Cloud is handing ${sessionId} to a Cloud computer (move ${answer.success.move_id ?? "?"}); it stays parked until it lands`);
         return { moved: true, copied: true };
       }
       if (Outcome.isSuccess(answer) || refused(answer.failure)) {
         // Cloud kept it here (not working any more, or it cannot continue it): the chat carries on here, its turn stopped.
         const why = Outcome.isSuccess(answer) ? (answer.success as Handoff).refused?.message : answer.failure.message;
-        yield* Effect.logInfo(`moves: Caveman Cloud kept ${sessionId} here when the lid closed${why ? `: ${why}` : ""}`);
-        yield* stayHere(sessionId, why ?? "Caveman left it on this computer when the lid closed");
+        yield* Effect.logInfo(`moves: Ferryman Cloud kept ${sessionId} here when the lid closed${why ? `: ${why}` : ""}`);
+        yield* stayHere(sessionId, why ?? "Ferryman left it on this computer when the lid closed");
         return { moved: false, copied: true };
       }
       // No answer either time: Cloud may have moved it. Parked, it runs nowhere until Cloud says where it is (settleHandoffs).
       yield* store.kvSet(handoffKey(sessionId), JSON.stringify({ through, at: Date.now() }));
-      yield* Effect.logWarning(`moves: Caveman Cloud did not answer the lid's handoff of ${sessionId}; it stays parked until it does`);
+      yield* Effect.logWarning(`moves: Ferryman Cloud did not answer the lid's handoff of ${sessionId}; it stays parked until it does`);
       return { moved: false, copied: true };
     });
 
@@ -7839,9 +7839,9 @@ export const makeHandlers = Effect.gen(function* () {
               const record = yield* store.getBySession(sessionId);
               if (record === undefined) return true;
               if (Outcome.isFailure(index) && elsewhere(index.failure)) {
-                yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+                yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
                 yield* markReturns(sessionId);
-              } else yield* stayHere(sessionId, "this Mac stopped before the lid's move to Caveman finished");
+              } else yield* stayHere(sessionId, "this Mac stopped before the lid's move to Ferryman finished");
               return true;
             }),
           );
@@ -7860,17 +7860,17 @@ export const makeHandlers = Effect.gen(function* () {
         yield* store.sql`DELETE FROM caveman_sp_kv WHERE key = ${row.key}`.pipe(Effect.orDie);
         if (record === undefined) continue;
         if (Outcome.isFailure(index) && elsewhere(index.failure)) {
-          yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+          yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
           yield* markReturns(sessionId);
         } else if (record.session.state === "parked" && record.workspace.computer.id === HERE.id && record.workspace.status !== "archived") {
           // Not landed again (Cloud or this computer failed on the way): asked again on the next pass, a few times.
           const attempts = (state.attempts ?? 0) + 1;
           if (!(yield* finishLidMove(identity, sessionId, state))) {
             if (attempts < LID_MOVE_ATTEMPTS) yield* store.kvSet(row.key, JSON.stringify({ ...state, attempts }));
-            else yield* stayHere(sessionId, "the lid's move to Caveman did not go through");
+            else yield* stayHere(sessionId, "the lid's move to Ferryman did not go through");
             reached = false;
           }
-        } else yield* stayHere(sessionId, "Caveman did not answer when the lid closed, so it stayed here");
+        } else yield* stayHere(sessionId, "Ferryman did not answer when the lid closed, so it stayed here");
       }
       return reached;
     });
@@ -7914,11 +7914,11 @@ export const makeHandlers = Effect.gen(function* () {
           yield* markMovedAway(record, { computer_id: out.success.computer_id, kind: "caveman_cloud" });
           yield* markReturns(sessionId);
           yield* tellMoved(identity, sessionId, out.success);
-          yield* Effect.logInfo(`moves: ${sessionId} moved to Caveman Cloud as this Mac woke (the lid's move had not landed)`);
+          yield* Effect.logInfo(`moves: ${sessionId} moved to Ferryman Cloud as this Mac woke (the lid's move had not landed)`);
           return true;
         }
         if (elsewhere(out.failure)) {
-          yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+          yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
           yield* markReturns(sessionId);
           return true;
         }
@@ -8023,7 +8023,7 @@ export const makeHandlers = Effect.gen(function* () {
   const unreached = (error: ProtocolError | undefined) => error !== undefined && (unanswered.has(error) || ["cave_unavailable", "cave_internal"].includes(codes.get(error) ?? ""));
   /**
    * The lease stop (a turn never runs on two computers): on This Mac, when Cloud could not be reached, the chat is marked
-   * to resume by itself once Caveman answers (resumeOffline) and says so; it is never archived, and what was queued
+   * to resume by itself once Ferryman answers (resumeOffline) and says so; it is never archived, and what was queued
    * behind the turn waits for it (no turn runs here unleased meanwhile). A Cloud computer's chat, or one Cloud refused,
    * just stops.
    */
@@ -8036,12 +8036,12 @@ export const makeHandlers = Effect.gen(function* () {
         const head = (yield* store.getBySession(sessionId))?.session.head ?? record.session.head;
         const marker: Offline = { epoch: store.epochOf(sessionId), cursor: head, ...(started !== undefined ? { started } : {}), at: Date.now() };
         yield* store.kvSet(offlineKey(sessionId), JSON.stringify(marker));
-        yield* note(record, "warning", "Lost the connection to Caveman", "This turn stopped so it never runs on two computers at once. It continues here by itself once Caveman answers.").pipe(Effect.ignore);
+        yield* note(record, "warning", "Lost the connection to Ferryman", "This turn stopped so it never runs on two computers at once. It continues here by itself once Ferryman answers.").pipe(Effect.ignore);
       }
       yield* stopTurn(record, "lease", { holdQueue: offline });
     });
   /**
-   * Chats the lease stop paused while Caveman was out of reach (stopOffline), once it answers again (the moves pass, after
+   * Chats the lease stop paused while Ferryman was out of reach (stopOffline), once it answers again (the moves pass, after
    * checkMovedAway): one Cloud says lives elsewhere now parks as moved, one the person spoke in since stays as it is, one
    * moved meanwhile and back here (another epoch) says it did not carry on; the rest take their lease first (Cloud moves
    * only a chat with no live lease, so a pull meanwhile loses to it or wins outright), say so, and carry on, told which
@@ -8053,7 +8053,7 @@ export const makeHandlers = Effect.gen(function* () {
       for (const row of marked) {
         const sessionId = row.key.slice("moves:".length, -":offline".length);
         yield* moveLock(sessionId).withPermits(1)(resumeOne(identity, sessionId, JSON.parse(row.value) as Offline)).pipe(
-          Effect.catch((error) => Effect.logWarning(`moves: ${sessionId} did not resume after Caveman answered again: ${error.message}`)),
+          Effect.catch((error) => Effect.logWarning(`moves: ${sessionId} did not resume after Ferryman answered again: ${error.message}`)),
         );
       }
     });
@@ -8090,7 +8090,7 @@ export const makeHandlers = Effect.gen(function* () {
       resumingNow.add(sessionId);
       yield* Effect.gen(function* () {
         yield* drop;
-        yield* note(record, "info", "Back online, continuing", "Caveman answers again: the turn that stopped when this computer lost its connection carries on.").pipe(Effect.ignore);
+        yield* note(record, "info", "Back online, continuing", "Ferryman answers again: the turn that stopped when this computer lost its connection carries on.").pipe(Effect.ignore);
         const turn = openTurn(yield* store.readEvents(sessionId, Math.max(0, (marker.started ?? marker.cursor) - 1), marker.cursor), true);
         const text = turn !== undefined ? restartNote(turn, { cause: "offline" }) : OFFLINE_CONTINUE;
         // What the person queued behind it, held by the stop, runs after it, in order.
@@ -8100,7 +8100,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (stoppedTurn !== undefined && typeof continued.turn_id === "string")
           yield* macMailMoves.continueTurn(sessionId, stoppedTurn, continued.turn_id).pipe(Effect.catchCause((cause) => Effect.logWarning(`moves: ${sessionId}'s mail did not follow its resumed turn`, cause)));
       }).pipe(Effect.ensuring(Effect.sync(() => resumingNow.delete(sessionId))));
-      yield* Effect.logInfo(`moves: ${sessionId} resumed after Caveman answered again, at epoch ${marker.epoch}`);
+      yield* Effect.logInfo(`moves: ${sessionId} resumed after Ferryman answered again, at epoch ${marker.epoch}`);
     });
 
   // ------------------------------------------------- parking on a stop (cloud-computers-2026-11-09 CONTRACT §5.1)
@@ -8321,12 +8321,12 @@ export const makeHandlers = Effect.gen(function* () {
       }
       if (elsewhere(index.failure)) {
         afterWake.delete(sessionId);
-        yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+        yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
         return yield* fail("lease_lost", "This chat moved to a Cloud computer while this Mac slept, and continues there.");
       }
       // Cloud knows no copy of it, or refuses this sign-in: nothing moved it.
       if (refused(index.failure)) return void afterWake.delete(sessionId);
-      return yield* fail("lease_lost", "This Mac just woke and has not reached Caveman yet, so it cannot tell whether this chat moved to a Cloud computer meanwhile. Try again in a moment.");
+      return yield* fail("lease_lost", "This Mac just woke and has not reached Ferryman yet, so it cannot tell whether this chat moved to a Cloud computer meanwhile. Try again in a moment.");
     });
   }
 
@@ -8394,12 +8394,12 @@ export const makeHandlers = Effect.gen(function* () {
           return undefined;
         }
         if (!unreached(out.failure) && ++refusals >= 3) {
-          yield* Effect.logWarning(`gate: ${sessionId}'s copy with Caveman Cloud did not take the intent of "${intent.title.slice(0, 80)}", so it runs without it: ${out.failure.message}`);
+          yield* Effect.logWarning(`gate: ${sessionId}'s copy with Ferryman Cloud did not take the intent of "${intent.title.slice(0, 80)}", so it runs without it: ${out.failure.message}`);
           return undefined;
         }
         if (!said) {
           said = true;
-          yield* Effect.logInfo(`gate: ${sessionId} waits to run "${intent.title.slice(0, 80)}" until Caveman Cloud's copy holds its intent: ${out.failure.message}`);
+          yield* Effect.logInfo(`gate: ${sessionId} waits to run "${intent.title.slice(0, 80)}" until Ferryman Cloud's copy holds its intent: ${out.failure.message}`);
         }
         yield* gateSleep(wait, call.signal);
       }
@@ -8584,8 +8584,8 @@ export const makeHandlers = Effect.gen(function* () {
       if (!(yield* midTurn(id))) return void unleased.delete(id);
       leases.delete(id);
       unleased.delete(id);
-      // No renewal answered in all that time (one still waits on Cloud): Caveman not reached.
-      const error = leaseErrors.get(id) ?? noAnswer(new ProtocolError({ reason: "invalid_state", message: `Caveman did not answer within ${Math.round((Date.now() - since) / 1000)} s` }));
+      // No renewal answered in all that time (one still waits on Cloud): Ferryman not reached.
+      const error = leaseErrors.get(id) ?? noAnswer(new ProtocolError({ reason: "invalid_state", message: `Ferryman did not answer within ${Math.round((Date.now() - since) / 1000)} s` }));
       leaseErrors.delete(id);
       yield* Effect.logWarning(`moves: ${id} could not keep its journal lease (${error.message}); its turn stops here so it never runs twice`);
       yield* stopOffline(record, error);
@@ -8616,7 +8616,7 @@ export const makeHandlers = Effect.gen(function* () {
               return { ...current, session };
             });
           }),
-        ).pipe(Effect.catch((error) => Effect.logWarning(`moves: deleting the copy of ${listed.session.id} in Caveman Cloud failed: ${error.message}`)));
+        ).pipe(Effect.catch((error) => Effect.logWarning(`moves: deleting the copy of ${listed.session.id} in Ferryman Cloud failed: ${error.message}`)));
       }
     });
 
@@ -8699,7 +8699,7 @@ export const makeHandlers = Effect.gen(function* () {
   const moveRefusal = (record: WorkspaceRecord, to: Params<"session.move">["to"], reason: "lid" | "user") =>
     Effect.gen(function* () {
       const identity = linkIdentity();
-      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
       const engine = record.workspace.engine;
       if (!MOVABLE_ENGINES.has(engine)) return yield* fail("unsupported", `${ENGINE_LABEL[engine] ?? "This engine's"} chats stay on the computer they started on`, { capability: "move" });
       if (record.internal.inFolder) return yield* fail("invalid_state", "This chat stays here: it runs in its project's folder itself, with no branch of its own to carry");
@@ -8719,7 +8719,7 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * Every check that can refuse a move of the chat to `to`, before anything parks: this runtime's own (moveRefusal, then
    * a GitHub repository and Cloud computers on offer), then Cloud's (move-check: a login for the chat's engine there,
-   * limits). Answers where it goes, as Cloud names it, which login its engine runs on there (null for the Caveman engine,
+   * limits). Answers where it goes, as Cloud names it, which login its engine runs on there (null for the Ferryman engine,
    * or when Cloud does not say), and whether Cloud's check found it a Cloud computer or a Mac (`toKind`, when it says).
    */
   const moveCheck = (record: WorkspaceRecord, to: Params<"session.move">["to"], reason: "lid" | "user", options: { readonly reserve?: boolean; readonly asked?: MoveAsked } = {}) =>
@@ -8730,14 +8730,14 @@ export const makeHandlers = Effect.gen(function* () {
         const mac = yield* macNamed(identity, to);
         return yield* fail("invalid_state", mac ? MAC_MOVE_REFUSALS.notOnGitHub(mac) : "This chat's repository isn't on GitHub, so a Cloud computer can't check it out");
       }
-      if (to === "cloud" && !(yield* cloudComputersOffered)) return yield* fail("invalid_state", "This Caveman server runs no Cloud computers");
-      // A Caveman chat goes to no Cloud computer that cannot run it (Cloud's caveman_on_computers): a Cloud that says
+      if (to === "cloud" && !(yield* cloudComputersOffered)) return yield* fail("invalid_state", "This Ferryman server runs no Cloud computers");
+      // A Ferryman chat goes to no Cloud computer that cannot run it (Cloud's caveman_on_computers): a Cloud that says
       // nothing, or one from before the word, runs none, so it stays here, saying why, rather than fail its first turn
       // there. Cloud's own check refuses it the same.
       // Where its turns there pay from the person's credits and nothing could pay now, the same: it would fail there.
-      if (engine === "caveman" && (!(yield* cavemanOnComputers) || (yield* cavemanPaidOnComputers) === false)) {
+      if (engine === "ferryman" && (!(yield* ferrymanOnComputers) || (yield* ferrymanPaidOnComputers) === false)) {
         const listed = typeof to === "object" && "computer_id" in to ? yield* listedComputer(identity, to.computer_id) : undefined;
-        if (to === "cloud" || (listed !== undefined && listed.driver !== "local")) return yield* fail("invalid_state", (yield* cavemanOnComputers) ? CAVEMAN_UNPAID : CAVEMAN_NOT_ON_CLOUD);
+        if (to === "cloud" || (listed !== undefined && listed.driver !== "local")) return yield* fail("invalid_state", (yield* ferrymanOnComputers) ? FERRYMAN_UNPAID : FERRYMAN_NOT_ON_CLOUD);
       }
       const target = yield* moveTarget(record, to);
       // Cloud's own check, for a chat it knows (one that copied itself there): its refusal, or which login pays there.
@@ -8852,7 +8852,7 @@ export const makeHandlers = Effect.gen(function* () {
   const moveOut = (record: WorkspaceRecord, to: Params<"session.move">["to"], reason: "lid" | "user", requestId: string, asked?: MoveAsked) =>
     moveLock(record.session.id).withPermits(1)(lettingGo(record.session.id, Effect.gen(function* () {
       const identity = linkIdentity();
-      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
       if (to === "this_mac" && !cloud) return { session: record.session, pending: false };
       if (reason === "lid" && !cloud) yield* yield* markSuspending(identity);
       const { target, moveId, toKind } = yield* moveCheck(record, to, reason, { reserve: true, ...(asked ? { asked } : {}) }).pipe(
@@ -8884,7 +8884,7 @@ export const makeHandlers = Effect.gen(function* () {
       const queued = yield* carriedQueue(record);
       return yield* Effect.gen(function* () {
         const copied = yield* copyHeld(record.session.id, { final: true, interrupted, queued });
-        if (copied === "skipped") return yield* fail("invalid_state", "this chat cannot move: it needs a repository on GitHub and Caveman sign-in");
+        if (copied === "skipped") return yield* fail("invalid_state", "this chat cannot move: it needs a repository on GitHub and Ferryman sign-in");
         if (copied === "moved_away") return { session: (yield* recordBySession(record.session.id)).session, pending: false };
         const out = yield* cloudTry(() => moveSession(identity, cloudLink, record.session.id, { to: target, reason, ...(moveId !== undefined ? { move_id: moveId } : asked ?? {}) }));
         leases.delete(record.session.id);
@@ -8920,7 +8920,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (!moving.has(sessionId) || identity === undefined || copy === undefined || copy.workspaceId === "") return;
       yield* cloudTry(() => cloudRuntimeCall(identity, cloudLink, "PUT", `workspaces/${encodeURIComponent(copy.workspaceId)}/run-state`, { run_state: "moving" }));
       yield* store.kvSet(`moves:${sessionId}:run`, `${copy.workspaceId}:moving`);
-    })).pipe(Effect.catch((error) => Effect.logWarning(`moves: Caveman Cloud did not hear that ${sessionId} is moving: ${error.message}`)));
+    })).pipe(Effect.catch((error) => Effect.logWarning(`moves: Ferryman Cloud did not hear that ${sessionId} is moving: ${error.message}`)));
 
   /**
    * Where a queued call for the chat runs (M-8): "here"; "leaving" while a move lets it go (its mail goes with the
@@ -9079,9 +9079,9 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * Asking first (finding R4; formal/OneHolder.tla's AskFirst and NothingOverwritten): a chat never comes back to This
    * Mac over files the person changed in its folder here while it was away without their yes. Off only for a test that
-   * shows the finding (CAVEMAN_ASK_FIRST=off): the return then replaces them unasked, as before.
+   * shows the finding (FERRYMAN_ASK_FIRST=off): the return then replaces them unasked, as before.
    */
-  const askFirst = process.env.CAVEMAN_ASK_FIRST !== "off";
+  const askFirst = process.env.FERRYMAN_ASK_FIRST !== "off";
   /** The person's yes to setting aside what changed here (session.move `replace`): good for the return it was said for. */
   const replaceKey = (sessionId: string) => `moves:${sessionId}:replace`;
   const REPLACE_OK_MS = 30 * 60_000;
@@ -9097,9 +9097,9 @@ export const makeHandlers = Effect.gen(function* () {
     Effect.gen(function* () {
       const left = (yield* copyOf(sessionId))?.wip;
       if (!left) return undefined;
-      const ref = `refs/caveman/check/${sessionId}`;
+      const ref = `refs/ferryman/check/${sessionId}`;
       const keepHere = yield* ignoredKeptOf(sessionId);
-      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `caveman: this Mac's worktree of session ${sessionId}`, keepHere.length > 0 ? { keepHere } : {}));
+      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `ferryman: this Mac's worktree of session ${sessionId}`, keepHere.length > 0 ? { keepHere } : {}));
       const files = (yield* gitOrFail(git(driver, worktree, [...SAFE_GIT_CONFIG, "diff", "--name-only", "-z", left, here])))
         .stdout.split("\0")
         .filter((file) => file !== "" && !secretShapedPath(file));
@@ -9112,10 +9112,10 @@ export const makeHandlers = Effect.gen(function* () {
     Effect.gen(function* () {
       const left = (yield* copyOf(sessionId))?.wip;
       if (!left) return false;
-      const ref = `refs/caveman/check/${sessionId}`;
+      const ref = `refs/ferryman/check/${sessionId}`;
       // This Mac's own files git ignores that a return kept (F-2) never left with it either: read at HEAD's version.
       const keepHere = yield* ignoredKeptOf(sessionId);
-      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `caveman: this Mac's worktree of session ${sessionId}`, keepHere.length > 0 ? { keepHere } : {}));
+      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `ferryman: this Mac's worktree of session ${sessionId}`, keepHere.length > 0 ? { keepHere } : {}));
       // Secret-shaped files never left with it (decision 24): editing one here meanwhile is no edit to the chat's work.
       const changed = !(yield* sameBesideSecrets(driver, worktree, left, here).pipe(Effect.orElseSucceed(() => false)));
       yield* git(driver, worktree, ["update-ref", "-d", ref]).pipe(Effect.ignore);
@@ -9164,7 +9164,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * Edits made in a moved-away chat's worktree here since it left are kept on refs/caveman/kept/<id> before its copy
+   * Edits made in a moved-away chat's worktree here since it left are kept on refs/ferryman/kept/<id> before its copy
    * replaces them. Secret-shaped files too (this ref never leaves this computer). What an earlier return kept there is
    * never replaced: the new commit names it as a second parent, and `done` sets the ref back to it. Answers the commit
    * (whose files the chat's note names), whether it holds what the chat left with (`same`) or differs from it in
@@ -9173,7 +9173,7 @@ export const makeHandlers = Effect.gen(function* () {
    * worktree holds Cloud's files, where a hooksPath inside the tree (husky's) would run the reference-transaction hook
    * Cloud committed.
    */
-  const keptKey = (sessionId: string) => `refs/caveman/kept/${sessionId}`;
+  const keptKey = (sessionId: string) => `refs/ferryman/kept/${sessionId}`;
   const keepLocalEdits = (sessionId: string, worktree: string) =>
     Effect.gen(function* () {
       const left = (yield* copyOf(sessionId))?.wip;
@@ -9182,13 +9182,13 @@ export const makeHandlers = Effect.gen(function* () {
       const earlier = yield* rev(`${ref}^{commit}`);
       // This return's part of the ref goes: back to what an earlier return kept, else none.
       const done = git(driver, worktree, [...SAFE_GIT_CONFIG, "update-ref", ...(earlier ? [ref, earlier] : ["-d", ref])]).pipe(Effect.ignore);
-      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `caveman: edits made here after session ${sessionId} moved away`));
+      const { commit: here } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, ref, `ferryman: edits made here after session ${sessionId} moved away`));
       // The same files on the commit it left on: nothing of the person's is here. A commit made here since is theirs.
       const same = !!left && (yield* rev(`${left}^{tree}`)) === (yield* rev(`${here}^{tree}`)) && (yield* rev(`${left}^`)) === (yield* rev("HEAD"));
       let commit = here;
       if (earlier && earlier !== here) {
-        const identity = { GIT_AUTHOR_NAME: "Caveman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Caveman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
-        commit = (yield* gitOrFail(git(driver, worktree, [...SAFE_GIT_CONFIG, "commit-tree", `${here}^{tree}`, "-p", here, "-p", earlier, "-m", `caveman: edits made here after session ${sessionId} moved away, and what earlier returns kept`], { env: identity }))).stdout.trim();
+        const identity = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
+        commit = (yield* gitOrFail(git(driver, worktree, [...SAFE_GIT_CONFIG, "commit-tree", `${here}^{tree}`, "-p", here, "-p", earlier, "-m", `ferryman: edits made here after session ${sessionId} moved away, and what earlier returns kept`], { env: identity }))).stdout.trim();
         yield* gitOrFail(git(driver, worktree, [...SAFE_GIT_CONFIG, "update-ref", ref, commit]));
       }
       const onlySecrets = same || (!!left && (yield* sameBesideSecrets(driver, worktree, left, here).pipe(Effect.orElseSucceed(() => false))));
@@ -9204,7 +9204,7 @@ export const makeHandlers = Effect.gen(function* () {
   const blobsOf = (sessionId: string, copied: ReturnType<typeof mergeBundles>) =>
     Effect.gen(function* () {
       const identity = linkIdentity();
-      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
       const named = (copied.wip_refs ?? []).reduce((sum, { ref }) => sum + (Number.isInteger(ref.bytes) && ref.bytes > 0 ? ref.bytes : Infinity), 0);
       if (named > BLOB_COPY_MAX_BYTES) return yield* Effect.fail(notMovable("its work in progress couldn't be checked: its copy names more large files than a copy holds"));
       const fetched: Array<Buffer> = [];
@@ -9254,7 +9254,7 @@ export const makeHandlers = Effect.gen(function* () {
     Effect.gen(function* () {
       if (file.bytes === undefined) return file.link !== undefined ? `a link to ${file.link}` : "nothing to keep";
       const bytes = file.bytes;
-      const dir = yield* Effect.try({ try: () => fs.mkdtempSync(path.join(os.tmpdir(), "caveman-aside-")), catch: (error) => new LifecycleError((error as Error).message) });
+      const dir = yield* Effect.try({ try: () => fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-aside-")), catch: (error) => new LifecycleError((error as Error).message) });
       const oid = yield* Effect.try({ try: () => fs.writeFileSync(path.join(dir, "file"), bytes, { mode: 0o600 }), catch: (error) => new LifecycleError((error as Error).message) }).pipe(
         Effect.andThen(git(driver, worktree, ["hash-object", "-w", "--no-filters", "--", path.join(dir, "file")])),
         Effect.map((r) => r.stdout.trim()),
@@ -9384,7 +9384,7 @@ export const makeHandlers = Effect.gen(function* () {
             baseline,
             held.filter((file) => !mine.includes(file)),
           );
-          yield* gitOrFail(git(driver, repoPath, [...SAFE_GIT_CONFIG, "update-ref", `refs/caveman/held/${sessionId}`, wip]));
+          yield* gitOrFail(git(driver, repoPath, [...SAFE_GIT_CONFIG, "update-ref", `refs/ferryman/held/${sessionId}`, wip]));
           yield* store.kvSet(heldKey(sessionId), JSON.stringify({ commit: wip, baseline, paths: held }));
         });
       const worktree = existing?.internal.worktreePath;
@@ -9500,10 +9500,10 @@ export const makeHandlers = Effect.gen(function* () {
       return asLeft ? { heard: heard ?? copy.cursor } : undefined;
     });
 
-  // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
+  // Ferryman: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
   const decisionsDir = path.join(config.stateDir, "chat-decisions");
   configureDecisionStore(decisionsDir);
-  // Relay: the earlier conversation a chat holds from an import or a sync (not in the thread a handoff is built from).
+  // Ferryman: the earlier conversation a chat holds from an import or a sync (not in the thread a handoff is built from).
   const heldFromElsewhere = (events: ReadonlyArray<{ readonly type: string; readonly item_id?: string | undefined; readonly payload: unknown }>): PriorMessage[] => {
     const held: PriorMessage[] = [];
     for (const event of events) {
@@ -9589,7 +9589,7 @@ export const makeHandlers = Effect.gen(function* () {
   };
 
   /** What an adopt says of a chat Cloud holds no copy of: nothing to continue from, on any try. */
-  const NO_COPY = "this chat has no copy with Caveman to continue from";
+  const NO_COPY = "this chat has no copy with Ferryman to continue from";
   /** Least to most permissive: a chat adopted into This Mac never gets more than it had here (or this Mac's default for a new chat). */
   const ACCESS_ORDER: ReadonlyArray<AccessMode> = ["ask", "auto", "review", "full"];
 
@@ -9631,7 +9631,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * Continues a chat that moved here: its copy from Cloud (every segment), its work in progress, the Caveman engine at
+   * Continues a chat that moved here: its copy from Cloud (every segment), its work in progress, the Ferryman engine at
    * its head run, the same session id and cursors, and the journal lease. A chat already live here is answered as is.
    */
   const adopt = (
@@ -9666,7 +9666,7 @@ export const makeHandlers = Effect.gen(function* () {
         // Asked beside the copy's download, for the engine's session file (nativeHome).
         if (tools !== undefined) void toolsEnvOnce().catch(() => undefined);
         const identity = linkIdentity();
-        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
         const existing = yield* store.getBySession(sessionId);
         // Beside the index, not after it: the copy's first segment, and with it the clone a still empty checkout needs.
         if (options.read === undefined) start = yield* headStart(identity, sessionId);
@@ -9697,7 +9697,7 @@ export const makeHandlers = Effect.gen(function* () {
         const namesAnother =
           bundle.record.session.id !== sessionId ||
           (existing !== undefined ? bundle.record.workspace.id !== existing.workspace.id : ((yield* store.getWorkspace(bundle.record.workspace.id))?.session.id ?? sessionId) !== sessionId);
-        if (namesAnother) return yield* Effect.fail(notMovable("its copy with Caveman names another chat"));
+        if (namesAnother) return yield* Effect.fail(notMovable("its copy with Ferryman names another chat"));
         // A chat in several sources continues only where its folder is: its copy holds its conversation, not each
         // source's files (wipLeaving). Its own computer, its folder still on its disk, takes it back as it is.
         const ownFolder = existing !== undefined && severalSources(existing) && existing.internal.worktreePath != null && fs.existsSync(existing.internal.worktreePath);
@@ -9762,10 +9762,10 @@ export const makeHandlers = Effect.gen(function* () {
         if (cloud && ownCopy === undefined && (yield* applyCheckpoints(disk.repoPath, bundle)) > 0) clock.lap("checkpoints");
         const engine = bundle.engine;
         const engineId = bundle.record.workspace.engine;
-        if (engineId === "caveman" && engine?.head_run_id && Option.isSome(host)) {
+        if (engineId === "ferryman" && engine?.head_run_id && Option.isSome(host)) {
           const stateDir = host.value.paths.stateDir;
           const head = engine.head_run_id;
-          yield* Effect.promise(() => writeCavemanRun(stateDir, head, engine.journal));
+          yield* Effect.promise(() => writeFerrymanRun(stateDir, head, engine.journal));
         }
         // Back on This Mac, a Claude Agent or Codex chat whose own session is as it left it carries on in its own engine
         // thread here (K15, ownSession).
@@ -9775,7 +9775,7 @@ export const makeHandlers = Effect.gen(function* () {
             : undefined;
         const ownThread = own !== undefined ? existing?.internal.threadId : undefined;
         // Else a new engine thread on this runtime, its conversation the head run's (T3 thread ids are this runtime's own).
-        const threadId = ThreadId.make(ownThread ?? `${engineId === "caveman" ? "caveman" : engineId}:${bundle.record.workspace.id}:${randomUUID().slice(0, 8)}`);
+        const threadId = ThreadId.make(ownThread ?? `${engineId === "ferryman" ? "ferryman" : engineId}:${bundle.record.workspace.id}:${randomUUID().slice(0, 8)}`);
         const projectId = projectIdFor(disk.repoPath);
         clock.lap("engine run");
         const carried: AccessMode = engine ? (RUNTIME_MODE_TO_ACCESS[engine.runtime_mode as RuntimeMode] ?? DEFAULT_ACCESS) : (bundle.record.session.access ?? DEFAULT_ACCESS);
@@ -9890,8 +9890,8 @@ export const makeHandlers = Effect.gen(function* () {
           worktreePath: disk.worktreePath,
           // A native thread of its own here, resuming from the head run's journal (which names the conversation, not the
           // thread): a computer this chat ran on before keeps that thread's turns, and the two would collide.
-          ...(engineId === "caveman" && engine
-            ? { importedNativeThread: { ref: { driver: ProviderDriverKind.make("caveman"), nativeId: `cvm-${randomUUID().replaceAll("-", "")}`, strength: "strong" as const }, ...(engine.head_run_id ? { headNativeId: engine.head_run_id } : {}) } }
+          ...(engineId === "ferryman" && engine
+            ? { importedNativeThread: { ref: { driver: ProviderDriverKind.make("ferryman"), nativeId: `cvm-${randomUUID().replaceAll("-", "")}`, strength: "strong" as const }, ...(engine.head_run_id ? { headNativeId: engine.head_run_id } : {}) } }
             : resumes !== undefined
               ? { importedNativeThread: resumes }
               : {}),
@@ -9952,7 +9952,7 @@ export const makeHandlers = Effect.gen(function* () {
           size: index.size_bytes,
           workspaceId: registered.workspace_id,
           wip: bundle.wip,
-          ...(engineId === "caveman" && engine ? { engineAt: `${engine.head_run_id}:${engine.journal.length}`, known: journalKnown(engine.journal) } : {}),
+          ...(engineId === "ferryman" && engine ? { engineAt: `${engine.head_run_id}:${engine.journal.length}`, known: journalKnown(engine.journal) } : {}),
         });
         yield* store.sql`DELETE FROM caveman_sp_kv WHERE key IN (${returnsKey(sessionId)}, ${askedKey(sessionId)}, ${replaceKey(sessionId)})`.pipe(Effect.orDie);
         if (autoLeft) yield* note(next, "info", autoLeftNote(model));
@@ -10014,12 +10014,12 @@ export const makeHandlers = Effect.gen(function* () {
           const when = takenAt === undefined ? undefined : filesTime(takenAt);
           // A kept disk Cloud says it lost (SPEC §7.4): said plainly, where the computer came back without the chat.
           const lost = existing === undefined && identity.computerId !== undefined ? (yield* listedComputer(identity, identity.computerId))?.disk_lost_at : undefined;
-          if (lost !== undefined) yield* Effect.logWarning(`moves: Caveman Cloud says this computer's disk was lost at ${lost}; ${sessionId} comes back from its copy`);
+          if (lost !== undefined) yield* Effect.logWarning(`moves: Ferryman Cloud says this computer's disk was lost at ${lost}; ${sessionId} comes back from its copy`);
           yield* note(
             next,
             "info",
             "Continued from its last copy",
-            `${lost !== undefined ? "Caveman lost this Cloud computer's disk, so this chat" : `This Cloud computer came back without ${existing === undefined ? "this chat" : "the end of this chat"}, so it`} continues from the copy Caveman keeps of it. Its files are as that copy has them${when ? `, taken at ${when}` : ""}${bundle.wip_dropped ? " (its latest uncommitted changes were more than a copy carries, so they are from an earlier one)" : ""}.${disk.kept ? ` What this computer held instead is kept in commit ${disk.kept} on ${keptKey(sessionId)}.` : ""} Anything done here after that copy isn't in it.`,
+            `${lost !== undefined ? "Ferryman lost this Cloud computer's disk, so this chat" : `This Cloud computer came back without ${existing === undefined ? "this chat" : "the end of this chat"}, so it`} continues from the copy Ferryman keeps of it. Its files are as that copy has them${when ? `, taken at ${when}` : ""}${bundle.wip_dropped ? " (its latest uncommitted changes were more than a copy carries, so they are from an earlier one)" : ""}.${disk.kept ? ` What this computer held instead is kept in commit ${disk.kept} on ${keptKey(sessionId)}.` : ""} Anything done here after that copy isn't in it.`,
           );
         }
         if (!options.recovered && !parkedThere && ownCopy === undefined && bundle.wip !== null && takenAt !== undefined) {
@@ -10161,7 +10161,7 @@ export const makeHandlers = Effect.gen(function* () {
         }
       }
       return reached;
-    }).pipe(Effect.catch((error) => Effect.logWarning(`moves: Caveman Cloud did not say which chats live on this computer: ${error.message}`).pipe(Effect.as(false))));
+    }).pipe(Effect.catch((error) => Effect.logWarning(`moves: Ferryman Cloud did not say which chats live on this computer: ${error.message}`).pipe(Effect.as(false))));
 
   /**
    * A pull this Mac's screen signed, as it goes: this Mac's own answer to the offer (acceptMove), for the screen that
@@ -10188,7 +10188,7 @@ export const makeHandlers = Effect.gen(function* () {
   const signedPull = (sessionId: string, asked: { readonly request_id: string; readonly device: NonNullable<MoveAsked["device"]>; readonly stop?: MoveStop | undefined }, wait: PullWait) =>
     Effect.gen(function* () {
       const identity = linkIdentity();
-      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
       const forget = store.sql`DELETE FROM caveman_sp_kv WHERE key = ${askedKey(sessionId)}`.pipe(Effect.ignore);
       // This Mac asked: the accept and adopt Cloud hands it for this chat are the ones it takes (actOnMove).
       yield* store.kvSet(askedKey(sessionId), JSON.stringify({ at: Date.now() }));
@@ -10231,7 +10231,7 @@ export const makeHandlers = Effect.gen(function* () {
           const landed = out.accepted ? Option.flatMap(yield* Deferred.await(wait.landed).pipe(Effect.timeoutOption("60 seconds")), Option.fromNullishOr) : Option.none();
           if (Option.isSome(landed)) return { session: landed.value.session, pending: false };
           const at = now();
-          const engine = (out.engine ?? "caveman") as Session["engine"];
+          const engine = (out.engine ?? "ferryman") as Session["engine"];
           return { session: { id: p.session_id, workspace_id: out.workspace_id ?? p.session_id, engine, state: "parked" as const, head: 0, created_at: at, updated_at: at }, pending: true };
         }),
       );
@@ -10246,7 +10246,7 @@ export const makeHandlers = Effect.gen(function* () {
         return { session: record.session, pending: true };
       }
       const identity = linkIdentity();
-      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+      if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
       // This Mac asked: the adopt Cloud hands it for this chat is the one it takes (actOnMove).
       yield* store.kvSet(askedKey(record.session.id), JSON.stringify({ at: Date.now() }));
       const out = yield* cloudTry(() => moveSession(identity, cloudLink, record.session.id, { to: { runtime_id: identity.runtimeId }, reason: "user" })).pipe(
@@ -10259,7 +10259,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * On This Mac: whether a device it allowed signed a move Caveman Cloud passed on (devices.ts queuedMoveAllowed: the
+   * On This Mac: whether a device it allowed signed a move Ferryman Cloud passed on (devices.ts queuedMoveAllowed: the
    * session, the request id and `to`, as signMove signs them), given by the server once its device registry exists.
    * Without it nothing Cloud passes on moves a chat.
    */
@@ -10308,13 +10308,13 @@ export const makeHandlers = Effect.gen(function* () {
         // Not checked yet (This Mac woke, and its device log has not been read since): made again in a few seconds.
         if (signed === "unread") return "again" as const;
         if (signed !== "ok") {
-          yield* Effect.logWarning(`moves: a move of ${mail.session_id} came through Caveman Cloud without a signature from a device this Mac allowed (${signed}); it stays here`);
+          yield* Effect.logWarning(`moves: a move of ${mail.session_id} came through Ferryman Cloud without a signature from a device this Mac allowed (${signed}); it stays here`);
           yield* note(
             record,
             "warning",
-            "A move from Caveman was refused",
+            "A move from Ferryman was refused",
             signed === "no_person"
-              ? "This Mac's Caveman sign-in is from before Caveman named its person: sign in again (Settings, Remote control) to take moves from your devices."
+              ? "This Mac's Ferryman sign-in is from before Ferryman named its person: sign in again (Settings, Remote control) to take moves from your devices."
               : signed === "spent"
                 ? "This move was made once already, so the chat stays here: move it again."
                 : signed === "expired"
@@ -10364,7 +10364,7 @@ export const makeHandlers = Effect.gen(function* () {
     );
 
   /**
-   * On This Mac: whether a device it allowed signed a call Caveman Cloud passed on (devices.ts queuedCallAllowed), given
+   * On This Mac: whether a device it allowed signed a call Ferryman Cloud passed on (devices.ts queuedCallAllowed), given
    * by the server once its device registry exists: here, a pull's stop of a running turn (signStop).
    */
   let stopSigned:
@@ -10438,7 +10438,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (request_id === undefined || device === undefined || moveSigned === undefined) return "unsigned" as const;
       const person = identity.userId;
       if (person === undefined) {
-        yield* Effect.logWarning("moves: this Mac's sign-in to Caveman Cloud names no person, so it takes no move a device signed; sign in again (Settings, Remote control)");
+        yield* Effect.logWarning("moves: this Mac's sign-in to Ferryman Cloud names no person, so it takes no move a device signed; sign in again (Settings, Remote control)");
         return "no_person" as const;
       }
       if ((yield* store.getReceipt(device.device_id, SIGNED_MOVE, request_id)) !== undefined) {
@@ -10508,7 +10508,7 @@ export const makeHandlers = Effect.gen(function* () {
           Effect.andThen(cloudTry(() => answerMove(identity, cloudLink, mail.move_id!, { phase: "accept", ok: false, code, message }))),
           Effect.as("done" as const),
         );
-      /** How the person knows this Mac: its name in Caveman Cloud. */
+      /** How the person knows this Mac: its name in Ferryman Cloud. */
       const thisMacName = () => listedComputer(identity, identity.computerId).pipe(Effect.map((computer) => computer?.name || "that Mac"));
       // This accept again (Cloud's retry, or the source asking again for the same offer): answered as before, its word
       // already spent.
@@ -10578,10 +10578,10 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.result,
       );
       if (Outcome.isFailure(heard) && unreached(heard.failure)) {
-        yield* Effect.logWarning(`moves: Caveman Cloud did not hear that ${sessionId} was taken here (${heard.failure.message}); said again shortly`);
+        yield* Effect.logWarning(`moves: Ferryman Cloud did not hear that ${sessionId} was taken here (${heard.failure.message}); said again shortly`);
         return;
       }
-      if (Outcome.isFailure(heard)) yield* Effect.logWarning(`moves: Caveman Cloud refused that ${sessionId} was taken here: ${heard.failure.message}`);
+      if (Outcome.isFailure(heard)) yield* Effect.logWarning(`moves: Ferryman Cloud refused that ${sessionId} was taken here: ${heard.failure.message}`);
       yield* forgetAdopted(sessionId, moveId);
     });
   const forgetAdopted = (sessionId: string, moveId: string) =>
@@ -10636,10 +10636,10 @@ export const makeHandlers = Effect.gen(function* () {
             if (mail.move_id !== undefined) yield* tellAdopted(identity, sessionId, mail.move_id);
             return "done" as const;
           }
-          yield* Effect.logWarning(`moves: Caveman Cloud handed ${sessionId} to this Mac, which did not ask for it; not taken`);
+          yield* Effect.logWarning(`moves: Ferryman Cloud handed ${sessionId} to this Mac, which did not ask for it; not taken`);
           if (mail.move_id !== undefined)
             yield* cloudTry(() => answerMove(identity, cloudLink, mail.move_id!, { phase: "adopt", ok: false, code: "cave_code_not_asked", message: "That Mac did not ask for this chat." })).pipe(Effect.ignore);
-          if (here !== undefined) yield* note(here, "warning", "Caveman sent this chat to this Mac", "This Mac did not ask for it, so it did not take it. Bring it back from this Mac to continue it here.");
+          if (here !== undefined) yield* note(here, "warning", "Ferryman sent this chat to this Mac", "This Mac did not ask for it, so it did not take it. Bring it back from this Mac to continue it here.");
           return "done" as const;
         }
       }
@@ -10658,7 +10658,7 @@ export const makeHandlers = Effect.gen(function* () {
         const code = codes.get(adopted.failure) === COPY_NOT_MOVABLE ? COPY_NOT_MOVABLE : "cave_code_adopt_failed";
         yield* cloudTry(() => answerMove(identity, cloudLink, mail.move_id!, { phase: "adopt", ok: false, code, message: adopted.failure.message })).pipe(
           Effect.retry({ times: 4, schedule: Schedule.exponential("1 second") }),
-          Effect.catch((error) => Effect.logWarning(`moves: Caveman Cloud did not hear that the adopt of ${sessionId} failed: ${error.message}`)),
+          Effect.catch((error) => Effect.logWarning(`moves: Ferryman Cloud did not hear that the adopt of ${sessionId} failed: ${error.message}`)),
         );
         // Not on its way here any more (Cloud hands it on).
         yield* store.sql`DELETE FROM caveman_sp_kv WHERE key = ${acceptedKey(sessionId)}`.pipe(Effect.orDie);
@@ -10706,7 +10706,7 @@ export const makeHandlers = Effect.gen(function* () {
         // Cloud said where it lives: asked, for this wake (stillHere). One whose copy holds more waits for its rebuild below.
         if (Outcome.isFailure(index) ? refused(index.failure) : !owesRebuild(sessionId, record.session.head, index.success)) afterWake.delete(sessionId);
         if (Outcome.isFailure(index)) {
-          if (elsewhere(index.failure)) yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+          if (elsewhere(index.failure)) yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
           if (holding && codes.get(index.failure) === "cave_not_found") {
             yield* moveLock(sessionId).withPermits(1)(endHoldHere(sessionId));
             continue;
@@ -10726,7 +10726,7 @@ export const makeHandlers = Effect.gen(function* () {
           // lost a tail Cloud's copy has (an OS crash), or whose rebuild stopped between Cloud's new epoch and the rewrite
           // (M-9). A Cloud from before epochs cannot say, so that chat is taken as moved, as it was.
           if (index.success.epoch === undefined) {
-            yield* markMovedAway(record, { computer_id: "caveman-cloud", kind: "caveman_cloud" });
+            yield* markMovedAway(record, { computer_id: "ferryman-cloud", kind: "caveman_cloud" });
             yield* endHold(sessionId);
           } else
             yield* moveLock(sessionId).withPermits(1)(
@@ -10768,7 +10768,7 @@ export const makeHandlers = Effect.gen(function* () {
           Effect.andThen(store.sql`DELETE FROM caveman_sp_kv WHERE key = ${copyKey(record.session.id)}`.pipe(Effect.orDie)),
           // Its summary left Cloud with it: once sync is on again, it is written whatever was sent before.
           Effect.andThen(Effect.sync(() => (leases.delete(record.session.id), summaries.forget(record.session.id)))),
-          Effect.catch((error) => Effect.logWarning(`copy: deleting the copy of ${record.session.id} in Caveman Cloud failed: ${error.message}`)),
+          Effect.catch((error) => Effect.logWarning(`copy: deleting the copy of ${record.session.id} in Ferryman Cloud failed: ${error.message}`)),
         );
       }
     });
@@ -11006,7 +11006,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (!swept) {
           swept = true;
           yield* sweepCopies;
-          if (syncing) yield* summaries.reconcile.pipe(Effect.catch((error) => Effect.sync(() => void (swept = false)).pipe(Effect.andThen(Effect.logWarning(`summaries: reconciling with Caveman Cloud failed: ${error.message}`)))));
+          if (syncing) yield* summaries.reconcile.pipe(Effect.catch((error) => Effect.sync(() => void (swept = false)).pipe(Effect.andThen(Effect.logWarning(`summaries: reconciling with Ferryman Cloud failed: ${error.message}`)))));
         } else if (syncing && placeMoved) {
           // What decides where chats can run changed on this Mac: the summaries that now say otherwise go.
           yield* summaries.reconcile.pipe(Effect.catch((error) => Effect.logWarning(`summaries: saying where chats can run now failed: ${error.message}`)));
@@ -11028,7 +11028,7 @@ export const makeHandlers = Effect.gen(function* () {
         // A lid move that did not land is made again once the lid is done closing (awake again, or it never slept).
         if (!recheck && !cloudLink.suspending && (yield* store.sql<{ key: string }>`SELECT key FROM caveman_sp_kv WHERE key LIKE 'moves:%:handoff' LIMIT 1`.pipe(Effect.orDie)).length > 0) recheck = true;
         if (recheck || unchecked.size > 0) recheck = !(yield* checkMovedAway(identity).pipe(Effect.orElseSucceed(() => false)));
-        // Caveman answers again: the chats the lease stop paused while it could not be reached carry on (decision 26).
+        // Ferryman answers again: the chats the lease stop paused while it could not be reached carry on (decision 26).
         if (!cloud && !recheck) yield* resumeOffline(identity);
         // Awake 30 s and Cloud reachable: the chats the lid moved come home (never while the lid is still closing).
         if (!cloud && !recheck && !cloudLink.suspending && Date.now() - awakeSince >= 30_000) yield* returnHome(identity, acting);
@@ -11086,15 +11086,15 @@ export const makeHandlers = Effect.gen(function* () {
   });
 
   /** ask.respond's work: the answer reaches the engine, a custom tool or a grill round. */
-  // What Cloud's data plane says about a chat's model requests, said in that chat; and the question before Caveman
-  // credits are spent, whose yes sends the person's last message again on the Caveman engine (connectionNotes.ts).
+  // What Cloud's data plane says about a chat's model requests, said in that chat; and the question before Ferryman
+  // credits are spent, whose yes sends the person's last message again on the Ferryman engine (connectionNotes.ts).
   const connectionNotes = yield* makeConnectionNotes({
     store,
     link: cloudLink,
     note,
     onCredits: (record, text, model) =>
       handlers["turn.submit"](
-        { request_id: `credits-${randomUUID()}`, session_id: record.session.id, kind: "followup", input: { text }, options: { engine: "caveman", model } },
+        { request_id: `credits-${randomUUID()}`, session_id: record.session.id, kind: "followup", input: { text }, options: { engine: "ferryman", model } },
         { connectionId: "" },
       ),
   });
@@ -11111,7 +11111,7 @@ export const makeHandlers = Effect.gen(function* () {
           Effect.as({}),
         );
       }
-      // The question before Caveman credits are spent (connectionNotes.ts) is the runtime's own ask too.
+      // The question before Ferryman credits are spent (connectionNotes.ts) is the runtime's own ask too.
       if (isCreditsAsk(p.ask_id)) {
         return yield* connectionNotes.respond(record, p.ask_id, p.response).pipe(
           Effect.mapError((error) => new ProtocolError({ reason: error.reason, message: error.message })),
@@ -11230,7 +11230,7 @@ export const makeHandlers = Effect.gen(function* () {
           if (toHere) return yield* pullHere(record, !cloud && p.device !== undefined ? { request_id: p.request_id, device: p.device, ...(p.stop ? { stop: p.stop } : {}) } : undefined);
           if (typeof p.to !== "object" || !("computer_id" in p.to)) return yield* fail("invalid_state", "this chat runs on another computer now");
           const identity = linkIdentity();
-          if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Remote control)");
+          if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Remote control)");
           const to = { computer_id: p.to.computer_id };
           const out = yield* cloudTry(() => moveSession(identity, cloudLink, record.session.id, { to, reason: "user" }));
           return { session: record.session, pending: out.pending };
@@ -11249,7 +11249,7 @@ export const makeHandlers = Effect.gen(function* () {
         const copy = yield* copyOf(record.session.id);
         const left = copy?.left ?? [];
         // Whether its engine's own session goes on there (decision 28): one it has, that its copies still carry, to a
-        // computer that resumes it. Where it lands matters only to a Claude Agent or Codex chat's (a Caveman chat's
+        // computer that resumes it. Where it lands matters only to a Claude Agent or Codex chat's (a Ferryman chat's
         // journal goes on anywhere), so only theirs asks Cloud more.
         const native = isNativeEngine(record.workspace.engine);
         const session = native
@@ -11291,7 +11291,7 @@ export const makeHandlers = Effect.gen(function* () {
         // it names waits on the held ref, to apply in git by hand.
         const unshown = heldNotShown({ paths: held.paths, files: yield* reviewHeld(worktree, held) });
         if (unshown !== undefined)
-          return yield* fail("invalid_state", `${unshown}, so they are not applied from here. To apply them, check them in git: git diff HEAD refs/caveman/held/${p.session_id}`);
+          return yield* fail("invalid_state", `${unshown}, so they are not applied from here. To apply them, check them in git: git diff HEAD refs/ferryman/held/${p.session_id}`);
         for (const file of held.paths) {
           const target = path.join(worktree, file);
           if (!target.startsWith(`${worktree}${path.sep}`)) continue;
@@ -11300,7 +11300,7 @@ export const makeHandlers = Effect.gen(function* () {
           if (there) yield* gitOrFail(git(driver, worktree, [...SAFE_GIT_CONFIG, "restore", `--source=${held.commit}`, "--worktree", "--", `:(literal)${file}`]));
         }
         yield* store.sql`DELETE FROM caveman_sp_kv WHERE key = ${heldKey(p.session_id)}`.pipe(Effect.orDie);
-        yield* git(driver, worktree, ["update-ref", "-d", `refs/caveman/held/${p.session_id}`]).pipe(Effect.ignore);
+        yield* git(driver, worktree, ["update-ref", "-d", `refs/ferryman/held/${p.session_id}`]).pipe(Effect.ignore);
         yield* note(record, "info", "Cloud's agent settings applied", held.paths.join(", "));
         return { paths: held.paths };
       }),
@@ -11380,8 +11380,8 @@ export const makeHandlers = Effect.gen(function* () {
 
   // ------------------------------------------------------------ builders
 
-  /** Engines Cloud's rows take (mailbox.go validEngine); another engine's lead registers as Caveman. */
-  const cloudEngine = (engine: string) => (engine === "caveman" || engine === "claude-agent" || engine === "codex" || engine.startsWith("acp:") ? engine : "caveman");
+  /** Engines Cloud's rows take (mailbox.go validEngine); another engine's lead registers as Ferryman. */
+  const cloudEngine = (engine: string) => (engine === "ferryman" || engine === "claude-agent" || engine === "codex" || engine.startsWith("acp:") ? engine : "ferryman");
   /**
    * A base a builder on this computer can start from: the branch here, else fetched through the git proxy, else the
    * checkout's HEAD (the lead's branch was never pushed: the builder says what it started from).
@@ -11490,7 +11490,7 @@ export const makeHandlers = Effect.gen(function* () {
     registerLead: (lead) =>
       Effect.gen(function* () {
         const identity = linkIdentity();
-        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first: builders on Cloud computers go through it.");
+        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first: builders on Cloud computers go through it.");
         const repo = yield* gitHubRepoOf(lead);
         if (repo === undefined) return yield* fail("invalid_state", "A builder on a Cloud computer clones the lead's repository from GitHub, and this chat's repository is not on GitHub.");
         const copied = yield* copyOf(lead.session.id);
@@ -11557,7 +11557,7 @@ export const makeHandlers = Effect.gen(function* () {
     fetchBranch: (lead, branch, into, at) =>
       Effect.gen(function* () {
         const worktree = at ?? lead.internal.worktreePath;
-        if (!worktree || !/^caveman\/[A-Za-z0-9._/-]+$/.test(branch)) return false;
+        if (!worktree || !/^ferryman\/[A-Za-z0-9._/-]+$/.test(branch)) return false;
         /** One fetch: undefined when the branch is here now, else why it is not. */
         const once = (
           tools !== undefined
@@ -11630,7 +11630,7 @@ export const makeHandlers = Effect.gen(function* () {
       }),
     refreshBranch: (_builder, branch) =>
       Effect.gen(function* () {
-        if (!cloud || !/^caveman\/[A-Za-z0-9._/-]+$/.test(branch)) return false;
+        if (!cloud || !/^ferryman\/[A-Za-z0-9._/-]+$/.test(branch)) return false;
         const root = cloud.workspaceRoot;
         if (tools !== undefined) return (yield* viaMirror(root, { push: false, source: `refs/heads/${branch}`, target: `refs/heads/${branch}` })).code === 0;
         return (yield* git(driver, root, ["fetch", "--quiet", "origin", `+refs/heads/${branch}:refs/heads/${branch}`], { ...(yield* remoteGit), allowNonZeroExit: true })).exitCode === 0;
@@ -11647,7 +11647,7 @@ export const makeHandlers = Effect.gen(function* () {
       ),
     note: (record, title, body) => note(record, "info", title, body).pipe(Effect.ignore),
     // The reset its engine named with the refusal (T3 keeps it on the turn's error; a session's own events carry it
-    // for the Caveman engine only).
+    // for the Ferryman engine only).
     planReset: (record) =>
       orchestrator.getThreadProjection(ThreadId.make(record.internal.threadId)).pipe(
         Effect.map((projection) => {
@@ -11719,16 +11719,16 @@ export const makeHandlers = Effect.gen(function* () {
     cloudWorkspaceOf: (record) =>
       Effect.gen(function* () {
         const identity = linkIdentity();
-        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Caveman first: mail to your other Macs goes through it.");
+        if (identity === undefined) return yield* fail("invalid_state", "Sign in to Ferryman first: mail to your other Macs goes through it.");
         // Nothing goes through Cloud from a chat while this Mac does not copy chats there: not one that synced before
         // either (m-l), and a chat that does not sync is not Cloud's to know (its title, repository, branches), never
         // registered on an agent's word alone.
         if (!(yield* syncOn))
-          return yield* fail("invalid_state", "Mail to your other Macs goes from a chat that copies to Caveman, and chats on this Mac don't: turn copying on to send it (Settings, Computers).");
+          return yield* fail("invalid_state", "Mail to your other Macs goes from a chat that copies to Ferryman, and chats on this Mac don't: turn copying on to send it (Settings, Computers).");
         const copied = yield* copyOf(record.session.id);
         if (copied?.workspaceId) return copied.workspaceId;
         if (!syncsHere(record))
-          return yield* fail("invalid_state", "Mail to your other Macs goes from a chat that copies to Caveman, and chats on this Mac don't: turn copying on to send it (Settings, Computers).");
+          return yield* fail("invalid_state", "Mail to your other Macs goes from a chat that copies to Ferryman, and chats on this Mac don't: turn copying on to send it (Settings, Computers).");
         const repo = yield* gitHubRepoOf(record);
         if (repo === undefined) return yield* fail("invalid_state", "Mail to your other Macs goes from a chat in a repository on GitHub.");
         const registered = yield* registerChat(identity, record, { title: record.workspace.title, repo, base_branch: record.workspace.base_ref, branch: record.workspace.branch, engine: cloudEngine(record.workspace.engine), follow: record.session.follow === true });
@@ -11917,7 +11917,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.suspend(() => {
           const identity = linkIdentity();
           return identity === undefined
-            ? Effect.fail(new Error("this computer is not linked to Caveman"))
+            ? Effect.fail(new Error("this computer is not linked to Ferryman"))
             : Effect.tryPromise({ try: () => cloudRuntimeCall(identity, cloudLink, "PUT", `workspaces/${encodeURIComponent(workspaceId)}/wake-at`, { at }), catch: (error) => error });
         }),
     });
@@ -11945,7 +11945,7 @@ export const makeHandlers = Effect.gen(function* () {
             ? yield* toolsIndex(tools, index).pipe(Effect.mapError((error) => new LifecycleError(error.message)))
             : yield* Effect.acquireRelease(
                 Effect.sync(() => {
-                  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-fs-diff-"));
+                  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-fs-diff-"));
                   const file = path.join(dir, "index");
                   const seeded = fs.existsSync(index);
                   if (seeded) {
@@ -11970,8 +11970,8 @@ export const makeHandlers = Effect.gen(function* () {
    * An archived chat's uncommitted work: its worktree goes, and what the agent and the person had not committed
    * (most of a chat's work) is kept as a commit on this hidden ref until workspace.restore puts it back.
    */
-  const archivedRef = (record: WorkspaceRecord) => `refs/caveman/archived/${record.workspace.id}`;
-  const ARCHIVE_AUTHOR = { GIT_AUTHOR_NAME: "Caveman Code", GIT_AUTHOR_EMAIL: "code@caveman.so", GIT_COMMITTER_NAME: "Caveman Code", GIT_COMMITTER_EMAIL: "code@caveman.so" };
+  const archivedRef = (record: WorkspaceRecord) => `refs/ferryman/archived/${record.workspace.id}`;
+  const ARCHIVE_AUTHOR = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "code@caveman.so", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "code@caveman.so" };
   /** Keeps it; answers what puts the ref back as it was, for an archive that does not go through after all. */
   const keepUncommitted = (record: WorkspaceRecord, worktree: string, repoPath: string = record.internal.repoPath ?? worktree) =>
     Effect.gen(function* () {
@@ -11990,7 +11990,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (same[0] === tree && same[1] === head) return nothing;
       }
       const parents = ["-p", head, ...(earlier === "" ? [] : ["-p", earlier])];
-      const commit = (yield* git(driver, worktree, ["commit-tree", tree, ...parents, "-m", "Caveman Code: uncommitted work when the chat was archived"], { env: ARCHIVE_AUTHOR })).stdout.trim();
+      const commit = (yield* git(driver, worktree, ["commit-tree", tree, ...parents, "-m", "Ferryman Code: uncommitted work when the chat was archived"], { env: ARCHIVE_AUTHOR })).stdout.trim();
       yield* git(driver, worktree, ["update-ref", ref, commit]);
       return git(driver, repoPath, earlier === "" ? ["update-ref", "-d", ref, commit] : ["update-ref", ref, earlier, commit]).pipe(Effect.ignore);
     }).pipe(
@@ -12287,7 +12287,7 @@ export const makeHandlers = Effect.gen(function* () {
   const automationHandlers = yield* makeAutomationHandlers({ store, launch: automationLaunch });
   // automation.runs, run_*, agent.run: runs of automation files (automationRuns.ts). A step starts like a new chat in
   // its project, with the project's permissions for new chats, except that it never stops to ask (nobody is there to answer).
-  // automation.apply, cloud_runs, agent.publish, agent.published: Caveman Cloud's automations and agents, as the person
+  // automation.apply, cloud_runs, agent.publish, agent.published: Ferryman Cloud's automations and agents, as the person
   // signed in here (automationCloud.ts).
   const automationCloudDeps = {
     cloud: <A,>(method: "GET" | "POST", path: string, body?: unknown) => cloudCall((identity) => cloudRuntimeCall<A>(identity, cloudLink, method, path, body)),
@@ -12345,7 +12345,7 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * Until the Chief's running turn (if any) takes input: a note sent now steers into it instead of starting another.
    * Also while a queued turn (a wake) is about to start with none running: a note sent in that gap would queue behind
-   * it, which the Caveman engine refuses for the person's own messages; once it starts, the note steers into it.
+   * it, which the Ferryman engine refuses for the person's own messages; once it starts, the note steers into it.
    */
   const steerable = (record: WorkspaceRecord) =>
     Effect.gen(function* () {
@@ -12362,12 +12362,12 @@ export const makeHandlers = Effect.gen(function* () {
         yield* Effect.sleep("50 millis");
       }
     });
-  const caveman = "caveman";
+  const ferryman = "ferryman";
   const CLAUDE_AGENT = "claude-agent";
   /** A Chief's run in any of these is under way: its session stays open. */
   const CHIEF_RUN_ACTIVE: ReadonlySet<string> = new Set(["preparing", "queued", "starting", "running", "waiting"]);
   const engineConnected = accounts.hasConnected.pipe(Effect.orElseSucceed(() => false));
-  const cavemanAuto = accounts.instanceOf(caveman, instanceForEngine(caveman)).pipe(Effect.map((instance) => ({ instanceId: ProviderInstanceId.make(instance), model: "auto" }) as ModelSelection));
+  const ferrymanAuto = accounts.instanceOf(ferryman, instanceForEngine(ferryman)).pipe(Effect.map((instance) => ({ instanceId: ProviderInstanceId.make(instance), model: "auto" }) as ModelSelection));
   /**
    * A Chief turn on a Claude Agent or Codex login: Auto inside that engine's models through the app's proxy when it
    * can route it, else (Auto picked or not) the engine's new-chat model, direct, and a pinned Auto stays pinned for
@@ -12379,7 +12379,7 @@ export const makeHandlers = Effect.gen(function* () {
       return yield* selectionFor(login.engine, yield* newChatDefaultModel(login.engine), {}, undefined, login.account_id);
     });
   /**
-   * What is connected, split as the Chief runs it: the Caveman engine's models (connected.ts), and every Claude Agent
+   * What is connected, split as the Chief runs it: the Ferryman engine's models (connected.ts), and every Claude Agent
    * and Codex login, each engine's active login first, with its models.
    */
   const chiefConnected = Effect.gen(function* () {
@@ -12391,10 +12391,10 @@ export const makeHandlers = Effect.gen(function* () {
   }).pipe(Effect.orElseSucceed(() => ({ connected: [] as ReadonlyArray<string>, logins: [] as Effect.Success<typeof accounts.chiefLogins> })));
   /** What a Chief with nothing picked, or a pick gone, runs on now (chiefModelChoice). */
   const chiefFallback = (choice: ReturnType<typeof chiefModelChoice>) =>
-    choice.choice === "login" && choice.login !== undefined ? loginSelection(choice.login, undefined) : cavemanAuto;
+    choice.choice === "login" && choice.login !== undefined ? loginSelection(choice.login, undefined) : ferrymanAuto;
   /**
  * What a Chief with this pick runs on now: the pick while that account is
-   * connected; else Auto on the Caveman engine's fast floor; else a plan login, then any login (chiefModelChoice).
+   * connected; else Auto on the Ferryman engine's fast floor; else a plan login, then any login (chiefModelChoice).
    * `dropped`: the pick gave way; the Chief (Chief.ts) puts its profile back on Auto and says so once.
    */
   const chiefSelection = (pick: ChiefModelPick | null) =>
@@ -12402,7 +12402,7 @@ export const makeHandlers = Effect.gen(function* () {
       const { connected, logins } = yield* chiefConnected;
       const choice = chiefModelChoice({ pick, connected, logins });
       if (choice.choice === "pick" && pick) {
-        const picked = yield* (choice.login === undefined ? selectionFor(caveman, pick.model, { effort: pick.effort }) : loginSelection(choice.login, pick.model, pick.effort)).pipe(
+        const picked = yield* (choice.login === undefined ? selectionFor(ferryman, pick.model, { effort: pick.effort }) : loginSelection(choice.login, pick.model, pick.effort)).pipe(
           Effect.orElseSucceed(() => undefined),
         );
         if (picked !== undefined) return { selection: picked, dropped: false };
@@ -12417,7 +12417,7 @@ export const makeHandlers = Effect.gen(function* () {
     attachmentsDir: config.attachmentsDir,
     computer: HERE,
     selection: chiefSelection,
-    // Capture only while this pick has nothing to run on (chiefModelChoice "none"): with nothing picked, no Caveman
+    // Capture only while this pick has nothing to run on (chiefModelChoice "none"): with nothing picked, no Ferryman
     // engine source and no Claude plan; a login on a paid key runs only the Chief that picked it.
     canThink: (pick) =>
       chiefConnected.pipe(Effect.map(({ connected, logins }) => chiefModelChoice({ pick, connected, logins }).choice !== "none")),
@@ -12563,13 +12563,13 @@ export const makeHandlers = Effect.gen(function* () {
   const chiefHost = yield* Effect.serviceOption(ChiefHost);
   if (Option.isSome(chiefHost)) yield* chiefHost.value.bind(chief.profile);
   /**
-   * A Chief's picker, from the same resolver as its selection: the Caveman engine's connected models, then each Claude
-   * Agent and Codex login's models, a section per login. Auto heads a section while Caveman can route its engine, as in
+   * A Chief's picker, from the same resolver as its selection: the Ferryman engine's connected models, then each Claude
+   * Agent and Codex login's models, a section per login. Auto heads a section while Ferryman can route its engine, as in
    * a chat's picker. Its pick is its profile's (chief/handlers.ts).
    */
   const chiefPicker = Effect.gen(function* () {
     const { connected, logins } = yield* chiefConnected;
-    const cavemanAuto = yield* Effect.promise(routerKey.offered);
+    const ferrymanAuto = yield* Effect.promise(routerKey.offered);
     const routes = new Map<string, boolean>();
     // Past one login of any kind, as engine.list lists them, the composer names each login's section (runner.ts
     // sectionOf), and a favorite names its section: these name their login then too.
@@ -12580,7 +12580,7 @@ export const makeHandlers = Effect.gen(function* () {
     }
     return {
       picker: [
-        ...(connected.length > 0 ? [{ engine: caveman, models: [...(cavemanAuto ? ["auto"] : []), ...connected] }] : []),
+        ...(connected.length > 0 ? [{ engine: ferryman, models: [...(ferrymanAuto ? ["auto"] : []), ...connected] }] : []),
         ...logins
           .filter((login) => login.models.length > 0)
           .map((login) => ({
@@ -12595,8 +12595,8 @@ export const makeHandlers = Effect.gen(function* () {
   /** The voice engines' keys, sealed in the runtime's secret store: calls and dictation share them. */
   const voiceKeys = Option.isNone(host) ? Effect.succeed({}) : readVoiceKeys().pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed(() => ({})));
   /**
-   * Caveman credits for calls and dictation when the person has no voice key of their own: Caveman Cloud relays
-   * Deepgram on Caveman's key and bills the minutes to them (Caveman Cloud the spec). The credits key kept here, or a
+   * Ferryman credits for calls and dictation when the person has no voice key of their own: Ferryman Cloud relays
+   * Deepgram on Ferryman's key and bills the minutes to them (Ferryman Cloud the spec). The credits key kept here, or a
    * Cloud computer's, read from Cloud only when a call or dictation starts (as web search on credits reads it);
    * `unavailable` while Cloud doesn't offer voice on them (voiceCreditsOffered).
    */
@@ -12627,7 +12627,7 @@ export const makeHandlers = Effect.gen(function* () {
     connect: (credential, setup) => baseVoiceEngine.connect(credential, setup).pipe(Effect.tapError(notOffered)),
     dictation: { connect: (credential, keyterms) => baseVoiceEngine.dictation.connect(credential, keyterms).pipe(Effect.tapError(notOffered)) },
   };
-  /** Calls with any Chief, one at a time (chief/voice/Call.ts), on Deepgram: the person's own key, else Caveman credits. */
+  /** Calls with any Chief, one at a time (chief/voice/Call.ts), on Deepgram: the person's own key, else Ferryman credits. */
   const voice = yield* makeVoice({
     engine: voiceEngine,
     store,
@@ -12683,7 +12683,7 @@ export const makeHandlers = Effect.gen(function* () {
     secretsAllowed,
   );
   /**
-   * A project's repos: in Caveman Cloud when signed in (its project found by
+   * A project's repos: in Ferryman Cloud when signed in (its project found by
    * the project's own repository, or made), else kept on this computer.
    */
   const editProjectRepos = (projectId: string, input: string, change: "add" | "remove") =>
@@ -12710,7 +12710,7 @@ export const makeHandlers = Effect.gen(function* () {
               ? new ProtocolError({ reason: "invalid_state", message: error.message })
               : error instanceof CloudError && error.status === 403
                 ? new ProtocolError({ reason: "forbidden", message: error.message })
-                : new ProtocolError({ reason: "internal", message: `Caveman did not save the project: ${(error as Error).message}` }),
+                : new ProtocolError({ reason: "internal", message: `Ferryman did not save the project: ${(error as Error).message}` }),
         });
         yield* registry.refreshCloud;
       } else {
@@ -12720,7 +12720,7 @@ export const makeHandlers = Effect.gen(function* () {
       return yield* projectView(row);
     });
   /**
-   * project.add_source: a repository (kept in the project's `repos` too, so in Caveman Cloud it is this project's
+   * project.add_source: a repository (kept in the project's `repos` too, so in Ferryman Cloud it is this project's
    * and no other's), a checkout on this computer (its repository, with where it sits here), or on a Mac a plain
    * folder. What this computer knows of it (its name, checkout and focus) is kept with the project's own settings.
    */
@@ -12891,7 +12891,7 @@ export const makeHandlers = Effect.gen(function* () {
       const here = yield* cloudTry(() => sessionsHere(identity, cloudLink));
       const row = here?.find((session) => session.session_id === record.session.id);
       if (row?.checkouts?.some((checkout) => checkout.repo.toLowerCase() === repo.toLowerCase())) return;
-      return yield* fail("invalid_state", `Add ${repo} to this chat in Caveman first: a Cloud computer reaches only the repositories its chats were given, and cannot widen that itself.`);
+      return yield* fail("invalid_state", `Add ${repo} to this chat in Ferryman first: a Cloud computer reaches only the repositories its chats were given, and cannot widen that itself.`);
     });
   /** workspace.add_source. */
   const addSource = (p: Params<"workspace.add_source">) =>
@@ -13022,7 +13022,7 @@ export const makeHandlers = Effect.gen(function* () {
   const githubHandlers = makeGitHubHandlers({
     login: Option.match(connectorsService, { onNone: () => Effect.fail(NO_GITHUB_TEXT), onSome: (c) => c.github }),
     connect: Option.match(connectorsService, {
-      onNone: () => fail("unsupported", "This runtime cannot connect GitHub to Caveman."),
+      onNone: () => fail("unsupported", "This runtime cannot connect GitHub to Ferryman."),
       onSome: (c) => c.connectGitHub.pipe(Effect.mapError((error) => cloudCallError(error, cloud !== undefined))),
     }),
     api: Option.getOrUndefined(gitHub),
@@ -13062,7 +13062,7 @@ export const makeHandlers = Effect.gen(function* () {
       createWorkspace({
         request_id: `setup:${randomUUID()}`,
         repo: { path: input.project.path },
-        engine: caveman,
+        engine: ferryman,
         title: input.title,
         task: { text: input.text },
         // Edits go through; a command on this Mac still asks: its builds run on Cloud computers.
@@ -13103,33 +13103,33 @@ export const makeHandlers = Effect.gen(function* () {
   );
 
   /**
-   * Add to repo: a pull request from a fresh branch off the default one, holding only .caveman/computer.toml, made
+   * Add to repo: a pull request from a fresh branch off the default one, holding only .ferryman/computer.toml, made
    * in a scratch worktree here with the person's own git and source-control sign-in. Nothing else is committed.
    */
   const setupPullRequest = (repoPath: string, text: string, update = false) =>
     Effect.gen(function* () {
-      if (tools !== undefined || Option.isNone(sourceControl)) return yield* fail("unsupported", "Add to repo opens a pull request from Caveman Code on your Mac.", { capability: "pull_requests" });
+      if (tools !== undefined || Option.isNone(sourceControl)) return yield* fail("unsupported", "Add to repo opens a pull request from Ferryman Code on your Mac.", { capability: "pull_requests" });
       const head = yield* git(driver, repoPath, ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"], { allowNonZeroExit: true }).pipe(Effect.orElseSucceed(() => ({ stdout: "" })));
       const base = head.stdout.trim().replace(/^origin\//, "") || "main";
-      const branch = `caveman/computer-setup-${randomUUID().slice(0, 6)}`;
+      const branch = `ferryman/computer-setup-${randomUUID().slice(0, 6)}`;
       const scratch = path.join(config.stateDir, "computer-setup", randomUUID());
       fs.mkdirSync(path.dirname(scratch), { recursive: true });
       const remote = yield* remoteGit;
       return yield* Effect.gen(function* () {
         yield* gitOrFail(git(driver, repoPath, ["fetch", "origin", `refs/heads/${base}`], remote));
         yield* gitOrFail(git(driver, repoPath, ["worktree", "add", "-b", branch, scratch, `origin/${base}`]));
-        fs.mkdirSync(path.join(scratch, ".caveman"), { recursive: true });
+        fs.mkdirSync(path.join(scratch, ".ferryman"), { recursive: true });
         fs.writeFileSync(path.join(scratch, CONFIG_PATH), text.endsWith("\n") ? text : `${text}\n`);
         yield* gitOrFail(git(driver, scratch, ["add", "--", CONFIG_PATH]));
         // The scratch checkout has none of the repo's installed tools its hooks may need; the pull request's own checks run.
-        yield* gitOrFail(git(driver, scratch, ["commit", "--no-verify", "-m", update ? "Update Cloud computer setup (.caveman/computer.toml)" : "Add Cloud computer setup (.caveman/computer.toml)", "--", CONFIG_PATH]));
+        yield* gitOrFail(git(driver, scratch, ["commit", "--no-verify", "-m", update ? "Update Cloud computer setup (.ferryman/computer.toml)" : "Add Cloud computer setup (.ferryman/computer.toml)", "--", CONFIG_PATH]));
         yield* gitOrFail(git(driver, scratch, ["push", "origin", `${branch}:${branch}`], remote));
         const provider = yield* sourceControl.value.resolve({ cwd: scratch }).pipe(Effect.mapError((error) => new ProtocolError({ reason: "unsupported", message: error.message })));
         const bodyFile = path.join(config.stateDir, `pr-body-${randomUUID()}.md`);
         // An update is the setup chat's fix the person chose to open, for a branch that owns its file.
         const body = update
-          ? "Caveman's setup chat changed how Cloud computers set up this repo, and a Cloud test build passed with it; it only changes `.caveman/computer.toml`."
-          : "How Cloud computers set up this repo. Caveman drafted it and a Cloud build proved it; it only adds `.caveman/computer.toml`.";
+          ? "Ferryman's setup chat changed how Cloud computers set up this repo, and a Cloud test build passed with it; it only changes `.ferryman/computer.toml`."
+          : "How Cloud computers set up this repo. Ferryman drafted it and a Cloud build proved it; it only adds `.ferryman/computer.toml`.";
         fs.writeFileSync(bodyFile, (yield* getSettings).git_co_author !== true ? body : withPrFooter(body), { mode: 0o600 });
         yield* provider
           .createChangeRequest({ cwd: scratch, baseRefName: base, headSelector: branch, title: update ? "Update Cloud computer setup" : "Add Cloud computer setup", bodyFile })
@@ -13145,7 +13145,7 @@ export const makeHandlers = Effect.gen(function* () {
       }).pipe(Effect.ensuring(gitOrFail(driver.removeWorktree({ cwd: repoPath, path: scratch, force: true })).pipe(Effect.ignore)));
     });
 
-  /** The person's settings on every computer (cloudLink/personSettings.ts, Caveman Cloud the spec): taken through settings.set. */
+  /** The person's settings on every computer (cloudLink/personSettings.ts, Ferryman Cloud the spec): taken through settings.set. */
   const settingsSync = makeSettingsSync({
     identity: linkIdentity,
     link: cloudLink,
@@ -13458,7 +13458,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * Each agent's chats reach Relay through one adapter (relay/chatSources.ts, docs/chat-system.md): `list` says what
+   * Each agent's chats reach Ferryman through one adapter (relay/chatSources.ts, docs/chat-system.md): `list` says what
    * sessions the agent has in a folder, `load` reads one as the chat it becomes. Adapters are read-only on the agent's
    * side and answer their own failures (an unreadable source is `available: false`, never an error for the others).
    */
@@ -13535,7 +13535,7 @@ export const makeHandlers = Effect.gen(function* () {
       }),
   });
 
-  /** OpenCode's adapter: its own CLI lists and exports (Relay's own chats run it in worktrees, so the folder filter leaves them out). */
+  /** OpenCode's adapter: its own CLI lists and exports (Ferryman's own chats run it in worktrees, so the folder filter leaves them out). */
   const openCodeAdapter = {
     source: "opencode" as const,
     list: (root: string) =>
@@ -13634,7 +13634,7 @@ export const makeHandlers = Effect.gen(function* () {
         const problem = "A Cloud computer has none of your own coding agents' sessions.";
         return { sources: CHAT_SOURCES.map((source) => chatImportEntry(source, [], problem)) };
       }
-      // Chats Relay already holds: imported from Claude Code or Codex by their session id, or owned by a provider thread.
+      // Chats Ferryman already holds: imported from Claude Code or Codex by their session id, or owned by a provider thread.
       yield* Effect.logInfo(`import scan: started for ${root}`);
       const records = yield* store.listWorkspaces();
       yield* Effect.logInfo(`import scan: ${records.length} chats held`);
@@ -14053,7 +14053,7 @@ export const makeHandlers = Effect.gen(function* () {
         // An archived workspace comes back through workspace.restore, which also brings back its project.
         if (record.workspace.status === "archived") return yield* fail("invalid_state", "the workspace is archived; restore it first");
         let worktree = record.internal.worktreePath;
-        const ref = `refs/caveman/sessions/${record.session.id}`;
+        const ref = `refs/ferryman/sessions/${record.session.id}`;
         if (severalSources(record) && (!worktree || !fs.existsSync(worktree))) {
           return yield* fail("invalid_state", "This chat's folder is gone from this computer. Archive the chat, then restore it: its checkouts are made again from its branches.");
         }
@@ -14274,8 +14274,8 @@ export const makeHandlers = Effect.gen(function* () {
           return yield* withWorkspaceLease(
             path.resolve(worktree),
             Effect.gen(function* () {
-              const kept = `refs/caveman/restores/${record.session.id}/${p.request_id.replace(/[^A-Za-z0-9._-]/g, "-")}`;
-              const { commit: wip } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, kept, `caveman: before restoring session ${record.session.id} to turn ${turnId}`));
+              const kept = `refs/ferryman/restores/${record.session.id}/${p.request_id.replace(/[^A-Za-z0-9._-]/g, "-")}`;
+              const { commit: wip } = yield* gitOrFail(snapshotWorkInProgress(driver, worktree, kept, `ferryman: before restoring session ${record.session.id} to turn ${turnId}`));
               const dirty = (yield* gitOrFail(git(driver, worktree, ["rev-parse", `${ref}^{tree}`, `${wip}^{tree}`]))).stdout.trim().split("\n");
               // Every turn of the thread here ran after the chat came, so after that turn.
               const later = projection.runs.filter((r) => r.status !== "rolled_back" && r.status !== "cancelled");
@@ -14337,7 +14337,7 @@ export const makeHandlers = Effect.gen(function* () {
         const wips = new Map<string, string>();
         let changedSince = false;
         for (const checkout of gitCheckoutsOf(record)) {
-          const { commit } = yield* gitOrFail(snapshotWorkInProgress(driver, checkout.worktreePath, `refs/caveman/restores/${record.session.id}/${p.request_id.replace(/[^A-Za-z0-9._-]/g, "-")}`, `caveman: before restoring session ${record.session.id} to turn ${turnId}`));
+          const { commit } = yield* gitOrFail(snapshotWorkInProgress(driver, checkout.worktreePath, `refs/ferryman/restores/${record.session.id}/${p.request_id.replace(/[^A-Za-z0-9._-]/g, "-")}`, `ferryman: before restoring session ${record.session.id} to turn ${turnId}`));
           wips.set(checkout.name, commit);
           // A source that joined after that turn holds no checkpoint of it: it is as changed as can be.
           const trees = (yield* gitOrFail(git(driver, checkout.worktreePath, ["rev-parse", `${checkpoint.ref}^{tree}`, `${commit}^{tree}`], several ? { allowNonZeroExit: true } : {}))).stdout.trim().split("\n");
@@ -14735,7 +14735,7 @@ export const makeHandlers = Effect.gen(function* () {
           return yield* fail("invalid_state", `${p.path} changed since it was read`);
         }
         // Whole or not at all: a reader (or the agent) never sees half a file.
-        const temp = `${file}.caveman-${randomUUID().slice(0, 8)}`;
+        const temp = `${file}.ferryman-${randomUUID().slice(0, 8)}`;
         fs.writeFileSync(temp, bytes, { mode: fs.statSync(file).mode });
         fs.renameSync(temp, file);
         return { path: p.path, size: bytes.length };
@@ -15019,7 +15019,7 @@ export const makeHandlers = Effect.gen(function* () {
     "device.pair.start": () => fail("internal", "device.pair.start is served by the connection"),
     // The direct path (DESIGN S14) is answered by the Cloud link on a laptop's relayed streams, after device approval
     // (cloudLink/direct.ts); whatever reaches the server here is a Cloud computer, a local client or a direct channel.
-    "direct.offer": () => fail("unsupported", "Only a laptop's runtime offers a direct connection, through Caveman, to a device it allowed.", { capability: "direct" }),
+    "direct.offer": () => fail("unsupported", "Only a laptop's runtime offers a direct connection, through Ferryman, to a device it allowed.", { capability: "direct" }),
     "direct.candidate": () => fail("unsupported", "This connection has no direct attempt.", { capability: "direct" }),
 
     "mail.task": (p) => rejectSecretInput(projectSecrets, p.body).pipe(Effect.andThen(recordBySession(p.session_id)), Effect.flatMap((from) => sendMail(from, "task", p))),
@@ -15156,8 +15156,8 @@ export const makeHandlers = Effect.gen(function* () {
         for (const id of ids) {
           if (accounts.folded(id)) continue;
           const engine = engineIdForInstance(id);
-          // Relay: Caveman's own engine runs on Caveman Cloud credits; Relay only lists the agents you already have.
-          if (engine === "caveman") continue;
+          // Ferryman: Ferryman's own engine runs on Ferryman Cloud credits; Ferryman only lists the agents you already have.
+          if (engine === "ferryman") continue;
           const caps = yield* capabilitiesOf(engine);
           // Codex: the active account's snapshot (state, version, models).
           const shown = yield* accounts.instanceOf(engine, id);
@@ -15174,15 +15174,15 @@ export const makeHandlers = Effect.gen(function* () {
           const everywhere = yield* accounts.everywhereOf(engine);
           // A sign-in of the engine's plan that is open on this computer now, and the call that started it.
           const connecting = accounts.connectingOf(engine);
-          // Auto heads the list while the Caveman router can take this engine, and is then its default_model.
-          const cavemanRouting = engine === "caveman" && (yield* Effect.promise(routerKey.offered));
-          const auto = engine === "caveman"
-            ? cavemanRouting ? [{ id: "auto", label: "Auto", efforts: [], description: "Caveman picks the model and effort" }] : []
+          // Auto heads the list while the Ferryman router can take this engine, and is then its default_model.
+          const ferrymanRouting = engine === "ferryman" && (yield* Effect.promise(routerKey.offered));
+          const auto = engine === "ferryman"
+            ? ferrymanRouting ? [{ id: "auto", label: "Auto", efforts: [], description: "Ferryman picks the model and effort" }] : []
             : (yield* autoRefusal(engine)) === undefined ? [ROUTER_MODEL_ENTRY] : [];
           const defaultModel = yield* newChatDefaultModel(engine).pipe(Effect.orElseSucceed(() => undefined));
           engines.push({
             id: engine as EngineDescriptor["id"],
-            label: engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : engine === "caveman" ? "Caveman" : (provider?.displayName ?? id),
+            label: engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : engine === "ferryman" ? "Ferryman" : (provider?.displayName ?? id),
             capabilities: {
               structured: true,
               fork: caps?.threads.canForkFromTurn ?? false,
@@ -15202,7 +15202,7 @@ export const makeHandlers = Effect.gen(function* () {
               restore: caps ? caps.threads.canRollbackThread && caps.threads.canForkFromTurn && caps.checkpointing.appCanCheckpointFilesystem : false,
               native_goal: NATIVE_GOAL_ENGINES.has(engine),
               compact: COMPACT_ENGINES.has(engine),
-              // Claude Agent and Codex go through the app's caveman-proxy (EngineEgress); a harness says
+              // Claude Agent and Codex go through the app's ferryman-proxy (EngineEgress); a harness says
               // whether its active account can (its version, its settings, the scrub being up).
               ...(engine === "claude-agent" || engine === "codex"
                 ? { proxy: true }
@@ -15210,9 +15210,9 @@ export const makeHandlers = Effect.gen(function* () {
                   ? { proxy: yield* accounts.proxies(engine, shown) }
                   : {}),
             },
-            // caveman v4 adds caveman-auto to Codex's own list: Auto appears once, the runtime's entry, first.
+            // ferryman v4 adds ferryman-auto to Codex's own list: Auto appears once, the runtime's entry, first.
             // With the current models its installed CLI is too old for, in their place, saying what they need (engineUpdates.ts).
-            models: [...auto, ...withModelsNeedingUpdate((provider?.models ?? []).filter((model) => !isRouterModel(model.slug) && !(engine === "caveman" && model.slug === "auto")).map((model) => {
+            models: [...auto, ...withModelsNeedingUpdate((provider?.models ?? []).filter((model) => !isRouterModel(model.slug) && !(engine === "ferryman" && model.slug === "auto")).map((model) => {
               const effort = effortDescriptor(model);
               const defaultEffort = effort?.options.find((o) => o.isDefault)?.id ?? effort?.currentValue;
               const { speeds, defaultSpeed } = speedsOf(model.capabilities?.optionDescriptors);
@@ -15324,9 +15324,9 @@ export const makeHandlers = Effect.gen(function* () {
             )
           : [];
         const types = yield* Effect.promise(() => listAgentTypes({ projectRoot: project?.workspaceRoot, home, pluginAgentFiles }));
-        // A project agent's file, repo-relative, for the page to open (K18); the loader reads .caveman/agents first.
+        // A project agent's file, repo-relative, for the page to open (K18); the loader reads .ferryman/agents first.
         const fileOf = (name: string) =>
-          project === undefined ? undefined : [".caveman/agents", ".claude/agents"].map((dir) => `${dir}/${name}.md`).find((rel) => fs.existsSync(path.join(project.workspaceRoot, rel)));
+          project === undefined ? undefined : [".ferryman/agents", ".claude/agents"].map((dir) => `${dir}/${name}.md`).find((rel) => fs.existsSync(path.join(project.workspaceRoot, rel)));
         return {
           types: types.map((t) => ({
             name: t.name,
@@ -15334,7 +15334,7 @@ export const makeHandlers = Effect.gen(function* () {
             source: t.source,
             ...(t.model ? { model: t.model } : {}),
             ...(t.tools ? { tools: [...t.tools] } : {}),
-            // The loader keeps only engine ids it knows (caveman, claude-agent, ..., acp:<id>).
+            // The loader keeps only engine ids it knows (ferryman, claude-agent, ..., acp:<id>).
             ...(t.engine ? { engine: t.engine as EngineId } : {}),
             ...(t.decides ? { decides: [...t.decides] } : {}),
             ...(t.source === "project" && fileOf(t.name) !== undefined ? { path: fileOf(t.name)! } : {}),
@@ -15346,7 +15346,7 @@ export const makeHandlers = Effect.gen(function* () {
       Effect.gen(function* () {
         const pin = pinnedCloud();
         if (pin && p.settings.cloud_url !== undefined && originOrRaw(p.settings.cloud_url) !== pin.cloudUrl) {
-          return yield* fail("forbidden", `Your organization set this computer's Caveman server to ${pin.cloudUrl} (CAVEMAN_CLOUD_URL).`);
+          return yield* fail("forbidden", `Your organization set this computer's Ferryman server to ${pin.cloudUrl} (FERRYMAN_CLOUD_URL).`);
         }
         const current = yield* getSettings;
         const {
@@ -15518,7 +15518,7 @@ export const makeHandlers = Effect.gen(function* () {
  // The default engine and the model Settings > General names for its new chats are upstream defaultModelSelection.
         // Only one the person set: a resolved default (Auto) would freeze the router's state of this moment.
         const configured = next.engines[next.default_engine]?.model;
-        const model = configured && !isRouterModel(configured) && !(next.default_engine === "caveman" && configured === "auto") ? configured : undefined;
+        const model = configured && !isRouterModel(configured) && !(next.default_engine === "ferryman" && configured === "auto") ? configured : undefined;
         if (Option.isSome(serverSettings) && model) {
           yield* serverSettings.value
             .updateSettings({ defaultModelSelection: { instanceId: ProviderInstanceId.make(instanceForEngine(next.default_engine)), model } } as never)
@@ -15607,12 +15607,12 @@ export const makeHandlers = Effect.gen(function* () {
           (Option.isSome(host)
             ? {
                 write: (input: { transcript: string; name?: string; note?: string }) =>
-                  cavemanSideText({ instanceId: ProviderInstanceId.make("caveman"), instructions: SKILL_INSTRUCTIONS, prompt: skillPrompt(input), cwd: record.internal.worktreePath ?? config.stateDir }).pipe(
+                  ferrymanSideText({ instanceId: ProviderInstanceId.make("ferryman"), instructions: SKILL_INSTRUCTIONS, prompt: skillPrompt(input), cwd: record.internal.worktreePath ?? config.stateDir }).pipe(
                     Effect.provideService(ProviderHost.ProviderHost, host.value),
                   ),
               }
             : undefined);
-        if (!writer) return yield* fail("engine_unavailable", "Record a skill needs the Caveman engine with an API key");
+        if (!writer) return yield* fail("engine_unavailable", "Record a skill needs the Ferryman engine with an API key");
         const written = yield* writer
           .write({ transcript, ...(p.name ? { name: p.name } : {}), ...(p.note ? { note: p.note } : {}) })
           .pipe(Effect.mapError((error) => new ProtocolError({ reason: "engine_unavailable", message: error.message })));
@@ -15782,8 +15782,8 @@ export const makeHandlers = Effect.gen(function* () {
       Effect.gen(function* () {
         if ((p.path === undefined) === (p.url === undefined)) return yield* fail("invalid_params", "give exactly one of path or url");
         const { root: repoPath } = yield* resolveFolder(p.url !== undefined ? { url: p.url } : { path: folderOfPath(p.path ?? "") });
-        // Caveman's own worktrees come and go with their workspaces.
-        if (fs.existsSync(config.worktreesDir) && containedPath(config.worktreesDir, repoPath) !== undefined) return yield* fail("invalid_params", `${p.path} is a Caveman Code worktree, not a repository to add`);
+        // Ferryman's own worktrees come and go with their workspaces.
+        if (fs.existsSync(config.worktreesDir) && containedPath(config.worktreesDir, repoPath) !== undefined) return yield* fail("invalid_params", `${p.path} is a Ferryman Code worktree, not a repository to add`);
         const row = yield* projectLane.withPermits(1)(ensureProject(projectIdFor(repoPath), repoPath, path.basename(repoPath), p.name));
         yield* rediscover;
         return yield* projectView(row);
@@ -15984,17 +15984,17 @@ export const makeHandlers = Effect.gen(function* () {
         const scrubber = yield* projectSecrets.scrubber;
         const event = rows[0] ? scrubber.scrubDeep(JSON.parse(rows[0].event) as Extract<SessionEvent, { type: "message.done" }>) : undefined;
         if (!event || event.payload.role !== "assistant") return yield* fail("not_found", `no assistant message ${p.item_id}`);
-        if (rewriter === undefined) return yield* fail("engine_unavailable", "no cheap model is configured for the Caveman version");
+        if (rewriter === undefined) return yield* fail("engine_unavailable", "no cheap model is configured for the Ferryman version");
         const key = `${record.session.id}\0${p.item_id}\0${createHash("sha256").update(event.payload.text).digest("hex")}`;
-        const kept = cavemanVersions.get(key);
+        const kept = ferrymanVersions.get(key);
         if (kept !== undefined) return { text: kept };
         const { text, usage } = yield* rewriter.rewrite(event.payload.text).pipe(
           Effect.mapError((error) => new ProtocolError({ reason: "engine_unavailable", message: error.message })),
         );
         yield* recordSpend(record, usage);
         // The 200 newest; a rewrite is a few hundred words.
-        cavemanVersions.set(key, text);
-        if (cavemanVersions.size > 200) cavemanVersions.delete(cavemanVersions.keys().next().value!);
+        ferrymanVersions.set(key, text);
+        if (ferrymanVersions.size > 200) ferrymanVersions.delete(ferrymanVersions.keys().next().value!);
         return { text };
       }),
     // Anonymous turn facts for the desktop app's own telemetry: never for a device through Cloud or an outside agent.
@@ -16228,7 +16228,7 @@ export const makeHandlers = Effect.gen(function* () {
               Effect.suspend(() => {
                 const identity = linkIdentity();
                 return identity === undefined
-                  ? Effect.fail(new Error("this computer is not linked to Caveman"))
+                  ? Effect.fail(new Error("this computer is not linked to Ferryman"))
                   : Effect.tryPromise({ try: () => cloudRuntimeCall<A>(identity, cloudLink, method, route, body), catch: (error) => error });
               }),
             registry: Effect.promise(() => registryAgents({ home: os.homedir() })),
@@ -16253,7 +16253,7 @@ export const makeHandlers = Effect.gen(function* () {
                     // Only the proxy's own `remote:` lines: the token travels in a header git never prints.
                     return pushed.stderr.split("\n").filter((line) => line.startsWith("remote: ")).map((line) => line.slice(8)).join(" ").trim();
                   });
-                const refused = (said: string) => Effect.fail({ message: `Caveman's git proxy refused the push${said ? `: ${said}` : ""}` });
+                const refused = (said: string) => Effect.fail({ message: `Ferryman's git proxy refused the push${said ? `: ${said}` : ""}` });
                 const said = yield* pushTo(ref);
                 if (said === undefined) return branch;
                 if (!said.includes("may only fast-forward it")) return yield* refused(said);

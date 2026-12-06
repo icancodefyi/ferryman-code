@@ -227,7 +227,7 @@ export const layer: Layer.Layer<
             });
 
       const { worktreePath, branch } = context.thread;
-      // Ours: a Caveman Code workspace's worktree comes and goes with archive and restore, never here
+      // Ours: a Ferryman Code workspace's worktree comes and goes with archive and restore, never here
       // (a checkout here would hold the branch restore needs). Others are recreated only where the
       // runtime would have made them, as turn start does.
       if (

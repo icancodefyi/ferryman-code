@@ -1,6 +1,6 @@
-// A warm Cloud computer's identity, taken by the runtime itself while it waits for its claim (Caveman Cloud the spec,
+// A warm Cloud computer's identity, taken by the runtime itself while it waits for its claim (Ferryman Cloud the spec,
 // kind reviews K6, K10). The computers service made the pod before it belonged to any computer, with a bootstrap
-// file of its own in its link Secret (CAVEMAN_RUNTIME_LINK_BOOTSTRAP): Cloud's origin, a random token and an X25519
+// file of its own in its link Secret (FERRYMAN_RUNTIME_LINK_BOOTSTRAP): Cloud's origin, a random token and an X25519
 // private key. This long-polls Cloud's bootstrap route with the token. At the claim the computers service seals the
 // computer's identity to the pod's public key and Cloud answers at once; only this pod's key opens it. kubelet's copy
 // of the pod's Secret, beside the bootstrap file, is the fallback: whichever is whole first goes into the link dir,
@@ -12,8 +12,8 @@ import * as path from "node:path";
 
 import { KEY_FILE, RECORD_FILE } from "./identity.ts";
 
-/** HKDF info and AES-GCM additional data of the sealed format (Caveman Cloud Sandboxes). */
-export const SEAL_INFO = "caveman computer bootstrap v1";
+/** HKDF info and AES-GCM additional data of the sealed format (Ferryman Cloud Sandboxes). */
+export const SEAL_INFO = "ferryman computer bootstrap v1";
 
 const IDENTITY = [KEY_FILE, RECORD_FILE] as const;
 type Files = Record<(typeof IDENTITY)[number], Buffer>;

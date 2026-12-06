@@ -90,7 +90,7 @@ describe("a lead's builders' one result", () => {
 
   it("is what the chat shows for the message the runtime wrote, never the instructions the agent was given", () => {
     const text =
-      "[Caveman Code] Your builders have finished. Review the merged branch and open a pull request.";
+      "[Ferryman Code] Your builders have finished. Review the merged branch and open a pull request.";
     expect(
       generatedLine({ text, generated: { shown: "Builders finished" }, builders_result: result() }),
     ).toBe("28 of 30 merged · 2 left out · PR #128");
@@ -148,10 +148,10 @@ describe("a message the runtime wrote for the agent", () => {
     );
     expect(
       generatedLine({
-        text: "[Caveman Code] Your builders have finished. 28 of 30 builders merged. Pull request: https://github.com/acme/app/pull/128",
+        text: "[Ferryman Code] Your builders have finished. 28 of 30 builders merged. Pull request: https://github.com/acme/app/pull/128",
       }),
     ).toBe("28 of 30 merged · 2 left out · PR #128");
-    expect(generatedLine({ text: "[Caveman Code] Your builders have finished." })).toBe(
+    expect(generatedLine({ text: "[Ferryman Code] Your builders have finished." })).toBe(
       "Agents finished",
     );
   });

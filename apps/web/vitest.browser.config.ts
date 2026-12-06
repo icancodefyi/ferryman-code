@@ -36,7 +36,7 @@ export default defineConfig({
       commands: {
         // Proof screenshots stay outside the checkout, including when the app runs in Vitest's iframe.
         saveProof: async ({ frame }, name: string) => {
-          const folder = join(tmpdir(), "caveman-browser-proof");
+          const folder = join(tmpdir(), "ferryman-browser-proof");
           await mkdir(folder, { recursive: true });
           const path = join(folder, `${name.replace(/[^a-z0-9-]/gi, "-")}.png`);
           await (await frame()).locator("body").screenshot({ path });

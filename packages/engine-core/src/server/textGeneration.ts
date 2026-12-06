@@ -156,7 +156,7 @@ export interface ReviewGuideGenerationInput {
 }
 
 /**
- * A problem report the person is about to send Caveman (docs/). Everything here is
+ * A problem report the person is about to send Ferryman (docs/). Everything here is
  * already redacted on this computer; the model only reads it and writes the description.
  */
 export interface BugReportGenerationInput {

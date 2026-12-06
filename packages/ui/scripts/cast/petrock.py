@@ -1,11 +1,11 @@
-"""The pet rock: the most caveman pet there is. A round grey stone, flat on
+"""The pet rock: the most ferryman pet there is. A round grey stone, flat on
 the bottom, two tall eyes, pink cheeks and a small mouth turned to our left,
 and a moss sprout on top whose bud is the green bead. No limbs: it hops,
 wobbles and squashes. Rock ramp (rock-light lit edge, rock, rock-mid shade,
 rock-dark underside), the moss in teal, the cheeks pink; no skin letters, so a
 skin tone never touches it."""
 from pixelgrid import at, dots, fx, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'Y': 'teal', 'y': 'teal-light', 'u': 'teal-shade', 'c': 'pink'}
 LID = 'm'

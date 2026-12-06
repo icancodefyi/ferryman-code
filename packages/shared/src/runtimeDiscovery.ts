@@ -1,6 +1,6 @@
-// The live Caveman Code runtime that owns a home, from what it publishes once
+// The live Ferryman Code runtime that owns a home, from what it publishes once
 // it serves: <home>/userdata/server-runtime.json {pid, origin, startedAt} and
-// the 0600 session-protocol.token beside it. `caveman code` and the desktop
+// the 0600 session-protocol.token beside it. `ferryman code` and the desktop
 // app (when its own runtime exits 78) read it. Plain Node: the desktop main
 // process bundles it without Effect.
 import { execFileSync } from "node:child_process";

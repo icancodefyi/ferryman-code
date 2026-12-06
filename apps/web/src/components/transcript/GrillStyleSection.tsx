@@ -195,7 +195,7 @@ function SampleConversation() {
   };
   return (
     <Demo label="A whole grill (answer Round 2, then Build it)" action={answers ? () => { setAnswers(null); setBuilt(false); setRun(run + 1); } : undefined}>
-      <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={answer} cavemanVersion={null} workspaceId="style-grill-convo" onBuild={() => setBuilt(true)} />
+      <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} workspaceId="style-grill-convo" onBuild={() => setBuilt(true)} />
     </Demo>
   );
 }
@@ -230,13 +230,13 @@ export function GrillStyleSection() {
       <div className="mt-5 flex flex-col gap-8">
         <SampleConversation />
         <Demo label={answers ? "A round, answered here (Reset to ask again)" : "A round, waiting"} action={answers ? () => setAnswers(null) : undefined}>
-          <Transcript items={[ASKED, round(answers)]} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={answer} cavemanVersion={null} />
+          <Transcript items={[ASKED, round(answers)]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} />
         </Demo>
         <Demo label="The same round, answered">
-          <Transcript items={[round(ANSWERS)]} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={noop} cavemanVersion={null} />
+          <Transcript items={[round(ANSWERS)]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} />
         </Demo>
         <Demo label="Finished: the decisions doc and Build it">
-          <Transcript items={[FINISHED]} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={noop} cavemanVersion={null} workspaceId="style-grill" onBuild={noop} />
+          <Transcript items={[FINISHED]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId="style-grill" onBuild={noop} />
         </Demo>
         <Demo label="The composer, Grill on">
           <RuntimeFixture value={withEngine}>

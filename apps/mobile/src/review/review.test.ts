@@ -109,7 +109,7 @@ describe("the writer on the phone", () => {
 });
 
 describe("asking", () => {
-  const [repo, branch] = "caveman-code@chief-push".split("@") as [string, string];
+  const [repo, branch] = "ferryman-code@chief-push".split("@") as [string, string];
   const written = reviewedAt(repo, branch)!;
   const review = { result: { guide: written.guide, running: false }, files: new Map(written.files.map((f) => [f.path, f])), threads: [], reviews: [] };
 

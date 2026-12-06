@@ -358,8 +358,8 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
           source: { kind: "system" },
           outcome: "updated",
           summary: note.settled
-            ? "Caveman Code restarted and stopped background work"
-            : "Caveman Code restarted and resumed this turn",
+            ? "Ferryman Code restarted and stopped background work"
+            : "Ferryman Code restarted and resumed this turn",
           detail: text,
         },
         attachments: [],

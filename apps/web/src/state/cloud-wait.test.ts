@@ -57,7 +57,7 @@ const START: Omit<PendingStart, "from_link"> = {
   computer_id: "c-web",
   workspace_id: "w1",
   repo: "acme/web",
-  engine: "caveman",
+  engine: "ferryman",
   task: "Fix the login page",
 };
 
@@ -141,7 +141,7 @@ test("a window that waits for nothing asks Cloud nothing", async () => {
 test("a start that came in a link waits for the person's Start before the window goes to its computer; Discard goes back", async () => {
   const w = world([box("rt-web", "c-web")]);
   chooseRuntime(w.local, null);
-  w.session.setItem("caveman.cloud.start", JSON.stringify({ ...START, from_link: true }));
+  w.session.setItem("ferryman.cloud.start", JSON.stringify({ ...START, from_link: true }));
   w.wait.start();
   await until(() => w.wait.get().linked !== null);
   // Its computer is up, and nothing connected to it: anyone can send a link.
@@ -156,7 +156,7 @@ test("a start that came in a link waits for the person's Start before the window
   w.wait.stop();
 
   const other = world([box("rt-web", "c-web")]);
-  other.session.setItem("caveman.cloud.start", JSON.stringify({ ...START, from_link: true }));
+  other.session.setItem("ferryman.cloud.start", JSON.stringify({ ...START, from_link: true }));
   other.wait.start();
   await until(() => other.wait.get().linked !== null);
   expect(other.wait.discard()).toMatchObject({ task: "Fix the login page" });

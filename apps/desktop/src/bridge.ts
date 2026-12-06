@@ -1,10 +1,10 @@
-// The one description of `window.cavemanDesktop`: what the desktop shell's preload (src/preload.ts) exposes to the page.
-// preload.ts builds its object `satisfies CavemanDesktop`, and apps/web types its `window.cavemanDesktop` with it, so
+// The one description of `window.ferrymanDesktop`: what the desktop shell's preload (src/preload.ts) exposes to the page.
+// preload.ts builds its object `satisfies FerrymanDesktop`, and apps/web types its `window.ferrymanDesktop` with it, so
 // the two cannot drift. Types only, with no Electron or Node imports: the web client imports it as `import type`
 // (package.json "exports" ./bridge), and nothing here may reach a bundle.
 //
 // Every member is always present in the desktop app. Only `notch` is absent (a Mac's only). The page's own browser has no
-// `window.cavemanDesktop` at all, so code checks the bridge, not its members.
+// `window.ferrymanDesktop` at all, so code checks the bridge, not its members.
 
 import type { BugReportPrepared, BugReportRecord } from "@ferryman/session-protocol";
 import type { DevicePublicKey } from "@ferryman/session-protocol/devices";
@@ -40,7 +40,7 @@ export interface UpdateState {
   readonly notApplied?: string | null;
 }
 
-/** The runtime `caveman-code` started in a terminal, which the app uses but never stops; null when it uses its own. */
+/** The runtime `ferryman-code` started in a terminal, which the app uses but never stops; null when it uses its own. */
 export interface AttachedRuntime {
   readonly pid: number;
   /** Its build version, null when it does not say. */
@@ -149,17 +149,17 @@ export interface DesktopBugReport {
   done(): void;
 }
 
-/** This app's device key for driving another Mac through Caveman Cloud (src/deviceKey.ts): main signs, the key stays sealed there. */
+/** This app's device key for driving another Mac through Ferryman Cloud (src/deviceKey.ts): main signs, the key stays sealed there. */
 export interface DesktopDeviceKey {
   describe(): Promise<{ readonly name: string; readonly public_key: DevicePublicKey }>;
   sign(data: Uint8Array): Promise<Uint8Array>;
 }
 
-/** What preload.ts exposes as `window.cavemanDesktop`. */
-export interface CavemanDesktop {
+/** What preload.ts exposes as `window.ferrymanDesktop`. */
+export interface FerrymanDesktop {
   /** The endpoint of the runtime this app started (or attached to); null when there is none. */
   readonly runtime: { url: string; token: string } | null;
-  /** A packaged app that is not the smoke test: onboarding requires a Caveman sign-in only here. */
+  /** A packaged app that is not the smoke test: onboarding requires a Ferryman sign-in only here. */
   readonly packaged: boolean;
   /** ⌘W: return true when the page took it (closed a tab); otherwise the window closes. Returns the unsubscribe. */
   onCloseRequest(handler: () => boolean): () => void;

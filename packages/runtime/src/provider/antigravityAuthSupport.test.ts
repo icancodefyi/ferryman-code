@@ -63,7 +63,7 @@ describe("Antigravity process environment", () => {
     browserCommand: "managed-browser-helper",
   };
 
-  // Relay: the user's own `agy` runs as Google documents for ACP clients, on its own app data and cached login.
+  // Ferryman: the user's own `agy` runs as Google documents for ACP clients, on its own app data and cached login.
   it("launches the user's own agy as `agy acp` with its own environment, passing only an API key it was given", () => {
     const baseEnv = { HOME: "/home/developer", PATH: "/usr/bin", CUSTOM_SETTING: "keep-this" };
     const spawn = buildAntigravityAcpSpawnInput({

@@ -58,7 +58,7 @@ export interface RoutingCredentialSource {
 }
 
 /**
- * Runtime-owned Caveman credits key of a Cloud computer's person: Cloud mints it short-lived for the computer's
+ * Runtime-owned Ferryman credits key of a Cloud computer's person: Cloud mints it short-lived for the computer's
  * runtime, which holds it in memory only and renews it. Providers never mint or persist it. `available` and `peek` ask
  * Cloud nothing (a status probe, a model list); `get` is for a request that sends it now, so only a request mints, and
  * a long turn outlives the key it started with. `gateway` is where it runs, when its Cloud named one.
@@ -73,7 +73,7 @@ export interface CreditsCredentialSource {
 }
 
 /**
- * The Caveman engine's own-key slots on a Cloud computer whose person's credentials stay outside it: the person's
+ * The Ferryman engine's own-key slots on a Cloud computer whose person's credentials stay outside it: the person's
  * key connections, held by Cloud. `keys` answers one slot per provider with a stand-in for its key (worth nothing
  * outside the runtime's egress scrub, which sends such a request to Cloud's data plane), or undefined where the rule
  * does not apply and the stored keys count as before. `headers` name a chat's requests to the scrub, so what the
@@ -91,7 +91,7 @@ export class ProviderHost extends Context.Service<
   {
     readonly paths: ProviderHostPaths;
     readonly routing?: RoutingCredentialSource;
-    /** A Cloud computer's Caveman credits key (CreditsCredentialSource); absent off a Cloud computer. */
+    /** A Cloud computer's Ferryman credits key (CreditsCredentialSource); absent off a Cloud computer. */
     readonly credits?: CreditsCredentialSource;
     /** A Cloud computer's key connections (ConnectionKeySource); absent off a Cloud computer. */
     readonly connections?: ConnectionKeySource;

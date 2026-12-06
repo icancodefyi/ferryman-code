@@ -16,7 +16,7 @@ describe("OpenSourceCredits", () => {
       expect(credit.license.length).toBeGreaterThan(0);
       expect(credit.note.length).toBeGreaterThan(0);
     }
-    expect(NOTICES_URL).toMatch(/^https:\/\/github\.com\/caveman-ai\/caveman-code\//);
+    expect(NOTICES_URL).toMatch(/^https:\/\/github\.com\/caveman-ai\/ferryman-code\//);
     expect(OPEN_SOURCE_CREDITS_EVENT).toBe("caveman:open-source-credits");
   });
 });

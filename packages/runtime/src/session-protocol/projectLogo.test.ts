@@ -103,7 +103,7 @@ test("candidates: the favicon first (the logo now), then the icon a page declare
     { path: "docs/brand/logo.png", url: dataUrl("image/png", PNG), source: "file" },
   ]);
   expect(
-    await failure(client.call("project.logo.candidates", { project_id: "caveman-repo:nope" })),
+    await failure(client.call("project.logo.candidates", { project_id: "ferryman-repo:nope" })),
   ).toBe("not_found");
 });
 

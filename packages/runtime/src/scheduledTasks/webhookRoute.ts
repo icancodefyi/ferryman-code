@@ -36,7 +36,7 @@ export const layer = HttpApiBuilder.group(
     /**
      * Handles `/api/hooks/:hookId/:token` for every accepted method. The endpoint
      * is raw so the signature is checked over the exact body bytes; the service
-     * checks the token and signature. Caveman Code has no T3 relay, so every
+     * checks the token and signature. Ferryman Code has no T3 relay, so every
      * request is a direct delivery.
      */
     const handler = ({

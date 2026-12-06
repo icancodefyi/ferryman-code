@@ -7,7 +7,7 @@
 // asks for, and how often a wake still sent the Chief to chat_digest. Targets are labelled
 // targets, not claims; report n with them.
 //
-// Usage (a runtime already serving, the Caveman engine signed in; its chats really run):
+// Usage (a runtime already serving, the Ferryman engine signed in; its chats really run):
 //   node scripts/chief-eval.ts <ws-url> <token-file> <work-dir>
 // Writes <work-dir>/chief-eval.json. Without a key it writes { blocked } and exits 2.
 import { execFileSync } from "node:child_process";
@@ -111,7 +111,7 @@ const usages = (events: ReadonlyArray<SessionEvent>) => events.flatMap((e) => (e
 
 const chief = await c.call("chief.get", {});
 if (chief.availability !== "ready") {
-  fs.writeFileSync(out, `${JSON.stringify({ at: new Date().toISOString(), blocked: `The Chief is ${chief.availability}: no key or credits for the Caveman engine.` }, null, 2)}\n`);
+  fs.writeFileSync(out, `${JSON.stringify({ at: new Date().toISOString(), blocked: `The Chief is ${chief.availability}: no key or credits for the Ferryman engine.` }, null, 2)}\n`);
   console.error(`BLOCKED: the Chief is ${chief.availability}`);
   c.close();
   process.exit(2);

@@ -41,7 +41,7 @@ const said = (events: ReadonlyArray<SessionEvent>, role: "user" | "assistant") =
   of(events, "message.done").filter((e) => e.payload.role === role);
 /** The note the runtime writes for the engine when a stopped turn carries on. */
 const CARRIES_ON =
-  "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now.";
+  "[Ferryman Code] Your last turn stopped when this computer went to sleep, and continues now.";
 
 // Skipped on Windows: a Cloud computer is Linux, and adopts a chat in its checkout only where owner uid and mode bits
 // show the agent cannot write it (gitTrusts).
@@ -323,7 +323,7 @@ test.skipIf(process.platform === "win32")(
           await sleep(10_000);
           const events = (await journalOf(boxC, chat.sessionId)).events;
           const resumed = of(events, "notification").filter(
-            (e) => e.payload.title === "Caveman Code restarted and resumed this turn",
+            (e) => e.payload.title === "Ferryman Code restarted and resumed this turn",
           );
           return {
             before,
@@ -583,7 +583,7 @@ test.skipIf(process.platform === "win32")(
 
 // The gate before each tool (SPEC §7.3, engine-core ToolGate): the gap the park had. A tool that started between the
 // park's look for a running tool and its interrupt was cut. Now a tool that would start once a stop stands is held at
-// the gate and never runs. With CAVEMAN_TOOL_GATE=off in the environment this case fails: the second command starts
+// the gate and never runs. With FERRYMAN_TOOL_GATE=off in the environment this case fails: the second command starts
 // while the stop stands.
 test.skipIf(process.platform === "win32")(
   "no tool starts once a stop stands: the command that would run next is held, the turn parks at that boundary with the command never started, and carries on once the stop is called off",

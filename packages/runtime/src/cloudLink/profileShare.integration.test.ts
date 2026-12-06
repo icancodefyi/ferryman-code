@@ -152,7 +152,7 @@ test.skipIf(process.platform === "win32")(
           enabled: true,
         },
       ],
-      installed: [{ id: "linear@caveman-curated", enabled: true }],
+      installed: [{ id: "linear@ferryman-curated", enabled: true }],
     });
 
     // A's first sync: Cloud holds A's profile, v3, in a lineage of its own.
@@ -173,10 +173,10 @@ test.skipIf(process.platform === "win32")(
     expect(
       fs.statSync(path.join(b.home, ".claude/skills/review/scripts/check.sh")).mode & 0o111,
     ).not.toBe(0);
-    expect(b.file(".claude/skills/review/.caveman-skill.json")).toBeUndefined();
+    expect(b.file(".claude/skills/review/.ferryman-skill.json")).toBeUndefined();
     expect((await b.plugins()).servers.map((s) => s.name)).toEqual(["fs"]);
     expect((await b.plugins()).installed).toEqual([
-      { id: "linear@caveman-curated", enabled: true },
+      { id: "linear@ferryman-curated", enabled: true },
     ]);
     expect(b.status()).toMatchObject({ state: "ok", mode: "two_way", received: 4 });
     // A takes B's skill on its next sync.
@@ -278,13 +278,13 @@ test.skipIf(process.platform === "win32")(
 
     // A plugin turned off and a server removed on B follow to A.
     await b.setPlugins({
-      installed: [{ id: "linear@caveman-curated", enabled: false }],
+      installed: [{ id: "linear@ferryman-curated", enabled: false }],
       servers: [],
     });
     await b.sync();
     await a.sync();
     expect((await a.plugins()).installed).toEqual([
-      { id: "linear@caveman-curated", enabled: false },
+      { id: "linear@ferryman-curated", enabled: false },
     ]);
     expect((await a.plugins()).servers).toEqual([]);
 
@@ -292,7 +292,7 @@ test.skipIf(process.platform === "win32")(
     const p = held(cloud)!;
     const applied = applyProfile({ profile: p, onPath: () => true });
     expect(applied.plugins.installed).toMatchObject([
-      { id: "linear@caveman-curated", enabled: false, profile: true },
+      { id: "linear@ferryman-curated", enabled: false, profile: true },
     ]);
     const skillsDir = path.join(tempRoot("share-computer-"), "profile-skills");
     writeProfileSkills(skillsDir, p.skills);

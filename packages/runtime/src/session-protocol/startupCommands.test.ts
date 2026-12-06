@@ -232,7 +232,7 @@ test("a message to a runtime whose start failed is refused in plain words, not l
     error: {
       data: { reason: "invalid_state" },
       message:
-        "Caveman Code did not finish starting on this computer, or is closing, so this was not done. Try again in a moment.",
+        "Ferryman Code did not finish starting on this computer, or is closing, so this was not done. Try again in a moment.",
     },
   });
   // And one that arrives after the failure, the same.

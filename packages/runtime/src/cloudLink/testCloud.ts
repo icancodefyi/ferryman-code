@@ -1,4 +1,4 @@
-// Test-only: a stand-in for Caveman Cloud's runtime routes (enroll, token,
+// Test-only: a stand-in for Ferryman Cloud's runtime routes (enroll, token,
 // heartbeat, revoke, connections), the relay's runtime endpoint and the git proxy's front
 // door, with the same checks as the real ones (Ed25519 assertion, 60 s
 // window, replay fence, token expiry, one active runtime per key, re-keying
@@ -90,7 +90,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
     organizationId: randomUUID(),
     runtimes: new Map<string, { publicKey: string; computerId: string; lastIssued: number; status: "active" | "revoked"; person?: string }>(),
     tokens: new Map<string, { runtimeId: string; expiresAt: number }>(),
-    /** Relay upgrades refused for a token Cloud does not take (expired, or never minted). */
+    /** Ferryman upgrades refused for a token Cloud does not take (expired, or never minted). */
     refusedUpgrades: 0,
     mints: [] as Array<{ issuedAt: number; ok: boolean; runtimeId: string; at: number }>,
     heartbeats: [] as Array<{ active: boolean; token: string; suspending?: true; kept?: ReadonlyArray<string>; parks?: true; parked?: string; engines_signed_in?: ReadonlyArray<string>; repos?: ReadonlyArray<{ remote_hash: string; head: string }>; capacity?: { readonly chats: number; readonly used: number }; version?: string; refused?: true; runtime_version?: string; protocol_revision?: number; capabilities?: ReadonlyArray<string> }>,
@@ -115,7 +115,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
     /**
      * The oldest runtime version a Cloud computer may run (Cloud's code.minRuntimeVersion); "" sets none. A Cloud
      * computer whose runtime last said an older one, or was heard and said none, reads `runtime_outdated` in the
-     * computers list (Caveman Cloud computers.go markOutdated).
+     * computers list (Ferryman Cloud computers.go markOutdated).
      */
     minRuntimeVersion: "",
     /** A Cloud from before kept chats in the heartbeat: its strict decoder refuses the field (400 "Invalid JSON."). */
@@ -131,7 +131,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
     heartbeatAccepts: [] as Array<string>,
     relays: [] as Array<RelaySide>,
     gitRequests: [] as Array<{ url: string; authorization: string | undefined }>,
-    /** Pushes the git proxy refused: a ref outside refs/heads/caveman/ (Caveman Cloud relay/gitproxy.go takes those only). */
+    /** Pushes the git proxy refused: a ref outside refs/heads/ferryman/ (Ferryman Cloud relay/gitproxy.go takes those only). */
     gitRefused: [] as Array<string>,
     /** When set, the git proxy serves the bare repositories under this directory (`<owner>/<name>.git`) to the runtime's token. */
     gitBackend: undefined as string | undefined,
@@ -204,7 +204,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
     return false;
   };
   /**
-   * Whether a Cloud computer reads `runtime_outdated` (Caveman Cloud computers.go markOutdated): the runtime of it that
+   * Whether a Cloud computer reads `runtime_outdated` (Ferryman Cloud computers.go markOutdated): the runtime of it that
    * was heard last said a version below the minimum, or none. One never heard says nothing yet; with no minimum, none.
    */
   const runtimeOutdated = (computerId: string) => {
@@ -229,7 +229,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
         observed_reason: "",
         updated_at: new Date(now()).toISOString(),
         ...(c.sleep_reason ? { sleep_reason: c.sleep_reason } : {}),
-        // When the plan resets, beside a sleep for usage, while Cloud knows (Caveman Cloud place_facts.go fillComputerResets).
+        // When the plan resets, beside a sleep for usage, while Cloud knows (Ferryman Cloud place_facts.go fillComputerResets).
         ...(c.sleep_reason === "usage" && c.state === "suspended" && c.resets_at ? { resets_at: c.resets_at } : {}),
         ...(c.disk_lost_at ? { disk_lost_at: c.disk_lost_at, disk_lost_reason: c.disk_lost_reason ?? "" } : {}),
         runtime_outdated: c.kind !== "laptop" && runtimeOutdated(id),
@@ -418,7 +418,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
       const connections = () => ({ rows: [...state.connections.values()], github: state.githubToken !== undefined, engineLogins: person === undefined ? undefined : state.chats.engineLogins.get(person) });
       if (parityRoutes(state.parity, { method: request.method ?? "GET", url, raw, body, runtimeId, now: now(), ifNoneMatch: request.headers["if-none-match"], ifMatch: request.headers["if-match"], ifNoneMatchPut: request.method === "PUT" ? request.headers["if-none-match"] : undefined, connections }, (status, out) => (status === 204 || status === 304 ? (response.writeHead(status), response.end()) : json(response, status, out)))) return;
     }
-    // A Cloud computer's credits key (Caveman Cloud POST /code/runtime/credits/key): where credits run on computers,
+    // A Cloud computer's credits key (Ferryman Cloud POST /code/runtime/credits/key): where credits run on computers,
     // a short-lived key of the calling runtime's person, recorded; else 404 as Cloud answers.
     if (url.pathname === "/api/v1/code/runtime/credits/key" && request.method === "POST") {
       const token = bearerOf(request);
@@ -440,8 +440,8 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
       return json(response, 200, {
         computers,
         cloud_computers: true,
-        caveman_on_computers: state.environments.cavemanOnComputers,
-        ...(state.environments.cavemanPaid === undefined ? {} : { caveman_paid: state.environments.cavemanPaid }),
+        caveman_on_computers: state.environments.ferrymanOnComputers,
+        ...(state.environments.ferrymanPaid === undefined ? {} : { caveman_paid: state.environments.ferrymanPaid }),
       });
     }
     // Delete a Cloud computer the calling runtime's person made (Cloud's AsEnroller route): its chats are archived.
@@ -533,14 +533,14 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
         if (state.chats.gitScoped && state.chats.computers.get(asking)?.kind === "cloud" && !reposOf(state.chats, asking).has(repo)) {
           state.chats.gitOutOfScope.push({ computer_id: asking, repo });
           response.writeHead(403, { "content-type": "text/plain" });
-          return void response.end(`Caveman's git proxy serves this computer only the repositories its chats were started with, not ${repo}.\n`);
+          return void response.end(`Ferryman's git proxy serves this computer only the repositories its chats were started with, not ${repo}.\n`);
         }
-        // A push names the refs it moves before its pack: the proxy takes caveman/ branches and refuses the rest whole.
-        const outside = url.pathname.endsWith("/git-receive-pack") ? pushedRefs(request.headers["content-encoding"] === "gzip" ? gunzipSync(bytes) : bytes).filter((ref) => !ref.startsWith("refs/heads/caveman/")) : [];
+        // A push names the refs it moves before its pack: the proxy takes ferryman/ branches and refuses the rest whole.
+        const outside = url.pathname.endsWith("/git-receive-pack") ? pushedRefs(request.headers["content-encoding"] === "gzip" ? gunzipSync(bytes) : bytes).filter((ref) => !ref.startsWith("refs/heads/ferryman/")) : [];
         if (outside.length > 0) {
           state.gitRefused.push(...outside);
           response.writeHead(403, { "content-type": "text/plain" });
-          return void response.end(`Caveman's git proxy takes pushes to caveman/ branches only, not ${outside.join(", ")}.\n`);
+          return void response.end(`Ferryman's git proxy takes pushes to ferryman/ branches only, not ${outside.join(", ")}.\n`);
         }
         await state.gitServing?.(url, new Promise<void>((resolve) => response.once("close", resolve)));
         return gitHttpBackend(state.gitBackend, request, url, bytes, response);
@@ -550,7 +550,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
     refuse(response, 404, "not_found");
   });
 
-  const wss = new WebSocketServer({ noServer: true, autoPong: false, handleProtocols: (protocols) => (protocols.has("caveman.relay.v1") ? "caveman.relay.v1" : false) });
+  const wss = new WebSocketServer({ noServer: true, autoPong: false, handleProtocols: (protocols) => (protocols.has("ferryman.relay.v1") ? "ferryman.relay.v1" : false) });
   server.on("upgrade", (request, socket, head) => {
     const token = bearerOf(request);
     if (!valid(token)) {
@@ -570,7 +570,7 @@ export async function startTestCloud(options: { ttlMs?: number; pingMs?: number;
         frames: [],
         open: (info = {}) => {
           const id = randomBytes(16);
-          if (!side.blackhole) ws.send(frame(1, id, JSON.stringify({ organization_id: state.organizationId, user_id: "user-1", subprotocol: "caveman.session.v1", ...info })));
+          if (!side.blackhole) ws.send(frame(1, id, JSON.stringify({ organization_id: state.organizationId, user_id: "user-1", subprotocol: "ferryman.session.v1", ...info })));
           return id;
         },
         send: (id, text) => {
@@ -960,7 +960,7 @@ function parityRoutes(
         const held = st.profile === undefined ? undefined : `"${st.profile.digest}"`;
         if ((input.ifMatch !== undefined && input.ifMatch !== held) || (input.ifNoneMatchPut === "*" && held !== undefined)) {
           st.profileConflicts++;
-          return refuse(412, "cave_code_profile_changed", "Your profile changed in Caveman since this computer read it.");
+          return refuse(412, "cave_code_profile_changed", "Your profile changed in Ferryman since this computer read it.");
         }
       }
       st.pausedAt = undefined;
@@ -1016,7 +1016,7 @@ function parityRoutes(
 
 // ------------------------------------------------------------ plugins (projects, installs, org marketplaces)
 
-/** Caveman Cloud's plugin routes for one org (marketplace design §7, fix round D1/D4/D10). */
+/** Ferryman Cloud's plugin routes for one org (marketplace design §7, fix round D1/D4/D10). */
 export function pluginsState() {
   return {
     projects: [] as Array<{ id: string; name: string; repos: string[] }>,
@@ -1088,7 +1088,7 @@ function pluginRoutes(
     // Team installs, Default or Required, any source or commit, and a shared account take an admin (D1, D4); only the catalog's or the team's marketplaces.
     if (!admin && (body.scope === "team" || (body.policy !== undefined && body.policy !== "available") || body.source !== undefined || body.commit !== undefined || body.connection === "shared")) return refuse(403, "cave_forbidden");
     const market = String(body.plugin_id).slice(String(body.plugin_id).lastIndexOf("@") + 1);
-    if (market !== "caveman-curated" && !st.marketplaces.some((m) => m.name === market)) return refuse(409, "cave_code_marketplace_not_on_team");
+    if (market !== "ferryman-curated" && !st.marketplaces.some((m) => m.name === market)) return refuse(409, "cave_code_marketplace_not_on_team");
     const same = (i: PluginsState["installs"][number]) => i.scope === body.scope && i.plugin_id === body.plugin_id && (i.project_id ?? null) === (body.project_id ?? null);
     st.installs = [...st.installs.filter((i) => !same(i)), { ...(body as PluginsState["installs"][number]) }];
     return (reply(201, body), true);
@@ -1108,9 +1108,9 @@ function pluginRoutes(
 const ENV_STEPS = ["clone", "services", "setup", "check", "snapshot", "restore_check"] as const;
 
 /**
- * Caveman Cloud's environments routes (docs/ §3) for one org, with a
+ * Ferryman Cloud's environments routes (docs/ §3) for one org, with a
  * stand-in builder: each read of a build moves it one step on. `outcome` decides how a config's build ends.
- * `routes: false` is a Cloud from before environments (a bare 404). Like Cloud, `by: "caveman"` saves as Caveman,
+ * `routes: false` is a Cloud from before environments (a bare 404). Like Cloud, `by: "ferryman"` saves as Ferryman,
  * a `[services]` name the install doesn't offer is a 400, `off` (computers off for the org) and `noSnapshots` (an
  * install without a snapshot class) are 409s, and `repoAccess: false` (a member Cloud can't see push access for)
  * gets a 403 on every save and build. A warm hint is warm once the repo has a ready snapshot.
@@ -1128,12 +1128,12 @@ export function environmentsState() {
     /** Answer GET runtime/computers with cloud_computers true (background prepare needs it). */
     computers: false,
     /**
-     * Its Cloud computers run Caveman chats (caveman_on_computers): a lab whose computers each get a Caveman key, as
+     * Its Cloud computers run Ferryman chats (caveman_on_computers): a lab whose computers each get a Ferryman key, as
      * the move tests run, or a Cloud whose computers' runtimes are each minted a credits key of their person's.
      */
-    cavemanOnComputers: true,
+    ferrymanOnComputers: true,
     /** Where they pay from the person's credits, whether anything can pay now (caveman_paid); undefined unsaid, as a lab. */
-    cavemanPaid: undefined as boolean | undefined,
+    ferrymanPaid: undefined as boolean | undefined,
     /**
      * Credits keys for Cloud computers' runtimes (POST runtime/credits/key): off (404) unless `on`; each minted lives
      * `ttlMs` and runs on `gateway`; `refusal` answers instead of a key.
@@ -1145,7 +1145,7 @@ export function environmentsState() {
       refusal: undefined as { readonly status: number; readonly code: string } | undefined,
       minted: [] as Array<{ runtimeId: string; person: string | undefined; key: string; expires_at: string }>,
     },
-    /** Repos whose branch has .caveman/computer.toml (source repo; PUT refused). */
+    /** Repos whose branch has .ferryman/computer.toml (source repo; PUT refused). */
     repoFiles: new Map<string, string>(),
     envs: new Map<string, { config: string; version: number; secret_names: string[]; updated_by: string; updated_at: string }>(),
     ready: new Map<string, { commit: string; built_at: string; checks: Array<{ command: string; ok: boolean; seconds: number }>; gaps: string[] }>(),
@@ -1175,10 +1175,10 @@ function environmentRoutes(
   st.requests.push({ method, path: `${url.pathname}${url.search}`, body: "value" in body ? { ...body, value: "[sealed]" } : body });
   if (!input.runtime) return { status: 401, body: { error: { code: "cave_unauthorized", message: "unauthorized" } } };
   if (st.off) return { status: 409, body: { error: { code: "cave_code_cloud_computers_off", message: "Cloud computers are off for Acme." } } };
-  if (st.noSnapshots) return { status: 409, body: { error: { code: "cave_code_environments_off", message: "This install of Caveman Cloud doesn't prepare repos for Cloud computers." } } };
+  if (st.noSnapshots) return { status: 409, body: { error: { code: "cave_code_environments_off", message: "This install of Ferryman Cloud doesn't prepare repos for Cloud computers." } } };
   const at = new Date(input.now).toISOString();
   const route = url.pathname.slice("/api/v1/code/runtime/environments".length);
-  const who = body.by === "caveman" ? "Caveman" : "Julius";
+  const who = body.by === "ferryman" ? "Ferryman" : "Julius";
   const unoffered = (config: string) =>
     [...(/^\[services\]$([\s\S]*?)(?=^\[|(?![\s\S]))/m.exec(config)?.[1] ?? "").matchAll(/^(\w+)\s*=/gm)].map((m) => m[1]!).find((name) => !["postgres", "redis"].includes(name));
   const refused = (config: string) => {
@@ -1280,9 +1280,9 @@ function environmentRoutes(
     return { status: 200, body: { environments: [...rows, ...teammates] } };
   }
   if (st.foreign.has(repo) && method !== "GET")
-    return { status: 403, body: { error: { code: "cave_code_environment_repo_access", message: `Only Acme's admins and people who can push to ${repo} change its Cloud setup. Add .caveman/computer.toml to the repo in a pull request instead.` } } };
+    return { status: 403, body: { error: { code: "cave_code_environment_repo_access", message: `Only Acme's admins and people who can push to ${repo} change its Cloud setup. Add .ferryman/computer.toml to the repo in a pull request instead.` } } };
   if (!st.repoAccess && method !== "GET")
-    return { status: 403, body: { error: { code: "cave_code_environment_repo_access", message: `Only Acme's admins and people who can push to ${repo} change its Cloud setup. Add .caveman/computer.toml to the repo in a pull request instead.` } } };
+    return { status: 403, body: { error: { code: "cave_code_environment_repo_access", message: `Only Acme's admins and people who can push to ${repo} change its Cloud setup. Add .ferryman/computer.toml to the repo in a pull request instead.` } } };
   if (route === "" && method === "GET") {
     // Time passes for a running build between reads, as Cloud's builder works on its own.
     const latest = st.latest.get(repo);
@@ -1295,7 +1295,7 @@ function environmentRoutes(
       ? { status: 409, body: { error: { code: "cave_code_environment_changed", message: `${repo}'s Cloud setup changed since (now version ${st.envs.get(repo)?.version ?? 0}, by ${st.envs.get(repo)?.updated_by ?? "nobody"}). Review it again.` } } }
       : undefined;
   if (route === "" && method === "PUT") {
-    if (st.repoFiles.has(repo)) return { status: 409, body: { error: { code: "cave_code_environment_repo_owned", message: `${repo} has .caveman/computer.toml on main; edit it there.` } } };
+    if (st.repoFiles.has(repo)) return { status: 409, body: { error: { code: "cave_code_environment_repo_owned", message: `${repo} has .ferryman/computer.toml on main; edit it there.` } } };
     const stale = changed();
     if (stale) return stale;
     const no = refused(String(body.config));
@@ -1307,7 +1307,7 @@ function environmentRoutes(
     return { status: 200, body: { environment: environment(repo), build_id: id } };
   }
   if (route === "/versions/restore" && method === "POST") {
-    if (st.repoFiles.has(repo)) return { status: 409, body: { error: { code: "cave_code_environment_repo_owned", message: `${repo} has .caveman/computer.toml on main; edit it there.` } } };
+    if (st.repoFiles.has(repo)) return { status: 409, body: { error: { code: "cave_code_environment_repo_owned", message: `${repo} has .ferryman/computer.toml on main; edit it there.` } } };
     const stale = changed();
     if (stale) return stale;
     const old = (st.versions.get(repo) ?? []).find((v) => v.version === body.version);
@@ -1637,7 +1637,7 @@ export function pushedRefs(body: Buffer): Array<string> {
   return refs;
 }
 
-/** Cloud's git proxy as git sees it: `git http-backend` over bare repositories, pushes to caveman/ branches allowed. */
+/** Cloud's git proxy as git sees it: `git http-backend` over bare repositories, pushes to ferryman/ branches allowed. */
 function gitHttpBackend(root: string, request: http.IncomingMessage, url: URL, bytes: Buffer, response: http.ServerResponse) {
   const header = (name: string) => {
     const value = request.headers[name];
@@ -1648,7 +1648,7 @@ function gitHttpBackend(root: string, request: http.IncomingMessage, url: URL, b
       ...process.env,
       GIT_PROJECT_ROOT: root,
       GIT_HTTP_EXPORT_ALL: "1",
-      REMOTE_USER: "caveman-runtime",
+      REMOTE_USER: "ferryman-runtime",
       REMOTE_ADDR: "127.0.0.1",
       PATH_INFO: url.pathname.slice("/relay/v1/git".length),
       REQUEST_METHOD: request.method ?? "GET",
@@ -1716,7 +1716,7 @@ function automationRoutes(
   }
   if (route === "pull-requests" && input.method === "POST") {
     const pr = input.body as Omit<(typeof st.pullRequests)[number], "number">;
-    if (!pr.head.startsWith("caveman/")) return (reply(403, { error: { code: "cave_code_head_not_allowed", message: "Only caveman/* heads." } }), true);
+    if (!pr.head.startsWith("ferryman/")) return (reply(403, { error: { code: "cave_code_head_not_allowed", message: "Only ferryman/* heads." } }), true);
     if (input.gitBackend !== undefined) {
       // As Cloud's App would find it on GitHub: the head is there, at the checked commit.
       const at = spawnSync("git", ["rev-parse", "--verify", "--quiet", `refs/heads/${pr.head}`], { cwd: `${input.gitBackend}/${pr.repo}.git`, encoding: "utf8" }).stdout.trim();
@@ -1745,7 +1745,7 @@ function automationRoutes(
   return false;
 }
 
-// ------------------------------------------------------------------ chat sync (Caveman Cloud the spec)
+// ------------------------------------------------------------------ chat sync (Ferryman Cloud the spec)
 
 /** A journal segment as the stand-in recorded it: its range, and its body decoded. */
 export interface TestSegment {
@@ -1817,7 +1817,7 @@ export interface TestCall {
   readonly created_at: number;
   result?: unknown;
   error?: { code: string; message: string };
-  /** `code`, with not_movable: why the chat cannot move, in the codes a chat's `stays` uses (Caveman Cloud waitingCode). */
+  /** `code`, with not_movable: why the chat cannot move, in the codes a chat's `stays` uses (Ferryman Cloud waitingCode). */
   waiting?: { reason: "laptop_asleep" | "not_movable"; detail: string; code?: string };
   mail_id?: string;
   /**
@@ -1845,7 +1845,7 @@ export function chatsState() {
     person: new Map<string, { seen_cursor: number; pinned: boolean; done_at?: string; snoozed_until?: string }>(),
     calls: new Map<string, TestCall>(),
     /** Computers by id: a laptop unless a test marks it a Cloud computer (markCloud). */
-    /** sleep_reason "usage": asleep because nothing paid for its time (Caveman Cloud registry.go Computer.SleepReason). */
+    /** sleep_reason "usage": asleep because nothing paid for its time (Ferryman Cloud registry.go Computer.SleepReason). */
     /** resets_at: when the plan resets, said beside a sleep for usage (a computer's `resets_at`, a chat's `where.resets_at`). */
     computers: new Map<string, { kind: "laptop" | "cloud"; name: string; person: string; state: "running" | "starting" | "suspended" | "stopped" | "deleted"; image_current?: boolean; sleep_reason?: "usage"; resets_at?: string; disk_lost_at?: string; disk_lost_reason?: string }>(),
     /** Each change the stream sends, in seq order; `retain` bounds the window a stream may resume from. */
@@ -2093,12 +2093,12 @@ function summaryOf(st: ChatsState, sessionId: string): ChatSummary | undefined {
   } as ChatSummary;
 }
 
-/** A Cloud computer that is not asked to run has no runtime (Caveman Cloud place_facts.go runtimeListed). */
+/** A Cloud computer that is not asked to run has no runtime (Ferryman Cloud place_facts.go runtimeListed). */
 const cloudAsleep = (computer: { readonly kind: "laptop" | "cloud"; readonly state: string } | undefined) =>
   computer?.kind === "cloud" && computer.state !== "running" && computer.state !== "starting";
 
 /**
- * What Cloud tells every device of where a chat can run and where it is going (Caveman Cloud place_facts.go fill).
+ * What Cloud tells every device of where a chat can run and where it is going (Ferryman Cloud place_facts.go fill).
  * Movable is the runtime's word, narrowed by Cloud's own: a chat not registered to move stays, whatever its runtime
  * said. Moving is Cloud's own open move, else the one the chat's runtime reported, read against Cloud's computers (a
  * Mac of the chat's person by its id, a Cloud computer of theirs as "cloud", any other not at all) and only while
@@ -2738,7 +2738,7 @@ async function chatRoutes(
       // A chat Cloud does not know yet takes up its placement, or needs a place of its own (placing).
       const place = found === undefined ? placing(st, sessionId, computerId, body.placed_workspace_id, "register") : {};
       if (place.error !== undefined) return refuse(place.error.status, place.error.code, place.error.message);
-      const session = register(sessionId, { engine: String(body.engine ?? "caveman"), repo: String(body.repo ?? ""), follow: body.follow === true, ...(place.workspace_id === undefined ? {} : { workspace_id: place.workspace_id }) });
+      const session = register(sessionId, { engine: String(body.engine ?? "ferryman"), repo: String(body.repo ?? ""), follow: body.follow === true, ...(place.workspace_id === undefined ? {} : { workspace_id: place.workspace_id }) });
       session.follow = body.follow === true;
       for (const field of ["title", "base_branch", "branch"] as const) {
         const value = body[field];
@@ -2828,7 +2828,7 @@ async function chatRoutes(
       if (session === undefined) return refuse(404, "cave_not_found");
       if (!mine(session)) return refuse(409, "cave_code_session_elsewhere");
       if (input.bytes.length === 0 || input.bytes.length > SEGMENT_MAX_BYTES) return (log(413, { code: "cave_code_segment_too_large" }), refuse(413, "cave_code_segment_too_large"));
-      const lease = String(input.headers["x-caveman-lease"] ?? "");
+      const lease = String(input.headers["x-ferryman-lease"] ?? "");
       if (!leaseLive(session, now) || session.lease!.token !== lease || session.lease!.runtime_id !== runtimeId) return (log(409, { code: "cave_code_lease_lost" }), refuse(409, "cave_code_lease_lost"));
       if (n > session.segments.length) return (log(409, { code: "cave_code_segment_gap" }), refuse(409, "cave_code_segment_gap"));
       if (n < session.segments.length) return (log(409, { code: "cave_code_segment_exists" }), refuse(409, "cave_code_segment_exists"));
@@ -2863,9 +2863,9 @@ async function chatRoutes(
       return reply(204);
     }
     if (sessionId !== undefined && segment && method === "GET") {
-      if (st.segmentReadsDownOn !== undefined && st.segmentReadsDownOn === computerId) return refuse(503, "cave_unavailable", "Caveman Cloud could not read the copy.");
+      if (st.segmentReadsDownOn !== undefined && st.segmentReadsDownOn === computerId) return refuse(503, "cave_unavailable", "Ferryman Cloud could not read the copy.");
       if (st.segmentReadsHeldOn !== undefined && st.segmentReadsHeldOn.computer === computerId && Number(segment[1]) >= (st.segmentReadsHeldOn.from ?? 0)) {
-        if ((await st.segmentReadsHeldOn.until) === "down") return refuse(503, "cave_unavailable", "Caveman Cloud could not read the copy.");
+        if ((await st.segmentReadsHeldOn.until) === "down") return refuse(503, "cave_unavailable", "Ferryman Cloud could not read the copy.");
       }
       await pause(st.delay.segments);
       const session = st.sessions.get(sessionId);
@@ -2894,8 +2894,8 @@ async function chatRoutes(
       if (method === "PUT") {
         if (st.blobPutsHeld !== undefined) await st.blobPutsHeld;
         if (st.blobPutMs > 0) await new Promise((r) => setTimeout(r, st.blobPutMs));
-        const lease = String(input.headers["x-caveman-lease"] ?? "");
-        const whole = Number(input.headers["x-caveman-blob-bytes"] ?? 0);
+        const lease = String(input.headers["x-ferryman-lease"] ?? "");
+        const whole = Number(input.headers["x-ferryman-blob-bytes"] ?? 0);
         if (!leaseLive(session, now) || session.lease!.token !== lease || session.lease!.runtime_id !== runtimeId) return answer(409, "cave_code_lease_lost");
         if (whole > st.blobLimits.blob) return answer(413, "cave_code_blob_too_large", `One blob of a chat's copy is at most ${st.blobLimits.blob >> 20} MiB.`);
         if (input.bytes.length === 0 || input.bytes.length > st.blobLimits.chunk) return answer(413, "cave_code_blob_too_large", "A chunk is 1 byte to 8 MiB.");
@@ -2906,7 +2906,7 @@ async function chatRoutes(
         if (total + input.bytes.length > st.blobLimits.chat) return answer(413, "cave_code_blobs_full", "A chat's copy holds at most 256 MiB of large files.");
         if (st.blobPutsBeforeFailure === 0) {
           st.blobPutsBeforeFailure = undefined;
-          return answer(503, "cave_unavailable", "Caveman Cloud is busy.");
+          return answer(503, "cave_unavailable", "Ferryman Cloud is busy.");
         }
         if (st.blobPutsBeforeFailure !== undefined) st.blobPutsBeforeFailure--;
         blobs.set(sha, Buffer.from(input.bytes));
@@ -2929,9 +2929,9 @@ async function chatRoutes(
       const session = st.sessions.get(sessionId);
       if (session === undefined) return refuse(404, "cave_not_found");
       if (!mine(session)) return refuse(409, "cave_code_session_elsewhere");
-      // As Cloud reads it: the body's lease_token when the body decodes, else X-Caveman-Lease.
+      // As Cloud reads it: the body's lease_token when the body decodes, else X-Ferryman-Lease.
       const body = json();
-      const token = body !== undefined && refusalFor(CHAT_INPUTS.epoch, body) === undefined && typeof body.lease_token === "string" && body.lease_token !== "" ? body.lease_token : String(input.headers["x-caveman-lease"] ?? "");
+      const token = body !== undefined && refusalFor(CHAT_INPUTS.epoch, body) === undefined && typeof body.lease_token === "string" && body.lease_token !== "" ? body.lease_token : String(input.headers["x-ferryman-lease"] ?? "");
       if (!leaseLive(session, now) || session.lease!.token !== token || session.lease!.runtime_id !== runtimeId) return refuse(409, "cave_code_lease_lost");
       session.epoch += 1;
       st.epochBumps.push({ session_id: sessionId, epoch: session.epoch, why: "rebuild" });
@@ -3103,7 +3103,7 @@ async function chatRoutes(
         | { to?: unknown; request_id?: string; device?: { device_id: string; at: string; signature: string }; stop?: { request_id?: string; device?: { device_id: string; at: string; signature: string } } }
         | undefined;
       if (body === undefined) return true;
-      if (st.computers.get(computerId)?.kind !== "laptop") return refuse(403, "cave_forbidden", "This runtime acts for no member who may run Caveman Code.");
+      if (st.computers.get(computerId)?.kind !== "laptop") return refuse(403, "cave_forbidden", "This runtime acts for no member who may run Ferryman Code.");
       if (typeof body.to !== "object" || body.to === null || (body.to as { computer_id?: unknown }).computer_id !== computerId || "runtime_id" in body.to)
         return refuse(400, "cave_bad_request", 'A Mac pulls a chat only to itself: to is {"computer_id": <its own computer>}.');
       if (!body.device || !body.request_id) return refuse(400, "cave_bad_request", "A pull carries the asking Mac's signature (request_id and device).");
@@ -3138,11 +3138,11 @@ async function chatRoutes(
       if (body.phase !== "accept" && body.phase !== "adopt") return refuse(400, "cave_bad_request", 'phase is "accept" or "adopt".');
       if (body.phase === "accept" && st.acceptAnswerLostOn === computerId) {
         st.acceptAnswerLostOn = undefined;
-        return refuse(500, "cave_internal", "Could not complete the Caveman Code request.");
+        return refuse(500, "cave_internal", "Could not complete the Ferryman Code request.");
       }
       if (body.phase === "adopt" && body.ok === true && st.adoptAnswersLost > 0) {
         st.adoptAnswersLost -= 1;
-        return refuse(500, "cave_internal", "Could not complete the Caveman Code request.");
+        return refuse(500, "cave_internal", "Could not complete the Ferryman Code request.");
       }
       const answer: MoveAnswer = { phase: body.phase, ok: body.ok === true, ...(body.code ? { code: body.code } : {}), ...(body.message ? { message: body.message } : {}) };
       move.answers.push(answer);
@@ -3443,7 +3443,7 @@ function placeWorkspace(
     const computerId = st.cloudComputerFor(person);
     const workspaceId = randomUUID();
     st.placements.set(workspaceId, { computer_id: computerId });
-    const session: TestChatSession = { session_id: randomUUID(), workspace_id: workspaceId, computer_id: computerId, person, engine: String(body.engine ?? "caveman"), repo: String(body.repo), follow: false, epoch: 1, cursor_seq: 0, segments: [], size_bytes: 0, lease: null };
+    const session: TestChatSession = { session_id: randomUUID(), workspace_id: workspaceId, computer_id: computerId, person, engine: String(body.engine ?? "ferryman"), repo: String(body.repo), follow: false, epoch: 1, cursor_seq: 0, segments: [], size_bytes: 0, lease: null };
     st.sessions.set(session.session_id, session);
     const call: TestCall = { id: randomUUID(), session_id: session.session_id, person, request_id: start.request_id, method: START_METHOD, params: { ...sent, placed_workspace_id: workspaceId }, params_key: key, status: "queued", created_at: now };
     st.calls.set(call.id, call);

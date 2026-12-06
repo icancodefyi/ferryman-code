@@ -27,7 +27,7 @@ import { CONNECTOR_PLUGINS } from "./personal.ts";
 import { spaceIdFor } from "./spaces.ts";
 import { writeTree } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-marketplaces-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-marketplaces-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 describe("marketplace sources", () => {
@@ -43,12 +43,12 @@ describe("marketplace sources", () => {
     expect(parseMarketplaceSource("/srv/kit.git#stable")).toEqual({ kind: "git", url: path.resolve("/srv/kit.git"), ref: "stable" });
   });
 
-  it("keys a repository as Caveman Cloud does", () => {
+  it("keys a repository as Ferryman Cloud does", () => {
     expect(repoKeyFrom("acme/web")).toBe("github.com/acme/web");
     expect(repoKeyFrom("GitHub.com/acme/web")).toBe("github.com/acme/web");
     // Cloud keeps repository keys lower-case: owner and name too.
-    expect(repoKeyFrom("JuliusBrussee/Caveman Cloud")).toBe("github.com/juliusbrussee/caveman-cloud");
-    expect(repoKeyFrom("https://GitHub.com/JuliusBrussee/Caveman Cloud.git")).toBe("github.com/juliusbrussee/caveman-cloud");
+    expect(repoKeyFrom("JuliusBrussee/Caveman Cloud")).toBe("github.com/juliusbrussee/ferryman-cloud");
+    expect(repoKeyFrom("https://GitHub.com/JuliusBrussee/Caveman Cloud.git")).toBe("github.com/juliusbrussee/ferryman-cloud");
     expect(repoKeyFrom("git@github.com:acme/web.git")).toBe("github.com/acme/web");
     expect(repoKeyFrom("https://gitlab.com/acme/web.git")).toBe("gitlab.com/acme/web");
     expect(repoKeyFrom("not a repo")).toBeUndefined();
@@ -125,17 +125,17 @@ describe("manifests and marketplace files", () => {
     expect(market.entries[2]!.origin).toEqual({ kind: "git", url: "https://git.acme.dev/mono.git", sha: "a".repeat(40), path: "tools/c" });
   });
 
-  it("ships the Caveman catalog beside the runtime, every plugin loading", async () => {
+  it("ships the Ferryman catalog beside the runtime, every plugin loading", async () => {
     const dir = catalogDir()!;
     const market = (await readMarketplace(dir))!;
     expect(market.name).toBe(CATALOG_NAME);
     for (const entry of market.entries) {
       expect(entry.origin.kind).toBe("local");
-      const plugin = await loadPlugin((entry.origin as { dir: string }).dir, "caveman", { entry: entry.fields });
+      const plugin = await loadPlugin((entry.origin as { dir: string }).dir, "ferryman", { entry: entry.fields });
       expect(plugin.interface.display_name, entry.name).toBeTruthy();
       expect(plugin.interface.logo ?? "data:", entry.name).toMatch(/^data:image\//);
     }
-    expect(catalogDir({ CAVEMAN_CATALOG_DIR: "" })).toBeUndefined();
+    expect(catalogDir({ FERRYMAN_CATALOG_DIR: "" })).toBeUndefined();
   });
 });
 
@@ -235,7 +235,7 @@ describe("migration from spaces", () => {
       : space.url === solo.url
         ? { marketplace: undefined, plugins: ["solo"] }
         : space.url === off.url
-          ? { marketplace: "caveman-curated", plugins: ["x"] }
+          ? { marketplace: "ferryman-curated", plugins: ["x"] }
           : undefined;
 
   it("moves each readable space to a marketplace and its enabled plugins to installs, renaming ids, keeping grants", () => {
@@ -274,15 +274,15 @@ describe("migration from spaces", () => {
       { name: "mine", command: "npx", source: "manual" as const, enabled: true },
     ];
     const urls = new Map([
-      ["linear@caveman-curated", ["https://mcp.linear.app/mcp"]],
-      ["github@caveman-curated", ["https://api.githubcopilot.com/mcp/"]],
-      ["sentry@caveman-curated", ["https://mcp.sentry.dev/mcp"]],
+      ["linear@ferryman-curated", ["https://mcp.linear.app/mcp"]],
+      ["github@ferryman-curated", ["https://api.githubcopilot.com/mcp/"]],
+      ["sentry@ferryman-curated", ["https://mcp.sentry.dev/mcp"]],
     ]);
     expect(migrateConnectors({ servers, installed: [] }, CONNECTOR_PLUGINS, urls)).toEqual({
       servers: [servers[2], servers[3]],
       installed: [
-        { id: "linear@caveman-curated", enabled: true },
-        { id: "github@caveman-curated", enabled: false },
+        { id: "linear@ferryman-curated", enabled: true },
+        { id: "github@ferryman-curated", enabled: false },
       ],
     });
     expect(migrateConnectors({ servers: [servers[3]!], installed: [] }, CONNECTOR_PLUGINS, urls)).toBeUndefined();
@@ -291,8 +291,8 @@ describe("migration from spaces", () => {
 
 describe("composer @plugin", () => {
   it("finds the plugins a message mentions, a skill pick naming its plugin", () => {
-    expect(pluginMentions("[@Slack](plugin://slack@caveman) and [@slack:summarize](plugin://slack@caveman), [@Linear](plugin://linear@caveman) [x](https://e.x)")).toEqual(["slack@caveman", "linear@caveman"]);
-    expect(pluginMentions("plugin://slack@caveman alone")).toEqual([]);
+    expect(pluginMentions("[@Slack](plugin://slack@ferryman) and [@slack:summarize](plugin://slack@ferryman), [@Linear](plugin://linear@ferryman) [x](https://e.x)")).toEqual(["slack@ferryman", "linear@ferryman"]);
+    expect(pluginMentions("plugin://slack@ferryman alone")).toEqual([]);
   });
 
   it("renders Codex's capability block, bounded to 4 KiB", () => {
@@ -334,11 +334,11 @@ describe("Cloud's installs and the catalog's name", () => {
     expect(effectiveInstalls([mine, pinned], []).get("foo@official")!.record).toBe(pinned);
   });
 
-  it("reads a Cloud before the catalog rename: x@caveman is the catalog's unless the org has a marketplace of that name", () => {
-    const install = { scope: "team", plugin_id: "linear@caveman", policy: "required" } as const;
-    expect(cloudRecords({ marketplaces: [], installs: [install] }).map((r) => r.id)).toEqual(["linear@caveman-curated"]);
-    expect(cloudRecords({ marketplaces: [{ name: "caveman", repo: "acme/caveman", commit: "a".repeat(40) }], installs: [install] }).map((r) => r.id)).toEqual(["linear@caveman"]);
-    expect(cloudRecords({ marketplaces: [], installs: [{ ...install, plugin_id: "x@cavemanish" }] }).map((r) => r.id)).toEqual(["x@cavemanish"]);
+  it("reads a Cloud before the catalog rename: x@ferryman is the catalog's unless the org has a marketplace of that name", () => {
+    const install = { scope: "team", plugin_id: "linear@ferryman", policy: "required" } as const;
+    expect(cloudRecords({ marketplaces: [], installs: [install] }).map((r) => r.id)).toEqual(["linear@ferryman-curated"]);
+    expect(cloudRecords({ marketplaces: [{ name: "ferryman", repo: "acme/ferryman", commit: "a".repeat(40) }], installs: [install] }).map((r) => r.id)).toEqual(["linear@ferryman"]);
+    expect(cloudRecords({ marketplaces: [], installs: [{ ...install, plugin_id: "x@ferrymanish" }] }).map((r) => r.id)).toEqual(["x@ferrymanish"]);
   });
 
   it("names Cloud repositories as https URLs in the old Spaces form, and refuses anything else", () => {
@@ -367,22 +367,22 @@ describe("Cloud's installs and the catalog's name", () => {
   it("moves ids written under the catalog's old name, unless the person added a marketplace of that name", () => {
     const plugins = {
       ...DEFAULT_SERVER_SETTINGS.plugins,
-      installed: [{ id: "linear@caveman", enabled: true }, { id: "x@other", enabled: true }],
-      projects: [{ id: "p", repos: [], installed: [{ id: "notion@caveman", enabled: true, policy: "required" as const }] }],
-      disabled: ["sentry@caveman"],
-      trusted: ["github@caveman#abc"],
-      repoSwitches: [{ repository: "github.com/acme/web", id: "sentry@caveman", enabled: true }],
+      installed: [{ id: "linear@ferryman", enabled: true }, { id: "x@other", enabled: true }],
+      projects: [{ id: "p", repos: [], installed: [{ id: "notion@ferryman", enabled: true, policy: "required" as const }] }],
+      disabled: ["sentry@ferryman"],
+      trusted: ["github@ferryman#abc"],
+      repoSwitches: [{ repository: "github.com/acme/web", id: "sentry@ferryman", enabled: true }],
     };
     expect(migrateCatalogName(plugins)).toEqual({
-      installed: [{ id: "linear@caveman-curated", enabled: true }, { id: "x@other", enabled: true }],
-      projects: [{ id: "p", repos: [], installed: [{ id: "notion@caveman-curated", enabled: true, policy: "required" }] }],
-      disabled: ["sentry@caveman-curated"],
-      trusted: ["github@caveman-curated#abc"],
+      installed: [{ id: "linear@ferryman-curated", enabled: true }, { id: "x@other", enabled: true }],
+      projects: [{ id: "p", repos: [], installed: [{ id: "notion@ferryman-curated", enabled: true, policy: "required" }] }],
+      disabled: ["sentry@ferryman-curated"],
+      trusted: ["github@ferryman-curated#abc"],
       repoEnabled: [],
-      repoSwitches: [{ repository: "github.com/acme/web", id: "sentry@caveman-curated", enabled: true }],
+      repoSwitches: [{ repository: "github.com/acme/web", id: "sentry@ferryman-curated", enabled: true }],
     });
     expect(migrateCatalogName({ ...plugins, ...migrateCatalogName(plugins)! })).toBeUndefined();
-    const oss = { ...plugins, marketplaces: [{ name: "caveman", source: { kind: "git" as const, url: "https://github.com/JuliusBrussee/caveman.git", commit: "a".repeat(40) }, added_at: "" }] };
+    const oss = { ...plugins, marketplaces: [{ name: "ferryman", source: { kind: "git" as const, url: "https://github.com/JuliusBrussee/caveman.git", commit: "a".repeat(40) }, added_at: "" }] };
     expect(migrateCatalogName(oss)).toBeUndefined();
   });
 

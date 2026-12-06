@@ -53,7 +53,7 @@ describe("New chat", () => {
     const { params } = await peer.nextCall("workspace.create");
     expect(params).toMatchObject({
       repo: { path: "/Users/test/code/app" },
-      engine: "caveman",
+      engine: "ferryman",
       task: { text: "Make the header sticky" },
     });
     // The new chat opens on its first message and takes its place in the sidebar, as the one open.
@@ -129,7 +129,7 @@ describe("the hairline over the chats", () => {
     await userEvent.dragAndDrop(hairline(), newChat, { sourcePosition: onLine });
     await expect.element(moon()).toHaveAccessibleName("Focus mode on: show everything");
     await expect.element(hairline()).toHaveAttribute("aria-valuenow", "0");
-    expect(localStorage.getItem("caveman.sidebarFocus")).toBe("1");
+    expect(localStorage.getItem("ferryman.sidebarFocus")).toBe("1");
     const top = document.getElementById(moon().element().getAttribute("aria-controls")!)!;
     expect(top.getBoundingClientRect().height).toBe(0);
     expect(top.contains(newChat.element())).toBe(false);
@@ -145,8 +145,8 @@ describe("the hairline over the chats", () => {
     });
     await expect.element(moon()).toHaveAccessibleName("Focus mode: show only chats");
     await expect.element(hairline()).toHaveAttribute("aria-valuenow", String(full));
-    expect(localStorage.getItem("caveman.sidebarFocus")).toBe("0");
-    expect(localStorage.getItem("caveman.sidebarTop")).toBeNull();
+    expect(localStorage.getItem("ferryman.sidebarFocus")).toBe("0");
+    expect(localStorage.getItem("ferryman.sidebarTop")).toBeNull();
 
     // A drag never swallows the next click: the moon still folds and unfolds.
     await userEvent.click(moon());
@@ -169,7 +169,7 @@ describe("the hairline over the chats", () => {
     const kept = Number(hairline().element().getAttribute("aria-valuenow"));
     expect(kept).toBeGreaterThan(0);
     expect(kept).toBeLessThan(full);
-    expect(localStorage.getItem("caveman.sidebarTop")).toBe(String(kept));
+    expect(localStorage.getItem("ferryman.sidebarTop")).toBe(String(kept));
     // The drag did not click the moon.
     await expect.element(moon()).toHaveAccessibleName("Focus mode: show only chats");
     const top = document.getElementById(moon().element().getAttribute("aria-controls")!)!;
@@ -206,7 +206,7 @@ describe("the hairline over the chats", () => {
       steps: 8,
     });
     await expect.poll(topBottom).toBe(bottom("Plugins"));
-    expect(localStorage.getItem("caveman.sidebarTop")).toBe(
+    expect(localStorage.getItem("ferryman.sidebarTop")).toBe(
       hairline().element().getAttribute("aria-valuenow"),
     );
 

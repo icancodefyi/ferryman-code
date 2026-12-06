@@ -38,7 +38,7 @@ export function noteDeviceStatus(runtimeId: string, status: DeviceStatusParams):
  * which Mac a web window may use without the person opening one of its chats (sync/web-window.ts quietHome): every
  * connection still runs the handshake, and a Mac that changed its mind says so there and leaves this list.
  */
-const ALLOWED_KEY = "caveman.device.allowed";
+const ALLOWED_KEY = "ferryman.device.allowed";
 const MAX_ALLOWED = 32;
 function readAllowed(): string[] {
   try {
@@ -163,7 +163,7 @@ export function joinMac(
         if (status.role === "mac") finish();
         else if (status.status === "approved")
           answerTimer ??= setTimeout(
-            () => finish(new Error(`${mac} let this Mac in but never said it took it as one of your Macs: update Relay there, then show a new code and join again.`)),
+            () => finish(new Error(`${mac} let this Mac in but never said it took it as one of your Macs: update Ferryman there, then show a new code and join again.`)),
             options.answerMs ?? JOIN_ANSWER_MS,
           );
         else if (status.status === "refused") finish(new Error(`${mac} did not take this Mac.`));
@@ -173,13 +173,13 @@ export function joinMac(
       try {
         const out = await handshake(link);
         // No challenge came: an older runtime, or not a Mac at all. Nothing was joined.
-        if (out === undefined) finish(new Error("That computer did not ask this Mac anything: open Relay there, update it, and show a new code."));
+        if (out === undefined) finish(new Error("That computer did not ask this Mac anything: open Ferryman there, update it, and show a new code."));
         return out;
       } catch (error) {
         finish(error);
         throw error;
       }
     });
-    if (connection === null) finish(new Error("Caveman cannot reach that Mac from here: sign this Mac in to Caveman first (Settings, Remote control)."));
+    if (connection === null) finish(new Error("Ferryman cannot reach that Mac from here: sign this Mac in to Ferryman first (Settings, Remote control)."));
   });
 }

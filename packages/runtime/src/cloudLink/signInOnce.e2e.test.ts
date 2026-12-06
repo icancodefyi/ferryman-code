@@ -155,7 +155,7 @@ async function world(options: { readonly pageCode?: boolean } = {}) {
       log,
     };
   };
-  /** A Mac of `bearer`'s person; with none, a Mac that is not signed in to Caveman. */
+  /** A Mac of `bearer`'s person; with none, a Mac that is not signed in to Ferryman. */
   const mac = (name: string, bearer?: string) =>
     start(name, { SIO_ROLE: "mac", ...(bearer ? { SIO_BEARER: bearer } : {}) });
   /** A Cloud computer of `bearer`'s person, under the credential rule: enrolled first, so Cloud knows it is one before it asks. */
@@ -828,7 +828,7 @@ test.skipIf(process.platform === "win32")(
       w.mac("signed-out-mac"),
     ]);
 
-    // Not signed in to Caveman: nothing about connections is offered or asked, and Claude Agent runs as it always did.
+    // Not signed in to Ferryman: nothing about connections is offered or asked, and Claude Agent runs as it always did.
     expect(await w.everywhere(signedOut, "claude-agent")).toBeUndefined();
     expect(connectionOf(await w.accounts(signedOut, "claude-agent"))).toEqual([]);
     await expect(
@@ -993,7 +993,7 @@ test.skipIf(process.platform === "win32")(
     expect(onBox.notes()).toEqual(onMac.notes());
 
     // With nothing left, a chat that runs on the person's connections says in one note that its plan is used up and
-    // until when, and asks before it spends Caveman credits: on the Mac as on the Cloud computer.
+    // until when, and asks before it spends Ferryman credits: on the Mac as on the Cloud computer.
     expect((await asMe(`/${key.id}`, { method: "DELETE" })).status).toBe(204);
     await until(
       async () => connectionOf(await w.accounts(macA, "claude-agent")).length === 1,
@@ -1098,7 +1098,7 @@ test.skipIf(process.platform === "win32")(
     await ownLogin.turn();
     expect(ownLogin.notes()).toHaveLength(1);
 
-    // The kind switched off on this Caveman Cloud: listed as off, refused when connected, and this Mac's own login runs.
+    // The kind switched off on this Ferryman Cloud: listed as off, refused when connected, and this Mac's own login runs.
     await w.cloud.configure({ provider: {}, kinds: { claude_plan: { on: false } } });
     await until(async () => (await w.everywhere(macA, "claude-agent")) === "off", 30_000);
     expect(connectionOf(await w.accounts(macA, "claude-agent"))[0]).toMatchObject({
@@ -1202,7 +1202,7 @@ test.skipIf(process.platform === "win32")(
   "a Cloud from before connections: Claude and ChatGPT are refused at once in plain words with no sign-in opened, and connect once Cloud has its routes",
   async () => {
     const w = await world();
-    // Caveman Cloud up to v0.1.0-rc.41: every model-connections route is "No route matches this path."
+    // Ferryman Cloud up to v0.1.0-rc.41: every model-connections route is "No route matches this path."
     await w.cloud.configure({ knowsConnections: false });
     const mac = await w.mac("mac-older-cloud", w.me);
     const signIns = () =>

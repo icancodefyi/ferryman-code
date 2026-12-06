@@ -6,7 +6,7 @@
  *
  * T3 never turns Chrome's sandbox off by itself. A host that cannot give it one
  * gets the command instead, and only the operator's explicit
- * `CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0` launches without it.
+ * `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` launches without it.
  */
 import * as HostProcess from "@ferryman/shared/HostProcess";
 import * as Effect from "effect/Effect";
@@ -23,18 +23,18 @@ export const NO_SANDBOX_SIGNATURE = "No usable sandbox";
 
 /** Whether an operator explicitly allowed Chrome to run without its sandbox. */
 export const sandboxDisabled = (env: Readonly<Record<string, string | undefined>>) =>
-  env.CAVEMAN_CODE_SERVER_BROWSER_SANDBOX === "0";
+  env.FERRYMAN_CODE_SERVER_BROWSER_SANDBOX === "0";
 
 /** Set on Ubuntu 23.10+: unprivileged user namespaces need an AppArmor profile. */
 const USERNS_RESTRICTION = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
 export const APPARMOR_PROFILE_PATH = "/etc/apparmor.d/t3-chrome-headless-shell";
 
 /**
- * Lets Caveman Code's headless browser, in any T3 home and at any pinned version, create
+ * Lets Ferryman Code's headless browser, in any T3 home and at any pinned version, create
  * the user namespace Chrome's sandbox runs in. Modelled on the profile Ubuntu
  * ships for Google Chrome; `unconfined` adds nothing beyond `userns`.
  */
-export const APPARMOR_PROFILE = `# Written by \`caveman-runtime browser setup\`: lets Caveman Code's headless browser use Chrome's sandbox.
+export const APPARMOR_PROFILE = `# Written by \`ferryman-runtime browser setup\`: lets Ferryman Code's headless browser use Chrome's sandbox.
 abi <abi/4.0>,
 include <tunables/global>
 
@@ -75,7 +75,7 @@ export class PreviewBrowserSandboxError extends Schema.TaggedError<PreviewBrowse
   { setupCommand: Schema.String },
 ) {
   override get message(): string {
-    return `This host blocks the sandbox Caveman Code's browser runs in (AppArmor on Ubuntu 23.10+). Run \`${this.setupCommand}\` on the host once to allow it, then try again.`;
+    return `This host blocks the sandbox Ferryman Code's browser runs in (AppArmor on Ubuntu 23.10+). Run \`${this.setupCommand}\` on the host once to allow it, then try again.`;
   }
 }
 
@@ -84,7 +84,7 @@ export class PreviewBrowserLibrariesError extends Schema.TaggedError<PreviewBrow
   { setupCommand: Schema.String, libraries: Schema.Array(Schema.String) },
 ) {
   override get message(): string {
-    return `This host is missing libraries Caveman Code's browser needs (${this.libraries.join(", ")}). Run \`${this.setupCommand}\` on the host to install them, then try again.`;
+    return `This host is missing libraries Ferryman Code's browser needs (${this.libraries.join(", ")}). Run \`${this.setupCommand}\` on the host to install them, then try again.`;
   }
 }
 
@@ -95,7 +95,7 @@ export class PreviewBrowserRootError extends Schema.TaggedError<PreviewBrowserRo
 ) {
   override get message(): string {
     // Under 500 characters, so the agent gets all of it (PreviewAutomationBroker MAX_REASON_CHARS).
-    return "Chrome will not start its sandbox as root, and the Caveman Code runtime runs as root. Run it as a nonroot user (`User=` in a systemd service). Or set `CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0` in the runtime's environment and restart it; this disables Chrome's sandbox. By hand: `CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0 caveman-runtime serve`. Systemd: add `Environment=CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, then `systemctl daemon-reload` and restart. Browser setup cannot fix this.";
+    return "Chrome will not start its sandbox as root, and the Ferryman Code runtime runs as root. Run it as a nonroot user (`User=` in a systemd service). Or set `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` in the runtime's environment and restart it; this disables Chrome's sandbox. By hand: `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0 ferryman-runtime serve`. Systemd: add `Environment=FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, then `systemctl daemon-reload` and restart. Browser setup cannot fix this.";
   }
 }
 

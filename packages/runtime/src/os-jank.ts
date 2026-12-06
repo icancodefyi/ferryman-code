@@ -30,12 +30,12 @@ function logPathHydrationWarning(message: string, error?: unknown): void {
 const LOGIN_SHELL_NAMES = ["PATH", "__MISE_DIFF"];
 
 /**
- * A Cloud computer's runtime (its tools channel, CAVEMAN_RUNTIME_TOOLS_ADDRESS): every tool runs in the tools container
+ * A Cloud computer's runtime (its tools channel, FERRYMAN_RUNTIME_TOOLS_ADDRESS): every tool runs in the tools container
  * with the PATH the computer image and the computers service give it, and the runtime container's user has no login
  * shell (/sbin/nologin), so a login shell read adds nothing. Under gVisor it held the server for its 5 s timeout, about
- * 2 s of every wake after the module graph loaded (Caveman Cloud the spec addendum 2026-10-24).
+ * 2 s of every wake after the module graph loaded (Ferryman Cloud the spec addendum 2026-10-24).
  */
-const onCloudComputer = (env: NodeJS.ProcessEnv): boolean => (env.CAVEMAN_RUNTIME_TOOLS_ADDRESS?.trim() ?? "") !== "";
+const onCloudComputer = (env: NodeJS.ProcessEnv): boolean => (env.FERRYMAN_RUNTIME_TOOLS_ADDRESS?.trim() ?? "") !== "";
 
 type LoginShellAnswer = { readonly environment: Partial<Record<string, string>> } | { readonly error: unknown };
 let prefetchedLoginShell: { readonly shell: string; readonly answer: Promise<LoginShellAnswer> } | undefined;
@@ -82,7 +82,7 @@ function hydratePosixPath(
 
   const shellPath = shellEnvironment.PATH;
   const launchctlPath = platform === "darwin" && !shellPath ? readPathFromLaunchctl() : undefined;
-  // A PATH the user chose (the terminal that ran `caveman code`) keeps its
+  // A PATH the user chose (the terminal that ran `ferryman code`) keeps its
   // order, like a command run by hand there; the login shell only adds what it
   // lacks. Only a bare system PATH, what launchd or a service manager hands a
   // GUI app, lets the login shell's order lead. Re-read under another HOME, the
@@ -185,7 +185,7 @@ const PATH_FRESH_AT_LAUNCH_NANOS = 15_000_000_000n;
 
 /**
  * Brings PATH up to date before engines are probed. Windows: the Machine and User `Path` as the registry holds them now
- * (windowsRegistryPath), their new entries after this process's, so a tool installed while Caveman Code is open (Git,
+ * (windowsRegistryPath), their new entries after this process's, so a tool installed while Ferryman Code is open (Git,
  * Node, gh, Claude Code) is found without a restart; a failed read leaves PATH as it was. Elsewhere it does nothing:
  * a login shell read at startup already gave PATH what the person's shell has.
  */
@@ -229,7 +229,7 @@ export const expandHomePath = Effect.fn(function* (input: string) {
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".relay-code");
+    return join(yield* HostProcess.HomeDirectory, ".ferryman-code");
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });

@@ -15,7 +15,7 @@ import { mergeWipBundles, parseBundle } from "./wipPack.ts";
 const git = (cwd: string, args: ReadonlyArray<string>, input?: Buffer) =>
   execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd, ...(input ? { input } : {}), maxBuffer: 1 << 28 });
 const out = (cwd: string, ...args: Array<string>) => git(cwd, args).toString("utf8").trim();
-const REF = "refs/caveman/sessions/s1";
+const REF = "refs/ferryman/sessions/s1";
 
 /** origin with main, the source's clone of it, and a checkout made from origin (the computer's snapshot). */
 function world() {
@@ -39,7 +39,7 @@ function copyTurn(source: string, last: string | undefined) {
   git(source, ["add", "-A"]);
   const tree = out(source, "write-tree");
   git(source, ["reset", "-q"]);
-  const wip = out(source, "commit-tree", tree, "-p", "HEAD", "-m", "caveman: work in progress");
+  const wip = out(source, "commit-tree", tree, "-p", "HEAD", "-m", "ferryman: work in progress");
   git(source, ["update-ref", REF, wip]);
   const bundle = git(source, ["bundle", "create", "-q", "-", REF, "--not", "--remotes=origin", ...(last ? [last] : [])]);
   return { wip, bundle };

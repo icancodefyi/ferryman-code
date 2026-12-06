@@ -1,6 +1,6 @@
 // The chat's marks: chrome, so Hugeicons from the one map (CHROME_ICON,
 // packages/ui STYLE.md section 7). Who speaks
-// keeps its logo: Caveman the bust, a harness its vendor's real mark
+// keeps its logo: Ferryman the bust, a harness its vendor's real mark
 // (EngineLogo), any other ACP agent its tile.
 import { EngineLogo } from "@ferryman/ui/components/runner-badge";
 import { CHROME_ICON } from "@ferryman/ui/icons/Glyph";
@@ -14,7 +14,7 @@ export function Icon({ icon, label, className }: { icon: IconSvgElement; label?:
   return <HugeIcon icon={icon} className={cn("size-4 shrink-0", className)} {...(label ? { "aria-label": label } : {})} />;
 }
 
-/** Who speaks: the mascot bust for Caveman, the harness's logo for the others. */
+/** Who speaks: the mascot bust for Ferryman, the harness's logo for the others. */
 export function EngineMark({ engine, className }: { engine: string; className?: string }) {
   return <EngineLogo engine={engine} className={className} />;
 }

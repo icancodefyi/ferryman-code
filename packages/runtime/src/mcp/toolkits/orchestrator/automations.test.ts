@@ -18,7 +18,7 @@ import * as McpToolAccess from "../../McpToolAccess.ts";
 import { liveThreadShell } from "../../McpToolAccess.testkit.ts";
 import { AutomationToolkit, automationHandlers } from "./automations.ts";
 
-const PROJECT = "caveman-repo:mcp";
+const PROJECT = "ferryman-repo:mcp";
 const lead = ThreadId.make("thread:lead");
 const delegated = ThreadId.make("thread:delegated");
 const autoChat = ThreadId.make("thread:auto-accept-edits");
@@ -82,20 +82,20 @@ function server(files: Record<string, string>) {
 
 describe("automation tools", () => {
   it("checks the caller's own worktree, unsaved text included, and says what to fix", async () => {
-    const { r, call } = server({ ".caveman/automations/digest.yaml": DIGEST });
+    const { r, call } = server({ ".ferryman/automations/digest.yaml": DIGEST });
     // Text only, starting with the list (automation_list folded in, B19).
     expect((await call("automation_check", caller(lead))).json).toEqual({ text: "Automations:\ndigest (Project): Every 6h · By hand\n\nNo problems." });
-    r.write(".caveman/automations/digest.yaml", DIGEST.replace("model: fast", "modle: fast"));
+    r.write(".ferryman/automations/digest.yaml", DIGEST.replace("model: fast", "modle: fast"));
     const broken = await call("automation_check", caller(lead));
     expect(Object.keys(broken.json)).toEqual(["text"]);
-    expect(broken.json.text).toMatch(/^No automations load in this checkout\.\nNot loaded: \.caveman\/automations\/digest\.yaml\.\n\n/);
-    expect(broken.json.text).toContain('.caveman/automations/digest.yaml:5:5  Unknown key "modle" in step "digest". Did you mean "model"?');
-    const unsaved = await call("automation_check", caller(lead), { files: [{ path: ".caveman/automations/digest.yaml", text: DIGEST }] });
+    expect(broken.json.text).toMatch(/^No automations load in this checkout\.\nNot loaded: \.ferryman\/automations\/digest\.yaml\.\n\n/);
+    expect(broken.json.text).toContain('.ferryman/automations/digest.yaml:5:5  Unknown key "modle" in step "digest". Did you mean "model"?');
+    const unsaved = await call("automation_check", caller(lead), { files: [{ path: ".ferryman/automations/digest.yaml", text: DIGEST }] });
     expect(unsaved.json.text).toMatch(/No problems\.$/);
   });
 
   it("explains for any caller; an outside client names the project", async () => {
-    const { call } = server({ ".caveman/automations/digest.yaml": DIGEST });
+    const { call } = server({ ".ferryman/automations/digest.yaml": DIGEST });
     const explained = await call("automation_explain", caller(undefined), { name: "digest", projectId: PROJECT });
     expect(explained.json.text).toMatch(/^digest · Project/);
     expect((await call("automation_explain", caller(undefined), { name: "digest" })).json).toMatchObject({ code: "target_required" });
@@ -103,7 +103,7 @@ describe("automation tools", () => {
   });
 
   it("runs from the worktree as a dry run for the lead, and refuses an agent another agent started", async () => {
-    const { call, admitted } = server({ ".caveman/automations/digest.yaml": DIGEST });
+    const { call, admitted } = server({ ".ferryman/automations/digest.yaml": DIGEST });
     const ran = await call("automation_run", caller(lead), { name: "digest" });
     // It has no outputs, so nothing waits to be applied.
     expect(ran.json).toEqual({ text: "Started run r_1 of digest. It shows on the Automations page." });
@@ -116,7 +116,7 @@ describe("automation tools", () => {
   });
 
   it("starts a run only for a full-access caller, since a run works unattended", async () => {
-    const { call, admitted } = server({ ".caveman/automations/digest.yaml": DIGEST });
+    const { call, admitted } = server({ ".ferryman/automations/digest.yaml": DIGEST });
     const refusals = [];
     for (const scope of [caller(autoChat), caller(supervisedChat), caller(undefined, "auto-accept-edits"), caller(undefined, "approval-required")]) {
       refusals.push((await call("automation_run", scope, { name: "digest", projectId: PROJECT })).json);
@@ -149,13 +149,13 @@ describe("the automations skill", () => {
     const yaml = [...text.matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1]!);
     const md = [...text.matchAll(/```md\n([\s\S]*?)```/g)].map((m) => m[1]!);
     expect(yaml).toHaveLength(2);
-    const agents = md.map((body) => parseAgentFile({ path: ".caveman/agents/issue-triage.md", text: body }, "project").agent!);
+    const agents = md.map((body) => parseAgentFile({ path: ".ferryman/agents/issue-triage.md", text: body }, "project").agent!);
     const registry = [
       ...BUILTIN_AGENT_TYPES.map((t) => ({ name: t.name, description: t.description, source: "builtin" as const, ...(t.decides ? { decides: t.decides } : {}) })),
       ...agents,
     ];
     yaml.forEach((body, i) => {
-      const check = checkProject({ files: [{ path: `.caveman/automations/example-${i}.yaml`, text: body }], agents: registry });
+      const check = checkProject({ files: [{ path: `.ferryman/automations/example-${i}.yaml`, text: body }], agents: registry });
       expect(check.diagnostics, body).toEqual([]);
     });
   });

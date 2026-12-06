@@ -1166,7 +1166,7 @@ const queuedStart = (): QueuedStart => ({
   session_id: "s-new",
   workspace_id: "w-new",
   call: { id: "call-start", request_id: "req-1", method: "workspace.create", status: "queued", created_at: "2026-11-13T12:00:00.000Z" },
-  start: { computer_id: "c-rt-box", workspace_id: "placed-1", repo: "acme/api", engine: "caveman", task: "Rename the billing route", request_id: "req-1", with_task: true },
+  start: { computer_id: "c-rt-box", workspace_id: "placed-1", repo: "acme/api", engine: "ferryman", task: "Rename the billing route", request_id: "req-1", with_task: true },
 });
 
 test("a chat started in Cloud is the person's from Send: listed on Cloud with its message waiting, until its computer's own summary takes its place", async () => {
@@ -1176,7 +1176,7 @@ test("a chat started in Cloud is the person's from Send: listed on Cloud with it
   cloud.startCall(start.session_id, start.call);
   await hub.startQueued(start);
   // Listed as its own summary will be, on "Cloud", under the id its computer will give it: the chat opens now.
-  expect(hub.summary("s-new")).toMatchObject({ workspace_id: "w-new", title: "Rename the billing route", repo: "acme/api", engine: "caveman", where: { kind: "cloud", name: "Cloud" }, status: "idle" });
+  expect(hub.summary("s-new")).toMatchObject({ workspace_id: "w-new", title: "Rename the billing route", repo: "acme/api", engine: "ferryman", where: { kind: "cloud", name: "Cloud" }, status: "idle" });
   expect(hub.startAt("w-new")?.session_id).toBe("s-new");
   // Its first message shows as a send queued in Cloud does, under the id the runtime's own message will carry.
   expect(hub.queuedCalls("s-new")).toEqual([

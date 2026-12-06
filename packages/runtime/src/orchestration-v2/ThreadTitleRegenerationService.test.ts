@@ -541,8 +541,8 @@ describe("ThreadTitleRegenerationService", () => {
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
-  // Ours: a Caveman Code chat's first message carries notes the runtime added; its title comes from what the person wrote.
-  it.effect("titles a Caveman Code chat from the person's own words", () =>
+  // Ours: a Ferryman Code chat's first message carries notes the runtime added; its title comes from what the person wrote.
+  it.effect("titles a Ferryman Code chat from the person's own words", () =>
     Effect.gen(function* () {
       const ours = projectIdFor("/repo");
       const harness = makeHarness({ projectId: ours, generateTitle: () => Effect.succeed({ title: "Parser Crash on Empty Input" }) });
@@ -682,7 +682,7 @@ describe("ThreadTitleRegenerationService", () => {
       let result: { title: string; topic?: string; icon?: string } = { title: "Seed title", topic: "Sidebar Grouping", icon: "🗂️" };
       const harness = makeHarness({
         generateTitle: () => Effect.succeed(result),
-        recentTopics: [{ name: "Sidebar Grouping", icon: "🧭" }, { name: "Relay Reliability" }],
+        recentTopics: [{ name: "Sidebar Grouping", icon: "🧭" }, { name: "Ferryman Reliability" }],
       });
       yield* Effect.gen(function* () {
         const threads = yield* ThreadManagement.ThreadManagementService;
@@ -700,8 +700,8 @@ describe("ThreadTitleRegenerationService", () => {
         // An existing topic keeps its group's emoji, whatever the writer picked.
         assert.deepEqual(yield* topicOf(yield* titled("thread:icon:existing")), { name: "Sidebar Grouping", by: "title", icon: "🧭" });
         // An existing topic with no emoji stays without one.
-        result = { title: "Seed title", topic: "Relay Reliability", icon: "📡" };
-        assert.deepEqual(yield* topicOf(yield* titled("thread:icon:bare")), { name: "Relay Reliability", by: "title" });
+        result = { title: "Seed title", topic: "Ferryman Reliability", icon: "📡" };
+        assert.deepEqual(yield* topicOf(yield* titled("thread:icon:bare")), { name: "Ferryman Reliability", by: "title" });
         // A new topic takes the writer's.
         result = { title: "Seed title", topic: "Billing Redesign", icon: "💸" };
         const fresh = yield* titled("thread:icon:new");

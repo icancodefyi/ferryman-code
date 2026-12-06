@@ -18,10 +18,10 @@ import { BETWEEN_MS, pickOffer, QUIET_MS, type OfferId } from "./offers-model.ts
 import { paidPlan } from "./unlock-model.ts";
 import { UnlockButton, UnlockPlans } from "./UnlockPlans.tsx";
 
-const QUIET_KEY = (id: OfferId | "any") => `caveman.offer.${id}`;
+const QUIET_KEY = (id: OfferId | "any") => `ferryman.offer.${id}`;
 // Merged pull requests already answered (or there before this computer looked): a gift is offered for a new one.
-const SEEN_PRS_KEY = "caveman.offer.gift.seen";
-const FIRST_RUN_KEY = "caveman.firstRunDone";
+const SEEN_PRS_KEY = "ferryman.offer.gift.seen";
+const FIRST_RUN_KEY = "ferryman.firstRunDone";
 /** The Chief's note is offering a plan itself (routes/Chief.tsx): this card waits meanwhile. */
 export const INLINE_OFFER_EVENT = "caveman:offer-inline";
 
@@ -54,7 +54,7 @@ export function Offers() {
   // The chats it stopped keep their "Stopped when your computer slept" marker with Continue (state/sleep-stop.ts).
   useEffect(
     () =>
-      window.cavemanDesktop?.onLidOutcome?.((o) => {
+      window.ferrymanDesktop?.onLidOutcome?.((o) => {
         recordLidOutcome(o);
         setLidPaused(o.paused);
       }),

@@ -1,4 +1,4 @@
-// `caveman-runtime agent exec`, from bin.ts before any other CLI module loads: plain Node that owns its exit code
+// `ferryman-runtime agent exec`, from bin.ts before any other CLI module loads: plain Node that owns its exit code
 // (0 ended, 1 agent or model error, 2 usage, 3 budget, 4 out of time) and its stdout (the events, when --events -).
 import { runAgentExec } from "../agentExec/run.ts";
 

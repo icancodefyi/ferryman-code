@@ -21,8 +21,8 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
   describe("Claude CLI environment", () => {
     it.effect("is the host's, never the runtime's own variables", () =>
       Effect.gen(function* () {
-        const saved = process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN;
-        process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN = "runtime-dev-token-sentinel";
+        const saved = process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN;
+        process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN = "runtime-dev-token-sentinel";
         try {
           const env = yield* makeClaudeEnvironment(
             { homePath: "" },
@@ -32,10 +32,10 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
               // A user's own Vite project variable stays; only the dev server's URL is the runtime's.
               VITE_API_URL: "https://api.example",
               VITE_DEV_SERVER_URL: "http://dev-server-sentinel",
-              CAVEMAN_CODE_OTLP_HEADERS: "authorization=otlp-sentinel",
-              CAVEMAN_RUNTIME_ENTRY: "/runtime-entry-sentinel",
-              CAVEMAN_CLOUD_LINK_DIR: "/cloud-link-dir-sentinel",
-              CAVEMAN_WORKSPACE_ROOT: "/workspace-root-sentinel",
+              FERRYMAN_CODE_OTLP_HEADERS: "authorization=otlp-sentinel",
+              FERRYMAN_RUNTIME_ENTRY: "/runtime-entry-sentinel",
+              FERRYMAN_CLOUD_LINK_DIR: "/cloud-link-dir-sentinel",
+              FERRYMAN_WORKSPACE_ROOT: "/workspace-root-sentinel",
               ELECTRON_RUN_AS_NODE: "1",
             },
           );
@@ -51,8 +51,8 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
             expect(seen).not.toContain(sentinel);
           }
         } finally {
-          if (saved === undefined) delete process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN;
-          else process.env.CAVEMAN_CODE_DEV_AUTH_TOKEN = saved;
+          if (saved === undefined) delete process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN;
+          else process.env.FERRYMAN_CODE_DEV_AUTH_TOKEN = saved;
         }
       }),
     );
@@ -109,7 +109,7 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
           CLAUDE_CODE_MESSAGING_TOKEN: "parent-token",
           CLAUDE_PID: "123",
           CLAUDE_EFFORT: "xhigh",
-          CLAUDE_CODE_INVOKED_SKILLS: "caveman",
+          CLAUDE_CODE_INVOKED_SKILLS: "ferryman",
           AI_AGENT: "claude-code_2.1.300",
           TRACEPARENT: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
         };

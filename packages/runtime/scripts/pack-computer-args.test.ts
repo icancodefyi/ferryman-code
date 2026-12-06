@@ -10,7 +10,7 @@ import { expect, it } from "vitest";
 
 import { compareVersions, launcher, packVersion, parsePackArgs, releasesIn, versionHere } from "./pack-computer.ts";
 
-const defaults = { hostArch: "arm64", pid: 4242, outFile: "/repo/packages/runtime/dist-computer/caveman-runtime.tgz" };
+const defaults = { hostArch: "arm64", pid: 4242, outFile: "/repo/packages/runtime/dist-computer/ferryman-runtime.tgz" };
 
 it("takes arm64, amd64 and x64 as the image's architectures", () => {
   expect(parsePackArgs(["--arch", "arm64"], defaults).arch).toBe("arm64");
@@ -36,14 +36,14 @@ it("passes --name through as the container's name, refusing one Docker would not
 });
 
 it("keeps today's defaults: the host's architecture, the pid-named container and the package's dist-computer", () => {
-  expect(parsePackArgs([], defaults)).toEqual({ outFile: defaults.outFile, here: false, arch: "arm64", name: "caveman-runtime-pack-4242" });
+  expect(parsePackArgs([], defaults)).toEqual({ outFile: defaults.outFile, here: false, arch: "arm64", name: "ferryman-runtime-pack-4242" });
   expect(parsePackArgs([], { ...defaults, hostArch: "x64" }).arch).toBe("amd64");
   expect(parsePackArgs(["/o.tgz", "--here", "--epoch", "1760000000"], defaults)).toEqual({
     outFile: "/o.tgz",
     here: true,
     epoch: 1_760_000_000,
     arch: "arm64",
-    name: "caveman-runtime-pack-4242",
+    name: "ferryman-runtime-pack-4242",
   });
 });
 
@@ -104,7 +104,7 @@ it("this checkout packs as its newest finished release, never as 0.0.0", () => {
   expect(shipped.length).toBeGreaterThan(0);
   expect(version).toBe(shipped.at(-1));
   expect(version).not.toBe("0.0.0");
-  expect(versionHere({ CAVEMAN_APP_VERSION: "v9.8.7" })).toBe("9.8.7");
+  expect(versionHere({ FERRYMAN_APP_VERSION: "v9.8.7" })).toBe("9.8.7");
 });
 
 it.skipIf(process.platform === "win32")("the launcher names the pack's version to the runtime it starts, unless what starts it names one", () => {
@@ -112,17 +112,17 @@ it.skipIf(process.platform === "win32")("the launcher names the pack's version t
   try {
     fs.mkdirSync(path.join(root, "bin"));
     fs.mkdirSync(path.join(root, "lib"));
-    fs.writeFileSync(path.join(root, "bin/caveman-runtime"), launcher("0.1.0-beta.1"), { mode: 0o755 });
+    fs.writeFileSync(path.join(root, "bin/ferryman-runtime"), launcher("0.1.0-beta.1"), { mode: 0o755 });
     // In the runtime's place: says the version its environment names and the arguments it was started with.
-    fs.writeFileSync(path.join(root, "lib/bin.mjs"), "console.log(JSON.stringify([process.env.CAVEMAN_APP_VERSION, process.argv.slice(2)]));\n");
-    const { CAVEMAN_APP_VERSION: _unset, ...env } = process.env;
-    const run = (extra: Record<string, string>) => spawnSync(path.join(root, "bin/caveman-runtime"), ["--port", "1"], { encoding: "utf8", env: { ...env, ...extra } });
+    fs.writeFileSync(path.join(root, "lib/bin.mjs"), "console.log(JSON.stringify([process.env.FERRYMAN_APP_VERSION, process.argv.slice(2)]));\n");
+    const { FERRYMAN_APP_VERSION: _unset, ...env } = process.env;
+    const run = (extra: Record<string, string>) => spawnSync(path.join(root, "bin/ferryman-runtime"), ["--port", "1"], { encoding: "utf8", env: { ...env, ...extra } });
     const stamped = run({});
     expect(stamped.stderr).toBe("");
     expect(JSON.parse(stamped.stdout)).toEqual(["0.1.0-beta.1", ["--port", "1"]]);
     // The image's own word wins; an empty one is none.
-    expect(JSON.parse(run({ CAVEMAN_APP_VERSION: "2.0.0" }).stdout)).toEqual(["2.0.0", ["--port", "1"]]);
-    expect(JSON.parse(run({ CAVEMAN_APP_VERSION: "" }).stdout)).toEqual(["0.1.0-beta.1", ["--port", "1"]]);
+    expect(JSON.parse(run({ FERRYMAN_APP_VERSION: "2.0.0" }).stdout)).toEqual(["2.0.0", ["--port", "1"]]);
+    expect(JSON.parse(run({ FERRYMAN_APP_VERSION: "" }).stdout)).toEqual(["0.1.0-beta.1", ["--port", "1"]]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

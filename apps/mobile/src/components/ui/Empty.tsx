@@ -29,7 +29,7 @@ export function Floor({ width, cell, sink = false }: { width: number; cell: numb
 }
 
 /**
- * A whole page or column with nothing in it (EmptyState): the caveman at 2x on his floor, the title 17 at 600, one
+ * A whole page or column with nothing in it (EmptyState): the ferryman at 2x on his floor, the title 17 at 600, one
  * line in the tertiary grey at most 340 wide, and the one real next step under it (a Button). It fades in; nothing
  * slides.
  */

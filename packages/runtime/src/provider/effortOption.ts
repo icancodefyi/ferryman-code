@@ -1,5 +1,5 @@
 /**
- * The effort a model runs at, under each engine's own option name: Claude's, the Caveman engine's
+ * The effort a model runs at, under each engine's own option name: Claude's, the Ferryman engine's
  * and native `effort`, Codex's, Grok's and Muse's `reasoningEffort`, native `reasoning`, Pi's
  * `thinking` and OpenCode's `variant` (its Reasoning list). The Session Protocol shows one effort
  * list per model, so every reader (engine.list, a turn's options, turn.started, a delegated

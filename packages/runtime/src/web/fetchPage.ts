@@ -13,7 +13,7 @@ export const MAX_REDIRECTS = 5;
 export const FETCH_TIMEOUT_MS = 30_000;
 
 const ACCEPT = "text/markdown, text/html;q=0.9, application/xhtml+xml;q=0.9, text/plain;q=0.8, application/json;q=0.7, application/pdf;q=0.7, */*;q=0.1";
-const USER_AGENT = `Mozilla/5.0 (compatible; CavemanCode/${RUNTIME_VERSION})`;
+const USER_AGENT = `Mozilla/5.0 (compatible; FerrymanCode/${RUNTIME_VERSION})`;
 
 export type BodyKind = "markdown" | "html" | "pdf" | "json" | "xml" | "text";
 

@@ -35,7 +35,7 @@ const mergeProviderModels = (
  * providers follow, and unknown or fork drivers sort after every built-in.
  */
 const BUILT_IN_DRIVER_ORDER: ReadonlyArray<string> = [
-  "caveman",
+  "ferryman",
   "codex",
   "claudeAgent",
   "cursor",

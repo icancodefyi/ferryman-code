@@ -1,5 +1,5 @@
 // Settings > Models & keys, "sign in once": the rows of an agent's plans and keys that work everywhere (kept in
-// Caveman Cloud), connecting a plan, and what a page with no Mac app behind it shows in its place.
+// Ferryman Cloud), connecting a plan, and what a page with no Mac app behind it shows in its place.
 // The words and the states are connections-model.ts; the runtime's side is the Session Protocol's "Sign in once".
 import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol";
 import type { Client } from "@ferryman/session-protocol/client";

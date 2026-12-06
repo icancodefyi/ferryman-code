@@ -175,7 +175,7 @@ describe("AcpRegistryAdapterV2", () => {
     });
 
     // A scripted ACP v1 agent: initialize, session/new answered with `setup`,
-    // then the frames Caveman Code must send (and the agent's answers) to apply
+    // then the frames Ferryman Code must send (and the agent's answers) to apply
     // the user's stored model or mode pick.
     const openWithStoredPicks = Effect.fn("openWithStoredPicks")(function* (input: {
       readonly setup: unknown;
@@ -1130,9 +1130,9 @@ describe("AcpRegistryAdapterV2", () => {
       });
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
-  // Caveman Code product rule: plugins get no ambient secrets. A registry
+  // Ferryman Code product rule: plugins get no ambient secrets. A registry
   // agent is third-party code, so the runtime's environment (API keys,
-  // GITHUB_TOKEN, Caveman keys) must never reach it; only its instance's
+  // GITHUB_TOKEN, Ferryman keys) must never reach it; only its instance's
   // configured variables do, and its home is its own.
   it.effect("starts a registry agent without the runtime's own environment, and [env] cannot undo its containment", () =>
     Effect.gen(function* () {
@@ -1141,18 +1141,18 @@ describe("AcpRegistryAdapterV2", () => {
       const host = yield* ProviderHost.ProviderHost;
       yield* Effect.acquireRelease(
         Effect.sync(() => {
-          process.env.CAVEMAN_SENTINEL_SECRET = "sentinel-secret";
+          process.env.FERRYMAN_SENTINEL_SECRET = "sentinel-secret";
         }),
         () =>
           Effect.sync(() => {
-            delete process.env.CAVEMAN_SENTINEL_SECRET;
+            delete process.env.FERRYMAN_SENTINEL_SECRET;
           }),
       );
       const mockAgentPath = yield* path.fromFileUrl(
         new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
       );
       const dumpDirectory = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "caveman-acp-env-",
+        prefix: "ferryman-acp-env-",
       });
       const dumpPath = path.join(dumpDirectory, "env.json");
       const resolver = yield* AcpRegistrySupport.makeAcpRegistryCatalog({
@@ -1199,7 +1199,7 @@ describe("AcpRegistryAdapterV2", () => {
           codex: () => Effect.die("unused"),
           env: () =>
             Effect.succeed({
-              CAVEMAN_PORT_WEB: "42100",
+              FERRYMAN_PORT_WEB: "42100",
               HOME: "/repo-home",
               AGENT_API_KEY: "repo-key",
               PATH: "/repo/bin",
@@ -1219,7 +1219,7 @@ describe("AcpRegistryAdapterV2", () => {
       });
 
       const agentEnvironment = JSON.parse(yield* fileSystem.readFileString(dumpPath));
-      assert.isUndefined(agentEnvironment.CAVEMAN_SENTINEL_SECRET);
+      assert.isUndefined(agentEnvironment.FERRYMAN_SENTINEL_SECRET);
       assert.equal(agentEnvironment.AGENT_API_KEY, "configured-key");
       assert.equal(agentEnvironment.PATH, process.env.PATH);
       assert.equal(
@@ -1227,7 +1227,7 @@ describe("AcpRegistryAdapterV2", () => {
         path.join(host.paths.stateDir, "acp-homes", "acp-registry-env"),
       );
       assert.isTrue(yield* fileSystem.exists(agentEnvironment.HOME));
-      assert.equal(agentEnvironment.CAVEMAN_PORT_WEB, "42100");
+      assert.equal(agentEnvironment.FERRYMAN_PORT_WEB, "42100");
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );
 

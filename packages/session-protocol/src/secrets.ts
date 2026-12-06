@@ -30,7 +30,7 @@ export const SECRET_NAME_PATTERN = /^(?!(?:__proto__|constructor|prototype)$)[A-
  * Cloud's `reservedNames` holds the same list.
  */
 const RESERVED_ENV =
-  /^(?:PATH|HOME|SHELL|USER|LOGNAME|TMPDIR|TMP|TEMP|PWD|IFS|ENV|BASH_ENV|ZDOTDIR|PROMPT_COMMAND|PS[1-4]|SSH_AUTH_SOCK|GIT_SSH|GIT_SSH_COMMAND|GIT_ASKPASS|GIT_EXEC_PATH|GIT_DIR|GIT_WORK_TREE|GIT_CONFIG\w*|LD_\w+|DYLD_\w+|PYTHONPATH|NODE_PATH|NPM_CONFIG_REGISTRY|NPM_CONFIG_USERCONFIG|PIP_INDEX_URL|PIP_EXTRA_INDEX_URL|PIP_CONFIG_FILE|UV_INDEX_URL|BUNDLE_GEMFILE|RUBYOPT|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|NODE_TLS_REJECT_UNAUTHORIZED|SSL_CERT_FILE|SSL_CERT_DIR|(?:HTTPS?|ALL|NO)_PROXY|XDG_\w+|USERPROFILE|APPDATA|LOCALAPPDATA|CAVEMAN_(?:PORT\w*|CODE_\w+|CLOUD_\w+|WORKSPACE_\w+))$/i;
+  /^(?:PATH|HOME|SHELL|USER|LOGNAME|TMPDIR|TMP|TEMP|PWD|IFS|ENV|BASH_ENV|ZDOTDIR|PROMPT_COMMAND|PS[1-4]|SSH_AUTH_SOCK|GIT_SSH|GIT_SSH_COMMAND|GIT_ASKPASS|GIT_EXEC_PATH|GIT_DIR|GIT_WORK_TREE|GIT_CONFIG\w*|LD_\w+|DYLD_\w+|PYTHONPATH|NODE_PATH|NPM_CONFIG_REGISTRY|NPM_CONFIG_USERCONFIG|PIP_INDEX_URL|PIP_EXTRA_INDEX_URL|PIP_CONFIG_FILE|UV_INDEX_URL|BUNDLE_GEMFILE|RUBYOPT|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|NODE_TLS_REJECT_UNAUTHORIZED|SSL_CERT_FILE|SSL_CERT_DIR|(?:HTTPS?|ALL|NO)_PROXY|XDG_\w+|USERPROFILE|APPDATA|LOCALAPPDATA|FERRYMAN_(?:PORT\w*|CODE_\w+|CLOUD_\w+|WORKSPACE_\w+))$/i;
 const ENGINE_RESERVED_ENV = /^(?:ANTHROPIC|CLAUDE|OPENAI|CODEX)_\w*$/i;
 
 export const isReservedEnvName = (name: string, scope: "process" | "engine"): boolean =>
@@ -59,7 +59,7 @@ const KNOWN_TOKENS: ReadonlyArray<{ readonly re: RegExp; readonly name: string }
   { re: /glpat-[A-Za-z0-9_-]{20,}/, name: "GITLAB_TOKEN" },
   { re: /lin_api_[A-Za-z0-9]{30,}/, name: "LINEAR_API_KEY" },
   { re: /phx_[A-Za-z0-9]{30,}/, name: "POSTHOG_PERSONAL_API_KEY" },
-  { re: /cave_live_[A-Za-z0-9_-]{12,}/, name: "CAVEMAN_API_KEY" },
+  { re: /cave_live_[A-Za-z0-9_-]{12,}/, name: "FERRYMAN_API_KEY" },
   { re: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/, name: "PRIVATE_KEY" },
   { re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/, name: "JWT" },
   { re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^:@\s"']*:[^@\s"']+@[^\s"']+/, name: "DATABASE_URL" },
@@ -582,7 +582,7 @@ const urlPassword = (value: string) => {
 
 /**
  * The key a repository's secrets live under everywhere (this runtime and
- * Caveman Cloud): `host/owner/name`, lowercase, no `.git`, from any git
+ * Ferryman Cloud): `host/owner/name`, lowercase, no `.git`, from any git
  * remote form (https, ssh, scp-like `git@host:owner/name`). Undefined for a
  * URL that names no such repository (a local path, a bare host).
  */

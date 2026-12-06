@@ -309,7 +309,7 @@ function writeInside(root: string, rel: string, content: string, mode: number) {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  const tmp = path.join(at, `.${parts.at(-1)}.caveman-sync-${process.pid}`);
+  const tmp = path.join(at, `.${parts.at(-1)}.ferryman-sync-${process.pid}`);
   fs.rmSync(tmp, { force: true });
   fs.writeFileSync(tmp, content, { mode, flag: "wx" });
   fs.chmodSync(tmp, mode);
@@ -368,7 +368,7 @@ export function applySkillTake(input: {
       writeSkill(target, skill);
       return kept;
     }
-    const aside = path.join(root, `.${name}.caveman-sync-${process.pid}`);
+    const aside = path.join(root, `.${name}.ferryman-sync-${process.pid}`);
     fs.rmSync(aside, { recursive: true, force: true });
     fs.mkdirSync(aside, { mode: 0o755 });
     writeSkill(aside, skill);

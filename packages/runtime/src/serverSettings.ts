@@ -241,7 +241,7 @@ function ensureProviderInstanceMutationAllowed(
  * One read-modify-write of the plugins settings at a time, runtime-wide: PluginRegistry's adds, toggles and
  * grants, and a Cloud computer applying This Mac's profile (cloudLink/cloudSync.ts).
  */
-export class PluginSettingsLock extends Context.Reference<Semaphore.Semaphore>("caveman/serverSettings/PluginSettingsLock", {
+export class PluginSettingsLock extends Context.Reference<Semaphore.Semaphore>("ferryman/serverSettings/PluginSettingsLock", {
   defaultValue: () => Semaphore.makeUnsafe(1),
 }) {}
 

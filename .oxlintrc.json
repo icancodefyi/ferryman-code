@@ -5,7 +5,7 @@
   // fix in one change; check:changed prints its warnings for the files a branch touches. The count after each
   // "warn" or "off" is how often the rule fired on 2026-11-09: turn one back to "error" once its count is zero.
   "plugins": ["eslint", "oxc", "react", "unicorn", "typescript"],
-  "jsPlugins": ["./oxlint-plugin-caveman/index.ts"],
+  "jsPlugins": ["./oxlint-plugin-ferryman/index.ts"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -71,7 +71,7 @@
     "unicorn/no-thenable": "off", // 4: a `then` string field and test thenables
     "unicorn/require-post-message-target-origin": "off", // 7: every one a Worker, MessagePort or AudioWorklet
 
-    "caveman/require-suppression-reason": "error"
+    "ferryman/require-suppression-reason": "error"
   },
   "overrides": [
     {
@@ -82,7 +82,7 @@
     {
       "files": ["apps/web/src/**/*.{ts,tsx}", "apps/mobile/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
-      "rules": { "caveman/no-hookless-use-function": "error" }
+      "rules": { "ferryman/no-hookless-use-function": "error" }
     }
   ]
 }

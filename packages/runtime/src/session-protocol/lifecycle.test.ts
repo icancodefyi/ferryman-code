@@ -1,4 +1,4 @@
-// .caveman/computer.toml rules on This Mac (docs/computer-config.md), each
+// .ferryman/computer.toml rules on This Mac (docs/computer-config.md), each
 // proved on a temp repo through the Session Protocol client.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -43,7 +43,7 @@ import { createReady, git, loadTranscript, makeConfig, makeRepo, MODEL, orchestr
 /** Whether the temp dir's filesystem clones as cloneCaches asks it to; ext4 (GitHub's Linux runners) cannot, and there cloneCaches hard links a node_modules and brings nothing else. */
 const tempDirClones = (() => {
   if (process.platform === "win32") return false;
-  const dir = tempRoot("caveman-clone-probe-");
+  const dir = tempRoot("ferryman-clone-probe-");
   try {
     fs.writeFileSync(path.join(dir, "a"), "a");
     execFileSync("cp", [process.platform === "darwin" ? "-c" : "--reflink=always", path.join(dir, "a"), path.join(dir, "b")], { stdio: "ignore" });
@@ -56,7 +56,7 @@ const tempDirClones = (() => {
 })();
 
 test("Windows clones no caches: no cheap clone there, and never a full copy", async () => {
-  const root = tempRoot("caveman-clone-win-");
+  const root = tempRoot("ferryman-clone-win-");
   const platform = process.platform;
   try {
     fs.mkdirSync(path.join(root, "source", "node_modules", "dep"), { recursive: true });
@@ -75,7 +75,7 @@ test("Windows clones no caches: no cheap clone there, and never a full copy", as
 describe.skipIf(process.platform === "win32")("a new worktree's caches come from the first checkout", () => {
   let root: string;
   beforeEach(() => {
-    root = tempRoot("caveman-caches-");
+    root = tempRoot("ferryman-caches-");
   });
   afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -220,7 +220,7 @@ describe.skipIf(process.platform === "win32")("a new worktree's caches come from
     const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` }, stdio: "ignore" });
     try {
       await until(() => fs.existsSync(socket));
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
       // A chat beside the computer's first: its worktree gets the first checkout's caches, by the same order.
       const tree = worktree("cloud-default");
       expect(await cloneCaches(source, tree, ["node_modules", ".turbo"])).toEqual(tempDirClones ? { cloned: ["node_modules", ".turbo"], linked: [] } : { cloned: [], linked: ["node_modules"] });
@@ -241,7 +241,7 @@ describe.skipIf(process.platform === "win32")("a new worktree's caches come from
       expect(await cloneCaches(source, late, ["node_modules"])).toEqual(NONE);
       expect(fs.existsSync(path.join(late, "node_modules"))).toBe(false);
     } finally {
-      delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+      delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
       tools.kill();
       fs.rmSync(path.dirname(socket), { recursive: true, force: true });
     }
@@ -296,12 +296,12 @@ packages = ["libvips", "ffmpeg", "pkg-config"]
     // [env], then what is the workspace's own (workspaceIsolation.test.ts covers each variable).
     expect(workspaceEnv(config, { id: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", ports: { web: 42100, api: 42101 } })).toEqual({
       NODE_ENV: "development",
-      CAVEMAN_WORKSPACE_ID: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+      FERRYMAN_WORKSPACE_ID: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
       COMPOSE_PROJECT_NAME: "ws_1b9d6bcd",
       AGENT_BROWSER_SESSION: "ws_1b9d6bcd",
-      CAVEMAN_PORT_WEB: "42100",
-      CAVEMAN_PORT_API: "42101",
-      CAVEMAN_PORT: "42100",
+      FERRYMAN_PORT_WEB: "42100",
+      FERRYMAN_PORT_API: "42101",
+      FERRYMAN_PORT: "42100",
       PORT: "42100",
     });
     expect(parseComputerConfig("")).toEqual({ setup: {}, run: {}, archive: {}, env: {}, services: {}, computer: {}, idle: {}, network: {}, system: {}, on_wake: {}, start: {} });
@@ -321,21 +321,21 @@ packages = ["libvips", "ffmpeg", "pkg-config"]
       }
       throw new Error("parsed");
     };
-    expect(error(`[setup]\nrun = ["a"]\n\nrnu = ["b"]\n`)).toBe('.caveman/computer.toml:4: unknown key "setup.rnu"');
-    expect(error(`[run]\ncommand = "x"\n[stup]\n`)).toBe(".caveman/computer.toml:3: unknown table [stup]");
-    expect(error(`[run]\nports = "web"\n`)).toBe('.caveman/computer.toml:2: "run.ports" must be an array of strings');
-    expect(error(`command = "x"\n`)).toBe('.caveman/computer.toml:1: unknown key "command" (keys belong in a table such as [setup])');
+    expect(error(`[setup]\nrun = ["a"]\n\nrnu = ["b"]\n`)).toBe('.ferryman/computer.toml:4: unknown key "setup.rnu"');
+    expect(error(`[run]\ncommand = "x"\n[stup]\n`)).toBe(".ferryman/computer.toml:3: unknown table [stup]");
+    expect(error(`[run]\nports = "web"\n`)).toBe('.ferryman/computer.toml:2: "run.ports" must be an array of strings');
+    expect(error(`command = "x"\n`)).toBe('.ferryman/computer.toml:1: unknown key "command" (keys belong in a table such as [setup])');
     expect(error(`[computer]\nsize = "big"\n`)).toContain('size "big" is not <vCPU>x<GiB>');
-    expect(error(`[services]\npostgres = ["16"]\n`)).toBe('.caveman/computer.toml:2: "services.postgres" must be a string');
+    expect(error(`[services]\npostgres = ["16"]\n`)).toBe('.ferryman/computer.toml:2: "services.postgres" must be a string');
     // [system]: conda-forge names only (never a flag), at most 64, and its own keys.
-    expect(error(`[system]\npackage = ["libvips"]\n`)).toBe('.caveman/computer.toml:2: unknown key "system.package"');
-    expect(error(`[system]\npackages = "libvips"\n`)).toBe('.caveman/computer.toml:2: "system.packages" must be an array of strings');
+    expect(error(`[system]\npackage = ["libvips"]\n`)).toBe('.ferryman/computer.toml:2: unknown key "system.package"');
+    expect(error(`[system]\npackages = "libvips"\n`)).toBe('.ferryman/computer.toml:2: "system.packages" must be an array of strings');
     expect(error(`[setup]\nrun = ["x"]\n\n[system]\npackages = [\n  "libvips",\n  "--prefix=/",\n]\n`)).toBe(
-      '.caveman/computer.toml:5: [system] package "--prefix=/" is not a conda-forge name, such as "libvips"',
+      '.ferryman/computer.toml:5: [system] package "--prefix=/" is not a conda-forge name, such as "libvips"',
     );
     expect(error(`[system]\npackages = ["libvips", "apt:libpq-dev"]\n`)).toContain('"apt:libpq-dev" is not a conda-forge name');
     const many = Array.from({ length: 65 }, (_, i) => `"p${i}"`).join(", ");
-    expect(error(`[system]\npackages = [${many}]\n`)).toBe(".caveman/computer.toml:2: [system] packages lists 65; at most 64");
+    expect(error(`[system]\npackages = [${many}]\n`)).toBe(".ferryman/computer.toml:2: [system] packages lists 65; at most 64");
     expect(parseComputerConfig(`[system]\npackages = [${Array.from({ length: 64 }, (_, i) => `"p${i}"`).join(", ")}]\n`).system.packages).toHaveLength(64);
   });
 
@@ -372,21 +372,21 @@ wait = false
       }
       throw new Error("parsed");
     };
-    expect(error(`[on_wake]\nrnu = ["a"]\n`)).toBe('.caveman/computer.toml:2: unknown key "on_wake.rnu"');
-    expect(error(`[start]\nrun = ["a"]\nports = ["web"]\n`)).toBe('.caveman/computer.toml:3: unknown key "start.ports"');
-    expect(error(`[on-wake]\nrun = ["a"]\n`)).toBe(".caveman/computer.toml:1: unknown table [on-wake]");
-    expect(error(`[start]\nrun = "pnpm dev"\n`)).toBe('.caveman/computer.toml:2: "start.run" must be an array of strings');
-    expect(error(`[on_wake]\nrun = [true]\n`)).toBe('.caveman/computer.toml:2: "on_wake.run" must be an array of strings');
+    expect(error(`[on_wake]\nrnu = ["a"]\n`)).toBe('.ferryman/computer.toml:2: unknown key "on_wake.rnu"');
+    expect(error(`[start]\nrun = ["a"]\nports = ["web"]\n`)).toBe('.ferryman/computer.toml:3: unknown key "start.ports"');
+    expect(error(`[on-wake]\nrun = ["a"]\n`)).toBe(".ferryman/computer.toml:1: unknown table [on-wake]");
+    expect(error(`[start]\nrun = "pnpm dev"\n`)).toBe('.ferryman/computer.toml:2: "start.run" must be an array of strings');
+    expect(error(`[on_wake]\nrun = [true]\n`)).toBe('.ferryman/computer.toml:2: "on_wake.run" must be an array of strings');
     // `wait` is true or false, bare: never a string, a number or another word.
-    expect(error(`[on_wake]\nwait = "true"\n`)).toBe('.caveman/computer.toml:2: "on_wake.wait" must be true or false');
-    expect(error(`[start]\nrun = ["a"]\nwait = 1\n`)).toBe('.caveman/computer.toml:3: "start.wait" must be true or false');
-    expect(error(`[start]\nwait = yes\n`)).toBe('.caveman/computer.toml:2: "start.wait" must be true or false');
-    expect(error(`[start]\nwait = truely\n`)).toBe('.caveman/computer.toml:2: "start.wait" must be true or false');
-    expect(error(`[start]\nwait = true false\n`)).toBe(".caveman/computer.toml:2: unexpected text after value");
-    expect(error(`[start]\nwait = true\nwait = false\n`)).toBe('.caveman/computer.toml:3: key "start.wait" set twice');
+    expect(error(`[on_wake]\nwait = "true"\n`)).toBe('.ferryman/computer.toml:2: "on_wake.wait" must be true or false');
+    expect(error(`[start]\nrun = ["a"]\nwait = 1\n`)).toBe('.ferryman/computer.toml:3: "start.wait" must be true or false');
+    expect(error(`[start]\nwait = yes\n`)).toBe('.ferryman/computer.toml:2: "start.wait" must be true or false');
+    expect(error(`[start]\nwait = truely\n`)).toBe('.ferryman/computer.toml:2: "start.wait" must be true or false');
+    expect(error(`[start]\nwait = true false\n`)).toBe(".ferryman/computer.toml:2: unexpected text after value");
+    expect(error(`[start]\nwait = true\nwait = false\n`)).toBe('.ferryman/computer.toml:3: key "start.wait" set twice');
     // A bare true stays an error where a string or a list is expected.
-    expect(error(`[env]\nDEBUG = true\n`)).toBe('.caveman/computer.toml:2: "env.DEBUG" must be a string');
-    expect(error(`[setup]\nrun = false\n`)).toBe('.caveman/computer.toml:2: "setup.run" must be an array of strings');
+    expect(error(`[env]\nDEBUG = true\n`)).toBe('.ferryman/computer.toml:2: "env.DEBUG" must be a string');
+    expect(error(`[setup]\nrun = false\n`)).toBe('.ferryman/computer.toml:2: "setup.run" must be an array of strings');
   });
 });
 
@@ -398,7 +398,7 @@ describe("setupDecision on a snapshot build's disk", () => {
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
   // As handlers.ts calls it: a failure falls back to running setup; a defect would reject.
-  const decide = (repo: string, text = fs.readFileSync(path.join(repo, ".caveman/computer.toml"), "utf8"), root?: string) =>
+  const decide = (repo: string, text = fs.readFileSync(path.join(repo, ".ferryman/computer.toml"), "utf8"), root?: string) =>
     Effect.runPromise(
       Effect.flatMap(GitVcsDriver.GitVcsDriver, (driver) => setupDecision(driver, repo, parseComputerConfig(text), root)).pipe(
         Effect.orElseSucceed(() => ({ run: true, marker: false, fallback: true }) as const),
@@ -407,10 +407,10 @@ describe("setupDecision on a snapshot build's disk", () => {
     );
   // What the build does: the marker at the clone root, git-excluded.
   const build = (marker: unknown) => {
-    const repo = makeRepo(tempRoot("sp-setup-"), { ".caveman/computer.toml": toml, "package.json": "{}\n" });
-    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".caveman/snapshot.json\n");
+    const repo = makeRepo(tempRoot("sp-setup-"), { ".ferryman/computer.toml": toml, "package.json": "{}\n" });
+    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".ferryman/snapshot.json\n");
     const commit = git(repo, "rev-parse", "HEAD").trim();
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), typeof marker === "string" ? marker : JSON.stringify(marker ?? { hash: "h", commit, branch: "main" }));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), typeof marker === "string" ? marker : JSON.stringify(marker ?? { hash: "h", commit, branch: "main" }));
     return { repo, commit };
   };
   const commitFile = (repo: string, file: string, text: string) => {
@@ -430,17 +430,17 @@ describe("setupDecision on a snapshot build's disk", () => {
     commitFile(a.repo, "package.json", '{"changed":true}\n');
     expect(await decide(a.repo)).toEqual({ run: true, marker: true });
     const b = build(undefined);
-    commitFile(b.repo, ".caveman/computer.toml", toml.replace('"true"', '"true && true"'));
+    commitFile(b.repo, ".ferryman/computer.toml", toml.replace('"true"', '"true && true"'));
     expect(await decide(b.repo)).toEqual({ run: true, marker: true });
   });
 
   test("only the setup's identity counts: a check, [run] or comment changes nothing; [env], [services], [computer] or [system] reinstall", async () => {
     const a = build(undefined);
-    commitFile(a.repo, ".caveman/computer.toml", `# a comment\n${toml}check = ["pnpm test"]\n\n[run]\ncommand = "pnpm dev"\n`);
+    commitFile(a.repo, ".ferryman/computer.toml", `# a comment\n${toml}check = ["pnpm test"]\n\n[run]\ncommand = "pnpm dev"\n`);
     expect(await decide(a.repo)).toEqual({ run: false, marker: true });
     for (const table of ['[env]\nDATABASE_URL = "postgres://127.0.0.1/app"', '[services]\npostgres = "16"', '[computer]\nsize = "8x32"', '[system]\npackages = ["libvips"]']) {
       const b = build(undefined);
-      commitFile(b.repo, ".caveman/computer.toml", `${toml}\n${table}\n`);
+      commitFile(b.repo, ".ferryman/computer.toml", `${toml}\n${table}\n`);
       expect(await decide(b.repo)).toEqual({ run: true, marker: true });
     }
   });
@@ -448,10 +448,10 @@ describe("setupDecision on a snapshot build's disk", () => {
   test("a Cloud copy: the repo has no file, so the setup is the one snapshot.json says it built", async () => {
     const cloudCopy = `[setup]\nrun = ["true"]\ncheck = ["true"]\n\n[env]\nDATABASE_URL = "postgres://postgres:postgres@127.0.0.1:5432/postgres"\n\n[services]\npostgres = "16"\n`;
     const repo = makeRepo(tempRoot("sp-setup-"), { "package.json": "{}\n" });
-    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".caveman/snapshot.json\n");
-    fs.mkdirSync(path.join(repo, ".caveman"));
+    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+    fs.mkdirSync(path.join(repo, ".ferryman"));
     const marker = { hash: "h", commit: git(repo, "rev-parse", "HEAD").trim(), branch: "HEAD", built_at: "2026-10-18T00:00:00Z", config: cloudCopy };
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify(marker));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify(marker));
     const config = readComputerConfig(repo)!;
     expect(config.env).toEqual({ DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/postgres" });
     expect(config.services).toEqual({ postgres: "16" });
@@ -459,21 +459,21 @@ describe("setupDecision on a snapshot build's disk", () => {
     expect(workspaceEnv(config, { id: "ws", ports: {} }).DATABASE_URL).toBe("postgres://postgres:postgres@127.0.0.1:5432/postgres");
     expect(await decide(repo, cloudCopy)).toEqual({ run: false, marker: true });
     // The branch gains its own file later: the repo's wins, and a different setup runs once.
-    commitFile(repo, ".caveman/computer.toml", `[setup]\nrun = ["true && true"]\n`);
+    commitFile(repo, ".ferryman/computer.toml", `[setup]\nrun = ["true && true"]\n`);
     expect(readComputerConfig(repo)!.setup.run).toEqual(["true && true"]);
     expect(await decide(repo)).toEqual({ run: true, marker: true });
     // A build from before snapshot.json carried its config: computer.toml at its commit, here none.
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify({ ...marker, config: undefined }));
-    fs.rmSync(path.join(repo, ".caveman/computer.toml"));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify({ ...marker, config: undefined }));
+    fs.rmSync(path.join(repo, ".ferryman/computer.toml"));
     expect(readComputerConfig(repo)).toBeNull();
   });
 
   test("a config without [setup].inputs watches the lockfiles and pins the repo has", async () => {
     const bare = `[setup]\nrun = ["true"]\n`;
     const withoutInputs = (files: Record<string, string>, text = bare) => {
-      const repo = makeRepo(tempRoot("sp-setup-"), { ".caveman/computer.toml": text, "package.json": "{}\n", ...files });
-      fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".caveman/snapshot.json\n");
-      fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify({ commit: git(repo, "rev-parse", "HEAD").trim() }));
+      const repo = makeRepo(tempRoot("sp-setup-"), { ".ferryman/computer.toml": text, "package.json": "{}\n", ...files });
+      fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+      fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify({ commit: git(repo, "rev-parse", "HEAD").trim() }));
       return repo;
     };
     // Nothing it watches changed: skip.
@@ -522,9 +522,9 @@ describe("setupDecision on a snapshot build's disk", () => {
     expect(await decide(build("{bad").repo)).toMatchObject({ run: true, fallback: true });
     expect(await decide(build("null").repo)).toMatchObject({ run: true });
     const { repo, commit } = build(undefined);
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify({ commit: commit.slice(0, 7) }));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify({ commit: commit.slice(0, 7) }));
     expect(await decide(repo)).toEqual({ run: true, marker: true });
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify({ commit: "f".repeat(40) }));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify({ commit: "f".repeat(40) }));
     expect(await decide(repo)).toEqual({ run: true, marker: true });
   });
 
@@ -539,7 +539,7 @@ describe("setupDecision on a snapshot build's disk", () => {
     const { repo } = build(undefined);
     const chat = worktreeOf(repo, "chat");
     // The build git-excludes its marker, so the worktree has none: alone it reads as a disk nothing was installed on.
-    expect(fs.existsSync(path.join(chat, ".caveman/snapshot.json"))).toBe(false);
+    expect(fs.existsSync(path.join(chat, ".ferryman/snapshot.json"))).toBe(false);
     expect(await decide(chat)).toEqual({ run: true, marker: false });
     // With the clone it is a checkout of: the root's marker, against the worktree's own HEAD.
     expect(await decide(chat, undefined, repo)).toEqual({ run: false, marker: true, root: true });
@@ -565,29 +565,29 @@ describe("setupDecision on a snapshot build's disk", () => {
     expect(await decide(repo)).toEqual({ run: false, marker: true });
     // The setup itself changed on the branch (its identity): once too. A check, [run], [on_wake] or [start] is no such change.
     const other = worktreeOf(repo, "other");
-    commitFile(other, ".caveman/computer.toml", `${toml}check = ["true"]\n\n[on_wake]\nrun = ["true"]\n\n[start]\nrun = ["true"]\nwait = true\n`);
+    commitFile(other, ".ferryman/computer.toml", `${toml}check = ["true"]\n\n[on_wake]\nrun = ["true"]\n\n[start]\nrun = ["true"]\nwait = true\n`);
     expect(await decide(other, undefined, repo)).toEqual({ run: false, marker: true, root: true });
-    commitFile(other, ".caveman/computer.toml", toml.replace('"true"', '"true && true"'));
+    commitFile(other, ".ferryman/computer.toml", toml.replace('"true"', '"true && true"'));
     expect(await decide(other, undefined, repo)).toEqual({ run: true, marker: true, root: true });
   });
 
   test("no build's marker at the clone root (This Mac), a committed one, or one with an unknown commit: setup runs in the worktree as before", async () => {
     // This Mac: a project's own checkout has no marker, and its chats' worktrees run setup.
-    const mac = makeRepo(tempRoot("sp-setup-"), { ".caveman/computer.toml": toml, "package.json": "{}\n" });
+    const mac = makeRepo(tempRoot("sp-setup-"), { ".ferryman/computer.toml": toml, "package.json": "{}\n" });
     expect(await decide(worktreeOf(mac, "chat"), undefined, mac)).toEqual({ run: true, marker: false });
     // A marker the repository commits is no build's: it is in the root and in the worktree, and counts in neither.
-    const committed = makeRepo(tempRoot("sp-setup-"), { ".caveman/computer.toml": toml, "package.json": "{}\n" });
-    fs.writeFileSync(path.join(committed, ".caveman/snapshot.json"), JSON.stringify({ commit: git(committed, "rev-parse", "HEAD").trim() }));
-    git(committed, "add", ".caveman/snapshot.json");
+    const committed = makeRepo(tempRoot("sp-setup-"), { ".ferryman/computer.toml": toml, "package.json": "{}\n" });
+    fs.writeFileSync(path.join(committed, ".ferryman/snapshot.json"), JSON.stringify({ commit: git(committed, "rev-parse", "HEAD").trim() }));
+    git(committed, "add", ".ferryman/snapshot.json");
     git(committed, "commit", "-qm", "a marker");
     const copy = worktreeOf(committed, "chat");
-    expect(fs.existsSync(path.join(copy, ".caveman/snapshot.json"))).toBe(true);
+    expect(fs.existsSync(path.join(copy, ".ferryman/snapshot.json"))).toBe(true);
     expect(await decide(copy, undefined, committed)).toEqual({ run: true, marker: false });
     // A branch that commits a marker of its own beside a real build's: the worktree's own file is what is read, and it does not count.
     const { repo, commit } = build(undefined);
     const forged = worktreeOf(repo, "forged");
-    fs.writeFileSync(path.join(forged, ".caveman/snapshot.json"), JSON.stringify({ commit }));
-    git(forged, "add", "-f", ".caveman/snapshot.json");
+    fs.writeFileSync(path.join(forged, ".ferryman/snapshot.json"), JSON.stringify({ commit }));
+    git(forged, "add", "-f", ".ferryman/snapshot.json");
     git(forged, "commit", "-qm", "a marker");
     expect(await decide(forged, undefined, repo)).toEqual({ run: true, marker: false });
     // The root's marker names a commit the clone does not have, or none: run, and say the marker was there.
@@ -601,9 +601,9 @@ describe("setupDecision on a snapshot build's disk", () => {
   test("a worktree of a repo with no computer.toml reads the setup the build ran, from the clone root's marker", async () => {
     const cloudCopy = `[setup]\nrun = ["true"]\ncache = ["node_modules"]\n\n[env]\nNODE_ENV = "development"\n\n[start]\nrun = ["pnpm dev"]\n`;
     const repo = makeRepo(tempRoot("sp-setup-"), { "package.json": "{}\n" });
-    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".caveman/snapshot.json\n");
-    fs.mkdirSync(path.join(repo, ".caveman"));
-    fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), JSON.stringify({ hash: "h", commit: git(repo, "rev-parse", "HEAD").trim(), branch: "main", built_at: "2026-11-10T00:00:00Z", config: cloudCopy }));
+    fs.appendFileSync(path.join(repo, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+    fs.mkdirSync(path.join(repo, ".ferryman"));
+    fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), JSON.stringify({ hash: "h", commit: git(repo, "rev-parse", "HEAD").trim(), branch: "main", built_at: "2026-11-10T00:00:00Z", config: cloudCopy }));
     const chat = worktreeOf(repo, "chat");
     expect(cloneRootOf(chat)).toBe(fs.realpathSync(repo));
     // The clone is its own root, and a folder that is no checkout has none.
@@ -615,8 +615,8 @@ describe("setupDecision on a snapshot build's disk", () => {
     expect(config.start).toEqual({ run: ["pnpm dev"] });
     expect(await decide(chat, cloudCopy, repo)).toEqual({ run: false, marker: true, root: true });
     // The branch gains its own file: the repo's wins, as at the root.
-    fs.mkdirSync(path.join(chat, ".caveman"));
-    commitFile(chat, ".caveman/computer.toml", `[setup]\nrun = ["true && true"]\n`);
+    fs.mkdirSync(path.join(chat, ".ferryman"));
+    commitFile(chat, ".ferryman/computer.toml", `[setup]\nrun = ["true && true"]\n`);
     expect(readComputerConfig(chat)!.setup.run).toEqual(["true && true"]);
     expect(await decide(chat, undefined, repo)).toEqual({ run: true, marker: true, root: true });
     // A worktree of a clone no build filled has no setup at all, as before.
@@ -707,7 +707,7 @@ describe("workspace lifecycle on This Mac", () => {
     const shellOut = out.split(path.sep).join("/");
     const repo = makeRepo(root, {
       "README.md": "hi\n",
-      ".caveman/computer.toml": `[setup]\nrun = ["echo $CAVEMAN_PORT_WEB $CAVEMAN_PORT_API $CAVEMAN_PORT $GREETING > setup.txt"]\n[run]\ncommand = "pnpm dev"\nports = ["web", "api"]\n[archive]\nrun = ["test -f setup.txt && echo archived > '${shellOut}'"]\n[env]\nGREETING = "hello"\n`,
+      ".ferryman/computer.toml": `[setup]\nrun = ["echo $FERRYMAN_PORT_WEB $FERRYMAN_PORT_API $FERRYMAN_PORT $GREETING > setup.txt"]\n[run]\ncommand = "pnpm dev"\nports = ["web", "api"]\n[archive]\nrun = ["test -f setup.txt && echo archived > '${shellOut}'"]\n[env]\nGREETING = "hello"\n`,
     });
     const a = await create(repo, "life-a");
     const b = await create(repo, "life-b");
@@ -750,7 +750,7 @@ describe("workspace lifecycle on This Mac", () => {
     fs.rmSync(path.join(tree, "other.txt"));
     await client.call("workspace.archive", { request_id: "keep-archive", workspace_id: w.id });
     expect(fs.existsSync(tree)).toBe(false);
-    const ref = `refs/caveman/archived/${w.id}`;
+    const ref = `refs/ferryman/archived/${w.id}`;
     expect(git(repo, "for-each-ref", "--format=%(refname)", ref).trim()).toBe(ref);
 
     const restored = await client.call("workspace.restore", { request_id: "keep-restore", workspace_id: w.id });
@@ -766,7 +766,7 @@ describe("workspace lifecycle on This Mac", () => {
     // A clean chat archives without a ref.
     const clean = await create(repo, "keep-clean");
     await client.call("workspace.archive", { request_id: "keep-clean-archive", workspace_id: clean.id });
-    expect(git(repo, "for-each-ref", "--format=%(refname)", `refs/caveman/archived/${clean.id}`).trim()).toBe("");
+    expect(git(repo, "for-each-ref", "--format=%(refname)", `refs/ferryman/archived/${clean.id}`).trim()).toBe("");
 
     // The branch moved while archived: the work stays on the ref and the chat says where.
     await client.call("workspace.archive", { request_id: "keep-archive-2", workspace_id: w.id });
@@ -781,7 +781,7 @@ describe("workspace lifecycle on This Mac", () => {
   test("archiving again keeps the work an earlier restore could not put back on the ref it named, through gc", async () => {
     const repo = makeRepo(root, { "README.md": "hi\n" });
     const w = await create(repo, "again-a");
-    const ref = `refs/caveman/archived/${w.id}`;
+    const ref = `refs/ferryman/archived/${w.id}`;
     fs.writeFileSync(path.join(worktreeOf(repo, w.branch)!, "w1.txt"), "first work, never committed\n");
     await client.call("workspace.archive", { request_id: "again-archive-1", workspace_id: w.id });
     const first = git(repo, "rev-parse", ref).trim();
@@ -807,7 +807,7 @@ describe("workspace lifecycle on This Mac", () => {
   test("an archive that does not go through leaves the ref as it found it, so edits the person discarded never come back", async () => {
     const repo = makeRepo(root, { "README.md": "hi\n" });
     const w = await create(repo, "undone-a");
-    const ref = `refs/caveman/archived/${w.id}`;
+    const ref = `refs/ferryman/archived/${w.id}`;
     const worktree = worktreeOf(repo, w.branch)!;
     fs.writeFileSync(path.join(worktree, "w1.txt"), "first try\n");
     // Its worktree is locked: the archive keeps the work, cannot remove the worktree, and does not go through.
@@ -834,14 +834,14 @@ describe("workspace lifecycle on This Mac", () => {
   test("an archive that stopped after keeping the work keeps it once when it is made again", async () => {
     const repo = makeRepo(root, { "README.md": "hi\n" });
     const w = await create(repo, "kept-once-a");
-    const ref = `refs/caveman/archived/${w.id}`;
+    const ref = `refs/ferryman/archived/${w.id}`;
     const worktree = worktreeOf(repo, w.branch)!;
     fs.writeFileSync(path.join(worktree, "w1.txt"), "the work\n");
     // What a runtime that stopped right after keeping it left: the work on the ref, the worktree still there.
     git(worktree, "add", "-A");
     const tree = git(worktree, "write-tree").trim();
     git(worktree, "reset", "-q");
-    const kept = git(worktree, "commit-tree", tree, "-p", "HEAD", "-m", "Caveman Code: uncommitted work when the chat was archived").trim();
+    const kept = git(worktree, "commit-tree", tree, "-p", "HEAD", "-m", "Ferryman Code: uncommitted work when the chat was archived").trim();
     git(repo, "update-ref", ref, kept);
     await client.call("workspace.archive", { request_id: "kept-once-archive-1", workspace_id: w.id });
     expect(git(repo, "rev-parse", ref).trim()).toBe(kept);
@@ -906,23 +906,23 @@ describe("workspace lifecycle on This Mac", () => {
   });
 
   test("a failed setup leaves the workspace usable and says so", async () => {
-    const repo = makeRepo(root, { ".caveman/computer.toml": `[setup]\nrun = ["echo before", "exit 3", "echo never > never.txt"]\n` });
+    const repo = makeRepo(root, { ".ferryman/computer.toml": `[setup]\nrun = ["echo before", "exit 3", "echo never > never.txt"]\n` });
     const w = await create(repo, "life-fail");
     await until(() => notes(w.id).some((n) => n.startsWith("warning: Setup failed")));
     const note = events.get(w.id)!.find((e) => e.type === "notification" && e.payload.level === "warning");
     expect(note?.type === "notification" && note.payload.body).toContain("before");
     expect(fs.existsSync(path.join(worktreeOf(repo, w.branch)!, "never.txt"))).toBe(false);
-    const read = await client.call("fs.read", { workspace_id: w.id, path: ".caveman/computer.toml" });
+    const read = await client.call("fs.read", { workspace_id: w.id, path: ".ferryman/computer.toml" });
     expect(read.content).toContain("exit 3");
     expect((await client.call("workspace.get", { workspace_id: w.id })).status).toBe("idle");
   });
 
   test("an unknown key in computer.toml is reported with its line", async () => {
-    const repo = makeRepo(root, { ".caveman/computer.toml": `[setup]\nrun = ["true"]\nrnu = ["x"]\n` });
+    const repo = makeRepo(root, { ".ferryman/computer.toml": `[setup]\nrun = ["true"]\nrnu = ["x"]\n` });
     const w = await create(repo, "life-typo");
     await until(() => notes(w.id).length > 0);
     const note = events.get(w.id)!.find((e) => e.type === "notification");
-    expect(note?.type === "notification" && note.payload.body).toBe('.caveman/computer.toml:3: unknown key "setup.rnu"');
+    expect(note?.type === "notification" && note.payload.body).toBe('.ferryman/computer.toml:3: unknown key "setup.rnu"');
   });
 
   describe("setup never reruns on a ready disk", () => {
@@ -932,8 +932,8 @@ describe("workspace lifecycle on This Mac", () => {
       JSON.stringify({ hash: "cloud-identity", commit: git(repo, "rev-parse", "HEAD").trim(), branch: "main", built_at: "2026-10-15T00:00:00Z" });
 
     test("a committed marker is not a build's: setup runs", async () => {
-      const repo = makeRepo(root, { ".caveman/computer.toml": toml, "package.json": "{}\n" });
-      fs.writeFileSync(path.join(repo, ".caveman/snapshot.json"), markerFor(repo));
+      const repo = makeRepo(root, { ".ferryman/computer.toml": toml, "package.json": "{}\n" });
+      fs.writeFileSync(path.join(repo, ".ferryman/snapshot.json"), markerFor(repo));
       git(repo, "add", ".");
       git(repo, "commit", "-qm", "marker");
       const w = await create(repo, "marker-committed");
@@ -943,7 +943,7 @@ describe("workspace lifecycle on This Mac", () => {
 
     // Skipped on Windows, which brings no caches.
     test.skipIf(process.platform === "win32")("no marker: caches come from the first checkout before setup (cloned copy-on-write, else node_modules hard-linked), and the note says how", async () => {
-      const repo = makeRepo(root, { ".caveman/computer.toml": toml.replace('echo ran', 'test -f node_modules/dep/index.js && echo ran'), ".gitignore": "node_modules\n" });
+      const repo = makeRepo(root, { ".ferryman/computer.toml": toml.replace('echo ran', 'test -f node_modules/dep/index.js && echo ran'), ".gitignore": "node_modules\n" });
       fs.mkdirSync(path.join(repo, "node_modules/dep"), { recursive: true });
       fs.writeFileSync(path.join(repo, "node_modules/dep/index.js"), "module.exports = 1;\n");
       const w = await create(repo, "cow");
@@ -1037,7 +1037,7 @@ describe("snapshotWorkInProgress", () => {
     Layer.provideMerge(VcsProcess.layer),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
-  const snapshot = (repo: string, ref = "refs/caveman/sessions/s1", options?: { readonly leave?: boolean | "untracked" }) =>
+  const snapshot = (repo: string, ref = "refs/ferryman/sessions/s1", options?: { readonly leave?: boolean | "untracked" }) =>
     Effect.runPromise(Effect.flatMap(GitVcsDriver.GitVcsDriver, (driver) => snapshotWorkInProgress(driver, repo, ref, "wip", options)).pipe(Effect.provide(layer)));
   /** The worktree's own index as indexSeed answers it (undefined: read-tree HEAD). */
   const seedOf = (repo: string) => Effect.runPromise(Effect.flatMap(GitVcsDriver.GitVcsDriver, (driver) => indexSeed(driver, repo)).pipe(Effect.provide(layer)));
@@ -1076,7 +1076,7 @@ describe("snapshotWorkInProgress", () => {
     fs.writeFileSync(path.join(repo, "README.md"), "hello, edited\n");
     fs.writeFileSync(path.join(repo, "work.txt"), "work\n");
     const before = { files: files(repo), cached: git(repo, "diff", "--cached", "--name-only"), status: git(repo, "status", "--porcelain"), stash: git(repo, "stash", "list") };
-    const out = await snapshot(repo, "refs/caveman/sessions/s1", { leave: true });
+    const out = await snapshot(repo, "refs/ferryman/sessions/s1", { leave: true });
     const tree = git(repo, "ls-tree", "-r", "--name-only", out.commit).trim().split("\n");
     expect(tree).toEqual(expect.arrayContaining(["README.md", "work.txt", ".env.local", "config/app.key", ".gitignore"]));
     for (const gone of [".env", "keys/id_ed25519", "server.pem", "prod.tfvars", "ignored.env", "Deploy.PEM", ".ENV.PROD", "terraform.tfstate.backup", "ID_ECDSA", "sub/.env.d/secret"]) expect(tree).not.toContain(gone);
@@ -1089,7 +1089,7 @@ describe("snapshotWorkInProgress", () => {
     // Nothing here moved: bytes and modes, the index, the status, and no stash.
     expect({ files: files(repo), cached: git(repo, "diff", "--cached", "--name-only"), status: git(repo, "status", "--porcelain"), stash: git(repo, "stash", "list") }).toEqual(before);
     // A snapshot that stays here (a local ref) keeps everything.
-    const kept = await snapshot(repo, "refs/caveman/kept/s1");
+    const kept = await snapshot(repo, "refs/ferryman/kept/s1");
     expect(git(repo, "show", `${kept.commit}:.env`)).toBe("SECRET=never-leaves-untracked\n");
     expect(kept.left).toEqual([]);
   });
@@ -1107,7 +1107,7 @@ describe("snapshotWorkInProgress", () => {
     fs.writeFileSync(path.join(repo, "keys", "id_ed25519"), "new key\n", { mode: 0o600 });
     fs.writeFileSync(path.join(repo, "work.txt"), "work\n");
     const before = { files: files(repo), cached: git(repo, "diff", "--cached", "--name-only"), status: git(repo, "status", "--porcelain") };
-    const out = await snapshot(repo, "refs/caveman/sessions/s1", { leave: "untracked" });
+    const out = await snapshot(repo, "refs/ferryman/sessions/s1", { leave: "untracked" });
     const tree = git(repo, "ls-tree", "-r", "--name-only", out.commit).trim().split("\n");
     expect(git(repo, "show", `${out.commit}:.env.example`)).toBe("TOKEN=edited-on-cloud\nNEW=1\n");
     expect(git(repo, "show", `${out.commit}:certs/dev.pem`)).toBe("edited cert\n");
@@ -1117,7 +1117,7 @@ describe("snapshotWorkInProgress", () => {
     expect(out.left).toEqual([".env", "keys/id_ed25519", "staged.pem"]);
     expect({ files: files(repo), cached: git(repo, "diff", "--cached", "--name-only"), status: git(repo, "status", "--porcelain") }).toEqual(before);
     // This Mac's (leave: true) keeps HEAD's version of every one, as before.
-    const mac = await snapshot(repo, "refs/caveman/sessions/s2", { leave: true });
+    const mac = await snapshot(repo, "refs/ferryman/sessions/s2", { leave: true });
     expect(git(repo, "show", `${mac.commit}:.env.example`)).toBe("TOKEN=head\n");
     expect(git(repo, "show", `${mac.commit}:old.key`)).toBe("head key\n");
     expect(mac.left).toEqual([".env", ".env.example", "certs/dev.pem", "keys/id_ed25519", "old.key", "staged.pem"]);
@@ -1178,8 +1178,8 @@ describe("snapshotWorkInProgress", () => {
     const repo = makeRepo(tempRoot("sp-wip-fail-"), { "README.md": "hello\n" });
     fs.writeFileSync(path.join(repo, "work.txt"), "work\n");
     // A stale lock on the ref (a git that died holding it): update-ref fails after the index was made.
-    fs.mkdirSync(path.join(repo, ".git/refs/caveman/sessions"), { recursive: true });
-    fs.writeFileSync(path.join(repo, ".git/refs/caveman/sessions/s1.lock"), "");
+    fs.mkdirSync(path.join(repo, ".git/refs/ferryman/sessions"), { recursive: true });
+    fs.writeFileSync(path.join(repo, ".git/refs/ferryman/sessions/s1.lock"), "");
     // And one that fails with the index still in use: no commit yet, so read-tree HEAD has nothing to read.
     const unborn = tempRoot("sp-wip-unborn-");
     execFileSync("git", ["init", "-q", unborn]);
@@ -1193,7 +1193,7 @@ describe("snapshotWorkInProgress", () => {
     } finally {
       process.env.TMPDIR = was;
     }
-    expect(fs.readdirSync(tmp).filter((name) => name.startsWith("caveman-wip-"))).toEqual([]);
+    expect(fs.readdirSync(tmp).filter((name) => name.startsWith("ferryman-wip-"))).toEqual([]);
   });
 
   /** The two ways to the same tree: a temporary index copied from the worktree's own, and read-tree HEAD. */
@@ -1226,7 +1226,7 @@ describe("snapshotWorkInProgress", () => {
     expect(out.seeded).toBe(out.read);
     const left = await both(repo, true);
     expect(left.seeded).toBe(left.read);
-    expect(git(repo, "show", `${(await snapshot(repo, "refs/caveman/sessions/x", { leave: true })).commit}:.env.local`)).toBe("TOKEN=head\n");
+    expect(git(repo, "show", `${(await snapshot(repo, "refs/ferryman/sessions/x", { leave: true })).commit}:.env.local`)).toBe("TOKEN=head\n");
     // Neither touched the worktree's own index.
     expect({ cached: git(repo, "diff", "--cached", "--name-only"), status: git(repo, "status", "--porcelain") }).toEqual(index);
     expect(files(repo)).not.toEqual(before);
@@ -1295,11 +1295,11 @@ test.skipIf(process.platform === "win32")("on a Cloud computer a chat beside the
     const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { stdio: "ignore" });
     cleanups.push(() => tools.kill());
     await until(() => fs.existsSync(socket));
-    Object.assign(process.env, { CAVEMAN_RUNTIME_TOOLS_ADDRESS: socket, CAVEMAN_COMPUTER_CPUS: "4", CAVEMAN_COMPUTER_MEMORY_GIB: "8" });
-    cleanups.push(() => (delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS, delete process.env.CAVEMAN_COMPUTER_CPUS, delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB));
+    Object.assign(process.env, { FERRYMAN_RUNTIME_TOOLS_ADDRESS: socket, FERRYMAN_COMPUTER_CPUS: "4", FERRYMAN_COMPUTER_MEMORY_GIB: "8" });
+    cleanups.push(() => (delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS, delete process.env.FERRYMAN_COMPUTER_CPUS, delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB));
     // Setup passes only on installed dependencies: a worktree that got none would fail it.
     const source = makeRepo(tempRoot("caches-cloud-source-"), {
-      ".caveman/computer.toml": `[setup]\nrun = ["test -f node_modules/dep/index.js && echo ran >> setup-count.log"]\ncache = ["node_modules"]\n`,
+      ".ferryman/computer.toml": `[setup]\nrun = ["test -f node_modules/dep/index.js && echo ran >> setup-count.log"]\ncache = ["node_modules"]\n`,
       ".gitignore": "node_modules\nsetup-count.log\n",
     });
     // GitHub as the git proxy serves it, and each computer's snapshot checkout with its dependencies installed.

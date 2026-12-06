@@ -34,13 +34,13 @@ afterAll(async () => {
 });
 
 it("opens the startup recovery window when its runtime's files are missing, with what the runtime said and a problem report", async () => {
-  const entry = join(mkdtempSync(join(tmpdir(), "caveman-desktop-no-runtime-")), "bin.mjs");
-  process.env.CAVEMAN_RUNTIME_ENTRY = entry;
+  const entry = join(mkdtempSync(join(tmpdir(), "ferryman-desktop-no-runtime-")), "bin.mjs");
+  process.env.FERRYMAN_RUNTIME_ENTRY = entry;
   await import("../src/main.ts");
   fake.ready();
   // The supervisor's fast restarts first (0.5 + 1 + 2 + 4 + 8 s), as for any runtime that keeps exiting at start.
   const recoveryWindow = () =>
-    fake.windows.find((w) => w.options.title === "Relay can't start");
+    fake.windows.find((w) => w.options.title === "Ferryman can't start");
   const deadline = Date.now() + 40_000;
   while (!recoveryWindow() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
   const recovery = recoveryWindow()!;
@@ -48,7 +48,7 @@ it("opens the startup recovery window when its runtime's files are missing, with
     recovery.webContents.url.replace(/^data:text\/html;charset=utf-8,/, ""),
   );
   expect({
-    title: page.includes("Relay&#39;s runtime keeps stopping"),
+    title: page.includes("Ferryman&#39;s runtime keeps stopping"),
     said: page.includes(`Cannot find module &#39;${entry}&#39;`),
     actions: [...page.matchAll(/startup-recovery\.invalid\/(\w+)/g)].map((m) => m[1]),
     questions: fake.questions,
@@ -91,7 +91,7 @@ it("opens the startup recovery window when its runtime's files are missing, with
   fake.app.emit("second-instance", {}, []);
   await new Promise((r) => setTimeout(r, 0));
   const reopened = fake.windows
-    .filter((w) => w.options.title === "Relay can't start")
+    .filter((w) => w.options.title === "Ferryman can't start")
     .at(-1)!;
   expect({ another: reopened !== recovery, open: !reopened.isDestroyed() }).toEqual({
     another: true,

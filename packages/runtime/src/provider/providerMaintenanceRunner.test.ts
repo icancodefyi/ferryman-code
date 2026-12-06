@@ -224,7 +224,7 @@ const makeTestRunner = (
     currentModels: {},
     compatibility: [CODEX_DRIVER, OPENCODE_DRIVER].map((driver) => ({
       driver,
-      cavemanCodeRange: ">=0.0.0",
+      ferrymanCodeRange: ">=0.0.0",
       ranges: [],
     })),
   },
@@ -1048,7 +1048,7 @@ it.effect.each([
       compatibility: [
         {
           driver: OPENCODE_DRIVER,
-          cavemanCodeRange: ">=0.0.0",
+          ferrymanCodeRange: ">=0.0.0",
           recommendedVersion: "1.14.20",
           ranges: [{ range: "=1.14.20", status: "supported" }],
         },
@@ -1128,7 +1128,7 @@ it.effect("refuses incompatible latest versions and unapproved or unpinnable tar
     compatibility: [
       {
         driver: "codex",
-        cavemanCodeRange: ">=0.0.0",
+        ferrymanCodeRange: ">=0.0.0",
         recommendedVersion: "2.0.0",
         ranges: [
           { range: "=2.0.0", status: "supported" },
@@ -1220,7 +1220,7 @@ it.effect(
       compatibility: [
         {
           driver: "codex",
-          cavemanCodeRange: ">=0.0.0",
+          ferrymanCodeRange: ">=0.0.0",
           ranges: [
             { range: "<=2.0.0", status: "supported" },
             { range: ">2.0.0", status: "broken" },

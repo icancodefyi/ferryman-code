@@ -281,7 +281,7 @@ function normalizeThreadRequest(frame: unknown, ignoredConfigKeys: ReadonlySet<s
         key !== "mcp_servers" &&
         !key.startsWith("mcp_servers.") &&
         // Our thread id (PortScanner.AGENT_THREAD_ENV) varies per run.
-        key !== "shell_environment_policy.set.CAVEMAN_CODE_THREAD_ID",
+        key !== "shell_environment_policy.set.FERRYMAN_CODE_THREAD_ID",
     ),
   );
   for (const key of ignoredConfigKeys) delete owned[key];

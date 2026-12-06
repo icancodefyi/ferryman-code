@@ -128,7 +128,7 @@ describe("pull request mappers", () => {
   });
 
   it("keeps the host's own casing of owner/name, from the pull request's URL", () => {
-    expect(repoOf("https://github.com/JuliusBrussee/caveman/pull/1312", "juliusbrussee/caveman")).toBe("JuliusBrussee/caveman");
+    expect(repoOf("https://github.com/JuliusBrussee/caveman/pull/1312", "juliusbrussee/ferryman")).toBe("JuliusBrussee/caveman");
     expect(repoOf("https://gitlab.com/Group/Sub/Proj/-/merge_requests/3", "group/sub/proj")).toBe("Group/Sub/Proj");
     expect(repoOf("https://github.com/acme/widgets-old/pull/1", "acme/widgets")).toBe("acme/widgets");
     expect(repoOf("not a url", "acme/widgets")).toBe("acme/widgets");

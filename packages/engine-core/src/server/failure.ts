@@ -74,7 +74,7 @@ const PROVIDER_FAILURE_REASONS: Record<ProviderAdapterFailureReason, string> = {
 
 /**
  * Walks a cause chain for curated text without exposing arbitrary provider
- * defect text. `known` is the message of a domain error Caveman Code raised
+ * defect text. `known` is the message of a domain error Ferryman Code raised
  * itself; `category` is the generic message of the innermost provider wrapper
  * seen.
  */
@@ -148,7 +148,7 @@ function curatedCauseMessages(cause: unknown): {
         case "ContextHandoffDeliveryUncertainError":
           return {
             known:
-              "Caveman Code could not confirm whether conversation history reached the provider. Retry the turn to recover the session.",
+              "Ferryman Code could not confirm whether conversation history reached the provider. Retry the turn to recover the session.",
             category: categoryMessage(),
           };
         case "ProviderAdapterProtocolError": {

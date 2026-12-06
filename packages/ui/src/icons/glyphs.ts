@@ -75,7 +75,7 @@ const INBOX = g(`
     .##############.
     ................`);
 
-// The Chief: a bearded caveman head under a bone crown; on hover the crown lifts off and settles back.
+// The Chief: a bearded ferryman head under a bone crown; on hover the crown lifts off and settles back.
 const CHIEF_HEAD = `
     ..############..
     ..#..........#..
@@ -436,7 +436,7 @@ export const FOLDER = [
     ................`),
 ];
 
-/** The static glyph for every drawn name (engine-caveman is the Mascot bust). */
+/** The static glyph for every drawn name (engine-ferryman is the Mascot bust). */
 
 // ── Agent states in the transcript (STATE_STRIPS below) ─────────────────────
 const dots = (up: number) => {
@@ -679,7 +679,7 @@ const RETRY0 = g(`
     ................`);
 const RETRY = [RETRY0, turn(RETRY0), turn(turn(RETRY0)), turn(turn(turn(RETRY0)))];
 
-export const GLYPHS: Record<Exclude<PixelIconName, "engine-caveman">, string[]> = {
+export const GLYPHS: Record<Exclude<PixelIconName, "engine-ferryman">, string[]> = {
   chief: CHIEF,
   inbox: INBOX,
   runs: RUNS,

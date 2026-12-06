@@ -24,7 +24,7 @@ it("outlasts every path a call can take, each step at its own limit", () => {
       PARSE_TIMEOUT_MS,
     // Firecrawl Local not installed: the runtime's reader, then Firecrawl Cloud.
     ownThenCloud: FETCH_TIMEOUT_MS + PARSE_TIMEOUT_MS + FIRECRAWL_TIMEOUT_MS + PARSE_TIMEOUT_MS,
-    // Every own search key fails over slowly, then Caveman credits.
+    // Every own search key fails over slowly, then Ferryman credits.
     search: WEB_PROVIDERS.length * PROVIDER_TIMEOUT_MS + CREDITS_TIMEOUT_MS,
   };
   for (const [path, ms] of Object.entries(paths))

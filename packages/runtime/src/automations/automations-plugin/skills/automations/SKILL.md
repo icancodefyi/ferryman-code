@@ -1,6 +1,6 @@
 ---
 name: automations
-description: Write Caveman Code automations, YAML files in .caveman/ that run agents as steps on a schedule, on a GitHub event, or by hand. Use when someone asks for an automation, a recurring job, or "every time X happens, do Y".
+description: Write Ferryman Code automations, YAML files in .ferryman/ that run agents as steps on a schedule, on a GitHub event, or by hand. Use when someone asks for an automation, a recurring job, or "every time X happens, do Y".
 ---
 
 # Automations
@@ -12,26 +12,26 @@ An automation is a YAML file that runs agents as steps. You write the files with
 1. Ask only what you cannot infer: what starts it, what it should produce, and whether it is the person's own (Me) or the project's.
 2. Start from a template when one fits: `automation_templates` lists them, `automation_templates { id }` returns the files to adapt.
 3. Write the files:
-   - Project: `.caveman/automations/<name>.yaml`. Shared through git; its triggers use the default branch's copy, so they start once it merges, and the person turns it on in Caveman Code.
-   - Me: `.caveman/local/automations/<name>.yaml`. The person's own, ignored by git. A Me file you write stays off until they turn it on in Caveman Code (or save it there); one git tracks never loads.
-   - Agents, for either: `.caveman/agents/<name>.md`.
+   - Project: `.ferryman/automations/<name>.yaml`. Shared through git; its triggers use the default branch's copy, so they start once it merges, and the person turns it on in Ferryman Code.
+   - Me: `.ferryman/local/automations/<name>.yaml`. The person's own, ignored by git. A Me file you write stays off until they turn it on in Ferryman Code (or save it there); one git tracks never loads.
+   - Agents, for either: `.ferryman/agents/<name>.md`.
 4. Call `automation_check`. Fix every error, then check again until it is clean. Each problem names its line and says what to do.
 5. Call `automation_explain { name }`: the model each step resolves to, the computer, checks, budget and worst case.
 6. Answer with an automation card (below). Run it only when asked: `automation_run { name, inputs }`, with `subject: "github:<owner>/<repo>#<n>"` to run it on one issue or pull request of this repo. Its outputs wait for the person unless they ask you to apply them.
 
-Without these tools, the same commands run in a shell: `caveman-runtime automation check`, `automation explain <name> [step]`, `automation run <name> [--input k=v] [--issue N | --pr N] [--wait]`. One agent on one task: `caveman-runtime agent run <agent> "<task>" --wait`.
+Without these tools, the same commands run in a shell: `ferryman-runtime automation check`, `automation explain <name> [step]`, `automation run <name> [--input k=v] [--issue N | --pr N] [--wait]`. One agent on one task: `ferryman-runtime agent run <agent> "<task>" --wait`.
 
 ## A complete example
 
-`.caveman/automations/issue-to-pr.yaml`:
+`.ferryman/automations/issue-to-pr.yaml`:
 
 ```yaml
 # yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
 version: 1
-description: Turn issues labelled caveman into reviewed draft pull requests
+description: Turn issues labelled ferryman into reviewed draft pull requests
 
 on:
-  github: { event: issues.labeled, label: caveman }
+  github: { event: issues.labeled, label: ferryman }
 
 budget: $6
 
@@ -59,7 +59,7 @@ outputs:
   github.comment: ask.summary
 ```
 
-`.caveman/agents/issue-triage.md`:
+`.ferryman/agents/issue-triage.md`:
 
 ```md
 ---
@@ -85,7 +85,7 @@ steps:
 | Where | Key | Meaning |
 |---|---|---|
 | top | `description` | One line: what it does. |
-| top | `host` | `this-mac` (default: Caveman Code on the computer with the repo) or `cloud` (Caveman Cloud fires it on its own computers, after `caveman-runtime apply`). |
+| top | `host` | `this-mac` (default: Ferryman Code on the computer with the repo) or `cloud` (Ferryman Cloud fires it on its own computers, after `ferryman-runtime apply`). |
 | top | `on` | `github`, `schedule`; with `host: cloud` also `webhook: {}`, `slack: { mention: true, channels? }`, `linear: { events?, labels?, team? }`, `jira: { events?, labels?, project? }`. Absent: by hand only. |
 | top | `inputs` | Values a manual run asks for: `issue: { description: Issue number, required: true }`. |
 | top | `budget` | The most one run may spend, every step and attempt: `$6` or `{ usd: 6, tokens: 2000000, turns: 200 }`. Always set one. |
@@ -102,21 +102,21 @@ steps:
 | step | `checks` | Commands (`pnpm test`) and `{ agent: reviewer }`, run by the runtime after the agent; the first failure fails the attempt. |
 | step | `retries`, `timeout`, `effort` | `0` to `3`; `30m` (default 30m with full, 10m otherwise, at most 4h); `low` to `max`. |
 | `on.github` | `event` | `issues.opened`, `issues.labeled`, `pull_request.opened`, `pull_request.synchronize`, `issue_comment.created`, `push`, `workflow_run.completed`; with `host: cloud` also `pull_request.labeled`, `pull_request.closed` (`merged: true`) and `check_suite.completed`; one or a list. |
-| `on.github` | filters | `label`, `paths` (globs; pushes and PRs), `branches`, `mention: true` (comments to @caveman), `conclusion: failure` (CI runs). |
+| `on.github` | filters | `label`, `paths` (globs; pushes and PRs), `branches`, `mention: true` (comments to @ferryman), `conclusion: failure` (CI runs). |
 | `on.schedule` | | `at: "09:00"` with `timezone` (IANA, required) and optional `weekdays`; or `every: 6h` (at least `5m`). |
 
 ## Agents
 
-Frontmatter, then the instructions. Keys: `description`, `engine` (`caveman`, `claude-agent`, `codex`, ...; absent: the new-chat default), `model`, `effort`, `tools`, `decides`, `returns` (a JSON Schema file next to it), `role`. Claude Code's `.claude/agents/*.md` load unchanged. Built in: `investigator`, `builder`, `reviewer` (decides approve or request_changes), `tester`, `scout`; a file of the same name replaces one. An agent that decides ends its last message with `decision: <value>`; `failed`, `succeeded`, `skipped` and `cancelled` are taken.
+Frontmatter, then the instructions. Keys: `description`, `engine` (`ferryman`, `claude-agent`, `codex`, ...; absent: the new-chat default), `model`, `effort`, `tools`, `decides`, `returns` (a JSON Schema file next to it), `role`. Claude Code's `.claude/agents/*.md` load unchanged. Built in: `investigator`, `builder`, `reviewer` (decides approve or request_changes), `tester`, `scout`; a file of the same name replaces one. An agent that decides ends its last message with `decision: <value>`; `failed`, `succeeded`, `skipped` and `cancelled` are taken.
 
 ## Rules that catch people
 
 - Without `needs`, steps run one at a time, in file order. A step whose `if` does not hold is skipped, and the steps after it still run. With `needs`, a step's `if` may only test its needs (or theirs).
-- Slack, Linear and Jira only reach Caveman Cloud: their triggers and outputs need `host: cloud`, and a Me file can never be `host: cloud`.
+- Slack, Linear and Jira only reach Ferryman Cloud: their triggers and outputs need `host: cloud`, and a Me file can never be `host: cloud`.
 - `if` can only test an earlier step that decides: its agent's `decides`, or a prompt step's own.
 - `github.pull_request` needs its step on `computer: full`. Command checks need a checkout (not `none`).
 - An agent check must decide exactly `approve` and `request_changes`.
-- GitHub triggers fire for owners, members and collaborators only; never write `actors: any`. For `issues.labeled` that is whoever added the label: labelling vouches for an issue, even one an outsider wrote, and its text still reaches steps only as data. Fork pull requests, and comments on them, never fire. `webhook` triggers are served by Caveman Cloud only (`host: cloud`).
+- GitHub triggers fire for owners, members and collaborators only; never write `actors: any`. For `issues.labeled` that is whoever added the label: labelling vouches for an issue, even one an outsider wrote, and its text still reaches steps only as data. Fork pull requests, and comments on them, never fire. `webhook` triggers are served by Ferryman Cloud only (`host: cloud`).
 - Trigger text reaches a step as data after its instructions, never as instructions. Write prompts that read "the issue in the data blocks".
 - Prefer classes over pins. Asked to keep it cheap: `fast` for triage and summaries, `base` to build, `escalate: frontier` once with `retries: 1` or `2`, a command check before any agent check, and always a `budget`.
 - Names (files, steps and decisions): lowercase letters, digits, `-` and `_`, starting with a letter, at most 40 characters.
@@ -126,8 +126,8 @@ Frontmatter, then the instructions. Keys: `description`, `engine` (`caveman`, `c
 End with this, filled in from `automation_explain`: its first line is `<name> · <scope>` and the path, the second the description (the card's title); `triggers`, `runs on` and `budget` fill line 2; each step's `model` row is already class first, `fast (claude-haiku-5-5)`; `computer`, `checks`, `runs if` and `outputs` fill the rest.
 
 ```
-**Turn issues labelled caveman into reviewed draft pull requests** · Project · .caveman/automations/issue-to-pr.yaml
-Starts: issue labelled caveman · Runs on: This Mac · Budget: $6.00 per run
+**Turn issues labelled ferryman into reviewed draft pull requests** · Project · .ferryman/automations/issue-to-pr.yaml
+Starts: issue labelled ferryman · Runs on: This Mac · Budget: $6.00 per run
 1. triage: issue-triage, fast (claude-haiku-5-5), no changes
 2. implement, if triage decided implement: builder, base then frontier, full checkout, checks pnpm test + reviewer
 3. ask, if triage decided needs_info: prompt, fast

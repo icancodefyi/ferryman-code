@@ -1750,7 +1750,7 @@ layer("ProviderEventIngestorV2", (it) => {
       const screenshot = toolItem(
         "turn-item:screenshot",
         2,
-        "mcp__caveman-code__device_screenshot",
+        "mcp__ferryman-code__device_screenshot",
         {
           content: [
             {

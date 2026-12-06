@@ -1,5 +1,5 @@
 {
-  "name": "caveman-code-wallpaper-images-v1",
+  "name": "ferryman-code-wallpaper-images-v1",
   "main": "edge.mjs",
   "compatibility_date": "2026-11-15",
   "workers_dev": false,
@@ -12,7 +12,7 @@
   "r2_buckets": [
     {
       "binding": "WALLPAPERS",
-      "bucket_name": "caveman-downloads"
+      "bucket_name": "ferryman-downloads"
     }
   ]
 }

@@ -80,7 +80,7 @@ describe("Duplicate", () => {
   const file = (name: string) =>
     ({
       id: `file:p1:project:${name}`,
-      path: `.caveman/automations/${name}.yaml`,
+      path: `.ferryman/automations/${name}.yaml`,
       project_id: "p1",
       source: "file",
       scope: "project",
@@ -92,7 +92,7 @@ describe("Duplicate", () => {
       return { text: "version: 1\nsteps:\n  run:\n    prompt: hi\n" };
     if (method === "automation.create") {
       const { name } = params.from as { name: string };
-      return { automation: file(name), written: [`.caveman/automations/${name}.yaml`] };
+      return { automation: file(name), written: [`.ferryman/automations/${name}.yaml`] };
     }
     if (method === "automation.list") return { automations: [] };
     return {};
@@ -176,7 +176,7 @@ describe("Delete", () => {
         throw {
           error: {
             code: "invalid_state",
-            message: ".caveman/automations/digest.yaml could not be deleted: EACCES.",
+            message: ".ferryman/automations/digest.yaml could not be deleted: EACCES.",
           },
         };
       if (method === "automation.list") return new Promise(() => undefined);
@@ -256,7 +256,7 @@ describe("Save as file", () => {
     runtimeWith((method, params) => {
       if (method === "automation.create") {
         const { name } = params.from as { name: string };
-        const path = `.caveman/local/automations/${name}.yaml`;
+        const path = `.ferryman/local/automations/${name}.yaml`;
         return {
           automation: {
             id: `file:p1:me:${name}`,
@@ -296,7 +296,7 @@ describe("Commit and open PR", () => {
   const HOOKS_MS = 6 * 60_000;
   const nightly = {
     id: "file:p1:project:nightly",
-    path: ".caveman/automations/nightly.yaml",
+    path: ".ferryman/automations/nightly.yaml",
     project_id: "p1",
     source: "file",
     scope: "project",
@@ -308,13 +308,13 @@ describe("Commit and open PR", () => {
     if (method === "agent.types") return { types: [] };
     if (method === "automation.file_read")
       return { text: "version: 1\nsteps:\n  run:\n    prompt: hi\n" };
-    if (method === "workspace.create") return { id: "w1", branch: "caveman/automation-nightly" };
+    if (method === "workspace.create") return { id: "w1", branch: "ferryman/automation-nightly" };
     if (method === "git.commit")
       return new Promise((resolve) =>
         setTimeout(() => resolve({ sha: "0123456789abcdef" }), HOOKS_MS),
       );
     if (method === "git.push")
-      return { branch: "caveman/automation-nightly", sha: "0123456789abcdef" };
+      return { branch: "ferryman/automation-nightly", sha: "0123456789abcdef" };
     if (method === "git.pr")
       return { number: 7, url: "https://github.com/acme/app/pull/7", state: "open" };
     return {};

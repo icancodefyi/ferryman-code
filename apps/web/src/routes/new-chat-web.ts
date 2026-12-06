@@ -1,4 +1,4 @@
-// New chat in a browser window Caveman Cloud serves (state/sync/web-window.ts). The window has no computer of its
+// New chat in a browser window Ferryman Cloud serves (state/sync/web-window.ts). The window has no computer of its
 // own, so a chat runs in Cloud or on a Mac of the person's that is on line, and Cloud comes first: a first visit is
 // New chat on a repository, running in Cloud. A chat in Cloud needs no runtime at all: its repository is one Cloud
 // sees, its agent one of the three Cloud runs, and Send is one request that places the chat and queues its start in
@@ -78,9 +78,9 @@ export const webCloud = (places: ChatPlaces): CloudChoice =>
     ? { chip: "Cloud", tone: "idle", disabled: CLOUD_OFF }
     : { chip: "Cloud", tone: "ok" };
 
-const LAST_REPO = "caveman.new-chat.repo";
-const LAST_AGENT = "caveman.new-chat.agent";
-const LAST_MODEL = "caveman.new-chat.model";
+const LAST_REPO = "ferryman.new-chat.repo";
+const LAST_AGENT = "ferryman.new-chat.agent";
+const LAST_MODEL = "ferryman.new-chat.model";
 
 /** A ready hint for one repository goes to Cloud at most this often: the bound the desktop's own hint keeps (environment.warm). */
 export const HINT_EVERY_MS = 20_000;
@@ -99,7 +99,7 @@ export function readyHint(repo: string, fetchImpl: typeof fetch = fetch): void {
   }).catch(() => undefined);
 }
 
-/** What the Caveman plan serves, as Cloud lists it for the signed-in person; nothing where Cloud sells no models. */
+/** What the Ferryman plan serves, as Cloud lists it for the signed-in person; nothing where Cloud sells no models. */
 export async function listPlanModels(fetchImpl: typeof fetch = fetch): Promise<PickerModel[]> {
   const response = await fetchImpl("/api/v1/code/credits/models", {
     credentials: "same-origin",
@@ -126,7 +126,7 @@ export interface WebNewChat {
   /** A model picked in the picker, with its agent: the effort goes back to that model's own. */
   readonly onModel: (agent: string, model: string) => void;
   readonly onEffort: (effort: string) => void;
-  /** The models the Caveman plan serves, from Cloud; null until it answers. */
+  /** The models the Ferryman plan serves, from Cloud; null until it answers. */
   readonly plan: ReadonlyArray<PickerModel> | null;
   /** A Free account, which has nothing that runs in Cloud until a plan lands; null until Cloud says. */
   readonly free: boolean | null;
@@ -146,7 +146,7 @@ export interface WebNewChat {
   ) => Promise<CloudStartOutcome>;
   /** The person is about to start a chat in Cloud (Cloud picked, typing): a ready hint, at most one per repository every HINT_EVERY_MS. */
   readonly warm: () => void;
-  /** The Unlock sheet a Free account's Send opens (components/UnlockPlans.tsx, on Caveman Cloud's account). */
+  /** The Unlock sheet a Free account's Send opens (components/UnlockPlans.tsx, on Ferryman Cloud's account). */
   readonly unlock: {
     readonly open: boolean;
     readonly onOpenChange: (open: boolean) => void;

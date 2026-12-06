@@ -19,7 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./popover";
  * of harness logos beside one list of models, each row its vendor's mark, the model's name and its smarts and
  * cost at a glance (model-card.tsx). It opens on Home: the person's models in their own order, the default new chats
  * start on first and tagged Default; a row's grip (or ⌥↑/⌥↓) moves it, and the row on top becomes the default.
- * A harness's tile lists all of its models under quiet headings: its logins, or the Caveman engine's
+ * A harness's tile lists all of its models under quiet headings: its logins, or the Ferryman engine's
  * keys. Older models wait under "More models"; search finds every model in every harness. Favorites carry ⌘1..⌘9. The effort slider sits at the foot; the trigger names model and effort.
  * A model with a faster tier has a bolt at the foot's end (speed.tsx), and the trigger shows it while it is on. Where the
  * chat runs elsewhere than where its model starts, the level's word is dotted, and a click makes the chat's effort and
@@ -63,7 +63,7 @@ export type PickerEngine = {
  */
 export type PickerLock = { readonly title: string; readonly line?: string | undefined; readonly action?: { readonly label: string; readonly run: () => void } | undefined };
 
-/** The Caveman engine's connections (provider-caveman providers.ts ids): each one's name and, where it has one, its vendor's mark. */
+/** The Ferryman engine's connections (provider-ferryman providers.ts ids): each one's name and, where it has one, its vendor's mark. */
 const PROVIDERS: Readonly<Record<string, { readonly name: string; readonly brand?: BrandName }>> = {
   anthropic: { name: "Anthropic", brand: "claude" },
   openai: { name: "OpenAI", brand: "openai" },
@@ -79,7 +79,7 @@ const PROVIDERS: Readonly<Record<string, { readonly name: string; readonly brand
   "kimi-coding": { name: "Kimi Code", brand: "moonshot" },
   groq: { name: "Groq", brand: "groq" },
   "github-copilot": { name: "GitHub Copilot", brand: "github" },
-  caveman: { name: "Caveman credits" },
+  ferryman: { name: "Ferryman credits" },
 };
 // A further key of a provider is its own slot (`openai~2`): the same vendor.
 const provider = (slot: string) => {
@@ -95,11 +95,11 @@ export function providerName(slot: string): string {
 
 /**
  * The vendor whose model this is, for its mark: Claude Agent runs Claude, Codex OpenAI, Cursor its own;
- * a Caveman engine model is `provider/model` (credits `caveman/provider/model`, a gateway `external tools/vendor/model`):
+ * a Ferryman engine model is `provider/model` (credits `ferryman/provider/model`, a gateway `external tools/vendor/model`):
  * the first slot with a mark.
  */
 export function modelVendor(engine: string, model: string): BrandName | undefined {
-  if (engine !== "caveman") return engineBrand(engine);
+  if (engine !== "ferryman") return engineBrand(engine);
   return model.split("/").slice(0, -1).map((slot) => provider(slot)?.brand).find(Boolean);
 }
 
@@ -167,27 +167,27 @@ export function matchesQuery(entry: Entry, query: string): boolean {
 
 export type PickerGroup = { readonly key: string; readonly title: string; readonly entries: readonly Entry[] };
 
-/** Caveman's own models: its Auto and what Caveman credits serve (`caveman/<provider>/<model>`), never a person's own key. */
-export function isCavemanModel(entry: Entry): boolean {
-  return harnessOf(entry.engine) === "caveman" && !entry.model.legacy && (entry.model.id === "auto" || entry.model.id.startsWith("caveman/"));
+/** Ferryman's own models: its Auto and what Ferryman credits serve (`ferryman/<provider>/<model>`), never a person's own key. */
+export function isFerrymanModel(entry: Entry): boolean {
+  return harnessOf(entry.engine) === "ferryman" && !entry.model.legacy && (entry.model.id === "auto" || entry.model.id.startsWith("ferryman/"));
 }
 
 /**
  * Home, one list in the person's order (`order`, Settings.home_models) with `lead`, the default new chats start on,
- * first (unless `pin` is off: a row being moved). What it holds: that default, the rows the person arranged, Caveman's
+ * first (unless `pin` is off: a row being moved). What it holds: that default, the rows the person arranged, Ferryman's
  * own models, the favorites (⌘1..⌘9), then each other harness's first two current models (its flagships, as its engine
  * orders them); the ones `order` does not name yet follow it in that order.
  */
 export function homeModels(engines: readonly PickerEngine[], favs: readonly Entry[], order: readonly string[] = [], lead: ModelRef | null = null, pin = true): Entry[] {
-  const caveman = engines.flatMap((engine) => engine.models.map((model) => ({ engine, model }))).filter(isCavemanModel);
-  const harnesses = [...new Set(engines.map(harnessOf))].filter((h) => h !== "caveman");
+  const ferryman = engines.flatMap((engine) => engine.models.map((model) => ({ engine, model }))).filter(isFerrymanModel);
+  const harnesses = [...new Set(engines.map(harnessOf))].filter((h) => h !== "ferryman");
   const picks = harnesses.flatMap((h) => {
     const engine = engines.find((e) => harnessOf(e) === h);
     return engine ? engine.models.filter((m) => !m.legacy && m.id !== "auto").slice(0, 2).map((model) => ({ engine, model })) : [];
   });
   const first = findModel(engines, lead);
   const arranged = order.flatMap((key) => findModel(engines, parseModelKey(key)) ?? []);
-  const listed = [...(first ? [first] : []), ...arranged, ...caveman, ...favs, ...picks];
+  const listed = [...(first ? [first] : []), ...arranged, ...ferryman, ...favs, ...picks];
   const all = listed.filter((e, i) => listed.findIndex((o) => entryKey(o) === entryKey(e)) === i);
   const rank = (e: Entry) => (order.includes(entryKey(e)) ? order.indexOf(entryKey(e)) : order.length);
   const sorted = (list: Entry[]) => list.sort((a, b) => rank(a) - rank(b));
@@ -203,8 +203,8 @@ export function moveKey(order: readonly string[], key: string, to: number): stri
 
 /**
  * One harness's models under their headings, in catalog order: one group per login where it has several, one per
- * connection on the Caveman engine, else one named for the harness. `across`: a search over every harness, where
- * a heading also names its harness ("Caveman · Anthropic").
+ * connection on the Ferryman engine, else one named for the harness. `across`: a search over every harness, where
+ * a heading also names its harness ("Ferryman · Anthropic").
  */
 export function pickerGroups(sections: readonly PickerEngine[], keep: (entry: Entry) => boolean, across = false): PickerGroup[] {
   const groups = new Map<string, { key: string; title: string; entries: Entry[] }>();
@@ -705,7 +705,7 @@ function PickerBody({
       <EmptyRows title={`No model matches “${q}”.`} />
     ) : section === HOME ? (
       <EmptyRows title="Star a model to keep it here" line={<>The first nine answer <Keycap>⌘1</Keycap> to <Keycap>⌘9</Keycap> in the composer.</>} action={onManageModels ? { label: "Connect models", run: onManageModels } : undefined} />
-    ) : section === "caveman" ? (
+    ) : section === "ferryman" ? (
       <EmptyRows title="No models connected yet" line="A Claude API key, ChatGPT sign-in or another provider works here." action={onManageModels ? { label: "Connect models", run: onManageModels } : undefined} />
     ) : (
       <EmptyRows title={`${harnessLabel ?? "This engine"} reports no models.`} />

@@ -1,4 +1,4 @@
-// Share to Caveman (docs/): another app's share sheet opened the app with a link, some
+// Share to Ferryman (docs/): another app's share sheet opened the app with a link, some
 // words or pictures (system/share.ts), and this medium sheet on glass says what came and where it can go, one tap
 // each. At the top what came: a link as a card (its host in small grey, then its title, or its address until the title
 // has been read), words as a quoted block of up to four lines, pictures as a row of thumbnails. Then where it goes:
@@ -75,7 +75,7 @@ export function ShareSheet({ open, onClose }: { open: boolean; onClose: () => vo
     if (missing) onClose();
   }, [missing, onClose]);
   return (
-    <Sheet open={open && !!shown} onClose={onClose} title="Share to Caveman" closeLabel="Cancel sharing">
+    <Sheet open={open && !!shown} onClose={onClose} title="Share to Ferryman" closeLabel="Cancel sharing">
       {shown ? <Body shared={shown} /> : null}
     </Sheet>
   );

@@ -95,7 +95,7 @@ export const make = Effect.fn("makeProcessDiagnostics")(function* () {
           pid: input.pid,
           signal: input.signal,
           signaled: false,
-          message: Option.some("Refusing to signal the Caveman Code runtime process."),
+          message: Option.some("Refusing to signal the Ferryman Code runtime process."),
         };
       }
       const current = yield* telemetry.refresh.pipe(Effect.option);
@@ -128,7 +128,7 @@ export const make = Effect.fn("makeProcessDiagnostics")(function* () {
           pid: input.pid,
           signal: input.signal,
           signaled: false,
-          message: Option.some(`Process ${input.pid} is not a signalable Caveman Code runtime descendant.`),
+          message: Option.some(`Process ${input.pid} is not a signalable Ferryman Code runtime descendant.`),
         };
       }
       return yield* Effect.try({

@@ -16,7 +16,7 @@ import * as path from "node:path";
 import type { ConnectionKeySource } from "@ferryman/engine-core/server/ProviderHost";
 import * as Effect from "effect/Effect";
 
-import { proxySession, ROUTER_SESSION_HEADER } from "../router/cavemanRouter.ts";
+import { proxySession, ROUTER_SESSION_HEADER } from "../router/ferrymanRouter.ts";
 import { call } from "./computers.ts";
 import { CONNECT_WHERE, ruleOf } from "./credentialRule.ts";
 import {
@@ -39,7 +39,7 @@ export type ConnectionKind =
   | "api_key"
   | "gateway";
 /** The engines a connection may serve, by the app's engine id. */
-export type ServedEngine = "claude-agent" | "codex" | "caveman";
+export type ServedEngine = "claude-agent" | "codex" | "ferryman";
 
 /** One of the person's connections as Cloud lists it (CONTRACT §4): never a secret. */
 export interface ModelConnection {
@@ -98,7 +98,7 @@ export const lacksConnections = (error: unknown): boolean =>
   error instanceof CloudError && error.status === 404 && error.code === "cave_not_found";
 /** What connecting a plan says on such a Cloud, in place of its "No route matches this path." */
 export const CLOUD_LACKS_CONNECTIONS =
-  "Your Caveman Cloud needs an update before it can connect plans.";
+  "Your Ferryman Cloud needs an update before it can connect plans.";
 
 /**
  * The routes a laptop's runtime has as its enroller (CONTRACT §4): it adds a plan the person connected here, orders,
@@ -174,7 +174,7 @@ export const laneOf = (engine: ServedEngine, provider: string) =>
 
 /**
  * Whether `connection` can stand behind a launch of `engine` here: Claude Agent on a Claude plan or an Anthropic key,
- * Codex on a compact plan or an OpenAI key, the Caveman engine on a provider's key (`provider`: that provider's
+ * Codex on a compact plan or an OpenAI key, the Ferryman engine on a provider's key (`provider`: that provider's
  * only). Kinds the data plane has no lane for from this engine are passed over.
  */
 export const fits = (
@@ -400,7 +400,7 @@ export const kindOffNote = (answer: Extract<DataPlaneAnswer, { type: "kind_off" 
     : `${first} Running on your ${named(answer.next, answer.connection)}.`;
 };
 
-/** What is not connected, as its sentence starts: an engine's plan by its provider's name, a Caveman agent model's key. */
+/** What is not connected, as its sentence starts: an engine's plan by its provider's name, a Ferryman agent model's key. */
 const NOT_CONNECTED = (engine: ServedEngine, provider: string | undefined) =>
   engine === "claude-agent"
     ? "Claude isn't connected"
@@ -511,7 +511,7 @@ export const CODEX_NOT_STARTED = "Codex couldn't start in Cloud. Send your messa
 /** How long one read of the list serves launches and requests made close together. */
 export const LIST_REUSE_MS = 5_000;
 /** compact account id as codex's stand-in login names it: the data plane sets the real one. */
-const STAND_IN_ACCOUNT = "caveman-stand-in";
+const STAND_IN_ACCOUNT = "ferryman-stand-in";
 
 /** What a stand-in stands for: the engine it was launched for and the connection it named. */
 export interface Issued {
@@ -634,7 +634,7 @@ export class OutsideConnections {
   async routeFor(issued: Issued): Promise<ModelConnection | undefined> {
     const serving = await this.serving(
       issued.engine,
-      issued.engine === "caveman" ? issued.provider : undefined,
+      issued.engine === "ferryman" ? issued.provider : undefined,
     ).catch(() => [] as ReadonlyArray<ModelConnection>);
     return serving.find((c) => c.id === issued.connectionId) ?? serving[0];
   }
@@ -643,7 +643,7 @@ export class OutsideConnections {
     (await this.list().catch(() => undefined))?.connections.find((c) => c.id === id);
 
   /**
-   * The data plane said `connectionId` is used up (`x-caveman-used-up`): it is passed over until `until` (no time
+   * The data plane said `connectionId` is used up (`x-ferryman-used-up`): it is passed over until `until` (no time
    * named: until Cloud's list says it is ready again). With another connection to carry on with, the chat hears
    * which, once; with none it hears that nothing serves it and why, in one answer. Answers the connection the engine
    * carries on with, for a request to be sent again on it.
@@ -715,7 +715,7 @@ export class OutsideConnections {
   ): Promise<string> {
     const why = await this.nothingServes(
       issued.engine,
-      issued.engine === "caveman" ? issued.provider : undefined,
+      issued.engine === "ferryman" ? issued.provider : undefined,
     ).catch((): NothingServes => ({ reason: "none" }));
     return this.#inOneLine(issued, why, place);
   }
@@ -733,7 +733,7 @@ export class OutsideConnections {
     const note = nothingServesNote(
       {
         engine: issued.engine,
-        provider: issued.engine === "caveman" ? issued.provider : undefined,
+        provider: issued.engine === "ferryman" ? issued.provider : undefined,
         why,
       },
       this.#now(),
@@ -795,7 +795,7 @@ export class OutsideConnections {
     issued: Pick<Issued, "engine" | "provider">,
     session: string | undefined,
   ): Promise<NothingServes> {
-    const provider = issued.engine === "caveman" ? issued.provider : undefined;
+    const provider = issued.engine === "ferryman" ? issued.provider : undefined;
     const why = await this.nothingServes(issued.engine, provider).catch((): NothingServes => ({
       reason: "none",
     }));
@@ -974,14 +974,14 @@ export class OutsideConnections {
   }
 
   /**
-   * The Caveman engine's own-key slots: one per provider the person connected a key for, its key a stand-in. The
+   * The Ferryman engine's own-key slots: one per provider the person connected a key for, its key a stand-in. The
    * engine sends it as that provider's key; the scrub sends the request to the data plane's key lane instead.
    */
   async keys(): Promise<ReadonlyArray<{ readonly provider: string; readonly key: string }>> {
     const out = new Map<string, string>();
-    for (const connection of await this.serving("caveman"))
+    for (const connection of await this.serving("ferryman"))
       if (!out.has(connection.provider))
-        out.set(connection.provider, `sk-${this.#standIn("caveman", connection)}`);
+        out.set(connection.provider, `sk-${this.#standIn("ferryman", connection)}`);
     return [...out].map(([provider, key]) => ({ provider, key }));
   }
 }
@@ -1036,7 +1036,7 @@ export async function connectionsFor(
 }
 
 /**
- * A Cloud computer's key connections as the Caveman engine reads them (ProviderHost.connections): its own-key slots
+ * A Cloud computer's key connections as the Ferryman engine reads them (ProviderHost.connections): its own-key slots
  * are stand-ins while the rule applies, and its requests carry the chat's name to the scrub. Undefined off a Cloud
  * computer, where the engine's stored keys are the person's own.
  */

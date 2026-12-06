@@ -1,4 +1,4 @@
-// The person's connections in Caveman Cloud, written from a page that holds their own Cloud session (a Cloud
+// The person's connections in Ferryman Cloud, written from a page that holds their own Cloud session (a Cloud
 // computer's runtime may change none): which routes are asked, with what, and that no write keeps what was pasted.
 import { expect, test } from "vitest";
 
@@ -175,7 +175,7 @@ test("a Cloud from before connections: the list and adding to it say it needs an
     expect(error).toMatchObject({
       status: 404,
       code: "cave_not_found",
-      message: "Your Caveman Cloud needs an update before it can connect plans.",
+      message: "Your Ferryman Cloud needs an update before it can connect plans.",
     });
   }
 });

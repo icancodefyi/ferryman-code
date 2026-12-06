@@ -1,4 +1,4 @@
-// Session Protocol values and a fake link for `caveman-code mcp`'s unit tests: a small world of chats, projects and
+// Session Protocol values and a fake link for `ferryman-code mcp`'s unit tests: a small world of chats, projects and
 // engines that answers the calls the tools make, records them, and pushes workspace.changed as the runtime would.
 import type {
   EngineDescriptor,
@@ -21,7 +21,7 @@ export const workspace = (over: Partial<Workspace> & { readonly id: string }): W
   title: `Chat ${over.id}`,
   repo: { path: "/code/app" },
   base_ref: "main",
-  branch: `caveman/${over.id}`,
+  branch: `ferryman/${over.id}`,
   engine: "claude-agent",
   computer: { id: "this-mac", kind: "this_mac", label: "This Mac", status: "online" },
   session_id: `s-${over.id}`,

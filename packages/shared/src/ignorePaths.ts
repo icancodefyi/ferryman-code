@@ -1,14 +1,14 @@
 /**
  * Paths hidden from file search, @ mentions, the file panel and the agents'
  * file tools: a project's own list plus the repository's committed
- * .cavemanignore, both in gitignore syntax. Hidden, never secured: a shell
+ * .ferrymanignore, both in gitignore syntax. Hidden, never secured: a shell
  * command can still read them.
  *
  * @module ignorePaths
  */
 
 /** The committed file, at the repository's top level. */
-export const CAVEMANIGNORE = ".cavemanignore";
+export const FERRYMANIGNORE = ".ferrymanignore";
 
 interface Rule {
   readonly negate: boolean;

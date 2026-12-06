@@ -94,7 +94,7 @@ const FACTS: Readonly<Record<string, ModelFacts>> = {
   "trinity-large-thinking": { runs: { "": [11, 0.12] } },
 };
 
-/** A model id as an engine reports it: `claude-opus-5-5`, `gpt-6.1-sol`, Caveman's `anthropic/claude-opus-5-5`, `claude-fable-5-1[1m]`. */
+/** A model id as an engine reports it: `claude-opus-5-5`, `gpt-6.1-sol`, Ferryman's `anthropic/claude-opus-5-5`, `claude-fable-5-1[1m]`. */
 export function modelFacts(modelId: string): ModelFacts | undefined {
   const bare = modelId.slice(modelId.lastIndexOf("/") + 1).replace(/\[.*$/, "").toLowerCase().replaceAll(".", "-");
   return Object.hasOwn(FACTS, bare) ? FACTS[bare] : undefined;

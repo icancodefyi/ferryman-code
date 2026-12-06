@@ -1,4 +1,4 @@
-// The ask model's inputs: one ask's dense features and its hashed tokens, a port of Caveman Cloud's
+// The ask model's inputs: one ask's dense features and its hashed tokens, a port of Ferryman Cloud's
 // gateway-managed/internal/askmodel feat.go (itself the research featurizer of lane r4-tier0). Every name, regex,
 // bound and constant is that file's; it is frozen with the model artifact. Go reads strings as UTF-8 bytes: the
 // byte bounds, the hashes and the character grams here read bytes too (goText.ts).

@@ -1,4 +1,4 @@
-// Test-only: the part of Caveman Cloud a phone reaches, in front of the stand-in (testCloud.ts), on one origin as the
+// Test-only: the part of Ferryman Cloud a phone reaches, in front of the stand-in (testCloud.ts), on one origin as the
 // real one is. A phone has no cookie and no runtime of its own, so it uses these, with Cloud's shapes and refusals:
 // - the device sign-in with the "code" connection (control-api device.go): POST /api/v1/auth/device/code, the approve
 //   page at /activate (here: opening it approves, as `user-1`; tests call `approve`), POST .../device/token (pending,
@@ -8,7 +8,7 @@
 //   minted from the sign-in and ended with it;
 // - the chat routes on that bearer (the stand-in's own, for the person the bearer is), and wake-hint, which resumes a
 //   sleeping Cloud computer's row (a test starts its runtime, as the computers service would);
-// - on the sign-in itself (Caveman Cloud the spec): GET /api/v1/code/computers (the person's own, asleep ones too),
+// - on the sign-in itself (Ferryman Cloud the spec): GET /api/v1/code/computers (the person's own, asleep ones too),
 //   POST /api/v1/code/workspaces with `computer: {kind: "cloud"}` (placed on the person's Cloud computer; the client
 //   starts the chat on its runtime, as the web does) and GET /api/v1/code/projects;
 // - the relay's client side, GET /relay/v1/runtimes/{id} as a WebSocket (relay conn.go): the bearer beside the
@@ -47,7 +47,7 @@ export async function startPhoneCloud(
       { user_code: string; expiresAt: number; person?: string; taken?: true }
     >(),
     grants: new Set<Grant>(),
-    /** Relay bearers (`cvdt_`): who they are for, the grant that minted them, and when they lapse. */
+    /** Ferryman bearers (`cvdt_`): who they are for, the grant that minted them, and when they lapse. */
     bearers: new Map<string, { person: string; grant: Grant; expiresAt: number }>(),
     emails: new Map<string, string>([["user-1", "ada@example.com"]]),
     accessTtlMs: options.accessTtlMs ?? 15 * 60_000,
@@ -165,7 +165,7 @@ export async function startPhoneCloud(
       const ok = approve(url.searchParams.get("user_code") ?? "");
       return reply(
         ok ? 200 : 404,
-        `<!doctype html><meta name="viewport" content="width=device-width"><body style="font:16px system-ui;padding:24px">${ok ? "Signed in. Go back to Caveman Code." : "That code is not waiting."}</body>`,
+        `<!doctype html><meta name="viewport" content="width=device-width"><body style="font:16px system-ui;padding:24px">${ok ? "Signed in. Go back to Ferryman Code." : "That code is not waiting."}</body>`,
         "text/html",
       );
     }
@@ -232,7 +232,7 @@ export async function startPhoneCloud(
       state.bearers.set(token, { person: grant.person, grant, expiresAt });
       return reply(200, { token, expires_at: new Date(expiresAt).toISOString() });
     }
-    // The sign-in's own routes beside the token mint (Caveman Cloud the spec, codeAppPatterns): the person's computers,
+    // The sign-in's own routes beside the token mint (Ferryman Cloud the spec, codeAppPatterns): the person's computers,
     // asleep ones too, a workspace on a Cloud computer, and their projects. A relay bearer reads 401 on them, as on
     // Cloud; a Cloud from before 0165 refuses the first two to the sign-in as well (`state.computersRoute` false).
     if (
@@ -316,7 +316,7 @@ export async function startPhoneCloud(
       const held = bearerOf(bearer);
       if (!held) return refuse(401, "cave_unauthorized");
       if (wake) {
-        // Only the person's own Cloud computer, and only one that sleeps is resumed (Caveman Cloud chats_wake.go).
+        // Only the person's own Cloud computer, and only one that sleeps is resumed (Ferryman Cloud chats_wake.go).
         const id = decodeURIComponent(wake[1]!);
         const computer = cloud.state.chats.computers.get(id);
         if (
@@ -380,7 +380,7 @@ export async function startPhoneCloud(
   const wss = new WebSocketServer({
     noServer: true,
     handleProtocols: (protocols) =>
-      protocols.has("caveman.session.v1") ? "caveman.session.v1" : false,
+      protocols.has("ferryman.session.v1") ? "ferryman.session.v1" : false,
   });
   server.on("upgrade", (request, socket, head) => {
     const match = /^\/relay\/v1\/runtimes\/([^/?]+)/.exec(request.url ?? "");

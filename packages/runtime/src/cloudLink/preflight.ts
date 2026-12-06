@@ -19,7 +19,7 @@ export type ChatKind = "chat" | "chief" | "setup" | "builder" | "delegated";
 export interface LidFacts {
   readonly engine: string;
   readonly kind: ChatKind;
-  /** Signed in to Caveman (Settings, Remote control). */
+  /** Signed in to Ferryman (Settings, Remote control). */
   readonly signedIn: boolean;
   /** Moves follow sync (S12): on, off, or not answered yet. */
   readonly moves: "on" | "off" | "ask";
@@ -29,16 +29,16 @@ export interface LidFacts {
   readonly gitHubRepo: boolean;
   readonly cloudComputers: boolean;
   /**
-   * Cloud computers here run Caveman chats (Cloud's `caveman_on_computers`): something carries the person's Caveman
-   * credentials to them, their Caveman credits and plan (a short-lived key Cloud mints each computer, computerCredits.ts),
+   * Cloud computers here run Ferryman chats (Cloud's `caveman_on_computers`): something carries the person's Ferryman
+   * credentials to them, their Ferryman credits and plan (a short-lived key Cloud mints each computer, computerCredits.ts),
    * or in a lab a key each computer gets. False whenever Cloud does not say so.
    */
-  readonly cavemanOnCloud: boolean;
+  readonly ferrymanOnCloud: boolean;
   /**
    * Where those chats pay from the person's credits, whether anything can pay for them now (Cloud's `caveman_paid`: a
    * plan with room, or credits it spends). Undefined when Cloud does not say (a lab, an older Cloud): it runs them.
    */
-  readonly cavemanPaid?: boolean | undefined;
+  readonly ferrymanPaid?: boolean | undefined;
   /** A Cloud login for a Claude Agent or Codex chat (moves hasCloudLogin); undefined when Cloud could not be asked. */
   readonly cloudLogin: boolean | undefined;
   /** The chat's copy in Cloud: caught up, owed (the lid's last copy carries it), failing to land, or none yet. */
@@ -84,8 +84,8 @@ export const wipTooBig = (bytes: number | undefined) => `its uncommitted changes
  * Why, when Cloud took no more chunks of the chat's copy (AC-08): it holds as many large files as a chat's copy may
  * (chunks of work in progress a later turn replaced count until the copy is purged).
  */
-export const COPY_FULL_REASON = "Its copy with Caveman holds as many large files as one chat's copy may";
-export const COPY_FULL = `its copy with Caveman holds as many large files as one chat's copy may; commit and push the large files, or keep it on this Mac`;
+export const COPY_FULL_REASON = "Its copy with Ferryman holds as many large files as one chat's copy may";
+export const COPY_FULL = `its copy with Ferryman holds as many large files as one chat's copy may; commit and push the large files, or keep it on this Mac`;
 
 /** Why, when the boundary's snapshot of its work in progress failed (`detail`, what git said). */
 export const wipNotCarried = (detail: string) => `Its uncommitted changes didn't go into its copy: ${detail.replace(/\.$/, "")}`;
@@ -95,21 +95,21 @@ export const WIP_NOT_CARRIED_FIX = "It tries again by itself, within a minute at
 export const noCloudLogin = (engine: "claude-agent" | "codex") => `${ENGINE_LABEL[engine]} needs a login on Cloud computers`;
 
 /**
- * A Caveman chat where Cloud computers cannot run Caveman chats (`cavemanOnCloud`): no Caveman credits or key reach a
+ * A Ferryman chat where Cloud computers cannot run Ferryman chats (`ferrymanOnCloud`): no Ferryman credits or key reach a
  * Cloud computer here, so its first turn there would fail. It stays where it is; Cloud refuses it the same.
  */
-export const CAVEMAN_NOT_ON_CLOUD = "Caveman chats don't move to Cloud computers yet: your Caveman credits don't reach them";
-export const CAVEMAN_NOT_ON_CLOUD_FIX = "It stays on this Mac and goes on when the Mac is awake: keep the lid open while it works.";
+export const FERRYMAN_NOT_ON_CLOUD = "Ferryman chats don't move to Cloud computers yet: your Ferryman credits don't reach them";
+export const FERRYMAN_NOT_ON_CLOUD_FIX = "It stays on this Mac and goes on when the Mac is awake: keep the lid open while it works.";
 /**
- * A Caveman chat whose person's plan and credits could not pay for its turns on a Cloud computer now (`cavemanPaid`
+ * A Ferryman chat whose person's plan and credits could not pay for its turns on a Cloud computer now (`ferrymanPaid`
  * false): it would fail there, so it stays where it is, and Cloud refuses it the same (cave_code_caveman_unpaid). Only
  * whether something pays, never what it costs.
  */
-export const CAVEMAN_UNPAID = "Caveman chats on Cloud computers run on your Caveman plan or credits, and neither can pay now";
-export const CAVEMAN_UNPAID_FIX = "Choose a plan or add credits (Settings, Plan), or keep the lid open while it works.";
+export const FERRYMAN_UNPAID = "Ferryman chats on Cloud computers run on your Ferryman plan or credits, and neither can pay now";
+export const FERRYMAN_UNPAID_FIX = "Choose a plan or add credits (Settings, Plan), or keep the lid open while it works.";
 
 /** A chat that has not copied itself to Cloud to move from (registered to follow), so nothing can continue it there yet. */
-export const NOT_COPIED = "It hasn't copied itself to Caveman yet";
+export const NOT_COPIED = "It hasn't copied itself to Ferryman yet";
 
 export const GAP_TRANSCRIPT = "continues from its transcript";
 /** The gap a chat's secret-shaped files make (decision 24): they stay on this Mac, named, a few at most. */
@@ -121,24 +121,24 @@ export function lidPlan(facts: LidFacts): LidPlan {
   const pauses = (reason: string, fix: string): LidPlan => ({ outcome: "pauses", reason, fix, gaps: [] });
   const stays = (reason: string, fix: string): LidPlan => ({ outcome: "stays", reason, fix, gaps: [] });
   const label = ENGINE_LABEL[facts.engine];
-  if (label === undefined) return stays("This engine's chats stay on the computer they started on", "Start the work in a Caveman, Claude Agent or Codex chat to have it continue on Cloud.");
+  if (label === undefined) return stays("This engine's chats stay on the computer they started on", "Start the work in a Ferryman, Claude Agent or Codex chat to have it continue on Cloud.");
   if (facts.kind !== "chat")
     return stays("This chat stays here: the Chief, setup chats and delegated agents don't move", "Keep this Mac awake while it works, or start the work in a chat of its own.");
   if (!facts.gitHubRepo) return stays("This chat's repository isn't on GitHub, so a Cloud computer can't check it out", "Push the repository to GitHub to have its chats continue on Cloud.");
-  if (!facts.signedIn) return pauses("Sign in to Caveman first (Settings, Remote control)", "Sign in to Caveman, then turn on moving chats (Settings, Computers).");
+  if (!facts.signedIn) return pauses("Sign in to Ferryman first (Settings, Remote control)", "Sign in to Ferryman, then turn on moving chats (Settings, Computers).");
   if (facts.moves === "ask") return pauses("Moving chats to Cloud isn't set up on this Mac yet (Settings, Computers)", "Answer whether chats continue on Cloud (Settings, Computers).");
   if (facts.moves === "off") return pauses("Moving chats to Cloud is off on this Mac (Settings, Computers)", "Turn on moving chats to Cloud (Settings, Computers).");
   if (!facts.moveToCloud) return pauses("Moving chats to Cloud when the lid closes is off on this Mac (Settings, Computers)", "Turn on moving chats when the lid closes (Settings, Computers).");
-  if (!facts.cloudComputers) return pauses("This Caveman server runs no Cloud computers", "Ask whoever runs your Caveman server to turn Cloud computers on.");
-  if (facts.engine === "caveman" && !facts.cavemanOnCloud) return pauses(CAVEMAN_NOT_ON_CLOUD, CAVEMAN_NOT_ON_CLOUD_FIX);
-  if (facts.engine === "caveman" && facts.cavemanPaid === false) return pauses(CAVEMAN_UNPAID, CAVEMAN_UNPAID_FIX);
+  if (!facts.cloudComputers) return pauses("This Ferryman server runs no Cloud computers", "Ask whoever runs your Ferryman server to turn Cloud computers on.");
+  if (facts.engine === "ferryman" && !facts.ferrymanOnCloud) return pauses(FERRYMAN_NOT_ON_CLOUD, FERRYMAN_NOT_ON_CLOUD_FIX);
+  if (facts.engine === "ferryman" && facts.ferrymanPaid === false) return pauses(FERRYMAN_UNPAID, FERRYMAN_UNPAID_FIX);
   if (isNativeEngine(facts.engine)) {
     if (!facts.moveOtherEngines) return pauses(`${label} chats stay on this Mac when the lid closes (Settings, Computers)`, `Turn on moving ${label} chats when the lid closes (Settings, Computers).`);
     if (facts.cloudLogin === false)
       return pauses(noCloudLogin(facts.engine), `Connect your ${facts.engine === "codex" ? "ChatGPT plan or an OpenAI" : "Claude plan or an Anthropic"} API key in Settings > Models & keys.`);
   }
   if (facts.copy === "none") return pauses(NOT_COPIED, "It copies itself as it works; after its next turn it can continue on Cloud.");
-  if (facts.copy === "failing") return pauses(`Its copy isn't reaching Caveman${facts.copyError ? `: ${facts.copyError.replace(/\.$/, "")}` : ""}`, "Check this Mac's connection: the copy goes up by itself once Caveman answers.");
+  if (facts.copy === "failing") return pauses(`Its copy isn't reaching Ferryman${facts.copyError ? `: ${facts.copyError.replace(/\.$/, "")}` : ""}`, "Check this Mac's connection: the copy goes up by itself once Ferryman answers.");
   if (facts.wipDropped && facts.wipFailed !== undefined) return pauses(wipNotCarried(facts.wipFailed), WIP_NOT_CARRIED_FIX);
   if (facts.wipDropped) return pauses(facts.copyFull ? COPY_FULL_REASON : wipTooBigReason(facts.wipBytes), WIP_TOO_BIG_FIX);
   const gaps = [...(isNativeEngine(facts.engine) && facts.nativeOff ? [GAP_TRANSCRIPT] : []), ...(facts.left !== undefined && facts.left.length > 0 ? [gapLeft(facts.left)] : [])];
@@ -147,7 +147,7 @@ export function lidPlan(facts: LidFacts): LidPlan {
 
 /**
  * How a moved chat's conversation goes on where it lands (decision 28, session.move.check's preflight.context): `native`,
- * its engine's own session resumes there (the Caveman engine's journal always does); `handoff`, a new session there is
+ * its engine's own session resumes there (the Ferryman engine's journal always does); `handoff`, a new session there is
  * handed the conversation (a budgeted selection of whole items, the rest readable with thread_read). Why a handoff:
  * `no_session`, its engine has no session of it yet; `over_cap`, its session file grew past what a copy carries;
  * `other_account`, another Mac, whose CLI runs on that Mac's own login (S-R2). `to`: a Cloud computer ("cloud", or one

@@ -127,7 +127,7 @@ const readExplain = (id: string) => (c: Client) => {
   return c.call("automation.explain", { project_id: ref.project_id, name: ref.name, scope: ref.scope });
 };
 const readRuns = (projectId: string, name: string, scope: Scope) => (c: Client) => c.call("automation.runs", { project_id: projectId, name, scope, limit: 50 }).then((r) => r.runs);
-/** `caveman-runtime agent run` work: the newest runs of every project's `agent-<name>` automations. */
+/** `ferryman-runtime agent run` work: the newest runs of every project's `agent-<name>` automations. */
 const readAgentRuns = (c: Client) =>
   // A runtime from before `agent_runs` ignores it and answers its newest runs.
   c.call("automation.runs", { agent_runs: true, limit: 100 }).then((r) => r.runs.filter((x) => isAgentRun(x.automation)).slice(0, 6));
@@ -163,7 +163,7 @@ const readCloudList = (c: Client) => orNull(c.call("automation.cloud_list", {}).
 const readCloudRuns = (c: Client) => orNull(c.call("automation.cloud_runs", { limit: 100 }).then((r) => r.runs.map(readCloudRun)));
 const readPublished = (c: Client) => orNull(c.call("agent.published", {}).then((r) => r.agents));
 const readSha = (projectId: string, path: string) => (c: Client) => readFile(projectId, path)(c).then(sha256);
-/** Every project's own agent files (`.caveman/agents/*.md`), in project order. */
+/** Every project's own agent files (`.ferryman/agents/*.md`), in project order. */
 const readAgentFiles = (projectIds: ReadonlyArray<string>) => (c: Client) =>
   Promise.all(projectIds.map((id) => c.call("agent.types", { project_id: id }).then((r) => r.types.filter(isAgentFile).map((t) => ({ ...t, project_id: id }))))).then((all) => all.flat());
 
@@ -239,7 +239,7 @@ export const useCloudRuns = ({ on = true, everyMs }: { on?: boolean; everyMs?: n
   );
 /** What the last Deploy of a project's files answered, kept on this computer so it shows after a restart too. */
 export const appliedKey = (projectId: string) => `applied:${projectId}`;
-const APPLIED_STORE = "caveman.automations.applied";
+const APPLIED_STORE = "ferryman.automations.applied";
 
 function storedApplied(): Record<string, ReadonlyArray<Applied>> {
   try {

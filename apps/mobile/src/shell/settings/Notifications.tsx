@@ -1,4 +1,4 @@
-// Settings > Notifications: the desktop's Notifications card (General.tsx, "While Caveman Code is in the
+// Settings > Notifications: the desktop's Notifications card (General.tsx, "While Ferryman Code is in the
 // background") with the same two switches in the same words, and what only a phone has: running chats on the Lock
 // Screen and in the Dynamic Island. A notification that asks carries Allow and Deny, so an approval never needs the
 // app opened.

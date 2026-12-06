@@ -4,7 +4,7 @@
  * buckets.
  *
  * Each built-in driver with a `usage` reader contributes its sources, including
- * work driven outside Caveman Code. A `transcripts` reader names JSONL directories
+ * work driven outside Ferryman Code. A `transcripts` reader names JSONL directories
  * that this service streams itself; a `scan` reader reads its own sources.
  *
  * JSONL transcripts are append-only, so parsed records are memoised per file by
@@ -254,7 +254,7 @@ export const make = Effect.gen(function* () {
       Effect.provideService(Path.Path, path),
     );
   const hostIdPath = path.join(config.baseDir, "usage-host-id");
-  const explicitHostId = hostEnvironment["CAVEMAN_CODE_HOST_ID"]?.trim();
+  const explicitHostId = hostEnvironment["FERRYMAN_CODE_HOST_ID"]?.trim();
   const hostId =
     explicitHostId ||
     (yield* fileSystem.readFileString(hostIdPath).pipe(

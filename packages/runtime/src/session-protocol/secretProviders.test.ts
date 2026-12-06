@@ -31,7 +31,7 @@ const SERVICE_TOKEN = "ops_eyJ0b2tlbiI6InNlcnZpY2UtYWNjb3VudC0wMTIzNDU2Nzg5In0.f
 
 /** A fake `op` that answers `whoami`, `read` and `inject` from a fixed vault. */
 const fakeOp = () => {
-  const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-fake-op-"));
+  const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-fake-op-"));
   const binary = NodePath.join(dir, "op");
   const secrets = {
     "op://Dev/GitHub/token": GITHUB_TOKEN,
@@ -68,7 +68,7 @@ const layer = () => {
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
     Layer.provideMerge(
       Layer.fresh(
-        ServerConfig.layerTest(process.cwd(), { prefix: "caveman-secret-providers-test-" }),
+        ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-secret-providers-test-" }),
       ),
     ),
   );

@@ -37,7 +37,7 @@ describe.runIf(process.platform === "win32")("a git.exe planted in a project fol
 
   /** A folder holding `git.exe`, a copy of this Node: run with `--version` it prints `v24...`, the real git `git version ...`. */
   function planted(): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-planted-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-planted-"));
     dirs.push(dir);
     fs.copyFileSync(process.execPath, path.join(dir, "git.exe"));
     return dir;

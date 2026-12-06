@@ -28,7 +28,7 @@ const render = (events: ReadonlyArray<SessionEvent>) => {
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsCaveman: false, running: v.running, onAnswer: () => undefined, cavemanVersion: null }),
+        createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsFerryman: false, running: v.running, onAnswer: () => undefined, ferrymanVersion: null }),
       ),
     ),
   );

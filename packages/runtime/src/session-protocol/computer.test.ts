@@ -1,5 +1,5 @@
 // computer.* over the Session Protocol. Without a desktop (This Mac) every call
-// says unsupported. With CAVEMAN_TEST_DESKTOP_TOOLS=<host:port> (a tools exec
+// says unsupported. With FERRYMAN_TEST_DESKTOP_TOOLS=<host:port> (a tools exec
 // channel with Xvfb, xdotool and ImageMagick), a real desktop: watching it shows
 // nothing until someone uses it, Take over starts it and streams frames about
 // five a second, input lands in a Chrome window, the agent's action reaches the viewer as
@@ -21,8 +21,8 @@ import { ACTIVE_NOTICE_MS } from "./browser.ts";
 import { Desktop, layerFor, type DesktopChange } from "./desktop.ts";
 import { createReady, desktopWindowTitled, loadTranscript, makeConfig, makeRepo, MODEL, openDesktopTestWindow, startRuntime, tempRoot, until } from "./testHarness.ts";
 
-const socket = process.env.CAVEMAN_TEST_DESKTOP_TOOLS;
-const screens = process.env.CAVEMAN_TEST_DESKTOP_SCREENS;
+const socket = process.env.FERRYMAN_TEST_DESKTOP_TOOLS;
+const screens = process.env.FERRYMAN_TEST_DESKTOP_SCREENS;
 const root = tempRoot("sp-computer-");
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
@@ -114,7 +114,7 @@ test("a Take over resent after its connection dropped takes the desktop for the 
   // The first socket closes as computer.control's answer reaches it: the runtime took over, the client never heard.
   let sockets = 0;
   const blip: SocketFactory = (url, bearer) => {
-    const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+    const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
     const drops = ++sockets === 1;
     let control: unknown;
     return {
@@ -187,7 +187,7 @@ test("a Take over that ran after its window closed hands the desktop back: the a
   // The closing window's frames, as they go on the wire.
   const sent: Array<string> = [];
   const watched: SocketFactory = (url, bearer) => {
-    const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+    const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
     const send = ws.send.bind(ws);
     ws.send = (frame: string) => {
       sent.push((JSON.parse(frame) as { params?: { request_id?: string } }).params?.request_id ?? "");

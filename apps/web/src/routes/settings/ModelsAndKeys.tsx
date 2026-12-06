@@ -12,7 +12,7 @@ import { connectsOnce, credentialsOutside, engineReady, setupHereMessage } from 
 import { requestId, useRuntimeClient, useRuntimeSelector, useWebWindow } from "../../state/runtime.tsx";
 import { beginApproval, isApproved, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
 import { EngineAccounts } from "../EngineAccounts.tsx";
-import { CavemanProviders } from "./CavemanProviders.tsx";
+import { FerrymanProviders } from "./FerrymanProviders.tsx";
 import { Connecting, useCloudConnectionList, useConnect, useNow } from "./Connections.tsx";
 import { UNREACHABLE } from "./computers-model.ts";
 import { agentsFromCloud, agentStatus, type AgentAction } from "./connections-model.ts";
@@ -32,7 +32,7 @@ import { holdPlaces, localAgents, modelsLine, placesOf, type AgentPlaces } from 
  * all lists what Cloud holds: the plans and keys connected for every computer, by agent.
  */
 export function ModelsAndKeysSettings() {
-  // Relay: every agent found here is set up from this page; the switches above say which ones Relay uses.
+  // Ferryman: every agent found here is set up from this page; the switches above say which ones Ferryman uses.
   const engines = useRuntimeSelector((v) => v.allEngines ?? v.engines);
   const { client } = useRuntimeClient();
   const web = useWebWindow() !== null;
@@ -108,7 +108,7 @@ export const defaultNotReady = (label: string, others: boolean) => (others ? `${
 type Found = Result<"engine.scan">["engines"][number]["found"];
 
 /**
- * The agents, one row each: the ones on this computer, our Caveman agent, the rest under one line, then the default
+ * The agents, one row each: the ones on this computer, our Ferryman agent, the rest under one line, then the default
  * and the scan (engine.scan turns on every agent installed and signed in here).
  */
 function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
@@ -135,8 +135,8 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
       setScanning(false);
     }
   };
-  const caveman = engines.find((e) => e.id === "caveman");
-  const sorted = localAgents(engines.filter((e) => e.id !== "caveman"), found);
+  const ferryman = engines.find((e) => e.id === "ferryman");
+  const sorted = localAgents(engines.filter((e) => e.id !== "ferryman"), found);
   // Agents stay where the page first put them (holdPlaces) until a scan sorts them again.
   const view = places === null ? sorted : holdPlaces(sorted, places);
   // React's adjust-while-rendering: the first layout (and the one after a scan) becomes the held one.
@@ -152,9 +152,9 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
         {view.here.map((e) => (
           <AgentRow key={e.id} engine={e} />
         ))}
-        {caveman ? (
-          <AgentRow engine={caveman}>
-            <CavemanProviders engine={caveman} />
+        {ferryman ? (
+          <AgentRow engine={ferryman}>
+            <FerrymanProviders engine={ferryman} />
             <WebSearchKeys />
           </AgentRow>
         ) : null}
@@ -207,7 +207,7 @@ const ACTION_LABEL: Record<AgentAction, string> = { use_everywhere: "Use everywh
 /**
  * One agent: its status (agentStatus) and its one button. A plan's sign-in starts at the click, in the browser, with
  * no sheet in between, and shows on the row while it waits; the row opens onto the agent's plans, keys and settings.
- * `children`: what the row opens onto in place of the agent's accounts (the Caveman agent's own page).
+ * `children`: what the row opens onto in place of the agent's accounts (the Ferryman agent's own page).
  */
 export function AgentRow({ engine: e, children }: { engine: EngineDescriptor; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -375,11 +375,11 @@ function Compare({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
         <Icon icon={SquareLock02Icon} className="size-3.5 shrink-0" />
         {connectsOnce(engines) ? (
           <span>
-            Claude Agent runs the official <code className="font-mono">claude</code> on your plan's limits. Caveman never reads {thisComputer}'s own Claude login.
+            Claude Agent runs the official <code className="font-mono">claude</code> on your plan's limits. Ferryman never reads {thisComputer}'s own Claude login.
           </span>
         ) : (
           <span>
-            Claude Agent runs your installed <code className="font-mono">claude</code> on its own login and your plan's limits. Caveman never reads the token.
+            Claude Agent runs your installed <code className="font-mono">claude</code> on its own login and your plan's limits. Ferryman never reads the token.
           </span>
         )}
       </p>
@@ -403,8 +403,8 @@ const CAPABILITY_ROWS: ReadonlyArray<{ label: string; cell: (e: EngineDescriptor
 ];
 
 /**
- * Relay: which of the agents on this computer Relay may use. Found agents stay available until switched on here (or
- * in onboarding); one switched off keeps its login and setup, and only leaves Relay's chats, picker and limits.
+ * Ferryman: which of the agents on this computer Ferryman may use. Found agents stay available until switched on here (or
+ * in onboarding); one switched off keeps its login and setup, and only leaves Ferryman's chats, picker and limits.
  */
 function RelayAgents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
   const approved = useApprovedEngines();
@@ -417,7 +417,7 @@ function RelayAgents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) 
     setApproved(engine, on);
   };
   return (
-    <FlatList label="Agents in Relay">
+    <FlatList label="Agents in Ferryman">
       {shown.map((e) => {
         const on = isApproved(approved, e.id);
         return (
@@ -425,9 +425,9 @@ function RelayAgents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) 
             key={e.id}
             icon={<EngineLogo engine={e.id} size={16} />}
             name={e.label}
-            action={<Switch checked={on} onCheckedChange={(v) => toggle(e.id, v === true)} aria-label={`Use ${e.label} in Relay`} />}
+            action={<Switch checked={on} onCheckedChange={(v) => toggle(e.id, v === true)} aria-label={`Use ${e.label} in Ferryman`} />}
           >
-            {on ? "Added: Relay can start chats on it" : engineReady(e) ? "Available: found on this computer, not added" : "Added, not signed in"}
+            {on ? "Added: Ferryman can start chats on it" : engineReady(e) ? "Available: found on this computer, not added" : "Added, not signed in"}
           </FlatRow>
         );
       })}

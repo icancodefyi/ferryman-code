@@ -1,4 +1,4 @@
-// Relay: the limits bar's model. Every subscription window the engines already report (EngineDescriptor.usage_limits,
+// Ferryman: the limits bar's model. Every subscription window the engines already report (EngineDescriptor.usage_limits,
 // read by the runtime from Claude's SDK, Codex's account/rateLimits and Antigravity), kept as a short local history so
 // each window gets a burn rate and a "runs out at" forecast, and the three notices worth an interruption: 80% used,
 // running out within 15 minutes, and out. Pure functions: the sidebar panel (shell/LimitsPanel.tsx) holds the state.
@@ -200,7 +200,7 @@ export function roomiest(rows: ReadonlyArray<LimitRow>, engineId: string, ready:
   return best;
 }
 
-/** Relay: an agent the person left because its limit ran out, kept until that limit resets and they come back. */
+/** Ferryman: an agent the person left because its limit ran out, kept until that limit resets and they come back. */
 export interface LeftBehind {
   readonly engineId: string;
   readonly engineLabel: string;

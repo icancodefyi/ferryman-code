@@ -55,7 +55,7 @@ async function desk(made: Record<string, unknown>, hub: SyncHub | null) {
         return {
           workspace_id: PLACED,
           computer_id: "c1",
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
           ...made,
         };
       }
@@ -106,7 +106,7 @@ test("the message goes while the project's setup still builds: nothing waits for
         state: {
           project_id: "p1",
           text: "Fix the flaky login test",
-          engine: "caveman",
+          engine: "ferryman",
           queue: true,
         },
       })),
@@ -145,7 +145,7 @@ test("where Cloud holds the start, the chat opens in the app with its message: n
         state: {
           project_id: "p1",
           text: "Fix the flaky login test",
-          engine: "caveman",
+          engine: "ferryman",
           queue: true,
         },
       })),
@@ -161,7 +161,7 @@ test("where Cloud holds the start, the chat opens in the app with its message: n
     request_id: sent.request_id,
     params: {
       repo: { url: "https://github.com/acme/app" },
-      engine: "caveman",
+      engine: "ferryman",
       task: { text: "Fix the flaky login test" },
     },
   });
@@ -171,7 +171,7 @@ test("where Cloud holds the start, the chat opens in the app with its message: n
   expect(started[0]).toMatchObject({
     session_id: "ses-1",
     workspace_id: opened,
-    open_url: "https://caveman.example/code/",
+    open_url: "https://ferryman.example/code/",
     start: {
       computer_id: "c1",
       workspace_id: PLACED,

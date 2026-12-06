@@ -18,7 +18,7 @@ export function Frame({ steps, step, children }: { steps: ReadonlyArray<string>;
         <Bars steps={steps} step={step} />
       </TitleBar>
       {/* In a browser there is no title band: the bars sit at the top on their own. */}
-      {typeof window !== "undefined" && !window.cavemanDesktop ? (
+      {typeof window !== "undefined" && !window.ferrymanDesktop ? (
         <div className="flex h-10 shrink-0 items-center justify-center">
           <Bars steps={steps} step={step} />
         </div>
@@ -72,8 +72,8 @@ export function Head({ figure, title, desc }: { figure: ReactNode; title: string
   );
 }
 
-/** The caveman at the head of a step; a new pose plays from its first frame. */
-export function Caveman({ pose }: { pose: MascotPose }) {
+/** The ferryman at the head of a step; a new pose plays from its first frame. */
+export function Ferryman({ pose }: { pose: MascotPose }) {
   return <MascotOnFloor key={pose} pose={pose} scale={3} />;
 }
 
@@ -193,7 +193,7 @@ export function Working({ text }: { text: string }) {
 /** The app icon's flame (apps/desktop/scripts/make-icon.py FLAME): 8x8 cells. */
 const FLAME = ["00011000", "00111100", "00111100", "01100110", "01100110", "11000011", "01100110", "00111100"];
 const TIP = "hsl(var(--id-tunic))";
-const EMBER = "#f36716"; // the brand ember (Caveman Cloud pixel.tsx), the flame's body
+const EMBER = "#f36716"; // the brand ember (Ferryman Cloud pixel.tsx), the flame's body
 
 /**
  * The flame as a mark beside a label (cells with no gutters): 16px in a row; larger, in the text colour (`mono`), it

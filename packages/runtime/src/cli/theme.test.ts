@@ -347,12 +347,12 @@ describe("t3 theme", () => {
     }),
   );
 
-  it.effect("honors CAVEMAN_CODE_HOME like the rest of the CLI", () =>
+  it.effect("honors FERRYMAN_CODE_HOME like the rest of the CLI", () =>
     Effect.gen(function* () {
       const baseDir = makeBaseDir();
       yield* runCli(["theme", "set", "ocean"]).pipe(
         Effect.provide(
-          ConfigProvider.layer(ConfigProvider.fromEnv({ env: { CAVEMAN_CODE_HOME: baseDir } })),
+          ConfigProvider.layer(ConfigProvider.fromEnv({ env: { FERRYMAN_CODE_HOME: baseDir } })),
         ),
       );
       assert.equal(readSettings(baseDir).defaultTheme, "ocean");

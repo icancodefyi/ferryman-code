@@ -29,7 +29,7 @@ export class SecretProviderTokens extends Context.Service<
     ) => Effect.Effect<void, Error>;
     readonly remove: (providerId: string) => Effect.Effect<void>;
   }
->()("caveman/secrets/SecretProviderTokens") {}
+>()("ferryman/secrets/SecretProviderTokens") {}
 
 const storeName = (providerId: string) =>
   `secret-provider-token-${Buffer.from(providerId, "utf8").toString("base64url")}`;

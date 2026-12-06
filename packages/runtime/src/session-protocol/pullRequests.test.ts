@@ -5,7 +5,7 @@ import type { ThreadPullRequestLink } from "@ferryman/protocol";
 import { followLinkedPullRequest, pullRequestOf, pullRequestOfLink, samePullRequest, unmergedOf, withPullRequest, withUnmerged } from "./pullRequests.ts";
 
 const found = (over: Partial<GitBranchPullRequest>): GitBranchPullRequest =>
-  ({ number: 450, title: "Inbox rows", url: "https://github.com/o/r/pull/450", baseRef: "main", headRef: "caveman/inbox", state: "open", repositoryKey: "github.com/o/r", updatedAt: null, ...over }) as GitBranchPullRequest;
+  ({ number: 450, title: "Inbox rows", url: "https://github.com/o/r/pull/450", baseRef: "main", headRef: "ferryman/inbox", state: "open", repositoryKey: "github.com/o/r", updatedAt: null, ...over }) as GitBranchPullRequest;
 
 test("a branch's pull request reads as its number, link and state; an open draft is a draft", () => {
   expect(pullRequestOf(null)).toBeUndefined();

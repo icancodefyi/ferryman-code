@@ -68,7 +68,7 @@ export interface LinkOptions {
   /** The monotonic clock timers run on (default performance.now). */
   readonly monotonic?: () => number;
   readonly heartbeatMs?: number;
-  /** Relay WebSocket URL; default wss://<cloud host>/relay/v1/runtime. */
+  /** Ferryman WebSocket URL; default wss://<cloud host>/relay/v1/runtime. */
   readonly relayUrl?: string;
   /** false: tokens and heartbeats only, no relay (moves on This Mac with Remote control off). Default true. */
   readonly relay?: boolean;
@@ -392,7 +392,7 @@ export class CloudLink {
         if (refused) this.status = "unauthorized";
         this.options.log(`Cloud link: minting a runtime token failed (${(error as Error).message})`);
         // A call waiting on this mint (tokenFor) fails with it now: a revoked runtime hears so, not a timeout.
-        for (const failed of this.mintFailed) failed(error instanceof CloudError ? error : new CloudError(503, `Could not reach Caveman: ${(error as Error).message}`));
+        for (const failed of this.mintFailed) failed(error instanceof CloudError ? error : new CloudError(503, `Could not reach Ferryman: ${(error as Error).message}`));
         this.mintFailed.clear();
         // ponytail: a revoked runtime keeps retrying every 5 min; the supervisor stops it when the setting goes off.
         await this.tokenTimer.sleep(Math.min(5 * 60_000, BACKOFF_MIN_MS * 2 ** Math.min(failures, 10)));
@@ -411,7 +411,7 @@ export class CloudLink {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let failed: ((error: CloudError) => void) | undefined;
     const late = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new CloudError(503, "Caveman gave this runtime no token in time.")), waitMs);
+      timer = setTimeout(() => reject(new CloudError(503, "Ferryman gave this runtime no token in time.")), waitMs);
       failed = reject;
       this.mintFailed.add(reject);
     });

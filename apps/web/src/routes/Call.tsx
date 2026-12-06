@@ -24,7 +24,7 @@ export function CallRoute() {
     chief.status === "loading" ? "" :
     voice === null ? "Calls are not on for this computer" :
     call.elsewhere ? `On a call on ${call.elsewhere.device}` :
-    voice.state === "no_key" ? `Calls need Caveman credits or a ${voice.engine_label} key` :
+    voice.state === "no_key" ? `Calls need Ferryman credits or a ${voice.engine_label} key` :
     voice.state === "cap" ? "Today's limit is reached" :
     null;
   const ready = why === null && chief.client !== null;
@@ -62,9 +62,9 @@ export function CallRoute() {
           {call.error
             ? ""
             : voice?.state === "no_key"
-              ? "Get a Caveman plan or add a key in Settings, then come back."
+              ? "Get a Ferryman plan or add a key in Settings, then come back."
               : !disclosed && voice
-                ? `Your voice goes to ${voice.engine_label}${voice.paid_by === "credits" ? " through Caveman Cloud, and neither keeps any of it" : ", which keeps none of it"}. The transcript stays in the Chief's chat.`
+                ? `Your voice goes to ${voice.engine_label}${voice.paid_by === "credits" ? " through Ferryman Cloud, and neither keeps any of it" : ", which keeps none of it"}. The transcript stays in the Chief's chat.`
                 : ""}
         </p>
       </div>

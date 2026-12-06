@@ -37,7 +37,7 @@ import { AgentScope, AgentScopeThreadId } from "@ferryman/shared/AgentScope";
 import { HTML_RENDER_TOOL_NAME } from "@ferryman/shared/htmlRender";
 import { modelSelectionsEqual } from "@ferryman/shared/model";
 import { type SelfInvocation, selfInvocationArgs } from "@ferryman/shared/nodeRuntime";
-import { resolveCavemanMcpToolId } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { resolveFerrymanMcpToolId } from "@ferryman/shared/ferrymanMcpToolPresentation";
 import { compactDynamicToolOutput, htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import * as Cause from "effect/Cause";
@@ -106,8 +106,8 @@ import {
 } from "./sessionConfig.ts";
 import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 import {
-  cavemanAcpPromptWithInstructions,
-  type CavemanAcpInstructionState,
+  ferrymanAcpPromptWithInstructions,
+  type FerrymanAcpInstructionState,
 } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
@@ -795,7 +795,7 @@ function negotiatedCapabilities(
     },
     tools: {
       ...base.tools,
-      // The stdio bridge (`t3 acp-mcp-bridge`) makes the caveman-code MCP toolkit
+      // The stdio bridge (`t3 acp-mcp-bridge`) makes the ferryman-code MCP toolkit
       // available regardless of the agent's optional http/sse MCP support.
       supportsMcpTools: true,
     },
@@ -831,8 +831,8 @@ function acpMcpContext(
   if (session === undefined) {
     return withWorkspaceEnv({ servers: plugins, acpServers: plugins, httpServers: [] });
   }
-  const t3 = acpCavemanMcpContext(session, self, mcpOverHttp);
-  // Plugin servers ride beside caveman-code in both lists; the runtime already
+  const t3 = acpFerrymanMcpContext(session, self, mcpOverHttp);
+  // Plugin servers ride beside ferryman-code in both lists; the runtime already
   // contained them (env allowlist, brokered credentials).
   return withWorkspaceEnv({
     ...t3,
@@ -842,7 +842,7 @@ function acpMcpContext(
   });
 }
 
-function acpCavemanMcpContext(
+function acpFerrymanMcpContext(
   session: McpProviderSession.McpProviderSessionConfig,
   self: SelfInvocation,
   mcpOverHttp: boolean | undefined,
@@ -858,23 +858,23 @@ function acpCavemanMcpContext(
   return {
     servers: [
       {
-        name: "caveman-code",
+        name: "ferryman-code",
         command: self.command,
         args: [...selfInvocationArgs(self, ["acp-mcp-bridge"])],
         env: [
           { name: "ELECTRON_RUN_AS_NODE", value: "1" },
-          { name: "CAVEMAN_CODE_ACP_MCP_ENDPOINT", value: session.endpoint },
-          { name: "CAVEMAN_CODE_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
+          { name: "FERRYMAN_CODE_ACP_MCP_ENDPOINT", value: session.endpoint },
+          { name: "FERRYMAN_CODE_ACP_MCP_AUTHORIZATION", value: session.authorizationHeader },
         ],
       },
     ],
-    acpServers: [{ type: "acp", name: "caveman-code", serverId: "caveman-code" }],
+    acpServers: [{ type: "acp", name: "ferryman-code", serverId: "ferryman-code" }],
     httpServers:
       mcpOverHttp === true
         ? [
             {
               type: "http",
-              name: "caveman-code",
+              name: "ferryman-code",
               url: session.endpoint,
               headers: [{ name: "Authorization", value: session.authorizationHeader }],
             },
@@ -883,12 +883,12 @@ function acpCavemanMcpContext(
     endpoint: session.endpoint,
     authorization: session.authorizationHeader,
     processEnvironment: {
-      CAVEMAN_CODE_ACP_MCP_ENDPOINT: session.endpoint,
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: session.authorizationHeader,
-      CAVEMAN_CODE_ACP_MCP_NODE: self.command,
+      FERRYMAN_CODE_ACP_MCP_ENDPOINT: session.endpoint,
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: session.authorizationHeader,
+      FERRYMAN_CODE_ACP_MCP_NODE: self.command,
       ...(self.entrypoint === undefined
         ? {}
-        : { CAVEMAN_CODE_ACP_MCP_ENTRYPOINT: self.entrypoint }),
+        : { FERRYMAN_CODE_ACP_MCP_ENTRYPOINT: self.entrypoint }),
     },
   };
 }
@@ -2076,7 +2076,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
         const activeSelection = yield* Ref.make<ModelSelection | null>(null);
         const activeInteractionMode = yield* Ref.make<ProviderInteractionMode | null>(null);
         const promptInstructionStates = yield* Ref.make(
-          new Map<string, CavemanAcpInstructionState>(),
+          new Map<string, FerrymanAcpInstructionState>(),
         );
         // Unique markers keep delayed prompt completions from clearing later compactions.
         const compactionMarkers = yield* Ref.make(new Map<string, symbol>());
@@ -2524,7 +2524,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               elicitation: { form: {}, ...(flavor.onUrlElicitation ? { url: {} } : {}) },
               ...(flavor.clientCapabilitiesMeta ? { _meta: flavor.clientCapabilitiesMeta } : {}),
             },
-            clientInfo: { name: "caveman-code", version: "0.0.0" },
+            clientInfo: { name: "ferryman-code", version: "0.0.0" },
             onTermination,
             onOutgoingResponseFailure: (requestId, error) =>
               Ref.modify(nativeResponseAcknowledgements, (current) => {
@@ -4264,7 +4264,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             const input =
               mcpIdentity.input ?? unknownRecord(rawInputRecord?.arguments) ?? rawInputRecord ?? {};
             let output = rawOutput === undefined ? undefined : acpMcpToolCallOutput(rawOutput);
-            const isHtmlRender = resolveCavemanMcpToolId(toolName) === HTML_RENDER_TOOL_NAME;
+            const isHtmlRender = resolveFerrymanMcpToolId(toolName) === HTML_RENDER_TOOL_NAME;
             const isError =
               compactDynamicToolOutput(output)?.isError === true ||
               compactDynamicToolOutput(rawOutputRecord?.result)?.isError === true;
@@ -6638,8 +6638,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               Effect.fail(
                 EffectAcpErrors.AcpRequestError.internalError(
                   disposition === "ask"
-                    ? `The active Caveman Code runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
-                    : `The active Caveman Code runtime policy does not allow ${operation}.`,
+                    ? `The active Ferryman Code runtime policy requires approval for ${operation}. Request permission with session/request_permission before retrying.`
+                    : `The active Ferryman Code runtime policy does not allow ${operation}.`,
                 ),
               ),
             ),
@@ -8043,8 +8043,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
           const prompt: Array<EffectAcpSchema.ContentBlock> = [];
           const instructionState = {
             interactionMode: turnInput.runtimePolicy.interactionMode,
-            hasCavemanMcp: (yield* readMcpContext(turnInput.threadId)).endpoint !== undefined,
-          } satisfies CavemanAcpInstructionState;
+            hasFerrymanMcp: (yield* readMcpContext(turnInput.threadId)).endpoint !== undefined,
+          } satisfies FerrymanAcpInstructionState;
           const previousInstructionState = (yield* Ref.get(promptInstructionStates)).get(sessionId);
           const compactionMarker = (yield* Ref.get(compactionMarkers)).get(sessionId);
           const userText =
@@ -8065,7 +8065,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             resolveExtractedTextPath: host.resolveExtractedTextPath,
           });
           const isNativeSlashCommand = userText.trimStart().startsWith("/");
-          const text = cavemanAcpPromptWithInstructions({
+          const text = ferrymanAcpPromptWithInstructions({
             prompt: messageText,
             state: instructionState,
             ...(previousInstructionState === undefined || compactionMarker !== undefined

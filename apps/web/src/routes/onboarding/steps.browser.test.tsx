@@ -1,5 +1,5 @@
 // Your setup, in Chromium against the scripted runtime, with nothing signed in: the ways in each open in place. "An API
-// key" shows a key field (the Caveman engine's own source picker), a harness engine.scan found shows its row, and a
+// key" shows a key field (the Ferryman engine's own source picker), a harness engine.scan found shows its row, and a
 // missing codex shows how to install it. docs/ "2. Your setup".
 import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
@@ -81,19 +81,19 @@ async function openSetup(
   } = {},
 ) {
   const engines = over.engines ?? [
-    signedOut("caveman", "Caveman"),
+    signedOut("ferryman", "Ferryman"),
     signedOut("claude-agent", "Claude Agent"),
     signedOut("codex", "Codex"),
   ];
   const mounted = await mountApp(
     "/",
     runtimeFixture({ workspaces: [], engines }),
-    { "caveman.firstRunDone": "0", "caveman.onboarding.step": "setup" },
+    { "ferryman.firstRunDone": "0", "ferryman.onboarding.step": "setup" },
     {
       setup: (peer) => {
         peer.on("engine.providers", (p) => ({
           providers:
-            p.engine === "caveman"
+            p.engine === "ferryman"
               ? [...PROVIDERS]
               : [
                   {
@@ -126,7 +126,7 @@ test("Your setup scans this computer when it opens", async () => {
   await expect.poll(() => peer.callsOf("engine.scan").length).toBeGreaterThan(0);
 });
 
-test("An API key opens the Caveman engine's key field in place, and a key typed there is added to the Caveman engine", async () => {
+test("An API key opens the Ferryman engine's key field in place, and a key typed there is added to the Ferryman engine", async () => {
   const added = Promise.withResolvers<Record<string, unknown>>();
   const { peer } = await openSetup({
     setup: (p) =>
@@ -142,7 +142,7 @@ test("An API key opens the Caveman engine's key field in place, and a key typed 
   await userEvent.fill(field, ("sk-" + "ant-test-key"));
   await userEvent.click(page.getByRole("button", { name: "Add", exact: true }));
   expect(await added.promise).toMatchObject({
-    engine: "caveman",
+    engine: "ferryman",
     provider: "anthropic",
     key: ("sk-" + "ant-test-key"),
   });
@@ -163,7 +163,7 @@ test("An API key reaches every other provider, a coding plan and a local server 
 test("a Cursor the scan found on this computer shows a Cursor row, which opens Cursor's connect form", async () => {
   await openSetup({
     engines: [
-      signedOut("caveman", "Caveman"),
+      signedOut("ferryman", "Ferryman"),
       signedOut("claude-agent", "Claude Agent"),
       signedOut("codex", "Codex"),
       signedOut("cursor", "Cursor", "Connect Cursor in Settings > Models & keys."),
@@ -180,7 +180,7 @@ test("a Cursor the scan found on this computer shows a Cursor row, which opens C
 test("without a Cursor on the computer there is no Cursor row", async () => {
   await openSetup({
     engines: [
-      signedOut("caveman", "Caveman"),
+      signedOut("ferryman", "Ferryman"),
       signedOut("claude-agent", "Claude Agent"),
       signedOut("codex", "Codex"),
       signedOut("cursor", "Cursor"),
@@ -191,11 +191,11 @@ test("without a Cursor on the computer there is no Cursor row", async () => {
   await expect.element(page.getByText("Found on this computer")).not.toBeInTheDocument();
 });
 
-test("with no codex, ChatGPT signs in through the Caveman engine, and the codex install command shows with Copy and Check again", async () => {
+test("with no codex, ChatGPT signs in through the Ferryman engine, and the codex install command shows with Copy and Check again", async () => {
   const signIn = Promise.withResolvers<Record<string, unknown>>();
   await openSetup({
     engines: [
-      signedOut("caveman", "Caveman"),
+      signedOut("ferryman", "Ferryman"),
       signedOut("claude-agent", "Claude Agent"),
       signedOut("codex", "Codex", "Codex CLI (`codex`) was not found."),
     ],
@@ -206,18 +206,18 @@ test("with no codex, ChatGPT signs in through the Caveman engine, and the codex 
         return { message: "Approve in your browser." } as never;
       }),
   });
-  await expect.element(page.getByText("Runs the Caveman engine on your plan")).toBeVisible();
+  await expect.element(page.getByText("Runs the Ferryman engine on your plan")).toBeVisible();
   await expect.element(page.getByText("npm install -g @openai/codex")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Copy" })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Check again" })).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Sign in" }).nth(1));
-  expect(await signIn.promise).toMatchObject({ engine: "caveman", provider: "openai" });
+  expect(await signIn.promise).toMatchObject({ engine: "ferryman", provider: "openai" });
 });
 
 test("Check again scans once more, and says so when the codex command is still not on this computer", async () => {
   const { peer } = await openSetup({
     engines: [
-      signedOut("caveman", "Caveman"),
+      signedOut("ferryman", "Ferryman"),
       signedOut("claude-agent", "Claude Agent"),
       signedOut("codex", "Codex", "Codex CLI (`codex`) was not found."),
     ],

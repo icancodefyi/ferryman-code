@@ -25,7 +25,7 @@ describe("Mac-to-Mac move refusals", () => {
     };
     expect(Object.keys(all).sort()).toEqual([...Object.keys(MAC_MOVE_REFUSALS), "notAllowedUnsigned", "notAllowedNoteStranger", "notAllowedNoteUnsigned"].sort());
     for (const [name, text] of Object.entries(all)) {
-      expect([name, /\bto (Caveman )?Cloud\b|Cloud computer/i.test(text)]).toEqual([name, false]);
+      expect([name, /\bto (Ferryman )?Cloud\b|Cloud computer/i.test(text)]).toEqual([name, false]);
       if (!["spent", "expired", "expiredNote", "unverifiedNote"].includes(name) && !name.startsWith("notAllowedNote")) expect([name, text.includes("Mac B")]).toEqual([name, true]);
     }
   });
@@ -46,7 +46,7 @@ describe("Mac-to-Mac move refusals", () => {
     // screen with one hello), so this Mac's own chat never vouches for its code; the device itself is to ask, showing it.
     const stranger = MAC_MOVE_REFUSALS.notAllowedNote(phone.device_id, false);
     expect(stranger).not.toContain(code);
-    expect(stranger).toContain("open Caveman Code on the device you want to move it from");
+    expect(stranger).toContain("open Ferryman Code on the device you want to move it from");
     // A device this Mac allows whose move waited too long, or whose signature does not hold: said as such, never "not allowed".
     for (const note of [MAC_MOVE_REFUSALS.expiredNote(), MAC_MOVE_REFUSALS.unverifiedNote()]) {
       expect(note).toContain("move it again");

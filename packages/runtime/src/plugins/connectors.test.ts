@@ -115,7 +115,7 @@ const layer = () =>
     Layer.provideMerge(ProjectSecretsLive.layer),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 
@@ -171,7 +171,7 @@ describe("connector sign-in", () => {
       expect(JSON.stringify([out.mcpList, out.listed, out.called, out.catalog])).not.toContain(fake.token());
       expect(fake.log).toContain("POST /register");
       expect(out.after).toEqual({ status: "needs_sign_in" });
-      // Connectors are the Caveman catalog's plugins that sign in, in its order; none installed yet.
+      // Connectors are the Ferryman catalog's plugins that sign in, in its order; none installed yet.
       const listed = out.catalog.connectors.map((c) => [c.id, c.added, c.status ?? c.unavailable?.slice(0, 5)]);
       expect(listed.slice(0, 3)).toEqual([
         ["github", false, expect.stringMatching(/connected|needs_sign_in/)],
@@ -224,7 +224,7 @@ describe("a server with nothing to sign in to", () => {
   });
 });
 
-describe("connector sign-ins once This Mac is signed in to Caveman", () => {
+describe("connector sign-ins once This Mac is signed in to Ferryman", () => {
   it("moves a sign-in made before linking to Cloud in one click, keeps it working meanwhile, then forgets this Mac's copy", async () => {
     const fake = fakeOAuthServer();
     await new Promise<void>((resolve) => fake.server.listen(0, "127.0.0.1", resolve));
@@ -282,7 +282,7 @@ describe("connector sign-ins once This Mac is signed in to Caveman", () => {
     cloud.state.startRefusal = {
       status: 422,
       code: "cave_code_connection_blocked",
-      message: "Caveman does not connect to that address: only public HTTPS servers, never private or cloud-metadata addresses.",
+      message: "Ferryman does not connect to that address: only public HTTPS servers, never private or cloud-metadata addresses.",
     };
     const url = `http://127.0.0.1:${(fake.server.address() as AddressInfo).port}/mcp`;
     try {
@@ -306,7 +306,7 @@ describe("connector sign-ins once This Mac is signed in to Caveman", () => {
       expect(out.started.status).toBe("signing_in");
       expect(new URL(out.started.authorization_url!).searchParams.get("redirect_uri")).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/oauth\/callback$/);
       const reason =
-        "Signed in on this Mac only, because Caveman refused it: Caveman does not connect to that address: only public HTTPS servers, never private or cloud-metadata addresses.";
+        "Signed in on this Mac only, because Ferryman refused it: Ferryman does not connect to that address: only public HTTPS servers, never private or cloud-metadata addresses.";
       expect(out.status).toEqual({ status: "connected", heldBy: "this_computer", heldReason: reason });
       expect(out.listed.servers[0]).toMatchObject({ name: "issues", status: "connected", held_by: "this_computer", held_reason: reason });
       expect(cloud.state.connections.size).toBe(0);
@@ -404,7 +404,7 @@ describe("a sign-in's status tells the truth", () => {
 
 describe("connectWhere", () => {
   it("sends a person to the plugin's Connect row, or the server's page under Installed for one of their own", () => {
-    expect(connectWhere("linear@caveman-curated")).toBe("Plugins > linear > Connect");
+    expect(connectWhere("linear@ferryman-curated")).toBe("Plugins > linear > Connect");
     expect(connectWhere(undefined)).toBe("Plugins > Installed, on the server's page");
   });
 });

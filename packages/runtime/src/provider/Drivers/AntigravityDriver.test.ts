@@ -571,11 +571,11 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         // config.ts reads the dev token and OTLP headers; a Cloud computer sets the link dir and checkout.
         const runtimeOnly = {
-          CAVEMAN_CODE_DEV_AUTH_TOKEN: "dev-auth-token-sentinel",
-          CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer otlp-sentinel",
-          CAVEMAN_RUNTIME_LINK_WAIT: "1",
-          CAVEMAN_CLOUD_LINK_DIR: "/cloud-link-sentinel",
-          CAVEMAN_WORKSPACE_ROOT: "/workspace-root-sentinel",
+          FERRYMAN_CODE_DEV_AUTH_TOKEN: "dev-auth-token-sentinel",
+          FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer otlp-sentinel",
+          FERRYMAN_RUNTIME_LINK_WAIT: "1",
+          FERRYMAN_CLOUD_LINK_DIR: "/cloud-link-sentinel",
+          FERRYMAN_WORKSPACE_ROOT: "/workspace-root-sentinel",
         };
         yield* Effect.acquireRelease(
           Effect.sync(() => {
@@ -631,8 +631,8 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         // What the person set on the instance in Settings.
         const instanceEnv = { HTTPS_PROXY: "http://settings-proxy.test:3128" };
         const workspaceEnv = {
-          CAVEMAN_PORT_WEB: "42100",
-          CAVEMAN_PORT: "42100",
+          FERRYMAN_PORT_WEB: "42100",
+          FERRYMAN_PORT: "42100",
           DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/postgres",
           // The repo tries to take back the instance's proxy, the agent's PATH and TERM, and its
           // profile, credential, browser helper and temp directory.
@@ -673,25 +673,25 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         const environment = agents[0]!.environment;
         // Antigravity runs its own commands, so its environment is what `pnpm dev` sees. Like a
         // registry agent's commands, they also get the session's MCP credential, so the ACP
-        // terminal fallback (acp-mcp-call) can reach the Caveman Code tools.
+        // terminal fallback (acp-mcp-call) can reach the Ferryman Code tools.
         expect({
-          CAVEMAN_PORT_WEB: environment.CAVEMAN_PORT_WEB,
-          CAVEMAN_PORT: environment.CAVEMAN_PORT,
+          FERRYMAN_PORT_WEB: environment.FERRYMAN_PORT_WEB,
+          FERRYMAN_PORT: environment.FERRYMAN_PORT,
           DATABASE_URL: environment.DATABASE_URL,
           HTTPS_PROXY: environment.HTTPS_PROXY,
           PATH: environment.PATH,
           TERM: environment.TERM,
-          CAVEMAN_CODE_ACP_MCP_ENDPOINT: environment.CAVEMAN_CODE_ACP_MCP_ENDPOINT,
-          CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: environment.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION,
+          FERRYMAN_CODE_ACP_MCP_ENDPOINT: environment.FERRYMAN_CODE_ACP_MCP_ENDPOINT,
+          FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: environment.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION,
         }).toEqual({
-          CAVEMAN_PORT_WEB: workspaceEnv.CAVEMAN_PORT_WEB,
-          CAVEMAN_PORT: workspaceEnv.CAVEMAN_PORT,
+          FERRYMAN_PORT_WEB: workspaceEnv.FERRYMAN_PORT_WEB,
+          FERRYMAN_PORT: workspaceEnv.FERRYMAN_PORT,
           DATABASE_URL: workspaceEnv.DATABASE_URL,
           HTTPS_PROXY: instanceEnv.HTTPS_PROXY,
           PATH: h.instancePath,
           TERM: host.TERM,
-          CAVEMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:43123/mcp",
-          CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer antigravity-session-token",
+          FERRYMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:43123/mcp",
+          FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer antigravity-session-token",
         });
         expect(environment.GEMINI_HOME).toBe(h.profileDirectory);
         expect(environment.GEMINI_API_KEY).toBeUndefined();

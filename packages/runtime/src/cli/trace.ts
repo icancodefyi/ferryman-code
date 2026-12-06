@@ -183,9 +183,9 @@ const traceSummaryCommand = Command.make("summary", {
   Command.withHandler(
     Effect.fn("cli.trace.summary")(function* (flags) {
       const fs = yield* FileSystem.FileSystem;
-      // CAVEMAN_CODE_TRACE_FILE, else the userdata trace file for --base-dir or
-      // CAVEMAN_CODE_HOME. Implicit dev runs write elsewhere; set CAVEMAN_CODE_TRACE_FILE.
-      const envHome = yield* Config.String("CAVEMAN_CODE_HOME").pipe(Config.option);
+      // FERRYMAN_CODE_TRACE_FILE, else the userdata trace file for --base-dir or
+      // FERRYMAN_CODE_HOME. Implicit dev runs write elsewhere; set FERRYMAN_CODE_TRACE_FILE.
+      const envHome = yield* Config.String("FERRYMAN_CODE_HOME").pipe(Config.option);
       const baseDir = yield* resolveBaseDir(
         Option.getOrUndefined(Option.orElse(flags.baseDir, () => envHome)),
       );

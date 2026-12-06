@@ -35,14 +35,14 @@ const render = (events: ReadonlyArray<SessionEvent>) => {
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsCaveman: false, running: v.running, onAnswer: () => undefined, cavemanVersion: null }),
+        createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsFerryman: false, running: v.running, onAnswer: () => undefined, ferrymanVersion: null }),
       ),
     ),
   );
 };
 
 const started = () => [
-  ev("message.done", { role: "user", text: "grill me about caveman" }, { item_id: "u1" }),
+  ev("message.done", { role: "user", text: "grill me about ferryman" }, { item_id: "u1" }),
   ev("turn.started", { engine: "claude-agent" }),
   ev("subagent.started", { title: "Map current onboarding state", agent: "claude-agent" }, { item_id: "sa1" }),
 ];

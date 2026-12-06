@@ -49,7 +49,7 @@ const file = (path: string) => ({
 const SEVERAL = {
   source: "api",
   base_ref: "main",
-  branch: "caveman/rename",
+  branch: "ferryman/rename",
   pull_request: { number: 128, url: "https://github.com/acme/api/pull/128", state: "open" },
   checkouts: [
     {
@@ -57,7 +57,7 @@ const SEVERAL = {
       repo: { url: "https://github.com/acme/web.git" },
       repository: link("acme/web"),
       base_ref: "main",
-      branch: "caveman/rename",
+      branch: "ferryman/rename",
       pull_request: { number: 57, url: "https://github.com/acme/web/pull/57", state: "draft" },
     },
     { name: "notes", repo: { path: "/Users/me/notes" }, base_ref: "", branch: "", folder: true },
@@ -68,8 +68,8 @@ let unmount = noop as () => Promise<void> | void;
 afterEach(() => unmount());
 
 async function mount(files: ReadonlyArray<string>, workspace: Workspace | undefined) {
-  localStorage.setItem("caveman.diff.files", "1");
-  localStorage.setItem("caveman.diff.files.narrow", "1");
+  localStorage.setItem("ferryman.diff.files", "1");
+  localStorage.setItem("ferryman.diff.files.narrow", "1");
   const client = {
     call: async (method: string) =>
       method === "fs.diff"
@@ -171,7 +171,7 @@ test("a chat in several sources lists its changes under each source, in the chat
   ]);
   // Each heading: the branch the chat works on there and its own pull request; a plain folder says what it is.
   const [api, web, notes] = shown.headings();
-  expect(api!.textContent).toBe("apicaveman/rename");
+  expect(api!.textContent).toBe("apiferryman/rename");
   expect(api!.querySelector("[role='img']")?.getAttribute("aria-label")).toBe(
     "api: pull request #128, open",
   );

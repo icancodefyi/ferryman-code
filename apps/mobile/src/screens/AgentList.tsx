@@ -1,5 +1,5 @@
 // A list of agents, pushed from a tile (Needs you, Working, Ready, All agents), a Chief's row, your own chats or a
-// device: native list with Caveman's rows (shell/rows/ChatList.tsx). A large title says what it is and what narrows
+// device: native list with Ferryman's rows (shell/rows/ChatList.tsx). A large title says what it is and what narrows
 // it; scrolled past, the bar's capsule takes the title. A list narrowed to one state names it once, in its title or
 // its line, so its rows use line 2 for what is going on instead (ChatRow `named`). Needs you is a list of summary
 // cards, the asks oldest first (src/asks/NeedsList.tsx): each says who asks, what it did so far and what it needs, and

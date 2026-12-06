@@ -72,9 +72,9 @@ const file = (over: Partial<Automation> = {}): Automation => ({
   title: "Issue to PR",
   prompt: "",
   enabled: true,
-  trigger: { type: "file", kinds: ["manual", "github"], words: ["Issue labelled caveman", "By hand"] },
+  trigger: { type: "file", kinds: ["manual", "github"], words: ["Issue labelled ferryman", "By hand"] },
   project_id: "p1",
-  engine: "caveman",
+  engine: "ferryman",
   model: "auto",
   next_run_at: null,
   last_run_at: null,
@@ -98,13 +98,13 @@ describe("triggers", () => {
     expect(triggerText({ type: "daily", time: "07:00", weekdays: [1] })).toBe(`Monday at ${clock(7, 0)}`);
     expect(triggerText({ type: "daily", time: "10:00", weekdays: [6, 0] })).toBe(`Weekends at ${clock(10, 0)}`);
     expect(triggerText({ type: "webhook", path: "/hooks/x", url: null, signed: true })).toBe("Webhook, signed");
-    expect(triggerText({ type: "github_mention", repo: "acme/api" })).toBe("@caveman in acme/api");
+    expect(triggerText({ type: "github_mention", repo: "acme/api" })).toBe("@ferryman in acme/api");
     expect(triggerText({ type: "monthly", time: "09:00", days: [15, -1] })).toBe(`Monthly on the 15th and last day at ${clock(9, 0)}`);
     expect(triggerText({ type: "cron", expression: "0 9 * * 1", timezone: LOCAL_ZONE, max_runs: 4 })).toBe("Cron 0 9 * * 1, 4 runs");
     expect(triggerText({ type: "daily", time: "07:00", every_days: 3 })).toBe(`Every 3 days at ${clock(7, 0)}`);
     expect(triggerText({ type: "once", run_at: "2026-11-09T08:00:00.000Z" })).toMatch(/^Once, \w+ Nov 9 at /);
     expect(triggerMark({ type: "once", run_at: "2026-11-09T08:00:00.000Z" })).toBe("schedule");
-    expect(triggerText({ type: "file", kinds: ["manual", "github"], words: ["Issue labelled caveman", "By hand"] })).toBe("Issue labelled caveman");
+    expect(triggerText({ type: "file", kinds: ["manual", "github"], words: ["Issue labelled ferryman", "By hand"] })).toBe("Issue labelled ferryman");
     expect(triggerText({ type: "file", kinds: ["manual"], words: ["By hand"] })).toBe("By hand");
   });
 
@@ -147,21 +147,21 @@ describe("triggers", () => {
   it("reads a file id, and nothing else", () => {
     expect(fileRef("file:p-1:me:morning-digest")).toEqual({ project_id: "p-1", scope: "me", name: "morning-digest" });
     // A project added by path has an id with a colon in it.
-    expect(fileRef("file:caveman-repo:116a69dfc5562dff:project:fix-bug")).toEqual({ project_id: "caveman-repo:116a69dfc5562dff", scope: "project", name: "fix-bug" });
+    expect(fileRef("file:ferryman-repo:116a69dfc5562dff:project:fix-bug")).toEqual({ project_id: "ferryman-repo:116a69dfc5562dff", scope: "project", name: "fix-bug" });
     expect(fileRef("sched-7f3a")).toBeNull();
     expect(fileRef("file:p:team:x")).toBeNull();
   });
 
   it("reads the id of every file the runtime lists, underscores in its name too", () => {
-    // .caveman/automations/nightly_report.yaml loads (NAME_RULE: lowercase letters, digits, - and _).
+    // .ferryman/automations/nightly_report.yaml loads (NAME_RULE: lowercase letters, digits, - and _).
     expect(fileRef("file:p-1:project:nightly_report")).toEqual({ project_id: "p-1", scope: "project", name: "nightly_report" });
     expect(fileRef("file:p-1:me:a_b-c")).toEqual({ project_id: "p-1", scope: "me", name: "a_b-c" });
     expect(fileRef("file:p-1:project:_x")).toBeNull();
   });
 
   it("puts project, whose and trigger under the name", () => {
-    expect(subline(file(), "caveman-cloud")).toBe("caveman-cloud · Project · Issue labelled caveman");
-    expect(subline(file({ scope: "me" }), undefined)).toBe("Missing project · Me · Issue labelled caveman");
+    expect(subline(file(), "ferryman-cloud")).toBe("ferryman-cloud · Project · Issue labelled ferryman");
+    expect(subline(file({ scope: "me" }), undefined)).toBe("Missing project · Me · Issue labelled ferryman");
     expect(subline(file({ source: "app", trigger: { type: "daily", time: "02:00" } }), "api")).toBe(`api · Saved in the app · Daily at ${clock(2, 0)}`);
   });
 });
@@ -249,7 +249,7 @@ describe("the list", () => {
     file({ id: "file:p2:project:log", title: "Weekly changelog", project_id: "p2", diagnostics: 2, last_status: "failed" }),
     (({ scope: _scope, ...app }) => app)(file({ id: "sched-1", title: "Nightly audit", source: "app", trigger: { type: "daily", time: "02:00" } })),
   ];
-  const name = (id: string) => ({ p1: "caveman-cloud", p2: "caveman-code" })[id];
+  const name = (id: string) => ({ p1: "ferryman-cloud", p2: "ferryman-code" })[id];
   const titles = (f: Partial<typeof NO_FILTER>) => filterAutomations(list, { ...NO_FILTER, ...f }, name).map((a) => a.title);
 
   it("Mine is Me files and the app's own; All is everything", () => {
@@ -270,14 +270,14 @@ describe("the list", () => {
 const explanation: AutomationExplanation = {
   automation: "issue-to-pr",
   scope: "project",
-  path: ".caveman/automations/issue-to-pr.yaml",
+  path: ".ferryman/automations/issue-to-pr.yaml",
   header: [
-    { key: "description", value: "Turn issues labelled caveman into reviewed draft pull requests" },
-    { key: "triggers", value: "Issue labelled caveman · By hand" },
-    { key: "runs on", value: "This Mac", detail: "Triggers fire in Relay, which polls GitHub, from the default branch's copy of this file." },
+    { key: "description", value: "Turn issues labelled ferryman into reviewed draft pull requests" },
+    { key: "triggers", value: "Issue labelled ferryman · By hand" },
+    { key: "runs on", value: "This Mac", detail: "Triggers fire in Ferryman, which polls GitHub, from the default branch's copy of this file." },
     { key: "budget", value: "$6.00 per run, all attempts", source: "line 8" },
     { key: "worst case", value: "$6.00 or 1h 50m, whichever comes first", detail: "At most 5 attempts across 3 steps." },
-    { key: "levers", value: "Caveman harness: on", source: "every lever on vs off: 17.5% less cost per attempt (measured)" },
+    { key: "levers", value: "Ferryman harness: on", source: "every lever on vs off: 17.5% less cost per attempt (measured)" },
     { key: "lever", value: "Cache-stable prefix: on", source: "lossless (n=212)" },
     { key: "lever", value: "Engine compression: off", source: "evidence negative (n=9)" },
   ],
@@ -287,7 +287,7 @@ const explanation: AutomationExplanation = {
       source: "automations/issue-to-pr.yaml:11",
       rows: [
         { key: "agent", value: "issue-triage", source: "agents/issue-triage.md" },
-        { key: "engine", value: "caveman", source: "the new-chat default" },
+        { key: "engine", value: "ferryman", source: "the new-chat default" },
         { key: "model", value: "fast · deepseek/deepseek-v4.1-flash", source: "class map: Settings > Models" },
         { key: "effort", value: "engine default" },
         { key: "computer", value: "readonly: a copy at the run's commit; changes are discarded", source: "default" },
@@ -299,11 +299,11 @@ const explanation: AutomationExplanation = {
       source: "automations/issue-to-pr.yaml:14",
       rows: [
         { key: "agent", value: "builder", source: "built-in" },
-        { key: "engine", value: "caveman" },
+        { key: "engine", value: "ferryman" },
         { key: "model", value: "base · anthropic/claude-sonnet-5-5" },
         { key: "escalate", value: "frontier · anthropic/claude-opus-5-5", detail: "Attempts 2-3." },
         { key: "effort", value: "high", source: "line 19" },
-        { key: "computer", value: "full: a worktree on branch caveman/issue-to-pr/<subject>" },
+        { key: "computer", value: "full: a worktree on branch ferryman/issue-to-pr/<subject>" },
         { key: "attempts", value: "3, at most 30m each" },
         { key: "checks", value: "pnpm lint, pnpm test, agent:reviewer" },
         { key: "checker", value: "reviewer: base · anthropic/claude-sonnet-5-5", source: "the step's model" },
@@ -343,7 +343,7 @@ describe("explain", () => {
       runsIf: "if triage decided implement",
       outputs: ["github.pull_request, draft"],
     });
-    expect(ask).toMatchObject({ agent: { name: "Inline prompt", prompt: "Ask the author what is missing." }, model: { cls: "auto", model: "Caveman Auto" }, computer: { kind: "none" }, decides: "asked or skipped" });
+    expect(ask).toMatchObject({ agent: { name: "Inline prompt", prompt: "Ask the author what is missing." }, model: { cls: "auto", model: "Ferryman Auto" }, computer: { kind: "none" }, decides: "asked or skipped" });
     expect(implement!.checkers).toEqual({ reviewer: "the step's model" });
     const own = { ...explanation, steps: [{ ...explanation.steps[1]!, rows: [{ key: "checker", value: "reviewer: frontier · anthropic/claude-opus-5-5", source: "agents/reviewer.md" }] }] };
     expect(stepCards(own)[0]!.checkers).toEqual({ reviewer: "frontier · Opus 5.5" });
@@ -352,16 +352,16 @@ describe("explain", () => {
 
   it("states the header once, levers with their evidence verbatim", () => {
     const h = headerFacts(explanation);
-    expect(h).toMatchObject({ triggers: "Issue labelled caveman · By hand", runsOn: "This Mac", budget: "$6.00 per run, all attempts", worstCase: "$6.00 or 1h 50m, whichever comes first" });
+    expect(h).toMatchObject({ triggers: "Issue labelled ferryman · By hand", runsOn: "This Mac", budget: "$6.00 per run, all attempts", worstCase: "$6.00 or 1h 50m, whichever comes first" });
     expect(leversOf(explanation)).toEqual([
-      { label: "Caveman harness", on: true, evidence: "every lever on vs off: 17.5% less cost per attempt (measured)" },
+      { label: "Ferryman harness", on: true, evidence: "every lever on vs off: 17.5% less cost per attempt (measured)" },
       { label: "Cache-stable prefix", on: true, evidence: "lossless (n=212)", detail: true },
       { label: "Engine compression", on: false, evidence: "evidence negative (n=9)", detail: true },
     ]);
   });
 
   it("shows the one harness row, its levers as detail, and never claims every step when engines differ", () => {
-    const harness = { label: "Caveman harness", on: true, evidence: "every lever on vs off: 17.5% less cost per attempt (measured)" };
+    const harness = { label: "Ferryman harness", on: true, evidence: "every lever on vs off: 17.5% less cost per attempt (measured)" };
     expect(leverView(explanation)).toEqual({
       main: [harness],
       detail: [
@@ -372,24 +372,24 @@ describe("explain", () => {
     });
     // An older explain marks nothing: its harness row is found by name, and with none, every lever shows.
     const old = (rows: AutomationExplanation["header"]) => ({ ...explanation, header: [...explanation.header.filter((r) => !r.key.startsWith("lever")), ...rows] });
-    expect(leverView(old([{ key: "levers", value: "Caveman harness: on" }, { key: "levers", value: "Tool-output caps: on" }]))).toMatchObject({ main: [{ label: "Caveman harness" }], detail: [{ label: "Tool-output caps" }] });
+    expect(leverView(old([{ key: "levers", value: "Ferryman harness: on" }, { key: "levers", value: "Tool-output caps: on" }]))).toMatchObject({ main: [{ label: "Ferryman harness" }], detail: [{ label: "Tool-output caps" }] });
     expect(leverView(old([{ key: "levers", value: "Tool-output caps: on" }, { key: "levers", value: "Terse turns: off" }]))).toMatchObject({ main: [{ label: "Tool-output caps" }, { label: "Terse turns" }], detail: [] });
     // Steps on different engines: levers live on the steps that have them.
-    const row = { key: "levers", value: "Caveman harness: on", source: harness.evidence };
+    const row = { key: "levers", value: "Ferryman harness: on", source: harness.evidence };
     const perStep: AutomationExplanation = {
       ...explanation,
       header: explanation.header.filter((r) => !r.key.startsWith("lever")),
       steps: explanation.steps.map((st, i) => ({ ...st, rows: [...st.rows, i === 1 ? { key: "levers", value: "none reported for codex" } : row] })),
     };
-    expect(leverView(perStep)).toMatchObject({ main: [{ label: "Caveman harness" }], steps: ["triage", "ask"] });
+    expect(leverView(perStep)).toMatchObject({ main: [{ label: "Ferryman harness" }], steps: ["triage", "ask"] });
   });
 
   it("reads a model row class first, and the older form", () => {
     expect(modelView({ value: "base · anthropic/claude-sonnet-5-5" })).toEqual({ cls: "base", model: "Sonnet 5.5" });
     expect(modelView({ value: "anthropic/claude-sonnet-5-5 (base)" })).toEqual({ cls: "base", model: "Sonnet 5.5" });
     expect(modelView({ value: "fast", detail: "No fast model is set for codex here." })).toEqual({ cls: "fast", model: "not set here", detail: "No fast model is set for codex here." });
-    expect(modelView({ value: "fast (resolves when Relay runs)" })).toMatchObject({ cls: "fast", model: "set when it runs" });
-    expect(modelView({ value: "auto" })).toEqual({ cls: "auto", model: "Caveman Auto" });
+    expect(modelView({ value: "fast (resolves when Ferryman runs)" })).toMatchObject({ cls: "fast", model: "set when it runs" });
+    expect(modelView({ value: "auto" })).toEqual({ cls: "auto", model: "Ferryman Auto" });
     expect(modelView({ value: "openai/gpt-6-luna" })).toEqual({ model: "GPT-6 Luna" });
   });
 
@@ -411,7 +411,7 @@ describe("files", () => {
   it("keeps the schema line on automation files only", () => {
     expect(withSchemaLine("a.yaml", "version: 1\n")).toBe(`${SCHEMA_LINE}\nversion: 1\n`);
     expect(withSchemaLine("a.yaml", `${SCHEMA_LINE}\nversion: 1\n`)).toBe(`${SCHEMA_LINE}\nversion: 1\n`);
-    expect(withSchemaLine(".caveman/agents/x.md", "---\n")).toBe("---\n");
+    expect(withSchemaLine(".ferryman/agents/x.md", "---\n")).toBe("---\n");
   });
 
   it("names a file from words", () => {
@@ -455,7 +455,7 @@ describe("files", () => {
     const titles = ["Daily standup summary", "Nightly audit: deps", "[Daily] standup summary", "@team digest", '"Weekly" report', "*nightly* audit", "> release notes", "{ops} cleanup", "`deps` audit", "- todo # later", "yes"];
     const loaded = titles.map((title) => {
       const text = legacyToYaml(file({ source: "app", title, prompt: "Summarise yesterday's notes.", trigger: { type: "daily", time: "09:00" } }), "Europe/Amsterdam");
-      const { file: f, diagnostics } = parseAutomation({ path: ".caveman/local/automations/x.yaml", text });
+      const { file: f, diagnostics } = parseAutomation({ path: ".ferryman/local/automations/x.yaml", text });
       return { description: f?.description, errors: diagnostics.filter((d) => d.severity === "error").map((d) => `${d.code}: ${d.message}`) };
     });
     expect(loaded).toEqual(titles.map((title) => ({ description: title, errors: [] })));
@@ -500,7 +500,7 @@ describe("deliveries", () => {
 
   it("keeps a skipped event grey", () => {
     expect(deliveryView(d({ status: "skipped", reason: "skipped_overlap", outcome: "x", event: "schedule" }))).toMatchObject({ tone: "ignored", words: "Skipped: its last run was still going", event: "schedule" });
-    expect(deliveryView(d({ status: "skipped", outcome: "Label bug, not caveman." }))).toMatchObject({ tone: "ignored", words: "Skipped" });
+    expect(deliveryView(d({ status: "skipped", outcome: "Label bug, not ferryman." }))).toMatchObject({ tone: "ignored", words: "Skipped" });
   });
 
   it("reads the older started/refused outcomes and an app-saved webhook's codes", () => {
@@ -613,14 +613,14 @@ describe("triggers off", () => {
 describe("notices", () => {
   it("says which file took a new name", () => {
     expect(renamedWords(undefined)).toBeNull();
-    expect(renamedWords([{ from: ".caveman/automations/pr-review.yaml", to: ".caveman/automations/pr-review-2.yaml" }])).toBe("pr-review.yaml was taken, so this one is pr-review-2.yaml.");
+    expect(renamedWords([{ from: ".ferryman/automations/pr-review.yaml", to: ".ferryman/automations/pr-review-2.yaml" }])).toBe("pr-review.yaml was taken, so this one is pr-review-2.yaml.");
     expect(renamedWords([{ from: "a/x.yaml", to: "a/x-2.yaml" }, { from: "b/r.md", to: "b/r-2.md" }])).toBe("Some names were taken, so these got new ones: x-2.yaml, r-2.md.");
   });
 
   it("says what deleting a Project file does to main's copy", () => {
-    expect(deleteWords(file({ path: ".caveman/automations/issue-to-pr.yaml" })).done).toBe("Deleted here. main's copy stays until you merge the deletion.");
-    expect(deleteWords(file({ path: ".caveman/automations/x.yaml", on_default_branch: false })).done).toBe("Deleted .caveman/automations/x.yaml.");
-    expect(deleteWords(file({ path: ".caveman/local/automations/x.yaml", scope: "me" })).confirm).toBe("This deletes .caveman/local/automations/x.yaml. Its runs stay in the record.");
+    expect(deleteWords(file({ path: ".ferryman/automations/issue-to-pr.yaml" })).done).toBe("Deleted here. main's copy stays until you merge the deletion.");
+    expect(deleteWords(file({ path: ".ferryman/automations/x.yaml", on_default_branch: false })).done).toBe("Deleted .ferryman/automations/x.yaml.");
+    expect(deleteWords(file({ path: ".ferryman/local/automations/x.yaml", scope: "me" })).confirm).toBe("This deletes .ferryman/local/automations/x.yaml. Its runs stay in the record.");
   });
 });
 

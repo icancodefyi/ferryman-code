@@ -76,7 +76,7 @@ function CompanionCard() {
   const { character, tone } = useCompanion();
   const cast = useCast();
   const current = cast.find((c) => c.id === character) ?? CAST[0]!;
-  // People take a skin tone (the made ones too, on the caveman's build); the animals and the pet rock don't.
+  // People take a skin tone (the made ones too, on the ferryman's build); the animals and the pet rock don't.
   const groups = [
     { label: "People", members: cast.filter((c) => c.skin) },
     { label: "Animals", members: cast.filter((c) => !c.skin) },
@@ -168,7 +168,7 @@ function CreateCompanionRow() {
       label="Make your own"
       description={
         <>
-          {made ? "A chat draws it from any image, in the cast's style." : "Update Relay to make your own."}
+          {made ? "A chat draws it from any image, in the cast's style." : "Update Ferryman to make your own."}
           {note ? <span className="block text-destructive">{note}</span> : null}
           {made?.problems.map((p) => (
             <span key={p.id} className="block text-destructive">

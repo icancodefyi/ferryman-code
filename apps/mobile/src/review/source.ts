@@ -11,7 +11,7 @@ import type { PrGuide, PrGuideResult, PrThread } from "./model";
 import { marksKey } from "./state";
 import { capTldr, firstSentence } from "./write";
 
-/** The id a guide is opened by: the chat that made the pull request, else "repo-number" ("Caveman Cloud-612"). */
+/** The id a guide is opened by: the chat that made the pull request, else "repo-number" ("Ferryman Cloud-612"). */
 export const guideId = (pr: Pick<Pr, "chat" | "repo" | "number">) => pr.chat ?? `${repoName(pr.repo)}-${pr.number}`;
 
 /** The pull request a guide id names: an open one first, as a chat can also have merged one before. */

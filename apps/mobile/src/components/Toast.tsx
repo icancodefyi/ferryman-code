@@ -2,8 +2,8 @@
 // a mark or a control. Where the bar's centre is empty (Home at rest, a list before its large title collapses) it sits
 // in the bar row itself, between the left circle and the first right one, 8 pt from each, and says the state as its
 // glyph and the subject in words ("✓ Dark mode for Runs"; VoiceOver hears "Ready: Dark mode for Runs"), so it never
-// lands on the flame and "Caveman" or a list's large title. Where the centre holds something (a chat's title capsule,
-// Home's collapsed "Caveman" or its needs capsule) it drops to 8 pt under the bar at the full width, x 16 to 386, with
+// lands on the flame and "Ferryman" or a list's large title. Where the centre holds something (a chat's title capsule,
+// Home's collapsed "Ferryman" or its needs capsule) it drops to 8 pt under the bar at the full width, x 16 to 386, with
 // the state word too ("Ready · Dark mode for Runs"). It drops in from above and goes back up the same way, by moving
 // and never by fading, since glass renders wrong under opacity. Its words lead with what happened, then what it
 // happened to, so a long title is the part that gives way: a green check and "Ready · Dark mode for Runs". Done news

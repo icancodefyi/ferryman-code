@@ -1,5 +1,5 @@
 /**
- * The automation file, v1, as people write it (`.caveman/automations/<name>.yaml`).
+ * The automation file, v1, as people write it (`.ferryman/automations/<name>.yaml`).
  * One Effect Schema is the source of truth: the parser decodes with it, the
  * unknown-key check reads its fields, and `schema/automation-v1.json` is
  * generated from it. Values stay in their written form (`budget: $6`,
@@ -33,7 +33,7 @@ export type Computer = (typeof COMPUTERS)[number];
 /** What a step gets when its file says nothing: it can read the repo, never write it. */
 export const DEFAULT_COMPUTER: Computer = "readonly";
 
-/** The GitHub events the Caveman Code poller sees on This Mac. */
+/** The GitHub events the Ferryman Code poller sees on This Mac. */
 export const POLLED_GITHUB_EVENTS = [
   "issues.opened",
   "issues.labeled",
@@ -43,15 +43,15 @@ export const POLLED_GITHUB_EVENTS = [
   "push",
   "workflow_run.completed",
 ] as const;
-/** Events only Caveman Cloud's GitHub App hears (it is pushed every webhook; This Mac polls). */
+/** Events only Ferryman Cloud's GitHub App hears (it is pushed every webhook; This Mac polls). */
 export const CLOUD_GITHUB_EVENTS = ["pull_request.labeled", "pull_request.closed", "check_suite.completed"] as const;
 export const GITHUB_EVENTS = [...POLLED_GITHUB_EVENTS, ...CLOUD_GITHUB_EVENTS] as const;
 export type GitHubEvent = (typeof GITHUB_EVENTS)[number];
 export const LINEAR_EVENTS = ["issue.created", "issue.labeled", "comment.mention"] as const;
 export const JIRA_EVENTS = ["issue.created", "issue.labeled"] as const;
-/** Triggers only Caveman Cloud fires: nothing can push a Slack, Linear or Jira event to a Mac. */
+/** Triggers only Ferryman Cloud fires: nothing can push a Slack, Linear or Jira event to a Mac. */
 export const CLOUD_TRIGGERS = ["slack", "linear", "jira"] as const;
-/** Outputs Caveman Cloud posts for a run (POST /code/runtime/outputs); This Mac holds no token for them. */
+/** Outputs Ferryman Cloud posts for a run (POST /code/runtime/outputs); This Mac holds no token for them. */
 export const CLOUD_OUTPUTS = ["slack.message", "linear.comment", "jira.comment"] as const;
 export type CloudOutput = (typeof CLOUD_OUTPUTS)[number];
 /** GitHub `author_association` values that may fire a trigger. The default is all three. */
@@ -67,7 +67,7 @@ export const NEWS_DECISION = "news";
 export const REVIEW_DECISIONS = ["approve", "request_changes"] as const;
 
 /** Engines an agent may name (Session Protocol `EngineId`), plus `acp:<registry-id>`. */
-export const ENGINES = ["caveman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"] as const;
+export const ENGINES = ["ferryman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"] as const;
 export const ACP_ENGINE_PATTERN = /^acp:[a-z0-9][a-z0-9._-]*$/;
 
 export const MAX_RETRIES = 3;
@@ -104,14 +104,14 @@ export const Model = Schema.Union([
   Schema.Literals(CLAUDE_ALIASES),
   pattern(PIN_PATTERN, "A pinned model: provider/model."),
 ]).annotate({
-  description: "auto (Caveman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5.",
+  description: "auto (Ferryman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5.",
 });
 const StringOrList = Schema.Union([Schema.String, Schema.Array(Schema.String)]);
 
 /** One rung of an escalation ladder: what attempt 2 (then 3, ...) runs on. */
 export const Rung = Schema.Struct({
   model: optionalKey(Model),
-  engine: optionalKey(Schema.String.annotate({ description: "Another engine for this rung: caveman, claude-agent, codex, or acp:<id>." })),
+  engine: optionalKey(Schema.String.annotate({ description: "Another engine for this rung: ferryman, claude-agent, codex, or acp:<id>." })),
   effort: optionalKey(Schema.Literals(EFFORTS)),
 }).annotate({ title: "Escalation rung" });
 export type Rung = typeof Rung.Type;
@@ -125,7 +125,7 @@ export const Check = Schema.Union([
 
 export const Step = Schema.Struct({
   agent: optionalKey(
-    Schema.String.annotate({ description: "The agent that does this step: .caveman/agents/<name>.md, .claude/agents, ~/.caveman/agents or a built-in." }),
+    Schema.String.annotate({ description: "The agent that does this step: .ferryman/agents/<name>.md, .claude/agents, ~/.ferryman/agents or a built-in." }),
   ),
   prompt: optionalKey(Schema.String.annotate({ description: "Instructions for this step, instead of an agent." })),
   if: optionalKey(
@@ -198,7 +198,7 @@ export const GitHubTrigger = Schema.Struct({
       description: "Who may fire it, by GitHub author association. Default: owner, member, collaborator.",
     }),
   ),
-  mention: optionalKey(Schema.Boolean.annotate({ description: "issue_comment.created: only comments that mention @caveman." })),
+  mention: optionalKey(Schema.Boolean.annotate({ description: "issue_comment.created: only comments that mention @ferryman." })),
   conclusion: optionalKey(Schema.Literals(CONCLUSIONS).annotate({ description: "workflow_run.completed and check_suite.completed: only runs that ended this way." })),
   merged: optionalKey(Schema.Boolean.annotate({ description: "pull_request.closed: only pull requests that were merged (true) or closed unmerged (false)." })),
 }).annotate({ title: "GitHub trigger" });
@@ -245,7 +245,7 @@ export function civilDate(text: string): { readonly year: number; readonly month
 }
 
 export const SlackTrigger = Schema.Struct({
-  mention: optionalKey(Schema.Literal(true).annotate({ description: "A message that mentions @caveman (the only Slack event so far)." })),
+  mention: optionalKey(Schema.Literal(true).annotate({ description: "A message that mentions @ferryman (the only Slack event so far)." })),
   channels: optionalKey(Schema.Array(Schema.String).annotate({ description: "Only these channels, by name (#triage) or id; every channel the app is in when absent." })),
 }).annotate({ title: "Slack trigger" });
 export type SlackTrigger = typeof SlackTrigger.Type;
@@ -268,8 +268,8 @@ export const On = Schema.Struct({
   github: optionalKey(GitHubTrigger),
   schedule: optionalKey(ScheduleTrigger),
   webhook: optionalKey(Schema.NullOr(Schema.Record(Schema.String, Schema.Never)).annotate({ description: "A signed request to the automation's URL." })),
-  slack: optionalKey(SlackTrigger.annotate({ description: "A Slack message that mentions @caveman (host: cloud)." })),
-  linear: optionalKey(LinearTrigger.annotate({ description: "A Linear issue created or labelled, or a comment that mentions @caveman (host: cloud)." })),
+  slack: optionalKey(SlackTrigger.annotate({ description: "A Slack message that mentions @ferryman (host: cloud)." })),
+  linear: optionalKey(LinearTrigger.annotate({ description: "A Linear issue created or labelled, or a comment that mentions @ferryman (host: cloud)." })),
   jira: optionalKey(JiraTrigger.annotate({ description: "A Jira issue created or labelled (host: cloud)." })),
 }).annotate({ description: "What starts a run. Running it by hand always works." });
 export type On = typeof On.Type;
@@ -324,7 +324,7 @@ export const Outputs = Schema.Struct({
 }).annotate({ description: "What the runtime writes when the run ends. Agents hold no token for these." });
 export type Outputs = typeof Outputs.Type;
 
-/** Where a file's triggers fire: on the computer that has the repository (This Mac), or in Caveman Cloud. */
+/** Where a file's triggers fire: on the computer that has the repository (This Mac), or in Ferryman Cloud. */
 export const HOSTS = ["this-mac", "cloud"] as const;
 export type Host = (typeof HOSTS)[number];
 
@@ -332,7 +332,7 @@ export const AutomationFile = Schema.Struct({
   version: optionalKey(Schema.Literal(1)),
   host: optionalKey(
     Schema.Literals(HOSTS).annotate({
-      description: "Where its triggers fire: this-mac (default; Caveman Code on the computer with the repository) or cloud (on Cloud computers).",
+      description: "Where its triggers fire: this-mac (default; Ferryman Code on the computer with the repository) or cloud (on Cloud computers).",
     }),
   ),
   description: optionalKey(Schema.String.annotate({ description: "One line: what it does." })),
@@ -343,20 +343,20 @@ export const AutomationFile = Schema.Struct({
     description: "Steps run one at a time in file order; once any step has needs, they run as a graph, each when its needs are done.",
   }),
   outputs: optionalKey(Outputs),
-}).annotate({ title: "Caveman automation", description: "A Caveman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations" });
+}).annotate({ title: "Ferryman automation", description: "A Ferryman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations" });
 export type AutomationFile = typeof AutomationFile.Type;
 
 /** Keys that parse but mean nothing yet, each with what to do in v1. */
 export const RESERVED_KEYS = {
   top: {
-    optimize: "Every optimization with evidence behind it is on by default; caveman explain lists them.",
+    optimize: "Every optimization with evidence behind it is on by default; ferryman explain lists them.",
     concurrency: "Concurrency is fixed in v1: a new GitHub event replaces the running run, and a schedule tick skips while one runs.",
   },
   step: {
     delegate: "For now, put each agent in its own step, and use needs to run them side by side.",
     uses: "For now, write the step in this file.",
     budget: "For now, budget is set once for the whole run, at the top of the file.",
-    optimize: "Every optimization with evidence behind it is on by default; caveman explain lists them.",
+    optimize: "Every optimization with evidence behind it is on by default; ferryman explain lists them.",
   },
   on: {},
   outputs: {

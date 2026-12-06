@@ -1,4 +1,4 @@
-// Connectors held by Caveman Cloud (Cloud's /code/runtime/connections): Cloud runs the OAuth sign-in
+// Connectors held by Ferryman Cloud (Cloud's /code/runtime/connections): Cloud runs the OAuth sign-in
 // (discovery, client registration, PKCE, its own callback), keeps and refreshes the tokens, and leases a
 // short-lived access token to this runtime, which only the hub attaches (plugins/connectors.ts). The
 // runtime never sends Cloud a token and never refreshes one itself.
@@ -84,7 +84,7 @@ export const startConnection = (identity: Identity, state: LinkState, target: Co
 
 /**
  * Cloud's list: names and states, never a token. `repository` (`host/owner/name`, on a Cloud computer) names the
- * repository a chat works in, so `offered` is about that chat's workspace, as the proxy's `x-caveman-repository` is.
+ * repository a chat works in, so `offered` is about that chat's workspace, as the proxy's `x-ferryman-repository` is.
  */
 export async function listConnections(identity: Identity, state: LinkState, fetchImpl?: typeof fetch, repository?: string): Promise<ReadonlyArray<CloudConnection>> {
   const path = repository === undefined ? "connections" : `connections?repository=${encodeURIComponent(repository)}`;

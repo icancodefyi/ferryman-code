@@ -184,13 +184,13 @@ export function turnOptions(model: string | undefined, effort: string | undefine
 
 /**
  * The chat picker's engines: one with several logins lists each as a section of its own (`engine#account`, headed
- * by the login's name, as loginEngines does for pins), so a row picks the login too. The Caveman engine's models
+ * by the login's name, as loginEngines does for pins), so a row picks the login too. The Ferryman engine's models
  * carry the key they run on. Every section picks the next turn's harness, model and login in this chat.
  */
 export function chatPickerEngines(engines: ReadonlyArray<EngineDescriptor>): PickerEngine[] {
   return withModelSources(engines)
-    .sort((a, b) => Number(b.id === "caveman") - Number(a.id === "caveman"))
-    .flatMap((e): PickerEngine[] => (e.id !== "caveman" && pickableLogins(e.auth.accounts).length > 1 ? loginEngines([e]) : [e]));
+    .sort((a, b) => Number(b.id === "ferryman") - Number(a.id === "ferryman"))
+    .flatMap((e): PickerEngine[] => (e.id !== "ferryman" && pickableLogins(e.auth.accounts).length > 1 ? loginEngines([e]) : [e]));
 }
 
 /**
@@ -342,7 +342,7 @@ export const Composer = memo(function Composer({
   /** Who a captured note goes to (a Chief's name), for Send's label; "the Chief" when absent. */
   captureTo?: string;
   /** Kept for existing callers; the model picker shows the engine and model now. */
-  engineIsCaveman?: boolean;
+  engineIsFerryman?: boolean;
   modelLabel?: string | null;
   canSteer: boolean;
   onSubmit: (text: string, kind: SubmitKind, options: TurnChoice, attachments: Attachment[]) => Promise<void>;
@@ -558,7 +558,7 @@ export const Composer = memo(function Composer({
   // Signing out from /logout asks first, as Settings > Account does.
   const unlink = useUnlinkConfirm((wipe) =>
     client
-      ? client.call("cloud.signout", { request_id: requestId(), delete_cloud_copies: wipe }).then(() => setFlash("Signed out of Caveman"), (e: unknown) => setNote(e instanceof Error ? e.message : String(e)))
+      ? client.call("cloud.signout", { request_id: requestId(), delete_cloud_copies: wipe }).then(() => setFlash("Signed out of Ferryman"), (e: unknown) => setNote(e instanceof Error ? e.message : String(e)))
       : Promise.resolve(),
   );
   /**
@@ -727,12 +727,12 @@ export const Composer = memo(function Composer({
         theme: go("/settings/appearance"),
         keymap: go("/settings/keyboard"),
         settings: go("/settings/general"),
-        // A browser on Caveman Cloud is not this computer: it signs nothing out.
+        // A browser on Ferryman Cloud is not this computer: it signs nothing out.
         logout:
           client && !CLOUD_HOSTED
             ? () =>
                 void client.call("cloud.status", {}).then(
-                  (status) => (status.account ? unlink.open() : setFlash("This computer isn't signed in to Caveman")),
+                  (status) => (status.account ? unlink.open() : setFlash("This computer isn't signed in to Ferryman")),
                   failed,
                 )
             : undefined,
@@ -792,10 +792,10 @@ export const Composer = memo(function Composer({
       .map((x) => ({ ...x.row, section: "" }));
   };
   // /model and /permissions take their pick as an argument: "/model op" lists the models that match.
-  // Every ready harness can take the next turn without leaving the chat. Caveman stays visible before setup.
+  // Every ready harness can take the next turn without leaving the chat. Ferryman stays visible before setup.
   const candidates = switchEngine?.engines ?? engines.filter((e) => e.id === engine?.id || (inChat && engineReady(e)));
-  const offered = [...candidates, ...engines.filter((e) => e.id === "caveman" && !candidates.some((c) => c.id === e.id))]
-    .map((e) => e.id === "caveman" && !engineReady(e) ? { ...e, models: [] } : e);
+  const offered = [...candidates, ...engines.filter((e) => e.id === "ferryman" && !candidates.some((c) => c.id === e.id))]
+    .map((e) => e.id === "ferryman" && !engineReady(e) ? { ...e, models: [] } : e);
   const modelChoices = offered
     .flatMap((e) => e.models.map((m) => ({ engine: e, model: m })))
     // The chat's own engine first: "/model opus" sent whole stays in this chat when it can.
@@ -1662,7 +1662,7 @@ export const Composer = memo(function Composer({
           onDismiss={clearDictationError}
         />
       ) : null}
-      {/* Relay: the chat's agent is nearly out and another has room: offer to continue there. */}
+      {/* Ferryman: the chat's agent is nearly out and another has room: offer to continue there. */}
       <LimitHint engine={engine} engines={engines} onSwitch={pickModel} />
       <ComposerTray queue={queue} strip={strip} />
       <div
@@ -1842,7 +1842,7 @@ export const Composer = memo(function Composer({
 });
 
 /**
- * The Caveman engine's models with the key they run on (its account's name, else the provider's): the picker's
+ * The Ferryman engine's models with the key they run on (its account's name, else the provider's): the picker's
  * heading over them. A provider's further keys are slots of their own (`openai~2`), so two GPT-6 Lunas sit under
  * "OpenAI personal" and "OpenAI work".
  */
@@ -1850,7 +1850,7 @@ export function withModelSources<E extends { readonly id: string; readonly model
   engines: ReadonlyArray<E>,
 ): E[] {
   return engines.map((engine) => {
-    if (engine.id !== "caveman" || engine.auth === undefined) return engine;
+    if (engine.id !== "ferryman" || engine.auth === undefined) return engine;
     const accounts = engine.auth.accounts;
     return {
       ...engine,

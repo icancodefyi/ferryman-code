@@ -1,6 +1,6 @@
 // What a run writes when it ends (SEMANTICS §7): only the runtime writes, never an agent. A comment is
 // upserted by its marker on the subject issue or pull request, so later runs edit it instead of stacking
-// new ones; a pull request comes from the run's caveman/* branch, pushed after the diff is checked for
+// new ones; a pull request comes from the run's ferryman/* branch, pushed after the diff is checked for
 // paths an automation may never change (SEMANTICS §13 rule 4). A manual run records exactly what it would
 // write (a dry run) until automation.run_apply.
 import * as GitHubCredentials from "@ferryman/source-control-github/server/GitHubCredentials";
@@ -8,7 +8,7 @@ import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 
-import { CAVEMAN_PR_FOOTER } from "../git/coAuthor.ts";
+import { FERRYMAN_PR_FOOTER } from "../git/coAuthor.ts";
 import { gitOk, type Git } from "./steps.ts";
 
 export class OutputError extends Data.TaggedError("OutputError")<{
@@ -35,7 +35,7 @@ export function gitHubRest(credentials: GitHubCredentials.GitHubCredentials["Ser
               headers: {
                 authorization: `Bearer ${Redacted.value(credential.token)}`,
                 accept: "application/vnd.github+json",
-                "user-agent": "caveman-code",
+                "user-agent": "ferryman-code",
                 ...(body === undefined ? {} : { "content-type": "application/json" }),
               },
               ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -89,7 +89,7 @@ export function repoOfRemote(url: string): { readonly owner: string; readonly re
 export function forbiddenPaths(paths: ReadonlyArray<string>): string[] {
   return paths.filter((p) => {
     const l = p.toLowerCase();
-    return l.startsWith(".github/workflows/") || l.startsWith(".caveman/") || l === "computer.toml" || l.endsWith("/computer.toml");
+    return l.startsWith(".github/workflows/") || l.startsWith(".ferryman/") || l === "computer.toml" || l.endsWith("/computer.toml");
   });
 }
 
@@ -123,7 +123,7 @@ export const changedTests = (git: Git, root: string, base: string, sha: string) 
     Effect.orElseSucceed(() => ({ modified: [] as string[], deleted: [] as string[] })),
   );
 
-export const branchAllowed = (branch: string): boolean => /^caveman\/[A-Za-z0-9._/-]+$/.test(branch) && !branch.includes("..");
+export const branchAllowed = (branch: string): boolean => /^ferryman\/[A-Za-z0-9._/-]+$/.test(branch) && !branch.includes("..");
 
 export const commentBody = (text: string, marker: string): string => `${text.trim()}\n\n${marker}`;
 
@@ -135,7 +135,7 @@ export function prTitle(summary: string, automation: string, step: string): stri
 }
 
 export function prBody(input: { readonly summary: string; readonly automation: string; readonly run: string; readonly coAuthor: boolean; readonly tests?: string }): string {
-  const footer = `Opened by the ${input.automation} automation, run ${input.run}.${input.coAuthor ? `\n${CAVEMAN_PR_FOOTER}` : ""}`;
+  const footer = `Opened by the ${input.automation} automation, run ${input.run}.${input.coAuthor ? `\n${FERRYMAN_PR_FOOTER}` : ""}`;
   return `${input.summary.trim()}${input.tests ? `\n\n${input.tests}` : ""}\n\n---\n${footer}`;
 }
 
@@ -198,7 +198,7 @@ export const upsertComment = (gh: GitHubRest, input: { readonly automation: stri
   });
 
 /**
- * Where a hosted run's github.comment goes (Caveman Cloud posts it): the issue or pull request its subject names, else
+ * Where a hosted run's github.comment goes (Ferryman Cloud posts it): the issue or pull request its subject names, else
  * the commit its subject or its event names (push `after`, a check's or workflow's head), in the event's repository.
  */
 export function commentPlace(subject: string, payload: unknown): { readonly repo: string; readonly issue?: number; readonly commit?: string } | undefined {
@@ -246,7 +246,7 @@ const DIFF_PREVIEW_MAX = 64 * 1024;
 export const NO_REMOTE = "This repository has no GitHub remote named origin, so a pull request can't be opened from here.";
 
 /**
- * What a pull request output would write: `sha` against `base`, refusing any branch but caveman/* and any change to
+ * What a pull request output would write: `sha` against `base`, refusing any branch but ferryman/* and any change to
  * a protected path. The file list is NUL-separated and never renamed (so names are exact and a moved-away workflow
  * shows as deleted), and a list too long to read whole is refused rather than half-checked. Git runs in the
  * project's own checkout, never in the run's worktree.

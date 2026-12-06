@@ -45,8 +45,8 @@ import {
   historicalMessage,
   latestNativeContextUsage,
 } from "@ferryman/engine-core/server/handoffBudget";
-import { decisionLinesForThread, decisionsBlock } from "../relay/chatDecisions.ts";
-import { importedHistoryFor, priorBlock } from "../relay/importedHistory.ts";
+import { decisionLinesForThread, decisionsBlock } from "../ferryman/chatDecisions.ts";
+import { importedHistoryFor, priorBlock } from "../ferryman/importedHistory.ts";
 import { deliverContextHandoffs } from "./ContextHandoffDelivery.ts";
 import * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
@@ -762,7 +762,7 @@ export const layer: Layer.Layer<
         }
       }
       const { worktreePath, branch } = projection.thread;
-      // Ours: a Caveman Code workspace's worktree comes and goes with archive and restore, never here
+      // Ours: a Ferryman Code workspace's worktree comes and goes with archive and restore, never here
       // (a checkout here would hold the branch restore needs).
       if (worktreePath !== null && branch !== null && !isSessionProtocolProject(projection.thread.projectId)) {
         const exists = yield* fileSystem
@@ -1000,7 +1000,7 @@ export const layer: Layer.Layer<
         run,
         attempts: projection.attempts,
       });
-      // Relay: a chat's earlier conversation (imported or synced from another agent) and its recorded decisions reach an
+      // Ferryman: a chat's earlier conversation (imported or synced from another agent) and its recorded decisions reach an
       // agent that starts its own thread on the chat. With handoffs they ride in the handoff (ContextHandoffDelivery);
       // without any (an imported chat has no runs of its own) they travel with this first turn, once. The agent the chat
       // began on keeps them in its own session, so it is told nothing.

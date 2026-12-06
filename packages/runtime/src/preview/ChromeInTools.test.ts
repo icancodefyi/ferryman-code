@@ -1,7 +1,7 @@
-// Chrome on a Cloud computer runs in the tools container as the agent's uid (Caveman Cloud DESIGN E10):
+// Chrome on a Cloud computer runs in the tools container as the agent's uid (Ferryman Cloud DESIGN E10):
 // the server browser, with its profiles under the tools home, and html_preview's headless Chrome, both
 // speaking CDP over their pipe carried on the exec channel's stdin and stdout, with no DevTools port.
-// Needs CAVEMAN_TEST_DESKTOP_TOOLS=<host:port>: a tools exec channel, in a container that has the image's
+// Needs FERRYMAN_TEST_DESKTOP_TOOLS=<host:port>: a tools exec channel, in a container that has the image's
 // Chrome at /usr/local/bin/chrome (a kind pod's hostPort will do: a port-forward cannot reach gVisor's network).
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -16,10 +16,10 @@ import { spawnerLayer, toolsRun } from "../cloudLink/tools.ts";
 import { captureHtmlScreenshot } from "../htmlRender/headlessChrome.ts";
 import { ServerBrowserContexts } from "./ServerBrowserContexts.ts";
 
-const socket = process.env.CAVEMAN_TEST_DESKTOP_TOOLS;
-const screens = process.env.CAVEMAN_TEST_DESKTOP_SCREENS;
+const socket = process.env.FERRYMAN_TEST_DESKTOP_TOOLS;
+const screens = process.env.FERRYMAN_TEST_DESKTOP_SCREENS;
 const CHROME = "/usr/local/bin/chrome";
-if (!socket) console.warn("BLOCKED: no tools container; set CAVEMAN_TEST_DESKTOP_TOOLS=<host:port> to one with Chrome at /usr/local/bin/chrome");
+if (!socket) console.warn("BLOCKED: no tools container; set FERRYMAN_TEST_DESKTOP_TOOLS=<host:port> to one with Chrome at /usr/local/bin/chrome");
 
 const chromes = async () => (await toolsRun(socket!, "/", ["sh", "-c", "ps -o user,args | grep '[c]hrome --' || true"])).stdout;
 /** What listens on TCP in the tools container's network namespace (the pod's), by process. */
@@ -41,7 +41,7 @@ test.skipIf(!socket)("the server browser runs in tools as the agent, sandboxed, 
     // The tools uid runs it, with its sandbox on.
     const running = await chromes();
     expect(running).toMatch(/^\s*tools\s+.*chrome .*--headless/m);
-    expect(running).not.toMatch(/^\s*caveman\s/m);
+    expect(running).not.toMatch(/^\s*ferryman\s/m);
     expect(running).not.toContain("--no-sandbox");
     // CDP rides the exec channel: a pipe, no DevTools port for anything else in the pod, no password store.
     expect(running).toContain("--remote-debugging-pipe");
@@ -49,12 +49,12 @@ test.skipIf(!socket)("the server browser runs in tools as the agent, sandboxed, 
     expect(running).not.toContain("--password-store");
     expect(await listening()).not.toMatch(/chrome/i);
     // It saves no passwords.
-    const prefs = await toolsRun(socket!, "/", ["sh", "-c", 'cat "$HOME/.config/caveman-browser/profiles/default/Default/Preferences"']);
+    const prefs = await toolsRun(socket!, "/", ["sh", "-c", 'cat "$HOME/.config/ferryman-browser/profiles/default/Default/Preferences"']);
     expect(JSON.parse(prefs.stdout)).toMatchObject({ credentials_enable_service: false, profile: { password_manager_enabled: false } });
     await page.goto("chrome://sandbox");
     expect(await page.textContent("body")).toMatch(/adequately sandboxed/i);
     // Its profile is on the tools home, so logins survive sleep.
-    const profile = await toolsRun(socket!, "/", ["sh", "-c", 'test -d "$HOME/.config/caveman-browser/profiles/default" && echo yes']);
+    const profile = await toolsRun(socket!, "/", ["sh", "-c", 'test -d "$HOME/.config/ferryman-browser/profiles/default" && echo yes']);
     expect(profile.stdout.trim()).toBe("yes");
 
     // An agent's isolated context shares a second, throwaway browser.
@@ -65,7 +65,7 @@ test.skipIf(!socket)("the server browser runs in tools as the agent, sandboxed, 
     expect(await isolated.cookies()).toEqual([]);
 
     await contexts.clearProfile("default");
-    const cleared = await toolsRun(socket!, "/", ["sh", "-c", 'test -d "$HOME/.config/caveman-browser/profiles/default" || echo gone']);
+    const cleared = await toolsRun(socket!, "/", ["sh", "-c", 'test -d "$HOME/.config/ferryman-browser/profiles/default" || echo gone']);
     expect(cleared.stdout.trim()).toBe("gone");
   } finally {
     await contexts.close();
@@ -173,8 +173,8 @@ test.skipIf(!socket)("an agent uploads a big file and a folder at a path the run
 });
 
 test.skipIf(!socket)("html_preview's headless Chrome renders in tools over its pipe", { timeout: 120_000 }, async () => {
-  const before = process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket!;
+  const before = process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket!;
   try {
     const shot = await Effect.runPromise(
       captureHtmlScreenshot({
@@ -191,8 +191,8 @@ test.skipIf(!socket)("html_preview's headless Chrome renders in tools over its p
     expect(png.readUInt32BE(16)).toBe(480);
     if (screens) fs.writeFileSync(path.join(screens, "html-preview-in-tools.png"), png);
   } finally {
-    if (before === undefined) delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-    else process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = before;
+    if (before === undefined) delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+    else process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = before;
   }
   // Its profile directory went with it.
   expect((await toolsRun(socket!, "/", ["sh", "-c", "ls -d /tmp/t3-html-preview-* 2>/dev/null || true"])).stdout.trim()).toBe("");

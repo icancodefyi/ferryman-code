@@ -1,13 +1,13 @@
 // Agent mail between a person's Macs (RESEARCH-W2 decision 33; session-protocol/macMail.ts) against a REAL local
-// Caveman Cloud (control-api on Postgres, the relay on Valkey). Mac A runs the whole runtime as the desktop app starts it
+// Ferryman Cloud (control-api on Postgres, the relay on Valkey). Mac A runs the whole runtime as the desktop app starts it
 // (bin.ts, its agents key handed over on the bootstrap descriptor only), its chats on a scripted model endpoint of the
-// person's own; Macs B and C are real runtime processes on the real Caveman engine with a scripted model, their agents
+// person's own; Macs B and C are real runtime processes on the real Ferryman engine with a scripted model, their agents
 // keys from a test file. Each Mac has its own state dir, link key and desktop key (a software P-256 key in place of the
 // keychain one). The Macs allowed each other on their own screens in a cycle (C allowed A, B allowed C, A allowed B: B
 // trusts A only through C), and each screen vouched for its runtime's agents key.
 //
 // A chat on Mac A sends mail as its agent does: its model calls thread_send(mac:<B's chat>, expectReply) from the
-// Caveman engine's code tool, so the limits signed are that chat's real modes. Proven here: B runs the ask once as the
+// Ferryman engine's code tool, so the limits signed are that chat's real modes. Proven here: B runs the ask once as the
 // chat's next turn, its answer wakes A's chat (times recorded, lab-only, with the load); Cloud handing a mail out again
 // runs nothing twice; rows written straight into Cloud's mailbox (no signature, another key, the phone's browser key,
 // another person's, the body rewritten, the modes widened) start nothing and leave at most one note (one an hour per
@@ -20,8 +20,8 @@
 // own counts for nothing, and mail that key signs runs nowhere. No agents key is ever on disk in the clear in any Mac's
 // state. B's chat names its asker "Asker on Mac A", Mac A by the name B knows it under.
 //
-// Skipped unless CAVEMAN_E2E_MAC_MAIL=1 with CAVEMAN_E2E_CLOUD_URL, CAVEMAN_E2E_RELAY_URL, CAVEMAN_E2E_EMAIL,
-// CAVEMAN_E2E_PASSWORD and CAVEMAN_E2E_PSQL (as devicesAcrossMacs.e2e.test.ts). CAVEMAN_E2E_RESULTS names a file for
+// Skipped unless FERRYMAN_E2E_MAC_MAIL=1 with FERRYMAN_E2E_CLOUD_URL, FERRYMAN_E2E_RELAY_URL, FERRYMAN_E2E_EMAIL,
+// FERRYMAN_E2E_PASSWORD and FERRYMAN_E2E_PSQL (as devicesAcrossMacs.e2e.test.ts). FERRYMAN_E2E_RESULTS names a file for
 // the evidence.
 import { createHash, createPrivateKey, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -41,8 +41,8 @@ afterAll(stopAll);
 
 const MODEL = "anthropic/claude-haiku-4-5";
 const results: Record<string, unknown> = {};
-const save = () => process.env.CAVEMAN_E2E_RESULTS && fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
-const live = !!process.env.CAVEMAN_E2E_MAC_MAIL && !!CLOUD && !!RELAY && !!PSQL && !!process.env.CAVEMAN_E2E_EMAIL && !!process.env.CAVEMAN_E2E_PASSWORD;
+const save = () => process.env.FERRYMAN_E2E_RESULTS && fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
+const live = !!process.env.FERRYMAN_E2E_MAC_MAIL && !!CLOUD && !!RELAY && !!PSQL && !!process.env.FERRYMAN_E2E_EMAIL && !!process.env.FERRYMAN_E2E_PASSWORD;
 
 /** What the test reads of any Mac, a desktop one (startDesktopMac) or a runtime process (startMac). */
 type AnyMac = Pick<Mac, "name" | "client" | "key">;
@@ -78,7 +78,7 @@ const openApprovals = (events: ReadonlyArray<SessionEvent>) => {
 async function chat(on: AnyMac, repo: string, title: string, access: "auto" | "ask", model = MODEL) {
   const clone = path.join(tempRoot(`mac-mail-${on.name.replace(/\W/g, "")}-`), "repo");
   execFileSync("git", ["clone", "-q", repo, clone]);
-  const w = await on.client.call("workspace.create", { request_id: `w-${title}`, repo: { path: clone }, title, engine: "caveman", options: { model, access }, task: { text: `ask ${title}` } });
+  const w = await on.client.call("workspace.create", { request_id: `w-${title}`, repo: { path: clone }, title, engine: "ferryman", options: { model, access }, task: { text: `ask ${title}` } });
   await until(async () => said(await transcript(on, w.session_id), "assistant").some((t) => t.includes(`(on ${on.name})`)), 120_000);
   let cloudId = "";
   await until(() => (cloudId = sql(`SELECT workspace_id FROM code_sessions WHERE id = '${w.session_id}'`)) !== "", 60_000);

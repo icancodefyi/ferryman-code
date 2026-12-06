@@ -15,14 +15,14 @@ const KIND: Record<Holding["kind"], string> = {
 };
 const WHAT: Record<Holding["kind"], string> = {
   profile: "Marketplaces, plugins, server definitions, skill text and switches. No values.",
-  repository_secrets: `Encrypted values for this repository, set from ${thisComputer}, another computer or Caveman Platform.`,
+  repository_secrets: `Encrypted values for this repository, set from ${thisComputer}, another computer or Ferryman Platform.`,
   server_keys: `Encrypted keys you turned on for your MCP servers, from ${thisComputer} or another one.`,
-  connection: "Tokens from a sign-in you made with Caveman.",
+  connection: "Tokens from a sign-in you made with Ferryman.",
 };
 
 /** What one holding is, in a line: Cloud's GitHub login is the one connected in the console, not a sign-in made here. */
 export const holdingWhat = (h: Pick<Holding, "kind" | "id">) =>
-  h.kind === "connection" && h.id === "github" ? "Your GitHub login, connected through Caveman. Removing it deletes the GitHub login Caveman keeps for you." : WHAT[h.kind];
+  h.kind === "connection" && h.id === "github" ? "Your GitHub login, connected through Ferryman. Removing it deletes the GitHub login Ferryman keeps for you." : WHAT[h.kind];
 
 const time = (iso: string) => {
   const d = new Date(iso);
@@ -55,7 +55,7 @@ export function accessLine(e: AccessEntry): string {
 
 /** How skills and plugins sync between your computers, the last changes that came here, and what a sync replaced. */
 function SharedRow({ status }: { status: NonNullable<ReturnType<typeof useProfileStatus>> }) {
-  const desktop = window.cavemanDesktop;
+  const desktop = window.ferrymanDesktop;
   const received = status.received_at && status.received ? ` Last brought ${status.received} ${status.received === 1 ? "change" : "changes"} here ${time(status.received_at)}.` : "";
   return status.mode === "two_way" ? (
     <SettingRow
@@ -76,7 +76,7 @@ function SharedRow({ status }: { status: NonNullable<ReturnType<typeof useProfil
   );
 }
 
-/** Settings > Account, Held by Caveman: everything Caveman holds for you (names only), who read it, and deleting it. */
+/** Settings > Account, Held by Ferryman: everything Ferryman holds for you (names only), who read it, and deleting it. */
 export function OnCloudSettings() {
   const { client } = useRuntimeClient();
   const status = useProfileStatus();
@@ -137,7 +137,7 @@ export function OnCloudSettings() {
   return (
     <div className="flex flex-col gap-8">
       <SettingsCard
-        title="What Caveman holds for you"
+        title="What Ferryman holds for you"
         description={`Names and settings sync by themselves, so Cloud starts set up like ${thisComputer}. Secret values stay here unless you turn them on; Cloud keeps those encrypted, and only your own chats in Cloud read them.`}
       >
         {status?.state === "paused" ? (
@@ -151,13 +151,13 @@ export function OnCloudSettings() {
         {status?.mode && status.state !== "paused" && status.state !== "off" ? <SharedRow status={status} /> : null}
         {problem ? <Line alert>{problem}</Line> : null}
         {old ? (
-          <SettingRow label="Not available" description="This runtime cannot list what Caveman holds yet. Update Relay to see it here." />
+          <SettingRow label="Not available" description="This runtime cannot list what Ferryman holds yet. Update Ferryman to see it here." />
         ) : signedOut ? (
-          <SettingRow label="Not signed in" description={`${THIS_COMPUTER} is not signed in to Caveman, so Caveman holds nothing from it.`} />
+          <SettingRow label="Not signed in" description={`${THIS_COMPUTER} is not signed in to Ferryman, so Ferryman holds nothing from it.`} />
         ) : (
           <>
-            {items === null && !problem ? <Line>{heldFailed ? "Caveman did not answer, so this list can't be shown now." : "Loading…"}</Line> : null}
-            {items?.length === 0 ? <Line>Nothing. Caveman holds no settings, secrets or sign-ins for you.{synced}</Line> : null}
+            {items === null && !problem ? <Line>{heldFailed ? "Ferryman did not answer, so this list can't be shown now." : "Loading…"}</Line> : null}
+            {items?.length === 0 ? <Line>Nothing. Ferryman holds no settings, secrets or sign-ins for you.{synced}</Line> : null}
             {items?.map((h) => (
               <SettingRow
                 key={`${h.kind}:${h.id}`}
@@ -189,7 +189,7 @@ export function OnCloudSettings() {
               </SettingRow>
             ))}
             {items !== null && items.length > 0 ? (
-              <SettingRow label="Remove everything" description={`Names only here; Caveman never shows a value back. Removing deletes Caveman's copy now.${synced}`}>
+              <SettingRow label="Remove everything" description={`Names only here; Ferryman never shows a value back. Removing deletes Ferryman's copy now.${synced}`}>
                 <Button variant="destructive-outline" disabled={busy !== null} onClick={() => setConfirmAll(true)}>
                   Remove everything from Cloud
                 </Button>
@@ -215,7 +215,7 @@ export function OnCloudSettings() {
       <ConfirmDialog
         open={confirmAll}
         onOpenChange={setConfirmAll}
-        title="Remove everything from Caveman?"
+        title="Remove everything from Ferryman?"
         description="Cloud deletes your synced settings, every secret and server key you turned on, and its connector sign-ins. Settings stop syncing until you turn sync on again. Cloud loses them the next time it starts."
         confirmLabel="Remove everything"
         destructive

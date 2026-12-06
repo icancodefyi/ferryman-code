@@ -1,5 +1,5 @@
 // session.fork shares the journal prefix; session.park pushes the work in
-// progress to refs/caveman/sessions/<id> on a local remote; fs.diff and git.*
+// progress to refs/ferryman/sessions/<id> on a local remote; fs.diff and git.*
 // run on the workspace's worktree.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -10,7 +10,7 @@ import { makeProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import { afterAll, expect, test } from "vitest";
 
 import { git, loadTranscript, makeConfig, makeRepo, MODEL, PROMPT, startRuntime, tempRoot, until } from "./testHarness.ts";
-import { CAVEMAN_CO_AUTHOR } from "../git/coAuthor.ts";
+import { FERRYMAN_CO_AUTHOR } from "../git/coAuthor.ts";
 
 const root = tempRoot("sp-fork-");
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -46,7 +46,7 @@ test("fork at a turn.done, park and resume, diff, commit and push", async () => 
     const fork = await client.call("session.fork", { request_id: "f1", session_id: w.session_id, at });
     expect(fork.session.forked_from).toEqual({ session_id: w.session_id, cursor: at });
     expect(fork.session.head).toBe(at);
-    expect(fork.workspace.branch).toMatch(/^caveman\/source-fork-/);
+    expect(fork.workspace.branch).toMatch(/^ferryman\/source-fork-/);
     // What the fork is at comes from its own prefix (here the source's, which has not moved on).
     expect(fork.workspace.activity).toMatchObject({ last_outcome: "completed" });
     expect(fork.workspace.activity).toEqual((await client.call("workspace.get", { workspace_id: w.id })).activity);
@@ -87,13 +87,13 @@ test("fork at a turn.done, park and resume, diff, commit and push", async () => 
     ]);
     expect(diff.files[0]!.patch).toContain("+world");
 
-    // Park: the work in progress lands on refs/caveman/sessions/<id> at the remote; the branch and files stay.
+    // Park: the work in progress lands on refs/ferryman/sessions/<id> at the remote; the branch and files stay.
     const head = git(tree, "rev-parse", "HEAD").trim();
     const parked = await client.call("session.park", { request_id: "p1", session_id: w.session_id });
     expect(parked.state).toBe("parked");
     expect(parked.lease).toBeUndefined();
     await until(() => events.some((e) => e.type === "session.parked"));
-    const ref = `refs/caveman/sessions/${w.session_id}`;
+    const ref = `refs/ferryman/sessions/${w.session_id}`;
     const pushed = execFileSync("git", ["--git-dir", origin, "show", `${ref}:notes.txt`], { encoding: "utf8" });
     expect(pushed).toBe("draft\n");
     expect(execFileSync("git", ["--git-dir", origin, "show", `${ref}:README.md`], { encoding: "utf8" })).toBe("hello\nworld\n");
@@ -110,8 +110,8 @@ test("fork at a turn.done, park and resume, diff, commit and push", async () => 
     // git.*: commit one path, push the branch.
     const commit = await client.call("git.commit", { request_id: "c1", workspace_id: w.id, message: "docs: world", paths: ["README.md"] });
     expect(git(tree, "log", "-1", "--format=%H %s").trim()).toBe(`${commit.sha} docs: world`);
-    // Caveman's co-author trailer is on by default.
-    expect(git(tree, "log", "-1", "--format=%b").trim()).toBe(CAVEMAN_CO_AUTHOR);
+    // Ferryman's co-author trailer is on by default.
+    expect(git(tree, "log", "-1", "--format=%b").trim()).toBe(FERRYMAN_CO_AUTHOR);
     const status = await client.call("git.status", { workspace_id: w.id });
     expect(status.files.map((f) => f.path)).toEqual(["notes.txt"]);
     const push = await client.call("git.push", { request_id: "g1", workspace_id: w.id });

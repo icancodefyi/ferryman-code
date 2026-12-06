@@ -1,4 +1,4 @@
-// automation.apply, automation.cloud_runs, agent.publish and agent.published against a stand-in for Caveman
+// automation.apply, automation.cloud_runs, agent.publish and agent.published against a stand-in for Ferryman
 // Cloud's runtime twins: what is sent, what is refused before anything leaves, and how Cloud's answers read.
 import { afterEach, describe, expect, it } from "vitest";
 import * as Effect from "effect/Effect";
@@ -50,10 +50,10 @@ const refused = (effect: Effect.Effect<unknown, ProtocolError>) => Effect.runPro
 describe("automation.apply", () => {
   it("sends the cloud automations and the agents they name, keeps This Mac's here, and reads the authority diff", async () => {
     const r = testRepo({
-      ".caveman/automations/slack-answers.yaml": CLOUD_FILE,
-      ".caveman/automations/digest.yaml": MAC_FILE,
-      ".caveman/agents/answerer.md": AGENT,
-      ".caveman/agents/unused.md": "---\ndescription: Not named\n---\nNo.\n",
+      ".ferryman/automations/slack-answers.yaml": CLOUD_FILE,
+      ".ferryman/automations/digest.yaml": MAC_FILE,
+      ".ferryman/agents/answerer.md": AGENT,
+      ".ferryman/agents/unused.md": "---\ndescription: Not named\n---\nNo.\n",
     });
     repos.push(r);
     r.git("remote", "add", "origin", "git@github.com:acme/api.git");
@@ -81,8 +81,8 @@ describe("automation.apply", () => {
     const body = cloud.calls[0]!.body as { repo: string; commit_sha: string; files: Record<string, string> };
     expect(body.repo).toBe("acme/api");
     expect(body.commit_sha).toBe(r.git("rev-parse", "HEAD").trim());
-    expect(Object.keys(body.files).sort()).toEqual([".caveman/agents/answerer.md", ".caveman/automations/slack-answers.yaml"]);
-    expect(out.skipped).toEqual([{ path: ".caveman/automations/digest.yaml", reason: "runs on This Mac (add host: cloud to run it on Cloud)" }]);
+    expect(Object.keys(body.files).sort()).toEqual([".ferryman/agents/answerer.md", ".ferryman/automations/slack-answers.yaml"]);
+    expect(out.skipped).toEqual([{ path: ".ferryman/automations/digest.yaml", reason: "runs on This Mac (add host: cloud to run it on Cloud)" }]);
     expect(out.automations).toEqual([
       {
         id: "aut_1",
@@ -105,16 +105,16 @@ describe("automation.apply", () => {
         '  on.slack  added {"mention":true}  (widens)',
         "  budget    $1, was $0.50  (widens)",
         "",
-        "The owner approves a widening revision on the Automations page in Caveman Platform; until then the active one keeps running.",
+        "The owner approves a widening revision on the Automations page in Ferryman Platform; until then the active one keeps running.",
         "",
         "Stayed here:",
-        "  .caveman/automations/digest.yaml  runs on This Mac (add host: cloud to run it on Cloud)",
+        "  .ferryman/automations/digest.yaml  runs on This Mac (add host: cloud to run it on Cloud)",
       ].join("\n"),
     );
   });
 
   it("passes a new webhook's one-time path and secret to the client, and keeps the secret out of the printed text", async () => {
-    const r = testRepo({ ".caveman/automations/slack-answers.yaml": CLOUD_FILE, ".caveman/agents/answerer.md": AGENT });
+    const r = testRepo({ ".ferryman/automations/slack-answers.yaml": CLOUD_FILE, ".ferryman/agents/answerer.md": AGENT });
     repos.push(r);
     r.git("remote", "add", "origin", "git@github.com:acme/api.git");
     const hook = { id: "hk_01jabcdefghijklmnopqrstuvw", path: "/api/v1/code/hooks/hk_01jabcdefghijklmnopqrstuvw", secret: "one-time-secret" };
@@ -132,13 +132,13 @@ describe("automation.apply", () => {
   });
 
   it("refuses files with errors, and a repository with nothing for Cloud, before anything is sent", async () => {
-    const broken = testRepo({ ".caveman/automations/x.yaml": CLOUD_FILE.replace("agent: answerer", "agent: answrer"), ".caveman/agents/answerer.md": AGENT });
+    const broken = testRepo({ ".ferryman/automations/x.yaml": CLOUD_FILE.replace("agent: answerer", "agent: answrer"), ".ferryman/agents/answerer.md": AGENT });
     repos.push(broken);
     broken.git("remote", "add", "origin", "https://github.com/acme/api");
     const cloud = fakeCloud(() => ({ automations: [] }));
     const error = await refused(handlers(cloud)["automation.apply"]({ request_id: "a2", repo_root: broken.root }));
-    expect(error).toMatchObject({ reason: "invalid_params", message: expect.stringContaining('.caveman/automations/x.yaml:8:12  No agent "answrer". Did you mean "answerer"?') });
-    const mac = testRepo({ ".caveman/automations/digest.yaml": MAC_FILE });
+    expect(error).toMatchObject({ reason: "invalid_params", message: expect.stringContaining('.ferryman/automations/x.yaml:8:12  No agent "answrer". Did you mean "answerer"?') });
+    const mac = testRepo({ ".ferryman/automations/digest.yaml": MAC_FILE });
     repos.push(mac);
     mac.git("remote", "add", "origin", "https://github.com/acme/api.git");
     expect(await refused(handlers(cloud)["automation.apply"]({ request_id: "a3", repo_root: mac.root }))).toMatchObject({ reason: "not_found" });
@@ -146,7 +146,7 @@ describe("automation.apply", () => {
   });
 
   it("finds a project's checkout, and says so when there is none", async () => {
-    const r = testRepo({ ".caveman/automations/slack-answers.yaml": CLOUD_FILE, ".caveman/agents/answerer.md": AGENT });
+    const r = testRepo({ ".ferryman/automations/slack-answers.yaml": CLOUD_FILE, ".ferryman/agents/answerer.md": AGENT });
     repos.push(r);
     r.git("remote", "add", "origin", "https://github.com/acme/api.git");
     const cloud = fakeCloud(() => ({ automations: [{ id: "aut_1", name: "slack-answers", revision_id: "rev_2", state: "active", authority_diff: { widens: false, changes: [] } }] }));
@@ -178,7 +178,7 @@ describe("automation.cloud_list and automation.cloud_answer", () => {
   it("lists what Cloud holds, with a pending revision's diff, and passes a run's ask and file name through", async () => {
     const cloud = fakeCloud((method, path) => {
       if (path === "automations") {
-        return [{ id: "aut_1", name: "issue-to-pr", repo: "acme/api", path: ".caveman/automations/issue-to-pr.yaml", enabled: true, state: "pending_approval", active_revision_id: "rev_1", authority_diff: [{ key: "on.slack", before: null, after: "mention", widens: true }] }];
+        return [{ id: "aut_1", name: "issue-to-pr", repo: "acme/api", path: ".ferryman/automations/issue-to-pr.yaml", enabled: true, state: "pending_approval", active_revision_id: "rev_1", authority_diff: [{ key: "on.slack", before: null, after: "mention", widens: true }] }];
       }
       return {
         runs: [
@@ -202,7 +202,7 @@ describe("automation.cloud_list and automation.cloud_answer", () => {
           id: "aut_1",
           name: "issue-to-pr",
           repo: "acme/api",
-          path: ".caveman/automations/issue-to-pr.yaml",
+          path: ".ferryman/automations/issue-to-pr.yaml",
           enabled: true,
           state: "pending_approval",
           revision_id: "rev_1",
@@ -226,7 +226,7 @@ describe("automation.cloud_list and automation.cloud_answer", () => {
 
 describe("agent.publish and agent.published", () => {
   it("creates an agent the first time, adds a version after, and refuses a broken file or a file that is no agent", async () => {
-    const r = testRepo({ ".caveman/agents/answerer.md": AGENT, "notes.md": "secret plans" });
+    const r = testRepo({ ".ferryman/agents/answerer.md": AGENT, "notes.md": "secret plans" });
     repos.push(r);
     const store: Array<{ id: string; name: string; latest_version: number; file: string }> = [];
     const cloud = fakeCloud((method, path, body) => {
@@ -242,14 +242,14 @@ describe("agent.publish and agent.published", () => {
       return { agent: { id: existing.id, name: existing.name, latest_version: existing.latest_version } };
     });
     const h = handlers(cloud, { p1: r.root });
-    expect(await run(h["agent.publish"]({ request_id: "p1", project_id: "p1", path: ".caveman/agents/answerer.md" }))).toEqual({ agent_id: "agt_1", name: "answerer", version: 1, unchanged: false });
-    expect(await run(h["agent.publish"]({ request_id: "p2", path: `${r.root}/.caveman/agents/answerer.md` }))).toEqual({ agent_id: "agt_1", name: "answerer", version: 1, unchanged: true });
-    r.write(".caveman/agents/answerer.md", AGENT.replace("Answer it.", "Answer it, briefly."));
-    expect(await run(h["agent.publish"]({ request_id: "p3", project_id: "p1", path: ".caveman/agents/answerer.md" }))).toMatchObject({ version: 2, unchanged: false });
+    expect(await run(h["agent.publish"]({ request_id: "p1", project_id: "p1", path: ".ferryman/agents/answerer.md" }))).toEqual({ agent_id: "agt_1", name: "answerer", version: 1, unchanged: false });
+    expect(await run(h["agent.publish"]({ request_id: "p2", path: `${r.root}/.ferryman/agents/answerer.md` }))).toEqual({ agent_id: "agt_1", name: "answerer", version: 1, unchanged: true });
+    r.write(".ferryman/agents/answerer.md", AGENT.replace("Answer it.", "Answer it, briefly."));
+    expect(await run(h["agent.publish"]({ request_id: "p3", project_id: "p1", path: ".ferryman/agents/answerer.md" }))).toMatchObject({ version: 2, unchanged: false });
     expect(await run(h["agent.published"]())).toEqual({ agents: [{ id: "agt_1", name: "answerer", latest_version: 2, description: "Answers questions", archived: false }] });
 
-    r.write(".caveman/agents/broken.md", "---\nengine: claude-code\n---\nHi.\n");
-    expect(await refused(h["agent.publish"]({ request_id: "p4", project_id: "p1", path: ".caveman/agents/broken.md" }))).toMatchObject({
+    r.write(".ferryman/agents/broken.md", "---\nengine: claude-code\n---\nHi.\n");
+    expect(await refused(h["agent.publish"]({ request_id: "p4", project_id: "p1", path: ".ferryman/agents/broken.md" }))).toMatchObject({
       reason: "invalid_params",
       message: expect.stringContaining('engine "claude-code" is not an engine'),
     });
@@ -261,7 +261,7 @@ describe("agent.publish and agent.published", () => {
 describe("deploy on merge", () => {
   const registry = Effect.succeed(BUILTIN_AGENT_TYPES.map((t) => ({ ...t, ignoredKeys: [] })));
   it("sends the default branch's Cloud automations once per change, never an unmerged edit", async () => {
-    const r = testRepo({ ".caveman/automations/slack-answers.yaml": CLOUD_FILE, ".caveman/agents/answerer.md": AGENT });
+    const r = testRepo({ ".ferryman/automations/slack-answers.yaml": CLOUD_FILE, ".ferryman/agents/answerer.md": AGENT });
     repos.push(r);
     r.git("remote", "add", "origin", "git@github.com:acme/api.git");
     const cloud = fakeCloud(() => ({ automations: [{ id: "aut_1", name: "slack-answers", revision_id: "rev_1", state: "active" }] }));
@@ -270,12 +270,12 @@ describe("deploy on merge", () => {
     expect(cloud.calls).toHaveLength(1);
     const body = cloud.calls[0]!.body as { repo: string; commit_sha: string; files: Record<string, string> };
     expect(body).toMatchObject({ repo: "acme/api", commit_sha: r.git("rev-parse", "main").trim() });
-    expect(Object.keys(body.files).sort()).toEqual([".caveman/agents/answerer.md", ".caveman/automations/slack-answers.yaml"]);
+    expect(Object.keys(body.files).sort()).toEqual([".ferryman/agents/answerer.md", ".ferryman/automations/slack-answers.yaml"]);
 
     // Nothing new on the branch (an unrelated commit, an uncommitted edit): nothing is sent again.
     r.write("README.md", "# changed\n");
     r.commit("readme");
-    r.write(".caveman/automations/slack-answers.yaml", CLOUD_FILE.replace("$1", "$2"));
+    r.write(".ferryman/automations/slack-answers.yaml", CLOUD_FILE.replace("$1", "$2"));
     await Effect.runPromise(deploy(r.root));
     expect(cloud.calls).toHaveLength(1);
 
@@ -283,11 +283,11 @@ describe("deploy on merge", () => {
     r.commit("raise budget");
     await Effect.runPromise(deploy(r.root));
     expect(cloud.calls).toHaveLength(2);
-    expect((cloud.calls[1]!.body as { files: Record<string, string> }).files[".caveman/automations/slack-answers.yaml"]).toContain("$2");
+    expect((cloud.calls[1]!.body as { files: Record<string, string> }).files[".ferryman/automations/slack-answers.yaml"]).toContain("$2");
   });
 
   it("survives a restart without resending, retires the last automation, and waits after a refusal", async () => {
-    const r = testRepo({ ".caveman/automations/slack-answers.yaml": CLOUD_FILE, ".caveman/agents/answerer.md": AGENT });
+    const r = testRepo({ ".ferryman/automations/slack-answers.yaml": CLOUD_FILE, ".ferryman/agents/answerer.md": AGENT });
     repos.push(r);
     r.git("remote", "add", "origin", "git@github.com:acme/api.git");
     const stateFile = `${r.root}/.git/deploys.json`;
@@ -300,7 +300,7 @@ describe("deploy on merge", () => {
     expect(cloud.calls).toHaveLength(1);
 
     // The last Cloud automation leaves the branch: an empty set retires it in Cloud.
-    r.git("rm", "-q", ".caveman/automations/slack-answers.yaml");
+    r.git("rm", "-q", ".ferryman/automations/slack-answers.yaml");
     r.commit("drop it");
     const deploy = makeDeployer({ cloud: cloud.cloud, registry, stateFile });
     await Effect.runPromise(deploy(r.root));
@@ -310,7 +310,7 @@ describe("deploy on merge", () => {
     expect(cloud.calls).toHaveLength(2);
 
     // Back again, but Cloud refuses: the same files are not tried again right away.
-    r.write(".caveman/automations/slack-answers.yaml", CLOUD_FILE);
+    r.write(".ferryman/automations/slack-answers.yaml", CLOUD_FILE);
     r.commit("back");
     refuse = true;
     await Effect.runPromise(deploy(r.root));
@@ -319,8 +319,8 @@ describe("deploy on merge", () => {
   });
 
   it("sends nothing for a repository without Cloud automations, or with errors in one", async () => {
-    const mac = testRepo({ ".caveman/automations/digest.yaml": MAC_FILE });
-    const broken = testRepo({ ".caveman/automations/slack-answers.yaml": CLOUD_FILE });
+    const mac = testRepo({ ".ferryman/automations/digest.yaml": MAC_FILE });
+    const broken = testRepo({ ".ferryman/automations/slack-answers.yaml": CLOUD_FILE });
     repos.push(mac, broken);
     for (const r of [mac, broken]) r.git("remote", "add", "origin", "git@github.com:acme/api.git");
     const cloud = fakeCloud(() => ({ automations: [] }));

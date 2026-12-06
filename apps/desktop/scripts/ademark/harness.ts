@@ -1,5 +1,5 @@
 // What every ADEMark test here shares: ADEMark itself at a pinned commit (its arena, replay server and native sampler,
-// so our numbers come from its instruments), a throwaway profile per run (never ~/.caveman-code, never the person's
+// so our numbers come from its instruments), a throwaway profile per run (never ~/.ferryman-code, never the person's
 // Electron profile), the packaged app launched on it, and its runtime driven over Session Protocol.
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -59,7 +59,7 @@ export function ademarkCheckout(): string {
     process.platform === "darwin"
       ? path.join(os.homedir(), "Library", "Caches")
       : (process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), ".cache"));
-  const dir = path.join(caches, "caveman-ademark", ADEMARK_COMMIT);
+  const dir = path.join(caches, "ferryman-ademark", ADEMARK_COMMIT);
   if (!fs.existsSync(path.join(dir, "arena", "AGENTS.md"))) {
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
@@ -119,7 +119,7 @@ export interface Profile {
 
 /** A throwaway home and Electron profile: what ADEMark's `ademark` macOS user is to the app. */
 export function newProfile(checkout: string): Profile {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-ademark-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-ademark-")));
   const home = path.join(root, "home");
   const userData = path.join(root, "user-data");
   fs.mkdirSync(home, { recursive: true });
@@ -131,8 +131,8 @@ export function newProfile(checkout: string): Profile {
 export function packagedApp(override?: string): string {
   const app =
     override ??
-    path.join(repoRoot, "apps", "desktop", "release", `mac-${process.arch}`, "Relay.app");
-  if (!fs.existsSync(path.join(app, "Contents", "MacOS", "Relay")))
+    path.join(repoRoot, "apps", "desktop", "release", `mac-${process.arch}`, "Ferryman.app");
+  if (!fs.existsSync(path.join(app, "Contents", "MacOS", "Ferryman Code")))
     throw new Error(
       `${app} is not built: run \`node apps/desktop/scripts/package.mjs --local\` first, or pass --app`,
     );
@@ -171,8 +171,8 @@ export function runEnv(
     // Code turns tool search off, which no one on Anthropic's API sees.
     _CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL: "1",
     // Test builds only: no update check, no telemetry leaving this computer.
-    CAVEMAN_UPDATE_FEED_URL: "http://127.0.0.1:9/ademark-no-updates",
-    CAVEMAN_TELEMETRY_URL: "http://127.0.0.1:9/ademark-no-telemetry",
+    FERRYMAN_UPDATE_FEED_URL: "http://127.0.0.1:9/ademark-no-updates",
+    FERRYMAN_TELEMETRY_URL: "http://127.0.0.1:9/ademark-no-telemetry",
     ...extra,
   };
   return env;
@@ -298,7 +298,7 @@ export async function startRuntime(
   options: { claude?: string } = {},
 ): Promise<Runtime> {
   if (options.claude !== undefined) {
-    const state = path.join(env.HOME!, ".relay-code", "userdata");
+    const state = path.join(env.HOME!, ".ferryman-code", "userdata");
     fs.mkdirSync(state, { recursive: true });
     fs.writeFileSync(
       path.join(state, "settings.json"),
@@ -316,7 +316,7 @@ export async function startRuntime(
       : [path.join(resources, "node"), path.join(resources, "bin.mjs")];
   const port = await freePort();
   const child = spawn(node, [entry, "--port", String(port)], {
-    env: { ...env, CAVEMAN_CODE_NO_BROWSER: "1" },
+    env: { ...env, FERRYMAN_CODE_NO_BROWSER: "1" },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let output = "";
@@ -337,7 +337,7 @@ export async function startRuntime(
     child.kill("SIGKILL");
     throw new Error(`the runtime did not start: ${String(error)}\n${output.slice(-2000)}`);
   });
-  const tokenFile = path.join(env.HOME!, ".relay-code", "userdata", "session-protocol.token");
+  const tokenFile = path.join(env.HOME!, ".ferryman-code", "userdata", "session-protocol.token");
   const client = connect(`ws://127.0.0.1:${port}/session/v1`, () =>
     fs.readFileSync(tokenFile, "utf8"),
   );
@@ -403,7 +403,7 @@ const { chromium } = createRequire(path.join(repoRoot, "packages", "runtime", "p
 ) as typeof import("playwright-core");
 
 export function launchApp(app: string, profile: Profile, env: NodeJS.ProcessEnv): LaunchedApp {
-  const exe = path.join(app, "Contents", "MacOS", "Relay");
+  const exe = path.join(app, "Contents", "MacOS", "Ferryman Code");
   // An app outside /Applications first offers to move there (moveToApplications.ts); this profile said Not Now.
   const plist = fs.readFileSync(path.join(app, "Contents", "Info.plist"), "utf8");
   const version = /<key>CFBundleShortVersionString<\/key>\s*<string>([^<]+)<\/string>/.exec(
@@ -447,7 +447,7 @@ export function launchApp(app: string, profile: Profile, env: NodeJS.ProcessEnv)
               .flatMap((c) => c.pages())
               .find(
                 (p) =>
-                  p.url().startsWith("caveman-code://app/") && !/capture|notch|guide/.test(p.url()),
+                  p.url().startsWith("ferryman-code://app/") && !/capture|notch|guide/.test(p.url()),
               ),
           60_000,
           5,

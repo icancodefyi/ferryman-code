@@ -155,8 +155,8 @@ export async function box(bare: string, name: string, person = "user-1") {
   git(workspaceRoot, "remote", "set-url", "origin", `https://github.com/${GITHUB}`);
   return {
     ...(await runtime("cloud", {
-      CAVEMAN_CLOUD_LINK_DIR: linkDir,
-      CAVEMAN_WORKSPACE_ROOT: workspaceRoot,
+      FERRYMAN_CLOUD_LINK_DIR: linkDir,
+      FERRYMAN_WORKSPACE_ROOT: workspaceRoot,
     })),
     computerId,
     runtimeId,
@@ -584,7 +584,7 @@ export const moveThere = async (t: Awaited<ReturnType<typeof secretsAway>>, text
 export function useTestCloud() {
   beforeAll(async () => {
     cloud = await startTestCloud();
-    // This Caveman Cloud runs Cloud computers.
+    // This Ferryman Cloud runs Cloud computers.
     cloud.state.environments.computers = true;
   });
   afterEach(stopStarted);

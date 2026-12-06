@@ -37,7 +37,7 @@ const runServerCommand = (
     const config = yield* resolveServerConfig(flags, logLevel, options);
     markStartup("server starting");
     const server = runServer.pipe(Effect.provideService(ServerConfig.ServerConfig, config));
-    // `caveman code` on Windows asks for the same through the environment (it has no signal to stop us with); the
+    // `ferryman code` on Windows asks for the same through the environment (it has no signal to stop us with); the
     // variable goes once read, so nothing we start (an engine, a terminal's shell, a runtime run in it) inherits it.
     const exitWithStdin = process.env[EXIT_WITH_STDIN_ENV] === "1";
     delete process.env[EXIT_WITH_STDIN_ENV];
@@ -48,7 +48,7 @@ const runServerCommand = (
       process.stdout.on("error", ignoreClosedLauncherPipe);
       process.stderr.on("error", ignoreClosedLauncherPipe);
     });
-    // Started by the desktop (or `caveman code` on Windows): its stdin closing stops the server (every finalizer
+    // Started by the desktop (or `ferryman code` on Windows): its stdin closing stops the server (every finalizer
     // runs), then the runtime exits 0.
     yield* server.pipe(Effect.raceFirst(untilDesktopGone()));
     // Whatever still holds the event loop (a socket the finalizers missed) gets a moment, then exits with us.
@@ -83,7 +83,7 @@ export const runDefaultServerCommand = (flags: CliServerFlags) =>
       ) {
         return yield* new CliError.UserError({
           cause: cwd,
-          userMessage: `Unknown command ${yield* encodeCommand(cwd)}. Use "caveman-runtime --help" for commands or an explicit path such as "caveman-runtime ./my-project" for a new directory.`,
+          userMessage: `Unknown command ${yield* encodeCommand(cwd)}. Use "ferryman-runtime --help" for commands or an explicit path such as "ferryman-runtime ./my-project" for a new directory.`,
         });
       }
     }
@@ -91,13 +91,13 @@ export const runDefaultServerCommand = (flags: CliServerFlags) =>
   });
 
 export const startCommand = Command.make("start", { ...sharedServerCommandFlags }).pipe(
-  Command.withDescription("Run the Caveman Code server."),
+  Command.withDescription("Run the Ferryman Code server."),
   Command.withHandler((flags) => runServerCommand(flags, { rejectRunningServer: true })),
 );
 
 export const serveCommand = Command.make("serve", { ...sharedServerCommandFlags }).pipe(
   Command.withDescription(
-    "Run the Caveman Code server without opening a browser and print headless pairing details.",
+    "Run the Ferryman Code server without opening a browser and print headless pairing details.",
   ),
   Command.withHandler((flags) =>
     runServerCommand(flags, {

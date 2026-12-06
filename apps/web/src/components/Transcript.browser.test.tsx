@@ -29,7 +29,7 @@ async function openChat(
 
 /** A turn the person started, as the engine opens it. */
 const started = (turn: string, ask: string): EventDraft[] => [
-  { type: "turn.started", turn_id: turn, payload: { engine: "caveman" } },
+  { type: "turn.started", turn_id: turn, payload: { engine: "ferryman" } },
   {
     type: "message.done",
     turn_id: turn,
@@ -115,7 +115,7 @@ describe("a streaming answer", () => {
       .element(thread().getByText("The guard runs on /login and /home. I removed the second one."))
       .toBeVisible();
     await expect.element(thread().getByRole("button", { name: "Copy answer" })).toHaveLength(2);
-    await expect.element(announced("Caveman finished.")).toBeInTheDocument();
+    await expect.element(announced("Ferryman finished.")).toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Stop" })).not.toBeInTheDocument();
   });
 });
@@ -164,7 +164,7 @@ describe("tool rows", () => {
       { type: "turn.done", turn_id: "t2", payload: { status: "completed" } },
     ]);
     await expect.element(thread().getByText("One test fails: the redirect test.")).toBeVisible();
-    // Finished, the turn folds under its trace ("Caveman worked for 1s").
+    // Finished, the turn folds under its trace ("Ferryman worked for 1s").
     const trace = thread().getByRole("button", { name: /worked for/ });
     await expect.element(trace).toHaveAttribute("aria-expanded", "false");
     const steps = thread().getByRole("button", { name: "Ran tests, read login.ts" });
@@ -225,7 +225,7 @@ describe("asks", () => {
     await expect.element(allow).toBeVisible();
     await expect.element(thread().getByRole("button", { name: "2 Deny" })).toBeVisible();
     await expect
-      .element(announced("Caveman wants approval: Edit src/login.ts"))
+      .element(announced("Ferryman wants approval: Edit src/login.ts"))
       .toBeInTheDocument();
 
     // The card ignores clicks for its first moments (a double-click meant for what was there), as a person waits.

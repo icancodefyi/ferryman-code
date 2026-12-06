@@ -1,6 +1,6 @@
 // Session mailbox storage (docs/ §3.4). The local backend keeps
 // messages and claims in the runtime's SQLite, for one runtime's tree. A
-// Cloud backend (Caveman Cloud /v1/code mailbox) provides the same service
+// Cloud backend (Ferryman Cloud /v1/code mailbox) provides the same service
 // when the tree spans computers; handlers.ts never knows which one it has.
 import type { MailMessage as MailMessageSchema } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
@@ -30,7 +30,7 @@ export class MailboxBackend extends Context.Service<
     ) => Effect.Effect<{ readonly claims: ReadonlyArray<Claim>; readonly conflicts: ReadonlyArray<Claim> }>;
     readonly release: (workspaceId: string, paths?: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<string>>;
   }
->()("caveman/session-protocol/MailboxBackend") {}
+>()("ferryman/session-protocol/MailboxBackend") {}
 
 export const layerLocal = Layer.effect(
   MailboxBackend,

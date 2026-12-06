@@ -2,7 +2,7 @@
 // the runtime: the runtime container holds runtime.key and the git proxy
 // token, and the checkout's git config, hooks and the agent's own processes
 // are the agent's to write. The computers service sets
-// CAVEMAN_RUNTIME_TOOLS_ADDRESS; with it every child the runtime starts (git,
+// FERRYMAN_RUNTIME_TOOLS_ADDRESS; with it every child the runtime starts (git,
 // engines, terminals, probes) goes through toolsExec.mjs, except the runtime's
 // own node entries. Remote git, which needs the token, runs here on a
 // runtime-owned bare mirror that tools only ever hands git bundles to.
@@ -13,7 +13,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { CavemanToolsStream } from "@ferryman/provider-caveman/server";
+import type { FerrymanToolsStream } from "@ferryman/provider-ferryman/server";
 import { AgentScope, type AgentScopeShape } from "@ferryman/shared/AgentScope";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -28,7 +28,7 @@ export const TOOLS_EXEC = fileURLToPath(new URL("./toolsExec.mjs", import.meta.u
 export const TOOLS_SHELL_ENV = fileURLToPath(new URL("./toolsShellEnv.sh", import.meta.url));
 
 /**
- * The image's own git, claude and codex (Caveman Cloud cloud/runner/code/Dockerfile). On a Cloud computer the
+ * The image's own git, claude and codex (Ferryman Cloud cloud/runner/code/Dockerfile). On a Cloud computer the
  * runtime starts these by absolute path, with the system directories first on PATH, so a `git` or `claude` that the
  * agent, a postinstall or a setup a snapshot kept left in the tools home (~/.local/bin, mise's shims) never stands
  * in for them. The engines' own commands still get the tools PATH: claude's shell through CLAUDE_ENV_FILE, codex's
@@ -57,20 +57,20 @@ export const pinnedLaunch = (command: string, args: ReadonlyArray<string>, env: 
 };
 
 /** The tools container's exec channel on a Cloud computer (host:port on the pod's loopback), else undefined. */
-export const toolsSocket = (env: NodeJS.ProcessEnv = process.env) => env.CAVEMAN_RUNTIME_TOOLS_ADDRESS || undefined;
+export const toolsSocket = (env: NodeJS.ProcessEnv = process.env) => env.FERRYMAN_RUNTIME_TOOLS_ADDRESS || undefined;
 
 /**
  * The servers container's exec channel (same toolsExec.mjs, its own uid, no shared process namespace with the
  * tools container), else undefined. Hub-started MCP servers and their keys go there, never to the agent's uid.
  */
-export const serversSocket = (env: NodeJS.ProcessEnv = process.env) => env.CAVEMAN_RUNTIME_SERVERS_ADDRESS || undefined;
+export const serversSocket = (env: NodeJS.ProcessEnv = process.env) => env.FERRYMAN_RUNTIME_SERVERS_ADDRESS || undefined;
 
 const probed = new Map<string, { at: number; live: Promise<string | undefined>; proven?: boolean }>();
 /** How long a proof holds before the servers channel is asked again; a failed one only briefly (m-p). */
 const PROVEN_FOR_MS = 60_000;
 export const UNPROVEN_FOR_MS = 3_000;
 /**
- * The servers channel when it proves the servers token (CAVEMAN_RUNTIME_SERVERS_TOKEN; toolsExec.mjs's handshake),
+ * The servers channel when it proves the servers token (FERRYMAN_RUNTIME_SERVERS_TOKEN; toolsExec.mjs's handshake),
  * else undefined: nothing answers (a pod whose servers container predates the token idles and refuses connections),
  * or something that does not hold the token listens there (any process on the pod's loopback could, before the servers
  * container starts or after it stops). A proof is asked again after a minute; a failed one after a few seconds, so one
@@ -78,7 +78,7 @@ export const UNPROVEN_FOR_MS = 3_000;
  */
 export const liveServersSocket = (env: NodeJS.ProcessEnv = process.env): Promise<string | undefined> => {
   const address = serversSocket(env);
-  const token = env.CAVEMAN_RUNTIME_SERVERS_TOKEN;
+  const token = env.FERRYMAN_RUNTIME_SERVERS_TOKEN;
   if (address === undefined || !token) return Promise.resolve(undefined);
   const known = probed.get(address);
   if (known !== undefined && (known.proven === undefined || Date.now() - known.at < (known.proven ? PROVEN_FOR_MS : UNPROVEN_FOR_MS))) return known.live;
@@ -101,7 +101,7 @@ export function envDelta(env: NodeJS.ProcessEnv | undefined, base: NodeJS.Proces
   const gitConfig = env?.GIT_CONFIG_COUNT !== undefined;
   for (const [key, value] of Object.entries(env ?? {})) {
     const whole = gitConfig && /^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+)$/.test(key);
-    if (typeof value !== "string" || (base[key] === value && !whole) || /^CAVEMAN_(RUNTIME|CODE)_|^CAVEMAN_CLOUD_LINK_DIR$/.test(key)) continue;
+    if (typeof value !== "string" || (base[key] === value && !whole) || /^FERRYMAN_(RUNTIME|CODE)_|^FERRYMAN_CLOUD_LINK_DIR$/.test(key)) continue;
     // The token never crosses (remote git goes through the mirror below): a git that wanted it fails without it.
     if (/Bearer\s+ccrt_/.test(value)) continue;
     delta[key] = value;
@@ -110,7 +110,7 @@ export function envDelta(env: NodeJS.ProcessEnv | undefined, base: NodeJS.Proces
 }
 
 /** Carries a tools command's env to the exec client (base64 JSON): any process can read argv, only its uid a process's environment. */
-const TOOLS_ENV = "CAVEMAN_RUNTIME_TOOLS_ENV";
+const TOOLS_ENV = "FERRYMAN_RUNTIME_TOOLS_ENV";
 
 /**
  * `command args` as tools runs it (toolsExec.mjs's request): the pinned launch, the env it adds to `base` (the
@@ -126,7 +126,7 @@ export const toolsRequest = (
   base: NodeJS.ProcessEnv = process.env,
 ): ChannelRequest => {
   const pinned = pinnedLaunch(command, args, env, base);
-  const token = socket === serversSocket() ? process.env.CAVEMAN_RUNTIME_SERVERS_TOKEN : undefined;
+  const token = socket === serversSocket() ? process.env.FERRYMAN_RUNTIME_SERVERS_TOKEN : undefined;
   return { argv: [pinned.command, ...pinned.args], cwd, env: envDelta(env, base), ...(token ? { token } : {}) };
 };
 
@@ -150,7 +150,7 @@ export const toolsCommand = (
   return {
     command: process.execPath,
     args: ["--disable-sigusr1", TOOLS_EXEC, "exec", "--socket", socket, ...(cwd === undefined ? [] : ["--cwd", cwd]), "--env-keys", JSON.stringify(Object.keys(request.env)), "--", ...request.argv],
-    env: { [TOOLS_ENV]: Buffer.from(JSON.stringify(request.env)).toString("base64"), ...(request.token ? { CAVEMAN_RUNTIME_EXEC_TOKEN: request.token } : {}) },
+    env: { [TOOLS_ENV]: Buffer.from(JSON.stringify(request.env)).toString("base64"), ...(request.token ? { FERRYMAN_RUNTIME_EXEC_TOKEN: request.token } : {}) },
   };
 };
 
@@ -380,12 +380,12 @@ const making = new Map<string, Promise<void>>();
 
 /**
  * Removes every staged ref and bundle in mirror `dir`: those of a runtime that ended mid-call (killed, its pod stopped),
- * which would pin their objects for good, and an older runtime's single refs/caveman/push and refs/caveman/fetch,
+ * which would pin their objects for good, and an older runtime's single refs/ferryman/push and refs/ferryman/fetch,
  * which would block the per-call names. Only before this process stages anything: one call's clearing never takes
  * another's staged ref.
  */
 const clearStaged = async (dir: string) => {
-  const listed = await run("git", ["for-each-ref", "--format=%(refname)", "refs/caveman/push", "refs/caveman/fetch"], { cwd: dir });
+  const listed = await run("git", ["for-each-ref", "--format=%(refname)", "refs/ferryman/push", "refs/ferryman/fetch"], { cwd: dir });
   const refs = listed.stdout.split("\n").filter((ref) => ref !== "");
   if (refs.length > 0) await run("git", ["update-ref", "--stdin"], { cwd: dir, stdin: refs.map((ref) => `delete ${ref}\n`).join("") });
   for (const file of fs.readdirSync(dir)) if (/^(push|fetch)-.+\.bundle$/.test(file)) fs.rmSync(path.join(dir, file), { force: true });
@@ -393,7 +393,7 @@ const clearStaged = async (dir: string) => {
 
 /**
  * A runtime-owned bare repository outside the checkout: git here only ever reads bundles and talks to the proxy. Each
- * push or fetch stages under its own refs/caveman/<push|fetch>/<uuid> and bundle, removed when it is done; what earlier
+ * push or fetch stages under its own refs/ferryman/<push|fetch>/<uuid> and bundle, removed when it is done; what earlier
  * processes left goes before this process's first call stages anything.
  */
 const mirror = async (stateDir: string) => {
@@ -452,7 +452,7 @@ export async function pushViaMirror(input: {
   const url = await originUrl(input.socket, input.worktree);
   // Its own staged ref and bundle: two chats pushing at once never send each other's commits.
   const id = randomUUID();
-  const staged = `refs/caveman/push/${id}`;
+  const staged = `refs/ferryman/push/${id}`;
   const bundle = path.join(dir, `push-${id}.bundle`);
   try {
     const made = await toolsToFile(input.socket, input.worktree, ["git", "bundle", "create", "-", input.source], bundle);
@@ -479,7 +479,7 @@ export const githubCloneUrl = (url: string): string | undefined => {
  * What git's stderr says went wrong, as one clause for a person: its last `fatal:` line (else `remote:`), without the
  * URL it quotes (the proxy's, which means nothing to them) and past its first sentence. When the `fatal:` line only
  * names an HTTP status ("The requested URL returned error: 403"), the server's own `remote:` lines say why, whole:
- * Caveman's git proxy refuses that way (no GitHub access, a repository the GitHub App does not cover).
+ * Ferryman's git proxy refuses that way (no GitHub access, a repository the GitHub App does not cover).
  */
 export const gitSaid = (stderr: string): string | undefined => {
   const lines = stderr.split("\n").map((line) => line.trim());
@@ -530,7 +530,7 @@ export async function stageFetch(input: { stateDir: string; url: string; sources
   const dir = await mirror(input.stateDir);
   // Its own staged refs and bundle: two chats fetching at once never take each other's commits.
   const id = randomUUID();
-  const names = input.sources.map((source, i) => ({ source, staged: `refs/caveman/fetch/${id}${i === 0 ? "" : `-${i}`}` }));
+  const names = input.sources.map((source, i) => ({ source, staged: `refs/ferryman/fetch/${id}${i === 0 ? "" : `-${i}`}` }));
   const bundle = path.join(dir, `fetch-${id}.bundle`);
   const drop = async () => {
     fs.rmSync(bundle, { force: true });
@@ -657,7 +657,7 @@ export const fetchBundle = async (socket: string | undefined, cwd: string, ref: 
     const script = 'f=$(mktemp) && cat > "$f" && git fetch -q --force "$f" "$1:$1"; s=$?; rm -f "$f"; exit $s';
     return runBytes(socket, cwd, ["sh", "-c", script, "sh", ref], bytes);
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-wip-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-wip-"));
   try {
     const file = path.join(dir, "wip.bundle");
     fs.writeFileSync(file, bytes);
@@ -677,7 +677,7 @@ export const unbundle = async (socket: string | undefined, cwd: string, bytes: U
     const script = 'f=$(mktemp) && cat > "$f" && git bundle unbundle "$f" >/dev/null; s=$?; rm -f "$f"; exit $s';
     return runBytes(socket, cwd, ["sh", "-c", script, "sh"], bytes);
   }
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-checkpoints-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-checkpoints-"));
   try {
     const file = path.join(dir, "checkpoints.bundle");
     fs.writeFileSync(file, bytes);
@@ -687,7 +687,7 @@ export const unbundle = async (socket: string | undefined, cwd: string, bytes: U
   }
 };
 
-// ------------------------------------------------------ the Caveman engine's tools
+// ------------------------------------------------------ the Ferryman engine's tools
 
 interface BufferedRun {
   readonly stdout: Buffer;
@@ -727,13 +727,13 @@ const runBuffered = (
   });
 
 /**
- * The Caveman engine's execution backend on a Cloud computer (the SDK's ExecutionBackend):
+ * The Ferryman engine's execution backend on a Cloud computer (the SDK's ExecutionBackend):
  * shell commands, file reads and file writes all run in the tools container as its uid, so the
  * engine's tools never touch the runtime's Cloud key. Paths are the tools container's (the same
  * /workspace); what tools may reach is the containment.
  */
 export const toolsExecutionBackend = (socket: string) => ({
-  id: "caveman-cloud-tools",
+  id: "ferryman-cloud-tools",
   exec: async (request: {
     readonly command: string;
     readonly args: ReadonlyArray<string>;
@@ -765,11 +765,11 @@ export const toolsExecutionBackend = (socket: string) => ({
 });
 
 /**
- * The Caveman harness's commands on a Cloud computer (provider-caveman toolsEnv.ts): `argv` in tools as its uid, in
+ * The Ferryman harness's commands on a Cloud computer (provider-ferryman toolsEnv.ts): `argv` in tools as its uid, in
  * a process group of its own, its output as it is written. stop() ends the group, as an abort of a buffered call does.
  */
 export const toolsStream =
-  (socket: string): CavemanToolsStream =>
+  (socket: string): FerrymanToolsStream =>
   (request, io) => {
     const run = channelRun(socket, toolsRequest(socket, request.argv[0]!, request.argv.slice(1), request.cwd, { ...request.env }, {}), {
       stdout: io.stdout,

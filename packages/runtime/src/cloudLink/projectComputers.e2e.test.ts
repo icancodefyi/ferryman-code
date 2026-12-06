@@ -1,5 +1,5 @@
 // Real stack: project computers end to end, Cloud's half and the runtime's together (CONTRACT §6, SPEC §8). A REAL
-// local Caveman Cloud (control-api on Postgres, named by CAVEMAN_E2E_CLOUD_URL, SQL through CAVEMAN_E2E_PSQL) places
+// local Ferryman Cloud (control-api on Postgres, named by FERRYMAN_E2E_CLOUD_URL, SQL through FERRYMAN_E2E_PSQL) places
 // one person's chats of one repository on Cloud computers and makes cells when they are full; REAL runtime processes
 // (projectComputers.e2e.runtime.ts: the Claude Agent adapter on the stand-in CLI, no model) are those computers. The
 // test plays two parts Cloud has no hand in here: the person's client (POST workspaces, then workspace.create on the
@@ -9,8 +9,8 @@
 // rewritten URL, so no pull request can be opened unless the stack names a GitHub stand-in; what the lead hears of
 // it is recorded as it is.
 //
-// Run by Caveman Cloud's scripts/tests/cloud-computers-e2e.sh app-e2e (suite projectComputers), which sets the
-// switch and the person; the numbers go to CAVEMAN_E2E_RESULTS.
+// Run by Ferryman Cloud's scripts/tests/cloud-computers-e2e.sh app-e2e (suite projectComputers), which sets the
+// switch and the person; the numbers go to FERRYMAN_E2E_RESULTS.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createPublicKey, generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
 import * as fs from "node:fs";
@@ -34,7 +34,7 @@ import {
 } from "./moves.e2e.kit.ts";
 import { TOOLS_EXEC } from "./tools.ts";
 
-const ON = Boolean(process.env.CAVEMAN_E2E_PROJECT_COMPUTERS && CLOUD && PSQL);
+const ON = Boolean(process.env.FERRYMAN_E2E_PROJECT_COMPUTERS && CLOUD && PSQL);
 const RUNTIME = fileURLToPath(new URL("./projectComputers.e2e.runtime.ts", import.meta.url));
 const MODEL = "claude-sonnet-4-6";
 /** The default size's room (capacity.ts: 4 vCPU x 16 GiB), which each runtime here reports and Cloud places by. */
@@ -68,8 +68,8 @@ const results: Record<string, unknown> = {};
 
 afterAll(() => {
   for (const child of children.splice(0)) if (child.exitCode === null) child.kill("SIGKILL");
-  if (process.env.CAVEMAN_E2E_RESULTS && Object.keys(results).length > 0)
-    fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS, `${JSON.stringify(results, null, 1)}\n`);
+  if (process.env.FERRYMAN_E2E_RESULTS && Object.keys(results).length > 0)
+    fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS, `${JSON.stringify(results, null, 1)}\n`);
 });
 
 /** GitHub for this file: a bare repository per case, which git reaches in place of https://github.com/octocat/<name>. */
@@ -230,11 +230,11 @@ function computer(
         env: {
           ...process.env,
           ...gitEnv,
-          CAVEMAN_CLOUD_LINK_DIR: linkDir,
-          CAVEMAN_WORKSPACE_ROOT: root,
-          CAVEMAN_RUNTIME_TOOLS_ADDRESS: socket,
-          CAVEMAN_COMPUTER_CPUS: String(size.cpus),
-          CAVEMAN_COMPUTER_MEMORY_GIB: String(size.gib),
+          FERRYMAN_CLOUD_LINK_DIR: linkDir,
+          FERRYMAN_WORKSPACE_ROOT: root,
+          FERRYMAN_RUNTIME_TOOLS_ADDRESS: socket,
+          FERRYMAN_COMPUTER_CPUS: String(size.cpus),
+          FERRYMAN_COMPUTER_MEMORY_GIB: String(size.gib),
           PC_OUT: outFile,
           PC_CONTROL_TOKEN: controlToken,
           // Settings > Agents on every computer here: a lead runs the whole fan-out at once.
@@ -459,7 +459,7 @@ test.skipIf(!ON)(
     // ---- the integration: one branch, and what the lead hears of the pull request.
     const summary = () =>
       userTexts(leadEvents).find((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     await until(() => summary() !== undefined, 1_200_000);
     const resultMs = Date.now() - startAll;
@@ -479,7 +479,7 @@ test.skipIf(!ON)(
     );
     expect(
       userTexts(leadEvents).filter((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       ),
     ).toHaveLength(1);
     const leadGit = (...args: Array<string>) => git(leadComputer.root, ...args).trim();
@@ -518,7 +518,7 @@ test.skipIf(!ON)(
         repo.bare,
         "for-each-ref",
         "--format=%(refname)",
-        "refs/heads/caveman/builder-*",
+        "refs/heads/ferryman/builder-*",
       ],
       { encoding: "utf8" },
     )
@@ -526,7 +526,7 @@ test.skipIf(!ON)(
       .filter(Boolean);
     expect(pushed).toHaveLength(BUILDERS - here);
     expect(
-      pushed.some((ref) => ref.startsWith(`refs/heads/caveman/builder-${two(shared.never)}-`)),
+      pushed.some((ref) => ref.startsWith(`refs/heads/ferryman/builder-${two(shared.never)}-`)),
     ).toBe(true);
     // A builder on another computer said what its turns used, and the lead's tree counts it (never shown in a chat).
     const counted = await tree(leadComputer, lead);

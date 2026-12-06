@@ -3,7 +3,7 @@
 // of the answer arrives. The same step the founder's story measures on the real stack; here against the stand-in Cloud, a round trip away (FAR_MS), with a real Cloud computer's
 // runtime in this process and the stand-in Claude CLI (no model). The stand-in has no machine to boot: its "computer"
 // is the runtime starting, so what this measures is the runtime's own part (its start-up, its link, the start it
-// takes from Cloud's queue, the first turn), not a VM's. Printed, and written to CAVEMAN_NEW_CHAT_RESULTS when set.
+// takes from Cloud's queue, the first turn), not a VM's. Printed, and written to FERRYMAN_NEW_CHAT_RESULTS when set.
 import * as fs from "node:fs";
 import * as os from "node:os";
 
@@ -14,8 +14,8 @@ import { makeRepo, MODEL, tempRoot } from "../session-protocol/testHarness.ts";
 import { builderKit, type TestCloud } from "./builders.kit.ts";
 import { startTestCloud } from "./testCloud.ts";
 
-/** A round trip to Cloud (CAVEMAN_NEW_CHAT_FAR_MS, 25): each request to the stand-in waits that long before it is looked at. */
-const FAR_MS = Number(process.env.CAVEMAN_NEW_CHAT_FAR_MS ?? 25);
+/** A round trip to Cloud (FERRYMAN_NEW_CHAT_FAR_MS, 25): each request to the stand-in waits that long before it is looked at. */
+const FAR_MS = Number(process.env.FERRYMAN_NEW_CHAT_FAR_MS ?? 25);
 /** From Send to the first token, the runtime's start-up included (it starts after Send here): judged up to MAX_LOAD per core. */
 const FIRST_TOKEN_BUDGET_MS = 20_000;
 const MAX_LOAD = 3.5;
@@ -147,8 +147,8 @@ test.skipIf(process.platform === "win32")(
       cpus: os.cpus().length,
     };
     console.log(`new chat timing: ${JSON.stringify(result)}`);
-    if (process.env.CAVEMAN_NEW_CHAT_RESULTS)
-      fs.appendFileSync(process.env.CAVEMAN_NEW_CHAT_RESULTS, `${JSON.stringify(result)}\n`);
+    if (process.env.FERRYMAN_NEW_CHAT_RESULTS)
+      fs.appendFileSync(process.env.FERRYMAN_NEW_CHAT_RESULTS, `${JSON.stringify(result)}\n`);
     // In order: placed before the runtime linked, linked before the chat's first event, that before the first token.
     expect(result.placed_ms).toBeLessThanOrEqual(result.linked_ms);
     expect(result.first_event_ms).toBeLessThanOrEqual(result.first_token_ms);

@@ -67,7 +67,7 @@ export const makeCursorTextGeneration = Effect.fn("makeCursorTextGeneration")(fu
       if (!cursorSettings.enabled) {
         return yield* new TextGenerationError({
           operation,
-          detail: "Cursor is disabled in Caveman Code settings.",
+          detail: "Cursor is disabled in Ferryman Code settings.",
         });
       }
 

@@ -1,9 +1,9 @@
 // The developer overlay for S14's latency budgets: this device's rolling p50/p95 per path and per way it went. Off by
-// default; ⌃⌥⇧L (or localStorage caveman.latencyOverlay = "1") shows it. Durations only, measured on this device.
+// default; ⌃⌥⇧L (or localStorage ferryman.latencyOverlay = "1") shows it. Durations only, measured on this device.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { latency, type LatencyPath, type LatencyStat, type LatencyVia } from "../state/sync/latency.ts";
 
-const KEY = "caveman.latencyOverlay";
+const KEY = "ferryman.latencyOverlay";
 const subscribe = (listener: () => void) => latency.subscribe(listener);
 const PATH: Record<LatencyPath, string> = { event: "Event, commit to here", send: "Send to accepted", open: "Open to first content", status: "Status, runtime to here" };
 

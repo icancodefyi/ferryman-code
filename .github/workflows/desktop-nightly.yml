@@ -62,7 +62,7 @@ jobs:
         run: |
           VERSION="$(node apps/desktop/scripts/nightly-version.mjs "$RUN")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "## Caveman Code $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Ferryman Code $VERSION" >> "$GITHUB_STEP_SUMMARY"
       - name: Notes from the commits
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -150,14 +150,14 @@ jobs:
       - name: Package, sign, notarize
         if: needs.plan.outputs.publish == 'true'
         env:
-          CAVEMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
+          FERRYMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
           # Crash reports (docs/): the DSN, public, is baked into the app; the token uploads its
           # source maps to that Sentry project. Unset, the build reports nothing.
-          CAVEMAN_CRASH_DSN: ${{ vars.CAVEMAN_CRASH_DSN }}
+          FERRYMAN_CRASH_DSN: ${{ vars.FERRYMAN_CRASH_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
-          CAVEMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
+          FERRYMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
           CSC_LINK: ${{ runner.temp }}/developer-id.p12
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
           APPLE_API_KEY: ${{ runner.temp }}/notary.p8
@@ -167,8 +167,8 @@ jobs:
       - name: Package (ad-hoc, not published)
         if: needs.plan.outputs.publish != 'true'
         env:
-          CAVEMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
-          CAVEMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
+          FERRYMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
+          FERRYMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
         run: node apps/desktop/scripts/package.mjs
       - name: Smoke the packaged app
         run: node apps/desktop/scripts/smoke-test.mjs --packaged
@@ -211,14 +211,14 @@ jobs:
           path: ${{ runner.temp }}/notes
       - name: Package and sign
         env:
-          CAVEMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
+          FERRYMAN_APP_VERSION: ${{ needs.plan.outputs.version }}
           # Crash reports (docs/): the DSN, public, is baked into the app; the token uploads its
           # source maps to that Sentry project. Unset, the build reports nothing.
-          CAVEMAN_CRASH_DSN: ${{ vars.CAVEMAN_CRASH_DSN }}
+          FERRYMAN_CRASH_DSN: ${{ vars.FERRYMAN_CRASH_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
-          CAVEMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
+          FERRYMAN_RELEASE_NOTES_FILE: ${{ runner.temp }}/notes/nightly-notes.md
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
@@ -270,11 +270,11 @@ jobs:
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || { echo "::error::$VERSION is not a nightly version"; exit 1; }
           s3() { aws s3 --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" "$@"; }
-          bucket=s3://caveman-downloads/code/nightly/mac
-          winbucket=s3://caveman-downloads/code/nightly/win
+          bucket=s3://ferryman-downloads/code/nightly/mac
+          winbucket=s3://ferryman-downloads/code/nightly/win
           # The feed never goes back: refuse a version that is not above the one it serves.
           # Only a missing feed reads as none: any other error stops, so a failed read never moves it back.
-          if head=$(aws s3api head-object --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --bucket caveman-downloads --key code/nightly/mac/latest-mac.yml 2>&1); then
+          if head=$(aws s3api head-object --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --bucket ferryman-downloads --key code/nightly/mac/latest-mac.yml 2>&1); then
             s3 cp "$bucket/latest-mac.yml" current-mac.yml
             current="current-mac.yml"
           elif grep -qE '\(404\)|Not Found|NoSuchKey' <<< "$head"; then
@@ -288,14 +288,14 @@ jobs:
             s3 cp "$file" "$bucket/${file##*/}" --cache-control "public, max-age=31536000, immutable"
           done
           for arch in arm64 x64; do
-            s3 cp "$bucket/Caveman-Code-$VERSION-$arch.dmg" "$bucket/Caveman-Code-$arch.dmg" \
+            s3 cp "$bucket/Ferryman-Code-$VERSION-$arch.dmg" "$bucket/Ferryman-Code-$arch.dmg" \
               --metadata-directive REPLACE --content-type application/x-apple-diskimage --cache-control "public, max-age=300"
           done
           if [ -d artifacts/nightly-win-x64 ]; then
             for file in artifacts/nightly-win-x64/*.exe artifacts/nightly-win-x64/*.blockmap; do
               s3 cp "$file" "$winbucket/${file##*/}" --cache-control "public, max-age=31536000, immutable"
             done
-            s3 cp "$winbucket/Caveman-Code-Setup-$VERSION-x64.exe" "$winbucket/Caveman-Code-Setup-x64.exe" \
+            s3 cp "$winbucket/Ferryman-Code-Setup-$VERSION-x64.exe" "$winbucket/Ferryman-Code-Setup-x64.exe" \
               --metadata-directive REPLACE --content-type application/vnd.microsoft.portable-executable --cache-control "public, max-age=300"
           fi
           # Last: installed apps on Nightly act on these.
@@ -308,7 +308,7 @@ jobs:
 
   # ADEMark's cold start, memory at rest and idle CPU (A1, A5, A6) on the nightly arm64 build, beside the build so it
   # holds no signing secret (apps/desktop/scripts/ademark/README.md). Report only for now: budgets.json still holds
-  # placeholders, and the first runs here give Caveman Code's own numbers to set them from. Then add --check, and a
+  # placeholders, and the first runs here give Ferryman Code's own numbers to set them from. Then add --check, and a
   # regression fails the nightly. A1 is a time, so --check holds it only on budgets.json `machine`.
   ademark:
     name: ADEMark A1, A5, A6 (arm64)
@@ -336,9 +336,9 @@ jobs:
         run: |
           zip=$(ls "$RUNNER_TEMP"/nightly/*arm64*.zip | head -1)
           ditto -x -k "$zip" "$RUNNER_TEMP/app"
-          test -x "$RUNNER_TEMP/app/Caveman Code.app/Contents/MacOS/Caveman Code"
+          test -x "$RUNNER_TEMP/app/Ferryman Code.app/Contents/MacOS/Ferryman Code"
       - name: ADEMark
-        run: node apps/desktop/scripts/ademark/run.ts --tests A1,A5 --app "$RUNNER_TEMP/app/Caveman Code.app" --out "$RUNNER_TEMP/ademark/results.json"
+        run: node apps/desktop/scripts/ademark/run.ts --tests A1,A5 --app "$RUNNER_TEMP/app/Ferryman Code.app" --out "$RUNNER_TEMP/ademark/results.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

@@ -13,7 +13,7 @@ export interface DraftStorage {
 
 type Stored = { readonly text: string; readonly refs: ReadonlyArray<Omit<ThreadRef, "id">>; readonly at: number };
 
-export const DRAFTS_KEY = "caveman.composer.drafts.v1";
+export const DRAFTS_KEY = "ferryman.composer.drafts.v1";
 /** Boxes kept, newest first; the oldest go. */
 const MAX_DRAFTS = 50;
 /** A draft longer than this is kept in memory only (a pasted log is not worth a full localStorage). */

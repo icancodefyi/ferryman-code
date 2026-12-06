@@ -11,14 +11,14 @@ import * as Effect from "effect/Effect";
  */
 type Usage = Extract<SessionEvent, { type: "usage" }>["payload"];
 
-export class CavemanRewriter extends Context.Reference<
+export class FerrymanRewriter extends Context.Reference<
   /** The rewritten text, and the call's usage (recorded as a runtime-level spend row). */
   { readonly rewrite: (text: string) => Effect.Effect<{ readonly text: string; readonly usage?: Usage | undefined }, Error> } | undefined
->("caveman/session-protocol/CavemanRewriter", { defaultValue: () => undefined }) {}
+>("ferryman/session-protocol/FerrymanRewriter", { defaultValue: () => undefined }) {}
 
 /**
  * Writes a SKILL.md from a session transcript (skill.record). Tests and other
- * embedders provide one; without it the runtime asks the Caveman engine with
+ * embedders provide one; without it the runtime asks the Ferryman engine with
  * the user's stored key, and without a key the method answers engine_unavailable.
  */
 export class SkillWriter extends Context.Reference<
@@ -30,4 +30,4 @@ export class SkillWriter extends Context.Reference<
       >;
     }
   | undefined
->("caveman/session-protocol/SkillWriter", { defaultValue: () => undefined }) {}
+>("ferryman/session-protocol/SkillWriter", { defaultValue: () => undefined }) {}

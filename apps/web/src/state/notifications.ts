@@ -104,7 +104,7 @@ export function post(notices: ReadonlyArray<PostedNotice>, shown: Map<string, No
       n.addEventListener("click", () => {
         n.close();
         // The desktop window may be closed (hidden): only the shell can bring it back.
-        window.cavemanDesktop?.showWindow?.();
+        window.ferrymanDesktop?.showWindow?.();
         window.focus();
         open(notice.path);
       });
@@ -112,7 +112,7 @@ export function post(notices: ReadonlyArray<PostedNotice>, shown: Map<string, No
       // Some browsers expose Notification but refuse to show one.
     }
   }
-  if (shown.size !== count) window.cavemanDesktop?.setBadge?.(shown.size);
+  if (shown.size !== count) window.ferrymanDesktop?.setBadge?.(shown.size);
 }
 
 /** Posts what changed in the chats while the app is away, one notice per chat; clicking one opens its session. */
@@ -280,8 +280,8 @@ export function chiefNotices(
   return { notices, heard: { replies, waiting } };
 }
 
-/** The tab's (and window's) title: "(2) Relay" while two wait on you, so a background tab says so. */
-export function titleFor(needsYou: number, base = "Relay"): string {
+/** The tab's (and window's) title: "(2) Ferryman" while two wait on you, so a background tab says so. */
+export function titleFor(needsYou: number, base = "Ferryman"): string {
   return needsYou > 0 ? `(${needsYou}) ${base}` : base;
 }
 
@@ -388,7 +388,7 @@ export function useNeedsYouTitle(): void {
 export function clearNotices(shown: Map<string, Notification>): void {
   for (const n of shown.values()) n.close();
   shown.clear();
-  window.cavemanDesktop?.setBadge?.(0);
+  window.ferrymanDesktop?.setBadge?.(0);
 }
 
 /**
@@ -421,7 +421,7 @@ function useChiefsNow(): ChiefsNow {
 /** When the person last left a Chief's conversation in this browser (routes/Chief.tsx keeps it): what came before, they saw. */
 function chiefReadAt(chiefId: string): string | null {
   try {
-    return localStorage.getItem(`caveman.chief.read.${chiefId}`);
+    return localStorage.getItem(`ferryman.chief.read.${chiefId}`);
   } catch {
     return null;
   }

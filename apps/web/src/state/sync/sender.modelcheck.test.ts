@@ -240,7 +240,7 @@ const senderSpec = (options: Options): AsyncSpec<Sending, object> => ({
             );
         }),
       );
-    // Cloud's queue hands a chat's calls over first in, first out (Caveman Cloud's mailbox; assumed here), and the
+    // Cloud's queue hands a chat's calls over first in, first out (Ferryman Cloud's mailbox; assumed here), and the
     // runtime takes the next only once it posted the last one's result (cloudLink/calls.ts).
     const running = s.delivered.find((id) => !s.finished.includes(id));
     if (running !== undefined)

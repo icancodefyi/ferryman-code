@@ -338,7 +338,7 @@ function AddMarketplaceDialog({
       setBusy(false);
     }
   };
-  const pick = window.cavemanDesktop?.pickFolder;
+  const pick = window.ferrymanDesktop?.pickFolder;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">

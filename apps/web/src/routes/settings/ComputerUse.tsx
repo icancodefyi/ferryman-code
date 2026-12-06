@@ -39,7 +39,7 @@ export function ComputerUseSettings() {
   if (!access.supported) {
     return (
       <SettingsCard>
-        <SettingRow label="Computer use runs on a Mac" description={access.reason ?? "Open Relay on a Mac to let agents use its apps."} />
+        <SettingRow label="Computer use runs on a Mac" description={access.reason ?? "Open Ferryman on a Mac to let agents use its apps."} />
       </SettingsCard>
     );
   }
@@ -64,7 +64,7 @@ export function ComputerUseSettings() {
             <div className="flex items-center gap-2">
               {awaitsReopen && reopen ? (
                 <Button variant="secondary" onClick={reopen}>
-                  Reopen Relay
+                  Reopen Ferryman
                 </Button>
               ) : guided ? (
                 <Button variant="ghost" onClick={added}>
@@ -84,7 +84,7 @@ export function ComputerUseSettings() {
           </SettingRow>
         ))}
         {guideError ? <SettingRow label="System Settings didn't open" description={<span className="text-destructive">{guideError}</span>} /> : null}
-        {awaitsReopen ? <SettingRow label="Screen Recording is waiting on a reopen" description="macOS turns it on once Relay reopens. Agents keep using apps meanwhile, without screenshots." /> : null}
+        {awaitsReopen ? <SettingRow label="Screen Recording is waiting on a reopen" description="macOS turns it on once Ferryman reopens. Agents keep using apps meanwhile, without screenshots." /> : null}
       </SettingsCard>
       <SettingsCard title="Always allowed">
         {apps.length === 0 ? (

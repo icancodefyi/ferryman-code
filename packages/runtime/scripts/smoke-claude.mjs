@@ -189,15 +189,15 @@ const preToolUse = async (toolName, toolInput, toolUseId = `toolu_${randomUUID()
   return true;
 };
 const reply = async (prompt) => {
-  // Only the person's own words hold: a note the runtime wrote ("[Caveman Code] ...") that quotes them does not.
+  // Only the person's own words hold: a note the runtime wrote ("[Ferryman Code] ...") that quotes them does not.
   // A line of its own, "hold: <ms>", holds whatever comes before it (a builder's brief after the runtime's boot note).
-  const holdFor = (prompt.startsWith("[Caveman Code]") ? null : /\bhold (\d+)\b/.exec(prompt)) ?? /^hold:\s*(\d+)\s*$/m.exec(prompt);
+  const holdFor = (prompt.startsWith("[Ferryman Code]") ? null : /\bhold (\d+)\b/.exec(prompt)) ?? /^hold:\s*(\d+)\s*$/m.exec(prompt);
   const retrieveStatus = /retrieve-status:(\S+)/.exec(prompt)?.[1];
   if (!initialized || retrieveStatus !== undefined) {
     initialized = true;
     write({
       type: "system", subtype: "init", session_id: sessionId, uuid: randomUUID(), cwd: process.cwd(), model,
-      tools: [], mcp_servers: retrieveStatus === undefined ? [] : [{ name: "caveman", status: retrieveStatus, source: "dynamic" }], permissionMode: arg("--permission-mode") ?? "default", slash_commands: [],
+      tools: [], mcp_servers: retrieveStatus === undefined ? [] : [{ name: "ferryman", status: retrieveStatus, source: "dynamic" }], permissionMode: arg("--permission-mode") ?? "default", slash_commands: [],
       apiKeySource: "none", claude_code_version: VERSION, output_style: "default", agents: [], skills: [], plugins: [],
     });
   }
@@ -416,7 +416,7 @@ const reply = async (prompt) => {
   // Context put before the person's message (a handoff, what ran on another computer): the verbs read their message.
   const own = prompt.lastIndexOf("\nUser message:\n");
   const asked = own < 0 ? prompt : prompt.slice(own + "\nUser message:\n".length);
-  // The person's own prompts: notes the runtime wrote ("[Caveman Code] ...") are left out.
+  // The person's own prompts: notes the runtime wrote ("[Ferryman Code] ...") are left out.
   if (asked.startsWith("history?")) prompt = `history: ${earlier.filter((p) => !p.startsWith("[")).map((p) => p.replace(/\s+/g, " ")).join(" | ")}`;
   if (prompt.startsWith("effort?")) prompt = `effort=${effort ?? "none"}`;
   const limited = /^limit:\s*(\d+)/m.exec(asked);
@@ -478,9 +478,9 @@ const reply = async (prompt) => {
   // What a Bash command gets from the workspace: claude runs CLAUDE_ENV_FILE in the command's
   // shell first. The CLI's own environment must not carry the workspace's variables.
   if (prompt.startsWith("env?")) {
-    const bash = execFileSync("/bin/sh", ["-c", '[ -n "$CLAUDE_ENV_FILE" ] && . "$CLAUDE_ENV_FILE"; echo "port=${CAVEMAN_PORT_WEB:-unset} env=${SMOKE_ENV:-unset}"'], { encoding: "utf8" }).trim();
-    // Nor the runtime's own variables (the smoke starts the runtime with CAVEMAN_CODE_HOME).
-    prompt = `${bash} cli=${process.env.CAVEMAN_PORT_WEB ?? process.env.SMOKE_ENV ?? "unset"} runtime=${process.env.CAVEMAN_CODE_HOME === undefined ? "unset" : "leaked"}`;
+    const bash = execFileSync("/bin/sh", ["-c", '[ -n "$CLAUDE_ENV_FILE" ] && . "$CLAUDE_ENV_FILE"; echo "port=${FERRYMAN_PORT_WEB:-unset} env=${SMOKE_ENV:-unset}"'], { encoding: "utf8" }).trim();
+    // Nor the runtime's own variables (the smoke starts the runtime with FERRYMAN_CODE_HOME).
+    prompt = `${bash} cli=${process.env.FERRYMAN_PORT_WEB ?? process.env.SMOKE_ENV ?? "unset"} runtime=${process.env.FERRYMAN_CODE_HOME === undefined ? "unset" : "leaked"}`;
   }
   // "hold <ms>" anywhere in what was asked: the answer comes that much later, after any tool ran (a turn caught mid-way); a stop ends it.
   if (holdFor) {
@@ -501,7 +501,7 @@ const reply = async (prompt) => {
   const shaped = /chief-shape:[ \t]*([^\n]*)/.exec(asked);
   if (shaped) return chiefShape(shaped[1].trim() || "I'm the Chief. I coordinate your work.");
   const cut = /steer-cut:[ \t]*([^\n]*)/.exec(asked);
-  if (cut) return cutOff(cut[1].trim() || "I'm the Chief for your Caveman Code setup. You type notes to");
+  if (cut) return cutOff(cut[1].trim() || "I'm the Chief for your Ferryman Code setup. You type notes to");
   const text = said ? prompt : `smoke ok: ${skill ? `skill=${skill[1]} ` : ""}${prompt.replace(/^slow(?: \d+)?:\s*/, "")}`;
   const answer = {
     type: "assistant", session_id: sessionId, uuid: randomUUID(), parent_tool_use_id: null,

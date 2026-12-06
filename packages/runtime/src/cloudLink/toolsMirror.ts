@@ -98,7 +98,7 @@ export async function forTools(socket: string, server: Extract<PluginMcpServer, 
     if (i !== launcher + 1) return arg;
     const policy = JSON.parse(arg) as Record<string, unknown>;
     const keep = (list: unknown) => (Array.isArray(list) ? list.filter((p) => typeof p === "string" && !states.some((s) => p === s || p.startsWith(`${s}${path.sep}`))) : list);
-    return JSON.stringify({ ...policy, deny: keep(policy.deny), read: keep(policy.read), ...(policy.cache === undefined ? {} : { cache: path.posix.join(home, ".cache", "caveman-plugins") }) });
+    return JSON.stringify({ ...policy, deny: keep(policy.deny), read: keep(policy.read), ...(policy.cache === undefined ? {} : { cache: path.posix.join(home, ".cache", "ferryman-plugins") }) });
   });
   return { ...server, args };
 }
@@ -117,7 +117,7 @@ export async function pluginDirsForTools(socket: string, dirs: ReadonlyArray<str
       if (state === undefined || rest[0] !== "plugins" || rest[1] !== "claude" || rest.length < 3) return dir;
       const root = path.join(state, ...rest.slice(0, 3));
       if (await mountedReadOnly(socket, root)) return dir;
-      const target = path.posix.join(await toolsHome(socket), ".caveman", ...rest.slice(0, 3));
+      const target = path.posix.join(await toolsHome(socket), ".ferryman", ...rest.slice(0, 3));
       await copyDir(socket, root, target);
       return dir.split(root).join(target);
     }),

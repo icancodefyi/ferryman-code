@@ -53,10 +53,10 @@ const chat = (id: string, over: Partial<Workspace> = {}) =>
     session_id: `s_${id}`,
     title: `Chat ${id}`,
     status: "idle",
-    engine: "caveman",
+    engine: "ferryman",
     repo: { path: "/Users/me/acme/api" },
     base_ref: "main",
-    branch: "caveman/rename",
+    branch: "ferryman/rename",
     project_id: "p1",
     created_at: "2026-11-06T10:00:00Z",
     updated_at: "2026-11-06T10:00:00Z",
@@ -69,7 +69,7 @@ const WEB_CHECKOUT = {
   repo: { url: "https://github.com/acme/web.git" },
   repository: link("acme/web"),
   base_ref: "main",
-  branch: "caveman/rename",
+  branch: "ferryman/rename",
   pull_request: pr(57, "draft"),
 };
 const IN_TWO = chat("T", { source: "api", pull_request: pr(128), checkouts: [WEB_CHECKOUT] });
@@ -135,7 +135,7 @@ async function mountPane(workspace: Workspace, refusal?: string) {
     raw: new Map([[workspace.id, workspace]]),
     projects: [several, solo],
     engines: [
-      { id: "caveman", label: "Caveman", auth: { state: "api_key" }, capabilities: {}, models: [] },
+      { id: "ferryman", label: "Ferryman", auth: { state: "api_key" }, capabilities: {}, models: [] },
     ],
     settings: null,
     refresh: async () => undefined,

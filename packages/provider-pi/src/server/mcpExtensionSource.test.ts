@@ -8,7 +8,7 @@ import * as NodeModule from "node:module";
 import * as NodeVM from "node:vm";
 import { assert, describe, expect, it } from "@effect/vitest";
 
-import { PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
+import { PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
 import { loadMcpBridge } from "./mcpBridge.testkit.ts";
 
 type RequestHook = (
@@ -33,12 +33,12 @@ async function loadHooks(
 ) {
   const handlers = new Map<string, unknown>();
   const source = NodeModule.stripTypeScriptTypes(
-    PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
+    PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
       "export default async function",
       "async function",
     ),
   );
-  await NodeVM.runInNewContext(`${source}\ncavemanMcpExtension(pi)`, {
+  await NodeVM.runInNewContext(`${source}\nferrymanMcpExtension(pi)`, {
     process: { env: {}, argv },
     NodeFSP,
     NodePath,
@@ -63,7 +63,7 @@ describe("Pi orchestration prompt section", () => {
     assert.include(sections.caveman_code_orchestration, "orchestrator_capabilities");
     assert.include(sections.caveman_code_orchestration, "link_pull_request");
     assert.equal(event.systemPrompt, "base");
-    assert.include(bridge.getActiveTools(), "mcp__caveman-code__preview_snapshot");
+    assert.include(bridge.getActiveTools(), "mcp__ferryman-code__preview_snapshot");
 
     const guidance = sections.caveman_code_orchestration!;
     assert.isUndefined(await hook(event, ctx));
@@ -138,7 +138,7 @@ describe("Pi MCP tool results", () => {
     ] as const;
     const result = { content, structuredContent: { count: 2 }, _meta: { private: true } };
     const bridge = await loadMcpBridge({ modern: true, result });
-    const tool = bridge.tools.find((tool) => tool.name === "mcp__caveman-code__preview_snapshot")!;
+    const tool = bridge.tools.find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot")!;
     const output = await tool.execute("snapshot", {});
     assert.deepEqual(output.content, [
       content[0],
@@ -209,11 +209,11 @@ describe("Pi MCP tool exposure", () => {
       );
       assert.isTrue(
         bridge.tools
-          .filter((tool) => tool.name.startsWith("mcp__caveman-code__"))
+          .filter((tool) => tool.name.startsWith("mcp__ferryman-code__"))
           .every((tool) => bridge.getActiveTools().includes(tool.name)),
       );
       const result = await bridge.tools
-        .find((tool) => tool.name === "mcp__caveman-code__preview_snapshot")!
+        .find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot")!
         .execute("gateway-call", {});
       assert.equal(result.content[0]?.text, "browser snapshot");
       assert.equal(bridge.tools.filter((tool) => tool.exposure === "hidden").length, 4);
@@ -237,10 +237,10 @@ describe("Pi MCP tool exposure", () => {
         .filter((tool) => tool.exposure !== "hidden")
         .map((tool) => [tool.name, tool.exposure]),
       [
-        ["mcp__caveman-code__orchestrator_capabilities", "direct"],
-        ["mcp__caveman-code__delegate_task", "direct"],
-        ["mcp__caveman-code__task_status", "direct"],
-        ["mcp__caveman-code__preview_snapshot", "deferred"],
+        ["mcp__ferryman-code__orchestrator_capabilities", "direct"],
+        ["mcp__ferryman-code__delegate_task", "direct"],
+        ["mcp__ferryman-code__task_status", "direct"],
+        ["mcp__ferryman-code__preview_snapshot", "deferred"],
       ],
     );
     assert.deepEqual(
@@ -253,7 +253,7 @@ describe("Pi MCP tool exposure", () => {
       ],
     );
     const result = await bridge.tools
-      .find((tool) => tool.name === "mcp__caveman-code__preview_snapshot")!
+      .find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot")!
       .execute("call-1", { depth: 2 });
     assert.equal(result.content[0]?.text, "browser snapshot");
     assert.equal(bridge.requests.at(-1)?.method, "tools/call");
@@ -263,27 +263,27 @@ describe("Pi MCP tool exposure", () => {
     const bridge = await loadMcpBridge({
       modern: true,
       toolSearchAvailable: true,
-      allowsTool: (name) => name !== "mcp__caveman-code__delegate_task",
+      allowsTool: (name) => name !== "mcp__ferryman-code__delegate_task",
     });
     const event = { systemPrompt: "" };
     await bridge.handlers.get("session_start")!(event, discoveryContext);
     const gatewayContext = { model: { api: "openai-completions" }, ui: { notify: assert.fail } };
     await bridge.handlers.get("model_select")!(event, gatewayContext);
-    bridge.restoreActiveTools(["read", "mcp__caveman-code__task_status"]);
+    bridge.restoreActiveTools(["read", "mcp__ferryman-code__task_status"]);
     await bridge.handlers.get("session_tree")!(event, gatewayContext);
     assert.deepEqual(bridge.getActiveTools(), [
       "read",
-      "mcp__caveman-code__task_status",
+      "mcp__ferryman-code__task_status",
       "tool_search",
-      "mcp__caveman-code__orchestrator_capabilities",
-      "mcp__caveman-code__preview_snapshot",
+      "mcp__ferryman-code__orchestrator_capabilities",
+      "mcp__ferryman-code__preview_snapshot",
     ]);
     await bridge.handlers.get("model_select")!(event, discoveryContext);
     assert.equal(
-      bridge.tools.find((tool) => tool.name === "mcp__caveman-code__preview_snapshot")?.exposure,
+      bridge.tools.find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot")?.exposure,
       "deferred",
     );
-    assert.include(bridge.getActiveTools(), "mcp__caveman-code__preview_snapshot");
+    assert.include(bridge.getActiveTools(), "mcp__ferryman-code__preview_snapshot");
   });
 
   it.each(["legacy Pi", "disabled tool search"])(
@@ -304,7 +304,7 @@ describe("Pi MCP tool exposure", () => {
           .filter((tool) => tool.exposure !== "hidden")
           .every((tool) => tool.exposure === undefined || tool.exposure === "direct"),
       );
-      const tool = bridge.tools.find((tool) => tool.name === "mcp__caveman-code__preview_snapshot");
+      const tool = bridge.tools.find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot");
       assert.isDefined(tool);
       const controller = new AbortController();
       const result = await tool!.execute("call-1", { depth: 2 }, controller.signal);
@@ -328,12 +328,12 @@ describe("Pi MCP tool exposure", () => {
       modern: true,
       toolSearchAvailable: true,
       allowsTool: (name) =>
-        name === "read" || name === "tool_search" || name.startsWith("mcp__caveman-code__"),
+        name === "read" || name === "tool_search" || name.startsWith("mcp__ferryman-code__"),
     });
     await bridge.handlers.get("session_start")!({ systemPrompt: "" }, discoveryContext);
     assert.equal(bridge.tools.length, 4);
     assert.equal(bridge.tools.filter((tool) => tool.exposure === "direct").length, 3);
-    const tool = bridge.tools.find((tool) => tool.name === "mcp__caveman-code__preview_snapshot");
+    const tool = bridge.tools.find((tool) => tool.name === "mcp__ferryman-code__preview_snapshot");
     assert.isDefined(tool);
     assert.equal((await tool!.execute("selected", {})).content[0]?.text, "browser snapshot");
   });
@@ -345,21 +345,21 @@ describe("Pi MCP tool exposure", () => {
         modern: true,
         toolSearchAvailable: true,
         allowsTool: (name) =>
-          name !== "mcp__caveman-code__delegate_task" && (!excludeSearch || name !== "tool_search"),
+          name !== "mcp__ferryman-code__delegate_task" && (!excludeSearch || name !== "tool_search"),
       });
       await bridge.handlers.get("session_start")!({ systemPrompt: "" }, discoveryContext);
       bridge.restoreActiveTools([
         "read",
-        "mcp__caveman-code__task_status",
-        "mcp__caveman-code__preview_snapshot",
+        "mcp__ferryman-code__task_status",
+        "mcp__ferryman-code__preview_snapshot",
       ]);
       const tree = bridge.handlers.get("session_tree");
       assert.isDefined(tree);
       await tree!({ systemPrompt: "" }, discoveryContext);
       assert.deepEqual(bridge.getActiveTools(), [
         "read",
-        "mcp__caveman-code__task_status",
-        "mcp__caveman-code__preview_snapshot",
+        "mcp__ferryman-code__task_status",
+        "mcp__ferryman-code__preview_snapshot",
         ...(!excludeSearch ? ["tool_search"] : []),
       ]);
       assert.isFalse(
@@ -415,7 +415,7 @@ describe("Pi tool discovery permissions", () => {
           },
         },
       };
-      for (const prefix of ["mcp__caveman-code__", "mcp__caveman_code__"]) {
+      for (const prefix of ["mcp__ferryman-code__", "mcp__caveman_code__"]) {
         assert.isUndefined(
           await hook({ toolName: prefix + "orchestrator_capabilities", input: {} }, ctx),
         );
@@ -431,7 +431,7 @@ describe("Pi tool discovery permissions", () => {
       assert.equal(confirmations.length, 4);
       bridge.setBridgeSourcePath("/user/extensions/replacement.ts");
       assert.equal(
-        (await hook({ toolName: "mcp__caveman-code__orchestrator_capabilities", input: {} }, ctx))
+        (await hook({ toolName: "mcp__ferryman-code__orchestrator_capabilities", input: {} }, ctx))
           ?.block,
         true,
       );
@@ -460,13 +460,13 @@ describe("Pi tool discovery permissions", () => {
     let toolCall: ToolCallHook | undefined;
     let searchPath = "builtin:tool-search";
     const source = NodeModule.stripTypeScriptTypes(
-      PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
+      PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
         "export default async function",
         "async function",
       ),
     );
-    await NodeVM.runInNewContext(`${source}\ncavemanMcpExtension(pi)`, {
-      process: { env: { CAVEMAN_CODE_PI_RUNTIME_MODE: "approval-required" } },
+    await NodeVM.runInNewContext(`${source}\nferrymanMcpExtension(pi)`, {
+      process: { env: { FERRYMAN_CODE_PI_RUNTIME_MODE: "approval-required" } },
       pi: {
         on: (name: string, handler: ToolCallHook) => {
           if (name === "tool_call") toolCall = handler;
@@ -492,11 +492,11 @@ describe("Pi tool discovery permissions", () => {
     );
     assert.equal(confirmations.length, 0);
     const result = await toolCall!(
-      { toolName: "mcp__caveman-code__preview_snapshot", input: {} },
+      { toolName: "mcp__ferryman-code__preview_snapshot", input: {} },
       ctx,
     );
     assert.equal(result?.block, true);
-    assert.deepEqual(confirmations, ["Allow mcp__caveman-code__preview_snapshot?"]);
+    assert.deepEqual(confirmations, ["Allow mcp__ferryman-code__preview_snapshot?"]);
 
     searchPath = "/extensions/custom-search.ts";
     const replaced = await toolCall!({ toolName: "tool_search", input: {} }, ctx);
@@ -508,12 +508,12 @@ describe("Pi tool discovery permissions", () => {
 async function loadRequestHook(): Promise<RequestHook> {
   const handlers = new Map<string, RequestHook>();
   const source = NodeModule.stripTypeScriptTypes(
-    PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
+    PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
       "export default async function",
       "async function",
     ),
   );
-  await NodeVM.runInNewContext(`${source}\ncavemanMcpExtension(pi)`, {
+  await NodeVM.runInNewContext(`${source}\nferrymanMcpExtension(pi)`, {
     process: { env: {} },
     pi: { on: (name: string, handler: RequestHook) => handlers.set(name, handler) },
   });
@@ -661,10 +661,10 @@ describe("Pi MCP bearer", () => {
   // Calls still carry it: "keeps tool execution available" checks the Authorization header.
   it("leaves Pi's environment once read, so a process Pi spawns never sees it", async () => {
     const bridge = await loadMcpBridge();
-    expect(bridge.env.CAVEMAN_CODE_MCP_BEARER_TOKEN).toBeUndefined();
+    expect(bridge.env.FERRYMAN_CODE_MCP_BEARER_TOKEN).toBeUndefined();
     const seen = NodeChildProcess.execFileSync(
       process.execPath,
-      ["-e", "process.stdout.write(process.env.CAVEMAN_CODE_MCP_BEARER_TOKEN ?? 'none')"],
+      ["-e", "process.stdout.write(process.env.FERRYMAN_CODE_MCP_BEARER_TOKEN ?? 'none')"],
       { env: { PATH: process.env.PATH, ...bridge.env } },
     ).toString();
     expect(seen).toBe("none");

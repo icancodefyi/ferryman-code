@@ -1,5 +1,5 @@
 // The sign-in on a Cloud computer, made in the runtime container (signInHere.ts, security ruling S-R3), against a
-// pretend claude and codex (node scripts, run with pipes here; a pty in the runtime) and a pretend Caveman Cloud. A
+// pretend claude and codex (node scripts, run with pipes here; a pty in the runtime) and a pretend Ferryman Cloud. A
 // pretend tools process watches everything the tools container can see the whole time and never finds a real token.
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
@@ -80,7 +80,7 @@ const pipeSpawn =
     };
   };
 
-/** A pretend Caveman Cloud's runtime routes, in memory. */
+/** A pretend Ferryman Cloud's runtime routes, in memory. */
 const fakeCloud = () => {
   const puts: Array<{ engine: string; body: { consent: true; credential: { access_token: string; refresh_token: string }; profile: LoginProfile; label: string } }> = [];
   const cloud: FollowedCloud = {
@@ -140,7 +140,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
-  delete process.env.CAVEMAN_TEST_RUNTIME_SECRET;
+  delete process.env.FERRYMAN_TEST_RUNTIME_SECRET;
 });
 
 const setUp = (behaviour?: { claudeExit?: number }) => {
@@ -161,7 +161,7 @@ const setUp = (behaviour?: { claudeExit?: number }) => {
 describe.skipIf(process.platform === "win32")("a sign-in in the runtime container", () => {
   it("Claude: the page, the pasted code, the upload; no tools process ever sees a real token, and the private folder is gone", async () => {
     // Something of the runtime's own: never handed to the CLI.
-    process.env.CAVEMAN_TEST_RUNTIME_SECRET = "runtime-only";
+    process.env.FERRYMAN_TEST_RUNTIME_SECRET = "runtime-only";
     const { here, logins, puts, started } = setUp();
     const watcher = toolsWatcher();
     const prompt = await here.start("claude-agent");
@@ -181,7 +181,7 @@ describe.skipIf(process.platform === "win32")("a sign-in in the runtime containe
     expect(run!.argv).toEqual(["auth", "login", "--claudeai"]);
     expect(path.dirname(run!.dir)).toBe(path.join(stateDir, SIGN_INS_DIR));
     expect([run!.home, path.basename(run!.cwd), run!.mode]).toEqual([run!.dir, path.basename(run!.dir), 0o700]);
-    expect(run!.env).not.toContain("CAVEMAN_TEST_RUNTIME_SECRET");
+    expect(run!.env).not.toContain("FERRYMAN_TEST_RUNTIME_SECRET");
     expect(fs.statSync(path.join(stateDir, SIGN_INS_DIR)).mode & 0o777).toBe(0o700);
     // Its folder, credential and all, is gone; nothing landed where tools can see.
     expect(fs.readdirSync(path.join(stateDir, SIGN_INS_DIR))).toEqual([]);

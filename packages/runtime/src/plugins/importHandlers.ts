@@ -102,7 +102,7 @@ export const makeImportHandlers = (deps: {
     const existing = async (r: PluginRegistry["Service"]): Promise<ImportExisting> => {
       const [markets, known, servers] = await Promise.all([promise(r.marketplaces()), promise(r.known), promise(r.servers)]);
       return {
-        marketplaces: new Map(markets.map((m) => [m.name, m.kind === "caveman" ? undefined : sourceKey(m.source)])),
+        marketplaces: new Map(markets.map((m) => [m.name, m.kind === "ferryman" ? undefined : sourceKey(m.source)])),
         sourceKey,
         installed: [...known.installs.keys()],
         servers: servers.map((s) => s.server.name),

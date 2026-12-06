@@ -30,7 +30,7 @@ import { FAKE_CLAUDE, makeRepo, tempRoot } from "../session-protocol/testHarness
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriver from "../vcs/VcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
-import { ToolsEnv } from "@ferryman/provider-caveman/server";
+import { ToolsEnv } from "@ferryman/provider-ferryman/server";
 
 import { EngineCloudKeys, type EngineCloudKeysShape } from "./engineKeys.ts";
 import { agentScope, envDelta, fetchViaMirror, githubCloneUrl, gitEnv, gitSaid, gitVerb, isPlumbing, pinnedLaunch, pushViaMirror, RUNTIME_GIT_EMAIL, spawnerLayer, TOOLS_EXEC, TOOLS_SHELL_ENV, toolsCommand, toolsExecutionBackend, toolsGit, toolsStream } from "./tools.ts";
@@ -53,7 +53,7 @@ async function withEnv<A>(name: string, value: string, body: () => Promise<A>): 
   }
 }
 /** As a Cloud computer's runtime: the computers service sets the tools address. */
-const asCloudComputer = <A>(body: () => Promise<A>) => withEnv("CAVEMAN_RUNTIME_TOOLS_ADDRESS", socket, body);
+const asCloudComputer = <A>(body: () => Promise<A>) => withEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", socket, body);
 
 // Skipped on Windows: a Cloud computer is Linux, and its tools channel is a Unix socket (net on Windows serves named pipes).
 const WIN = process.platform === "win32";
@@ -156,7 +156,7 @@ it("never hands the runtime token to the tools side", () => {
   const delta = envDelta(proxy, {});
   expect(delta).toEqual({ GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "http.https://cloud/relay/v1/git/.extraHeader", KEEP: "1" });
   expect(JSON.stringify(delta)).not.toContain("ccrt_");
-  expect(envDelta({ CAVEMAN_RUNTIME_TOOLS_ADDRESS: "/s", CAVEMAN_CLOUD_LINK_DIR: "/l", PATH: process.env.PATH })).toEqual({});
+  expect(envDelta({ FERRYMAN_RUNTIME_TOOLS_ADDRESS: "/s", FERRYMAN_CLOUD_LINK_DIR: "/l", PATH: process.env.PATH })).toEqual({});
 });
 
 toolsSide("pushes and fetches through the runtime's mirror; tools only sees bundles", async () => {
@@ -174,29 +174,29 @@ toolsSide("pushes and fetches through the runtime's mirror; tools only sees bund
     GIT_CONFIG_VALUE_1: "Authorization: Bearer ccrt_secret",
   };
   const stateDir = tempRoot("cloud-tools-state-");
-  const pushed = await pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/caveman/x", proxyEnv });
+  const pushed = await pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/ferryman/x", proxyEnv });
   expect(pushed.code, pushed.stderr).toBe(0);
   const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
-  expect(execFileSync("git", ["rev-parse", "refs/heads/caveman/x"], { cwd: bare, encoding: "utf8" }).trim()).toBe(head);
+  expect(execFileSync("git", ["rev-parse", "refs/heads/ferryman/x"], { cwd: bare, encoding: "utf8" }).trim()).toBe(head);
   // The mirror is the runtime's, outside the checkout, and keeps no bundle.
   expect(fs.readdirSync(path.join(stateDir, "git-mirror")).filter((f) => f.endsWith(".bundle"))).toEqual([]);
   expect(fs.statSync(path.join(stateDir, "git-mirror")).mode & 0o077).toBe(0);
 
   // Another commit on the remote comes back into the checkout as a ref.
   const other = makeRepo(tempRoot("cloud-tools-other-"), { "b.txt": "b\n" });
-  execFileSync("git", ["push", "-q", bare, "HEAD:refs/heads/caveman/y"], { cwd: other });
-  const fetched = await fetchViaMirror({ socket, stateDir, worktree: repo, source: "refs/heads/caveman/y", target: "refs/heads/caveman/y", proxyEnv });
+  execFileSync("git", ["push", "-q", bare, "HEAD:refs/heads/ferryman/y"], { cwd: other });
+  const fetched = await fetchViaMirror({ socket, stateDir, worktree: repo, source: "refs/heads/ferryman/y", target: "refs/heads/ferryman/y", proxyEnv });
   expect(fetched.code, fetched.stderr).toBe(0);
-  expect((await toolsGit(socket, repo, ["rev-parse", "refs/heads/caveman/y"])).stdout.trim()).toBe(
+  expect((await toolsGit(socket, repo, ["rev-parse", "refs/heads/ferryman/y"])).stdout.trim()).toBe(
     execFileSync("git", ["rev-parse", "HEAD"], { cwd: other, encoding: "utf8" }).trim(),
   );
 
   // origin must be a github.com https URL: the proxy serves nothing else.
   execFileSync("git", ["remote", "set-url", "origin", "file:///etc"], { cwd: repo });
-  await expect(pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/caveman/x", proxyEnv })).rejects.toThrow(/github\.com/);
+  await expect(pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/ferryman/x", proxyEnv })).rejects.toThrow(/github\.com/);
 });
 
-// Audit K (shared staged ref): every push staged in one refs/caveman/push and every fetch in one refs/caveman/fetch, so
+// Audit K (shared staged ref): every push staged in one refs/ferryman/push and every fetch in one refs/ferryman/fetch, so
 // two chats on one computer pushing or fetching at once could send or take each other's commits. Each call stages under
 // its own name now, removed when it is done; a mirror from before, with the shared refs, keeps working.
 toolsSide("concurrent pushes and fetches through one mirror each land their own commit and leave nothing staged", async () => {
@@ -214,26 +214,26 @@ toolsSide("concurrent pushes and fetches through one mirror each land their own 
   // A mirror an older runtime left: its shared staged refs are still there.
   const mirrorDir = path.join(stateDir, "git-mirror");
   execFileSync("git", ["init", "--bare", "-q", mirrorDir]);
-  execFileSync("git", ["fetch", "-q", checkouts[0]!, "HEAD:refs/caveman/push"], { cwd: mirrorDir });
-  execFileSync("git", ["update-ref", "refs/caveman/fetch", "refs/caveman/push"], { cwd: mirrorDir });
+  execFileSync("git", ["fetch", "-q", checkouts[0]!, "HEAD:refs/ferryman/push"], { cwd: mirrorDir });
+  execFileSync("git", ["update-ref", "refs/ferryman/fetch", "refs/ferryman/push"], { cwd: mirrorDir });
 
-  const pushed = await Promise.all(checkouts.map((repo, i) => pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: `refs/heads/caveman/p${i}`, proxyEnv })));
+  const pushed = await Promise.all(checkouts.map((repo, i) => pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: `refs/heads/ferryman/p${i}`, proxyEnv })));
   for (const result of pushed) expect(result.code, result.stderr).toBe(0);
-  const landed = checkouts.map((_, i) => execFileSync("git", ["rev-parse", `refs/heads/caveman/p${i}`], { cwd: bare, encoding: "utf8" }).trim());
+  const landed = checkouts.map((_, i) => execFileSync("git", ["rev-parse", `refs/heads/ferryman/p${i}`], { cwd: bare, encoding: "utf8" }).trim());
   expect(landed).toEqual(checkouts.map(head));
 
   // Eight commits on the remote, each fetched at once into its own checkout.
   const others = checkouts.map((_, i) => {
     const other = makeRepo(tempRoot("cloud-tools-race-other-"), { [`remote-${i}.txt`]: `${i}\n` });
-    execFileSync("git", ["push", "-q", bare, `HEAD:refs/heads/caveman/f${i}`], { cwd: other });
+    execFileSync("git", ["push", "-q", bare, `HEAD:refs/heads/ferryman/f${i}`], { cwd: other });
     return head(other);
   });
-  const fetched = await Promise.all(checkouts.map((repo, i) => fetchViaMirror({ socket, stateDir, worktree: repo, source: `refs/heads/caveman/f${i}`, target: `refs/heads/caveman/f${i}`, proxyEnv })));
+  const fetched = await Promise.all(checkouts.map((repo, i) => fetchViaMirror({ socket, stateDir, worktree: repo, source: `refs/heads/ferryman/f${i}`, target: `refs/heads/ferryman/f${i}`, proxyEnv })));
   for (const result of fetched) expect(result.code, result.stderr).toBe(0);
-  const took = checkouts.map((repo, i) => execFileSync("git", ["rev-parse", `refs/heads/caveman/f${i}`], { cwd: repo, encoding: "utf8" }).trim());
+  const took = checkouts.map((repo, i) => execFileSync("git", ["rev-parse", `refs/heads/ferryman/f${i}`], { cwd: repo, encoding: "utf8" }).trim());
   expect(took).toEqual(others);
 
-  expect(execFileSync("git", ["for-each-ref", "refs/caveman/"], { cwd: mirrorDir, encoding: "utf8" })).toBe("");
+  expect(execFileSync("git", ["for-each-ref", "refs/ferryman/"], { cwd: mirrorDir, encoding: "utf8" })).toBe("");
   expect(fs.readdirSync(mirrorDir).filter((file) => file.endsWith(".bundle"))).toEqual([]);
 }, 120_000);
 
@@ -252,20 +252,20 @@ toolsSide("a push clears the staged refs and bundles a runtime killed mid-call l
   execFileSync("git", ["init", "--bare", "-q", mirrorDir]);
   for (const kind of ["push", "fetch"]) {
     for (const id of ["0b9d2f5e-1111-4c1e-9a52-9c4b1f0e7a10", "5f3e8c2a-2222-4d7b-8e61-0a9f6b3c2d41"]) {
-      execFileSync("git", ["fetch", "-q", repo, `HEAD:refs/caveman/${kind}/${id}`], { cwd: mirrorDir });
+      execFileSync("git", ["fetch", "-q", repo, `HEAD:refs/ferryman/${kind}/${id}`], { cwd: mirrorDir });
       fs.writeFileSync(path.join(mirrorDir, `${kind}-${id}.bundle`), "a bundle a killed call left");
     }
   }
-  const pushed = await pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/caveman/left", proxyEnv });
+  const pushed = await pushViaMirror({ socket, stateDir, worktree: repo, source: "HEAD", target: "refs/heads/ferryman/left", proxyEnv });
   expect(pushed.code, pushed.stderr).toBe(0);
-  expect(execFileSync("git", ["for-each-ref", "refs/caveman/"], { cwd: mirrorDir, encoding: "utf8" })).toBe("");
+  expect(execFileSync("git", ["for-each-ref", "refs/ferryman/"], { cwd: mirrorDir, encoding: "utf8" })).toBe("");
   expect(fs.readdirSync(mirrorDir).filter((file) => file.endsWith(".bundle"))).toEqual([]);
 });
 
 toolsSide("runs [setup].run and [archive].run on the tools side, in the worktree, with the workspace env", async () => {
   const repo = makeRepo(tempRoot("cloud-tools-scripts-"), { "a.txt": "a\n" });
   const result = await asCloudComputer(() =>
-    runScripts(['echo "$TOOLS_SIDE $PWD $CAVEMAN_PORT" > setup.txt', 'echo "$TOOLS_SIDE" > archive.txt', "false", "echo never > never.txt"], repo, { CAVEMAN_PORT: "42100" }),
+    runScripts(['echo "$TOOLS_SIDE $PWD $FERRYMAN_PORT" > setup.txt', 'echo "$TOOLS_SIDE" > archive.txt', "false", "echo never > never.txt"], repo, { FERRYMAN_PORT: "42100" }),
   );
   expect(result).toMatchObject({ ok: false, failed: "false" });
   expect(fs.readFileSync(path.join(repo, "setup.txt"), "utf8").trim()).toBe(`yes ${fs.realpathSync(repo)} 42100`);
@@ -309,7 +309,7 @@ toolsSide("makes every temporary git index on the tools side: commit context, re
             const all = yield* driver.prepareCommitContext(repo);
             const preview = yield* driver.getReviewDiffPreview({ cwd: repo, baseRef: "main" });
             yield* vcs.checkpoints!.captureCheckpoint({ cwd: repo, checkpointRef: CheckpointRef.make("refs/t3/checkpoints/cloud") });
-            const { commit: wip } = yield* snapshotWorkInProgress(driver, repo, "refs/caveman/sessions/cloud", "wip");
+            const { commit: wip } = yield* snapshotWorkInProgress(driver, repo, "refs/ferryman/sessions/cloud", "wip");
             return { selected, all, preview, wip };
           }),
         ),
@@ -332,7 +332,7 @@ toolsSide("makes every temporary git index on the tools side: commit context, re
   expect(result.preview.sources[0]?.diff).toContain("+++ b/b.txt");
   expect(git("show", "refs/t3/checkpoints/cloud:b.txt")).toBe("new\n");
   expect(git("show", `${result.wip}:a.txt`)).toBe("changed\n");
-  expect(git("log", "-1", "--format=%an", result.wip)).toBe("Caveman Code\n");
+  expect(git("log", "-1", "--format=%an", result.wip)).toBe("Ferryman Code\n");
   // The runtime made no temp file and copied, stamped or removed nothing: the checkout is the agent's.
   expect(touched.filter((call) => /^(copy|copyFile|utimes|remove|rename|writeFile|makeTemp|makeDirectory|truncate|chmod|symlink|link)/.test(call))).toEqual([]);
   // The tools side cleaned up after itself, in its temp dir and in .git; the user's index is untouched.
@@ -341,7 +341,7 @@ toolsSide("makes every temporary git index on the tools side: commit context, re
   expect(git("status", "--porcelain")).toBe(" M a.txt\n?? b.txt\n");
 });
 
-toolsSide("the Caveman engine's tools run on the tools side: commands, reads and writes", async () => {
+toolsSide("the Ferryman engine's tools run on the tools side: commands, reads and writes", async () => {
   const backend = toolsExecutionBackend(socket);
   const dir = fs.mkdtempSync(path.join(root, "engine-"));
   const run = await backend.exec({ command: "sh", args: ["-c", 'echo "$TOOLS_SIDE $ADDED"; pwd; echo err >&2; exit 3'], cwd: dir, env: { ADDED: "on top" }, timeoutMs: 10_000, maxOutputBytes: 4096 });
@@ -413,7 +413,7 @@ toolsSide("a command's background children outlive it, as on This Mac; a timeout
   }
 });
 
-toolsSide("the Caveman harness's env runs on the tools side: a long command yields a handle, files go there too", async () => {
+toolsSide("the Ferryman harness's env runs on the tools side: a long command yields a handle, files go there too", async () => {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(root, "harness-")));
   const env = await ToolsEnv.connect({ stream: toolsStream(socket), cwd: dir, env: { ADDED: "on top" } });
   try {
@@ -479,8 +479,8 @@ it.skipIf(WIN || !fs.existsSync("/proc/self/environ"))("closing the harness's en
   expect(alive.stdout.trim()).toBe("gone");
 });
 
-// CAVEMAN_TEST_DESKTOP_TOOLS=<host:port>: a real tools container (a kind pod under gVisor through a port-forward).
-const realTools = process.env.CAVEMAN_TEST_DESKTOP_TOOLS;
+// FERRYMAN_TEST_DESKTOP_TOOLS=<host:port>: a real tools container (a kind pod under gVisor through a port-forward).
+const realTools = process.env.FERRYMAN_TEST_DESKTOP_TOOLS;
 it.skipIf(!realTools)("on a real tools container a dev server started with & outlives its call and answers the next ones", { timeout: 300_000 }, async () => {
   const backend = toolsExecutionBackend(realTools!);
   const exec = (script: string) => backend.exec({ command: "sh", args: ["-c", script], cwd: "/tmp", env: {}, timeoutMs: 120_000, maxOutputBytes: 1 << 16 });
@@ -552,7 +552,7 @@ toolsSide("keeps the tools container's own git config when a routed git brings i
 it("a servers address nothing answers on is no servers container (a pod from before it): servers stay in tools", async () => {
   const { liveServersSocket } = await import("./tools.ts");
   const dead = path.join(fs.mkdtempSync(path.join((await import("node:os")).tmpdir(), "servers-")), "none.sock");
-  expect(await liveServersSocket({ CAVEMAN_RUNTIME_SERVERS_ADDRESS: dead })).toBeUndefined();
+  expect(await liveServersSocket({ FERRYMAN_RUNTIME_SERVERS_ADDRESS: dead })).toBeUndefined();
   expect(await liveServersSocket({})).toBeUndefined();
 });
 
@@ -565,7 +565,7 @@ it("names a GitHub repository the git proxy can clone, and says what git said in
   expect(gitSaid("fatal: Authentication failed for 'https://cloud.example/relay/v1/git/acme/widgets.git/'\n")).toBe("Authentication failed");
   expect(gitSaid("remote: Write access to repository not granted. Ask an admin.\n")).toBe("Write access to repository not granted");
   expect(gitSaid("warning: something\n")).toBeUndefined();
-  // Caveman's git proxy refuses with its reason as text; git prints it as remote: lines above its bare HTTP status.
+  // Ferryman's git proxy refuses with its reason as text; git prints it as remote: lines above its bare HTTP status.
   expect(
     gitSaid(
       "remote: This computer also runs another person's work, so Cloud's git proxy reaches no repository from it. Move the work to a computer of its own.\nfatal: unable to access 'https://cloud.example/relay/v1/git/acme/widgets.git/': The requested URL returned error: 403\n",
@@ -602,7 +602,7 @@ it("the runtime's own git carries a fallback email: never on a person's commit, 
       return Effect.succeed({ exitCode: 0, stdout: "", stderr: "", stdoutTruncated: false, stderrTruncated: false });
     },
   } as unknown as GitVcsDriver.GitVcsDriver["Service"];
-  const identity = { GIT_AUTHOR_NAME: "Caveman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Caveman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
+  const identity = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
   // The adopt's git, in the order it runs it: the clone, the worktree, the checkout onto the chat's branch.
   const adopt: ReadonlyArray<ReadonlyArray<string>> = [
     ["init", "-q", "-b", "main"],
@@ -611,7 +611,7 @@ it("the runtime's own git carries a fallback email: never on a person's commit, 
     ["checkout", "-q", "-B", "main", "refs/remotes/origin/main"],
     [...SAFE_GIT_CONFIG, "worktree", "prune"],
     [...SAFE_GIT_CONFIG, "worktree", "add", "--detach", "--", "/worktrees/chat", "abc^"],
-    [...SAFE_GIT_CONFIG, "checkout", "-f", "-B", "caveman/chat", "abc^", "--"],
+    [...SAFE_GIT_CONFIG, "checkout", "-f", "-B", "ferryman/chat", "abc^", "--"],
     [...SAFE_GIT_CONFIG, "clean", "-fdq"],
     [...SAFE_GIT_CONFIG, "restore", "--source=abc", "--worktree", "--", "."],
   ];

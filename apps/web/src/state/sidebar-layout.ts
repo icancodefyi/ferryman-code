@@ -10,8 +10,8 @@ import { useSyncExternalStore } from "react";
 import { isPhone } from "../lib/screen.ts";
 
 export const SIDEBAR_WIDTH = { min: 220, default: 272, max: 420 } as const;
-const HIDDEN_KEY = "caveman.sidebarHidden";
-const WIDTH_KEY = "caveman.sidebarWidth";
+const HIDDEN_KEY = "ferryman.sidebarHidden";
+const WIDTH_KEY = "ferryman.sidebarWidth";
 
 export interface SidebarLayout {
   readonly hidden: boolean;

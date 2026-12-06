@@ -237,7 +237,7 @@ describe("buildReviewGuidePrompt", () => {
     ).not.toContain("layer of a stack");
   });
 
-  it("asks for a caveman-terse overview, a before/after and action titles", () => {
+  it("asks for a ferryman-terse overview, a before/after and action titles", () => {
     const { prompt, outputSchema } = buildReviewGuidePrompt(input);
     expect(prompt).toContain("terse and legible");
     expect(prompt).toContain("No arrows in prose.");
@@ -365,13 +365,13 @@ describe("buildThreadTitlePrompt", () => {
   });
 
   it("asks for the thread's topic and its emoji, offering the person's existing topics with theirs to reuse", () => {
-    const topics = [{ name: "Billing Redesign", icon: "💸" }, { name: "Relay Reliability" }];
+    const topics = [{ name: "Billing Redesign", icon: "💸" }, { name: "Ferryman Reliability" }];
     for (const { prompt, outputSchema } of [
       buildThreadTitlePrompt({ message: "Fix this", topics }),
       buildThreadTitlePrompt({ message: "Fix this", previousTitle: "Login crash", topics }),
     ]) {
       expect(prompt).toContain("Return JSON with keys title, needsRefinement, topic and icon.");
-      expect(prompt).toContain("- 💸 Billing Redesign\n- Relay Reliability");
+      expect(prompt).toContain("- 💸 Billing Redesign\n- Ferryman Reliability");
       expect(prompt).toContain("return that topic's name exactly as written");
       expect(prompt).toContain("Set icon to one emoji that pictures the topic");
       expect(toJsonSchemaObject(outputSchema)).toMatchObject({
@@ -388,7 +388,7 @@ describe("buildThreadTitlePrompt", () => {
   });
 
   it("keeps a topic to one clean line, in an existing topic's own spelling", () => {
-    expect(cleanThreadTopic('  "relay   reliability."  ', [{ name: "Relay Reliability" }])).toBe("Relay Reliability");
+    expect(cleanThreadTopic('  "relay   reliability."  ', [{ name: "Ferryman Reliability" }])).toBe("Ferryman Reliability");
     expect(cleanThreadTopic("Sidebar Grouping", [])).toBe("Sidebar Grouping");
     expect(cleanThreadTopic("  ", [])).toBeUndefined();
     expect(cleanThreadTopic(null, [])).toBeUndefined();
@@ -455,7 +455,7 @@ describe("buildThreadTitlePrompt", () => {
     });
 
     expect(result.prompt).toContain(
-      "Regenerate the title for an existing Caveman Code thread so the user can recognize it weeks later.",
+      "Regenerate the title for an existing Ferryman Code thread so the user can recognize it weeks later.",
     );
     expect(result.prompt).toContain('The previous title was "Investigate reconnect regressions".');
     expect(result.prompt).toContain("Thread contents:");

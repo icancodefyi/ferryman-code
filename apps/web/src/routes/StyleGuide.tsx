@@ -1,5 +1,5 @@
 import { useMemo, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
-import cavemanUrl from "@ferryman/ui/assets/caveman.svg";
+import ferrymanUrl from "@ferryman/ui/assets/ferryman.svg";
 import rockUrl from "@ferryman/ui/assets/rock.svg";
 import { Button } from "@ferryman/ui/components/button";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
@@ -154,9 +154,9 @@ export function StyleGuideRoute() {
     <div className="h-full overflow-y-auto bg-background text-foreground">
       <div className="mx-auto max-w-[1080px] px-10 py-12">
         <header className="mb-10 flex items-end gap-5">
-          <img src={cavemanUrl} alt="" aria-hidden width={64} height={64} className="px-art" />
+          <img src={ferrymanUrl} alt="" aria-hidden width={64} height={64} className="px-art" />
           <div>
-            <h1 className="font-pixel text-[32px] leading-none tracking-wide">CAVEMAN CODE</h1>
+            <h1 className="font-pixel text-[32px] leading-none tracking-wide">FERRYMAN CODE</h1>
             <p className="mt-2 text-[13px] text-muted-foreground">
               Style, made visible. The rules live in <code className="font-mono text-[12px]">packages/ui/STYLE.md</code>.
             </p>
@@ -169,14 +169,14 @@ export function StyleGuideRoute() {
               <div className="text-[12px] text-muted-foreground">Chrome</div>
               <div className="mt-3 flex h-8 items-center gap-2 rounded-md bg-accent px-2 text-[13px]">
                 <span className="text-foreground">Fix the flaky login test</span>
-                <span className="truncate text-muted-foreground">caveman-cloud · 2m</span>
+                <span className="truncate text-muted-foreground">ferryman-cloud · 2m</span>
               </div>
               <pre className="mt-3 rounded-lg border border-border bg-background px-3 py-2 font-mono text-[12.5px] text-muted-foreground">pnpm --filter web test</pre>
             </div>
             <div className="rounded-xl border border-border bg-card p-4">
               <div className="text-[12px] text-muted-foreground">Identity</div>
               <div className="mt-3 flex items-end gap-6">
-                <Icon name="engine-caveman" scale={3} />
+                <Icon name="engine-ferryman" scale={3} />
                 <img src={rockUrl} alt="" aria-hidden height={32} style={{ height: 32, width: "auto" }} className="px-art" />
                 <Icon name="engine-claude-agent" scale={2} />
                 <Icon name="engine-codex" scale={2} />
@@ -210,7 +210,7 @@ export function StyleGuideRoute() {
             <div className="flex items-baseline gap-6 pt-2">
               <span className="font-pixel text-[16px]">EXTRA</span>
               <span className="font-pixel text-[24px]">HELLO</span>
-              <span className="font-pixel text-[32px]">CAVEMAN</span>
+              <span className="font-pixel text-[32px]">FERRYMAN</span>
             </div>
           </div>
         </Section>
@@ -252,7 +252,7 @@ export function StyleGuideRoute() {
             <Demo label="shadow-px-2"><span className="block size-12 bg-secondary shadow-px-2" /></Demo>
             <Demo label="1x 2x 3x">
               <span className="flex items-end gap-3">
-                {[16, 32, 48].map((s) => <img key={s} src={cavemanUrl} alt="" aria-hidden width={s} height={s} className="px-art" />)}
+                {[16, 32, 48].map((s) => <img key={s} src={ferrymanUrl} alt="" aria-hidden width={s} height={s} className="px-art" />)}
               </span>
             </Demo>
           </div>
@@ -446,7 +446,7 @@ export function StyleGuideRoute() {
             <ul className="grid grid-cols-7 gap-4">
               {(Object.keys(MASCOT_POSES) as MascotPose[]).map((pose) => (
                 <li key={pose} className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card py-4">
-                  <img src={cavemanUrl} alt="" aria-hidden width={48} height={48} className="px-art" />
+                  <img src={ferrymanUrl} alt="" aria-hidden width={48} height={48} className="px-art" />
                   <span className="text-[13px] text-foreground">{pose}</span>
                 </li>
               ))}
@@ -521,7 +521,7 @@ function MascotSheet({ Mascot }: { Mascot: ComponentType<MascotProps> }) {
                   {frames} frames, {fps} fps{loop ? ", loops" : ", once"}
                 </div>
               </div>
-              <Mascot pose={pose} scale={3} label={`Caveman, ${pose}`} />
+              <Mascot pose={pose} scale={3} label={`Ferryman, ${pose}`} />
               <div className="flex w-[216px] items-end gap-2">
                 {Array.from({ length: frames }, (_, i) => (
                   <span key={i} style={{ "--px-frame": i } as CSSProperties}>
@@ -700,7 +700,7 @@ const DEMO_ENGINES: PickerEngine[] = [
       { id: "gpt-6-luna", label: "GPT-6 Luna", efforts: ["low", "medium", "high"] },
     ],
   },
-  { id: "caveman", label: "Caveman", models: [{ id: "auto", label: "Auto", efforts: ["low", "medium", "high"], description: "Routes each turn to the cheapest model that can do it" }] },
+  { id: "ferryman", label: "Ferryman", models: [{ id: "auto", label: "Auto", efforts: ["low", "medium", "high"], description: "Routes each turn to the cheapest model that can do it" }] },
 ];
 
 const DEMO_ADD: AddSection[] = [
@@ -724,11 +724,11 @@ const DEMO_ADD: AddSection[] = [
 ];
 
 // The Chief's picker over what chief.get says is connected: an Anthropic key, a compact plan and a
-// DeepSeek key on the Caveman engine, and a Claude plan through Claude Code.
+// DeepSeek key on the Ferryman engine, and a Claude plan through Claude Code.
 const CHIEF_DEMO_ENGINES: PickerEngine[] = [
   {
-    id: "caveman",
-    label: "Caveman",
+    id: "ferryman",
+    label: "Ferryman",
     models: [
       { id: "auto", label: "Auto", efforts: [], description: "The fast floor of what you connected" },
       { id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: ["low", "medium", "high"] },
@@ -746,12 +746,12 @@ const CHIEF_DEMO_ENGINES: PickerEngine[] = [
   },
 ];
 const CHIEF_DEMO_OPTIONS = [
-  { engine: "caveman", models: ["auto", "anthropic/claude-sonnet-5-5", "chatgpt/openai/gpt-6-luna", "deepseek/deepseek-v4"] },
+  { engine: "ferryman", models: ["auto", "anthropic/claude-sonnet-5-5", "chatgpt/openai/gpt-6-luna", "deepseek/deepseek-v4"] },
   { engine: "claude-agent", models: ["claude-opus-5-5", "claude-sonnet-5-5"], label: "Plan · via Claude Code", hint: "Claude models only. Counts against your Claude plan's limits." },
 ];
 
 // Started a few minutes before the page opened, so the clock reads like a real one.
-const DEMO_AGENTS = [{ id: "a1", title: "Build caveman-runtime agent exec", startedAt: new Date(Date.now() - 22 * 60_000).toISOString(), asking: false, activity: "Running pnpm test", activityAt: "" }];
+const DEMO_AGENTS = [{ id: "a1", title: "Build ferryman-runtime agent exec", startedAt: new Date(Date.now() - 22 * 60_000).toISOString(), asking: false, activity: "Running pnpm test", activityAt: "" }];
 
 function QueueSection() {
   const [items, setItems] = useState<QueueEntry[]>([
@@ -880,7 +880,7 @@ function ComposerSection() {
           {/* The foot: the chat's repository and branch as facts, then its computer. Here a click goes to the next place. */}
           <div className="flex min-w-0 items-center gap-x-1 pl-[10px] pr-1.5 pt-1.5">
             <FootLabel mark={<ProjectBadge github />}>handbook</FootLabel>
-            <FootLabel icon={GitBranchIcon}>caveman/tidy-setup-page</FootLabel>
+            <FootLabel icon={GitBranchIcon}>ferryman/tidy-setup-page</FootLabel>
             <PlaceChip place={DEMO_PLACES[place]!} aria-label={`Runs on ${DEMO_PLACES[place]!.name}. Next place`} className="shrink-0" onClick={() => setPlace((i) => (i + 1) % DEMO_PLACES.length)} />
           </div>
         </div>
@@ -1019,7 +1019,7 @@ function SplitViewSection() {
               <span className="rounded-full bg-target px-2.5 py-[3px] text-[12px] font-medium text-target-foreground shadow-overlay">Split view</span>
               <div className="w-[240px] origin-top-left scale-95 rounded-xl border border-border bg-popover px-3 py-2.5 shadow-overlay">
                 <div className="truncate text-[13px] font-medium text-foreground">Idempotency keys on /send</div>
-                <div className="mt-0.5 truncate font-mono text-[12px] text-muted-foreground">api-gateway · caveman/idem</div>
+                <div className="mt-0.5 truncate font-mono text-[12px] text-muted-foreground">api-gateway · ferryman/idem</div>
                 <div className="mt-0.5 truncate text-[12px] text-muted-foreground">Claude Agent · This Mac</div>
               </div>
             </div>

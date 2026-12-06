@@ -395,7 +395,7 @@ export function RingMutedPill() {
 }
 
 /** Set once the first call has said where the voice goes. */
-export const DISCLOSED_KEY = "caveman.chief.call.disclosed";
+export const DISCLOSED_KEY = "ferryman.chief.call.disclosed";
 
 /**
  * Call the Chief: beside Send in its box. The first call says once where the voice goes. Without a key it says so
@@ -457,12 +457,12 @@ export function CallButton({
             </button>
           </TooltipTrigger>
         </PopoverAnchor>
-        <TooltipContent side="top">{why ?? (voice.state === "no_key" ? `Calls need Caveman credits or a ${voice.engine_label} key` : `Call ${who}`)}</TooltipContent>
+        <TooltipContent side="top">{why ?? (voice.state === "no_key" ? `Calls need Ferryman credits or a ${voice.engine_label} key` : `Call ${who}`)}</TooltipContent>
       </Tooltip>
       <PopoverContent side="top" align="end" className="w-[280px] p-3.5">
         <p className="text-[13px] font-semibold text-foreground">Call {who}</p>
         <p className="mt-1 text-[12.5px] leading-[18px] text-muted-foreground">
-          Talk, and it hands what you ask to {who}. Your voice goes to {voice.engine_label}{voice.paid_by === "credits" ? " through Caveman Cloud, and neither keeps any of it" : ", which keeps none of it"}; the transcript stays in this chat.
+          Talk, and it hands what you ask to {who}. Your voice goes to {voice.engine_label}{voice.paid_by === "credits" ? " through Ferryman Cloud, and neither keeps any of it" : ", which keeps none of it"}; the transcript stays in this chat.
         </p>
         <div className="mt-3 flex justify-end gap-2">
           <button type="button" onClick={() => setAsking(false)} className="h-7 rounded-md px-2.5 text-[12.5px] text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
@@ -495,7 +495,7 @@ export function CallProblem({ state, onKey, onDismiss }: { state: CallState; onK
 
 /** Why voice could not start (a call, or talking to type), with the one thing that fixes it: a key, or the microphone. */
 export function VoiceProblem({ error, icon, onKey, onDismiss }: { error: { readonly text: string; readonly fix?: "mic" | "key" }; icon: "call" | "mic"; onKey: () => void; onDismiss: () => void }) {
-  const mic = window.cavemanDesktop?.microphone;
+  const mic = window.ferrymanDesktop?.microphone;
   return (
     <div role="alert" className="call-pill-in mb-2 flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5 text-[12.5px]">
       <Icon icon={error.fix === "mic" ? MicOff02Icon : icon === "call" ? Call02Icon : Mic02Icon} className="size-4 shrink-0 text-muted-foreground" />

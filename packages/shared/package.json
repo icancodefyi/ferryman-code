@@ -389,9 +389,9 @@
       "types": "./src/orchestrationV2Timeline.ts",
       "import": "./src/orchestrationV2Timeline.ts"
     },
-    "./cavemanMcpToolPresentation": {
-      "types": "./src/cavemanMcpToolPresentation.ts",
-      "import": "./src/cavemanMcpToolPresentation.ts"
+    "./ferrymanMcpToolPresentation": {
+      "types": "./src/ferrymanMcpToolPresentation.ts",
+      "import": "./src/ferrymanMcpToolPresentation.ts"
     },
     "./Array": {
       "types": "./src/Array.ts",

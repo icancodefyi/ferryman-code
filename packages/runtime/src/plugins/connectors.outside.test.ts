@@ -58,7 +58,7 @@ const layer = () =>
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
     Layer.provideMerge(
-      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-outside-" })),
+      Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-outside-" })),
     ),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
@@ -141,7 +141,7 @@ describe("connectors where credentials stay outside the computer", () => {
       }).pipe(
         Effect.scoped,
         Effect.provide(
-          ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-outside-link-" }),
+          ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-outside-link-" }),
         ),
         Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
       ) as Effect.Effect<A, unknown, never>,
@@ -297,7 +297,7 @@ describe("connectors where credentials stay outside the computer", () => {
     });
     expect(out.shared).toEqual({
       url: `${cloud.url}/relay/v1/mcp/conn-team`,
-      headers: { "x-caveman-repository": "github.com/acme/widgets" },
+      headers: { "x-ferryman-repository": "github.com/acme/widgets" },
     });
     expect(textOf(out.answered)).toContain("answer from the connector: lookup");
     expect(out.other).toBe(`other__docs isn't connected. ${OUTSIDE_CONNECT_TEXT}`);
@@ -395,7 +395,7 @@ describe("connectors where credentials stay outside the computer", () => {
   it("GitHub: its MCP server read-only through the proxy and its API reads for the repositories Cloud placed, never a token", async () => {
     const ctx = { connectionId: "c1", principal: "local" };
     const widgets = {
-      id: "caveman-repo:widgets",
+      id: "ferryman-repo:widgets",
       path: "/workspace",
       repository: {
         host: "github.com",
@@ -406,7 +406,7 @@ describe("connectors where credentials stay outside the computer", () => {
     };
     const other = {
       ...widgets,
-      id: "caveman-repo:other",
+      id: "ferryman-repo:other",
       repository: { ...widgets.repository, full_name: "acme/other" },
     };
     const out = await onComputer(

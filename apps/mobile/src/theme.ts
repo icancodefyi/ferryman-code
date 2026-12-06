@@ -155,7 +155,7 @@ function typeFor(c: Palette) {
     /** A new chat's question (NewChat.tsx h1): 26 on 34, medium, -0.02em. */
     display: { ...face, fontSize: 26, lineHeight: 34, fontWeight: weight.medium, letterSpacing: -0.5, color: c.text },
     /**
-     * The title a page opens on (Home's "Caveman", All agents, a workspace): 24, a quarter under iOS's 32 large title
+     * The title a page opens on (Home's "Ferryman", All agents, a workspace): 24, a quarter under iOS's 32 large title
  *, near native 22.
      */
     largeTitle: { ...face, fontSize: 24, lineHeight: 30, fontWeight: weight.semibold, letterSpacing: -0.3, color: c.text },

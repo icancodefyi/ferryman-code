@@ -9,7 +9,7 @@
 //                                                <app>/resources/runtime (Windows), or that folder itself, on its own
 //                                                Node, with the prepared compile cache the app uses
 //                                                (src/serverCompileCache.ts) unless --no-compile-cache
-//   --out <dir>   where the profiles go (default apps/desktop/.startup-profiles/<time>); also CAVEMAN_STARTUP_PROFILE_DIR
+//   --out <dir>   where the profiles go (default apps/desktop/.startup-profiles/<time>); also FERRYMAN_STARTUP_PROFILE_DIR
 // Open a .cpuprofile in Chrome DevTools' Performance panel, and a .modules.json in its trace viewer or
 // ui.perfetto.dev. Profiling adds overhead: compare readiness with an ordinary start, not a profiled one.
 // Dropped from T3: its per-module debugger instrumentation (profile-startup-modules.mjs), which needs
@@ -27,7 +27,7 @@ import * as NodeURL from "node:url";
 import * as NodeWorkerThreads from "node:worker_threads";
 
 const CAPTURE_MS = 20_000;
-const directory = process.env.CAVEMAN_STARTUP_PROFILE_DIR;
+const directory = process.env.FERRYMAN_STARTUP_PROFILE_DIR;
 const isLauncher = (() => {
   try {
     return (
@@ -197,14 +197,14 @@ if (isLauncher) {
       server.close(() => done(picked));
     });
   });
-  const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-startup-profile-"));
+  const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-startup-profile-"));
   console.log(
     `[profile-startup] ${packaged ? `packaged runtime ${entry}${preloads.length ? " with its prepared compile cache" : ""}` : "runtime from source"} on ${node}`,
   );
   console.log(`[profile-startup] writing CPU profiles and traces to ${output}`);
   const env = {
     ...process.env,
-    CAVEMAN_STARTUP_PROFILE_DIR: output,
+    FERRYMAN_STARTUP_PROFILE_DIR: output,
     NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${import.meta.url}`.trim(),
   };
   delete env.ELECTRON_RUN_AS_NODE;

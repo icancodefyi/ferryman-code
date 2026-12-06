@@ -1,4 +1,4 @@
-// Caveman Cloud's chat sync routes (Caveman Cloud the spec): the shapes a runtime writes and a device reads, so the
+// Ferryman Cloud's chat sync routes (Ferryman Cloud the spec): the shapes a runtime writes and a device reads, so the
 // runtime, the web and the test Cloud agree on them. Not Session Protocol: these go over HTTPS to Cloud, snake_case.
 //
 // A runtime copies each synced chat's journal to Cloud as segments and keeps a summary row per chat; a device lists
@@ -34,7 +34,7 @@ export const ChatSummaryInput = S({
   session_id: Id,
   workspace_id: Id,
   title: Schema.String,
-  /** The engine's own id (caveman, claude, codex, an ACP agent's): Cloud keeps it as text. */
+  /** The engine's own id (ferryman, claude, codex, an ACP agent's): Cloud keeps it as text. */
   engine: Schema.String,
   model: optionalKey(Schema.String),
   repo: optionalKey(Schema.String),

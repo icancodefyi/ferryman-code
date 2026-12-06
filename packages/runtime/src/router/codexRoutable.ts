@@ -2,7 +2,7 @@
 // app proxy's OpenAI route (CodexAdapterV2's codexThreadRuntimeParams), so it may
 // only where Codex already talks to OpenAI's own API: routeCodexLaunch's viaProxy,
 // the same reading its launch makes. Azure, Ollama, external tools or a company
-// gateway keep their own provider and get no Auto. Not in cavemanRouter.ts:
+// gateway keep their own provider and get no Auto. Not in ferrymanRouter.ts:
 // EngineEgress loads the adapters, which load that.
 import { resolveCodexLaunchArgs } from "../provider/codexLaunchArgs.ts";
 import { routeCodexLaunch } from "../secrets/EngineEgress.ts";

@@ -5,7 +5,7 @@ import { APP_SCHEME } from "./assets.ts";
 
 export const HTML_PREVIEW_HOST = "html-preview";
 export const HTML_PREVIEW_ORIGIN = `${APP_SCHEME}://${HTML_PREVIEW_HOST}`;
-export const HTML_PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; media-src data: blob: https:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts allow-downloads; frame-ancestors caveman-code://app";
+export const HTML_PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; media-src data: blob: https:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts allow-downloads; frame-ancestors ferryman-code://app";
 const MAX_PAGE = 16 * 1024 * 1024 + 128 * 1024; // reader cap plus the bounded preview bootstrap
 const MAX_STORED = 64 * 1024 * 1024;
 const TTL = 60 * 60 * 1000;

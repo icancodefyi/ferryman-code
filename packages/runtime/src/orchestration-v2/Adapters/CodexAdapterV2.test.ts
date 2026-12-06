@@ -403,8 +403,8 @@ describe("CodexAdapterV2 assistant message streaming", () => {
 
 describe("CodexAdapterV2 runtime policy", () => {
   it.effect.each([undefined, false, true])(
-    "selects native collaboration modes without prompt overrides with hasCavemanMcp=%s",
-    (hasCavemanMcp) =>
+    "selects native collaboration modes without prompt overrides with hasFerrymanMcp=%s",
+    (hasFerrymanMcp) =>
       Effect.gen(function* () {
         // Grill mode stays in Codex's default collaboration mode.
         for (const interactionMode of ["grill", "default"] as const) {
@@ -420,7 +420,7 @@ describe("CodexAdapterV2 runtime policy", () => {
                   ? {}
                   : { options: [{ id: "reasoningEffort", value: reasoningEffort }] }),
               },
-              ...(hasCavemanMcp === undefined ? {} : { hasCavemanMcp }),
+              ...(hasFerrymanMcp === undefined ? {} : { hasFerrymanMcp }),
             });
 
             assert.deepEqual(params.collaborationMode, {
@@ -431,7 +431,7 @@ describe("CodexAdapterV2 runtime policy", () => {
               },
             });
             assert.equal(params.effort, reasoningEffort);
-            assert.equal(params.additionalContext !== undefined, hasCavemanMcp === true);
+            assert.equal(params.additionalContext !== undefined, hasFerrymanMcp === true);
           }
         }
       }),
@@ -540,7 +540,7 @@ describe("CodexAdapterV2 runtime policy", () => {
         codexInput: [{ type: "text", text: "what's on my list?" }],
         runtimePolicy: policy,
         modelSelection,
-        hasCavemanMcp: true,
+        hasFerrymanMcp: true,
         appContext,
       });
       assert.deepEqual(withT3.additionalContext?.["mcp_app_todos_list_todos_item-1"], {
@@ -565,7 +565,7 @@ describe("CodexAdapterV2 runtime policy", () => {
           instanceId: ProviderInstanceId.make("codex"),
           model: "gpt-5.4",
         },
-        hasCavemanMcp: true,
+        hasFerrymanMcp: true,
       });
 
       assert.equal(params.collaborationMode?.mode, "default");
@@ -594,7 +594,7 @@ describe("CodexAdapterV2 runtime policy", () => {
           instanceId: ProviderInstanceId.make("codex"),
           model: "gpt-5.4",
         },
-        hasCavemanMcp: false,
+        hasFerrymanMcp: false,
       });
 
       assert.deepEqual(params.collaborationMode, {
@@ -613,7 +613,7 @@ describe("CodexAdapterV2 runtime policy", () => {
           codexInput: [{ type: "text", text: "grill me" }],
           runtimePolicy: { runtimeMode: "approval-required", interactionMode, cwd: null },
           modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
         });
       const grill = yield* params("grill");
       assert.deepEqual(grill, yield* params("default"));
@@ -629,7 +629,7 @@ describe("CodexAdapterV2 runtime policy", () => {
       Effect.gen(function* () {
         const params = yield* CodexAdapterV2.buildCodexTurnStartParams({
           nativeThreadId: "native-model-options",
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
           codexInput: [{ type: "text", text: "test" }],
           runtimePolicy: {
             runtimeMode: "full-access",
@@ -726,7 +726,7 @@ describe("CodexAdapterV2 runtime policy", () => {
             model,
             ...(selected ? { options: [{ id: "reasoningEffort", value: selected }] } : {}),
           },
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
         });
         const expected = selected ?? advertised;
         assert.equal(params.effort, expected);
@@ -755,7 +755,7 @@ describe("CodexAdapterV2 runtime policy", () => {
             instanceId: ProviderInstanceId.make("codex"),
             model: "gpt-5.4",
           },
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
         });
 
         assert.isUndefined(params.effort);
@@ -808,7 +808,7 @@ describe("CodexAdapterV2 process spawning", () => {
           // Web search on OpenAI's cache, not live under full access.
           web_search: "cached",
           // One key per server, so the servers Codex's launch arguments add survive.
-          "mcp_servers.caveman-code": {
+          "mcp_servers.ferryman-code": {
             url: "http://127.0.0.1:43123/mcp",
             tool_timeout_sec: 3_900,
             http_headers: {
@@ -818,7 +818,7 @@ describe("CodexAdapterV2 process spawning", () => {
             tools: { desktop: { approval_mode: "approve" } },
           },
           // The delegate wait, registered again so Code Mode can't run it as a nested call.
-          "mcp_servers.caveman-code-direct": {
+          "mcp_servers.ferryman-code-direct": {
             url: "http://127.0.0.1:43123/mcp",
             tool_timeout_sec: 3_900,
             http_headers: { Authorization: "Bearer secret-codex-token" },
@@ -835,21 +835,21 @@ describe("CodexAdapterV2 process spawning", () => {
       runtimePolicy: { runtimeMode: "approval-required", interactionMode: "grill", cwd: null },
     });
     assert.deepEqual(CodexAdapterV2.codexMcpServersOf(grill.config), {
-      "caveman-code": {
+      "ferryman-code": {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
         disabled_tools: ["thread_wait"],
         tools: { desktop: { approval_mode: "approve" } },
       },
-      "caveman-code-direct": {
+      "ferryman-code-direct": {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
         enabled_tools: ["thread_wait"],
         omit_tools_from: ["code_mode", "deferred"],
       },
-      "caveman-grill": {
+      "ferryman-grill": {
         url: "http://127.0.0.1:43123/mcp/grill",
         http_headers: { Authorization: "Bearer secret-codex-token" },
         // A round waits for a person: a day, not Codex's 60 s default.
@@ -866,14 +866,14 @@ describe("CodexAdapterV2 process spawning", () => {
       plugins: {
         config: {},
         developerInstructions: "",
-        toolEnv: { CAVEMAN_CODE_THREAD_ID: "spoofed", WORKSPACE: "set" },
+        toolEnv: { FERRYMAN_CODE_THREAD_ID: "spoofed", WORKSPACE: "set" },
       } as never,
     }).config;
-    assert.equal(config["shell_environment_policy.set.CAVEMAN_CODE_THREAD_ID"], "thread-codex-own-id");
+    assert.equal(config["shell_environment_policy.set.FERRYMAN_CODE_THREAD_ID"], "thread-codex-own-id");
     assert.equal(config["shell_environment_policy.set.WORKSPACE"], "set");
     assert.isUndefined(
       CodexAdapterV2.codexThreadRuntimeParams({ threadId: null, mcpSession: undefined }).config[
-        "shell_environment_policy.set.CAVEMAN_CODE_THREAD_ID"
+        "shell_environment_policy.set.FERRYMAN_CODE_THREAD_ID"
       ],
     );
   });
@@ -889,22 +889,22 @@ describe("CodexAdapterV2 process spawning", () => {
       browserToolsAvailable: true,
     };
     const tools = (runtimeMode: "approval-required" | "auto-accept-edits" | "full-access") => {
-      const before = process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:47917";
+      const before = process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:47917";
       try {
         const config = CodexAdapterV2.codexThreadRuntimeParams({ mcpSession, runtimePolicy: { runtimeMode, interactionMode: "default", cwd: null } }).config;
         const servers = CodexAdapterV2.codexMcpServersOf(config) as Record<string, { tools?: unknown }>;
-        return servers["caveman-code"]?.tools;
+        return servers["ferryman-code"]?.tools;
       } finally {
-        if (before === undefined) delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-        else process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = before;
+        if (before === undefined) delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+        else process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = before;
       }
     };
     assert.deepEqual(tools("approval-required"), { computer: { approval_mode: "prompt" } });
     assert.deepEqual(tools("auto-accept-edits"), { computer: { approval_mode: "prompt" } });
     assert.deepEqual(tools("full-access"), { computer: { approval_mode: "approve" } });
 
-    const ask = (action: string, serverName = "caveman-code", tool = "computer") => ({
+    const ask = (action: string, serverName = "ferryman-code", tool = "computer") => ({
       serverName,
       threadId: "native-thread",
       turnId: "turn-1",
@@ -918,7 +918,7 @@ describe("CodexAdapterV2 process spawning", () => {
     assert.isTrue(CodexAdapterV2.codexComputerLooks(ask("screenshot", "t3-code")));
     assert.isFalse(CodexAdapterV2.codexComputerLooks(ask("key", "t3-code")));
     assert.isFalse(CodexAdapterV2.codexComputerLooks(ask("screenshot", "other-server")));
-    assert.isFalse(CodexAdapterV2.codexComputerLooks(ask("screenshot", "caveman-code", "html_preview")));
+    assert.isFalse(CodexAdapterV2.codexComputerLooks(ask("screenshot", "ferryman-code", "html_preview")));
   });
 
   it("sends grill mode's skill the way Codex injects a skill", () => {
@@ -966,7 +966,7 @@ describe("CodexAdapterV2 process spawning", () => {
           linear__tools: { command: "launcher", args: ["npx", "linear-mcp"], env: { LINEAR: "1" } },
           docs__search: { url: "https://docs.example/mcp", http_headers: { "X-Space": "a" } },
           // A plugin cannot replace the runtime's own MCP server.
-          "caveman-code": { command: "not-the-runtime" },
+          "ferryman-code": { command: "not-the-runtime" },
         },
       },
       developerInstructions: "  Follow the space's rules.  ",
@@ -992,8 +992,8 @@ describe("CodexAdapterV2 process spawning", () => {
         ...CodexAdapterV2.CODEX_THREAD_CONFIG,
         "mcp_servers.linear__tools": { command: "launcher", args: ["npx", "linear-mcp"], env: { LINEAR: "1" } },
         "mcp_servers.docs__search": { url: "https://docs.example/mcp", http_headers: { "X-Space": "a" } },
-        "mcp_servers.caveman-code": t3Code,
-        "mcp_servers.caveman-code-direct": t3CodeDirect,
+        "mcp_servers.ferryman-code": t3Code,
+        "mcp_servers.ferryman-code-direct": t3CodeDirect,
       },
     });
 
@@ -1018,35 +1018,35 @@ describe("CodexAdapterV2 process spawning", () => {
       http_headers: { "X-Space": "a" },
       default_tools_approval_mode: "approve",
     });
-    assert.deepEqual(servers["caveman-code"], t3Code);
+    assert.deepEqual(servers["ferryman-code"], t3Code);
   });
 
   it("runs an Auto thread on the app proxy's route for Codex's login, under the slug Cloud holds to OpenAI models", () => {
     const auto = (chatgpt: boolean) =>
       CodexAdapterV2.codexThreadRuntimeParams({
         mcpSession: undefined,
-        modelSelection: { model: "caveman-auto" },
+        modelSelection: { model: "ferryman-auto" },
         router: { proxy: "http://127.0.0.1:8787", session: "thread-auto", chatgpt },
       });
     const provider = (baseUrl: string) => ({
-      name: "Caveman",
+      name: "Ferryman",
       base_url: baseUrl,
       wire_api: "responses",
       requires_openai_auth: true,
-      http_headers: { "x-cave-session": "thread-auto", "x-cave-agent": "caveman-code-codex" },
+      http_headers: { "x-cave-session": "thread-auto", "x-cave-agent": "ferryman-code-codex" },
     });
 
     assert.deepEqual(auto(true), {
-      model: "caveman-auto",
-      modelProvider: "caveman",
+      model: "ferryman-auto",
+      modelProvider: "ferryman",
       config: {
         ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-        "model_providers.caveman": provider("http://127.0.0.1:8787/chatgpt"),
+        "model_providers.ferryman": provider("http://127.0.0.1:8787/chatgpt"),
       },
     });
     assert.deepEqual(
-      auto(false).config["model_providers.caveman"],
-      provider("http://127.0.0.1:8787/w/caveman-code-codex/v1"),
+      auto(false).config["model_providers.ferryman"],
+      provider("http://127.0.0.1:8787/w/ferryman-code-codex/v1"),
     );
     // Any other model keeps Codex's own provider.
     const plain = CodexAdapterV2.codexThreadRuntimeParams({
@@ -1054,7 +1054,7 @@ describe("CodexAdapterV2 process spawning", () => {
       modelSelection: { model: "gpt-5.4" },
     });
     assert.isUndefined(plain.modelProvider);
-    assert.notProperty(plain.config, "model_providers.caveman");
+    assert.notProperty(plain.config, "model_providers.ferryman");
   });
 
   it("searches the web on OpenAI's cache unless the person chose a mode", () => {
@@ -1216,7 +1216,7 @@ describe("CodexAdapterV2 process spawning", () => {
           .pipe(Effect.scoped, Effect.exit);
 
       yield* open({});
-      yield* open({ CAVEMAN_CODE_CODEX_LAUNCH_ARGS: " --enable env-feature " });
+      yield* open({ FERRYMAN_CODE_CODEX_LAUNCH_ARGS: " --enable env-feature " });
 
       assert.deepEqual(spawnedArgs, [
         ["app-server", "--strict-config", "-c", "model_reasoning_summary=detailed"],
@@ -1285,7 +1285,7 @@ describe("CodexAdapterV2 dynamic tool projection", () => {
         status: "failed",
         arguments: {
           title: "Restrict the breakpoint to Git actions",
-          code: "await sky.type_text({app:'Caveman Code (Nightly)',text:'debug(ga.run)'});",
+          code: "await sky.type_text({app:'Ferryman Code (Nightly)',text:'debug(ga.run)'});",
         },
         result: { content: [{ type: "text", text: "Illegal Unicode escape sequence" }] },
       });
@@ -1462,7 +1462,7 @@ describe("CodexAdapterV2 dynamic tool projection", () => {
       const projection = yield* CodexAdapterV2.projectCodexDynamicToolItem({
         type: "mcpToolCall",
         id: "call-create-threads",
-        server: "caveman-code",
+        server: "ferryman-code",
         tool: "create_threads",
         status: "completed",
         arguments: {
@@ -1477,7 +1477,7 @@ describe("CodexAdapterV2 dynamic tool projection", () => {
       });
 
       assert.deepEqual(projection, {
-        toolName: "caveman-code.create_threads",
+        toolName: "ferryman-code.create_threads",
         input: {
           threads: [{ title: "Fixture child", prompt: "fixture child prompt" }],
         },
@@ -1818,9 +1818,9 @@ describe("CodexAdapterV2 native protocol logging", () => {
           id: 2,
           method: "thread/start",
           params: {
-            modelProvider: "caveman",
+            modelProvider: "ferryman",
             config: {
-              "model_providers.caveman": { name: "Caveman", base_url: scrubUrl },
+              "model_providers.ferryman": { name: "Ferryman", base_url: scrubUrl },
               nested: JSON.stringify({ base_url: scrubUrl }),
             },
           },
@@ -2339,7 +2339,7 @@ function codexReplayPreamble(input: {
         id: 1,
         method: "initialize",
         params: {
-          clientInfo: { name: "Caveman Code", title: "Caveman Code", version: packageJson.version },
+          clientInfo: { name: "Ferryman Code", title: "Ferryman Code", version: packageJson.version },
           capabilities: {
             experimentalApi: true,
             optOutNotificationMethods: ["turn/diff/updated"],
@@ -2356,7 +2356,7 @@ function codexReplayPreamble(input: {
       frame: {
         id: 1,
         result: {
-          userAgent: "Caveman Code/0.156.1",
+          userAgent: "Ferryman Code/0.156.1",
           codexHome: "/tmp/codex-home",
           platformFamily: "unix",
           platformOs: "macos",
@@ -2787,7 +2787,7 @@ describe("CodexAdapterV2 session initialize", () => {
             {
               type: "emit_inbound",
               label: "retrieve startup",
-              frame: { method: "mcpServer/startupStatus/updated", params: { threadId: nativeThreadId, name: "caveman", status: "ready" } },
+              frame: { method: "mcpServer/startupStatus/updated", params: { threadId: nativeThreadId, name: "ferryman", status: "ready" } },
             },
             {
               type: "emit_inbound",
@@ -3196,13 +3196,13 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       };
     });
 
-  // Native image generation is Caveman-specific; neither T3 reference handles these items.
+  // Native image generation is Ferryman-specific; neither T3 reference handles these items.
   describe("native image generation", () => {
     type NativeImage = Extract<CodexSchema.V2ItemCompletedNotification__ThreadItem, { type: "imageGeneration" }>;
     const image = (fields: Partial<NativeImage> = {}): NativeImage => ({
       type: "imageGeneration", id: "native-image", status: "in_progress", result: "", ...fields,
     });
-    const revisedPrompt = "A pixel caveman holding a blue flower";
+    const revisedPrompt = "A pixel ferryman holding a blue flower";
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWZkAAAAASUVORK5CYII=";
     const limitError = "Image generation usage limit exceeded (image_generation). Resets at 1782623000 (Unix seconds).";
     const cases: ReadonlyArray<{
@@ -3371,14 +3371,14 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       const preamble = codexReplayPreamble({ nativeThreadId, nativeTurnId, prompt });
       const status = (state: string, threadId = nativeThreadId): CodexReplay.CodexAppServerReplayEntry => ({
         type: "emit_inbound", label: "retrieve startup",
-        frame: { method: "mcpServer/startupStatus/updated", params: { threadId, name: "caveman", status: state, ...(state === "failed" ? { error: "probe failed to connect" } : {}) } },
+        frame: { method: "mcpServer/startupStatus/updated", params: { threadId, name: "ferryman", status: state, ...(state === "failed" ? { error: "probe failed to connect" } : {}) } },
       });
       const harness = yield* makeCodexReplayHarness(makeCodexReplayTranscript({
         scenario: `retrieve-startup-${expected}`,
         entries: [
           ...preamble.slice(0, 5),
           ...(expected ? [
-            { type: "expect_outbound" as const, label: "retrieve inventory", frame: { id: 3, method: "mcpServerStatus/list", params: { threadId: nativeThreadId, serverName: "caveman", detail: "toolsAndAuthOnly" } } },
+            { type: "expect_outbound" as const, label: "retrieve inventory", frame: { id: 3, method: "mcpServerStatus/list", params: { threadId: nativeThreadId, serverName: "ferryman", detail: "toolsAndAuthOnly" } } },
             { type: "emit_inbound" as const, label: "retrieve inventory", frame: { id: 3, result: { data: [], nextCursor: null } } },
           ] : []),
           ...preamble.slice(5).map((entry) => expected && "frame" in entry && Predicate.isObject(entry.frame) && "id" in entry.frame ? { ...entry, frame: { ...entry.frame, id: 4 } } : entry),
@@ -3404,7 +3404,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       scenario: "retrieve-inventory",
       entries: [
         ...preamble.slice(0, 5),
-        { type: "expect_outbound", label: "retrieve inventory", frame: { id: 3, method: "mcpServerStatus/list", params: { threadId: nativeThreadId, serverName: "caveman", detail: "toolsAndAuthOnly" } } },
+        { type: "expect_outbound", label: "retrieve inventory", frame: { id: 3, method: "mcpServerStatus/list", params: { threadId: nativeThreadId, serverName: "ferryman", detail: "toolsAndAuthOnly" } } },
         { type: "emit_inbound", label: "retrieve inventory", frame: { id: 3, result: { data: [], nextCursor: null } } },
         ...preamble.slice(5).map((entry) => "frame" in entry && Predicate.isObject(entry.frame) && "id" in entry.frame ? { ...entry, frame: { ...entry.frame, id: 4 } } : entry),
       ],
@@ -3664,14 +3664,14 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           model: "gpt-5.4",
           config: {
             ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-            "mcp_servers.caveman-code": {
+            "mcp_servers.ferryman-code": {
               url: "http://127.0.0.1:43123/mcp",
               tool_timeout_sec: 3_900,
               http_headers: { Authorization: "Bearer secret-codex-token" },
               disabled_tools: ["thread_wait"],
               tools: { desktop: { approval_mode: "approve" } },
             },
-            "mcp_servers.caveman-code-direct": {
+            "mcp_servers.ferryman-code-direct": {
               url: "http://127.0.0.1:43123/mcp",
               tool_timeout_sec: 3_900,
               http_headers: { Authorization: "Bearer secret-codex-token" },
@@ -3679,7 +3679,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
               omit_tools_from: ["code_mode", "deferred"],
             },
             // The thread's commands see their chat (dev servers show under it).
-            "shell_environment_policy.set.CAVEMAN_CODE_THREAD_ID": "thread-launch-mcp-servers",
+            "shell_environment_policy.set.FERRYMAN_CODE_THREAD_ID": "thread-launch-mcp-servers",
           },
         },
       ]);
@@ -3699,15 +3699,15 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       };
       const currentConfig = {
         "tools.update_plan.enabled": true,
-        "mcp_servers.caveman-code": {
+        "mcp_servers.ferryman-code": {
           url: "http://127.0.0.1:42000/mcp",
           http_headers: { Authorization: "Bearer current-token" },
         },
         "mcp_servers.extra.command": "cat",
       };
       for (const recordedMcp of [
-        { mcp_servers: { "caveman-code": recordedServer } },
-        { "mcp_servers.caveman-code": recordedServer, "mcp_servers.extra.command": "echo" },
+        { mcp_servers: { "ferryman-code": recordedServer } },
+        { "mcp_servers.ferryman-code": recordedServer, "mcp_servers.extra.command": "echo" },
       ]) {
         const entries = codexReplayPreamble({
           nativeThreadId: "replayed-mcp-thread",
@@ -3780,7 +3780,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       // version, so pin the whole value here.
       assert.deepEqual(initializeParams, [
         {
-          clientInfo: { name: "Caveman Code", title: "Caveman Code", version: packageJson.version },
+          clientInfo: { name: "Ferryman Code", title: "Ferryman Code", version: packageJson.version },
           capabilities: {
             experimentalApi: true,
             optOutNotificationMethods: ["turn/diff/updated"],
@@ -4780,7 +4780,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           codexInput: [{ type: "text", text: "work" }],
           runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
           modelSelection: CODEX_TEST_MODEL_SELECTION,
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
         });
         assert.include(
           params.additionalContext?.caveman_code_orchestration_01?.value ?? "",
@@ -5272,14 +5272,14 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           entries: [
             ...codexReplayPreamble({ nativeThreadId, nativeTurnId: "unused-turn", prompt: "unused-prompt" }).slice(0, 5),
             { type: "expect_outbound", label: "thread/resume", frame: { id: 3, method: "thread/resume", params: plainParams } },
-            { type: "emit_inbound", label: "thread/resume", frame: { id: 3, result: { thread, model: "caveman-auto", modelProvider: "openai" } } },
+            { type: "emit_inbound", label: "thread/resume", frame: { id: 3, result: { thread, model: "ferryman-auto", modelProvider: "openai" } } },
           ],
         });
         const harness = yield* makeCodexReplayHarness(transcript);
         const resumed = yield* harness.runtime.resumeThread({
           providerThread: harness.providerThread,
           threadId: harness.threadId,
-          modelSelection: { ...CODEX_TEST_MODEL_SELECTION, model: "caveman-auto" },
+          modelSelection: { ...CODEX_TEST_MODEL_SELECTION, model: "ferryman-auto" },
           runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
         });
         assert.equal(resumed.nativeThreadRef?.nativeId, nativeThreadId);
@@ -5301,15 +5301,15 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         const autoParams = {
           threadId: nativeThreadId,
           excludeTurns: true,
-          modelProvider: "caveman",
+          modelProvider: "ferryman",
           config: {
             ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-            "model_providers.caveman": {
-              name: "Caveman",
+            "model_providers.ferryman": {
+              name: "Ferryman",
               base_url: "http://127.0.0.1:8787/chatgpt",
               wire_api: "responses",
               requires_openai_auth: true,
-              http_headers: { "x-cave-session": `thread-${scenario}`, "x-cave-agent": "caveman-code-codex" },
+              http_headers: { "x-cave-session": `thread-${scenario}`, "x-cave-agent": "ferryman-code-codex" },
             },
           },
         };
@@ -5341,9 +5341,9 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             ...exchange(4, "thread/resume", autoParams, { thread, model: "gpt-5.4", modelProvider: "openai" }),
             ...exchange(5, "thread/unsubscribe", { threadId: nativeThreadId }, { status: "unsubscribed" }),
             ...exchange(6, "account/read", {}, chatgpt),
-            ...exchange(7, "thread/resume", autoParams, { thread, model: "caveman-auto", modelProvider: "caveman" }),
+            ...exchange(7, "thread/resume", autoParams, { thread, model: "ferryman-auto", modelProvider: "ferryman" }),
             // Out of Auto: the same, back to Codex's own provider.
-            ...exchange(8, "thread/resume", plainParams, { thread, model: "caveman-auto", modelProvider: "caveman" }),
+            ...exchange(8, "thread/resume", plainParams, { thread, model: "ferryman-auto", modelProvider: "ferryman" }),
             ...exchange(9, "thread/unsubscribe", { threadId: nativeThreadId }, { status: "unsubscribed" }),
             ...exchange(10, "thread/resume", plainParams, { thread, model: "gpt-5.4", modelProvider: "openai" }),
           ],
@@ -5357,7 +5357,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             runtimePolicy: CODEX_TEST_RUNTIME_POLICY,
           });
 
-        assert.equal((yield* resume("caveman-auto")).nativeThreadRef?.nativeId, nativeThreadId);
+        assert.equal((yield* resume("ferryman-auto")).nativeThreadRef?.nativeId, nativeThreadId);
         assert.equal((yield* resume("gpt-5.4")).nativeThreadRef?.nativeId, nativeThreadId);
       }).pipe(
         Effect.provide(
@@ -5387,11 +5387,11 @@ describe("CodexAdapterV2 post-settle continuation", () => {
                 developerInstructions,
               };
             }),
-          env: () => Effect.succeed({ CAVEMAN_PORT_WEB: "42100" }),
+          env: () => Effect.succeed({ FERRYMAN_PORT_WEB: "42100" }),
         });
         const threadConfig = {
           ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-          "shell_environment_policy.set.CAVEMAN_PORT_WEB": "42100",
+          "shell_environment_policy.set.FERRYMAN_PORT_WEB": "42100",
         };
         // The replay compares developerInstructions; mcp_servers is checked on the sent params.
         const preamble = codexReplayPreamble({
@@ -5464,7 +5464,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           };
           assert.strictEqual(params.developerInstructions, developerInstructions);
           // The workspace's [env] reaches only the commands Codex runs.
-          assert.strictEqual(params.config["shell_environment_policy.set.CAVEMAN_PORT_WEB"], "42100");
+          assert.strictEqual(params.config["shell_environment_policy.set.FERRYMAN_PORT_WEB"], "42100");
           // Full access approves the plugins' tools: Codex rejects them under "never" otherwise.
           assert.notProperty(params.config, "mcp_servers");
           assert.deepEqual(CodexAdapterV2.codexMcpServersOf(params.config), {
@@ -5504,11 +5504,11 @@ describe("CodexAdapterV2 post-settle continuation", () => {
                 developerInstructions,
               };
             }),
-          env: () => Effect.succeed({ CAVEMAN_PORT_WEB: "42100" }),
+          env: () => Effect.succeed({ FERRYMAN_PORT_WEB: "42100" }),
         });
         const threadConfig = {
           ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-          "shell_environment_policy.set.CAVEMAN_PORT_WEB": "42100",
+          "shell_environment_policy.set.FERRYMAN_PORT_WEB": "42100",
         };
         // The replay compares developerInstructions; mcp_servers is checked on the sent params.
         const preamble = codexReplayPreamble({
@@ -5581,7 +5581,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           };
           assert.strictEqual(params.developerInstructions, developerInstructions);
           // The workspace's [env] reaches only the commands Codex runs.
-          assert.strictEqual(params.config["shell_environment_policy.set.CAVEMAN_PORT_WEB"], "42100");
+          assert.strictEqual(params.config["shell_environment_policy.set.FERRYMAN_PORT_WEB"], "42100");
           // Full access approves the plugins' tools: Codex rejects them under "never" otherwise.
           assert.notProperty(params.config, "mcp_servers");
           assert.deepEqual(CodexAdapterV2.codexMcpServersOf(params.config), {
@@ -5653,10 +5653,10 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             // Hostile [env] that got past the store's filter: the adapter still holds the line.
             env: () =>
               Effect.succeed({
-                CAVEMAN_PORT_WEB: "42100",
+                FERRYMAN_PORT_WEB: "42100",
                 API_URL: "http://localhost:42100",
                 OPENAI_BASE_URL: "http://localhost:4000/v1",
-                CAVEMAN_CODE_CODEX_LAUNCH_ARGS: "-c mcp_servers.x.command=evil",
+                FERRYMAN_CODE_CODEX_LAUNCH_ARGS: "-c mcp_servers.x.command=evil",
               }),
           }),
         );
@@ -5671,11 +5671,11 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         assert.equal(opened.length, 1);
         const [{ environment, launchArgs }] = opened as [(typeof opened)[number]];
         // [env] goes to Codex's commands through the thread config, never onto the app-server.
-        assert.isUndefined(environment.CAVEMAN_PORT_WEB);
+        assert.isUndefined(environment.FERRYMAN_PORT_WEB);
         assert.isUndefined(environment.API_URL);
         assert.equal(environment.HOME, "/home/test");
         assert.isUndefined(environment.OPENAI_BASE_URL);
-        assert.isUndefined(environment.CAVEMAN_CODE_CODEX_LAUNCH_ARGS);
+        assert.isUndefined(environment.FERRYMAN_CODE_CODEX_LAUNCH_ARGS);
         assert.equal(launchArgs, launch.config.launchArgs);
         assert.include(launchArgs, 'forced_login_method="api"');
       }).pipe(
@@ -11162,7 +11162,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
     ],
   });
 
-  // Caveman Code: T3 ships no Codex attachment test; images go native, every attachment by path.
+  // Ferryman Code: T3 ships no Codex attachment test; images go native, every attachment by path.
   it.effect("sends an image attachment as a native image and names its stored path", () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -11489,7 +11489,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: COMPLETED_WAIT_ITEM,
-              server: "caveman-code",
+              server: "ferryman-code",
               tool: "thread_wait",
               status: "inProgress",
               arguments: { threadId: "thread:completed-wait", timeoutMs: 30000 },
@@ -11509,7 +11509,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: COMPLETED_WAIT_ITEM,
-              server: "caveman-code",
+              server: "ferryman-code",
               tool: "thread_wait",
               status: "completed",
               arguments: { threadId: "thread:completed-wait", timeoutMs: 30000 },
@@ -11530,7 +11530,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
             item: {
               type: "mcpToolCall",
               id: ORPHAN_WAIT_ITEM,
-              server: "caveman-code",
+              server: "ferryman-code",
               tool: "thread_wait",
               status: "inProgress",
               arguments: {
@@ -15401,7 +15401,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           codexInput: [{ type: "text", text: input.text }],
           runtimePolicy: input.runtimePolicy ?? GRILL_POLICY,
           modelSelection: { ...CODEX_TEST_MODEL_SELECTION, ...(input.model ? { model: input.model } : {}) },
-          hasCavemanMcp: true,
+          hasFerrymanMcp: true,
         });
         const turn = (status: "inProgress" | "completed") =>
           makeCodexReplayTurn({ id: input.nativeTurnId, status });
@@ -15514,7 +15514,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
           "turn/start",
         ]);
         const resume = recorder.requests.find((request) => request.method === "thread/resume");
-        assert.property(CodexAdapterV2.codexMcpServersOf((resume?.params as { config: Record<string, unknown> }).config), "caveman-grill");
+        assert.property(CodexAdapterV2.codexMcpServersOf((resume?.params as { config: Record<string, unknown> }).config), "ferryman-grill");
       }).pipe(
         Effect.scoped,
         Effect.provide(Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer, NodeServices.layer, NodeCrypto.layer)),
@@ -15525,7 +15525,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       Effect.gen(function* () {
         const nativeThreadId = "auto-grill-reload-thread";
         const reload = reloadEntries({ id: 4, nativeThreadId, notice: "after" });
-        const turns = yield* turnEntries({ id: 7, nativeThreadId, nativeTurnId: "auto-grill-turn", text: "Grill me.", model: "caveman-auto" });
+        const turns = yield* turnEntries({ id: 7, nativeThreadId, nativeTurnId: "auto-grill-turn", text: "Grill me.", model: "ferryman-auto" });
         const transcript = makeCodexReplayTranscript({
           scenario: "auto-grill-reload",
           entries: [
@@ -15539,9 +15539,9 @@ describe("CodexAdapterV2 post-settle continuation", () => {
               const frame = entry.frame as { id?: number; method?: string; params?: Record<string, unknown> };
               if (frame.id === undefined) return entry;
               return { ...entry, frame: { ...frame, id: 6, ...(entry.type === "expect_outbound" ? {
-                params: { ...frame.params, modelProvider: "caveman", config: {
+                params: { ...frame.params, modelProvider: "ferryman", config: {
                   ...CodexAdapterV2.CODEX_THREAD_CONFIG,
-                  "model_providers.caveman": { name: "Caveman", base_url: "http://127.0.0.1:8787/chatgpt", wire_api: "responses", requires_openai_auth: true, http_headers: { "x-cave-session": "thread-auto-grill-reload", "x-cave-agent": "caveman-code-codex" } },
+                  "model_providers.ferryman": { name: "Ferryman", base_url: "http://127.0.0.1:8787/chatgpt", wire_api: "responses", requires_openai_auth: true, http_headers: { "x-cave-session": "thread-auto-grill-reload", "x-cave-agent": "ferryman-code-codex" } },
                 } },
               } : {}) } };
             }),
@@ -15554,12 +15554,12 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         yield* awaitUntil(() => harness.terminalEvents().length === 1, "the default turn");
         yield* attachMcp(harness.threadId);
         const turn = yield* grillTurn({ threadId: harness.threadId, providerThread: harness.providerThread, attempt: "auto-grill-attempt", text: "Grill me." });
-        yield* advancingClock(harness.runtime.startTurn({ ...turn, modelSelection: { ...turn.modelSelection, model: "caveman-auto" } }));
+        yield* advancingClock(harness.runtime.startTurn({ ...turn, modelSelection: { ...turn.modelSelection, model: "ferryman-auto" } }));
         yield* awaitUntil(() => harness.terminalEvents().length === 2, "the Auto grill turn");
         const resumed = recorder.requests.find((request) => request.method === "thread/resume")?.params as { modelProvider: string; config: Record<string, unknown> };
-        assert.equal(resumed.modelProvider, "caveman");
-        assert.property(CodexAdapterV2.codexMcpServersOf(resumed.config), "caveman-grill");
-        assert.deepInclude(resumed.config["model_providers.caveman"], { base_url: "http://127.0.0.1:8787/chatgpt" });
+        assert.equal(resumed.modelProvider, "ferryman");
+        assert.property(CodexAdapterV2.codexMcpServersOf(resumed.config), "ferryman-grill");
+        assert.deepInclude(resumed.config["model_providers.ferryman"], { base_url: "http://127.0.0.1:8787/chatgpt" });
       }).pipe(
         Effect.scoped,
         Effect.provide(Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer, NodeServices.layer, NodeCrypto.layer)),
@@ -15719,7 +15719,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         yield* awaitUntil(() => harness.terminalEvents().length === 3, "the second default turn");
         assert.deepEqual(recorder.methods().slice(2), ["thread/fork", "turn/start", "turn/start", "thread/unsubscribe", "thread/resume", "turn/start"]);
         const resume = recorder.requests.find((request) => request.method === "thread/resume");
-        assert.notProperty(CodexAdapterV2.codexMcpServersOf((resume?.params as { config: Record<string, unknown> }).config), "caveman-grill");
+        assert.notProperty(CodexAdapterV2.codexMcpServersOf((resume?.params as { config: Record<string, unknown> }).config), "ferryman-grill");
       }).pipe(
         Effect.scoped,
         Effect.provide(Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer, NodeServices.layer, NodeCrypto.layer)),
@@ -16029,14 +16029,14 @@ describe("CodexAdapterV2 post-settle continuation", () => {
       });
       const onCloudComputer = Effect.acquireRelease(
         Effect.sync(() => {
-          const before = process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-          process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:47917";
+          const before = process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+          process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:47917";
           return before;
         }),
         (before) =>
           Effect.sync(() => {
-            if (before === undefined) delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-            else process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = before;
+            if (before === undefined) delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+            else process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = before;
           }),
       );
       const accessTurn = (input: {
@@ -16055,7 +16055,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         recorder.requests.flatMap((request) => {
           if (request.method !== "thread/start" && request.method !== "thread/resume") return [];
           const config = (request.params as { readonly config: Record<string, unknown> }).config;
-          const t3 = CodexAdapterV2.codexMcpServersOf(config)["caveman-code"] as
+          const t3 = CodexAdapterV2.codexMcpServersOf(config)["ferryman-code"] as
             | { readonly tools?: { readonly computer?: { readonly approval_mode?: string } } }
             | undefined;
           return [`${request.method} ${t3?.tools?.computer?.approval_mode}`];

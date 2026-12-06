@@ -116,7 +116,7 @@ describe("H1: native provider logs", () => {
 });
 
 describe("egress token and M4: the scrub layer", () => {
-  it("redacts the app's own Caveman access token the proxies read from their home, an earlier run's and every refreshed one", async () => {
+  it("redacts the app's own Ferryman access token the proxies read from their home, an earlier run's and every refreshed one", async () => {
     const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "egress-proxy-token-"));
     const earlier = "cvm_at_earlier_run_0123456789abcdef";
     const first = "cvm_at_first_0123456789abcdefghij";
@@ -136,10 +136,10 @@ describe("egress token and M4: the scrub layer", () => {
           return { before, after: (yield* secrets.scrubber).scrub(JSON.stringify({ output: NodeFS.readFileSync(NodePath.join(home, "credentials"), "utf8") })) };
         }).pipe(Effect.scoped, Effect.provide(layerEgressScrub.pipe(Layer.provide(Layer.succeed(ProjectSecrets, fakeSecrets({})))))),
       );
-      expect(out.before).toBe("cat credentials: [secret:CAVEMAN_ACCESS_TOKEN] [secret:CAVEMAN_ACCESS_TOKEN] [secret:CAVEMAN_ACCESS_TOKEN]");
+      expect(out.before).toBe("cat credentials: [secret:FERRYMAN_ACCESS_TOKEN] [secret:FERRYMAN_ACCESS_TOKEN] [secret:FERRYMAN_ACCESS_TOKEN]");
       expect(out.after).not.toContain(refreshed);
       expect(out.after).not.toContain(routing);
-      expect(out.after).toContain("[secret:CAVEMAN_ACCESS_TOKEN]");
+      expect(out.after).toContain("[secret:FERRYMAN_ACCESS_TOKEN]");
     } finally {
       setAppProxyHome(undefined);
       NodeFS.rmSync(home, { recursive: true, force: true });
@@ -165,7 +165,7 @@ describe("egress token and M4: the scrub layer", () => {
     );
     expect(out.token).toMatch(/^[0-9a-f]{64}$/);
     expect(out.scrubbed).not.toContain(out.token);
-    expect(out.scrubbed).toContain("[secret:CAVEMAN_EGRESS_TOKEN]");
+    expect(out.scrubbed).toContain("[secret:FERRYMAN_EGRESS_TOKEN]");
     expect(out.deep).not.toContain(out.token);
     expect(out.has).toBe(true);
   });

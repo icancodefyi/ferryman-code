@@ -231,7 +231,7 @@ interface Case {
   /** cloud.workspace.create: "waits" (Cloud is making the chat's place), or refused in these words. */
   readonly create?: "waits" | "busy" | "raw" | "ok";
   /**
-   * A browser window Caveman Cloud serves instead of the desktop app: whether Cloud is on, the Macs on line, the
+   * A browser window Ferryman Cloud serves instead of the desktop app: whether Cloud is on, the Macs on line, the
    * repositories Cloud sees, and `runtime` when the window is on a computer (a Mac picked, or one it quietly uses).
    */
   readonly web?: {
@@ -370,7 +370,7 @@ const CASES: Record<string, Case> = {
     cloud: {
       available: false,
       environment: null,
-      reason: "Sign in to Caveman to set up Cloud computers (Settings, Remote control).",
+      reason: "Sign in to Ferryman to set up Cloud computers (Settings, Remote control).",
     },
     does: [">Runs on This Mac"],
     says: ["Sign in to use Cloud (Settings > Account)."],
@@ -397,7 +397,7 @@ const CASES: Record<string, Case> = {
     project: SOLO,
     engines: [CURSOR],
     does: CLOUD,
-    says: ["Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Caveman."],
+    says: ["Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman."],
   },
   // Chats keep going in Cloud, and a second repository is ticked: said before Send, in the move menu's words.
   "several-stay": {
@@ -471,7 +471,7 @@ const CASES: Record<string, Case> = {
     says: ["The chat on acme/api didn't start: Cloud is busy. Trying again.", "Open", "Discard"],
     never: ["Open Cloud", "box-a"],
   },
-  // A browser window, first visit: a repository Cloud sees, running in Cloud, on Caveman's own pick of model. No dead end.
+  // A browser window, first visit: a repository Cloud sees, running in Cloud, on Ferryman's own pick of model. No dead end.
   "web-first": {
     kind: "new",
     web: { repos: REPOS },
@@ -501,11 +501,11 @@ const CASES: Record<string, Case> = {
     says: ["Cloud", "Studio"],
     never: WEB_NEVER,
   },
-  // The model picker is the real one: Caveman's Auto and the models the plan serves, as Cloud lists them.
+  // The model picker is the real one: Ferryman's Auto and the models the plan serves, as Cloud lists them.
   "web-models": {
     kind: "new",
     web: { repos: REPOS, connections: [CLAUDE_PLAN] },
-    does: [">Model: Auto, Caveman"],
+    does: [">Model: Auto, Ferryman"],
     says: [
       "Auto",
       "Opus 5.5",
@@ -521,7 +521,7 @@ const CASES: Record<string, Case> = {
   "web-model-picked": {
     kind: "new",
     web: { repos: REPOS },
-    does: [">Model: Auto, Caveman", ">Kimi K3"],
+    does: [">Model: Auto, Ferryman", ">Kimi K3"],
     says: ["Kimi K3"],
     never: WEB_NEVER,
   },
@@ -529,7 +529,7 @@ const CASES: Record<string, Case> = {
   "web-models-connect": {
     kind: "new",
     web: { repos: REPOS },
-    does: [">Model: Auto, Caveman", ">Claude Agent"],
+    does: [">Model: Auto, Ferryman", ">Claude Agent"],
     says: [
       "Default model",
       "Connect your Claude plan to use Claude Agent in Cloud.",
@@ -541,7 +541,7 @@ const CASES: Record<string, Case> = {
   "web-models-connected": {
     kind: "new",
     web: { repos: REPOS, connections: [CLAUDE_PLAN] },
-    does: [">Model: Auto, Caveman", ">Claude Agent"],
+    does: [">Model: Auto, Ferryman", ">Claude Agent"],
     says: ["Default model"],
     never: [...WEB_NEVER, "Connect Claude"],
   },
@@ -549,8 +549,8 @@ const CASES: Record<string, Case> = {
   "web-models-free": {
     kind: "new",
     web: { repos: REPOS, free: true },
-    does: [">Model: Auto, Caveman"],
-    says: ["Opus 5.5", "Kimi K3", "Caveman's models come with a plan.", "Unlock"],
+    does: [">Model: Auto, Ferryman"],
+    says: ["Opus 5.5", "Kimi K3", "Ferryman's models come with a plan.", "Unlock"],
     never: WEB_NEVER,
   },
   // Sent: Cloud placed the chat, and the window waits for its place in one line at the head of the page.
@@ -592,9 +592,9 @@ const CASES: Record<string, Case> = {
   "web-no-place": {
     kind: "new",
     web: { cloud: false },
-    does: [">Model: Auto, Caveman"],
-    says: [CLOUD_OFF_LINE, MAC_HERE_LINE, "Download for Mac", "Get Relay for Mac"],
-    never: [...WEB_NEVER, "Caveman need"],
+    does: [">Model: Auto, Ferryman"],
+    says: [CLOUD_OFF_LINE, MAC_HERE_LINE, "Download for Mac", "Get Ferryman for Mac"],
+    never: [...WEB_NEVER, "Ferryman need"],
   },
 };
 const picked = CASES[view] ?? CASES["this-mac"]!;
@@ -626,7 +626,7 @@ const client = {
         return {
           status: "connected",
           runtime_id: "rt-mac",
-          cloud_url: "https://caveman.example",
+          cloud_url: "https://ferryman.example",
           account: { organization_name: "Acme" },
         };
       case "secret.list":
@@ -771,8 +771,8 @@ if (picked.web) {
     return json({ error: { message: "not here" } }, 404);
   };
   // The window is on the Mac the case's runtime stands for.
-  localStorage.removeItem("caveman.cloud.runtime");
-  for (const key of ["caveman.new-chat.repo", "caveman.new-chat.agent", "caveman.new-chat.model"])
+  localStorage.removeItem("ferryman.cloud.runtime");
+  for (const key of ["ferryman.new-chat.repo", "ferryman.new-chat.agent", "ferryman.new-chat.model"])
     localStorage.removeItem(key);
 }
 /** Cloud's list of the person's plans and keys, as a browser window reads it. */
@@ -786,11 +786,11 @@ const connectionsApi: CloudConnections = {
 // ------------------------------------------------------------------ the page
 
 // Every state starts from every repository ticked, on the project the case names.
-localStorage.removeItem("caveman.newChat.sourcesLeftOut");
-localStorage.setItem("caveman.lastProject", project.id);
+localStorage.removeItem("ferryman.newChat.sourcesLeftOut");
+localStorage.setItem("ferryman.lastProject", project.id);
 // A start page's mark of an earlier start belongs to an earlier load.
 for (const key of Object.keys(sessionStorage))
-  if (key.startsWith("caveman.cloud.")) sessionStorage.removeItem(key);
+  if (key.startsWith("ferryman.cloud.")) sessionStorage.removeItem(key);
 // A started chat opens in the Cloud-hosted client: the fixture opens nothing.
 window.open = () => null;
 

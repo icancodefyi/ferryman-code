@@ -194,22 +194,22 @@ const API_KEY_AUTH_TYPES = new Set([
 ]);
 
 /**
- * The Caveman engine's key slots a plan pays for, as its models name them in `subProvider`: Caveman
- * credits and a compact plan linked through Caveman Cloud (provider-caveman credits.ts
+ * The Ferryman engine's key slots a plan pays for, as its models name them in `subProvider`: Ferryman
+ * credits and a compact plan linked through Ferryman Cloud (provider-ferryman credits.ts
  * CREDITS_PROVIDER, CHATGPT_PLAN_PROVIDER). Every other slot is the person's own key.
  */
-export const CAVEMAN_PLAN_SLOTS: ReadonlySet<string> = new Set(["caveman", "chatgpt"]);
+export const FERRYMAN_PLAN_SLOTS: ReadonlySet<string> = new Set(["ferryman", "chatgpt"]);
 
 /**
  * Who should write a review guide first: 0 a subscription (Claude Max/Pro, a compact plan, a
- * Cursor or Grok account, a Google login, Caveman credits), 1 a login whose kind the harness does
- * not report, 2 an API key. The Caveman engine decides per model: a credits or plan model is 0,
+ * Cursor or Grok account, a Google login, Ferryman credits), 1 a login whose kind the harness does
+ * not report, 2 an API key. The Ferryman engine decides per model: a credits or plan model is 0,
  * a model on the person's own key 2.
  */
 export function reviewGuideWriterRank(provider: ServerProvider, model?: string): number {
-  if (provider.driver === "caveman") {
+  if (provider.driver === "ferryman") {
     const slot = provider.models.find((candidate) => candidate.slug === model)?.subProvider;
-    return slot !== undefined && CAVEMAN_PLAN_SLOTS.has(slot) ? 0 : 2;
+    return slot !== undefined && FERRYMAN_PLAN_SLOTS.has(slot) ? 0 : 2;
   }
   const type = provider.auth.type?.toLowerCase();
   if (type === undefined) return 1;
@@ -224,13 +224,13 @@ export function reviewGuideWriterRank(provider: ServerProvider, model?: string):
  * on its own; nano, lite and mini models are left out as too weak for one.
  */
 const REVIEW_GUIDE_MODELS: ReadonlyArray<{ readonly family: string; readonly match: RegExp; readonly price: number }> = [
-  // Claude Agent, Cursor, Pi, OpenCode, the Caveman engine: $0.10 / $0.50.
+  // Claude Agent, Cursor, Pi, OpenCode, the Ferryman engine: $0.10 / $0.50.
   { family: "Claude Haiku", match: /haiku/i, price: 0.6 },
-  // Codex, Cursor, the Caveman engine: $0.10 / $0.50.
+  // Codex, Cursor, the Ferryman engine: $0.10 / $0.50.
   { family: "GPT Luna", match: /luna/i, price: 0.6 },
-  // Cursor (glm-5p3-flash), OpenCode, the Caveman engine: $0.15 / $0.50.
+  // Cursor (glm-5p3-flash), OpenCode, the Ferryman engine: $0.15 / $0.50.
   { family: "GLM Flash", match: /glm.*flash/i, price: 0.65 },
-  // OpenCode, Pi, the Caveman engine: $0.30 / $1.20.
+  // OpenCode, Pi, the Ferryman engine: $0.30 / $1.20.
   { family: "DeepSeek Flash", match: /deepseek.*flash/i, price: 1.5 },
   // Grok's fast models; xAI lists grok-code-fast at $0.20 / $1.50.
   { family: "Grok fast", match: /^grok.*fast/i, price: 1.7 },
@@ -281,7 +281,7 @@ const chosenTextProviderRuns = (
 /**
  * The guide models a harness can run, one per kind of billing: the cheapest it lists; within a
  * family curated before "More models", a low-effort variant first (Antigravity names its efforts),
- * then newest first as harnesses list them. The Caveman engine gives one on a plan (credits) and one
+ * then newest first as harnesses list them. The Ferryman engine gives one on a plan (credits) and one
  * on the person's keys; the ranking puts the plan first. A harness that has not listed its models
  * yet is taken at its built-in cheap text model when that is a guide model.
  */
@@ -305,9 +305,9 @@ function reviewGuideModels(provider: ServerProvider): ReadonlyArray<string> {
         return guide === undefined ? [] : [{ slug: model.slug, price: guide.price, family: REVIEW_GUIDE_MODELS.indexOf(guide) }];
       })
       .sort((a, b) => a.price - b.price || a.family - b.family)[0]?.slug;
-  if (provider.driver !== "caveman") return [cheapest(listed)].filter((slug) => slug !== undefined);
+  if (provider.driver !== "ferryman") return [cheapest(listed)].filter((slug) => slug !== undefined);
   const onPlan = (model: { readonly subProvider?: string | undefined }) =>
-    model.subProvider !== undefined && CAVEMAN_PLAN_SLOTS.has(model.subProvider);
+    model.subProvider !== undefined && FERRYMAN_PLAN_SLOTS.has(model.subProvider);
   return [cheapest(listed.filter(onPlan)), cheapest(listed.filter((model) => !onPlan(model)))].filter(
     (slug) => slug !== undefined,
   );
@@ -321,7 +321,7 @@ const reviewGuideSelection = (provider: ServerProvider, model: string): ModelSel
 
 /**
  * Every guide model the harnesses here can run, best first: a subscription before an API key
- * (Caveman credits count as a subscription, the person's own keys as keys); within a rank the
+ * (Ferryman credits count as a subscription, the person's own keys as keys); within a rank the
  * cheapest by list price (`REVIEW_GUIDE_MODELS`), then the plan with the most room left, then the
  * text generation preference order. Never a frontier model; empty when nothing here has a cheap one.
  */

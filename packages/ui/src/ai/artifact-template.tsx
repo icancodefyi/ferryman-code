@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/web/src/components/ChatMarkdown.tsx
-// CodexArtifactTemplateCard @ 13aa882c22, adapted to the Caveman UI kit.
+// CodexArtifactTemplateCard @ 13aa882c22, adapted to the Ferryman UI kit.
 import { Icon, Comment01Icon, FileSpreadsheetIcon, FileTextIcon, Image01Icon, InternetIcon, Mail01Icon, Presentation01Icon, SparklesIcon, type IconSvgElement } from "../icons/huge";
 import { codexArtifactTemplatePresentationLabel, type CodexArtifactTemplate, type CodexArtifactTemplateKind } from "@ferryman/shared/codexArtifactTemplates";
 import { Button } from "../components/button.tsx";

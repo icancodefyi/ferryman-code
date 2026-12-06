@@ -1,12 +1,12 @@
 // Ported from T3 Code (MIT), apps/desktop/src/electron/ElectronProtocol.ts @ ab3a3cd1.
 // The window loads the web client from disk through a privileged custom
-// scheme (caveman-code://app/), so it gets a stable secure origin, its own
+// scheme (ferryman-code://app/), so it gets a stable secure origin, its own
 // localStorage and a Content-Security-Policy header. Dropped from T3: the
 // dev-server proxy, Clerk and Cloudflare Turnstile origins.
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 
-export const APP_SCHEME = "relay-code";
+export const APP_SCHEME = "ferryman-code";
 export const APP_HOST = "app";
 export const APP_URL = `${APP_SCHEME}://${APP_HOST}/`;
 

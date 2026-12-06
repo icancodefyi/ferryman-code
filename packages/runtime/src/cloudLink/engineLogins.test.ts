@@ -1,4 +1,4 @@
-// Sign-ins that follow the person (engineLogins.ts) against a pretend Caveman Cloud (the five runtime routes, with
+// Sign-ins that follow the person (engineLogins.ts) against a pretend Ferryman Cloud (the five runtime routes, with
 // the serialized refresh and a count of provider calls), a pretend provider behind the egress scrub, and temp
 // directories as the tools container's home and the computer's Codex home. No real credential is read anywhere.
 import * as fs from "node:fs";
@@ -366,7 +366,7 @@ describe("sign-ins that follow the person", () => {
     expect((await a.claudeRequest(a.logins.claudeStandIn.access)).status).toBe(200);
     expect((await a.codexRequest(codexStandInAccess(a.logins, {}).access_token)).status).toBe(200);
     expect(seen.map((s) => [s.url, s.authorization])).toEqual([
-      ["/app-proxy/w/caveman-code-claude/v1/messages", `Bearer ${REAL.claudeAccess}`],
+      ["/app-proxy/w/ferryman-code-claude/v1/messages", `Bearer ${REAL.claudeAccess}`],
       ["/codex-proxy/chatgpt/responses", `Bearer ${REAL.codexAccess}`],
     ]);
   });
@@ -462,7 +462,7 @@ describe("sign-ins that follow the person", () => {
     expect(seen.map((s) => [s.url, s.authorization, s.body])).toEqual([
       ["/base/v1/messages", `Bearer ${a.logins.claudeStandIn.access}`, "{}"],
       ["/base/v1/oauth/token", undefined, lookAlike],
-      ["/codex-proxy/w/caveman-code-codex/v1/responses", `Bearer ${codexTokens.access_token}`, '{"model":"gpt"}'],
+      ["/codex-proxy/w/ferryman-code-codex/v1/responses", `Bearer ${codexTokens.access_token}`, '{"model":"gpt"}'],
       ["/codex-proxy/chatgpt/responses", `Bearer ${a.logins.claudeStandIn.access}`, '{"model":"gpt"}'],
     ]);
     for (const s of seen) for (const value of ["real-access-claude-v1", "real-access-codex-v1"]) expect(JSON.stringify(s)).not.toContain(value);
@@ -600,9 +600,9 @@ describe("sign-ins that follow the person", () => {
     await send(`${codexRoute}/responses/x/../../conversations`, "POST", codexTokens.access_token, true);
     await send(`${codexRoute}/responses`, "DELETE", codexTokens.access_token, true);
     const real = (url: string) => seen.find((s) => s.url === url)?.authorization;
-    expect(real("/app-proxy/w/caveman-code-claude/v1/messages")).toBe("Bearer real-access-claude-v1");
-    expect(real("/app-proxy/w/caveman-code-claude/v1/messages/count_tokens")).toBe("Bearer real-access-claude-v1");
-    expect(real("/app-proxy/w/caveman-code-claude/v1/models")).toBe("Bearer real-access-claude-v1");
+    expect(real("/app-proxy/w/ferryman-code-claude/v1/messages")).toBe("Bearer real-access-claude-v1");
+    expect(real("/app-proxy/w/ferryman-code-claude/v1/messages/count_tokens")).toBe("Bearer real-access-claude-v1");
+    expect(real("/app-proxy/w/ferryman-code-claude/v1/models")).toBe("Bearer real-access-claude-v1");
     expect(real("/codex-proxy/chatgpt/responses")).toBe("Bearer real-access-codex-v1");
     expect(real("/codex-proxy/chatgpt/models?client_version=0.163.0")).toBe("Bearer real-access-codex-v1");
     const swapped = seen.filter((s) => s.authorization === "Bearer real-access-claude-v1" || s.authorization === "Bearer real-access-codex-v1");

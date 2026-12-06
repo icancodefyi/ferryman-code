@@ -40,9 +40,9 @@ const automation = (o: Partial<Automation> & { host?: string } = {}): Automation
     title: "issue-to-pr",
     prompt: "",
     enabled: true,
-    trigger: { type: "file", kinds: ["manual", "github"], words: ["Issue labelled caveman"] },
+    trigger: { type: "file", kinds: ["manual", "github"], words: ["Issue labelled ferryman"] },
     project_id: "p1",
-    engine: "caveman",
+    engine: "ferryman",
     model: "auto",
     next_run_at: null,
     last_run_at: null,
@@ -51,7 +51,7 @@ const automation = (o: Partial<Automation> & { host?: string } = {}): Automation
     run_count: 0,
     source: "file",
     scope: "project",
-    path: ".caveman/automations/issue-to-pr.yaml",
+    path: ".ferryman/automations/issue-to-pr.yaml",
     ...o,
   }) as Automation;
 
@@ -113,7 +113,7 @@ describe("the Deploy panel's states", () => {
   });
 
   it("Cloud's own list says when it was deployed without claiming it was from here; no diff is no changes", () => {
-    const listed = { ...applied(), repo: "acme/api", path: ".caveman/automations/issue-to-pr.yaml", enabled: true, applied_at: "2026-10-21T10:00:00Z" };
+    const listed = { ...applied(), repo: "acme/api", path: ".ferryman/automations/issue-to-pr.yaml", enabled: true, applied_at: "2026-10-21T10:00:00Z" };
     expect(deployView(listed, NOW).detail).toBe("Revision k9f8a7b, deployed 2h ago.");
     const { authority_diff: _, ...noDiff } = listed;
     expect(deployView(noDiff, NOW).changes).toEqual([]);
@@ -135,7 +135,7 @@ describe("the Deploy panel's states", () => {
     );
     expect(v.kind).toBe("pending");
     expect(v.title).toBe("Waiting for approval");
-    expect(v.detail).toContain("its owner approves it in Caveman Platform first");
+    expect(v.detail).toContain("its owner approves it in Ferryman Platform first");
     expect(v.changes.map((c) => c.key)).toEqual(["outputs.slack.message", "budget"]);
   });
 
@@ -154,10 +154,10 @@ describe("the Deploy panel's states", () => {
   });
 
   it("finds its own apply result by path, else by name; Cloud's copy by repo and name", () => {
-    const list = [applied({ name: "other", path: ".caveman/automations/other.yaml" }), applied({ path: ".caveman/automations/issue-to-pr.yaml" })];
-    expect(appliedFor(list, automation(), "issue-to-pr")?.path).toBe(".caveman/automations/issue-to-pr.yaml");
+    const list = [applied({ name: "other", path: ".ferryman/automations/other.yaml" }), applied({ path: ".ferryman/automations/issue-to-pr.yaml" })];
+    expect(appliedFor(list, automation(), "issue-to-pr")?.path).toBe(".ferryman/automations/issue-to-pr.yaml");
     expect(appliedFor([applied()], { title: "issue-to-pr" }, "issue-to-pr")?.id).toBe("auto_1");
-    const listed = (o: Partial<Applied>, repo: string) => ({ ...applied(o), repo, path: ".caveman/automations/issue-to-pr.yaml", enabled: true });
+    const listed = (o: Partial<Applied>, repo: string) => ({ ...applied(o), repo, path: ".ferryman/automations/issue-to-pr.yaml", enabled: true });
     const cloud = [listed({}, "acme/web"), listed({ id: "auto_2" }, "Acme/API")];
     expect(cloudFor(cloud, "acme/api", "issue-to-pr")?.id).toBe("auto_2");
   });
@@ -179,7 +179,7 @@ describe("the Deploy panel's states", () => {
   it("the notice after Deploy says what was held", () => {
     expect(deployedWords([])).toBe("Cloud found no host: cloud automations in this repo.");
     expect(deployedWords([applied()])).toBe("Deployed issue-to-pr to Cloud.");
-    expect(deployedWords([applied({ state: "pending_approval" })])).toBe("issue-to-pr waits for approval in Caveman Platform.");
+    expect(deployedWords([applied({ state: "pending_approval" })])).toBe("issue-to-pr waits for approval in Ferryman Platform.");
     expect(deployedWords([applied(), applied({ name: "triage", state: "pending_approval" })])).toBe("Deployed issue-to-pr. triage waits for approval.");
   });
 });
@@ -341,11 +341,11 @@ describe("agents", () => {
     expect(agentView(null, published)).toEqual({ label: "v3", tone: "published", action: "Publish" });
   });
 
-  it("only the repo's own .caveman/agents files are listed", () => {
-    expect(isAgentFile({ source: "project", path: ".caveman/agents/triager.md" })).toBe(true);
+  it("only the repo's own .ferryman/agents files are listed", () => {
+    expect(isAgentFile({ source: "project", path: ".ferryman/agents/triager.md" })).toBe(true);
     expect(isAgentFile({ source: "project", path: ".claude/agents/triager.md" })).toBe(false);
     expect(isAgentFile({ source: "builtin" })).toBe(false);
-    expect(isAgentFile({ source: "project", path: ".caveman/agents/nested/x.md" })).toBe(false);
+    expect(isAgentFile({ source: "project", path: ".ferryman/agents/nested/x.md" })).toBe(false);
   });
 
   it("hashes a file as Cloud does, hex sha256", async () => {

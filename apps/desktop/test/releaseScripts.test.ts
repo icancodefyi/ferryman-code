@@ -78,7 +78,7 @@ describe("nightly notes", () => {
 
 describe("the mock update server", () => {
   const layout = () => {
-    const base = realpathSync(mkdtempSync(join(tmpdir(), "caveman-mock-feed-")));
+    const base = realpathSync(mkdtempSync(join(tmpdir(), "ferryman-mock-feed-")));
     const root = join(base, "root");
     mkdirSync(join(root, "code", "nightly", "mac"), { recursive: true });
     writeFileSync(

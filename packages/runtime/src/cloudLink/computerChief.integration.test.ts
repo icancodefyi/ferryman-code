@@ -1,7 +1,7 @@
-// The Chief on a Cloud computer that holds no repository (a person's Chief computer, Caveman Cloud the spec
+// The Chief on a Cloud computer that holds no repository (a person's Chief computer, Ferryman Cloud the spec
 // addendum 2026-10-29): the runtime boots on an empty workspace, makes the home Chief on chief.get, syncs its
-// summary to Cloud as a Chief's, takes notes onto its board, and runs its turns there on the Caveman engine. Real
-// runtime, tools exec channel, test Cloud; the Caveman engine's model scripted (no network), as chief.test.ts does.
+// summary to Cloud as a Chief's, takes notes onto its board, and runs its turns there on the Ferryman engine. Real
+// runtime, tools exec channel, test Cloud; the Ferryman engine's model scripted (no network), as chief.test.ts does.
 import { spawn, type ChildProcess } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -10,8 +10,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@ferryman/provider-caveman/testing";
+import { FERRYMAN_PROVIDER, FerrymanAdapterV2Driver, makeFerrymanAdapterV2 } from "@ferryman/provider-ferryman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext } from "@ferryman/provider-ferryman/testing";
 import { connect, type SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -87,7 +87,7 @@ beforeAll(async () => {
   tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   for (const deadline = Date.now() + 10_000; !fs.existsSync(socket) && Date.now() < deadline; ) await new Promise((r) => setTimeout(r, 50));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
   cloud = await startTestCloud();
   cleanups.push(cloud.close);
   // A computer the computers service made with no repository: its workspace mounted and empty, no repository anywhere.
@@ -96,14 +96,14 @@ beforeAll(async () => {
   checkout = path.join(tempRoot("computer-chief-"), "workspace");
   fs.mkdirSync(checkout);
   const host = Layer.succeedContext(await Effect.runPromise(Effect.scoped(Layer.build(TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer))))));
-  const scripted: typeof CavemanAdapterV2Driver = {
-    ...CavemanAdapterV2Driver,
+  const scripted: typeof FerrymanAdapterV2Driver = {
+    ...FerrymanAdapterV2Driver,
     create: (input) =>
-      makeCavemanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
+      makeFerrymanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
   };
   const registry = ProviderAdapterRegistry.layerFromDrivers({
     drivers: [scripted],
-    configMap: { [ProviderInstanceId.make("caveman")]: { driver: CAVEMAN_PROVIDER, config: { optimization: "off" } } },
+    configMap: { [ProviderInstanceId.make("ferryman")]: { driver: FERRYMAN_PROVIDER, config: { optimization: "off" } } },
   }).pipe(Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)), Layer.orDie);
   const provide = Layer.mergeAll(
     host,
@@ -120,7 +120,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+  delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -132,13 +132,13 @@ onComputer("chief.get makes the first Chief on this computer, with no project ne
   expect(chief.chief).toMatchObject({ name: "Chief", project_ids: [] });
   await client.call("project.create", { request_id: rid(), path: makeRepo(tempRoot("computer-chief-project-"), { "README.md": "chief\n" }), name: "chief-project" });
   expect(chief.availability).toBe("no_key");
-  expect(chief.workspace).toMatchObject({ kind: "chief", engine: "caveman", base_ref: "", branch: "", computer: { kind: "caveman_cloud", id: identity.computerId } });
+  expect(chief.workspace).toMatchObject({ kind: "chief", engine: "ferryman", base_ref: "", branch: "", computer: { kind: "caveman_cloud", id: identity.computerId } });
   expect(chief.workspace.project_id).toBeUndefined();
   expect((await client.call("chief.get", {})).workspace.id).toBe(chief.workspace.id);
   // Its summary, on this runtime and computer, with no repository.
   await until(() => cloud.state.chats.summaries.has(chief.workspace.session_id), 10_000);
   const summary = cloud.state.chats.summaries.get(chief.workspace.session_id)!;
-  expect(summary).toMatchObject({ kind: "chief", workspace_id: chief.workspace.id, engine: "caveman", runtime_id: identity.runtimeId, computer_id: identity.computerId });
+  expect(summary).toMatchObject({ kind: "chief", workspace_id: chief.workspace.id, engine: "ferryman", runtime_id: identity.runtimeId, computer_id: identity.computerId });
   expect(summary.repo).toBeUndefined();
   // Nothing was checked out: the workspace stays empty.
   expect(fs.readdirSync(checkout)).toEqual([]);
@@ -153,8 +153,8 @@ onComputer("a note to queue lands on its board with no model call", async () => 
   expect(calls.length).toBe(before);
 }, 30_000);
 
-onComputer("with a model connected, a note to decide runs one Chief turn on the computer('s Caveman engine", async () => {
-  await client.call("engine.account.add", { request_id: rid(), engine: "caveman", provider: "anthropic", key: "sk-' + 'ant-computer-chief-0123456789abcdef" });
+onComputer("with a model connected, a note to decide runs one Chief turn on the computer('s Ferryman engine", async () => {
+  await client.call("engine.account.add", { request_id: rid(), engine: "ferryman", provider: "anthropic", key: "sk-' + 'ant-computer-chief-0123456789abcdef" });
   const chief = await client.call("chief.get", {});
   expect(chief.availability).toBe("ready");
   const events: Array<SessionEvent> = [];
@@ -165,7 +165,7 @@ onComputer("with a model connected, a note to decide runs one Chief turn on the 
   const { item } = await client.call("chief.capture", { request_id: rid(), text: "bench the codex arm on this computer", mode: "decide" });
   await until(() => events.some((e) => e.type === "turn.done"), 30_000);
   const started = events.find((e) => e.type === "turn.started") as Extract<SessionEvent, { type: "turn.started" }>;
-  expect(started.payload.engine).toBe("caveman");
+  expect(started.payload.engine).toBe("ferryman");
   // The Chief')s own tools only: nothing that reads, writes or runs on the computer.
   const turn = calls.slice(before);
   expect(turn.length).toBeGreaterThan(0);

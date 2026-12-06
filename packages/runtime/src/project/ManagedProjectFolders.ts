@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/project/ManagedProjectFolders.ts @ ab3a3cd1.
 /**
- * ManagedProjectFolders - the project folders Caveman Code makes for the user under
+ * ManagedProjectFolders - the project folders Ferryman Code makes for the user under
  * its data dir, rather than ones the user picks:
  *
  * - `<baseDir>/scratch`: the Scratch project ("No project"), with a folder of
@@ -210,7 +210,7 @@ function namedProjectReadme(name: string): string {
     "",
     `# ${name}`,
     "",
-    "Created in Caveman Code.",
+    "Created in Ferryman Code.",
     "",
   ].join("\n");
 }

@@ -1,5 +1,5 @@
-// Relay eval: how long a model switch takes. Runs tiny turns in a scratch chat: same model, Claude Sonnet <-> Haiku, and
-// Claude <-> OpenCode. Needs a running Relay runtime: RT=ws://127.0.0.1:<port>/session/v1 TOK=<session-protocol token>.
+// Ferryman eval: how long a model switch takes. Runs tiny turns in a scratch chat: same model, Claude Sonnet <-> Haiku, and
+// Claude <-> OpenCode. Needs a running Ferryman runtime: RT=ws://127.0.0.1:<port>/session/v1 TOK=<session-protocol token>.
 // Spends a little quota. Prints time to first word and time to finish per turn. See docs/metrics-and-status.md.
 import { connect } from "../../packages/session-protocol/src/client.ts";
 import { execSync } from "node:child_process";

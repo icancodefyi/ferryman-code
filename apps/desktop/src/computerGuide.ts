@@ -1,8 +1,8 @@
 // Computer use's guide panel (docs/): a small panel that floats beside System
-// Settings while the person allows Relay, after agent-desktop's own guide, in the Caveman look (the page is
-// apps/web/public/computer-guide.html). It opens System Settings at the permission it is on, shows the Caveman
-// cursor dragging Relay into the list, and lets the person drag the app itself: the tile starts a native drag
-// of Relay.app, which the list takes. It moves to the next permission the moment macOS reports this one, and
+// Settings while the person allows Ferryman, after agent-desktop's own guide, in the Ferryman look (the page is
+// apps/web/public/computer-guide.html). It opens System Settings at the permission it is on, shows the Ferryman
+// cursor dragging Ferryman into the list, and lets the person drag the app itself: the tile starts a native drag
+// of Ferryman.app, which the list takes. It moves to the next permission the moment macOS reports this one, and
 // "I added it" covers a grant macOS hasn't reported: Screen Recording is applied only once the app reopens, so the
 // panel then offers to reopen it. The permissions are this app's own (systemPreferences), which is what macOS grants
 // the runtime and agent-desktop under it.
@@ -36,7 +36,7 @@ const PANES: Readonly<Record<Permission, string>> = {
 /** Darwin 26 is macOS 26; Darwin 27, macOS 27, which renamed the Accessibility list. */
 export const accessibilityName = (darwin: string = release()): string => (Number.parseInt(darwin, 10) >= 27 ? "Device Control and Data Access" : "Accessibility");
 
-/** The app bundle a person drags into the list: Relay.app (Electron.app in development). */
+/** The app bundle a person drags into the list: Ferryman.app (Electron.app in development). */
 export const appBundle = (execPath: string = process.execPath): string | undefined => {
   const at = execPath.indexOf(".app/");
   return at < 0 ? undefined : execPath.slice(0, at + 4);
@@ -192,7 +192,7 @@ export class ComputerGuide {
       alwaysOnTop: true,
       // A non-activating panel: it floats over System Settings and never pulls the main window forward.
       type: "panel",
-      title: "Allow Relay",
+      title: "Allow Ferryman",
       webPreferences: { preload: this.preload, contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     win.setAlwaysOnTop(true, "floating");

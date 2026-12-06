@@ -175,7 +175,7 @@ export function SidePanel({ workspace, launcher: canLaunch = true }: { workspace
   // the pane in use closes its active tab, as in T3; with nothing open there, the window closes.
   useEffect(
     () =>
-      window.cavemanDesktop?.onCloseRequest?.(() => {
+      window.ferrymanDesktop?.onCloseRequest?.(() => {
         const s = getPanel(workspaceId);
         if (!s.open || !s.active || !ownsFocus(host.current)) return false;
         const id = s.active;

@@ -1,4 +1,4 @@
-// A Chief's whole tool surface: in-process functions the Caveman engine declares directly
+// A Chief's whole tool surface: in-process functions the Ferryman engine declares directly
 // (engine-core ChiefSessions). One set serves every Chief: each call first finds the Chief whose
 // session is calling, and touches only that Chief's board, projects and chats. Limits are the
 // runtime's (Chief.ts `admit`), never the model's to keep.
@@ -97,7 +97,7 @@ export const verifyQuotes = (items: ReadonlyArray<Board.Item>, quotes: ReadonlyA
 };
 
 /**
- * A project the Chief named: by id, by its id without the kind (c7b7… for caveman-repo:c7b7…), or by its name, each
+ * A project the Chief named: by id, by its id without the kind (c7b7… for ferryman-repo:c7b7…), or by its name, each
  * when only one project has it. Models copy the name from the list, and drop the kind; a retry costs a turn.
  */
 const projectNamed = (projects: ReadonlyArray<{ readonly id: string; readonly name: string }>, named: string) => {

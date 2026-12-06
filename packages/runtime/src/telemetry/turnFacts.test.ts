@@ -173,7 +173,7 @@ test("a failed turn says the engine's class and code, and a usage limit marks it
 
 test("undone changes, a restore past the turn, a steer and a queued prompt", () => {
   const { events, add } = journal();
-  const start = add(0, "turn.started", { engine: "caveman", model: "caveman-auto" }, { turn: "t1" });
+  const start = add(0, "turn.started", { engine: "ferryman", model: "ferryman-auto" }, { turn: "t1" });
   add(10, "message.done", { role: "user", text: "do it", delivery: "queue" }, { turn: "t1" });
   add(20, "model.routed", { model: "glm-5" }, { turn: "t1" });
   add(30, "message.done", { role: "user", text: "also this", delivery: "steer" }, { turn: "t1" });
@@ -184,7 +184,7 @@ test("undone changes, a restore past the turn, a steer and a queued prompt", () 
   const state = emptyFoldState();
   run(state, events);
   const [fact] = settleQuiet(state, T0 + 2_000 + SETTLE_MS);
-  expect(fact).toMatchObject({ model: "caveman-auto", routed_model: "glm-5", queued: true, steers: 1, prompt_chars: 4, undone: true, kept: false, restored: true });
+  expect(fact).toMatchObject({ model: "ferryman-auto", routed_model: "glm-5", queued: true, steers: 1, prompt_chars: 4, undone: true, kept: false, restored: true });
 });
 
 test("only turns started since the disclosure count, each once, and a fork's copies count with its source", () => {

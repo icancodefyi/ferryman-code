@@ -354,7 +354,7 @@ describe("StalledMcpServersCheck", () => {
 });
 
 describe("StalledMcpServers on the runtime's own session store", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-stalled-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-stalled-"));
   afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const db = path.join(tmp, "statev2.sqlite");
   /** One run of the runtime: the store on the same database file, built afresh each time, as a restart builds it. */
@@ -367,7 +367,7 @@ describe("StalledMcpServers on the runtime's own session store", () => {
             Layer.provideMerge(ProjectSecretsLive.layer),
             Layer.provide(ServerSecretStore.layer),
             Layer.provideMerge(Layer.fresh(SqlitePersistence.layerFromPath(db))),
-            Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-stalled-" }))),
+            Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-stalled-" }))),
             Layer.provideMerge(NodeServices.layer),
             Layer.provideMerge(NodeCrypto.layer),
           ),

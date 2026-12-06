@@ -43,7 +43,7 @@ export class ChatPreviews extends Context.Service<
     readonly register: RegisterTool;
     readonly bind: (tools: { readonly register: RegisterTool }) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/ChatPreviews") {}
+>()("ferryman/session-protocol/ChatPreviews") {}
 
 export const layerChatPreviews = Layer.sync(ChatPreviews, () => {
   let bound: RegisterTool | undefined;
@@ -85,7 +85,7 @@ export function previewOf(input: PreviewRegistration, at: string): WorkspacePrev
 }
 
 /**
- * The port a chat's preview serves on: its fixed one, else the first of its [run].ports (CAVEMAN_PORT), else its
+ * The port a chat's preview serves on: its fixed one, else the first of its [run].ports (FERRYMAN_PORT), else its
  * `preview` port; undefined when it has none of them yet.
  */
 export function previewPort(

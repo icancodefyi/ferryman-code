@@ -3,7 +3,7 @@
 import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import * as NodeVM from "node:vm";
-import { PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
+import { PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
 
 interface RegisteredTool {
   readonly name: string;
@@ -81,19 +81,19 @@ export async function loadMcpBridge(
     outputSchema: { type: "object", properties: { count: { type: "number" } } },
   }));
   const source = NodeModule.stripTypeScriptTypes(
-    PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
+    PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE.replace(/^import .*;$/gm, "").replace(
       "export default async function",
       "async function",
     ),
   );
   // The extension's process.env: what Pi's own tools and their children inherit.
   const env: Record<string, string | undefined> = {
-    CAVEMAN_CODE_MCP_URL: "http://fixture.invalid/mcp",
-    CAVEMAN_CODE_MCP_BEARER_TOKEN: "fixture-token",
-    CAVEMAN_CODE_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
-    CAVEMAN_CODE_PI_RUNTIME_MODE: options.runtimeMode,
+    FERRYMAN_CODE_MCP_URL: "http://fixture.invalid/mcp",
+    FERRYMAN_CODE_MCP_BEARER_TOKEN: "fixture-token",
+    FERRYMAN_CODE_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
+    FERRYMAN_CODE_PI_RUNTIME_MODE: options.runtimeMode,
   };
-  await NodeVM.runInNewContext(`${source}\ncavemanMcpExtension(pi)`, {
+  await NodeVM.runInNewContext(`${source}\nferrymanMcpExtension(pi)`, {
     process: { env },
     AbortSignal,
     NodePath,

@@ -9,7 +9,7 @@
 //
 //   const source = useMemo(() => computerSource(client, workspaceId), [client, workspaceId]);
 //   const live = useLive(source, active, useRuntimeClient().connection);
-//   <LiveView source={source} live={live} engine="Caveman" />
+//   <LiveView source={source} live={live} engine="Ferryman" />
 
 import { cn } from "@ferryman/ui/lib/cn";
 import { duration, ease } from "@ferryman/ui/motion";
@@ -200,7 +200,7 @@ export function useLive<S extends { readonly controller: Controller }>(
 export interface LiveViewProps {
   readonly source: LiveSource;
   readonly live: Live<unknown>;
- /** Who the agent is: the native label and the hand-off pill ("Caveman"). */
+ /** Who the agent is: the native label and the hand-off pill ("Ferryman"). */
   readonly engine: string;
   /** `contain` letterboxes the frame into the view; `actual` shows it 1:1 and scrolls. */
   readonly fit?: "contain" | "actual";

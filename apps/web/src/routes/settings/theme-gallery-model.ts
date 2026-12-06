@@ -34,7 +34,7 @@ export function featuredThemes(
   selected: string,
 ): ReadonlyArray<ColorTheme> {
   const ids = [
-    "caveman",
+    "ferryman",
     "super-visuals-dune-above-blue-sea",
     "super-visuals-midnight-currents",
     "super-visuals-mint-drift",
@@ -58,7 +58,7 @@ export function orderedGalleryThemes(themes: ReadonlyArray<ColorTheme>): Readonl
       "night-steens-starlight",
       "super-visuals-crimson-moon-portal",
     ].flatMap((id) => themes.find((theme) => theme.id === id) ?? []),
-    ...featuredThemes(themes, "caveman").filter((theme) => theme.wallpaper),
+    ...featuredThemes(themes, "ferryman").filter((theme) => theme.wallpaper),
     ...themes.filter((theme) => theme.id === "super-visuals-sunlit-green-valley"),
   ];
   const wallpapers = [

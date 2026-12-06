@@ -1,6 +1,6 @@
-// The hosted web's Move to and Back to <Mac> (audit C2) on what a REAL local Caveman Cloud and a real Cloud-computer
+// The hosted web's Move to and Back to <Mac> (audit C2) on what a REAL local Ferryman Cloud and a real Cloud-computer
 // runtime said: packages/runtime devicesAcrossMacs.e2e.test.ts ("This Mac is the window's own Mac") writes, to
-// CAVEMAN_E2E_WEB_FIXTURE, Cloud's runtimes and computers lists for the person, as Cloud answered them, and for two chats on Cloud
+// FERRYMAN_E2E_WEB_FIXTURE, Cloud's runtimes and computers lists for the person, as Cloud answered them, and for two chats on Cloud
 // computers each one's workspace as its runtime has it and its session's moved_from: one Mac A moved there, and one
 // born there. The web's own functions read them here as a browser tab does. Skipped without the file.
 import * as fs from "node:fs";
@@ -15,7 +15,7 @@ import { listComputers } from "../../state/cloud.ts";
 import { cloudComputersView } from "../../state/useCloudComputers.ts";
 import { backTo, moveOptions } from "./Moves.tsx";
 
-const file = process.env.CAVEMAN_E2E_WEB_FIXTURE;
+const file = process.env.FERRYMAN_E2E_WEB_FIXTURE;
 type Listed = { readonly runtime_id: string; readonly computer_id: string; readonly name: string; readonly kind: "laptop" | "cloud"; readonly online: boolean };
 type Chat = { readonly workspace: Workspace; readonly moved_from: string | null };
 type Fixture = {

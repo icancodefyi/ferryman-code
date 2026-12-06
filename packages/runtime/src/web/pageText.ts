@@ -1,7 +1,7 @@
 // web_fetch's page reader (page-worker.ts, a child process): a fetched body as markdown and a title. HTML goes
 // through Defuddle on linkedom (main content only, no third-party calls), Turndown when Defuddle finds nothing; PDFs
 // through unpdf; JSON, XML and text as they are. Apart from pages.ts, so the runtime, which only reads and indexes
-// the markdown, loads none of these parsers (Caveman Cloud the spec addendum 2026-10-24).
+// the markdown, loads none of these parsers (Ferryman Cloud the spec addendum 2026-10-24).
 import { Defuddle } from "defuddle/node";
 import { parseHTML } from "linkedom";
 import TurndownService from "turndown";

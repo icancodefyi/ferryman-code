@@ -27,7 +27,7 @@ function RunsPage({ page }: { page: PageState }) {
   return (
     <View style={{ width: 800, height: 500, backgroundColor: k.page }}>
       <View style={{ position: "absolute", left: 32, right: 32, top: 0, height: 64, flexDirection: "row", alignItems: "center", gap: 28, borderBottomWidth: 1, borderColor: k.line }}>
-        <Text style={{ fontSize: 20, fontWeight: "700", color: k.text }}>Caveman Code</Text>
+        <Text style={{ fontSize: 20, fontWeight: "700", color: k.text }}>Ferryman Code</Text>
         {["Runs", "Agents", "Settings"].map((name, i) => (
           <Text key={name} style={{ fontSize: 18, fontWeight: i === 0 ? "600" : "400", color: i === 0 ? k.text : k.muted }}>
             {name}
@@ -66,7 +66,7 @@ function OnboardingPage({ page }: { page: PageState }) {
   return (
     <View style={{ width: 800, height: 500, backgroundColor: SITE.page }}>
       <View style={{ position: "absolute", left: 40, right: 40, top: 0, height: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <Text style={{ fontSize: 22, fontWeight: "800", letterSpacing: -0.5, color: SITE.ink }}>caveman</Text>
+        <Text style={{ fontSize: 22, fontWeight: "800", letterSpacing: -0.5, color: SITE.ink }}>ferryman</Text>
         <Text style={{ fontSize: 18, color: SITE.muted }}>Sign in</Text>
       </View>
       <View style={[at(HERO), { justifyContent: "center" }]}>

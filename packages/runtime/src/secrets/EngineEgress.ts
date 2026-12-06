@@ -6,7 +6,7 @@
  * secret added mid-session changes nothing about routing.
  *
  * Claude Agent: `ANTHROPIC_BASE_URL`, in the process env and in the SDK's
- * flag settings (which outrank `~/.claude/settings.json`, where a Caveman
+ * flag settings (which outrank `~/.claude/settings.json`, where a Ferryman
  * proxy install puts its own). Works for API keys and claude.ai logins alike:
  * the CLI sends its own credentials, the proxy only forwards them.
  *
@@ -17,7 +17,7 @@
  * field except `base_url`, which chains to theirs.
  *
  * OpenCode 2: its server's OPENCODE_CONFIG points the Anthropic and OpenAI
- * providers at the app's caveman-proxy through the scrub, over HTTP. A provider
+ * providers at the app's ferryman-proxy through the scrub, over HTTP. A provider
  * the person configured anywhere keeps
  * its own setup (openCodeRouting). OpenCode gets no project secrets: it is not routed for every
  * provider it can run.
@@ -52,7 +52,7 @@ import { fromLenientJson } from "@ferryman/shared/schemaJson";
 
 import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
-import { PERSONAL_PROXY_URL, proxySession, ROUTER_SESSION_HEADER, withCustomHeader } from "../router/cavemanRouter.ts";
+import { PERSONAL_PROXY_URL, proxySession, ROUTER_SESSION_HEADER, withCustomHeader } from "../router/ferrymanRouter.ts";
 import { appProxyUrl, codexProxyUrl } from "../router/proxyLauncher.ts";
 import { holdsCloudStandIn } from "../cloudLink/engineKeys.ts";
 
@@ -165,8 +165,8 @@ const originOf = (url: string) => {
 };
 
 /**
- * The app's chats run through the app's own caveman-proxy wherever they would reach the provider's own API, or the
- * person's own proxy (`caveman start`, whose mode is theirs): it records usage,
+ * The app's chats run through the app's own ferryman-proxy wherever they would reach the provider's own API, or the
+ * person's own proxy (`ferryman start`, whose mode is theirs): it records usage,
  * keeps the chosen model, and routes only Auto. Any other endpoint (a
  * company gateway, a cloud lane) is left as it is.
  */
@@ -183,7 +183,7 @@ const viaAppProxy = (upstream: string, providerHost: string) =>
  * The server name v4's proxy counts as a way back: `mcp__caveman__caveman_retrieve` (and OpenCode's
  * `caveman_caveman_retrieve`). The app hands no engine one of its own since compression left (README.md).
  */
-export const RETRIEVE_MCP_SERVER = "caveman";
+export const RETRIEVE_MCP_SERVER = "ferryman";
 /** Claude Code's name for it: the proxy compresses a Claude request only when it carries this tool. */
 export const CLAUDE_RETRIEVE_TOOL = `mcp__${RETRIEVE_MCP_SERVER}__caveman_retrieve`;
 
@@ -192,7 +192,7 @@ function routeClaudeMcpOptions(options: ClaudeOptions, secrets: ReadonlyArray<Se
   const servers = options.mcpServers;
   return {
     ...options,
-    // Through the app's proxy no server named caveman (a plugin's, a .mcp.json's, the person's v4) may claim recovery.
+    // Through the app's proxy no server named ferryman (a plugin's, a .mcp.json's, the person's v4) may claim recovery.
     ...(viaProxy ? { disallowedTools: [...new Set([...(options.disallowedTools ?? []), CLAUDE_RETRIEVE_TOOL])] } : {}),
     // Plugin stdio servers must not inherit project secrets from the CLI.
     ...(servers === undefined ? {} : {
@@ -269,7 +269,7 @@ export function routeClaudeOptions(
       ...withTool,
       env: { ...env, ...engineSecretEnv(input.secrets), ...routed },
       // Flag settings outrank the user's settings files, where a proxy install
-      // (Caveman v4) sets its own ANTHROPIC_BASE_URL. A settings file path
+      // (Ferryman v4) sets its own ANTHROPIC_BASE_URL. A settings file path
       // cannot be merged; the env and the upstream above still apply.
       ...(typeof options.settings === "string" && settings === undefined
         ? {}
@@ -606,7 +606,7 @@ const ownsProvider = (config: unknown, id: string): boolean => {
 /**
  * The config an OpenCode 2 server gets as OPENCODE_CONFIG: the person's own
  * OPENCODE_CONFIG file, with the Anthropic and OpenAI providers pointed at the
- * app's caveman-proxy through the scrub (over HTTP, so a Responses WebSocket
+ * app's ferryman-proxy through the scrub (over HTTP, so a Responses WebSocket
  * cannot slip past it).
  *
  * Undefined, so nothing changes, while the scrub is down or when any config
@@ -650,7 +650,7 @@ export function openCodeRouting(env: Env, egress: Egress): Record<string, unknow
 
 /** Where routed OpenCode configs are written: a private directory per runtime, a file per server. */
 const openCodeConfigDir = () => {
-  const dir = NodePath.join(NodeOS.tmpdir(), `caveman-opencode-${process.pid}`);
+  const dir = NodePath.join(NodeOS.tmpdir(), `ferryman-opencode-${process.pid}`);
   NodeFS.mkdirSync(dir, { recursive: true, mode: 0o700 });
   return dir;
 };
@@ -919,7 +919,7 @@ export const layerCodexEgress = Layer.effect(
 
 /**
  * Both engines routed through the runtime's one scrub. EgressRoute comes from
- * the context (EgressScrub.layer at the top of the runtime), so the Caveman
+ * the context (EgressScrub.layer at the top of the runtime), so the Ferryman
  * engine, side text and text generation see the same proxy.
  */
 export const layerEngines = Layer.mergeAll(

@@ -72,7 +72,7 @@ type Credits = NonNullable<AccountSummary["credits"]>;
 type Offer = NonNullable<AccountSummary["offer"]>;
 
 /**
- * Settings > Plan: the organization's Relay plan, how much of each limit is used (a bar and a reset, never
+ * Settings > Plan: the organization's Ferryman plan, how much of each limit is used (a bar and a reset, never
  * dollars: docs/ section 9), the free months it earned to give friends, every plan Cloud sells side by side
  * as the website's pricing page draws them, and credits. Every
  * price and allowance is the offer Cloud serves (account.offer), never the app's own. Buying opens Stripe Checkout
@@ -116,7 +116,7 @@ export function PlanSettings() {
       window.removeEventListener("focus", load);
     };
   }, [awaiting, account, load]);
-  // A plan or credits bought here run this computer's Caveman engine at once, as the Unlock sheet's do: once the purchase
+  // A plan or credits bought here run this computer's Ferryman engine at once, as the Unlock sheet's do: once the purchase
   // lands, Cloud mints the credits key and the engines are read again. Turning credits off later stays the person's.
   const creditsAfter = useRef<string | null>(null);
   useEffect(() => {
@@ -225,7 +225,7 @@ export function PlanSettings() {
       creditsAfter.current = seen.current;
       // A top-up and a first plan have a Checkout page; Cloud moves a held plan in place.
       const done = await viaStripe(params.kind === "topup" || !account?.credits?.subscription, (): Promise<{ readonly url?: string; readonly effective?: string }> =>
-        client ? client.call("account.checkout", { request_id: requestId(), ...params }) : params.kind === "plan" ? hostedAccount.checkout(params.plan, params.interval) : Promise.reject(new Error("Buy credits on Caveman's billing page.")),
+        client ? client.call("account.checkout", { request_id: requestId(), ...params }) : params.kind === "plan" ? hostedAccount.checkout(params.plan, params.interval) : Promise.reject(new Error("Buy credits on Ferryman's billing page.")),
       );
       if (!done) return;
       setNotice(done.effective === "renewal" ? "Your plan changes at renewal." : done.effective === "payment" ? "Your plan changes once its prorated invoice is paid." : "Your plan changed.");
@@ -248,7 +248,7 @@ export function PlanSettings() {
   if (!account) return error ? <p className="text-[13px] text-destructive">{error}</p> : null;
   if (!account.signed_in) {
     return (
-      <SettingsCard title="Caveman account" description={isHostedCloud(account.cloud_url ?? "") ? "Sign in to see your plan, buy one, and give free months to friends." : "Sign in to see your organization's plan."}>
+      <SettingsCard title="Ferryman account" description={isHostedCloud(account.cloud_url ?? "") ? "Sign in to see your plan, buy one, and give free months to friends." : "Sign in to see your organization's plan."}>
         <SignIn remote={remote} />
       </SettingsCard>
     );
@@ -256,7 +256,7 @@ export function PlanSettings() {
   if (account.credits === null) {
     return (
       <SettingsCard title="Plan">
-        <SettingsCardBody className="text-[13px] text-muted-foreground">This Caveman server does not sell Relay plans or credits. Your engines run on your own keys and logins.</SettingsCardBody>
+        <SettingsCardBody className="text-[13px] text-muted-foreground">This Ferryman server does not sell Ferryman plans or credits. Your engines run on your own keys and logins.</SettingsCardBody>
       </SettingsCard>
     );
   }
@@ -430,7 +430,7 @@ function CurrentPlan({ credits, offer, canManage, busy, error, notice, onBilling
       ))}
       {credits.computers ? <ComputersRow computers={credits.computers} planUsage={credits.windows.length > 0} /> : null}
       {(credits.fulfillment_pending ?? 0) > 0 ? (
-        <SettingRow label="Payment being reviewed" description="Paid, but the credits aren't added yet. Caveman adds them or refunds you; nothing more is charged." />
+        <SettingRow label="Payment being reviewed" description="Paid, but the credits aren't added yet. Ferryman adds them or refunds you; nothing more is charged." />
       ) : null}
       {!canManage ? (
         <SettingsCardBody className="text-[13px] text-muted-foreground">An owner of your organization can change the plan, buy credits or manage billing.</SettingsCardBody>
@@ -576,10 +576,10 @@ type Member = { who: CastCharacter; pose: MascotPose };
  * the plan grows, and the line they say. Free brings nobody. The lines are jokes, never figures.
  */
 const TRIBES: ReadonlyArray<{ tribe: ReadonlyArray<Member>; says: string }> = [
-  { tribe: [{ who: "caveman", pose: "working" }], says: "Small plan. Good start." },
-  { tribe: [{ who: "caveman", pose: "working" }, { who: "cavewoman", pose: "working" }], says: "Bigger plan. More code." },
-  { tribe: [{ who: "cavewoman", pose: "working" }, { who: "caveman", pose: "done" }, { who: "elder", pose: "working" }], says: "Caveman pick this one." },
-  { tribe: [{ who: "elder", pose: "thinking" }, { who: "caveman", pose: "working" }, { who: "cavewoman", pose: "working" }, { who: "kid", pose: "working" }], says: "Whole tribe code all day." },
+  { tribe: [{ who: "ferryman", pose: "working" }], says: "Small plan. Good start." },
+  { tribe: [{ who: "ferryman", pose: "working" }, { who: "cavewoman", pose: "working" }], says: "Bigger plan. More code." },
+  { tribe: [{ who: "cavewoman", pose: "working" }, { who: "ferryman", pose: "done" }, { who: "elder", pose: "working" }], says: "Ferryman pick this one." },
+  { tribe: [{ who: "elder", pose: "thinking" }, { who: "ferryman", pose: "working" }, { who: "cavewoman", pose: "working" }, { who: "kid", pose: "working" }], says: "Whole tribe code all day." },
 ];
 
 /** What the tribe says: pixel type on a notched block, its tail over whoever stands first (plan.css). */
@@ -612,7 +612,7 @@ function PlansCard({ credits, offer, canManage, busy, error, notice, initialPlan
   if (!offer) {
     return (
       <SettingsCard title="Plans">
-        <SettingsCardBody className="text-[13px] text-muted-foreground">This Caveman server does not list its plans to the app yet. Ask whoever runs it to update it.</SettingsCardBody>
+        <SettingsCardBody className="text-[13px] text-muted-foreground">This Ferryman server does not list its plans to the app yet. Ask whoever runs it to update it.</SettingsCardBody>
       </SettingsCard>
     );
   }
@@ -626,7 +626,7 @@ function PlansCard({ credits, offer, canManage, busy, error, notice, initialPlan
   // The meter or a used-up window linked here with a plan: that card is the raised one.
   const raised = initialPlan && ladder.some((p) => p.plan === initialPlan) ? initialPlan : credits.plan !== "free" ? credits.plan : pick;
   // Why no plan can be moved to from here, said once under the cards.
-  const heldBack = !canManage ? "An owner of your organization can change the plan." : !offer.purchasable ? "This Caveman server does not take payments." : null;
+  const heldBack = !canManage ? "An owner of your organization can change the plan." : !offer.purchasable ? "This Ferryman server does not take payments." : null;
   const paid = ladder.filter((p) => p.usd_month > 0);
   const cards = ladder.map((plan) => {
     const move = planMove(plan, { plan: credits.plan, interval: sub?.interval }, interval, offer);
@@ -792,7 +792,7 @@ function PlanCardView({ plan, offer, interval, tribe, ribbon, raised, children }
   );
 }
 
-/** Credits: the balance, top-ups, Pay as you go, and whether the Caveman engine runs on them. */
+/** Credits: the balance, top-ups, Pay as you go, and whether the Ferryman engine runs on them. */
 function CreditsCard({ credits, offer, buying, busy, onCheckout, creditsOn, onCreditsChange, organization, payg, billingPage }: {
   credits: Credits;
   offer: Offer | null;
@@ -821,7 +821,7 @@ function CreditsCard({ credits, offer, buying, busy, onCheckout, creditsOn, onCr
         {balance}
         {credits.auto_topup ? <PayAsYouGoStatus auto={credits.auto_topup} /> : null}
         {buying ? (
-          <SettingRow label="Top up" description="Credits, Pay as you go and invoices are on Caveman's billing page.">
+          <SettingRow label="Top up" description="Credits, Pay as you go and invoices are on Ferryman's billing page.">
             <Button size="sm" variant="outline" onClick={billingPage}>
               Open billing
             </Button>
@@ -1090,7 +1090,7 @@ function PaygForm({ auto, catalog, organization, on, busy, onSave, onCancel }: {
   );
 }
 
-/** Caveman credits on the Caveman engine: a credits key minted for this person, kept by the runtime. */
+/** Ferryman credits on the Ferryman engine: a credits key minted for this person, kept by the runtime. */
 function UseCredits({ on, onChange }: { on: boolean; onChange: () => void }) {
   const { client } = useRuntimeClient();
   const id = useId();
@@ -1113,8 +1113,8 @@ function UseCredits({ on, onChange }: { on: boolean; onChange: () => void }) {
     <>
       <SettingRow
         id={id}
-        label="Use credits in the Caveman engine"
-        description="Lists your plan's models there. They run on Caveman's keys, paid from your plan, then your credits."
+        label="Use credits in the Ferryman engine"
+        description="Lists your plan's models there. They run on Ferryman's keys, paid from your plan, then your credits."
       >
         <Switch id={id} disabled={!client || busy} checked={on} onCheckedChange={(next) => void set(next)} />
       </SettingRow>

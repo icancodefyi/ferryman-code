@@ -1,4 +1,4 @@
-// The Cloud host (CONTRACT §5, §7, §9 A2): on a Cloud computer, a session Caveman Cloud started for an automation run
+// The Cloud host (CONTRACT §5, §7, §9 A2): on a Cloud computer, a session Ferryman Cloud started for an automation run
 // (`session_start` with `automation` set) runs the automation's interpreter, not a chat. The revision is fetched by
 // id, checked by the same `check` as everywhere (a bad file fails the run with result_invalid), and admitted to the
 // runner with Cloud's run id. While it runs, each step's moves go out as `automation.step` events, an approval gate
@@ -59,7 +59,7 @@ export interface CloudHostDeps {
   /** How often a revision read is tried before the run fails (Cloud may be briefly away). */
   readonly fetchTries?: number;
   /**
-   * Pushes the checked commit to its caveman/* branch through Caveman Cloud's git proxy (from the tools container's
+   * Pushes the checked commit to its ferryman/* branch through Ferryman Cloud's git proxy (from the tools container's
    * checkout through the runtime's mirror, CORRECTNESS C1). Absent: a pull request output fails, saying so. It returns
    * the branch it pushed: `branch`, or `<branch>-cloud` when the proxy lets `branch` only fast-forward.
    */
@@ -261,7 +261,7 @@ function failedRecord(input: {
     population: "agent",
     registry: REGISTRY,
     budget: { limit_usd: null, spent_usd: 0, label: "measured" },
-    workspace: { computer: "caveman-cloud", branch: "", head: null },
+    workspace: { computer: "ferryman-cloud", branch: "", head: null },
     steps: [],
     outputs: [],
   };
@@ -291,7 +291,7 @@ export const makeCloudHost = (deps: CloudHostDeps) =>
     const emitter = yield* Deferred.make<Emit>();
     const sayAll = (emit: CloudAutomationStart["emit"], events: ReadonlyArray<HostEvent>) => Effect.forEach(events, (e) => emit(e.type, e.data), { discard: true });
     /** A Cloud refusal as an output's failure: tried again only when Cloud did not answer, or answered 429 or 5xx. */
-    const refusedBy = (what: string) => (error: unknown) => new OutputError({ message: `Caveman did not ${what}: ${messageOf(error)}`, retryable: retryableCall(error) });
+    const refusedBy = (what: string) => (error: unknown) => new OutputError({ message: `Ferryman did not ${what}: ${messageOf(error)}`, retryable: retryableCall(error) });
 
     // ------------------------------------------------------------ the record Cloud is owed (H2)
 
@@ -316,8 +316,8 @@ export const makeCloudHost = (deps: CloudHostDeps) =>
             onSuccess: () => records.sent(runId),
             onFailure: (error) =>
               retryableCall(error)
-                ? Effect.logWarning(`automations: Caveman Cloud did not take the record of run ${runId}; it goes again when the runtime next starts`, messageOf(error))
-                : records.sent(runId).pipe(Effect.andThen(Effect.logWarning(`automations: Caveman Cloud refused the record of run ${runId}`, messageOf(error)))),
+                ? Effect.logWarning(`automations: Ferryman Cloud did not take the record of run ${runId}; it goes again when the runtime next starts`, messageOf(error))
+                : records.sent(runId).pipe(Effect.andThen(Effect.logWarning(`automations: Ferryman Cloud refused the record of run ${runId}`, messageOf(error)))),
           }),
           Effect.ensuring(Effect.sync(() => void sending.delete(runId))),
         );
@@ -388,7 +388,7 @@ export const makeCloudHost = (deps: CloudHostDeps) =>
               step: step.name,
               runId: row.runId,
               attempt: attempt.n,
-              engine: attempt.engine ?? "caveman",
+              engine: attempt.engine ?? "ferryman",
               ...(attempt.model.resolved === undefined || attempt.model.resolved === null ? {} : { model: String(attempt.model.resolved) }),
               start: attempt.startedAt,
               end: attempt.endedAt,
@@ -470,15 +470,15 @@ export const makeCloudHost = (deps: CloudHostDeps) =>
         }),
       cloudGitHub: {
         // CORRECTNESS C1: the branch goes through Cloud's git proxy, then Cloud opens (or edits) the pull request as the
-        // repository's App, fenced to the session's own repository and caveman/* heads.
+        // repository's App, fenced to the session's own repository and ferryman/* heads.
         pullRequest: (input) =>
           Effect.gen(function* () {
             const run = yield* bind(input.runId);
             if (run === undefined) return yield* new OutputError({ message: "This run's session is not known here.", retryable: false });
             const push = deps.push;
-            if (push === undefined) return yield* new OutputError({ message: "This computer cannot push to Caveman's git proxy, so no pull request was opened.", retryable: false });
+            if (push === undefined) return yield* new OutputError({ message: "This computer cannot push to Ferryman's git proxy, so no pull request was opened.", retryable: false });
             const head = yield* push({ root: input.root, branch: input.head, sha: input.sha }).pipe(
-              Effect.mapError((error) => new OutputError({ message: `The push of ${input.head} through Caveman's git proxy failed: ${error.message}`, retryable: true })),
+              Effect.mapError((error) => new OutputError({ message: `The push of ${input.head} through Ferryman's git proxy failed: ${error.message}`, retryable: true })),
             );
             const opened = yield* deps
               .call<{ url?: unknown; html_url?: unknown; number?: unknown }>("POST", "pull-requests", {
@@ -576,8 +576,8 @@ export const makeCloudHost = (deps: CloudHostDeps) =>
           .pipe(Effect.retry({ schedule: Schedule.exponential("1 second"), times: Math.max(0, (deps.fetchTries ?? 3) - 1) }), Effect.result);
         if (fetched._tag === "Failure") return yield* startFailed(`The automation's revision ${automation.revision_id} could not be read: ${messageOf(fetched.failure)}`);
         const files: SourceFile[] = Object.entries(fetched.success.files ?? {}).map(([path, text]) => ({ path, text }));
-        const automationFile = files.find((f) => /^\.caveman\/automations\/[^/]+\.yaml$/.test(f.path));
-        const name = automationFile === undefined ? automation.automation_id : automationFile.path.slice(".caveman/automations/".length, -".yaml".length);
+        const automationFile = files.find((f) => /^\.ferryman\/automations\/[^/]+\.yaml$/.test(f.path));
+        const name = automationFile === undefined ? automation.automation_id : automationFile.path.slice(".ferryman/automations/".length, -".yaml".length);
         const trigger = triggerFrom({ trigger: automation.trigger, event: automation.event, runId: automation.run_id, automation: name, receivedAt: at, subject: automation.subject });
         const registry = yield* deps.registry;
         const sources = { files, claude: [], problems: [] };

@@ -1,11 +1,11 @@
-# Publishes the `caveman-code` command to npm, public, license UNLICENSED
+# Publishes the `ferryman-code` command to npm, public, license UNLICENSED
 # (packages/runtime/scripts/pack-npm.ts): @caveman-ai/code, a small launcher,
 # and one @caveman-ai/code-<platform>-<arch> per platform, which the launcher
 # lists as optional dependencies so npm installs the one for the machine.
 # By hand only. Each platform packs on its own runner, because its package
 # carries that host's natives, installs its package and the launcher into a
 # temp prefix and smokes them there (the runtime starts, serves the web client
-# and starts its own caveman-proxy). Then one job publishes those same
+# and starts its own ferryman-proxy). Then one job publishes those same
 # tarballs: every platform package first, the launcher last. A prerelease
 # version goes to the `next` tag. A version whose launcher is on npm already
 # is a finished release and is refused; a re-run of an unfinished one skips
@@ -90,7 +90,7 @@ jobs:
           [ "$host" = "$PLATFORM" ] || { echo "::error::this runner is $host, and the package declares $PLATFORM"; exit 1; }
       - name: Pack and smoke
         env:
-          CAVEMAN_APP_VERSION: ${{ inputs.version }}
+          FERRYMAN_APP_VERSION: ${{ inputs.version }}
         run: pnpm --filter @ferryman/runtime pack:npm "$RUNNER_TEMP/npm" --smoke
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

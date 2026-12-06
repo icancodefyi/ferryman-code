@@ -171,7 +171,7 @@ const PAGES: ReadonlyArray<{
     to: "/plugins/browse",
     icon: "customize",
     label: "Browse plugins",
-    description: "Caveman's catalog, your team's and the marketplaces you added",
+    description: "Ferryman's catalog, your team's and the marketplaces you added",
   },
   {
     to: "/automations",
@@ -374,7 +374,7 @@ function AskStatus({ answer }: { answer: Asked }) {
       )}
     >
       <span className="grid size-4 shrink-0 place-items-center">
-        <Glyph name="engine-caveman" className={cn(answer.state === "asking" && "px-blink-loop")} />
+        <Glyph name="engine-ferryman" className={cn(answer.state === "asking" && "px-blink-loop")} />
       </span>
       {line}
     </div>
@@ -547,7 +547,7 @@ export function GoTo({
         group: "pages",
         icon: <Glyph name="artifact-markdown" />,
         label: "Open-source credits",
-        description: "Projects, licenses, and notices Relay builds on",
+        description: "Projects, licenses, and notices Ferryman builds on",
         run: close(showOpenSourceCredits),
       },
     ];
@@ -1094,7 +1094,7 @@ export function GoTo({
                     className="shrink-0 gap-1.5 pl-2 pr-1 font-normal"
                   >
                     <Glyph
-                      name="engine-caveman"
+                      name="engine-ferryman"
                       className={cn(answer?.state === "asking" && "px-blink-loop")}
                     />
                     Ask

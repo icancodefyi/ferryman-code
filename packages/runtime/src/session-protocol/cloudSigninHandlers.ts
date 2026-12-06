@@ -1,4 +1,4 @@
-// The Caveman sign-in family of the Session Protocol: cloud.enroll, cloud.status, cloud.client_token, cloud.signin and
+// The Ferryman sign-in family of the Session Protocol: cloud.enroll, cloud.status, cloud.client_token, cloud.signin and
 // cloud.signout. The flow itself (device code, approval, enrolling this computer) is cloudSignin.ts; these handlers wire
 // it to the runtime's settings, secret store, router key and Remote control switch. The settings, store and link state
 // they act on are handlers.ts's own, passed in (CloudSigninDeps), as the other families (account.ts, cloudSync.ts) take theirs.
@@ -80,7 +80,7 @@ export interface CloudSigninDeps {
   };
   /** Before a sign-out: what Cloud holds for the person goes (undefined when everything went). */
   readonly deleteCloudCopies: Effect.Effect<string | undefined>;
-  /** The Caveman credits key, forgotten with the sign-in. */
+  /** The Ferryman credits key, forgotten with the sign-in. */
   readonly clearCredits: Effect.Effect<unknown, unknown>;
   /** Remote control back to following sync (a first sign-in), or off in the saved settings. */
   readonly remoteControlFollowsSync: Effect.Effect<unknown>;
@@ -115,7 +115,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
             catch: (error) =>
               new ProtocolError({
                 reason: "invalid_params",
-                message: `Could not enroll with Caveman: ${(error as Error).message}`,
+                message: `Could not enroll with Ferryman: ${(error as Error).message}`,
               }),
           }).pipe(
             Effect.filterOrFail(
@@ -123,7 +123,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
               () =>
                 new ProtocolError({
                   reason: "forbidden",
-                  message: `Your organization set this computer's Caveman server to ${pinnedCloud()?.cloudUrl} (CAVEMAN_CLOUD_URL).`,
+                  message: `Your organization set this computer's Ferryman server to ${pinnedCloud()?.cloudUrl} (FERRYMAN_CLOUD_URL).`,
                 }),
             ),
             Effect.andThen((cloudUrl) =>
@@ -140,11 +140,11 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
                   error instanceof CloudError
                     ? new ProtocolError({
                         reason: enrollReason(error.status),
-                        message: `Caveman did not enroll this runtime (${error.status}): ${error.message}`,
+                        message: `Ferryman did not enroll this runtime (${error.status}): ${error.message}`,
                       })
                     : new ProtocolError({
                         reason: "internal",
-                        message: `Could not enroll with Caveman: ${(error as Error).message}`,
+                        message: `Could not enroll with Ferryman: ${(error as Error).message}`,
                       }),
               }),
             ),
@@ -222,19 +222,19 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
         if (ctx.principal !== undefined && ctx.principal !== "local")
           return yield* fail(
             "forbidden",
-            "only a client on this computer gets a Caveman token from it",
+            "only a client on this computer gets a Ferryman token from it",
           );
         const session = yield* Effect.promise(() =>
           freshSession(accountStore).catch(() => undefined),
         );
         if (session === undefined)
-          return yield* fail("invalid_state", "Sign in to Caveman first (Settings, Account)");
+          return yield* fail("invalid_state", "Sign in to Ferryman first (Settings, Account)");
         const out = yield* Effect.tryPromise({
           try: () => desktopTokenOf(accountStore, session, Date.now()),
           catch: (error) =>
             new ProtocolError({
               reason: "invalid_state",
-              message: `Caveman gave no token for the app: ${(error as Error).message}`,
+              message: `Ferryman gave no token for the app: ${(error as Error).message}`,
             }),
         });
         appProxyTokens.add(out.token);
@@ -251,7 +251,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
               catch: (error) =>
                 new ProtocolError({
                   reason: "invalid_params",
-                  message: `Could not start the Caveman sign-in: ${(error as Error).message}`,
+                  message: `Could not start the Ferryman sign-in: ${(error as Error).message}`,
                 }),
             });
             const p = yield* Effect.tryPromise({
@@ -265,7 +265,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
                   provider: params.provider,
                   email: params.email,
                   intent: params.intent,
-                  // Signed in: the app's proxy is up, so Auto can route once caveman is signed in too (proxyLauncher.ts).
+                  // Signed in: the app's proxy is up, so Auto can route once ferryman is signed in too (proxyLauncher.ts).
                   // Approved but not registered (an account, no identity): signed in with Remote control off in the
                   // saved settings, so no link starts for a computer Cloud does not know.
                   onDone: (enrolled, account) => {
@@ -279,7 +279,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
               catch: (error) =>
                 new ProtocolError({
                   reason: error instanceof CloudError ? enrollReason(error.status) : "internal",
-                  message: `Could not start the Caveman sign-in: ${(error as Error).message}`,
+                  message: `Could not start the Ferryman sign-in: ${(error as Error).message}`,
                 }),
             });
             // Whoever approves the code links this computer, but drives it only from a device this Mac allows on its own
@@ -313,7 +313,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
             yield* Effect.promise(writeAppProxyCloud);
             if (problem)
               yield* Effect.logWarning(
-                `Signed out of Caveman Cloud here; Cloud was not told: ${problem}`,
+                `Signed out of Ferryman Cloud here; Cloud was not told: ${problem}`,
               );
             yield* remoteControlOff;
             return copiesLeft === undefined ? {} : { cloud_copies_error: copiesLeft };

@@ -6,7 +6,7 @@ describe("model facts", () => {
     const opus = modelFacts("claude-opus-5-5");
     expect(opus?.runs.medium).toEqual([51, 1.34]);
     expect(opus?.price).toEqual([4, 0.2, 20]);
-    for (const id of ["anthropic/claude-opus-5-5", "caveman/anthropic/claude-opus-5-5", "claude-opus-5-5[1m]", "Claude-Opus-5-5"]) expect(modelFacts(id)).toBe(opus);
+    for (const id of ["anthropic/claude-opus-5-5", "ferryman/anthropic/claude-opus-5-5", "claude-opus-5-5[1m]", "Claude-Opus-5-5"]) expect(modelFacts(id)).toBe(opus);
     // Codex says gpt-6.1-sol; Artificial Analysis spells it gpt-6-1-sol.
     expect(modelFacts("chatgpt/openai/gpt-6.1-sol")?.runs.high).toEqual([50, 0.32]);
     expect(modelFacts("auto")).toBeUndefined();

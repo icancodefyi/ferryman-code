@@ -57,7 +57,7 @@ test("a short title is shown whole", async () => {
 });
 
 test("a short label keeps its whole text, and a long description wraps under it, whole", async () => {
-  const desc = "Through Caveman, or run gh auth login in a terminal, which then updates by itself";
+  const desc = "Through Ferryman, or run gh auth login in a terminal, which then updates by itself";
   const { card, start, text } = await mount("Connect GitHub", desc);
   expect(start.right).toBeLessThanOrEqual(card.right);
   expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);

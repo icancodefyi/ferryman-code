@@ -41,10 +41,10 @@ test("a dialect's file wears its base language's mark (T3's #22455)", () => {
 
 test("markdownOutline: GitHub-style ids, deduplicated, inline markup stripped", () => {
   const outline = markdownOutline(
-    ["# Caveman `Code`", "", "## Install", "", "```md", "# not a heading", "```", "", "## Install", "", "Setext title", "---", "", "### Café & *friends*"].join("\n"),
+    ["# Ferryman `Code`", "", "## Install", "", "```md", "# not a heading", "```", "", "## Install", "", "Setext title", "---", "", "### Café & *friends*"].join("\n"),
   );
   expect(outline).toEqual([
-    { depth: 1, text: "Caveman Code", id: "md-caveman-code" },
+    { depth: 1, text: "Ferryman Code", id: "md-ferryman-code" },
     { depth: 2, text: "Install", id: "md-install" },
     { depth: 2, text: "Install", id: "md-install-1" },
     { depth: 2, text: "Setext title", id: "md-setext-title" },

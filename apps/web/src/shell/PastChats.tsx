@@ -1,4 +1,4 @@
-// Relay: the past chats the coding agents on this computer have in a project's folder that Relay does not hold yet,
+// Ferryman: the past chats the coding agents on this computer have in a project's folder that Ferryman does not hold yet,
 // listed inside the project in the sidebar (docs/chat-system.md, "one list"). Importing one makes it a chat in the
 // folder that continues in its own agent. The list is read when the project is opened and kept for two minutes, so
 // opening and closing a project does not rescan the agents each time. Read-only on the agents' side.

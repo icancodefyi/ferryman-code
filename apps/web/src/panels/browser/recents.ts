@@ -1,7 +1,7 @@
 // The pages a workspace's browser tabs visited, newest first, for the empty
 // state's "Recently used". localStorage only; nothing leaves the device.
 
-const KEY = "caveman.browser.recents.v1";
+const KEY = "ferryman.browser.recents.v1";
 const PER_WORKSPACE = 8;
 /** Workspaces kept, most recently touched last. */
 const WORKSPACES = 40;

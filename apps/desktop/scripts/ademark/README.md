@@ -1,13 +1,13 @@
-# ADEMark on Caveman Code
+# ADEMark on Ferryman Code
 
 [ADEMark](https://github.com/zqkra/ademark) ranks desktop apps that run coding agents, test by test, on one Mac. These
-scripts run its ranked tests on Caveman Code and hold our results to `budgets.json`, so a change that costs us a place
+scripts run its ranked tests on Ferryman Code and hold our results to `budgets.json`, so a change that costs us a place
 fails before it ships.
 
 They use ADEMark's own pieces from a pinned commit (`harness.ts` `ADEMARK_COMMIT`): its arena repository and AGENTS.md
 canary, its replay server (answers the app in place of the model, Track A) and its native sampler (phys_footprint,
 CPU and wakeups per process, grouped into app and agents as it groups them). Every run is a scratch home and Electron
-profile, never `~/.caveman-code` or the person's app.
+profile, never `~/.ferryman-code` or the person's app.
 
 ## What runs where
 

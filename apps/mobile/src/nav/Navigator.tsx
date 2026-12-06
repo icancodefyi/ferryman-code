@@ -7,7 +7,7 @@
 // It opens on the launch rule's stack (store/launch.ts): a link, else the chat or Chief you left under 30 minutes ago
 // as the root (a subagent over its parents), else a new chat. That stack is the navigator's first state, so there is
 // no first frame of anything else before the chat. Every move after is written back (`saveRoute`) for the next launch.
-// Links while running (caveman://chat/<id>, the web build's /chat/<id>) go through React Navigation's linking, which on
+// Links while running (ferryman://chat/<id>, the web build's /chat/<id>) go through React Navigation's linking, which on
 // the web also keeps the address in step with the screen; a chat or a Chief a link names becomes the root, as a jump
 // from the sidebar does.
 import { bootReady } from "../boot";
@@ -42,9 +42,9 @@ function rootOf(state: { routes: readonly { name: string; params?: object }[] } 
 }
 
 const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ["caveman://"],
-  // The share extension opens the app on caveman://expo-sharing: no screen, so you stay where you are and Share to
-  // Caveman opens over it (system/share.ts reads what came).
+  prefixes: ["ferryman://"],
+  // The share extension opens the app on ferryman://expo-sharing: no screen, so you stay where you are and Share to
+  // Ferryman opens over it (system/share.ts reads what came).
   filter: (url) => !isShareLink(url),
   // A chat or a Chief a link names (a notification while the app runs, an address the browser goes back to) becomes the
   // root, a subagent over its parents; a page (a guide, a list) is pushed over what's showing, or over a new chat.
@@ -111,7 +111,7 @@ export function Navigator() {
   // Each screen's slide is read again whenever a new root stops arriving without one (nav/ref.ts `showRoots`).
   useSyncExternalStore(cutStore.subscribe, cutStore.version);
 
-  // A phone opened by a link (a notification, caveman://chat/<id>) opens there, as the root. The address only
+  // A phone opened by a link (a notification, ferryman://chat/<id>) opens there, as the root. The address only
   // arrives asynchronously, so the stack the launch rule chose without it is replaced when it names a chat or Chief
   // that's here.
   useEffect(() => {
@@ -145,7 +145,7 @@ export function Navigator() {
         if (focusedRoute()?.name !== "Thread") requestAnimationFrame(() => requestAnimationFrame(bootReady));
       }}
       onStateChange={noteFocus}
-      documentTitle={{ formatter: () => "Caveman Code" }}
+      documentTitle={{ formatter: () => "Ferryman Code" }}
     >
       {/* The stack is the main panel; the sidebar lies behind it. */}
       <Drawer>

@@ -1,4 +1,4 @@
-// The Plugins marketplace against a stand-in Caveman Cloud (cloudLink/testCloud.ts, which answers as the
+// The Plugins marketplace against a stand-in Ferryman Cloud (cloudLink/testCloud.ts, which answers as the
 // fix round's Cloud does: repository keys lower-case, a project found by its repository, team installs and
 // pins and shared accounts for admins only, a lease that serves the person's own connection first): a
 // project install for a mixed-case repository, a teammate's runtime in the project's other repository, a
@@ -39,11 +39,11 @@ import * as PluginRegistry from "./PluginRegistry.ts";
 import { makePluginHandlersWith, type ProjectRef } from "./protocolHandlers.ts";
 import { makeSpaceRepo, writeTree } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-mkt-cloud-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-mkt-cloud-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-const LINEAR = "linear@caveman-curated";
-const NOTION = "notion@caveman-curated";
+const LINEAR = "linear@ferryman-curated";
+const NOTION = "notion@ferryman-curated";
 const LINEAR_URL = "https://mcp.linear.app/mcp";
 
 const layer = (prefix: string) =>
@@ -78,8 +78,8 @@ const signIn = (cloud: TestCloud, role: "admin" | "member") =>
     const record = JSON.parse(fs.readFileSync(path.join(dir, RECORD_FILE), "utf8"));
     fs.writeFileSync(path.join(dir, RECORD_FILE), JSON.stringify({ ...record, account: { email: `${role}@example.com`, role } }));
     yield* (yield* ProjectSecrets).set(ACCOUNT_SECRETS, [
-      { name: "PUBLIC_CAVEMAN_CLOUD_URL", value: Redacted.make(cloud.url) },
-      { name: "CAVEMAN_CLOUD_ACCESS_TOKEN", value: Redacted.make(cloud.state.personToken) },
+      { name: "PUBLIC_FERRYMAN_CLOUD_URL", value: Redacted.make(cloud.url) },
+      { name: "FERRYMAN_CLOUD_ACCESS_TOKEN", value: Redacted.make(cloud.state.personToken) },
     ]);
   });
 
@@ -88,7 +88,7 @@ const handlersAt = (projects: ReadonlyArray<ProjectRef>) =>
   makePluginHandlersWith({ projectOf: (id) => Effect.succeed(projects.find((p) => p.id === id)), projectAt: (cwd) => Effect.succeed(projects.find((p) => p.path === cwd)) });
 
 
-describe("plugins with Caveman", () => {
+describe("plugins with Ferryman", () => {
   let cloud: TestCloud;
   beforeEach(async () => {
     cloud = await startTestCloud();
@@ -100,9 +100,9 @@ describe("plugins with Caveman", () => {
   it("installs for a project of a mixed-case repository; a teammate in its other repository gets it Required, leases the shared account, keeps it while Cloud is down", async () => {
     const api = workRepo("api", "https://github.com/JuliusBrussee/Caveman Cloud.git");
     const web = workRepo("web", "git@github.com:JuliusBrussee/Caveman-Code-App.git");
-    const projectA: ProjectRef = { id: "local-api", name: "Caveman Cloud", path: api, repository: "github.com/juliusbrussee/caveman-cloud" };
+    const projectA: ProjectRef = { id: "local-api", name: "Ferryman Cloud", path: api, repository: "github.com/juliusbrussee/ferryman-cloud" };
 
-    // ---------------------------------------------------------------- the admin, in Caveman Cloud
+    // ---------------------------------------------------------------- the admin, in Ferryman Cloud
     const admin = await Effect.runPromise(
       Effect.gen(function* () {
         yield* signIn(cloud, "admin");
@@ -118,7 +118,7 @@ describe("plugins with Caveman", () => {
       }).pipe(Effect.scoped, Effect.provide(layer("mkt-admin-"))),
     );
     expect(admin.linear.needs_connect).toEqual([{ plugin_id: LINEAR, server: "linear", title: "Linear", auth: "oauth", shared: true }]);
-    expect(cloud.state.plugins.projects).toEqual([{ id: expect.any(String), name: "Caveman Cloud", repos: ["github.com/juliusbrussee/caveman-cloud"] }]);
+    expect(cloud.state.plugins.projects).toEqual([{ id: expect.any(String), name: "Ferryman Cloud", repos: ["github.com/juliusbrussee/ferryman-cloud"] }]);
     const projectId = cloud.state.plugins.projects[0]!.id;
     expect(cloud.state.plugins.installs.map((i) => [i.plugin_id, i.scope, i.project_id, i.policy, i.connection])).toEqual([
       [LINEAR, "project", projectId, "required", "shared"],
@@ -131,22 +131,22 @@ describe("plugins with Caveman", () => {
     expect(orgRow).toMatchObject({ owner: "org", plugin_id: LINEAR, status: "connected" });
 
     // The admin adds the second repository to the project (project.add_repo).
-    cloud.state.plugins.projects[0]!.repos.push("github.com/juliusbrussee/caveman-code");
+    cloud.state.plugins.projects[0]!.repos.push("github.com/juliusbrussee/ferryman-code");
 
-    // ---------------------------------------------------------------- a member, in Caveman-Code-App
+    // ---------------------------------------------------------------- a member, in Ferryman-Code-App
     cloud.state.role = "member";
     const member = await Effect.runPromise(
       Effect.gen(function* () {
         yield* signIn(cloud, "member");
         const registry = yield* PluginRegistry.PluginRegistry;
-        const handlers = yield* handlersAt([{ id: "local-web", name: "Caveman-Code-App", path: web, repository: "github.com/juliusbrussee/caveman-code" }]);
+        const handlers = yield* handlersAt([{ id: "local-web", name: "Ferryman-Code-App", path: web, repository: "github.com/juliusbrussee/ferryman-code" }]);
         const on = Effect.map(registry.knownAt(web), (k) => k.plugins.filter((p) => p.enabled).map((p) => p.plugin.id).sort());
         const before = yield* on;
         const refused = yield* Effect.flip(registry.setEnabled(LINEAR, false, web));
         yield* registry.setEnabled(NOTION, false, web);
         const after = yield* on;
         const read = (yield* handlers["plugin.read"]({ id: LINEAR, cwd: web })).plugin;
-        const listed = (yield* handlers["plugin.list"]({ cwd: web, marketplace: "caveman-curated" })).plugins.find((p) => p.id === LINEAR)!;
+        const listed = (yield* handlers["plugin.list"]({ cwd: web, marketplace: "ferryman-curated" })).plugins.find((p) => p.id === LINEAR)!;
         // The hub's sign-in for the shared server: the plugin and the repository go with the lease, never a project.
         const session = yield* registry.session(web);
         const key = Object.keys(session.remoteAuth).find((k) => session.remoteAuth[k]!.plugin === LINEAR)!;
@@ -158,7 +158,7 @@ describe("plugins with Caveman", () => {
         yield* Effect.sleep("2100 millis");
         const own = yield* (yield* Connectors).status({ name: "linear", url: LINEAR_URL, auth: "oauth" }, { shared: { pluginId: LINEAR } });
         // Members cannot choose a shared account.
-        const sharedByMember = yield* Effect.flip(handlers["plugin.install"]({ request_id: "m1", id: "sentry@caveman-curated", scope: "project", cwd: web, connection: "shared" }));
+        const sharedByMember = yield* Effect.flip(handlers["plugin.install"]({ request_id: "m1", id: "sentry@ferryman-curated", scope: "project", cwd: web, connection: "shared" }));
         // Cloud goes down: the last answer for the repository stays, Required and all, and the list says so.
         cloud.state.plugins.down = 503;
         yield* registry.refreshCloud;
@@ -171,14 +171,14 @@ describe("plugins with Caveman", () => {
     expect(member.after).toEqual([LINEAR]);
     expect(member.listed).toMatchObject({ installed: true, scope: "project", policy: "required", required: true, connection: "shared", needs_connect: false });
     expect(member.read.server_details).toEqual([{ name: "linear", transport: "http", auth: "oauth", connected: true, held_by: "cloud", shared: true, shared_by: "Ada Admin" }]);
-    expect(member.session).toEqual({ auth: "oauth", url: LINEAR_URL, plugin: LINEAR, repository: "github.com/juliusbrussee/caveman-code" });
+    expect(member.session).toEqual({ auth: "oauth", url: LINEAR_URL, plugin: LINEAR, repository: "github.com/juliusbrussee/ferryman-code" });
     expect(member.leased).toBe(orgRow.token);
-    expect(cloud.state.leases.at(-1)).toMatchObject({ owner: "org", body: { resource: LINEAR_URL, plugin_id: LINEAR, repository: "github.com/juliusbrussee/caveman-code" } });
+    expect(cloud.state.leases.at(-1)).toMatchObject({ owner: "org", body: { resource: LINEAR_URL, plugin_id: LINEAR, repository: "github.com/juliusbrussee/ferryman-code" } });
     expect(cloud.state.leases.at(-1)!.body).not.toHaveProperty("project_id");
     expect(member.own).toEqual({ status: "needs_sign_in", problem: "Linear refused the refresh." });
     expect(member.sharedByMember.message).toContain("Admin or Owner");
     expect(member.down.on).toEqual([LINEAR]);
-    expect(member.down.problem).toMatch(/^Couldn't reach Caveman/);
+    expect(member.down.problem).toMatch(/^Couldn't reach Ferryman/);
   });
 
   it("never reads an org account as the person's own, and a person's Sign out leaves it", async () => {
@@ -191,7 +191,7 @@ describe("plugins with Caveman", () => {
         cloud.state.connections.set("team", { connection_id: "team", resource: LINEAR_URL, owner: "org", plugin_id: LINEAR, status: "connected", token: "team-token", updated_at: new Date().toISOString() });
         yield* registry.install({ id: LINEAR, scope: "me" });
         const status = yield* (yield* Connectors).status({ name: "linear", url: LINEAR_URL, auth: "oauth" });
-        const listed = (yield* handlers["plugin.list"]({ marketplace: "caveman-curated" })).plugins.find((p) => p.id === LINEAR)!;
+        const listed = (yield* handlers["plugin.list"]({ marketplace: "ferryman-curated" })).plugins.find((p) => p.id === LINEAR)!;
         // Connect starts the person's own, not "already connected".
         const started = yield* handlers["plugin.connect"]({ request_id: "c1", id: LINEAR, server: "linear" });
         yield* handlers["connector.disconnect"]({ request_id: "d1", id: "linear" });
@@ -313,7 +313,7 @@ describe("plugins with Caveman", () => {
           return { markets, unasked, fromFolder };
         }).pipe(Effect.scoped, Effect.provide(layer("mkt-add-to-team-"))),
       );
-      expect(out.markets).toEqual(expect.arrayContaining([["caveman-curated", "yes"], ["kit", "add_to_team"], ["folder-kit", "no"]]));
+      expect(out.markets).toEqual(expect.arrayContaining([["ferryman-curated", "yes"], ["kit", "add_to_team"], ["folder-kit", "no"]]));
       expect(out.unasked).toMatchObject({ reason: "invalid_params", message: expect.stringContaining("add it to the team and install") });
       expect(out.fromFolder.reason).toBe("invalid_params");
       expect(cloud.state.plugins.marketplaces).toEqual([{ name: "kit", repo: "https://mkt.example.test/kit", commit: expect.stringMatching(/^[0-9a-f]{40}$/) }]);
@@ -354,7 +354,7 @@ describe("a Cloud computer after the connector migration (profile v2)", () => {
         const settings = yield* ServerSettingsModule.ServerSettingsService;
         const registry = yield* PluginRegistry.PluginRegistry;
         // Installed on the computer itself before the pull.
-        yield* registry.install({ id: "context7@caveman-curated", scope: "me" });
+        yield* registry.install({ id: "context7@ferryman-curated", scope: "me" });
         const pull = (p: Profile) =>
           Effect.gen(function* () {
             const current = (yield* settings.getSettings).plugins;
@@ -369,12 +369,12 @@ describe("a Cloud computer after the connector migration (profile v2)", () => {
         return { first, again, second, installed: (yield* settings.getSettings).plugins.installed };
       }).pipe(Effect.scoped, Effect.provide(layer("mkt-profile-computer-"))),
     );
-    expect(computer.first.on).toEqual(["context7@caveman-curated", LINEAR]);
+    expect(computer.first.on).toEqual(["context7@ferryman-curated", LINEAR]);
     expect(computer.first.items).toEqual(expect.arrayContaining([{ kind: "plugin", id: "notes@mine", cloud: "mac_only", reason: "only on This Mac: it is in a folder here" }]));
     // Pulling again changes nothing.
     expect(computer.again.on).toEqual(computer.first.on);
-    expect(computer.second.on).toEqual(["context7@caveman-curated"]);
-    expect(computer.installed.map((i) => [i.id, i.profile ?? false])).toEqual([["context7@caveman-curated", false]]);
+    expect(computer.second.on).toEqual(["context7@ferryman-curated"]);
+    expect(computer.installed.map((i) => [i.id, i.profile ?? false])).toEqual([["context7@ferryman-curated", false]]);
   });
 });
 
@@ -389,7 +389,7 @@ describe("a Cloud computer's profile pull", () => {
 });
 
 describe("my ~/.agents/skills", () => {
-  it("reach Claude Agent (as a plugin, no links or key files) and the Caveman engine; skills Claude reads already are not copied twice", async () => {
+  it("reach Claude Agent (as a plugin, no links or key files) and the Ferryman engine; skills Claude reads already are not copied twice", async () => {
     const home = path.join(tmp, "skills-home");
     writeTree(home, {
       ".agents/skills/release/SKILL.md": "---\nname: release\ndescription: Cut a release\n---\nShip it.\n",
@@ -409,7 +409,7 @@ describe("my ~/.agents/skills", () => {
         Effect.gen(function* () {
           const sessions = yield* SessionPlugins;
           const claude = yield* sessions.claudeAgent!(ThreadId.make("home-skills-claude"));
-          const caveman = yield* sessions.caveman!(ThreadId.make("home-skills-caveman"), tmp);
+          const ferryman = yield* sessions.ferryman!(ThreadId.make("home-skills-ferryman"), tmp);
           // Read before the scope ends: the state dir goes with it.
           const copies = claude.plugins.map((p) =>
             fs
@@ -418,7 +418,7 @@ describe("my ~/.agents/skills", () => {
               .filter((f) => f.startsWith("skills"))
               .sort(),
           );
-          return { copies, roots: caveman.skillRoots };
+          return { copies, roots: ferryman.skillRoots };
         }).pipe(Effect.scoped, Effect.provide(layer("mkt-home-skills-"))),
       );
       expect(out.copies).toEqual([["skills", "skills/release", "skills/release/SKILL.md"]]);

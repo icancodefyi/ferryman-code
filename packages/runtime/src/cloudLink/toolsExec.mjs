@@ -21,14 +21,14 @@
 //     runtime's own calls speak the channel in-process (toolsChannel.ts), since
 //     booting this client was most of a call's time under gVisor.
 //     What <command> gets on top of tools' environment never rides in argv
-//     (any process can read it): CAVEMAN_RUNTIME_TOOLS_ENV (base64 JSON) in
+//     (any process can read it): FERRYMAN_RUNTIME_TOOLS_ENV (base64 JSON) in
 //     this client's environment, else the --env-keys names read from it.
 //
 // Anything in the tools container can reach the socket too and gains nothing:
 // it runs commands as the uid it already is. The servers container (MCP
 // servers and their keys, under their own uid) serves the same channel with a
-// token: CAVEMAN_TOOLS_TOKEN in serve's environment (taken out before anything
-// starts), CAVEMAN_RUNTIME_EXEC_TOKEN in the client's. Each side proves it to
+// token: FERRYMAN_TOOLS_TOKEN in serve's environment (taken out before anything
+// starts), FERRYMAN_RUNTIME_EXEC_TOKEN in the client's. Each side proves it to
 // the other and the token never crosses: the agent's own commands, which share
 // the pod's loopback, cannot run anything as the servers uid, and one that
 // listens on the servers address first (before the servers container starts,
@@ -187,8 +187,8 @@ function serve(address) {
   // Every process tools runs writes files the runtime (same group) can update.
   process.umask(0o002);
   // Never in a child's environment.
-  const token = process.env.CAVEMAN_TOOLS_TOKEN || undefined;
-  delete process.env.CAVEMAN_TOOLS_TOKEN;
+  const token = process.env.FERRYMAN_TOOLS_TOKEN || undefined;
+  delete process.env.FERRYMAN_TOOLS_TOKEN;
   const at = endpoint(address);
   if (at.path) fs.rmSync(at.path, { force: true });
   let unproven = 0;
@@ -372,7 +372,7 @@ async function exec(argv) {
     attempt();
   });
   const tty = process.stdin.isTTY === true;
-  const token = process.env.CAVEMAN_RUNTIME_EXEC_TOKEN || undefined;
+  const token = process.env.FERRYMAN_RUNTIME_EXEC_TOKEN || undefined;
   // The servers channel proves its token before anything else is sent (the handshake in the header).
   const hello = token === undefined ? undefined : randomBytes(16).toString("hex");
   let begun = false;
@@ -390,8 +390,8 @@ async function exec(argv) {
         argv: command,
         // No --cwd: the directory this client was started in (an engine or terminal the caller started there).
         cwd: options.cwd || process.cwd(),
-        env: process.env.CAVEMAN_RUNTIME_TOOLS_ENV
-          ? JSON.parse(Buffer.from(process.env.CAVEMAN_RUNTIME_TOOLS_ENV, "base64").toString("utf8"))
+        env: process.env.FERRYMAN_RUNTIME_TOOLS_ENV
+          ? JSON.parse(Buffer.from(process.env.FERRYMAN_RUNTIME_TOOLS_ENV, "base64").toString("utf8"))
           : Object.fromEntries(JSON.parse(options["env-keys"] ?? "[]").flatMap((key) => (process.env[key] === undefined ? [] : [[key, process.env[key]]]))),
         ...(tty ? { pty: { cols: process.stdout.columns || 80, rows: process.stdout.rows || 24 } } : {}),
       })}\n`,
@@ -465,7 +465,7 @@ async function exec(argv) {
   });
 }
 
-if (process.argv[2] === "serve") serve(process.argv[3] ?? process.env.CAVEMAN_TOOLS_ADDRESS);
+if (process.argv[2] === "serve") serve(process.argv[3] ?? process.env.FERRYMAN_TOOLS_ADDRESS);
 else if (process.argv[2] === "exec") await exec(process.argv.slice(3));
 else {
   console.error("usage: toolsExec.mjs serve <socket> | exec --socket <s> --cwd <dir> [--env-keys <json names>] -- <command> [args...]");

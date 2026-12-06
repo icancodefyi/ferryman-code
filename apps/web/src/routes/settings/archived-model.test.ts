@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { archivedGroups, archivedWhen } from "./archived-model.ts";
 
 const ws = (id: string, over: Partial<Workspace>): Workspace =>
-  ({ id, title: id, repo: { path: "/Users/me/src/app" }, branch: `caveman/${id}`, status: "archived", updated_at: "2026-10-17T10:00:00Z", ...over }) as unknown as Workspace;
+  ({ id, title: id, repo: { path: "/Users/me/src/app" }, branch: `ferryman/${id}`, status: "archived", updated_at: "2026-10-17T10:00:00Z", ...over }) as unknown as Workspace;
 const project = (id: string, name: string) => ({ id, name, path: `/Users/me/src/${name}` }) as unknown as Project;
 
 test("archived chats sit under their project, newest first, the project with the newest archive on top", () => {

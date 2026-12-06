@@ -46,7 +46,7 @@ export interface CloudStartState {
   /** The task as this many chats beside each other; absent: one. */
   readonly runs?: number;
   /**
-   * The chat's agent runs on any Cloud computer now (Caveman, or an agent with a plan or key connected for Cloud), so
+   * The chat's agent runs on any Cloud computer now (Ferryman, or an agent with a plan or key connected for Cloud), so
    * Cloud may hold its start; absent: the start carries on in the Cloud-hosted client, where the agent is connected first.
    */
   readonly queue?: true;
@@ -56,7 +56,7 @@ export interface CloudStartState {
  * Cloud starts this tab made, by the history entry that asked (location.key). The task rides in that entry's state,
  * which a reload or Back to it brings back with the page's own state gone: the mark says it already started.
  */
-const STARTED_KEY = "caveman.cloud.started.";
+const STARTED_KEY = "ferryman.cloud.started.";
 function startedFor(entry: string): { url: string; bare: boolean } | null {
   try {
     return JSON.parse(sessionStorage.getItem(STARTED_KEY + entry) ?? "null") as { url: string; bare: boolean } | null;
@@ -69,7 +69,7 @@ function startedFor(entry: string): { url: string; bare: boolean } | null {
  * The request id of an entry's start, kept before it is asked: a reload while Cloud still makes the computer asks
  * again with it, and the runtime answers that first start (it runs a call once per request_id) instead of making another.
  */
-const REQUEST_KEY = "caveman.cloud.start-request.";
+const REQUEST_KEY = "ferryman.cloud.start-request.";
 function requestFor(entry: string): string {
   try {
     const kept = sessionStorage.getItem(REQUEST_KEY + entry);

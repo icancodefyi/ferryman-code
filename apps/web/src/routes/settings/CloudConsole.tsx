@@ -37,14 +37,14 @@ export const CONSOLE_PAGES: ReadonlyArray<{ readonly id: string; readonly icon: 
 ];
 
 /**
- * Settings > Account > Caveman Platform: links to the Platform's pages where a team runs agents on their own. Each
+ * Settings > Account > Ferryman Platform: links to the Platform's pages where a team runs agents on their own. Each
  * opens in the browser; what unattended runs cost is on the board there, never in a chat.
  */
 export function CloudConsoleView({ base }: { base: string }) {
   return (
     <>
       {/* Where the links go, said once: a company's own Cloud is not caveman.so. */}
-      <SettingsCard title="Caveman Platform" actions={<span className="text-[12.5px] text-[hsl(var(--subtle-foreground))]">{consoleHost(base)}</span>}>
+      <SettingsCard title="Ferryman Platform" actions={<span className="text-[12.5px] text-[hsl(var(--subtle-foreground))]">{consoleHost(base)}</span>}>
         {CONSOLE_PAGES.map((p) => (
           <a
             key={p.id}

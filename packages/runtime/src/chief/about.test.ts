@@ -6,13 +6,13 @@ import { crewContract } from "./prompt.ts";
 
 // The note that started the chat the Chief could not find: filler first, the topic after.
 const WINDOWS_GOAL =
-  "i need you to realyl dig deep into all of the things that could potentially break when installing caveman code from scratch on windows and macos. " +
+  "i need you to realyl dig deep into all of the things that could potentially break when installing ferryman code from scratch on windows and macos. " +
   "my friend's windows laptop took forever to onboard, the setup was really slow.";
 const RAW_TITLE = WINDOWS_GOAL.slice(0, 80);
 
 describe("key terms", () => {
   test("a chat titled with its note's filler is about what the note goes on to say: the platforms lead, the filler and the project's name do not", () => {
-    const terms = keyTerms({ title: RAW_TITLE, goal: WINDOWS_GOAL, project: "caveman-code" });
+    const terms = keyTerms({ title: RAW_TITLE, goal: WINDOWS_GOAL, project: "ferryman-code" });
     expect(terms.slice(0, 2)).toEqual(["windows", "macos"]);
     expect(terms).toContain("installing");
     for (const filler of [
@@ -22,7 +22,7 @@ describe("key terms", () => {
       "things",
       "potentially",
       "brea",
-      "caveman",
+      "ferryman",
       "code",
     ])
       expect(terms).not.toContain(filler);
@@ -81,7 +81,7 @@ describe("search score", () => {
       score(queryTerms("billing"), { title: "x", answer: "billing" }).score,
     );
     expect(
-      score(queryTerms("auth"), { title: "x", branch: "caveman/fix-auth-redirect-1a2b3c" }).matched,
+      score(queryTerms("auth"), { title: "x", branch: "ferryman/fix-auth-redirect-1a2b3c" }).matched,
     ).toEqual(["auth (branch)"]);
     // The repository a chat works in finds it when nothing it says names that repository.
     expect(

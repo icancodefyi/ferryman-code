@@ -14,7 +14,7 @@ Credits and license links are recorded per image in the catalog and shown
 on gallery cards. The pack includes Super Visuals by Ahmed Hassan (CC BY
 4.0), public-domain paintings, NASA imagery, and photographs under the
 individual Creative Commons licenses listed in the catalog. Encoding,
-resizing, and gallery thumbnail cropping are Caveman's changes. No creator
+resizing, and gallery thumbnail cropping are Ferryman's changes. No creator
 endorsement is implied; the app's software license adds no restrictions to
 the artwork.
 

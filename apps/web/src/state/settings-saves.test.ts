@@ -2,7 +2,7 @@ import type { Settings } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { SettingsSaves, saveFailure } from "./settings-saves.ts";
 
-const base = { default_engine: "caveman", theme: "system", text_size: "default", density: "comfortable" } as unknown as Settings;
+const base = { default_engine: "ferryman", theme: "system", text_size: "default", density: "comfortable" } as unknown as Settings;
 
 test("a control shows its new value before the runtime answers, then the runtime's answer", () => {
   const saves = new SettingsSaves();

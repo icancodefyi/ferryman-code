@@ -235,8 +235,8 @@ it("does not commit running state when inherited background routing cannot be re
   expect(harness.startRootRun).not.toHaveBeenCalled();
 });
 
-// Ours: a Caveman Code project's thread (its workspace owns the worktree) never gets a missing worktree recreated.
-it("leaves a Caveman Code workspace's missing worktree to workspace.restore", async () => {
+// Ours: a Ferryman Code project's thread (its workspace owns the worktree) never gets a missing worktree recreated.
+it("leaves a Ferryman Code workspace's missing worktree to workspace.restore", async () => {
   const harness = startWithMissingWorktree(
     `${managedWorktreesDir}/project/feature-restore`,
     undefined,

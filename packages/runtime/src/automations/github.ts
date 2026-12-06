@@ -93,7 +93,7 @@ export interface GitHubDelivery {
   readonly openRun?: string;
 }
 
-const MENTION = /(^|[^\w@])@caveman\b/i;
+const MENTION = /(^|[^\w@])@ferryman\b/i;
 /** A body longer than this is cut: a step reads the rest itself if it needs it. */
 const MAX_TEXT = 16_000;
 const cut = (text: string | null | undefined) => {
@@ -208,14 +208,14 @@ export async function pollRepo(input: {
     try {
       answer = await api(url, conditional ? etags[url] : undefined);
     } catch (error) {
-      problems.push(`Could not reach GitHub for ${repo} (${(error as Error).message}); Caveman tries again in a minute.`);
+      problems.push(`Could not reach GitHub for ${repo} (${(error as Error).message}); Ferryman tries again in a minute.`);
       stopped = true;
       return "failed";
     }
     if (answer.status === 304) return "unchanged";
     if (answer.status === 403 || answer.status === 429) {
       cursor.backoffUntil = answer.resetAt ?? now + 15 * 60_000;
-      problems.push(`GitHub's rate limit for ${repo} is used up; Caveman waits until ${new Date(cursor.backoffUntil).toISOString()} and polls again.`);
+      problems.push(`GitHub's rate limit for ${repo} is used up; Ferryman waits until ${new Date(cursor.backoffUntil).toISOString()} and polls again.`);
       stopped = true;
       return "failed";
     }
@@ -226,7 +226,7 @@ export async function pollRepo(input: {
       return "failed";
     }
     if (answer.status < 200 || answer.status >= 300) {
-      problems.push(`GitHub answered ${answer.status} for ${repo}; Caveman tries again in a minute.`);
+      problems.push(`GitHub answered ${answer.status} for ${repo}; Ferryman tries again in a minute.`);
       return "failed";
     }
     if (conditional && answer.etag) etags[url] = answer.etag;
@@ -283,7 +283,7 @@ export async function pollRepo(input: {
       if (page > MAX_PAGES) {
         skipped.push({
           want: list,
-          message: `More than ${MAX_PAGES * perPage} ${what} arrived on ${repo} since the last poll; Caveman read the newest and skipped the rest, so run any automation they should have started by hand.`,
+          message: `More than ${MAX_PAGES * perPage} ${what} arrived on ${repo} since the last poll; Ferryman read the newest and skipped the rest, so run any automation they should have started by hand.`,
         });
         break;
       }
@@ -616,7 +616,7 @@ const trustedAssociation = (association: string, actors: ReadonlyArray<string> |
 };
 const describe = (d: GitHubDelivery) =>
   d.event === "push" ? `the push to ${d.branch}` : d.event === "workflow_run.completed" ? `CI run ${d.payload.workflow_run?.id}` : `${d.payload.repo}#${d.payload.number}`;
-const accessWords = (association: string) => (association === UNKNOWN_ACCESS ? "access Caveman could not check" : association.toLowerCase().replace(/_/g, " "));
+const accessWords = (association: string) => (association === UNKNOWN_ACCESS ? "access Ferryman could not check" : association.toLowerCase().replace(/_/g, " "));
 
 /** Who fired a delivery, for its record: `maya (member)`, and for a label, who wrote the issue too (B2). */
 export function byOf(d: GitHubDelivery): string | undefined {

@@ -1,5 +1,5 @@
 // Engine readiness the client decides on: which engine a first run defaults
-// to, and whether the Caveman version can be offered.
+// to, and whether the Ferryman version can be offered.
 
 import type { EngineDescriptor } from "@ferryman/session-protocol";
 
@@ -12,18 +12,18 @@ export function engineStatusLabel(e: EngineDescriptor, otherwise: string): strin
 }
 
 /**
- * The engine a first run defaults to: Caveman when it holds a key, else
+ * The engine a first run defaults to: Ferryman when it holds a key, else
  * Claude Agent when the user's claude is signed in, else Codex, else any ready
  * engine (an ACP agent). Undefined while nothing is ready.
  */
 export function firstReadyEngine(engines: ReadonlyArray<EngineDescriptor>): EngineDescriptor["id"] | undefined {
   const byId = (id: string) => engines.find((e) => e.id === id);
-  return [byId("caveman"), byId("claude-agent"), byId("codex"), ...engines].find(engineReady)?.id;
+  return [byId("ferryman"), byId("claude-agent"), byId("codex"), ...engines].find(engineReady)?.id;
 }
 
 /**
  * First run's default: an engine the person chose (Settings.default_engine_chosen) stays while it is ready; else
- * the first ready engine, Caveman first, as the runtime's own default is. A runtime from before the flag sends none:
+ * the first ready engine, Ferryman first, as the runtime's own default is. A runtime from before the flag sends none:
  * there Claude Agent was the built-in default, so only another saved engine counts as chosen.
  */
 export function onboardingDefault(
@@ -73,19 +73,19 @@ export function needsEngine(engines: ReadonlyArray<EngineDescriptor>): boolean {
 export const credentialsOutside = (engines: ReadonlyArray<Pick<EngineDescriptor, "auth">>): boolean => engines.some((e) => e.auth.no_sign_in_here === true);
 
 /**
- * This Caveman Cloud takes a plan once for every computer (EngineDescriptor.auth.everywhere, on any engine): nothing
+ * This Ferryman Cloud takes a plan once for every computer (EngineDescriptor.auth.everywhere, on any engine): nothing
  * is signed in on a Cloud computer. False for a Cloud from before that, whose computers are signed in one by one.
  */
 export const connectsOnce = (engines: ReadonlyArray<Pick<EngineDescriptor, "auth">>): boolean => engines.some((e) => e.auth.everywhere !== undefined);
 
-// The providers message.caveman_version can rewrite with (provider-caveman's
-// rewriter.ts CHEAP_MODEL_BY_PROVIDER); the Caveman engine's accounts are `caveman:<provider>`,
-// and Caveman credits are `caveman:caveman`.
-const REWRITE_ACCOUNTS = new Set(["caveman:openai", "caveman:google", "caveman:anthropic", "caveman:caveman"]);
+// The providers message.caveman_version can rewrite with (provider-ferryman's
+// rewriter.ts CHEAP_MODEL_BY_PROVIDER); the Ferryman engine's accounts are `caveman:<provider>`,
+// and Ferryman credits are `caveman:ferryman`.
+const REWRITE_ACCOUNTS = new Set(["caveman:openai", "caveman:google", "caveman:anthropic", "caveman:ferryman"]);
 
-/** The Caveman version needs a Caveman key or credits the rewriter can use; without one the button would only fail. */
-export function cavemanVersionReady(engines: ReadonlyArray<EngineDescriptor>): boolean {
-  return engines.find((e) => e.id === "caveman")?.auth.accounts.some((a) => REWRITE_ACCOUNTS.has(a.id)) ?? false;
+/** The Ferryman version needs a Ferryman key or credits the rewriter can use; without one the button would only fail. */
+export function ferrymanVersionReady(engines: ReadonlyArray<EngineDescriptor>): boolean {
+  return engines.find((e) => e.id === "ferryman")?.auth.accounts.some((a) => REWRITE_ACCOUNTS.has(a.id)) ?? false;
 }
 
 /** Words as a reader counts them: whitespace-separated, markdown markers and inline images left out. */
@@ -108,7 +108,7 @@ export function setupHereMessage(message: string, setUpHere = true): string {
 }
 
 /** A harness (T3 Code's other drivers: Cursor, ...): any engine that is not one of ours or an ACP agent. */
-export const isHarness = (id: string): boolean => !["caveman", "claude-agent", "codex"].includes(id) && !id.startsWith("acp:");
+export const isHarness = (id: string): boolean => !["ferryman", "claude-agent", "codex"].includes(id) && !id.startsWith("acp:");
 
 /** What engine.scan found for one engine (Result<"engine.scan">). */
 export type ScanFound = "ready" | "signed_out" | "not_found";

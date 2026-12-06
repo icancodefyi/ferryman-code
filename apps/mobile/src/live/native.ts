@@ -1,5 +1,5 @@
 // What the phone's connection takes from the platform, on iOS and Android (the web build's is native.web.ts): where
-// its two secrets are kept, the system's random bytes, WebCrypto, the browser for Caveman's sign-in page, and what
+// its two secrets are kept, the system's random bytes, WebCrypto, the browser for Ferryman's sign-in page, and what
 // this device is called on the Mac's Allow dialog.
 import * as ExpoCrypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -9,7 +9,7 @@ import type { SecretStore } from "./cloud";
 import { installWebCrypto } from "./webcrypto";
 
 // The Keychain on iOS, a Keystore-encrypted store on Android: readable only while the phone is unlocked, and never
-// restored to another device from a backup. The device key and the Caveman sign-in live here and nowhere else.
+// restored to another device from a backup. The device key and the Ferryman sign-in live here and nowhere else.
 const KEPT: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
@@ -37,5 +37,5 @@ export async function installCrypto(): Promise<void> {
 export const deviceName = () =>
   Platform.OS === "ios" ? (Platform.isPad ? "iPad" : "iPhone") : "Android phone";
 
-/** Opens Caveman's sign-in page in the phone's browser. */
+/** Opens Ferryman's sign-in page in the phone's browser. */
 export const openUrl = (url: string) => void Linking.openURL(url).catch(() => undefined);

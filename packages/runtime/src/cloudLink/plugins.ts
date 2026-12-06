@@ -1,7 +1,7 @@
-// Plugins in Caveman Cloud (marketplace design 2026-10-17 §7): what applies to
+// Plugins in Ferryman Cloud (marketplace design 2026-10-17 §7): what applies to
 // a repository (the runtime route, with the runtime's own token) and the
 // person's project and install writes (person routes, with the person's own
-// Caveman sign-in, so Cloud checks their role: a team install needs org:update).
+// Ferryman sign-in, so Cloud checks their role: a team install needs org:update).
 // Tenant scope is always the token's; nothing in a body names an org.
 import type { CloudPlugins, InstallPolicy } from "../plugins/marketplaces.ts";
 import { type AccountStore, accountCall } from "./account.ts";

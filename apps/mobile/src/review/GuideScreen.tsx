@@ -661,7 +661,7 @@ const GuideScreen = memo(function GuideScreen({ pr, chat, working, sent, navigat
         />
         <MergeSheet pr={pr} open={merging} unread={unread} onClose={() => setMerging(false)} onMerge={merge} onRead={(i) => (setMerging(false), setTimeout(() => jump(i), 300))} />
         <Text accessibilityLiveRegion="polite" style={{ position: "absolute", width: 1, height: 1, opacity: 0 }}>
-          {tour ? `Guide ready, ${stops.length} chapters, by ${guide?.model ?? "a model"}` : review.result.running ? "Caveman is reading the change" : ""}
+          {tour ? `Guide ready, ${stops.length} chapters, by ${guide?.model ?? "a model"}` : review.result.running ? "Ferryman is reading the change" : ""}
         </Text>
       </View>
     </CodeContext.Provider>
@@ -679,7 +679,7 @@ function ContentsSheet({ open, onClose, pr, stops, read, current, files, onJump,
       <View style={{ paddingBottom: 8 }}>
         <Squish label="The TL;DR and your calls, at the top" depth={0.99} highlight onPress={onTop} style={row}>
           <View style={{ width: 24, alignItems: "center" }}>
-            <PixelIcon name="engine-caveman" size={16} />
+            <PixelIcon name="engine-ferryman" size={16} />
           </View>
           <Text style={[t.row, { flex: 1 }]}>TL;DR and your calls</Text>
         </Squish>

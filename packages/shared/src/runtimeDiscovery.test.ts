@@ -13,7 +13,7 @@ afterEach(() => {
 
 /** A home as a serving runtime leaves it; `record` overrides fields of server-runtime.json. */
 function publish(record: Record<string, unknown> = {}) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-discovery-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-discovery-"));
   homes.push(home);
   const state = path.join(home, "userdata");
   fs.mkdirSync(state, { mode: 0o700 });

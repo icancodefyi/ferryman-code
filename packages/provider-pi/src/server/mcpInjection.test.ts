@@ -6,22 +6,22 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 
 import {
-  PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME,
-  CAVEMAN_CODE_MCP_BEARER_ENV,
-  CAVEMAN_CODE_MCP_URL_ENV,
-  CAVEMAN_CODE_PI_RUNTIME_MODE_ENV,
-  CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV,
+  PI_FERRYMAN_CODE_MCP_EXTENSION_FILENAME,
+  FERRYMAN_CODE_MCP_BEARER_ENV,
+  FERRYMAN_CODE_MCP_URL_ENV,
+  FERRYMAN_CODE_PI_RUNTIME_MODE_ENV,
+  FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV,
 } from "./mcpExtensionSource.ts";
 import {
   buildPiRpcLaunch,
-  materializePiCavemanMcpExtension,
+  materializePiFerrymanMcpExtension,
   resolvePiLaunchArgs,
 } from "./mcpInjection.ts";
 
-const threadId = ThreadId.make("thread-pi-caveman-mcp");
+const threadId = ThreadId.make("thread-pi-ferryman-mcp");
 
 const mcpSession = {
-  environmentId: EnvironmentId.make("environment-pi-caveman-mcp"),
+  environmentId: EnvironmentId.make("environment-pi-ferryman-mcp"),
   threadId,
   providerSessionId: "mcp-session-pi",
   providerInstanceId: ProviderInstanceId.make("pi"),
@@ -41,7 +41,7 @@ describe("pi T3 MCP injection", () => {
       launchArgs: resolvedArgs.args,
       environment: { PATH: "/usr/bin" },
       mcpSession,
-      extensionPath: "/tmp/cache/pi-caveman-mcp-extension.ts",
+      extensionPath: "/tmp/cache/pi-ferryman-mcp-extension.ts",
       runtimeMode: "approval-required",
     });
     assert.deepEqual(launch.args, [
@@ -61,60 +61,60 @@ describe("pi T3 MCP injection", () => {
       "-review",
       "--extension-flag=kept",
       "--extension",
-      "/tmp/cache/pi-caveman-mcp-extension.ts",
+      "/tmp/cache/pi-ferryman-mcp-extension.ts",
     ]);
     assert.notInclude(launch.args, "--no-extensions");
-    assert.equal(launch.env[CAVEMAN_CODE_MCP_URL_ENV], "http://127.0.0.1:43123/mcp");
-    assert.equal(launch.env[CAVEMAN_CODE_MCP_BEARER_ENV], "secret-pi-token");
-    assert.equal(launch.env[CAVEMAN_CODE_PI_RUNTIME_MODE_ENV], "approval-required");
-    assert.equal(launch.env[CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV], "/tmp/cache/pi-caveman-mcp-extension.ts");
+    assert.equal(launch.env[FERRYMAN_CODE_MCP_URL_ENV], "http://127.0.0.1:43123/mcp");
+    assert.equal(launch.env[FERRYMAN_CODE_MCP_BEARER_ENV], "secret-pi-token");
+    assert.equal(launch.env[FERRYMAN_CODE_PI_RUNTIME_MODE_ENV], "approval-required");
+    assert.equal(launch.env[FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV], "/tmp/cache/pi-ferryman-mcp-extension.ts");
 
     const permissionOnly = buildPiRpcLaunch({
       launchArgs: [],
       environment: {
-        [CAVEMAN_CODE_MCP_URL_ENV]: "http://127.0.0.1:9999/stale",
-        [CAVEMAN_CODE_MCP_BEARER_ENV]: "stale-token",
+        [FERRYMAN_CODE_MCP_URL_ENV]: "http://127.0.0.1:9999/stale",
+        [FERRYMAN_CODE_MCP_BEARER_ENV]: "stale-token",
         T3_MCP_URL: "http://old.invalid/mcp",
         T3_MCP_BEARER_TOKEN: "legacy-stale-token",
         T3_PI_MCP_EXTENSION_PATH: "/stale/legacy-extension.ts",
-        [CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV]: "/stale/extension.ts",
+        [FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV]: "/stale/extension.ts",
       },
       mcpSession: undefined,
-      extensionPath: "/tmp/cache/pi-caveman-mcp-extension.ts",
+      extensionPath: "/tmp/cache/pi-ferryman-mcp-extension.ts",
       runtimeMode: "auto-accept-edits",
     });
     assert.deepEqual(permissionOnly.args, [
       "--mode",
       "rpc",
       "--extension",
-      "/tmp/cache/pi-caveman-mcp-extension.ts",
+      "/tmp/cache/pi-ferryman-mcp-extension.ts",
     ]);
-    assert.isFalse(permissionOnly.hasCavemanMcp);
-    assert.isUndefined(permissionOnly.env[CAVEMAN_CODE_MCP_URL_ENV]);
-    assert.isUndefined(permissionOnly.env[CAVEMAN_CODE_MCP_BEARER_ENV]);
+    assert.isFalse(permissionOnly.hasFerrymanMcp);
+    assert.isUndefined(permissionOnly.env[FERRYMAN_CODE_MCP_URL_ENV]);
+    assert.isUndefined(permissionOnly.env[FERRYMAN_CODE_MCP_BEARER_ENV]);
     assert.isUndefined(permissionOnly.env.T3_MCP_URL);
     assert.isUndefined(permissionOnly.env.T3_MCP_BEARER_TOKEN);
     assert.isUndefined(permissionOnly.env.T3_PI_MCP_EXTENSION_PATH);
-    assert.equal(permissionOnly.env[CAVEMAN_CODE_PI_RUNTIME_MODE_ENV], "auto-accept-edits");
+    assert.equal(permissionOnly.env[FERRYMAN_CODE_PI_RUNTIME_MODE_ENV], "auto-accept-edits");
     assert.equal(
-      permissionOnly.env[CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV],
-      "/tmp/cache/pi-caveman-mcp-extension.ts",
+      permissionOnly.env[FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV],
+      "/tmp/cache/pi-ferryman-mcp-extension.ts",
     );
   });
 
   it("keeps the runtime's own variables off Pi and the commands it runs", () => {
     const runtimeOnly = {
-      CAVEMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
-      CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
-      CAVEMAN_RUNTIME_STATE_DIR: "/runtime/state",
-      CAVEMAN_CLOUD_LINK_DIR: "/cloud/link",
-      CAVEMAN_WORKSPACE_ROOT: "/cloud/workspace",
+      FERRYMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
+      FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
+      FERRYMAN_RUNTIME_STATE_DIR: "/runtime/state",
+      FERRYMAN_CLOUD_LINK_DIR: "/cloud/link",
+      FERRYMAN_WORKSPACE_ROOT: "/cloud/workspace",
     };
     const launch = buildPiRpcLaunch({
       launchArgs: [],
       environment: { PATH: "/usr/bin", ...runtimeOnly },
       mcpSession,
-      extensionPath: "/tmp/cache/pi-caveman-mcp-extension.ts",
+      extensionPath: "/tmp/cache/pi-ferryman-mcp-extension.ts",
     });
 
     assert.deepEqual(
@@ -129,11 +129,11 @@ describe("pi T3 MCP injection", () => {
       launchArgs: [],
       environment: {},
       mcpSession: undefined,
-      extensionPath: "/tmp/cache/pi-caveman-mcp-extension.ts",
+      extensionPath: "/tmp/cache/pi-ferryman-mcp-extension.ts",
       runtimeMode: "auto",
     });
 
-    assert.equal(launch.env[CAVEMAN_CODE_PI_RUNTIME_MODE_ENV], "approval-required");
+    assert.equal(launch.env[FERRYMAN_CODE_PI_RUNTIME_MODE_ENV], "approval-required");
   });
 
   it("forces tools and user extensions off for unattended text generation", () => {
@@ -149,7 +149,7 @@ describe("pi T3 MCP injection", () => {
       ],
       environment: {},
       mcpSession,
-      extensionPath: "/tmp/cache/pi-caveman-mcp-extension.ts",
+      extensionPath: "/tmp/cache/pi-ferryman-mcp-extension.ts",
       sessionPath: "/fake/persisted.jsonl",
       ephemeral: true,
       shortLived: true,
@@ -166,7 +166,7 @@ describe("pi T3 MCP injection", () => {
       "--no-extensions",
       "--no-tools",
     ]);
-    assert.isFalse(launch.hasCavemanMcp);
+    assert.isFalse(launch.hasFerrymanMcp);
     const alreadyOffline = buildPiRpcLaunch({
       launchArgs: ["--offline"],
       environment: {},
@@ -178,7 +178,7 @@ describe("pi T3 MCP injection", () => {
     assert.deepEqual(alreadyOffline.args, ["--mode", "rpc", "--no-session", "--offline"]);
     assert.deepInclude(resolvePiLaunchArgs("--mode text"), {
       ok: false,
-      message: "Pi launch argument '--mode' is controlled by Caveman Code and cannot be overridden.",
+      message: "Pi launch argument '--mode' is controlled by Ferryman Code and cannot be overridden.",
     });
     assert.deepInclude(resolvePiLaunchArgs("--session old.jsonl"), { ok: false });
     assert.deepInclude(resolvePiLaunchArgs("prompt pi immediately"), { ok: false });
@@ -200,16 +200,16 @@ describe("pi T3 MCP injection", () => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const cacheDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-pi-extensions-" });
-      const mcpDest = yield* materializePiCavemanMcpExtension(cacheDir);
-      assert.isTrue(mcpDest.endsWith(PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME));
+      const mcpDest = yield* materializePiFerrymanMcpExtension(cacheDir);
+      assert.isTrue(mcpDest.endsWith(PI_FERRYMAN_CODE_MCP_EXTENSION_FILENAME));
       const mcpSource = yield* fs.readFileString(mcpDest);
-      assert.include(mcpSource, "export default async function cavemanMcpExtension");
+      assert.include(mcpSource, "export default async function ferrymanMcpExtension");
       assert.include(mcpSource, "before_agent_start");
       assert.include(mcpSource, 'pi.on("tool_call"');
       assert.include(mcpSource, "Allow ${event.toolName}?");
       assert.include(mcpSource, '"mcp-protocol-version"');
       assert.include(mcpSource, '"tools/call"');
-      assert.include(mcpSource, "mcp__caveman-code__");
+      assert.include(mcpSource, "mcp__ferryman-code__");
       assert.include(mcpSource, "mcp__caveman_code__");
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );

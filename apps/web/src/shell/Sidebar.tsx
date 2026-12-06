@@ -1,8 +1,8 @@
 import { useSidebarOrder, type SidebarOrder } from "./sidebar-order.ts";
 import { ChiefsSection } from "./ChiefList.tsx";
 
-/** Relay: Caveman's Chiefs (cloud coordinators) stay out of the sidebar. */
-const RELAY_SHOW_CHIEFS = false;
+/** Ferryman: Ferryman's Chiefs (cloud coordinators) stay out of the sidebar. */
+const FERRYMAN_SHOW_CHIEFS = false;
 import { iconButton } from "./sidebar-style.ts";
 import {
   DropdownMenu,
@@ -355,7 +355,7 @@ function useProjectDrop(onAdded: (project: { id: string }) => void) {
     const t = setTimeout(() => setTold(null), 8_000);
     return () => clearTimeout(t);
   }, [told]);
-  const pathFor = window.cavemanDesktop?.pathForFile;
+  const pathFor = window.ferrymanDesktop?.pathForFile;
   const readsPaths = pathFor !== undefined;
   const accept = (e: DragEvent<HTMLElement>) => {
     if (!carriesProject(e.dataTransfer.types, readsPaths)) return;
@@ -467,7 +467,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   const scopeKey = filter.projects.filter((id) => allFolders.some((f) => f.project.id === id)).join("\n");
   const scope = useMemo(() => (scopeKey === "" ? [] : scopeKey.split("\n")), [scopeKey]);
   const shownFolders = useMemo(() => filterFolders(folders, filter.show, scope, statuses), [folders, filter.show, scope, statuses]);
-  const projectOrder = useSidebarOrder(shownFolders.map((f) => f.project.id), "caveman.projectOrder", folders.map((f) => f.project.id));
+  const projectOrder = useSidebarOrder(shownFolders.map((f) => f.project.id), "ferryman.projectOrder", folders.map((f) => f.project.id));
   const orderedFolders = projectOrder.order.flatMap((id) => shownFolders.find((f) => f.project.id === id) ?? []);
   const inScope = (w: WorkspaceView) => scope.length === 0 || scope.includes(homes.get(w.id) ?? "");
   const filtering = filter.show !== "all" || scope.length > 0;
@@ -500,7 +500,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   const [removing, setRemoving] = useState<ReadonlySet<string>>(new Set());
   const add = useAddProject((p) => setOpen(p.id, true));
   const drop = useProjectDrop((p) => setOpen(p.id, true));
-  // A browser window Caveman Cloud serves has no computer of its own: its chats are Cloud's list, and a project is
+  // A browser window Ferryman Cloud serves has no computer of its own: its chats are Cloud's list, and a project is
   // added only while the window has a runtime to add it to. Review, Plugins, Automations and the Chiefs stay in their
   // places either way: Review reads Cloud, and the rest say where they are and what brings them here (NeedsMac).
   const web = useWebWindow();
@@ -587,7 +587,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   // The computer it runs on is the name's tooltip; a browser window runs on none.
   const appName = (
     <span title={web ? undefined : identity.computerName} className="ml-2 min-w-0 truncate text-[13px] font-semibold tracking-[-0.01em] text-sidebar-accent-foreground">
-      Relay
+      Ferryman
     </span>
   );
   return (
@@ -638,7 +638,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
         >
           <NavIcon name="new" />
           New chat
-          {window.cavemanDesktop ? <Keycap className={cn("ml-auto bg-transparent", keycapOnHover, "group-hover/new:opacity-100 group-focus-visible/new:opacity-100")}>{formatChord("mod+n")}</Keycap> : null}
+          {window.ferrymanDesktop ? <Keycap className={cn("ml-auto bg-transparent", keycapOnHover, "group-hover/new:opacity-100 group-focus-visible/new:opacity-100")}>{formatChord("mod+n")}</Keycap> : null}
         </NavLink>
       </div>
       <SidebarTop focus={focus} onFocus={setFocus}>
@@ -648,8 +648,8 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
           <NavRow to="/automations" icon="automations" label="Automations" />
         </nav>
         <div className="px-3 pb-2">
-          {/* Relay: Chiefs are a Caveman Cloud feature, hidden in this fork. */}
-          {RELAY_SHOW_CHIEFS ? <ChiefsSection workspaces={workspaces} /> : null}
+          {/* Ferryman: Chiefs are a Ferryman Cloud feature, hidden in this fork. */}
+          {FERRYMAN_SHOW_CHIEFS ? <ChiefsSection workspaces={workspaces} /> : null}
         </div>
       </SidebarTop>
       {web?.window.kind === "app" ? <ListFailed failed={web.window.failed} /> : null}
@@ -757,11 +757,11 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
       <TidyNotice />
       {/* Focus mode leaves the chats alone: no checklist or plan meter under them (a live call stays: it is going on). */}
       {focus ? null : <GettingStarted />}
-      {/* Relay: every subscription's limits, with when each runs out at the current pace. */}
+      {/* Ferryman: every subscription's limits, with when each runs out at the current pace. */}
       {focus ? null : <LimitsPanel />}
       {/* A call goes on while you work elsewhere: back to it, mute or hang up from here. At the foot, so the nav
           above never moves when you leave the Chief's page. */}
-      {/* Free leads to a plan over the account row; a plan's week is the ring in it. Nothing without a Caveman plan. */}
+      {/* Free leads to a plan over the account row; a plan's week is the ring in it. Nothing without a Ferryman plan. */}
       <div className="flex h-[34px] items-center gap-1 pb-1 pl-3 pr-2">
         <NavLink
           to="/settings/account"
@@ -884,8 +884,8 @@ function ChatsHeader({ queue, onQueue, waiting, byTopic = false, children }: { q
   );
 }
 
-const QUEUE_KEY = "caveman.sidebarQueue";
-const FOCUS_KEY = "caveman.sidebarFocus";
+const QUEUE_KEY = "ferryman.sidebarQueue";
+const FOCUS_KEY = "ferryman.sidebarFocus";
 
 /** A sidebar switch kept on this device ("1" or "0"), off until first set: the queue view, focus mode, folded Chiefs. */
 function useStoredFlag(key: string): [boolean, (on: boolean) => void] {
@@ -897,7 +897,7 @@ function useStoredFlag(key: string): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
-const TOP_KEY = "caveman.sidebarTop";
+const TOP_KEY = "ferryman.sidebarTop";
 
 /** A row of the sidebar's top is at most this tall (its rows are 28 to 33px, a Chief's 44px); anything taller is a group of rows. */
 const TOP_ROW = 48;
@@ -1098,7 +1098,7 @@ function SidebarTop({ focus, onFocus, children }: { focus: boolean; onFocus: (on
   );
 }
 
-const FILTER_KEY = "caveman.sidebarFilter";
+const FILTER_KEY = "ferryman.sidebarFilter";
 
 /**
  * The sidebar's filter, kept on this device: which chats it shows, from which projects (none: every one), and whether
@@ -1482,7 +1482,7 @@ function useQueueActions(): QueueActions | null {
   };
 }
 
-const CLOSED_KEY = "caveman.closedFolders";
+const CLOSED_KEY = "ferryman.closedFolders";
 
 /** Folders the user shut, by project id, kept on this device. Folders start open. */
 function useClosedFolders(): [ReadonlySet<string>, (id: string, open: boolean) => void] {
@@ -1641,7 +1641,7 @@ const SHELF_PAGE = 25;
  * wakes; a done one with its next message, or with Undo; an archived one with Restore.
  */
 function Shelf<T extends { readonly id: string }>({ id, label, rows, openId, renderRow, paged = false, openAtFirst = false, end }: { id: string; label: string; rows: ReadonlyArray<T>; openId?: string | undefined; renderRow: (row: T) => ReactNode; paged?: boolean; openAtFirst?: boolean; end?: ReactNode }) {
-  const key = `caveman.queue.${id}Open`;
+  const key = `ferryman.queue.${id}Open`;
   const [open, setOpen] = useState(() => {
     const kept = localStorage.getItem(key);
     return kept === null ? openAtFirst : kept === "1";
@@ -1760,7 +1760,7 @@ function ArchivedRow({ workspace, project, now, busy, onRestore }: { workspace: 
  * Restore brings one back to the list and the pickers, as it was. Archiving never touches its chats or files.
  */
 function ArchivedProjects({ projects, onRestore }: { projects: ReadonlyArray<Project>; onRestore: (project: Project) => void }) {
-  const key = "caveman.sidebar.archivedProjectsOpen";
+  const key = "ferryman.sidebar.archivedProjectsOpen";
   const [open, setOpen] = useState(() => localStorage.getItem(key) === "1");
   if (projects.length === 0) return null;
   const toggle = () => {
@@ -2114,7 +2114,7 @@ function ProjectFolder({
                 Start a chat
               </button>
             ) : null}
-            {/* Relay: one list. The past chats this folder's agents hold that Relay does not yet are listed here, one click from a chat. */}
+            {/* Ferryman: one list. The past chats this folder's agents hold that Ferryman does not yet are listed here, one click from a chat. */}
             {project ? <PastChats projectId={project.id} /> : null}
           </div>
         </div>
@@ -2123,8 +2123,8 @@ function ProjectFolder({
   );
 }
 
-const TOPIC_ORDER_KEY = "caveman.topicOrder";
-const TOPIC_MARKS_KEY = "caveman.topicMarks";
+const TOPIC_ORDER_KEY = "ferryman.topicOrder";
+const TOPIC_MARKS_KEY = "ferryman.topicMarks";
 
 /**
  * The person's arrangement of the sidebar by topic, kept on this device: TopicItem keys, top to bottom. Set it, or
@@ -2576,7 +2576,7 @@ function TopicGroup({
   const [renaming, setRenaming] = useState(false);
   const [menu, setMenu] = useState(false);
   // Its done and snoozed chats, unfolded: kept on this device.
-  const [restOpen, setRestOpen] = useStoredFlag(`caveman.topicRest.${item.topic}`);
+  const [restOpen, setRestOpen] = useStoredFlag(`ferryman.topicRest.${item.topic}`);
   // Picking a Chief for a group that already holds chats it could take asks first: those too, or only new ones.
   const [asking, setAsking] = useState<{ readonly chief: ChiefProfile; readonly plan: ReturnType<typeof handOverPlan> } | null>(null);
   // × on a group with chats still at work or waiting on the person asks first, naming them.
@@ -4026,8 +4026,8 @@ function UpdatePill() {
   return (
     <button
       type="button"
-      title={`Relay ${next} is ready. Restart to install it.`}
-      onClick={() => window.cavemanDesktop?.updates?.install()}
+      title={`Ferryman ${next} is ready. Restart to install it.`}
+      onClick={() => window.ferrymanDesktop?.updates?.install()}
       className="h-6 shrink-0 rounded-full bg-primary px-2.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90"
     >
       Restart to update
@@ -4037,7 +4037,7 @@ function UpdatePill() {
 
 /** The desktop's Reveal in Finder (File Explorer on Windows) and Open in Terminal, for a folder on this computer. */
 function FolderItems({ path, separated = false }: { path: string | null; separated?: boolean }) {
-  const desktop = window.cavemanDesktop;
+  const desktop = window.ferrymanDesktop;
   if (!path || !desktop?.revealFolder) return null;
   return (
     <>

@@ -19,7 +19,7 @@ import * as PluginRegistry from "./PluginRegistry.ts";
 import { writeTree } from "./testing.ts";
 
 const CANARY = "canary5Kd8Wq2Zp7Lm3Rt9Vx1";
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-import-handlers-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-import-handlers-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const registryLayer = () =>
@@ -31,7 +31,7 @@ const registryLayer = () =>
     Layer.provideMerge(ProjectSecretsLive.layer),
     Layer.provide(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-import-handlers-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-import-handlers-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 

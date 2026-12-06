@@ -101,7 +101,7 @@ export class CloudSchedules extends Context.Service<
     /** The route's implementation (handlers.ts); the last bind wins. */
     readonly bind: (impl: CloudSchedulesShape) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/CloudSchedules") {}
+>()("ferryman/session-protocol/CloudSchedules") {}
 
 const unbound = () =>
   new CloudScheduleError({
@@ -337,7 +337,7 @@ export const makeCloudScheduleStore = (deps: CloudScheduleDeps) =>
             return yield* new CloudScheduleError({
               reason: "invalid_request",
               message:
-                "A Cloud schedule wakes the chat that set it, so it needs an agent running in a Caveman Code chat.",
+                "A Cloud schedule wakes the chat that set it, so it needs an agent running in a Ferryman Code chat.",
             });
           const at = iso();
           const id = `${CLOUD_SCHEDULE_ID}${randomUUID()}`;

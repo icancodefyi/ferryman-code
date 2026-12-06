@@ -5,8 +5,8 @@ import { DEFAULT_WALLPAPER, RANGE, parseWallpaper, type WallpaperPick } from "./
 import { WALLPAPERS } from "../state/wallpaper-catalog.ts";
 import { PAINTINGS } from "./paintings.ts";
 
-const KEY = "caveman.wallpaper";
-const IMAGE_KEY = "caveman.wallpaper.image";
+const KEY = "ferryman.wallpaper";
+const IMAGE_KEY = "ferryman.wallpaper.image";
 
 const hasStorage = typeof localStorage !== "undefined";
 let image = hasStorage ? localStorage.getItem(IMAGE_KEY) : null;
@@ -102,7 +102,7 @@ const LONGEST = 1920;
  */
 export async function setWallpaperImage(file: Blob): Promise<void> {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("That file isn't a picture Relay can read.");
+    throw new Error("That file isn't a picture Ferryman can read.");
   });
   const scale = Math.min(1, LONGEST / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

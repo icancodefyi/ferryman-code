@@ -1,6 +1,6 @@
 // The egress proxy a Cloud computer's pod names (HTTPS_PROXY / HTTP_PROXY, NO_PROXY), for the runtime's own
-// WebSocket to Caveman Cloud's relay. With a `[network] allow` list the computer reaches the internet only through
-// that proxy (Caveman Cloud C5); Node's fetch and http follow the variables themselves (NODE_USE_ENV_PROXY), the
+// WebSocket to Ferryman Cloud's relay. With a `[network] allow` list the computer reaches the internet only through
+// that proxy (Ferryman Cloud C5); Node's fetch and http follow the variables themselves (NODE_USE_ENV_PROXY), the
 // `ws` client does not, so the relay dials through an HTTP CONNECT tunnel the proxy opens to Cloud's host.
 import * as http from "node:http";
 import * as https from "node:https";

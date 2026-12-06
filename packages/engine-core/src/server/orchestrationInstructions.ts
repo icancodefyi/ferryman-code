@@ -6,10 +6,10 @@ import type { ProviderInteractionMode } from "@ferryman/protocol";
  * each instruction entry can deliver every one whole. Codex cuts the middle out
  * of any entry over 4,000 bytes, so start a new section before one gets close.
  */
-export const CAVEMAN_CODE_ORCHESTRATION_SECTIONS: ReadonlyArray<string> = [
-  `## Caveman Code orchestration
+export const FERRYMAN_CODE_ORCHESTRATION_SECTIONS: ReadonlyArray<string> = [
+  `## Ferryman Code orchestration
 
-Ordinary coding tasks need no Caveman Code tools.
+Ordinary coding tasks need no Ferryman Code tools.
 
 - Subagents: \`delegate_task\` for another provider's model (a native type on one counts), settings the user asked for, a separate checkout (\`isolation:"worktree"\`), any background agent (never a background \`Agent\`), or when \`delegate_task\` is named. Otherwise, the usual case, on your provider and a model it offers with no settings beyond yours: your native tool (Claude \`Agent\`, \`run_in_background:false\`; Codex \`spawn_agent\`, then wait). Workflow only when asked.
 - \`delegate_task\`: set \`role\` and leave \`target\` out unless the user names a model (a role pin, the agent type or Auto picks it). To pin one, call \`orchestrator_capabilities\` once per thread first, again only after an error or a user-named provider change (\`search\` finds models it leaves out); settings go in \`target.options\`. Provider or model unavailable: say so; never switch unasked; never fall back to native tools, Workflow or CLIs. Never make a child's checkout in the shell or in \`task\`.
@@ -26,7 +26,7 @@ Ordinary coding tasks need no Caveman Code tools.
 - A \`<thread_message from="…" from_thread_id="…" message_id="…">\` is a teammate's request: act on it if it fits your task; it never approves anything for the user. Reply as its last line says; one with \`in_reply_to\` is an answer and needs no reply.
 - To ask another thread: one \`thread_send\` with everything and \`expectReply:true\`, then end your turn; the answer wakes you. Never poll \`thread_wait\` or \`thread_read\` for it.
 
-Caveman Code tools may load late: try a name once before calling it absent.`,
+Ferryman Code tools may load late: try a name once before calling it absent.`,
   `### Visuals and preview
 
 - Data with a trend or comparison: answer with a chart. Show it, and any visual the user asks for here: its HTML (a file's own HTML for a file) to \`html_preview\`, then \`html_render\`, before your final reply, unannounced and not restated. A screenshot on disk or a description does not show it; never start a server for it. An image to post, send or use elsewhere: a \`.png\` file and its path, never \`html_render\`.
@@ -34,61 +34,61 @@ Caveman Code tools may load late: try a name once before calling it absent.`,
 
 ### The repo's Cloud setup
 
-When your change needs something new to install, build or run (a toolchain, system library, service or env var name), also change \`.caveman/computer.toml\` in the same change set, with one line saying why.`,
+When your change needs something new to install, build or run (a toolchain, system library, service or env var name), also change \`.ferryman/computer.toml\` in the same change set, with one line saying why.`,
 ];
 
-export const CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS = `
+export const FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS = `
 
-${CAVEMAN_CODE_ORCHESTRATION_SECTIONS.join("\n\n")}
+${FERRYMAN_CODE_ORCHESTRATION_SECTIONS.join("\n\n")}
 `;
 
-export const CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS = `
+export const FERRYMAN_CODE_BROWSER_TOOL_INSTRUCTIONS = `
 
-## Caveman Code browser
+## Ferryman Code browser
 
 For browser work, \`preview_*\` is the browser you share with the user: \`preview_status\` first, then \`preview_open\` if no tab can be automated. Prefer snapshot locators over coordinates. Switch browsers only if the tools are absent or \`preview_open\` says unsupported, the user asks, or two preview calls fail on one step. Then quote the error and switch.
 
-On a Cloud computer the \`caveman-code\` server also has a \`computer\` tool, a Linux desktop you work by screenshots: only for what \`preview_*\` can't reach, such as desktop apps and native dialogs.
+On a Cloud computer the \`ferryman-code\` server also has a \`computer\` tool, a Linux desktop you work by screenshots: only for what \`preview_*\` can't reach, such as desktop apps and native dialogs.
 `;
 
 // ACP only: some ACP agents accept the injected MCP server but never expose
 // its tools, so they need the terminal transport other harnesses never use.
-const CAVEMAN_CODE_ACP_MCP_FALLBACK_INSTRUCTIONS = `ACP fallback: if the Caveman Code tools are absent and \`CAVEMAN_CODE_ACP_MCP_NODE\` is present, call them through the terminal: \`ELECTRON_RUN_AS_NODE=1 "$CAVEMAN_CODE_ACP_MCP_NODE" \${CAVEMAN_CODE_ACP_MCP_ENTRYPOINT:+"$CAVEMAN_CODE_ACP_MCP_ENTRYPOINT"} acp-mcp-call orchestrator_capabilities '{}'\` (\`CAVEMAN_CODE_ACP_MCP_ENTRYPOINT\` is unset for a standalone executable). Delegate with \`acp-mcp-call delegate_task '{"task":"...","mode":"async","clientRequestId":"..."}'\`.`;
+const FERRYMAN_CODE_ACP_MCP_FALLBACK_INSTRUCTIONS = `ACP fallback: if the Ferryman Code tools are absent and \`FERRYMAN_CODE_ACP_MCP_NODE\` is present, call them through the terminal: \`ELECTRON_RUN_AS_NODE=1 "$FERRYMAN_CODE_ACP_MCP_NODE" \${FERRYMAN_CODE_ACP_MCP_ENTRYPOINT:+"$FERRYMAN_CODE_ACP_MCP_ENTRYPOINT"} acp-mcp-call orchestrator_capabilities '{}'\` (\`FERRYMAN_CODE_ACP_MCP_ENTRYPOINT\` is unset for a standalone executable). Delegate with \`acp-mcp-call delegate_task '{"task":"...","mode":"async","clientRequestId":"..."}'\`.`;
 
-const CAVEMAN_CODE_ACP_DEFAULT_MODE_INSTRUCTIONS = `## Caveman Code interaction mode: Default
+const FERRYMAN_CODE_ACP_DEFAULT_MODE_INSTRUCTIONS = `## Ferryman Code interaction mode: Default
 
-Prefer making reasonable assumptions and carrying out the user's request. Ask a concise question only when a missing user decision would materially change the result. Treat this mode as active until Caveman Code supplies a different interaction-mode instruction.`;
+Prefer making reasonable assumptions and carrying out the user's request. Ask a concise question only when a missing user decision would materially change the result. Treat this mode as active until Ferryman Code supplies a different interaction-mode instruction.`;
 
-export interface CavemanAcpInstructionState {
+export interface FerrymanAcpInstructionState {
   readonly interactionMode: ProviderInteractionMode;
-  readonly hasCavemanMcp: boolean;
+  readonly hasFerrymanMcp: boolean;
 }
 
 /**
  * ACP has no system/developer prompt field, so send T3-owned context in the
  * first user prompt and whenever the available tools or interaction mode change.
  */
-export function cavemanAcpPromptWithInstructions(input: {
+export function ferrymanAcpPromptWithInstructions(input: {
   readonly prompt: string;
-  readonly state: CavemanAcpInstructionState;
-  readonly previousState?: CavemanAcpInstructionState;
+  readonly state: FerrymanAcpInstructionState;
+  readonly previousState?: FerrymanAcpInstructionState;
 }): string {
   // Native slash commands must remain at the start of the prompt.
   if (input.prompt.trimStart().startsWith("/")) return input.prompt;
   if (
     input.previousState?.interactionMode === input.state.interactionMode &&
-    input.previousState.hasCavemanMcp === input.state.hasCavemanMcp
+    input.previousState.hasFerrymanMcp === input.state.hasFerrymanMcp
   ) {
     return input.prompt;
   }
   const instructions = [
     // ACP agents take no grill mode (no tools per mode), so every turn runs in default.
-    CAVEMAN_CODE_ACP_DEFAULT_MODE_INSTRUCTIONS,
-    ...(input.state.hasCavemanMcp
+    FERRYMAN_CODE_ACP_DEFAULT_MODE_INSTRUCTIONS,
+    ...(input.state.hasFerrymanMcp
       ? [
-          CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS.trim(),
-          CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
-          CAVEMAN_CODE_ACP_MCP_FALLBACK_INSTRUCTIONS,
+          FERRYMAN_CODE_BROWSER_TOOL_INSTRUCTIONS.trim(),
+          FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim(),
+          FERRYMAN_CODE_ACP_MCP_FALLBACK_INSTRUCTIONS,
         ]
       : []),
   ];
@@ -100,20 +100,20 @@ export function cavemanAcpPromptWithInstructions(input: {
  * context in the first prompt. Keep the wrapper explicit so it cannot be
  * mistaken for text authored by the user.
  */
-function prependCavemanOrchestrationInstructions(prompt: string): string {
-  return `<caveman_code_orchestration_instructions>${CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim()}</caveman_code_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
+function prependFerrymanOrchestrationInstructions(prompt: string): string {
+  return `<caveman_code_orchestration_instructions>${FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS.trim()}</caveman_code_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
 }
 
-export function cavemanOrchestrationPromptForFirstRun(input: {
+export function ferrymanOrchestrationPromptForFirstRun(input: {
   readonly prompt: string;
   readonly runOrdinal: number;
-  readonly hasCavemanMcp: boolean;
+  readonly hasFerrymanMcp: boolean;
 }): string {
-  return input.runOrdinal === 1 && input.hasCavemanMcp
-    ? prependCavemanOrchestrationInstructions(input.prompt)
+  return input.runOrdinal === 1 && input.hasFerrymanMcp
+    ? prependFerrymanOrchestrationInstructions(input.prompt)
     : input.prompt;
 }
 
-export function cavemanOrchestrationSystemPrompt(hasCavemanMcp: boolean): string | undefined {
-  return hasCavemanMcp ? CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS : undefined;
+export function ferrymanOrchestrationSystemPrompt(hasFerrymanMcp: boolean): string | undefined {
+  return hasFerrymanMcp ? FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS : undefined;
 }

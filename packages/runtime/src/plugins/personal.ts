@@ -42,7 +42,7 @@ export const keyStaysOnMac = (name: string) => `${name} needs a key that stays o
 /** Why a server cannot be saved, or undefined. */
 export function serverProblem(server: PluginServer): string | undefined {
   if (!SERVER_NAME.test(server.name)) return `${server.name}: a server name is letters, digits, - and _`;
-  if (reservedServerName(server.name)) return `the name "${server.name}" is reserved by Caveman Code`;
+  if (reservedServerName(server.name)) return `the name "${server.name}" is reserved by Ferryman Code`;
   if ((server.command === undefined) === (server.url === undefined)) return `${server.name}: give a command or a URL, not both`;
   if (server.url !== undefined) {
     try {
@@ -68,7 +68,7 @@ export function serverProblem(server: PluginServer): string | undefined {
 const decodeServer = Schema.decodeUnknownOption(PluginServer);
 const isSaveable = (server: PluginServer) => Option.isSome(decodeServer(server));
 
-const INITIALIZE = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "caveman-code", version: "1" } } });
+const INITIALIZE = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "ferryman-code", version: "1" } } });
 
 /** Read no more of an answer than this: an initialize result is a few hundred bytes. */
 const READ_LIMIT = 64 * 1024;
@@ -219,15 +219,15 @@ export function personalPlugin(servers: ReadonlyArray<PluginServer>, root: strin
 
 /**
  * Connectors before plugins: the personal servers Connect added, by name, and
- * the Caveman catalog plugin each now is. Sign-ins are kept by URL, the same
+ * the Ferryman catalog plugin each now is. Sign-ins are kept by URL, the same
  * in both, so moving one keeps it connected (marketplaces.ts migrateConnectors).
  */
 export const CONNECTOR_PLUGINS: Readonly<Record<string, string>> = {
-  github: "github@caveman-curated",
-  linear: "linear@caveman-curated",
-  sentry: "sentry@caveman-curated",
-  notion: "notion@caveman-curated",
-  slack: "slack@caveman-curated",
+  github: "github@ferryman-curated",
+  linear: "linear@ferryman-curated",
+  sentry: "sentry@ferryman-curated",
+  notion: "notion@ferryman-curated",
+  slack: "slack@ferryman-curated",
 };
 
 // ------------------------------------------------------------ import

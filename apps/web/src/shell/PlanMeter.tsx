@@ -1,7 +1,7 @@
-// The plan meter in the sidebar's account row: a ring for how much of the person's Relay plan's week is used,
+// The plan meter in the sidebar's account row: a ring for how much of the person's Ferryman plan's week is used,
 // and on a click the popover with the week, its reset and the way to Settings > Plan (which holds every limit, the
 // credits, Pay as you go and the plans). Free has no limits: a row over the account row leads to a plan instead. It
-// reads account.get, the same answer Settings > Account shows; signed out, or on a Caveman Cloud that sells no plans,
+// reads account.get, the same answer Settings > Account shows; signed out, or on a Ferryman Cloud that sells no plans,
 // it shows nothing.
 
 import { publicCredits, publicOffer } from "@ferryman/session-protocol";
@@ -18,7 +18,7 @@ import { planMeter, readKept, rowText, turnEnded, workingKey, type MeterTone, ty
 import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** The last answer, so the meter paints with the sidebar on the next launch instead of popping in under it. */
-const KEEP_KEY = "caveman.planUsage";
+const KEEP_KEY = "ferryman.planUsage";
 /** At most one read a minute while the window is visible; none while it is hidden. */
 const POLL_MS = 60_000;
 /** Coming back to the window reads again, unless a read just happened. */

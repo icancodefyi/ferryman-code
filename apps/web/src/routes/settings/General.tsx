@@ -205,7 +205,7 @@ export function GeneralSettings() {
       <SettingsCard title="Git">
         <SettingRow
           id="git-co-author"
-          label="Credit Caveman on commits and pull requests"
+          label="Credit Ferryman on commits and pull requests"
           description="On the ones agents make, never yours."
         >
           <Switch

@@ -403,7 +403,7 @@ describe("makeManagedServerProvider", () => {
             refreshInterval: "1 hour",
           });
 
-          // A first snapshot that is already a probe result (Caveman, ACP) is published unmarked.
+          // A first snapshot that is already a probe result (Ferryman, ACP) is published unmarked.
           const initial = yield* provider.getSnapshot;
           assert.deepStrictEqual(initial, initialSnapshot);
 

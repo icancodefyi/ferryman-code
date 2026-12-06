@@ -295,7 +295,7 @@ function reportedCatalogModel(
 
 /**
  * The catalog as the installed `claude` sees it, so a new Claude model shows
- * up the day the CLI has it rather than with a Caveman Code release:
+ * up the day the CLI has it rather than with a Ferryman Code release:
  *
  * - a model it lists that the catalog lacks is added (`reportedCatalogModel`);
  * - a model it lists runs, whatever the manifest's minimum version says;

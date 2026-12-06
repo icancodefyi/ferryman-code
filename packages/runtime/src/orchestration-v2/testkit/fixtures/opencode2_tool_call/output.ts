@@ -45,7 +45,7 @@ export function assertOpenCode2ToolCallOutput(
   assert.equal(shell?.status, "completed");
   assert.deepInclude(shell, { input: "echo TOOL_OK", output: "TOOL_OK\n", exitCode: 0 });
 
-  // Caveman Code: no tool row goes out before its input is known (the Session Protocol starts a tool
+  // Ferryman Code: no tool row goes out before its input is known (the Session Protocol starts a tool
   // once), so the read never reads a bare "read" and the shell never "{}".
   const toolUpdates = result.domainEvents.flatMap((event) =>
     event.type === "turn-item.updated" && (event.payload.type === "dynamic_tool" || event.payload.type === "command_execution")

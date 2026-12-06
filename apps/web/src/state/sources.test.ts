@@ -61,8 +61,8 @@ const chat = (over: Partial<Workspace> = {}): Workspace =>
     title: "t",
     repo: { path: API.path! },
     base_ref: "main",
-    branch: "caveman/fix",
-    engine: "caveman",
+    branch: "ferryman/fix",
+    engine: "ferryman",
     computer: { id: "this_mac", kind: "this_mac", label: "This Mac", status: "online" },
     session_id: "s1",
     status: "idle",
@@ -77,7 +77,7 @@ const SEVERAL = chat({
       repo: { url: "https://github.com/acme/web.git" },
       repository: link("acme/web"),
       base_ref: "main",
-      branch: "caveman/fix",
+      branch: "ferryman/fix",
       pull_request: pr(7, "draft"),
     },
     { name: "notes", repo: { path: NOTES.path! }, base_ref: "", branch: "", folder: true },
@@ -231,7 +231,7 @@ test("changed files sit under their source, in the chat's order, with the path i
   expect(groups[0]!.source).toMatchObject({
     name: "api",
     primary: true,
-    branch: "caveman/fix",
+    branch: "ferryman/fix",
     pull_request: { number: 12 },
   });
   expect(groups[1]!.source).toMatchObject({

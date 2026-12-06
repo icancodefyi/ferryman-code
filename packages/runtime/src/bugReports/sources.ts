@@ -1,8 +1,8 @@
 // Which logs a problem report may carry from this computer, and what it says
 // about the app and the computer (docs/). The desktop app
 // names its own log folder, version and channel when it starts the runtime
-// (CAVEMAN_DESKTOP_LOGS_DIR, CAVEMAN_APP_VERSION, CAVEMAN_BUILD_CHANNEL); a
-// runtime `caveman code` started has only its own logs.
+// (FERRYMAN_DESKTOP_LOGS_DIR, FERRYMAN_APP_VERSION, FERRYMAN_BUILD_CHANNEL); a
+// runtime `ferryman code` started has only its own logs.
 import { readdirSync, statSync } from "node:fs";
 import { homedir, release, userInfo, version as osVersionName } from "node:os";
 import { join } from "node:path";
@@ -76,9 +76,9 @@ export function reportEnvironment(env: NodeJS.ProcessEnv = process.env): ReportE
     // No passwd entry (a container): the home path rule still covers it.
   }
   return {
-    appVersion: env.CAVEMAN_APP_VERSION || RUNTIME_VERSION,
-    // The desktop says its channel; a runtime the `caveman code` command started is the CLI's.
-    buildChannel: env.CAVEMAN_BUILD_CHANNEL || "cli",
+    appVersion: env.FERRYMAN_APP_VERSION || RUNTIME_VERSION,
+    // The desktop says its channel; a runtime the `ferryman code` command started is the CLI's.
+    buildChannel: env.FERRYMAN_BUILD_CHANNEL || "cli",
     platform,
     osVersion: `${osVersionName()} ${release()}`.trim(),
     arch: process.arch,

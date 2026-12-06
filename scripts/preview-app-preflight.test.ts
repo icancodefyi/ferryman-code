@@ -75,7 +75,7 @@ test("a deleted base config refuses the launcher before scratch home or either c
   const home = path.join(root, "scratch-home-must-not-exist");
   const result = spawnSync(process.execPath, [path.join(root, "scripts/preview-app.mjs")], {
     cwd: root,
-    env: { ...process.env, PORT: "5899", CAVEMAN_PREVIEW_HOME: home },
+    env: { ...process.env, PORT: "5899", FERRYMAN_PREVIEW_HOME: home },
     encoding: "utf8",
     timeout: 5_000,
   });

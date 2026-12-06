@@ -49,9 +49,9 @@ const runtimeCall = async (token: string, method: string, path: string, body?: u
 const summary = (session: string, extra: Record<string, unknown> = {}) => ({
   workspace_id: `ws-${session}`,
   title: `Chat ${session}`,
-  engine: "caveman",
+  engine: "ferryman",
   repo: "acme/web",
-  branch: "caveman/fix",
+  branch: "ferryman/fix",
   kind: "chat",
   status: "idle",
   last_activity_at: new Date().toISOString(),
@@ -74,7 +74,7 @@ async function copy(token: string, session: string, from: number, through: numbe
   });
   const body = await gzip(JSON.stringify({ v: 2, epoch: 1, from, through, boundary: true, runtime_id: "r", after: from - 1, repo: "acme/web", record: {}, events, display: [], engine: null, wip: null }));
   const n = lease.segments as number;
-  const put = await runtimeCall(token, "PUT", `runtime/sessions/${session}/journal/segments/${n}`, body, { "x-caveman-lease": String(lease.lease_token), "content-type": "application/octet-stream" });
+  const put = await runtimeCall(token, "PUT", `runtime/sessions/${session}/journal/segments/${n}`, body, { "x-ferryman-lease": String(lease.lease_token), "content-type": "application/octet-stream" });
   expect(put.status).toBe(204);
   await runtimeCall(token, "PUT", `runtime/sessions/${session}/journal`, { lease_token: lease.lease_token, cursor_seq: through, segments: n + 1, size_bytes: body.length, ...(release ? { release: true } : {}) });
 }
@@ -138,7 +138,7 @@ test("a send queued in Cloud is one call per request id, and one to a sleeping M
   await runtimeCall(box.token, "PUT", "runtime/chats/s-box", summary("s-box"));
   await runtimeCall(mac.token, "PUT", "runtime/chats/s-mac", summary("s-mac"));
   // Registered to move, as the Mac does for a chat of a GitHub repository: only such a chat moves to a Cloud computer.
-  await runtimeCall(mac.token, "PUT", "runtime/sessions/s-mac", { title: "Fix login", repo: "acme/web", base_branch: "main", branch: "caveman/fix", engine: "caveman", follow: true });
+  await runtimeCall(mac.token, "PUT", "runtime/sessions/s-mac", { title: "Fix login", repo: "acme/web", base_branch: "main", branch: "ferryman/fix", engine: "ferryman", follow: true });
   await copy(mac.token, "s-mac", 1, 1, false); // the Mac still holds the chat's lease as it sleeps
   const sender = new ChatSender({ api: personApi(), outbox: kvOutbox(memoryKv(), "cloud", onlyPage()) });
   const params = { request_id: "r1", session_id: "s-box", kind: "followup", input: { text: "hi" } };

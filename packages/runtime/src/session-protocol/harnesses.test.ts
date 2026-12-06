@@ -55,7 +55,7 @@ describe("harness engines", () => {
     expect(assignAccountTags(accounts, { a: "JO", b: "JO2", c: "CU", d: "CU2" })).toEqual({});
   });
 
-  it("route OpenCode through the caveman-proxy only on a version 2 server it starts, while the scrub is up", () => {
+  it("route OpenCode through the ferryman-proxy only on a version 2 server it starts, while the scrub is up", () => {
     const routed = { version: "2.0.22", config: {}, scrubUp: true };
     expect(harnessProxies("opencode", routed)).toBe(true);
     expect(harnessProxies("opencode", { ...routed, version: "v2.1.0" })).toBe(true);

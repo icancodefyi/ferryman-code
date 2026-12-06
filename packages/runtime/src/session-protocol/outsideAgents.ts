@@ -1,5 +1,5 @@
-// Outside agents (docs/ §2, §4): agents Caveman Code did not launch,
-// operating it through `caveman-code mcp`. Their names and levels (the registry, kept in the session store), and the
+// Outside agents (docs/ §2, §4): agents Ferryman Code did not launch,
+// operating it through `ferryman-code mcp`. Their names and levels (the registry, kept in the session store), and the
 // one gate every call of an `agent:<id>` connection passes before its handler: which methods, on which chats, with
 // which params, and what of the answer goes back. Anything not in the gate's table is refused.
 import * as fs from "node:fs";
@@ -42,7 +42,7 @@ export const MAX_WORKING = 10;
 /** Workspace statuses of a running turn that isn't waiting on the person. */
 export const RUNNING_STATUSES = new Set<Workspace["status"]>(["starting", "working", "waiting"]);
 
-const SETTINGS = "Caveman Code > Settings > Caveman MCP";
+const SETTINGS = "Ferryman Code > Settings > Ferryman MCP";
 export const disconnected = (name: string) => `Disconnected in ${SETTINGS}. Tell your user; they can allow ${name} there.`;
 
 const forbidden = (message: string) => Effect.fail(new ProtocolError({ reason: "forbidden", message }));
@@ -54,11 +54,11 @@ const fail = (reason: string, message: string) => Effect.fail(new ProtocolError(
 const UNSEEN = /[\u0000-\u001f\u007f-\u009f­؜᠎​-‏‪-‮⁠-⁩﻿]/g;
 const MAX_NAME = 40;
 /** Names an agent never takes as they are: the person's own, the product's. A Chief's name joins them. */
-const RESERVED = ["You", "Caveman"];
+const RESERVED = ["You", "Ferryman"];
 
 /**
  * The name an agent goes by: its control and bidirectional characters stripped, trimmed and capped at 40 characters,
- * with " (agent)" after it when it would read as the person, Caveman or one of their Chiefs. Undefined when nothing
+ * with " (agent)" after it when it would read as the person, Ferryman or one of their Chiefs. Undefined when nothing
  * is left.
  */
 export function sanitizeName(raw: string, chiefNames: ReadonlyArray<string>): string | undefined {
@@ -81,7 +81,7 @@ export interface AgentEntry {
 
 /** The session store's kv key holding every agent by name, and which name each agent_id first connected as. */
 export const REGISTRY_KEY = "outside_agents";
-/** agent_ids remembered: one per `caveman-code mcp` install that ever connected; the oldest go first. */
+/** agent_ids remembered: one per `ferryman-code mcp` install that ever connected; the oldest go first. */
 const MAX_IDS = 1_000;
 
 interface Kv {
@@ -140,16 +140,16 @@ export const listed = (entry: AgentEntry, connected: number, workspaces: Readonl
 };
 
 /**
- * The argv an MCP client runs to connect (Settings > Caveman MCP's Install and Copy): `caveman-code` when the person
- * put it on their PATH, else the launcher in the Caveman Code home, else (a development checkout) this runtime's entry.
+ * The argv an MCP client runs to connect (Settings > Ferryman MCP's Install and Copy): `ferryman-code` when the person
+ * put it on their PATH, else the launcher in the Ferryman Code home, else (a development checkout) this runtime's entry.
  */
 export function connectCommand(env: NodeJS.ProcessEnv = process.env, entry: string | undefined = process.argv[1]): ReadonlyArray<string> {
   try {
-    if (fs.lstatSync("/usr/local/bin/caveman-code").isSymbolicLink()) return ["caveman-code", "mcp"];
+    if (fs.lstatSync("/usr/local/bin/ferryman-code").isSymbolicLink()) return ["ferryman-code", "mcp"];
   } catch {
     // Not on the PATH.
   }
-  const launcher = path.join(codeHome(env), "bin", "caveman-code");
+  const launcher = path.join(codeHome(env), "bin", "ferryman-code");
   if (fs.existsSync(launcher)) return [launcher, "mcp"];
   let bin = entry === undefined ? "" : path.resolve(entry);
   try {
@@ -372,7 +372,7 @@ const ONLY_PERSON: Record<string, string> = {
   grill: "answer a grill round",
 };
 const onlyPerson = (ctx: Ctx, what: string) =>
-  forbidden(`Only the person can ${what}. Tell your user: "${ctx.record!.workspace.title}" waits for you in Caveman Code. Then chat_wait.`);
+  forbidden(`Only the person can ${what}. Tell your user: "${ctx.record!.workspace.title}" waits for you in Ferryman Code. Then chat_wait.`);
 
 const respond = (ctx: Ctx) =>
   Effect.gen(function* () {

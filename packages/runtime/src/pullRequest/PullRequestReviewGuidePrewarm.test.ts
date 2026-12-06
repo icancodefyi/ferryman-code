@@ -127,14 +127,14 @@ describe("prewarmWriter", () => {
     expect(gate({ settings: settings(20, 41) })).toBe(haiku);
   });
 
-  it("never spends an API key, the Caveman engine's included, or a writer it cannot see", () => {
+  it("never spends an API key, the Ferryman engine's included, or a writer it cannot see", () => {
     expect(gate({ providers: [claude({ auth: { status: "authenticated", type: "apiKey" } })] })).toBeNull();
-    const cavemanWith = (subProvider: string) =>
-      claude({ instanceId: "caveman", driver: "caveman", models: [{ slug: "deepseek-flash", subProvider }] });
-    const flash = { instanceId: "caveman", model: "deepseek-flash" } as never;
-    expect(gate({ writers: [flash], providers: [cavemanWith("deepseek")] })).toBeNull();
-    // Caveman credits are a subscription the person already pays for.
-    expect(gate({ writers: [flash], providers: [cavemanWith("caveman")] })).toBe(flash);
+    const ferrymanWith = (subProvider: string) =>
+      claude({ instanceId: "ferryman", driver: "ferryman", models: [{ slug: "deepseek-flash", subProvider }] });
+    const flash = { instanceId: "ferryman", model: "deepseek-flash" } as never;
+    expect(gate({ writers: [flash], providers: [ferrymanWith("deepseek")] })).toBeNull();
+    // Ferryman credits are a subscription the person already pays for.
+    expect(gate({ writers: [flash], providers: [ferrymanWith("ferryman")] })).toBe(flash);
     expect(gate({ providers: [] })).toBeNull();
     expect(gate({ writers: [] })).toBeNull();
   });

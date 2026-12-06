@@ -1,20 +1,20 @@
 /**
  * The cast: who plays the mascot's body, and in which skin tone. Settings >
  * Companion picks one for this device (localStorage); every body `<Mascot>`
- * without an explicit `character` follows it. The bust stays the caveman.
+ * without an explicit `character` follows it. The bust stays the ferryman.
  *
  * Each companion's body is its own generated chunk (`./cast/<id>.ts`, from
  * scripts/cast/<id>.py), so the app only ever downloads the one in use. The
  * stored pick starts loading when this module is first imported; until it
  * lands a body mascot holds its space empty, and a chunk that fails to load
- * falls back to the caveman.
+ * falls back to the ferryman.
  *
  * Companions people made (Settings > Companion > Create) come from the
  * runtime's companions folder: the app reads and draws them
  * (@ferryman/shared/companion) and hands them over with
- * `setMadeCompanions`. They play the caveman's build with their own head, so
+ * `setMadeCompanions`. They play the ferryman's build with their own head, so
  * they always take a skin tone. A pick of one stays empty until the list
- * lands, then falls back to the caveman if its file is gone.
+ * lands, then falls back to the ferryman if its file is gone.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import type { CastCharacter, MascotCharacter, MascotPose, SkinTone } from "./poses";
@@ -26,7 +26,7 @@ export type MascotBody = Record<MascotPose, MascotSheet>;
 export type CastMember = { id: MascotCharacter; name: string; line: string; skin: boolean };
 
 export const CAST: ReadonlyArray<CastMember & { id: CastCharacter }> = [
-  { id: "caveman", name: "Caveman", line: "The original. Bonks the rock until it works.", skin: true },
+  { id: "ferryman", name: "Ferryman", line: "The original. Bonks the rock until it works.", skin: true },
   { id: "cavewoman", name: "Cavewoman", line: "Bone in her hair, bone in her hand. Ships first.", skin: true },
   { id: "elder", name: "Elder", line: "Seen ten ice ages. Strokes the beard, then strikes.", skin: true },
   { id: "kid", name: "Cave kid", line: "Small club, big plans.", skin: true },
@@ -54,9 +54,9 @@ export const SKIN_TONES: ReadonlyArray<SkinTone> = ["light", "medium-light", "me
 
 export type Companion = { character: MascotCharacter; tone: SkinTone };
 
-export const DEFAULT_COMPANION: Companion = { character: "caveman", tone: "medium-light" };
+export const DEFAULT_COMPANION: Companion = { character: "ferryman", tone: "medium-light" };
 
-const LOADERS: Record<Exclude<CastCharacter, "caveman">, () => Promise<{ default: MascotBody }>> = {
+const LOADERS: Record<Exclude<CastCharacter, "ferryman">, () => Promise<{ default: MascotBody }>> = {
   cavewoman: () => import("./cast/cavewoman"),
   elder: () => import("./cast/elder"),
   kid: () => import("./cast/kid"),
@@ -79,7 +79,7 @@ const LOADERS: Record<Exclude<CastCharacter, "caveman">, () => Promise<{ default
   petrock: () => import("./cast/petrock"),
 };
 
-const KEY = "caveman.companion";
+const KEY = "ferryman.companion";
 const isMade = (id: MascotCharacter): id is `custom:${string}` => id.startsWith("custom:");
 const isCharacter = (v: unknown): v is MascotCharacter =>
   CAST.some((c) => c.id === v) || (typeof v === "string" && /^custom:[a-z0-9][a-z0-9-]{0,39}$/.test(v));
@@ -100,7 +100,7 @@ export function parseCompanion(raw: string | null): Companion {
 
 const hasStorage = typeof localStorage !== "undefined";
 let companion = hasStorage ? parseCompanion(localStorage.getItem(KEY)) : DEFAULT_COMPANION;
-const bodies = new Map<MascotCharacter, MascotBody>([["caveman", MASCOT_SPRITES.body]]);
+const bodies = new Map<MascotCharacter, MascotBody>([["ferryman", MASCOT_SPRITES.body]]);
 const failed = new Set<MascotCharacter>();
 const loading = new Set<MascotCharacter>();
 /** The made companions, in folder order; null until the runtime's list lands. */
@@ -117,7 +117,7 @@ function subscribe(listener: () => void) {
 /** Starts loading a companion's body; a no-op once it is loaded, loading or failed. */
 export function preloadBody(id: MascotCharacter): void {
   if (isMade(id)) return; // drawn by the app and handed over with setMadeCompanions
-  if (id === "caveman" || bodies.has(id) || failed.has(id) || loading.has(id)) return;
+  if (id === "ferryman" || bodies.has(id) || failed.has(id) || loading.has(id)) return;
   loading.add(id);
   LOADERS[id]().then(
     (m) => bodies.set(id, m.default),
@@ -173,14 +173,14 @@ export function useCompanion(): Companion {
 
 /**
  * A character's body sheets outside React (the phone draws each Chief's face into a picture for its Lock Screen):
- * once loaded, the caveman's if its chunk fails or a made companion is gone.
+ * once loaded, the ferryman's if its chunk fails or a made companion is gone.
  */
 export async function loadBody(id: MascotCharacter): Promise<MascotBody> {
   const have = bodies.get(id);
   if (have) return have;
   if (isMade(id)) return MASCOT_SPRITES.body;
   try {
-    const body = (await LOADERS[id as Exclude<CastCharacter, "caveman">]()).default;
+    const body = (await LOADERS[id as Exclude<CastCharacter, "ferryman">]()).default;
     bodies.set(id, body);
     return body;
   } catch {
@@ -188,7 +188,7 @@ export async function loadBody(id: MascotCharacter): Promise<MascotBody> {
   }
 }
 
-/** A character's body sheets: null while its chunk (or the made list) loads, the caveman's if it failed or is gone. */
+/** A character's body sheets: null while its chunk (or the made list) loads, the ferryman's if it failed or is gone. */
 export function useBody(id: MascotCharacter): MascotBody | null {
   const read = () => bodies.get(id) ?? (failed.has(id) || (isMade(id) && made !== null) ? MASCOT_SPRITES.body : null);
   const body = useSyncExternalStore(subscribe, read, read);

@@ -3,7 +3,7 @@
 // bug_report.prepare and bug_report.list answer with, and the edits
 // bug_report.send takes. The runtime answers with these; the desktop answers
 // with the same while the runtime cannot run. The pipeline itself is
-// @ferryman/bug-report, which other Caveman clients share.
+// @ferryman/bug-report, which other Ferryman clients share.
 import { REDACTION_VERSION } from "@ferryman/bug-report";
 import {
   preparedCounts,

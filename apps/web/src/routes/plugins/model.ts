@@ -38,18 +38,18 @@ export function containmentText(containment: PluginInfo["containment"]): { reado
     // Honest wording (packages/runtime/src/plugins/README.md): writes go only to the worktree, the
     // shared plugin cache, and for hooks Claude's plugin data and session-env dirs (CLAUDE_ENV_FILE
     // runs in the agent's shell, outside the sandbox); no signals out. Reads stay broad: only common
-    // credential files and Caveman's state are blocked, on macOS other processes' environments
+    // credential files and Ferryman's state are blocked, on macOS other processes' environments
     // (KERN_PROCARGS2) are readable, and a keychain item with a permissive ACL can be read.
     case "macos_sandbox":
       return {
         label:
-          "macOS sandbox: writes only to the workspace, the shared plugin cache and Claude's plugin data and session-env folders (code a hook puts there runs in the agent's shell), and cannot signal other processes. It can read other programs' environment and your other files, except common credential files (SSH, cloud CLIs, other agents' logins) and Caveman's state.",
+          "macOS sandbox: writes only to the workspace, the shared plugin cache and Claude's plugin data and session-env folders (code a hook puts there runs in the agent's shell), and cannot signal other processes. It can read other programs' environment and your other files, except common credential files (SSH, cloud CLIs, other agents' logins) and Ferryman's state.",
         strong: true,
       };
     case "bubblewrap":
       return {
         label:
-          "bubblewrap sandbox: writes only to the workspace, the shared plugin cache and Claude's plugin data and session-env folders (code a hook puts there runs in the agent's shell), and sees no other processes. It can read your other files, except common credential files (SSH, cloud CLIs, other agents' logins) and Caveman's state.",
+          "bubblewrap sandbox: writes only to the workspace, the shared plugin cache and Claude's plugin data and session-env folders (code a hook puts there runs in the agent's shell), and sees no other processes. It can read your other files, except common credential files (SSH, cloud CLIs, other agents' logins) and Ferryman's state.",
         strong: true,
       };
     case "env_filter":
@@ -66,27 +66,27 @@ export const SCOPE_TITLE: Record<Scope, string> = {
   team: "Your team's: everyone in your org gets it",
 };
 
-export type EngineKey = "caveman" | "claude-agent" | "codex" | "acp";
-export const ENGINE_LABEL: Record<EngineKey, string> = { caveman: "Caveman", "claude-agent": "Claude Agent", codex: "Codex", acp: "ACP agents" };
-const ENGINE_ORDER: ReadonlyArray<EngineKey> = ["caveman", "claude-agent", "codex", "acp"];
+export type EngineKey = "ferryman" | "claude-agent" | "codex" | "acp";
+export const ENGINE_LABEL: Record<EngineKey, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex", acp: "ACP agents" };
+const ENGINE_ORDER: ReadonlyArray<EngineKey> = ["ferryman", "claude-agent", "codex", "acp"];
 const inOrder = (set: ReadonlySet<string>) => ENGINE_ORDER.filter((e) => set.has(e));
 
 /** Every engine: MCP servers reach all four (servers that sign in, through the runtime's hub). */
 export const ALL_ENGINES: ReadonlyArray<EngineKey> = ENGINE_ORDER;
-/** An SSE server: Codex and the Caveman engine have no SSE client, so only Claude Agent and ACP agents reach it. */
+/** An SSE server: Codex and the Ferryman engine have no SSE client, so only Claude Agent and ACP agents reach it. */
 export const SSE_ENGINES: ReadonlyArray<EngineKey> = ["claude-agent", "acp"];
 /** The engines one of a plugin's MCP servers reaches. */
 export const serverEngines = (plugin: PluginInfo, server: string): ReadonlyArray<EngineKey> => ((plugin.sse_servers ?? []).includes(server) ? SSE_ENGINES : ALL_ENGINES);
-/** A trusted plugin's hooks: Claude Agent runs them, the runtime runs them for the Caveman engine, Codex gets SessionStart only. */
-export const HOOK_ENGINES: ReadonlyArray<EngineKey> = ["caveman", "claude-agent", "codex"];
+/** A trusted plugin's hooks: Claude Agent runs them, the runtime runs them for the Ferryman engine, Codex gets SessionStart only. */
+export const HOOK_ENGINES: ReadonlyArray<EngineKey> = ["ferryman", "claude-agent", "codex"];
 
-/** The events the runtime runs for the Caveman engine (packages/runtime/src/plugins/hooks.ts); Claude Agent runs every event itself. */
+/** The events the runtime runs for the Ferryman engine (packages/runtime/src/plugins/hooks.ts); Claude Agent runs every event itself. */
 const RUNTIME_HOOK_EVENTS: ReadonlySet<string> = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "SessionStart", "UserPromptSubmit", "Stop"]);
 
-/** The engines that run a trusted hook on `event`: Claude Agent always, the Caveman engine for the runtime's six, Codex SessionStart only. */
+/** The engines that run a trusted hook on `event`: Claude Agent always, the Ferryman engine for the runtime's six, Codex SessionStart only. */
 export function hookEngines(event: string): ReadonlyArray<EngineKey> {
   const set = new Set<string>(["claude-agent"]);
-  if (RUNTIME_HOOK_EVENTS.has(event)) set.add("caveman");
+  if (RUNTIME_HOOK_EVENTS.has(event)) set.add("ferryman");
   if (event === "SessionStart") set.add("codex");
   return inOrder(set);
 }
@@ -113,14 +113,14 @@ export const skillEngines = (engines: ReadonlyArray<string>): ReadonlyArray<Engi
 /**
  * Which engines a plugin's parts reach, as the runtime projects them
  * (plugins/resolve.ts): MCP servers everywhere (SSE ones to Claude Agent and ACP only); skills and
- * commands (their text, plugins/commands.ts) to Claude Agent, Codex and the Caveman engine; agents,
+ * commands (their text, plugins/commands.ts) to Claude Agent, Codex and the Ferryman engine; agents,
  * language servers and monitors to Claude Agent only; hooks only once trusted.
  */
 export function pluginEngines(plugin: PluginInfo): ReadonlyArray<EngineKey> {
   const set = new Set<EngineKey>();
   const add = (list: ReadonlyArray<EngineKey>) => list.forEach((e) => set.add(e));
   plugin.mcp_servers.forEach((server) => add(serverEngines(plugin, server)));
-  if (plugin.skills.length + plugin.commands.length > 0) add(["caveman", "claude-agent", "codex"]);
+  if (plugin.skills.length + plugin.commands.length > 0) add(["ferryman", "claude-agent", "codex"]);
   if (plugin.agents.length + (plugin.lsp_servers?.length ?? 0) + (plugin.monitors?.length ?? 0) > 0) add(["claude-agent"]);
   if (plugin.hooks.length > 0 && plugin.trusted === true) add(HOOK_ENGINES);
   return inOrder(set);
@@ -279,7 +279,7 @@ const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function oldTabTarget(tab: string | undefined): string {
   if (tab === "memory") return "/settings/memory";
   if (tab === "automations") return "/automations";
-  if (tab === "caveman" || tab === "marketplace") return "/plugins/browse";
+  if (tab === "ferryman" || tab === "marketplace") return "/plugins/browse";
   if (tab === "team") return sourcePath(TEAM);
   if (tab === "yours" || tab === "sources") return "/plugins/browse";
   return "/plugins";
@@ -351,7 +351,7 @@ export const sharedLine = (where: string, service: string) => `Everyone on ${whe
 
 /** Where a working sign-in is held, as a connected server says it. */
 export const connectedLine = (heldBy: "cloud" | "this_computer" | undefined) =>
-  heldBy === "cloud" ? "Connected through Caveman" : heldBy === "this_computer" ? "Connected on this computer" : "Connected";
+  heldBy === "cloud" ? "Connected through Ferryman" : heldBy === "this_computer" ? "Connected on this computer" : "Connected";
 
 /** "Uses Dana's account": a shared server's sign-in, as the people using it see it. */
 export const sharedByLine = (by: string | undefined) => `Uses ${by ? `${by}'s` : "the team's"} account`;

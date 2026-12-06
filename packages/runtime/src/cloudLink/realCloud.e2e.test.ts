@@ -1,4 +1,4 @@
-// The runtime's Cloud link against a REAL Caveman Cloud stack (control-api,
+// The runtime's Cloud link against a REAL Ferryman Cloud stack (control-api,
 // relay, Valkey and Postgres; not the stand-in testCloud.ts):
 // 1. the Code sign-in through Cloud's device flow, approved over the API as
 //    the activate page does; enrollment; the relay link; a client attaching
@@ -12,14 +12,14 @@
 // 4. an MCP server connection through Cloud's own OAuth sign-in (consent
 //    page, callback, lease, refresh, delete revoking at the server).
 //
-// Skipped unless CAVEMAN_E2E_CLOUD_URL names a Cloud origin (one origin with
+// Skipped unless FERRYMAN_E2E_CLOUD_URL names a Cloud origin (one origin with
 // /relay routed to the relay, as the chart's ingress does) and
-// CAVEMAN_E2E_EMAIL / CAVEMAN_E2E_PASSWORD sign a person in there (legacy
-// auth: a local stack's seeded owner), or CAVEMAN_E2E_TOKEN is their access
-// token. CAVEMAN_E2E_RELAY2_URL (a second relay replica) adds the cross-replica
-// check; test 3 also needs CAVEMAN_E2E_PSQL (SQL on the stack's database) to
+// FERRYMAN_E2E_EMAIL / FERRYMAN_E2E_PASSWORD sign a person in there (legacy
+// auth: a local stack's seeded owner), or FERRYMAN_E2E_TOKEN is their access
+// token. FERRYMAN_E2E_RELAY2_URL (a second relay replica) adds the cross-replica
+// check; test 3 also needs FERRYMAN_E2E_PSQL (SQL on the stack's database) to
 // mint the computer's identity as the computers service does; test 4 needs
-// CAVEMAN_E2E_MCP_PORT, a 127.0.0.1 port Cloud's CAVE_SSRF_ALLOWLIST admits.
+// FERRYMAN_E2E_MCP_PORT, a 127.0.0.1 port Cloud's CAVE_SSRF_ALLOWLIST admits.
 import { randomUUID } from "node:crypto";
 
 import { connect, type DeviceKey } from "@ferryman/session-protocol";
@@ -29,9 +29,9 @@ import WebSocket from "ws";
 import { allowedOn } from "../session-protocol/devices.testkit.ts";
 import { makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "../session-protocol/testHarness.ts";
 
-const CLOUD = process.env.CAVEMAN_E2E_CLOUD_URL;
-const EMAIL = process.env.CAVEMAN_E2E_EMAIL;
-const PASSWORD = process.env.CAVEMAN_E2E_PASSWORD;
+const CLOUD = process.env.FERRYMAN_E2E_CLOUD_URL;
+const EMAIL = process.env.FERRYMAN_E2E_EMAIL;
+const PASSWORD = process.env.FERRYMAN_E2E_PASSWORD;
 
 const cleanups: Array<() => unknown> = [];
 afterEach(async () => {
@@ -40,7 +40,7 @@ afterEach(async () => {
 
 async function personSession() {
   // A token instead of a password sign-in: Cloud rate-limits sign-ins per address.
-  const token = process.env.CAVEMAN_E2E_TOKEN;
+  const token = process.env.FERRYMAN_E2E_TOKEN;
   if (token) {
     const me = await fetch(`${CLOUD}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` } });
     expect(me.status).toBe(200);
@@ -72,7 +72,7 @@ const api = async (token: string, method: string, route: string, body?: unknown)
 async function attach(runtimeId: string, bearer: string, origin = CLOUD, local?: Parameters<typeof allowedOn>[1], device?: DeviceKey) {
   const url = new URL(`/relay/v1/runtimes/${runtimeId}`, origin);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-  const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+  const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
   const replies: Array<any> = [];
   ws.on("message", (data) => replies.push(JSON.parse(String(data))));
   await new Promise<void>((resolve, reject) => {
@@ -99,7 +99,7 @@ async function attach(runtimeId: string, bearer: string, origin = CLOUD, local?:
   return { ws, replies, received, call, device: allowed?.device, close: () => ws.close() };
 }
 
-test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
+test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.FERRYMAN_E2E_TOKEN))(
   "real Cloud: Code sign-in, enroll, relay link, a relayed client runs a turn, account and sign-out",
   async () => {
     const person = await personSession();
@@ -117,7 +117,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     const approved = await api(person.access_token, "POST", "/api/v1/auth/device/approve", {
       user_code: signin.user_code,
       project_id: projects.body.data[0].id,
-      agent_connection: { name: "Caveman Code", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
+      agent_connection: { name: "Ferryman Code", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
     });
     expect(approved.status, JSON.stringify(approved.body)).toBe(200);
     await until(async () => (await local.call("cloud.status", {})).runtime_id !== undefined, 30_000);
@@ -152,8 +152,8 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     expect(JSON.stringify((await events()).find((e) => e.type === "message.done" && e.payload.role === "assistant"))).toContain("hello through the real relay");
 
     // A second relay replica (another pod behind the same host) reaches the runtime through Valkey.
-    if (process.env.CAVEMAN_E2E_RELAY2_URL) {
-      const other = await attach(runtimeId, person.access_token, process.env.CAVEMAN_E2E_RELAY2_URL, local, client.device);
+    if (process.env.FERRYMAN_E2E_RELAY2_URL) {
+      const other = await attach(runtimeId, person.access_token, process.env.FERRYMAN_E2E_RELAY2_URL, local, client.device);
       cleanups.push(other.close);
       const listed2 = await other.call("engine.list", {});
       expect(listed2.engines.map((e: { id: string }) => e.id)).toContain("claude-agent");
@@ -187,7 +187,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
   180_000,
 );
 
-test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
+test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.FERRYMAN_E2E_TOKEN))(
   "real Cloud: the routes the app calls with its kept Code sign-in and with the runtime's own token",
   async () => {
     const { startSignin } = await import("../session-protocol/cloudSignin.ts");
@@ -208,7 +208,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     const approved = await api(person.access_token, "POST", "/api/v1/auth/device/approve", {
       user_code: pending.user_code,
       project_id: projects.body.data[0].id,
-      agent_connection: { name: "Caveman Code", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
+      agent_connection: { name: "Ferryman Code", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
     });
     expect(approved.status, JSON.stringify(approved.body)).toBe(200);
     const identity = (await finished) as import("./identity.ts").Identity;
@@ -242,7 +242,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     // Cloud computers with the runtime's own token.
     const before = await computers.listCloudComputers(identity, state);
     expect(before.available).toBe(true);
-    const ws = await computers.createCloudWorkspace(identity, state, { title: "E2E cloud", repo: "octocat/Hello-World", engine: "caveman" });
+    const ws = await computers.createCloudWorkspace(identity, state, { title: "E2E cloud", repo: "octocat/Hello-World", engine: "ferryman" });
     const after = await computers.listCloudComputers(identity, state);
     const computer = after.computers.find((c) => c.id === ws.computer_id);
     expect(computer?.desired_state).toBe("running");
@@ -275,7 +275,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     results.connectionStart = await connections
       .startConnection(identity, state, { provider: "github" })
       .then((c) => (c as { authorize_url: string }).authorize_url, (e: { status?: number; code?: string; message?: string }) => `${e.status} ${e.code} ${e.message}`);
-    // GitHub is connected on the console's page for Caveman Code (Cloud's GithubConnectPath, which runs the App install
+    // GitHub is connected on the console's page for Ferryman Code (Cloud's GithubConnectPath, which runs the App install
     // and its user authorization for the person's project), not through a Cloud OAuth start.
     expect(results.connectionStart).toMatch(/\/cave-agent\/code$/);
     expect(results.connections).toEqual(expect.any(Number));
@@ -284,16 +284,16 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN))(
     const log = await computers.call<{ entries?: unknown[] }>(identity, state, "GET", "access-log");
     expect(Array.isArray(log?.entries)).toBe(true);
 
-    if (process.env.CAVEMAN_E2E_RESULTS) (await import("node:fs")).writeFileSync(process.env.CAVEMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
+    if (process.env.FERRYMAN_E2E_RESULTS) (await import("node:fs")).writeFileSync(process.env.FERRYMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
     await account.accountSignOut(store);
   },
   180_000,
 );
 
-/** SQL on the stack's database as its owner, a shell command reading stdin (e.g. `docker exec -i <pg> psql -U postgres -d caveman -v ON_ERROR_STOP=1 -At`). */
-const PSQL = process.env.CAVEMAN_E2E_PSQL;
+/** SQL on the stack's database as its owner, a shell command reading stdin (e.g. `docker exec -i <pg> psql -U postgres -d ferryman -v ON_ERROR_STOP=1 -At`). */
+const PSQL = process.env.FERRYMAN_E2E_PSQL;
 
-test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) || !PSQL)(
+test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.FERRYMAN_E2E_TOKEN) || !PSQL)(
   "real Cloud: This Mac's profile and secrets reach a Cloud computer's runtime; its reads land in the access log",
   async () => {
     const { execFileSync } = await import("node:child_process");
@@ -309,8 +309,8 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) ||
     const mac = await enroll({ dir: tempRoot("real-cloud-mac-"), cloudUrl: CLOUD!, bearer: person.access_token, name: "Parity Mac" });
     const macState = {};
     const repo = `parity-${randomUUID().slice(0, 8)}`;
-    const ws = await computers.createCloudWorkspace(mac, macState, { title: "Parity", repo: `octocat/${repo}`, engine: "caveman" });
-    // The computers service's part (Caveman Cloud Sandboxes link.go ensureLink): an identity of the
+    const ws = await computers.createCloudWorkspace(mac, macState, { title: "Parity", repo: `octocat/${repo}`, engine: "ferryman" });
+    // The computers service's part (Ferryman Cloud Sandboxes link.go ensureLink): an identity of the
     // computer's own, owned by whoever asked for it, and the pod observed running.
     const { privateKey } = generateKeyPairSync("ed25519");
     const pub = createPublicKey(privateKey).export({ format: "der", type: "spki" }).subarray(-32).toString("hex");
@@ -366,7 +366,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) ||
       computers.call(mac, macState, "DELETE", "profile").then(() => "ok", (e: { status?: number }) => `${e.status}`),
       computers.call(mac, macState, "DELETE", `secrets/${encodeURIComponent(serverKey)}?repository=${encodeURIComponent(CLOUD_SERVERS_REPOSITORY)}`).then(() => "ok", (e: { status?: number }) => `${e.status}`),
     ]);
-    if (process.env.CAVEMAN_E2E_RESULTS) fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
+    if (process.env.FERRYMAN_E2E_RESULTS) fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
     expect(results.pushProfile).toBe("ok");
     expect(results.pullProfile).toBe("same digest");
     expect(results.resolveOnComputer).toEqual(["PARITY_TOKEN=match"]);
@@ -376,7 +376,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) ||
 );
 
 /** The 127.0.0.1 port Cloud's SSRF allowlist admits (CAVE_SSRF_ALLOWLIST=127.0.0.1:<port>), where test 4 serves its MCP server. */
-const MCP_PORT = Number(process.env.CAVEMAN_E2E_MCP_PORT ?? "0");
+const MCP_PORT = Number(process.env.FERRYMAN_E2E_MCP_PORT ?? "0");
 
 /** An MCP server with its own OAuth server (RFC 9728 discovery, RFC 8414, dynamic registration, PKCE S256, refresh, revocation). */
 async function startMcpServer(port: number, ttlSeconds: number) {
@@ -462,7 +462,7 @@ async function startMcpServer(port: number, ttlSeconds: number) {
   return { resource: `${origin}/mcp`, revoked, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
 }
 
-test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) || !MCP_PORT)(
+test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.FERRYMAN_E2E_TOKEN) || !MCP_PORT)(
   "real Cloud: an MCP server connection through Cloud's own OAuth sign-in: consent, callback, lease, refresh, delete",
   async () => {
     const connections = await import("./connections.ts");
@@ -477,7 +477,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) ||
     for (const c of await connections.listConnections(id, state)) if (c.resource === mcp.resource) await connections.deleteConnection(id, state, c.connection_id);
     expect(await connections.leaseConnection(id, state, { resource: mcp.resource }).then(() => "leased", code)).toBe("cave_not_found");
 
-    // The person's browser: Caveman's consent page names the account, then Continue with the page's nonce cookie.
+    // The person's browser: Ferryman's consent page names the account, then Continue with the page's nonce cookie.
     const signIn = async () => {
       const started = await connections.startConnection(id, state, { resource: mcp.resource });
       const page = await fetch(started.authorize_url, { redirect: "manual" });
@@ -503,7 +503,7 @@ test.skipIf(!CLOUD || !((EMAIL && PASSWORD) || process.env.CAVEMAN_E2E_TOKEN) ||
     };
     let { started, signedIn } = await signIn();
     if (signedIn.status === 400) {
-      // This server never saw Caveman's registration (a stack that registered with an earlier
+      // This server never saw Ferryman's registration (a stack that registered with an earlier
       // run's server): it refuses without calling back, and the next start registers again.
       ({ started, signedIn } = await signIn());
     }

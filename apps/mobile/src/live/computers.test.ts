@@ -1,4 +1,4 @@
-// A computer's row as Caveman lists it, read into one state (computers.ts): a Mac awake, asleep or offline, a Cloud
+// A computer's row as Ferryman lists it, read into one state (computers.ts): a Mac awake, asleep or offline, a Cloud
 // computer in each of its states, and what its row adds. This is the reading the runtime's tests of the phone use; what
 // a person reads of a place is pinned in words.test.ts.
 import { describe, expect, it } from "vitest";
@@ -30,7 +30,7 @@ const box = (patch: Partial<Computer> = {}, rowPatch?: Partial<ComputerRow> | nu
   runtime_id: "rt-box",
   computer_id: "c-box",
   kind: "cloud",
-  name: "caveman-code",
+  name: "ferryman-code",
   online: true,
   state: "running",
   last_seen_at: ago(5_000),
@@ -43,7 +43,7 @@ const said = (c: Computer) => {
 };
 
 describe("a Mac", () => {
-  it("is online while Caveman hears from it", () => {
+  it("is online while Ferryman hears from it", () => {
     expect(said(mac())).toEqual(["online", "Online", "ok"]);
   });
 
@@ -155,7 +155,7 @@ describe("a Cloud computer, by its row", () => {
     ).toEqual(["offline", "Stopping", "idle"]);
   });
 
-  it("adds that it updates when it next wakes, and for a month that Caveman lost its disk", () => {
+  it("adds that it updates when it next wakes, and for a month that Ferryman lost its disk", () => {
     expect(computerStatus(box(), NOW, "UTC").notes).toEqual([]);
     expect(computerStatus(box({}, { runtime_outdated: true }), NOW, "UTC").notes).toEqual([
       UPDATES_ON_WAKE,
@@ -175,7 +175,7 @@ describe("a Cloud computer, by its row", () => {
     );
     expect(lost.label).toBe("Asleep");
     expect(lost.notes).toEqual([
-      "Caveman lost this computer's disk on Nov 7. Its chats continued from their last copy.",
+      "Ferryman lost this computer's disk on Nov 7. Its chats continued from their last copy.",
       UPDATES_ON_WAKE,
     ]);
     expect(computerStatus(box({}, { disk_lost_at: ago(31 * DAY) }), NOW, "UTC").notes).toEqual([]);

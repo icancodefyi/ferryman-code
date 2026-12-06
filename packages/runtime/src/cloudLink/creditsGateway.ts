@@ -1,16 +1,16 @@
-// What every call to Cloud's gateway on a Caveman credits key shares (web search, web/credits.ts; calls and dictation,
-// chief/voice/deepgram.ts): the headers it is asked with and the error body it answers with. The Caveman engine's
-// credits models send the same client header (provider-caveman credits.ts); without it the broker refuses plan usage.
+// What every call to Cloud's gateway on a Ferryman credits key shares (web search, web/credits.ts; calls and dictation,
+// chief/voice/deepgram.ts): the headers it is asked with and the error body it answers with. The Ferryman engine's
+// credits models send the same client header (provider-ferryman credits.ts); without it the broker refuses plan usage.
 import { RUNTIME_VERSION } from "../runtimeVersion.ts";
 
-/** The `x-caveman-client` value: this build of Caveman Code. */
-export const CREDITS_CLIENT = `caveman-code/${RUNTIME_VERSION}`;
+/** The `x-ferryman-client` value: this build of Ferryman Code. */
+export const CREDITS_CLIENT = `ferryman-code/${RUNTIME_VERSION}`;
 
-/** A JSON request on a credits key, for the chat `session` names (Cloud's `x-caveman-session`) when there is one. */
+/** A JSON request on a credits key, for the chat `session` names (Cloud's `x-ferryman-session`) when there is one. */
 export const creditsHeaders = (creditsKey: string, session?: string): Record<string, string> => ({
   Authorization: `Bearer ${creditsKey}`,
-  "x-caveman-client": CREDITS_CLIENT,
-  ...(session === undefined ? {} : { "x-caveman-session": session }),
+  "x-ferryman-client": CREDITS_CLIENT,
+  ...(session === undefined ? {} : { "x-ferryman-session": session }),
   "Content-Type": "application/json",
   Accept: "application/json",
 });

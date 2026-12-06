@@ -156,7 +156,7 @@ export function ChiefScreen({ chief, start, waiting, root = false, onBack, onNew
   const focused = useIsFocused();
   // The dock put away with a swipe down: the box is back, and the capsule says what waits until you dock it again.
   const [stowed, setStowed] = useState(false);
-  // Share to Caveman landed here (ui.ts focusBoxOf): the dock steps away so the box, holding what came, takes the keyboard.
+  // Share to Ferryman landed here (ui.ts focusBoxOf): the dock steps away so the box, holding what came, takes the keyboard.
   const shareHere = useBoxAsked(scope);
   useEffect(() => {
     if (shareHere) setStowed(true);

@@ -1,7 +1,7 @@
 // Test-only: one runtime process for moveEngines.e2e.test.ts: the real runtime with the real Claude Agent adapter and
 // SDK on the stand-in claude (scripts/smoke-claude.mjs, resuming strictly from its own session file), as This Mac
-// (MOVES_ROLE=mac: enrolled with MOVES_BEARER) or as a Cloud computer's runtime (CAVEMAN_CLOUD_LINK_DIR and
-// CAVEMAN_WORKSPACE_ROOT set, as the computers service sets them). Each has its own CLAUDE_CONFIG_DIR. A Mac is
+// (MOVES_ROLE=mac: enrolled with MOVES_BEARER) or as a Cloud computer's runtime (FERRYMAN_CLOUD_LINK_DIR and
+// FERRYMAN_WORKSPACE_ROOT set, as the computers service sets them). Each has its own CLAUDE_CONFIG_DIR. A Mac is
 // named MOVES_NAME ("Moves Mac" by default). With MOVES_PROBE set, its provider snapshot is the Claude provider's own
 // probe of the stand-in (signed out under SMOKE_CLAUDE_SIGNED_OUT), as a Mac reads whether Claude is signed in there:
 // kept until something refreshes that instance, which probes again, as the provider registry does.

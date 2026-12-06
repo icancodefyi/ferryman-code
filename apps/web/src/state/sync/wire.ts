@@ -1,4 +1,4 @@
-// Caveman Cloud's view of a person's chats, as its /api/v1/code/chats routes send it (snake_case, CONTRACT §3):
+// Ferryman Cloud's view of a person's chats, as its /api/v1/code/chats routes send it (snake_case, CONTRACT §3):
 // one summary per synced chat on every computer, the runtimes they run on, and the calls a device queued in Cloud.
 
 export type WhereKind = "laptop" | "cloud";

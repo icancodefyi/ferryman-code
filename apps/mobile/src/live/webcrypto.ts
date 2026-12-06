@@ -40,7 +40,7 @@ const fail = (name: string, message: string) => Object.assign(new Error(message)
 const unsupported = (what: string) =>
   fail(
     "NotSupportedError",
-    `${what} is not one of the algorithms Caveman Code's device approval uses.`,
+    `${what} is not one of the algorithms Ferryman Code's device approval uses.`,
   );
 
 /** What crypto.subtle hands back: the four fields a CryptoKey shows. Its bytes stay in this module (`material`). */

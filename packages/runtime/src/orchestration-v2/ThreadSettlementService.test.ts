@@ -914,17 +914,17 @@ describe("ThreadSettlementServiceV2 worker", () => {
       }),
     ),
   );
-  // Ours: settling would close a Caveman Code workspace's idle terminals; its threads never settle.
-  it.effect("never settles the threads of Caveman Code projects", () =>
+  // Ours: settling would close a Ferryman Code workspace's idle terminals; its threads never settle.
+  it.effect("never settles the threads of Ferryman Code projects", () =>
     Effect.scoped(
       Effect.gen(function* () {
         yield* TestClock.setTime(Date.parse(NOW));
-        const ours = projectIdFor("/workspace/caveman");
+        const ours = projectIdFor("/workspace/ferryman");
         const inactive = { branch: "feature", latestRunCompletedAt: DateTime.makeUnsafe("2026-08-25T00:00:00.000Z") };
         const thread = makeThread("t3-thread", inactive);
         const workspace = makeThread("caveman:workspace", { ...inactive, projectId: ours });
         const fixture = yield* makeHarness({
-          snapshot: makeSnapshot([thread, workspace], [makeProject(), makeProject(ours, "/workspace/caveman")]),
+          snapshot: makeSnapshot([thread, workspace], [makeProject(), makeProject(ours, "/workspace/ferryman")]),
           settings: { ...DEFAULT_SERVER_SETTINGS, sidebarAutoSettleAfterDays: 2 },
           branchPullRequest: () => Effect.succeed(makeBranchPullRequest("merged")),
         });

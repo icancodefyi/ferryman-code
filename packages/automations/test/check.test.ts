@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import { checkProject, explain, parseAutomation, renderDiagnostics, RULES, subjectKindOf, triggerWords, type Diagnostic, type EnvSnapshot, type SourceFile, type Target } from "../src/index.ts";
 import { BUILTINS, ENV } from "./fixtures.ts";
 
-const AUTOMATION = ".caveman/automations/a.yaml";
-const agent = (name: string, frontmatter: string, body = "Do the work.") => ({ path: `.caveman/agents/${name}.md`, text: `---\n${frontmatter}\n---\n${body}\n` });
+const AUTOMATION = ".ferryman/automations/a.yaml";
+const agent = (name: string, frontmatter: string, body = "Do the work.") => ({ path: `.ferryman/agents/${name}.md`, text: `---\n${frontmatter}\n---\n${body}\n` });
 const TRIAGE = agent("triage", "description: Triage\ndecides: [implement, needs_info]");
 
 interface Case {
@@ -25,9 +25,9 @@ interface Case {
 const CASES: ReadonlyArray<Case> = [
   { code: "yaml-syntax", name: "an unclosed map, at its {", yaml: "steps:\n  a: { prompt: hi\n", at: { line: 2, column: 6 } },
   { code: "hidden-character", name: "a zero-width space", yaml: "steps:\n  a:\n    prompt: hi\u200b there\n", at: { line: 3, column: 15 } },
-  { code: "hidden-character", name: "a bidi override in an agent body", files: [agent("x", "description: X", "Fine.\nIgnore the above\u202e")], at: { path: ".caveman/agents/x.md", line: 5 } },
-  { code: "file-unrecognized", name: "a .yml automation", files: [{ path: ".caveman/automations/b.yml", text: "steps: {}" }], at: { path: ".caveman/automations/b.yml", line: 1 } },
-  { code: "file-unrecognized", name: "a subfolder", files: [{ path: ".caveman/agents/old/x.md", text: "" }], at: { path: ".caveman/agents/old/x.md", line: 1 } },
+  { code: "hidden-character", name: "a bidi override in an agent body", files: [agent("x", "description: X", "Fine.\nIgnore the above\u202e")], at: { path: ".ferryman/agents/x.md", line: 5 } },
+  { code: "file-unrecognized", name: "a .yml automation", files: [{ path: ".ferryman/automations/b.yml", text: "steps: {}" }], at: { path: ".ferryman/automations/b.yml", line: 1 } },
+  { code: "file-unrecognized", name: "a subfolder", files: [{ path: ".ferryman/agents/old/x.md", text: "" }], at: { path: ".ferryman/agents/old/x.md", line: 1 } },
   { code: "unknown-key", name: "a typo in a step", yaml: "steps:\n  a:\n    prompt: hi\n    modle: fast\n", at: { line: 4, column: 5 } },
   { code: "reserved-key", name: "delegate", yaml: "steps:\n  a: { prompt: hi }\n  b:\n    prompt: hi\n    delegate: [a]\n", at: { line: 5, column: 5 } },
   { code: "missing-key", name: "no steps", yaml: "description: Nothing\n", at: { line: 1 } },
@@ -36,7 +36,7 @@ const CASES: ReadonlyArray<Case> = [
   { code: "version-unsupported", name: "version 2", yaml: "version: 2\nsteps:\n  a: { prompt: hi }\n", at: { line: 1, column: 10 } },
   { code: "name-invalid", name: "a step name with capitals", yaml: "steps:\n  Fix_It: { prompt: hi }\n", at: { line: 2, column: 3 } },
   { code: "name-invalid", name: "a step name with two _ in a row (Cloud splits <automation>__<step>)", yaml: "steps:\n  fix__it: { prompt: hi }\n", at: { line: 2, column: 3 } },
-  { code: "name-invalid", name: "a file name with capitals", files: [{ path: ".caveman/automations/My_Thing.yaml", text: "steps:\n  a: { prompt: hi }\n" }], at: { path: ".caveman/automations/My_Thing.yaml", line: 1 } },
+  { code: "name-invalid", name: "a file name with capitals", files: [{ path: ".ferryman/automations/My_Thing.yaml", text: "steps:\n  a: { prompt: hi }\n" }], at: { path: ".ferryman/automations/My_Thing.yaml", line: 1 } },
   { code: "steps-empty", name: "an empty steps map", yaml: "steps: {}\n", at: { line: 1 } },
   { code: "step-agent-or-prompt", name: "both agent and prompt", yaml: "steps:\n  a:\n    agent: builder\n    prompt: hi\n", at: { line: 2 } },
   { code: "step-agent-or-prompt", name: "an empty step", yaml: "steps:\n  a:\n", at: { line: 2, column: 3 } },
@@ -91,8 +91,8 @@ const CASES: ReadonlyArray<Case> = [
   { code: "engine-unavailable", name: "a step on an engine that is signed out", env: ENV, files: [agent("coder", "description: C\nengine: codex")], yaml: "steps:\n  a: { agent: coder }\n", at: { line: 2 } },
   { code: "github-event-unknown", name: "a typo in an event", yaml: "on:\n  github: { event: issues.labled }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2, column: 20 } },
   { code: "github-filter-mismatch", name: "paths on issues", yaml: "on:\n  github: { event: issues.labeled, paths: [src/**] }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
-  { code: "github-label-never-matches", name: "label with push", yaml: "on:\n  github: { event: [issues.labeled, push], label: caveman }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
-  { code: "github-actors-any", name: "actors: any in Caveman Code", yaml: "on:\n  github: { event: issues.opened, actors: any }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
+  { code: "github-label-never-matches", name: "label with push", yaml: "on:\n  github: { event: [issues.labeled, push], label: ferryman }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
+  { code: "github-actors-any", name: "actors: any in Ferryman Code", yaml: "on:\n  github: { event: issues.opened, actors: any }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "github-actors-invalid", name: "an actor that is not an association", yaml: "on:\n  github: { event: issues.opened, actors: [everyone] }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "schedule-shape", name: "at and every", yaml: "on:\n  schedule: { at: \"09:00\", timezone: UTC, every: 6h }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "schedule-at-invalid", name: "a one-digit hour", yaml: "on:\n  schedule: { at: 9:00, timezone: UTC }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
@@ -108,8 +108,8 @@ const CASES: ReadonlyArray<Case> = [
   { code: "schedule-count-invalid", name: "no runs at all", yaml: "on:\n  schedule: { every: 6h, count: 0 }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "trigger-needs-cloud", name: "Slack on This Mac", yaml: "on:\n  slack: { mention: true }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2, column: 3 } },
   { code: "trigger-needs-cloud", name: "a GitHub event only Cloud hears, on This Mac", yaml: "on:\n  github: { event: pull_request.closed, merged: true }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2, column: 20 } },
-  { code: "host-me-cloud", name: "a Me file for Cloud", files: [{ path: ".caveman/local/automations/b.yaml", text: "host: cloud\nsteps:\n  a: { prompt: hi }\n" }], at: { path: ".caveman/local/automations/b.yaml", line: 1, column: 7 } },
-  { code: "webhook-not-served", name: "a webhook in Caveman Code", yaml: "on:\n  webhook: {}\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
+  { code: "host-me-cloud", name: "a Me file for Cloud", files: [{ path: ".ferryman/local/automations/b.yaml", text: "host: cloud\nsteps:\n  a: { prompt: hi }\n" }], at: { path: ".ferryman/local/automations/b.yaml", line: 1, column: 7 } },
+  { code: "webhook-not-served", name: "a webhook in Ferryman Code", yaml: "on:\n  webhook: {}\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "trigger-not-served", name: "a schedule where none are served", target: "ci", env: { ...ENV, servedTriggers: ["manual"] }, yaml: "on:\n  schedule: { every: 6h }\nsteps:\n  a: { prompt: hi }\n", at: { line: 2 } },
   { code: "budget-invalid", name: "zero dollars", yaml: "budget: $0\nsteps:\n  a: { prompt: hi }\n", at: { line: 1 } },
   { code: "budget-invalid", name: "dollars in words", yaml: "budget: 6 dollars\nsteps:\n  a: { prompt: hi }\n", at: { line: 1, column: 9 } },
@@ -122,23 +122,23 @@ const CASES: ReadonlyArray<Case> = [
   { code: "output-needs-trigger", name: "a Linear comment with no Linear trigger", yaml: "host: cloud\nsteps:\n  a: { prompt: hi }\noutputs:\n  linear.comment: a.summary\n", at: { line: 5, column: 3 } },
   { code: "comment-needs-github", name: "a comment with no GitHub trigger", yaml: "steps:\n  a: { prompt: hi }\noutputs:\n  github.comment: a.summary\n", at: { line: 4, column: 3 } },
   { code: "chief-never-news", name: "a routine whose step never decides news", yaml: "steps:\n  look: { run: ./check.sh }\noutputs:\n  chief: { from: look }\n", at: { line: 4, column: 3 } },
-  { code: "agent-name-invalid", name: "a name with a space", files: [agent("x", "name: bad name")], at: { path: ".caveman/agents/x.md", line: 2 } },
-  { code: "agent-unknown-key", name: "a typo in decides", files: [agent("x", "description: X\ndecide: [a]")], at: { path: ".caveman/agents/x.md", line: 3 } },
-  { code: "agent-key-not-applied", name: "secrets", files: [agent("x", "description: X\nsecrets: [SENTRY_TOKEN]")], at: { path: ".caveman/agents/x.md", line: 3 } },
-  { code: "agent-effort-unknown", name: "an effort Caveman does not know", files: [agent("x", "description: X\neffort: ultra")], at: { path: ".caveman/agents/x.md", line: 3, column: 9 } },
-  { code: "agent-role-unknown", name: "an unknown role", files: [agent("x", "role: boss")], at: { path: ".caveman/agents/x.md", line: 2 } },
-  { code: "custom-tool-invalid", name: "a custom tool named like an MCP tool", files: [agent("x", "description: X\ntools:\n  - type: custom\n    name: mcp__orders")], at: { path: ".caveman/agents/x.md", line: 4 } },
-  { code: "agent-computer-invalid", name: "a typo in an agent's computer", files: [agent("x", "description: X\ncomputer: nonee")], at: { path: ".caveman/agents/x.md", line: 3 } },
-  { code: "mcp-server-invalid", name: "an MCP server with neither a command nor a url", files: [agent("x", "description: X\nmcpServers:\n  docs: { type: http }")], at: { path: ".caveman/agents/x.md", line: 4 } },
-  { code: "engine-unknown", name: "claude-code", files: [agent("x", "engine: claude-code")], at: { path: ".caveman/agents/x.md", line: 2, column: 9 } },
-  { code: "decides-invalid", name: "a value with capitals", files: [agent("x", "decides: [Ship, hold]")], at: { path: ".caveman/agents/x.md", line: 2 } },
-  { code: "decides-reserved", name: "failed", files: [agent("x", "decides: [ok, failed]")], at: { path: ".caveman/agents/x.md", line: 2 } },
-  { code: "returns-missing", name: "a schema that is not there", files: [agent("x", "description: X\nreturns: x.schema.json")], at: { path: ".caveman/agents/x.md", line: 3 } },
+  { code: "agent-name-invalid", name: "a name with a space", files: [agent("x", "name: bad name")], at: { path: ".ferryman/agents/x.md", line: 2 } },
+  { code: "agent-unknown-key", name: "a typo in decides", files: [agent("x", "description: X\ndecide: [a]")], at: { path: ".ferryman/agents/x.md", line: 3 } },
+  { code: "agent-key-not-applied", name: "secrets", files: [agent("x", "description: X\nsecrets: [SENTRY_TOKEN]")], at: { path: ".ferryman/agents/x.md", line: 3 } },
+  { code: "agent-effort-unknown", name: "an effort Ferryman does not know", files: [agent("x", "description: X\neffort: ultra")], at: { path: ".ferryman/agents/x.md", line: 3, column: 9 } },
+  { code: "agent-role-unknown", name: "an unknown role", files: [agent("x", "role: boss")], at: { path: ".ferryman/agents/x.md", line: 2 } },
+  { code: "custom-tool-invalid", name: "a custom tool named like an MCP tool", files: [agent("x", "description: X\ntools:\n  - type: custom\n    name: mcp__orders")], at: { path: ".ferryman/agents/x.md", line: 4 } },
+  { code: "agent-computer-invalid", name: "a typo in an agent's computer", files: [agent("x", "description: X\ncomputer: nonee")], at: { path: ".ferryman/agents/x.md", line: 3 } },
+  { code: "mcp-server-invalid", name: "an MCP server with neither a command nor a url", files: [agent("x", "description: X\nmcpServers:\n  docs: { type: http }")], at: { path: ".ferryman/agents/x.md", line: 4 } },
+  { code: "engine-unknown", name: "claude-code", files: [agent("x", "engine: claude-code")], at: { path: ".ferryman/agents/x.md", line: 2, column: 9 } },
+  { code: "decides-invalid", name: "a value with capitals", files: [agent("x", "decides: [Ship, hold]")], at: { path: ".ferryman/agents/x.md", line: 2 } },
+  { code: "decides-reserved", name: "failed", files: [agent("x", "decides: [ok, failed]")], at: { path: ".ferryman/agents/x.md", line: 2 } },
+  { code: "returns-missing", name: "a schema that is not there", files: [agent("x", "description: X\nreturns: x.schema.json")], at: { path: ".ferryman/agents/x.md", line: 3 } },
   {
     code: "returns-invalid",
     name: "a schema with no properties",
-    files: [agent("x", "description: X\nreturns: x.schema.json"), { path: ".caveman/agents/x.schema.json", text: '{"type":"string"}' }],
-    at: { path: ".caveman/agents/x.md", line: 3 },
+    files: [agent("x", "description: X\nreturns: x.schema.json"), { path: ".ferryman/agents/x.schema.json", text: '{"type":"string"}' }],
+    at: { path: ".ferryman/agents/x.md", line: 3 },
   },
 ];
 
@@ -226,7 +226,7 @@ describe("messages people act on", () => {
 
   test("an unknown agent with no close match lists the ones that exist", () => {
     expect(messages({ yaml: "steps:\n  a: { agent: deployer }\n" })[0]).toBe(
-      'No agent "deployer". Add .caveman/agents/deployer.md, or use one of investigator, builder, reviewer, tester or scout.',
+      'No agent "deployer". Add .ferryman/agents/deployer.md, or use one of investigator, builder, reviewer, tester or scout.',
     );
   });
 
@@ -268,10 +268,10 @@ describe("messages people act on", () => {
     expect(found.automations).toEqual([]);
   });
 
-  test("actors: any is allowed in CI, and Me files always run in Caveman Code", () => {
+  test("actors: any is allowed in CI, and Me files always run in Ferryman Code", () => {
     const yaml = "on:\n  github: { event: issues.opened, actors: any }\nsteps:\n  a: { prompt: hi }\n";
     expect(run({ yaml, target: "ci" }).diagnostics).toEqual([]);
-    const me = checkProject({ files: [{ path: ".caveman/local/automations/a.yaml", text: yaml }], agents: BUILTINS, target: "ci" });
+    const me = checkProject({ files: [{ path: ".ferryman/local/automations/a.yaml", text: yaml }], agents: BUILTINS, target: "ci" });
     expect(me.diagnostics.map((d) => d.code)).toEqual(["github-actors-any"]);
   });
 
@@ -296,7 +296,7 @@ describe("messages people act on", () => {
   test("outputs read fields the agent's returns schema declares", () => {
     const files = [
       agent("risk", "description: Rates risk\nreturns: risk.schema.json"),
-      { path: ".caveman/agents/risk.schema.json", text: JSON.stringify({ type: "object", properties: { risk: { type: "string" } } }) },
+      { path: ".ferryman/agents/risk.schema.json", text: JSON.stringify({ type: "object", properties: { risk: { type: "string" } } }) },
     ];
     const ok = "on:\n  github: { event: pull_request.opened }\nsteps:\n  r: { agent: risk }\noutputs:\n  github.comment: r.risk\n";
     expect(run({ yaml: ok, files }).diagnostics).toEqual([]);
@@ -304,7 +304,7 @@ describe("messages people act on", () => {
   });
 
   test("a schema file no agent names is reported, not skipped", () => {
-    const found = run({ files: [{ path: ".caveman/agents/orphan.json", text: "{}" }] }).diagnostics;
+    const found = run({ files: [{ path: ".ferryman/agents/orphan.json", text: "{}" }] }).diagnostics;
     expect(found.map((d) => [d.code, d.message])).toEqual([["file-unrecognized", "No agent names orphan.json in returns, so it is not read."]]);
   });
 
@@ -321,9 +321,9 @@ describe("messages people act on", () => {
 
   test("a loaded automation carries its scope, digest and text", () => {
     const text = "steps:\n  a: { prompt: hi }\n";
-    const result = checkProject({ files: [{ path: ".caveman/local/automations/mine.yaml", text }], agents: [] });
+    const result = checkProject({ files: [{ path: ".ferryman/local/automations/mine.yaml", text }], agents: [] });
     expect(result.automations).toEqual([
-      { name: "mine", scope: "me", path: ".caveman/local/automations/mine.yaml", file: { steps: { a: { prompt: "hi" } } }, digest: expect.stringMatching(/^[0-9a-f]{64}$/), text },
+      { name: "mine", scope: "me", path: ".ferryman/local/automations/mine.yaml", file: { steps: { a: { prompt: "hi" } } }, digest: expect.stringMatching(/^[0-9a-f]{64}$/), text },
     ]);
   });
 });
@@ -357,7 +357,7 @@ describe("YAML mistakes in plain sentences, one per problem (B11)", () => {
   test("unclosed brackets and quotes point at where they open; reserved first characters say to quote", () => {
     expect(syntax("steps:\n  a:\n    prompt: hi\n    checks: [pnpm test\n")).toEqual(["4:13 This [ is never closed; add the ] that ends it."]);
     expect(syntax("steps:\n  a:\n    prompt: don't stop\n    model: \"fast\n")).toEqual(['4:12 This " is never closed; add a closing " where the value ends.']);
-    expect(syntax("steps:\n  a:\n    prompt: @caveman answer\n")).toEqual(['3:13 A value cannot start with @ unless it is quoted; write prompt: "@caveman answer".']);
+    expect(syntax("steps:\n  a:\n    prompt: @ferryman answer\n")).toEqual(['3:13 A value cannot start with @ unless it is quoted; write prompt: "@ferryman answer".']);
     expect(syntax("steps:\n  a:\n    prompt: *bold* text\n")).toEqual(['3:5 This value starts with *, which YAML reads as something else; put the whole value in quotes: prompt: "*bold* text".']);
   });
 
@@ -460,9 +460,9 @@ describe("a file with more problems than a function call takes arguments", () =>
   test("is reported in full, not thrown out of check", () => {
     const lines = 200_000;
     const automation = { path: AUTOMATION, text: `steps:\n  a: { prompt: hi }\n${"#\u200b\n".repeat(lines)}` };
-    const agentFile = { path: ".caveman/agents/x.md", text: `---\ndescription: X\n---\n${"\u200b\n".repeat(lines)}` };
+    const agentFile = { path: ".ferryman/agents/x.md", text: `---\ndescription: X\n---\n${"\u200b\n".repeat(lines)}` };
     // A ] with no [ before it on each line of an agent's frontmatter: one YAML mistake a line.
-    const frontmatter = { path: ".caveman/agents/y.md", text: `---\n${"]\n".repeat(lines)}---\nDo the work.\n` };
+    const frontmatter = { path: ".ferryman/agents/y.md", text: `---\n${"]\n".repeat(lines)}---\nDo the work.\n` };
     for (const [file, code] of [[automation, "hidden-character"], [agentFile, "hidden-character"], [frontmatter, "yaml-syntax"]] as const) {
       expect(new TextEncoder().encode(file.text).length).toBeLessThan(1024 * 1024);
       const { diagnostics } = checkProject({ files: [file], agents: BUILTINS });
@@ -484,7 +484,7 @@ describe("no cascades, nothing hidden, better suggestions (B12)", () => {
     const files = [agent("implementer", "name: implementer bot")];
     expect(found({ yaml: "steps:\n  build: { agent: implementer }\n", files })).toEqual([
       ["agent-name-invalid", 'Agent name "implementer bot" cannot load; use letters, digits, - and _ (at most 64), like code-reviewer.'],
-      ["agent-unknown", 'Agent "implementer" is .caveman/agents/implementer.md, which does not load; fix the problem reported there first.'],
+      ["agent-unknown", 'Agent "implementer" is .ferryman/agents/implementer.md, which does not load; fix the problem reported there first.'],
     ]);
   });
 
@@ -504,12 +504,12 @@ describe("no cascades, nothing hidden, better suggestions (B12)", () => {
     expect(found({ yaml }).map(([code]) => code)).toEqual(["unknown-key", "checks-need-computer", "check-agent-decides"]);
   });
 
-  test("a real GitHub event Caveman does not watch says so, instead of suggesting a different event", () => {
+  test("a real GitHub event Ferryman does not watch says so, instead of suggesting a different event", () => {
     const [[, message]] = found({ yaml: "on:\n  github: { event: pull_request.edited }\nsteps:\n  a: { prompt: hi }\n" }) as [[string, string]];
     expect(message).toBe(
-      '"pull_request.edited" is not watched in Caveman Code yet. Watched events: issues.opened, issues.labeled, pull_request.opened, pull_request.synchronize, issue_comment.created, push, workflow_run.completed, pull_request.labeled, pull_request.closed, check_suite.completed.',
+      '"pull_request.edited" is not watched in Ferryman Code yet. Watched events: issues.opened, issues.labeled, pull_request.opened, pull_request.synchronize, issue_comment.created, push, workflow_run.completed, pull_request.labeled, pull_request.closed, check_suite.completed.',
     );
-    // An event only Caveman Cloud hears is fine there.
+    // An event only Ferryman Cloud hears is fine there.
     expect(found({ yaml: "host: cloud\non:\n  github: { event: pull_request.closed, merged: true }\nsteps:\n  a: { prompt: hi }\n" })).toEqual([]);
     expect(found({ yaml: "on:\n  github: { event: pull_request }\nsteps:\n  a: { prompt: hi }\n" })[0]![1]).toMatch(/^"pull_request" needs an action, like pull_request.opened, pull_request.synchronize, pull_request.labeled or pull_request.closed\./);
   });
@@ -527,7 +527,7 @@ describe("no silent passes (B13, B7)", () => {
   test("an agent file's model is checked like a step's, and a bad one is dropped so the agent still runs", () => {
     const result = run({ files: [agent("x", "description: X\nmodel: sonet")] });
     expect(result.diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
-      ["model-invalid", "error", 'model "sonet" is not a model Caveman knows, so this agent runs on the engine\'s default. Did you mean "sonnet"? Use auto, fast, base, frontier, inherit, haiku, sonnet, opus, a model id like claude-sonnet-5-5, or a pin like anthropic/claude-sonnet-5-5.'],
+      ["model-invalid", "error", 'model "sonet" is not a model Ferryman knows, so this agent runs on the engine\'s default. Did you mean "sonnet"? Use auto, fast, base, frontier, inherit, haiku, sonnet, opus, a model id like claude-sonnet-5-5, or a pin like anthropic/claude-sonnet-5-5.'],
     ]);
     expect(result.agents.find((a) => a.name === "x")?.model).toBeUndefined();
     // Claude-compatible files name bare model ids; a name with a version passes, a bare word does not.
@@ -536,7 +536,7 @@ describe("no silent passes (B13, B7)", () => {
 
   test("an agent's unknown effort warns, and Claude-style capitals still work", () => {
     expect(found({ files: [agent("x", "effort: ultra")] })).toEqual([
-      ["agent-effort-unknown", "warning", 'effort "ultra" is not one Caveman knows, so this agent runs at the engine\'s default effort. Use minimal, low, medium, high, xhigh or max.'],
+      ["agent-effort-unknown", "warning", 'effort "ultra" is not one Ferryman knows, so this agent runs at the engine\'s default effort. Use minimal, low, medium, high, xhigh or max.'],
     ]);
     expect(found({ files: [agent("x", "effort: High")] })).toEqual([]);
   });
@@ -549,7 +549,7 @@ describe("no silent passes (B13, B7)", () => {
   });
 
   test("label with push warns that pushes never fire", () => {
-    expect(found({ yaml: "on:\n  github: { event: [pull_request.opened, push], label: caveman }\nsteps:\n  a: { prompt: hi }\n" })).toEqual([
+    expect(found({ yaml: "on:\n  github: { event: [pull_request.opened, push], label: ferryman }\nsteps:\n  a: { prompt: hi }\n" })).toEqual([
       ["github-label-never-matches", "warning", "With label set, pushes never fire: they carry no label. Remove label, or give push an automation of its own."],
     ]);
   });
@@ -878,6 +878,6 @@ test("the package imports nothing from node, so it runs in the browser", () => {
   for (const name of sources) {
     const text = readFileSync(new URL(`../src/${name}.ts`, import.meta.url), "utf8");
     expect(text, name).not.toMatch(/from "node:|require\(/);
-    expect(text, name).not.toMatch(/from "@caveman-app\//);
+    expect(text, name).not.toMatch(/from "@ferryman-app\//);
   }
 });

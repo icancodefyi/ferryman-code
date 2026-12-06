@@ -122,7 +122,7 @@ async function sidebar() {
     repo: "acme",
     createdAt: now,
     updatedAt: now,
-    engine: { id: "caveman", label: "Caveman" },
+    engine: { id: "ferryman", label: "Ferryman" },
     computer: { kind: "this_mac", label: "This Mac" },
     sessionId: "s1",
     branch: "main",

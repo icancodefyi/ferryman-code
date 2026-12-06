@@ -51,7 +51,7 @@ it("treats stable installs as direct invocations", () => {
   ]) {
     assert.equal(
       formatCliCommand({ subcommand: "serve", entryPath, version: "0.0.31" }),
-      "caveman-runtime serve",
+      "ferryman-runtime serve",
     );
   }
 });
@@ -98,12 +98,12 @@ it("formats serve suggestions to match the launching command", () => {
       entryPath: "/usr/local/lib/node_modules/t3/dist/bin.mjs",
       version: "0.0.31-nightly.20260729",
     }),
-    "caveman-runtime serve",
+    "ferryman-runtime serve",
   );
 });
 
 it.layer(NodeServices.layer)("root CLI commands", (it) => {
-  /** `sudo caveman-runtime browser setup` as this process would render it, with it on PATH or not. */
+  /** `sudo ferryman-runtime browser setup` as this process would render it, with it on PATH or not. */
   const rootCommand = (input: {
     readonly node: string;
     readonly entry: string;
@@ -120,12 +120,12 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       Effect.provideService(HostProcess.Environment, { PATH: input.path ?? "", ...input.env }),
     );
 
-  /** A directory holding an executable `caveman-runtime`, to stand in for one on PATH. */
+  /** A directory holding an executable `ferryman-runtime`, to stand in for one on PATH. */
   const pathWithT3 = Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const bin = yield* fs.makeTempDirectoryScoped();
-    yield* fs.writeFileString(path.join(bin, "caveman-runtime"), "#!/bin/sh\n", { mode: 0o755 });
+    yield* fs.writeFileString(path.join(bin, "ferryman-runtime"), "#!/bin/sh\n", { mode: 0o755 });
     return bin;
   });
 
@@ -146,11 +146,11 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           entry: "/home/theo/.local/lib/node_modules/t3/dist/bin.mjs",
           path: yield* pathWithT3,
         }),
-      ).toBe('sudo env "PATH=$PATH" caveman-runtime browser setup');
+      ).toBe('sudo env "PATH=$PATH" ferryman-runtime browser setup');
     }).pipe(Effect.scoped),
   );
 
-  it.effect("keeps the arguments, so root runs setup on the same Caveman Code home", () =>
+  it.effect("keeps the arguments, so root runs setup on the same Ferryman Code home", () =>
     Effect.gen(function* () {
       const args = ["--base-dir", "/srv/t3 home"];
       expect(
@@ -160,7 +160,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           path: yield* pathWithT3,
           args,
         }),
-      ).toBe(`sudo env "PATH=$PATH" caveman-runtime browser setup --base-dir '/srv/t3 home'`);
+      ).toBe(`sudo env "PATH=$PATH" ferryman-runtime browser setup --base-dir '/srv/t3 home'`);
       expect(
         yield* rootCommand({ node: "/opt/t3/t3", entry: "/opt/t3/t3", executable: true, args }),
       ).toBe("sudo /opt/t3/t3 browser setup --base-dir '/srv/t3 home'");
@@ -178,7 +178,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       const desktop = {
         node: "/tmp/.mount_T3abc/t3code",
         entry: "/tmp/.mount_T3abc/resources/app.asar/apps/server/dist/bin.mjs",
-        env: { CAVEMAN_CODE_CLI_PATH: shim },
+        env: { FERRYMAN_CODE_CLI_PATH: shim },
       };
       // The desktop app's shim, quoted for the shell and run as root as is.
       expect(yield* rootCommand(desktop)).toBe(`sudo '${shim}' browser setup`);
@@ -186,7 +186,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       // and exec bits, which a Windows filesystem cannot stand in for.
       if (process.platform !== "win32") {
         expect(yield* rootCommand({ ...desktop, path: yield* pathWithT3 })).toBe(
-          'sudo env "PATH=$PATH" caveman-runtime browser setup',
+          'sudo env "PATH=$PATH" ferryman-runtime browser setup',
         );
       }
       // A standalone binary names itself.
@@ -199,8 +199,8 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       ).toBe("sudo /opt/t3/t3 browser setup");
       // A stale shim path, then no launcher at all, fall back to plain `t3`.
       expect(
-        yield* rootCommand({ ...desktop, env: { CAVEMAN_CODE_CLI_PATH: path.join(home, "gone") } }),
-      ).toBe('sudo env "PATH=$PATH" caveman-runtime browser setup');
+        yield* rootCommand({ ...desktop, env: { FERRYMAN_CODE_CLI_PATH: path.join(home, "gone") } }),
+      ).toBe('sudo env "PATH=$PATH" ferryman-runtime browser setup');
     }).pipe(Effect.scoped),
   );
 });

@@ -1,4 +1,4 @@
-// Large parts of a chat's copy (Caveman Cloud the spec decision 14, agent-continuity.md AC-08): work in progress too big
+// Large parts of a chat's copy (Ferryman Cloud the spec decision 14, agent-continuity.md AC-08): work in progress too big
 // for one journal segment goes up first as chunks of at most 8 MiB, each under its own sha256, and the boundary segment
 // names them (`wip_ref`). The computer that adopts the chat fetches every chunk and checks each, then the whole, before
 // anything lands; one that does not check refuses the adopt. A Cloud without the route keeps the old refusal (the move
@@ -63,7 +63,7 @@ export async function putBlob(
       await onChunk?.();
       continue;
     }
-    const response = await rawCall(identity, state, "PUT", path(sessionId, sha), { body: chunk, headers: { "x-caveman-lease": lease, "x-caveman-blob-bytes": String(bytes.length) } }, timed);
+    const response = await rawCall(identity, state, "PUT", path(sessionId, sha), { body: chunk, headers: { "x-ferryman-lease": lease, "x-ferryman-blob-bytes": String(bytes.length) } }, timed);
     if (response.ok) {
       await response.body?.cancel().catch(() => undefined);
       await onChunk?.();
@@ -110,7 +110,7 @@ export async function getBlob(identity: Identity, state: LinkState, sessionId: s
   let failed = false;
   const fetchChunk = async (sha: string) => {
     const response = await rawCall(identity, state, "GET", path(sessionId, sha), {}, fetchImpl);
-    if (response.status === 404) throw new BlobUnverified(`a chunk of its work in progress is not with Caveman (${sha.slice(0, 12)})`);
+    if (response.status === 404) throw new BlobUnverified(`a chunk of its work in progress is not with Ferryman (${sha.slice(0, 12)})`);
     if (!response.ok) throw await cloudFailure(response);
     const chunk = Buffer.from(await response.arrayBuffer());
     if (chunk.length > BLOB_CHUNK_BYTES || sha256(chunk) !== sha) throw new BlobUnverified(`a chunk of its work in progress is not what was copied (${sha.slice(0, 12)})`);

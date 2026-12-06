@@ -1,6 +1,6 @@
-// Relay eval: does an agent that takes over an imported chat know what the chat was about? Imports one not-yet-imported
+// Ferryman eval: does an agent that takes over an imported chat know what the chat was about? Imports one not-yet-imported
 // OpenCode session of a project into a new chat, prints its first messages (the truth), switches the chat to Antigravity
-// and asks. The test chat is archived at the end. Needs a running Relay: RT=ws://127.0.0.1:<port>/session/v1 TOK=<token>
+// and asks. The test chat is archived at the end. Needs a running Ferryman: RT=ws://127.0.0.1:<port>/session/v1 TOK=<token>
 // and PROJECT=<folder name, e.g. upscprepnotes.in>. Spends a little Antigravity quota.
 import { connect } from "../../packages/session-protocol/src/client.ts";
 const c: any = connect(process.env.RT!, process.env.TOK!);

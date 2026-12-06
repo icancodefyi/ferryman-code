@@ -18,8 +18,8 @@ test.skipIf(!binary)("real app proxy preserves large Claude and Codex requests b
   });
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
   const stub = `http://127.0.0.1:${(upstream.address() as { port: number }).port}`;
-  fs.writeFileSync(path.join(home, "caveman.yaml"), `providers:\n  anthropic:\n    base_url: ${stub}\n  openai:\n    base_url: ${stub}\n`);
-  const proxy = new AppProxy({ home, env: { HOME: home, PATH: process.env.PATH, CAVEMAN_PROXY_BIN: binary, CAVEMAN_MODE: "compress", CAVE_SSRF_ALLOWLIST: "127.0.0.1" }, recovery: true });
+  fs.writeFileSync(path.join(home, "ferryman.yaml"), `providers:\n  anthropic:\n    base_url: ${stub}\n  openai:\n    base_url: ${stub}\n`);
+  const proxy = new AppProxy({ home, env: { HOME: home, PATH: process.env.PATH, FERRYMAN_PROXY_BIN: binary, FERRYMAN_MODE: "compress", CAVE_SSRF_ALLOWLIST: "127.0.0.1" }, recovery: true });
   try {
     expect(await proxy.ensure(), proxy.why()).toBe("started");
     const log = "original build log line, keep every byte\n".repeat(80_000);

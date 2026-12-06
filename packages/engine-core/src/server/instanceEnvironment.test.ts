@@ -78,21 +78,21 @@ describe("withoutRuntimeEnv", () => {
   it("drops the runtime's own variables but keeps the session MCP endpoint it hands an engine", () => {
     const env = withoutRuntimeEnv({
       PATH: "/bin",
-      CAVEMAN_CODE_AUTH_TOKEN: "runtime-secret",
-      CAVEMAN_RUNTIME_STATE_DIR: "/state",
-      CAVEMAN_CODE_MCP_URL: "http://127.0.0.1:1/mcp",
-      CAVEMAN_CODE_MCP_BEARER_TOKEN: "session-token",
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer session-token",
-      CAVEMAN_CODE_PI_RUNTIME_MODE: "full-access",
+      FERRYMAN_CODE_AUTH_TOKEN: "runtime-secret",
+      FERRYMAN_RUNTIME_STATE_DIR: "/state",
+      FERRYMAN_CODE_MCP_URL: "http://127.0.0.1:1/mcp",
+      FERRYMAN_CODE_MCP_BEARER_TOKEN: "session-token",
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer session-token",
+      FERRYMAN_CODE_PI_RUNTIME_MODE: "full-access",
     });
     expect(env).toMatchObject({
       PATH: "/bin",
-      CAVEMAN_CODE_AUTH_TOKEN: undefined,
-      CAVEMAN_RUNTIME_STATE_DIR: undefined,
-      CAVEMAN_CODE_MCP_URL: "http://127.0.0.1:1/mcp",
-      CAVEMAN_CODE_MCP_BEARER_TOKEN: "session-token",
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer session-token",
-      CAVEMAN_CODE_PI_RUNTIME_MODE: "full-access",
+      FERRYMAN_CODE_AUTH_TOKEN: undefined,
+      FERRYMAN_RUNTIME_STATE_DIR: undefined,
+      FERRYMAN_CODE_MCP_URL: "http://127.0.0.1:1/mcp",
+      FERRYMAN_CODE_MCP_BEARER_TOKEN: "session-token",
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer session-token",
+      FERRYMAN_CODE_PI_RUNTIME_MODE: "full-access",
     });
   });
 });

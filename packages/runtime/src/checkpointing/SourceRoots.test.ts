@@ -33,7 +33,7 @@ const vcsProcess = VcsProcess.layer.pipe(
 const layer = CheckpointStore.layer.pipe(
   Layer.provide(VcsDriverRegistry.layer.pipe(Layer.provide(vcsProcess))),
   Layer.provide(
-    ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "caveman-source-roots-" }),
+    ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-source-roots-" }),
   ),
   Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
@@ -52,7 +52,7 @@ afterAll(() => {
 
 /** A chat folder with a worktree of two repositories, `api` and `web`, each holding one committed file. */
 function chatFolder() {
-  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-source-roots-")));
+  const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-source-roots-")));
   roots.push(base);
   const chat = path.join(base, "chat");
   fs.mkdirSync(chat);
@@ -65,7 +65,7 @@ function chatFolder() {
     fs.writeFileSync(path.join(repo, "readme.md"), `${name}\n`);
     git(repo, "add", ".");
     git(repo, "commit", "-qm", "init");
-    git(repo, "worktree", "add", "-q", "-b", "caveman/chat", path.join(chat, name));
+    git(repo, "worktree", "add", "-q", "-b", "ferryman/chat", path.join(chat, name));
   }
   writeSourceRoot(chat, ["api", "web"]);
   return { base, chat, api: path.join(chat, "api"), web: path.join(chat, "web") };
@@ -75,7 +75,7 @@ const ref = (name: string) =>
 
 describe("a chat folder's manifest", () => {
   test("names its sources, the primary first, and only folders right inside it", () => {
-    const base = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-source-manifest-"));
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-source-manifest-"));
     roots.push(base);
     const chat = path.join(base, "chat");
     fs.mkdirSync(chat);
@@ -238,7 +238,7 @@ describe("a checkpoint of a chat folder", () => {
     expect(fs.existsSync(path.join(web, "new.txt"))).toBe(false);
     // No ref of the restore's own is left behind.
     for (const source of [api, web])
-      expect(git(source, "for-each-ref", "refs/caveman/restore-undo")).toBe("");
+      expect(git(source, "for-each-ref", "refs/ferryman/restore-undo")).toBe("");
 
     await store((s) => s.deleteCheckpointRefs({ cwd: chat, checkpointRefs: [ref("0"), ref("1")] }));
     expect(await store((s) => s.hasCheckpointRef({ cwd: chat, checkpointRef: ref("0") }))).toBe(
@@ -288,7 +288,7 @@ describe("a checkpoint of a chat folder", () => {
     expect(fs.readFileSync(path.join(api, "untracked.txt"), "utf8")).toBe("made since\n");
     expect(fs.readFileSync(path.join(web, "readme.md"), "utf8")).toBe("web\nlater\n");
     for (const source of [api, web])
-      expect(git(source, "for-each-ref", "refs/caveman/restore-undo")).toBe("");
+      expect(git(source, "for-each-ref", "refs/ferryman/restore-undo")).toBe("");
   });
 
   test("a restore one source's checks refuse changes nothing", async () => {
@@ -319,7 +319,7 @@ describe("a checkpoint of a chat folder", () => {
     fs.writeFileSync(path.join(docs, "guide.md"), "guide\n");
     git(docs, "add", ".");
     git(docs, "commit", "-qm", "init");
-    git(docs, "worktree", "add", "-q", "-b", "caveman/chat", path.join(chat, "docs"));
+    git(docs, "worktree", "add", "-q", "-b", "ferryman/chat", path.join(chat, "docs"));
     writeSourceRoot(chat, ["api", "web", "docs"]);
     fs.writeFileSync(path.join(chat, "docs", "guide.md"), "guide\nedited\n");
     fs.writeFileSync(path.join(api, "readme.md"), "api\nedited\n");

@@ -52,7 +52,7 @@ import {
 } from "../../state/runtime.tsx";
 import type { CloudConnection, CloudConnections } from "../../state/sync/model-connections.ts";
 import { EngineAccounts } from "../EngineAccounts.tsx";
-import { CavemanProviders } from "./CavemanProviders.tsx";
+import { FerrymanProviders } from "./FerrymanProviders.tsx";
 import { forgetConnects, TOOK_TOO_LONG } from "./Connections.tsx";
 import { agentStatus } from "./connections-model.ts";
 import { AgentRow } from "./ModelsAndKeys.tsx";
@@ -60,7 +60,7 @@ import { AgentRow } from "./ModelsAndKeys.tsx";
 const DAY = 24 * 3_600_000;
 const soon = (days: number) => new Date(Date.now() + days * DAY - 60_000).toISOString();
 
-/** An account of a runtime that is not signed in to Caveman: it says nothing about where. */
+/** An account of a runtime that is not signed in to Ferryman: it says nothing about where. */
 const plain = (id: string, a: Partial<EngineAccount> = {}): EngineAccount => ({
   id,
   label: "julius@example.com",
@@ -192,7 +192,7 @@ const CONNECTING = `Connecting… approve in the browser on ${here}`;
 const requestOf = (rt: ReturnType<typeof runtime>, method: string) =>
   rt.calls.find((c) => c.method === method)?.params.request_id as string;
 
-test("not signed in to Caveman: the rows say nothing about where, and offer nothing to connect", async () => {
+test("not signed in to Ferryman: the rows say nothing about where, and offer nothing to connect", async () => {
   const engine = claude(
     [plain("claudeAgent:default"), plain("claude-account-1", { active: false, label: "Work" })],
     {},
@@ -798,11 +798,11 @@ test("with no Mac app and no Cloud session on this device: the rows are read-onl
   expect(body.querySelector("input")).toBeNull();
 });
 
-test("the Caveman agent: a key that works in Cloud is a row of its own, and a Cloud computer offers no key field", async () => {
-  const caveman = (
+test("the Ferryman agent: a key that works in Cloud is a row of its own, and a Cloud computer offers no key field", async () => {
+  const ferryman = (
     accounts: ReadonlyArray<EngineAccount>,
     auth: Partial<EngineDescriptor["auth"]> = {},
-  ) => engineOf("caveman", "Caveman", accounts, auth);
+  ) => engineOf("ferryman", "Ferryman", accounts, auth);
   const key = connection(
     "k1",
     { kind: "api_key" },
@@ -810,8 +810,8 @@ test("the Caveman agent: a key that works in Cloud is a row of its own, and a Cl
   );
   const rt = runtime({ "engine.providers": () => ({ providers: [] }) });
   const mac = await show(
-    createElement(CavemanProviders, {
-      engine: caveman([
+    createElement(FerrymanProviders, {
+      engine: ferryman([
         key,
         own("caveman:openai", { label: "OpenAI API key ...4f2a", kind: "api_key" }),
       ]),
@@ -824,7 +824,7 @@ test("the Caveman agent: a key that works in Cloud is a row of its own, and a Cl
   expect(buttons(mac.body)).toEqual(["Anthropic key options", "Remove…", "Manage", "Add"]);
   await page!.unmount();
   const there = await show(
-    createElement(CavemanProviders, { engine: caveman([key], { no_sign_in_here: true }) }),
+    createElement(FerrymanProviders, { engine: ferryman([key], { no_sign_in_here: true }) }),
     rt.value,
     null,
   );
@@ -833,8 +833,8 @@ test("the Caveman agent: a key that works in Cloud is a row of its own, and a Cl
   await page!.unmount();
   // Nothing connected for it there: no card that offers what the computer cannot take.
   const none = await show(
-    createElement(CavemanProviders, {
-      engine: caveman([], { no_sign_in_here: true, state: "signed_out" }),
+    createElement(FerrymanProviders, {
+      engine: ferryman([], { no_sign_in_here: true, state: "signed_out" }),
     }),
     rt.value,
     null,

@@ -1684,7 +1684,7 @@ interface QueueSys {
 
 const TASK = NodeId.make("task:delegated");
 const REQUEST = RuntimeRequestId.make("request:question");
-const PULL_REQUEST = { host: "github.com", repository: "caveman/app", number: 7 } as const;
+const PULL_REQUEST = { host: "github.com", repository: "ferryman/app", number: 7 } as const;
 
 /** The run ends the Orchestrator's end-of-run reaction takes: its subscription's filter, for this thread's own runs. */
 const REACTED = new Set(["completed", "interrupted", "failed", "cancelled", "rolled_back"]);
@@ -1883,7 +1883,7 @@ const seedQueue = (bound: QueueBound) =>
         threadId,
         ...PULL_REQUEST,
         watching: true,
-        link: { url: "https://github.com/caveman/app/pull/7", source: "agent" },
+        link: { url: "https://github.com/ferryman/app/pull/7", source: "agent" },
       });
     }
     for (const { label } of bound.queued) yield* queueMessage(label);

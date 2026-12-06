@@ -1,4 +1,4 @@
-// web_search and web_fetch answer only a thread caller whose credential carries `web` (a Caveman-engine session's),
+// web_search and web_fetch answer only a thread caller whose credential carries `web` (a Ferryman-engine session's),
 // for that caller's own thread, and a refusal reaches the model as the server wrote it.
 import { EnvironmentId, ProviderInstanceId, ThreadId } from "@ferryman/protocol";
 import { describe, expect, it } from "@effect/vitest";
@@ -17,7 +17,7 @@ const THREAD_ID = ThreadId.make("thread-web");
 const invocation = (capabilities: ReadonlyArray<McpInvocationContext.McpCapability>, thread = true): McpInvocationContext.McpInvocationScope => ({
   environmentId: EnvironmentId.make("environment-1"),
   requestNamespace: "provider-session-1",
-  thread: thread ? { threadId: THREAD_ID, providerSessionId: "provider-session-1", providerInstanceId: ProviderInstanceId.make("caveman") } : undefined,
+  thread: thread ? { threadId: THREAD_ID, providerSessionId: "provider-session-1", providerInstanceId: ProviderInstanceId.make("ferryman") } : undefined,
   client: thread ? undefined : { sessionId: "client-1", label: "Outside", access: "full-access" },
   capabilities: new Set(capabilities),
   issuedAt: 1,

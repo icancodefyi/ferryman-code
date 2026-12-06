@@ -1,7 +1,7 @@
 // The fixed text the app adds to every engine request, held to a budget: it is paid on every call of every
-// chat (cached or not), so growth has to be a decision, not drift. Like Caveman Cloud's agent-surface budgets
+// chat (cached or not), so growth has to be a decision, not drift. Like Ferryman Cloud's agent-surface budgets
 //. Raise a budget only with the reason in the commit.
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import { expect, test } from "vitest";
 
@@ -18,12 +18,12 @@ const bytes = (...parts: ReadonlyArray<string>) => parts.reduce((sum, part) => s
  */
 const BUDGET = { "claude-agent": 7_700, codex: 9_500 } as const;
 
-test("Claude Agent's appended system prompt: the runtime's info, the orchestration tools and Caveman's attribution", () => {
-  const appended = bytes(buildRuntimeInstructions({ harness: "Claude Code" }), CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS, CO_AUTHOR_INSTRUCTION);
+test("Claude Agent's appended system prompt: the runtime's info, the orchestration tools and Ferryman's attribution", () => {
+  const appended = bytes(buildRuntimeInstructions({ harness: "Claude Code" }), FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS, CO_AUTHOR_INSTRUCTION);
   expect(appended, `Claude Agent's fixed prompt is ${appended} bytes; budget ${BUDGET["claude-agent"]}`).toBeLessThanOrEqual(BUDGET["claude-agent"]);
 });
 
-test("Codex's turn context, every tool on, and Caveman's attribution", () => {
+test("Codex's turn context, every tool on, and Ferryman's attribution", () => {
   const context = buildCodexAdditionalContext({ model: "gpt-5.4", reasoningEffort: "medium" }, { browser: true, device: true });
   const added = bytes(...Object.values(context).map((entry) => entry.value), CO_AUTHOR_INSTRUCTION);
   expect(added, `Codex's fixed context is ${added} bytes; budget ${BUDGET.codex}`).toBeLessThanOrEqual(BUDGET.codex);

@@ -1,5 +1,5 @@
 {
-  "name": "caveman-automations",
+  "name": "ferryman-automations",
   "version": "1.0.0",
-  "description": "Caveman Code's automations skill: writing, checking and explaining .caveman/ automation files."
+  "description": "Ferryman Code's automations skill: writing, checking and explaining .ferryman/ automation files."
 }

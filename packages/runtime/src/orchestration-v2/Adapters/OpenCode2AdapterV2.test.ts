@@ -49,7 +49,7 @@ import * as ProviderContinuationRequests from "@ferryman/engine-core/server/Prov
 import {
   OPENCODE_2_STILL_STOPPING,
   OPENCODE_PROVIDER,
-  cavemanMcpServerName,
+  ferrymanMcpServerName,
 } from "@ferryman/provider-opencode/testing";
 import { resolveAttachmentPath } from "../../attachmentStore.ts";
 import { openCode2ReplayRuntime } from "./OpenCode2AdapterV2.testkit.ts";
@@ -95,15 +95,15 @@ const durable = { durable: { aggregateID: SESSION, seq: 1, version: 1 } };
 
 const mcpRules = [
   { action: "t3-code-*", resource: "*", effect: "deny" }, // Legacy per-thread servers may survive in a reused process.
-  { action: "caveman-code-*", resource: "*", effect: "deny" },
-  { action: "caveman-code-thread_opencode2-adapter_*", resource: "*", effect: "allow" },
+  { action: "ferryman-code-*", resource: "*", effect: "deny" },
+  { action: "ferryman-code-thread_opencode2-adapter_*", resource: "*", effect: "allow" },
 ];
-const cavemanRules = [{ action: "*", resource: "*", effect: "allow" }, ...mcpRules];
+const ferrymanRules = [{ action: "*", resource: "*", effect: "allow" }, ...mcpRules];
 const TITLE = "Prime check";
 const sessionInfo = (overrides: Record<string, unknown> = {}) => ({
   id: SESSION,
   title: TITLE,
-  permissions: cavemanRules,
+  permissions: ferrymanRules,
   projectID: "global",
   model: { id: "big-pickle", providerID: "opencode", variant: "default" },
   cost: 0,
@@ -185,7 +185,7 @@ const withInstructions = (
         ...entries.slice(0, at),
         out("session.instructions.entry.put", {
           sessionID: SESSION,
-          key: "caveman-code",
+          key: "ferryman-code",
           value: "<any>",
         }),
         reply("session.instructions.entry.put", null),
@@ -463,7 +463,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         out("session.create", {
           location: { directory: WORK },
           model: { providerID: "opencode", id: "big-pickle" },
-          permissions: cavemanRules,
+          permissions: ferrymanRules,
           title: "Check whether 391 is prime",
         }),
         replyData("session.create", sessionInfo({ title: "Check whether 391 is prime" })),
@@ -811,7 +811,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         [
           out("session.instructions.entry.put", {
             sessionID: SESSION,
-            key: "caveman-code",
+            key: "ferryman-code",
             value: "<any>",
           }),
           reply("session.instructions.entry.put", null),
@@ -2514,7 +2514,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         [
           ...backgroundLaunch(CHILD),
           event("session.execution.succeeded", { sessionID: SESSION }),
-          out("session.update", { sessionID: CHILD, permissions: cavemanRules }),
+          out("session.update", { sessionID: CHILD, permissions: ferrymanRules }),
           reply("session.update", null),
           out("session.prompt", { sessionID: SESSION, text: "<any>" }),
           reply("session.prompt", {
@@ -2618,7 +2618,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         [
           ...backgroundLaunch(CHILD),
           event("session.execution.succeeded", { sessionID: SESSION }),
-          out("session.update", { sessionID: CHILD, permissions: cavemanRules }),
+          out("session.update", { sessionID: CHILD, permissions: ferrymanRules }),
           reply("session.update", null),
           out("session.prompt", { sessionID: SESSION, text: "<any>" }),
           reply("session.prompt", {
@@ -2793,7 +2793,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           }),
         ),
         ...noOpenRequests,
-        out("session.update", { sessionID: SESSION, permissions: cavemanRules }),
+        out("session.update", { sessionID: SESSION, permissions: ferrymanRules }),
         reply("session.update", null),
       ]);
       yield* runtime.resumeThread({
@@ -2972,7 +2972,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
       assert.equal(ended?.status, "failed");
       assert.equal(
         ended?.status === "failed" ? ended.failure.message : undefined,
-        "OpenCode is waiting on a request Caveman Code couldn't answer.",
+        "OpenCode is waiting on a request Ferryman Code couldn't answer.",
       );
     }).pipe(Effect.scoped),
   );
@@ -4143,7 +4143,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           browserToolsAvailable: false,
         });
         yield* Effect.addFinalizer(() => mcpSessions.clear(threadId));
-        const server = "caveman-code-thread_opencode2-adapter";
+        const server = "ferryman-code-thread_opencode2-adapter";
         const { runtime, thread } = yield* resumed([
           out("mcp.add", {
             server,
@@ -4232,7 +4232,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         browserToolsAvailable: false,
       });
       yield* Effect.addFinalizer(() => mcpSessions.clear(threadId));
-      const server = "caveman-code-thread_opencode2-adapter";
+      const server = "ferryman-code-thread_opencode2-adapter";
       const add = out("mcp.add", {
         server,
         "location[directory]": WORK,
@@ -4257,7 +4257,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         reply("mcp.add", { status: 500, body: { message: "MCP unavailable" } }),
         out("session.instructions.entry.put", {
           sessionID: SESSION,
-          key: "caveman-code",
+          key: "ferryman-code",
           value: buildRuntimeInstructions({ harness: "OpenCode", model: bigPickle.model }),
         }),
         reply("session.instructions.entry.put", null),
@@ -4278,7 +4278,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
       const child = ThreadId.make(
         "thread:delegated-task:command%3Amcp%3A48bef2bf-6d0e-4f7a-9c3b-2e5d8a1f7c40%3Adelegate-task%3Asubproject-b-round1",
       );
-      const server = "caveman-code-aa73fa1e03099934";
+      const server = "ferryman-code-aa73fa1e03099934";
       const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
       yield* mcpSessions.set({
         environmentId: EnvironmentId.make("environment:opencode2-adapter"),
@@ -4299,7 +4299,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
             permissions: [
               { action: "*", resource: "*", effect: "allow" },
               { action: "t3-code-*", resource: "*", effect: "deny" }, // Legacy per-thread servers may survive in a reused process.
-              { action: "caveman-code-*", resource: "*", effect: "deny" },
+              { action: "ferryman-code-*", resource: "*", effect: "deny" },
               { action: `${server}_*`, resource: "*", effect: "allow" },
             ],
           }),
@@ -4344,12 +4344,12 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         "thread:delegated-task:command%3Amcp%3A48bef2bf-6d0e-4f7a-9c3b-2e5d8a1f7c40%3Adelegate-task%3Around1",
         "thread:delegated-task:command%3Amcp%3A48bef2bf-6d0e-4f7a-9c3b-2e5d8a1f7c40%3Adelegate-task%3Around2",
       ];
-      const names = yield* Effect.forEach(ids, cavemanMcpServerName);
-      for (const name of names) assert.match(name, /^caveman-code-[A-Za-z0-9_-]{1,56}$/);
+      const names = yield* Effect.forEach(ids, ferrymanMcpServerName);
+      for (const name of names) assert.match(name, /^ferryman-code-[A-Za-z0-9_-]{1,56}$/);
       assert.equal(new Set(names).size, ids.length);
-      assert.deepEqual(yield* Effect.forEach(ids, cavemanMcpServerName), names);
-      assert.equal(names[0], "caveman-code-63abb5df2b188bdd");
-      assert.equal(yield* cavemanMcpServerName(threadId), "caveman-code-thread_opencode2-adapter");
+      assert.deepEqual(yield* Effect.forEach(ids, ferrymanMcpServerName), names);
+      assert.equal(names[0], "ferryman-code-63abb5df2b188bdd");
+      assert.equal(yield* ferrymanMcpServerName(threadId), "ferryman-code-thread_opencode2-adapter");
     }).pipe(Effect.provide(NodeCrypto.layer)),
   );
 
@@ -5006,7 +5006,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         out("session.create", {
           location: { directory: custom },
           model: { providerID: "opencode", id: "big-pickle" },
-          permissions: cavemanRules,
+          permissions: ferrymanRules,
         }),
         replyData("session.create", sessionInfo({ location: { directory: custom } })),
         out("session.prompt", { sessionID: SESSION, text: "<any>" }),
@@ -5288,7 +5288,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         ...steerInto(SESSION, "msg_recorded_steer_a"),
         out("session.instructions.entry.put", {
           sessionID: OTHER,
-          key: "caveman-code",
+          key: "ferryman-code",
           value: "<any>",
         }),
         reply("session.instructions.entry.put", null),
@@ -5821,9 +5821,9 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           permissions: [
             { action: "*", resource: "*", effect: "allow" },
             { action: "t3-code-*", resource: "*", effect: "deny" }, // Legacy per-thread servers may survive in a reused process.
-            { action: "caveman-code-*", resource: "*", effect: "deny" },
+            { action: "ferryman-code-*", resource: "*", effect: "deny" },
             {
-              action: "caveman-code-thread_opencode2-adapter_fork_*",
+              action: "ferryman-code-thread_opencode2-adapter_fork_*",
               resource: "*",
               effect: "allow",
             },

@@ -552,7 +552,7 @@ export const layerWithOptions = (
       const prepareMcpSession = (
         threadId: ThreadId,
         providerInstanceId: ProviderInstanceId,
-        /** The engine: the Caveman engine's credential also carries `web` (web_search, web_fetch). */
+        /** The engine: the Ferryman engine's credential also carries `web` (web_search, web_fetch). */
         driver: string,
         projectId?: ProjectId,
       ): Effect.Effect<PreparedMcpCredential> =>

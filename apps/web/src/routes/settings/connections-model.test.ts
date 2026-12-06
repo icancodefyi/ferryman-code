@@ -74,7 +74,7 @@ test("a row says where its plan or key works: everywhere, in Cloud alone, or on 
   expect(whereLabel("cloud")).toBe("Cloud");
   expect(whereLabel("this_mac", "This Mac")).toBe("This Mac only");
   expect(whereLabel("this_mac")).toBe(`${THIS_COMPUTER} only`);
-  // A runtime that is not signed in to Caveman says nothing about where: the row says nothing either.
+  // A runtime that is not signed in to Ferryman says nothing about where: the row says nothing either.
   expect(whereLabel(undefined)).toBeUndefined();
 });
 
@@ -197,7 +197,7 @@ test("when a used-up connection serves again reads as a time today, and with its
 });
 
 test("what the page offers for an engine's plan follows where the runtime stands", () => {
-  // Not signed in to Caveman: nothing is offered, and the page is as it was before connections.
+  // Not signed in to Ferryman: nothing is offered, and the page is as it was before connections.
   expect(
     planOffer(
       engine("claude-agent", [
@@ -236,7 +236,7 @@ test("what the page offers for an engine's plan follows where the runtime stands
   expect(planOffer(engine("codex", [], "manage"))).toBe("manage");
   // Only Claude Agent and Codex have a plan that connects once.
   expect(planOffer(engine("cursor", [], "available"))).toBeUndefined();
-  expect(planOf("caveman")).toBeUndefined();
+  expect(planOf("ferryman")).toBeUndefined();
   expect(planOf("codex")).toMatchObject({
     kind: "chatgpt_plan",
     name: "ChatGPT plan",
@@ -269,7 +269,7 @@ test("an agent's row says one thing, in one colour, with one button: where what 
     tone: "ok",
     action: "use_everywhere",
   });
-  // Not signed in to Caveman, or an agent with no plan to connect: it works here, and no button that would be refused.
+  // Not signed in to Ferryman, or an agent with no plan to connect: it works here, and no button that would be refused.
   expect(status(engine("claude-agent", [own("claudeAgent:default")]))).toEqual({
     text: "This Mac only",
     tone: "ok",
@@ -486,7 +486,7 @@ test("removing a plan everywhere is the one question the page asks; no sentence 
     connectLabel("claude-agent"),
   ]);
   expect(said).not.toContain("Claude Code");
-  expect(said).not.toMatch(/Cloud computer|Caveman Cloud|token sealed|connection/i);
+  expect(said).not.toMatch(/Cloud computer|Ferryman Cloud|token sealed|connection/i);
 });
 
 test("a drag's new order becomes the fewest moves to the top: one for a plan dragged first, else the changed part replayed", () => {
@@ -528,7 +528,7 @@ test("Cloud's answer to a page's own write reads as the engine's accounts, in Cl
         label: "",
         position: 2,
         status: "ready" as const,
-        serves: ["claude-agent", "caveman"],
+        serves: ["claude-agent", "ferryman"],
       },
       {
         id: "c1",
@@ -585,9 +585,9 @@ test("Cloud's answer to a page's own write reads as the engine's accounts, in Cl
       "claude-agent",
     )[0]!.label,
   ).toBe("Work");
-  expect(accountsFromCloud(list, "caveman")[0]!.label).toBe("anthropic");
+  expect(accountsFromCloud(list, "ferryman")[0]!.label).toBe("anthropic");
   // A kind turned off: listed, marked off, and never the one chats run on.
-  const off = accountsFromCloud({ ...list, kinds: { api_key: { on: false } } }, "caveman");
+  const off = accountsFromCloud({ ...list, kinds: { api_key: { on: false } } }, "ferryman");
   expect(off[0]).toMatchObject({
     active: false,
     connection: { kind: "api_key", status: "ready", off: true },
@@ -614,7 +614,7 @@ test("a browser window with no computer behind it lists the two agents a plan co
         label: "",
         position: 1,
         status: "ready" as const,
-        serves: ["claude-agent", "caveman"],
+        serves: ["claude-agent", "ferryman"],
       },
     ],
     kinds: {},

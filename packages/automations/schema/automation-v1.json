@@ -15,7 +15,7 @@
         "this-mac",
         "cloud"
       ],
-      "description": "Where its triggers fire: this-mac (default; Caveman Code on the computer with the repository) or cloud (on Cloud computers)."
+      "description": "Where its triggers fire: this-mac (default; Ferryman Code on the computer with the repository) or cloud (on Cloud computers)."
     },
     "description": {
       "type": "string",
@@ -130,7 +130,7 @@
             },
             "mention": {
               "type": "boolean",
-              "description": "issue_comment.created: only comments that mention @caveman."
+              "description": "issue_comment.created: only comments that mention @ferryman."
             },
             "conclusion": {
               "type": "string",
@@ -254,7 +254,7 @@
               "enum": [
                 true
               ],
-              "description": "A message that mentions @caveman (the only Slack event so far)."
+              "description": "A message that mentions @ferryman (the only Slack event so far)."
             },
             "channels": {
               "type": "array",
@@ -266,7 +266,7 @@
           },
           "additionalProperties": false,
           "title": "Slack trigger",
-          "description": "A Slack message that mentions @caveman (host: cloud)."
+          "description": "A Slack message that mentions @ferryman (host: cloud)."
         },
         "linear": {
           "type": "object",
@@ -297,7 +297,7 @@
           },
           "additionalProperties": false,
           "title": "Linear trigger",
-          "description": "A Linear issue created or labelled, or a comment that mentions @caveman (host: cloud)."
+          "description": "A Linear issue created or labelled, or a comment that mentions @ferryman (host: cloud)."
         },
         "jira": {
           "type": "object",
@@ -393,7 +393,7 @@
         "properties": {
           "agent": {
             "type": "string",
-            "description": "The agent that does this step: .caveman/agents/<name>.md, .claude/agents, ~/.caveman/agents or a built-in."
+            "description": "The agent that does this step: .ferryman/agents/<name>.md, .claude/agents, ~/.ferryman/agents or a built-in."
           },
           "prompt": {
             "type": "string",
@@ -440,7 +440,7 @@
                 "description": "A pinned model: provider/model."
               }
             ],
-            "description": "auto (Caveman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5."
+            "description": "auto (Ferryman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5."
           },
           "effort": {
             "type": "string",
@@ -495,11 +495,11 @@
                           "description": "A pinned model: provider/model."
                         }
                       ],
-                      "description": "auto (Caveman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5."
+                      "description": "auto (Ferryman Auto picks per turn), a class (fast, base, frontier), or a pin like anthropic/claude-sonnet-5-5."
                     },
                     "engine": {
                       "type": "string",
-                      "description": "Another engine for this rung: caveman, claude-agent, codex, or acp:<id>."
+                      "description": "Another engine for this rung: ferryman, claude-agent, codex, or acp:<id>."
                     },
                     "effort": {
                       "type": "string",
@@ -797,6 +797,6 @@
     "steps"
   ],
   "additionalProperties": false,
-  "title": "Caveman automation",
-  "description": "A Caveman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations"
+  "title": "Ferryman automation",
+  "description": "A Ferryman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations"
 }

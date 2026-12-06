@@ -1,8 +1,8 @@
-// `caveman code` runs `<runtime>/node <runtime>/bin.mjs code [attach [session]]`.
+// `ferryman code` runs `<runtime>/node <runtime>/bin.mjs code [attach [session]]`.
 // bin.ts dispatches here before the Effect CLI loads, so this module is plain
 // Node and owns its signals.
 //
-// - `code`: attach to the runtime that owns the Caveman Code home; else, when
+// - `code`: attach to the runtime that owns the Ferryman Code home; else, when
 //   this is the desktop app's bundled runtime and that app shows this home,
 //   open the app (it runs and owns the runtime); else run the runtime in the
 //   foreground until Ctrl-C. Then open a client: the desktop app when it shows
@@ -23,8 +23,8 @@ import { connect } from "@ferryman/session-protocol/client";
 import { killProcessTree } from "@ferryman/shared/processTree";
 import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@ferryman/shared/runtimeDiscovery";
 
-const APP = "Caveman Code.app";
-const USAGE = "usage: caveman code\n       caveman code attach [session]\n       caveman code mcp [--name <label>] [--at-most read|supervised]";
+const APP = "Ferryman Code.app";
+const USAGE = "usage: ferryman code\n       ferryman code attach [session]\n       ferryman code mcp [--name <label>] [--at-most read|supervised]";
 /** SERVER_EXIT_CODE_STATE_DIR_OWNED: another runtime owns the home. */
 const STATE_DIR_OWNED = 78;
 /** How long `attach` waits for a runtime that went away to come back. */
@@ -32,10 +32,10 @@ const GONE_MS = 5_000;
 
 type Out = Pick<NodeJS.WriteStream, "write"> & { readonly isTTY?: boolean };
 
-/** The runtime's home, resolved as resolveBaseDir does: CAVEMAN_CODE_HOME, else ~/.caveman-code. */
+/** The runtime's home, resolved as resolveBaseDir does: FERRYMAN_CODE_HOME, else ~/.ferryman-code. */
 export function codeHome(env: NodeJS.ProcessEnv = process.env): string {
-  const set = env.CAVEMAN_CODE_HOME?.trim();
-  if (!set) return path.join(os.homedir(), ".relay-code");
+  const set = env.FERRYMAN_CODE_HOME?.trim();
+  if (!set) return path.join(os.homedir(), ".ferryman-code");
   return path.resolve(set === "~" ? os.homedir() : set.replace(/^~(?=[/\\])/, os.homedir()));
 }
 
@@ -75,7 +75,7 @@ async function waitLive(home: string, pid: number | undefined, gone: () => boole
 
 export interface DesktopFacts {
   readonly platform: NodeJS.Platform;
-  /** The logged-in user's home (os.userInfo ignores a HOME override): the packaged app runs on <it>/.caveman-code. */
+  /** The logged-in user's home (os.userInfo ignores a HOME override): the packaged app runs on <it>/.ferryman-code. */
   readonly userHome: string;
   readonly installed: ReadonlyArray<string>;
 }
@@ -83,7 +83,7 @@ export interface DesktopFacts {
 const desktopFacts = (): DesktopFacts => ({
   platform: process.platform,
   userHome: os.userInfo().homedir,
-  // Only a Mac has these folders, and only there does `caveman code` open the app (desktopApp).
+  // Only a Mac has these folders, and only there does `ferryman code` open the app (desktopApp).
   installed:
     process.platform === "darwin"
       ? [path.join("/Applications", APP), path.join(os.homedir(), "Applications", APP)].filter((app) => fs.existsSync(app))
@@ -92,7 +92,7 @@ const desktopFacts = (): DesktopFacts => ({
 
 /** The installed desktop app when it would show the runtime of `home`. */
 export function desktopApp(home: string, facts: DesktopFacts = desktopFacts()): string | undefined {
-  if (facts.platform !== "darwin" || home !== path.join(facts.userHome, ".relay-code")) return undefined;
+  if (facts.platform !== "darwin" || home !== path.join(facts.userHome, ".ferryman-code")) return undefined;
   return facts.installed[0];
 }
 
@@ -127,13 +127,13 @@ async function openClient(live: PublishedRuntime, home: string, out: Out, facts:
   const served = await new Promise<boolean>((resolve) =>
     http.get(live.origin, (response) => (response.resume(), resolve(response.statusCode === 200))).on("error", () => resolve(false)),
   );
-  if (!served) out.write("this runtime serves no web client: paste the link into Caveman Code's Connect screen\n");
+  if (!served) out.write("this runtime serves no web client: paste the link into Ferryman Code's Connect screen\n");
 }
 
 async function attached(live: PublishedRuntime, home: string, out: Out, facts: DesktopFacts) {
-  out.write(`attached to the Caveman Code runtime pid ${live.pid} at ${live.url}\n`);
+  out.write(`attached to the Ferryman Code runtime pid ${live.pid} at ${live.url}\n`);
   await openClient(live, home, out, facts);
-  out.write("caveman code attach   follow a session in this terminal\n");
+  out.write("ferryman code attach   follow a session in this terminal\n");
 }
 
 export interface StartOptions {
@@ -150,10 +150,10 @@ export interface StartOptions {
 }
 
 /**
- * Set on the runtime `caveman code` starts on Windows: the server stops once its stdin ends, as it does for the
+ * Set on the runtime `ferryman code` starts on Windows: the server stops once its stdin ends, as it does for the
  * desktop (cli/server.ts), because there is no signal to stop it with.
  */
-export const EXIT_WITH_STDIN_ENV = "CAVEMAN_CODE_EXIT_WITH_STDIN";
+export const EXIT_WITH_STDIN_ENV = "FERRYMAN_CODE_EXIT_WITH_STDIN";
 /**
  * On Windows, how long the runtime has to stop once its stdin ended before its process tree is ended: its finalizers
  * end each engine's tree with taskkill there, which is slower than a signal. A second Ctrl-C does not wait.
@@ -168,7 +168,7 @@ const LAST_OUTPUT_MS = 2_000;
 type Runtime = Pick<ChildProcess, "kill" | "pid" | "stdin" | "exitCode" | "signalCode">;
 
 /**
- * How `caveman code` stops the runtime it started. Off Windows, with the signal it was sent. Windows has no signal
+ * How `ferryman code` stops the runtime it started. Off Windows, with the signal it was sent. Windows has no signal
  * to send (child.kill there is TerminateProcess, which runs none of the runtime's finalizers and orphans its
  * engines, ptys and proxies): the end of its stdin instead, which stops it as SIGTERM would (EXIT_WITH_STDIN_ENV).
  * Asked again, or once it has not stopped within STOP_GRACE_MS, its process tree goes (taskkill /T /F).
@@ -187,7 +187,7 @@ export function runtimeStopper(child: Runtime, platform: NodeJS.Platform = proce
 }
 
 /**
- * A terminal's Ctrl-C reaches both of us; `caveman code` stops the runtime with it (and with SIGTERM and SIGHUP).
+ * A terminal's Ctrl-C reaches both of us; `ferryman code` stops the runtime with it (and with SIGTERM and SIGHUP).
  * On Windows what Node emits for Ctrl-C, Ctrl-Break and the console window closing. Returns the listeners' removal.
  */
 export function relaySignals(
@@ -234,7 +234,7 @@ export async function start(options: StartOptions): Promise<number> {
     openApp(app);
     const live = await waitLive(home, undefined, () => false);
     if (live !== undefined) return attached(live, home, out, facts).then(() => 0);
-    err.write(`caveman code: ${app} did not start its runtime; see Help > Show Logs in the app\n`);
+    err.write(`ferryman code: ${app} did not start its runtime; see Help > Show Logs in the app\n`);
     return 1;
   }
   // A contained plugin can signal same-user processes: SIGUSR1 must not open an inspector here.
@@ -278,10 +278,10 @@ export async function start(options: StartOptions): Promise<number> {
     await within(closed, LAST_OUTPUT_MS).catch(() => undefined);
     for (const flush of unfinished) flush();
     const why = exit?.error ?? (exit?.signal ? `signal ${exit.signal}` : `exit ${exit?.code}`);
-    err.write(`caveman code: the runtime ${what} (${why})${tail.length ? `:\n${tail.join("\n")}` : ""}\n`);
+    err.write(`ferryman code: the runtime ${what} (${why})${tail.length ? `:\n${tail.join("\n")}` : ""}\n`);
   };
   const stopper = runtimeStopper(child);
-  // Set once `caveman code` stops the runtime (a relayed signal, the end of its input): any other exit is reported.
+  // Set once `ferryman code` stops the runtime (a relayed signal, the end of its input): any other exit is reported.
   let asked = false;
   const stop = (signal: NodeJS.Signals) => ((asked = true), stopper(signal));
   const unrelay = relaySignals(stop);
@@ -311,9 +311,9 @@ export async function start(options: StartOptions): Promise<number> {
       await report("did not start");
       return 1;
     }
-    out.write(`started the Caveman Code runtime pid ${live.pid} at ${live.url}\n`);
+    out.write(`started the Ferryman Code runtime pid ${live.pid} at ${live.url}\n`);
     await openClient(live, home, out, facts);
-    out.write("caveman code attach   follow a session in this terminal · Ctrl-C stops the runtime\n");
+    out.write("ferryman code attach   follow a session in this terminal · Ctrl-C stops the runtime\n");
     await exited;
     if (!asked) await report("stopped unexpectedly");
     return exit?.code ?? 0;
@@ -359,7 +359,7 @@ export function renderer(write: (text: string) => void): (event: SessionEvent) =
         return event.payload.status === "completed" ? undefined : line(`  ${event.payload.status}${event.payload.error ? `: ${event.payload.error}` : ""}`);
       case "ask.user":
         return line(
-          `? ${event.payload.kind === "approval" ? event.payload.title : event.payload.kind === "secret" ? `The agent needs ${event.payload.name}: ${event.payload.reason}` : event.payload.kind === "tool" ? `The agent called ${event.payload.name} and waits for its result` : event.payload.questions.map((q) => q.prompt).join(" / ")} (answer in Caveman Code)`,
+          `? ${event.payload.kind === "approval" ? event.payload.title : event.payload.kind === "secret" ? `The agent needs ${event.payload.name}: ${event.payload.reason}` : event.payload.kind === "tool" ? `The agent called ${event.payload.name} and waits for its result` : event.payload.questions.map((q) => q.prompt).join(" / ")} (answer in Ferryman Code)`,
         );
       case "turn.done":
         return event.payload.status === "completed" ? undefined : line(`turn ${event.payload.status}${event.payload.error ? `: ${event.payload.error}` : ""}`);
@@ -386,7 +386,7 @@ export async function attach(options: AttachOptions): Promise<number> {
   const err = options.err ?? process.stderr;
   const live = await liveRuntime(home);
   if (live === undefined) {
-    err.write("caveman code attach: no Caveman Code runtime is running; start one with `caveman code`\n");
+    err.write("ferryman code attach: no Ferryman Code runtime is running; start one with `ferryman code`\n");
     return 1;
   }
   let failure: string | undefined;
@@ -402,8 +402,8 @@ export async function attach(options: AttachOptions): Promise<number> {
   /** What the home says while the link is down: a runtime at another address, or none for GONE_MS. */
   const checkRuntime = () => {
     const now = discoverRuntime(home);
-    if (now !== undefined && now.url !== live.url) fail(`the Caveman Code runtime restarted at ${now.url}; run caveman code attach again`);
-    else if (now === undefined && Date.now() - (goneSince ??= Date.now()) > GONE_MS) fail("the Caveman Code runtime stopped");
+    if (now !== undefined && now.url !== live.url) fail(`the Ferryman Code runtime restarted at ${now.url}; run ferryman code attach again`);
+    else if (now === undefined && Date.now() - (goneSince ??= Date.now()) > GONE_MS) fail("the Ferryman Code runtime stopped");
     else if (now !== undefined) goneSince = undefined;
   };
   // Checked on its own clock while the link is down: reconnects back off (and a connect to a closed port can hang
@@ -419,7 +419,7 @@ export async function attach(options: AttachOptions): Promise<number> {
       goneSince = undefined;
       stopWatching();
     } else if (state === "unauthorized") {
-      fail("the Caveman Code runtime no longer accepts this connection's token");
+      fail("the Ferryman Code runtime no longer accepts this connection's token");
     } else if (state === "connecting" && opened) {
       checkRuntime();
       watching ??= setInterval(checkRuntime, 500);
@@ -437,7 +437,7 @@ export async function attach(options: AttachOptions): Promise<number> {
       ? workspaces.find((w) => w.session_id === wanted || w.id === wanted)
       : [...workspaces].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
     if (workspace === undefined) {
-      err.write(wanted ? `caveman code attach: no session ${wanted}\n` : "caveman code attach: no sessions yet; start one in Caveman Code\n");
+      err.write(wanted ? `ferryman code attach: no session ${wanted}\n` : "ferryman code attach: no sessions yet; start one in Ferryman Code\n");
       return 1;
     }
     out.write(`${printable(`${workspace.title} · ${workspace.engine} · ${workspace.branch}`)} · session ${workspace.session_id}\n`);
@@ -474,7 +474,7 @@ export async function attach(options: AttachOptions): Promise<number> {
           .call("turn.submit", { request_id: randomUUID(), session_id: workspace.session_id, kind: "followup", input: { text } })
           .then(
             ({ turn_id }) => void (done.has(turn_id) || pending.add(turn_id)),
-            (error: Error) => void err.write(`caveman code attach: ${error.message}\n`),
+            (error: Error) => void err.write(`ferryman code attach: ${error.message}\n`),
           ),
       );
     });
@@ -482,13 +482,13 @@ export async function attach(options: AttachOptions): Promise<number> {
     await left;
     input.close();
     if (failure !== undefined) {
-      err.write(`caveman code attach: ${failure}\n`);
+      err.write(`ferryman code attach: ${failure}\n`);
       return 1;
     }
     await within(subscription.detach(), 2_000).catch(() => undefined);
     return 0;
   } catch (error) {
-    err.write(`caveman code attach: ${failure ?? (error instanceof Error ? error.message : String(error))}\n`);
+    err.write(`ferryman code attach: ${failure ?? (error instanceof Error ? error.message : String(error))}\n`);
     return 1;
   } finally {
     stopWatching();
@@ -500,13 +500,13 @@ export async function attach(options: AttachOptions): Promise<number> {
 /** `bin.mjs code ...`, from bin.ts. */
 export async function runCodeCommand(argv: ReadonlyArray<string>): Promise<void> {
   if (argv[0] === "mcp") {
-    // `caveman-code mcp`: the stdio MCP server outside agents run (cli/mcp.ts), loaded only for it. Its stdout is MCP's.
+    // `ferryman-code mcp`: the stdio MCP server outside agents run (cli/mcp.ts), loaded only for it. Its stdout is MCP's.
     const { runMcpCommand } = await import("./mcp.ts");
     return runMcpCommand(argv.slice(1));
   }
   const home = codeHome();
   let code: number;
-  // The real path: a `caveman-code` bin link must not start the runtime as `caveman code` again.
+  // The real path: a `ferryman-code` bin link must not start the runtime as `ferryman code` again.
   if (argv.length === 0) code = await start({ home, entry: fs.realpathSync(path.resolve(process.argv[1] ?? "")) });
   else if (argv[0] === "attach" && argv.length <= 2 && !argv[1]?.startsWith("-")) code = await attach({ home, session: argv[1] });
   else if (argv[0] === "--help" || argv[0] === "-h" || argv[0] === "help") (process.stdout.write(`${USAGE}\n`), (code = 0));

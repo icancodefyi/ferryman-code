@@ -304,7 +304,7 @@ describe("AzureDevOpsCli.layer", () => {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const bodyFile = path.join(
-        yield* fileSystem.makeTempDirectoryScoped({ prefix: "caveman-code-azure-devops-cli-" }),
+        yield* fileSystem.makeTempDirectoryScoped({ prefix: "ferryman-code-azure-devops-cli-" }),
         "body.md",
       );
       yield* fileSystem.writeFileString(bodyFile, "Generated body");

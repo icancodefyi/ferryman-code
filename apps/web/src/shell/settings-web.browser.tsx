@@ -1,4 +1,4 @@
-// Settings in a browser window Caveman Cloud serves, through the production route: what it lists and opens on with no
+// Settings in a browser window Ferryman Cloud serves, through the production route: what it lists and opens on with no
 // computer behind it (signed in, every place asleep), where each page reads Cloud itself, and whose a computer's pages
 // are while the window uses one. No runtime and no Cloud: the window's own state is a fixture, and a fixture Cloud
 // answers what the pages ask of it. It checks what it draws, and prints PASS or what is missing.
@@ -70,7 +70,7 @@ const ANTHROPIC_KEY: CloudConnection = {
   label: "Anthropic key",
   position: 1,
   status: "ready",
-  serves: ["claude-agent", "caveman"],
+  serves: ["claude-agent", "ferryman"],
 };
 /** A computer's pages, by their names in the list: none of them shows with no computer behind the window. */
 const A_COMPUTERS = [
@@ -86,8 +86,8 @@ const A_COMPUTERS = [
 const NEVER = [
   "This Mac",
   "this Mac",
-  "Not signed in to Caveman",
-  "Sign in to Caveman",
+  "Not signed in to Ferryman",
+  "Sign in to Ferryman",
   "Add local subscriptions",
   "New chats start on",
   "Loading…",
@@ -123,7 +123,7 @@ const CASES: Record<string, Case> = {
     path: "/settings/account",
     lands: "/settings/account",
     says: ["ada@analytical.test", "Owner", "Pro"],
-    never: [...NEVER, "Not signed in", "Sign out", "Held by Caveman"],
+    never: [...NEVER, "Not signed in", "Sign out", "Held by Ferryman"],
   },
   // Plan: each limit's percent and reset, Cloud's share, the plans on sale; credits are one button away.
   plan: {
@@ -138,7 +138,7 @@ const CASES: Record<string, Case> = {
     connections: [CLAUDE_PLAN, ANTHROPIC_KEY],
     lands: "/settings/models",
     says: ["Claude Agent", "Everywhere", "Codex", "Not signed in · connect from the desktop app"],
-    never: [...NEVER, "Sign in", "Set up", "Use everywhere", "Caveman"],
+    never: [...NEVER, "Sign in", "Set up", "Use everywhere", "Ferryman"],
   },
   // The agent's row opened: its plans and keys in the order they are tried, each with its one menu.
   "models-open": {

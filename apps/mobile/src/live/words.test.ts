@@ -81,7 +81,7 @@ const chat = (patch: Partial<CloudChat> = {}): CloudChat => ({
   title: "Fix the relay test",
   engine: "claude-agent",
   repo: "acme/relay",
-  branch: "caveman/fix-the-relay-test",
+  branch: "ferryman/fix-the-relay-test",
   status: "idle",
   last_activity_at: ago(HOUR),
   calls: [],
@@ -193,13 +193,13 @@ describe("a place's one state", () => {
         box({
           online: false,
           row: row("running", "failed", {
-            observed_reason: "image pull failed: ghcr.io/caveman/computer:9f3 not found",
+            observed_reason: "image pull failed: ghcr.io/ferryman/computer:9f3 not found",
           }),
         }),
       ),
     ).toEqual({
       is: "failed",
-      detail: "image pull failed: ghcr.io/caveman/computer:9f3 not found",
+      detail: "image pull failed: ghcr.io/ferryman/computer:9f3 not found",
     });
     expect(
       placeOf(
@@ -311,27 +311,27 @@ describe("why a chat stays where it is, by the code Cloud lists for it", () => {
       several_repositories: "This chat works in several repositories.",
       kind: "Chiefs and agents stay on your Mac.",
       not_on_github: "Cloud needs this project on GitHub.",
-      not_signed_in: "Sign in to Caveman on your Mac (Settings > Account).",
+      not_signed_in: "Sign in to Ferryman on your Mac (Settings > Account).",
       not_chosen: KEEP_GOING,
       lid_off: KEEP_GOING,
       cloud_off: "Cloud is off. Ask your admin.",
-      caveman_not_on_cloud: "Caveman chats don't run in Cloud yet.",
+      caveman_not_on_cloud: "Ferryman chats don't run in Cloud yet.",
       unpaid: "Your plan is used up.",
       no_plan: "Connect Claude on your Mac (Settings > Models & keys).",
       not_saved: "Not saved yet. It can run in Cloud after its next turn.",
-      save_failing: "Its last save didn't reach Caveman. Your Mac tries again.",
+      save_failing: "Its last save didn't reach Ferryman. Your Mac tries again.",
       changes_not_saved: "Your Mac is saving its changes again.",
       too_big: "Its uncommitted files are too large. Commit and push them on your Mac.",
       too_many_files: "Its uncommitted files are too large. Commit and push them on your Mac.",
       other: "This chat can't run in Cloud yet.",
-      repo_unverified: "Caveman can't read this repository. Connect GitHub on your Mac (Settings).",
+      repo_unverified: "Ferryman can't read this repository. Connect GitHub on your Mac (Settings).",
       cloud_full: "Cloud is full.",
     });
     expect(KEEP_GOING).toBe("Choose Keep chats going in Cloud on your Mac (Settings > Computers).");
     expect(staysWords("no_plan", { engine: "codex" })).toBe(
       "Connect ChatGPT on your Mac (Settings > Models & keys).",
     );
-    expect(staysWords("no_plan", { engine: "caveman" })).toBe(
+    expect(staysWords("no_plan", { engine: "ferryman" })).toBe(
       "Connect its plan on your Mac (Settings > Models & keys).",
     );
   });
@@ -366,18 +366,18 @@ describe("why a chat stays where it is, by the code Cloud lists for it", () => {
     };
     expect(said("no_plan")).toBe("Pauses · Claude isn't connected");
     expect(said("no_plan", "codex")).toBe("Pauses · ChatGPT isn't connected");
-    expect(said("no_plan", "caveman")).toBe("Pauses · its plan isn't connected");
+    expect(said("no_plan", "ferryman")).toBe("Pauses · its plan isn't connected");
     expect(said("unpaid")).toBe("Pauses · plan used up");
     expect(said("folder")).toBe("Stays on Studio · folder project");
     expect(said("not_on_github")).toBe("Stays on Studio · repository isn't on GitHub");
     expect(said("several_repositories")).toBe("Stays on Studio · works in several repositories");
     expect(said("agent")).toBe("Stays on Studio · this agent runs only on a Mac");
     expect(said("kind")).toBe("Stays on Studio · Chiefs and agents stay on their Mac");
-    expect(said("not_signed_in")).toBe("Pauses · not signed in to Caveman");
+    expect(said("not_signed_in")).toBe("Pauses · not signed in to Ferryman");
     expect(said("cloud_off")).toBe("Pauses · Cloud turned off by your admin");
-    expect(said("caveman_not_on_cloud")).toBe("Pauses · Caveman agent isn't in Cloud yet");
+    expect(said("caveman_not_on_cloud")).toBe("Pauses · Ferryman agent isn't in Cloud yet");
     expect(said("not_saved")).toBe("Pauses · saves after its next turn");
-    expect(said("save_failing")).toBe("Pauses · its last save didn't reach Caveman");
+    expect(said("save_failing")).toBe("Pauses · its last save didn't reach Ferryman");
     expect(said("changes_not_saved")).toBe("Pauses · saving its changes again");
     expect(said("too_big")).toBe("Pauses · uncommitted files too large");
     expect(said("too_many_files")).toBe("Pauses · uncommitted files too large");
@@ -431,7 +431,7 @@ describe("a message that waits, under it, in one line", () => {
     expect(kept("not_saved")).toBe("Saves after its next turn. Sends when Studio wakes.");
     expect(kept("too_big")).toBe("Uncommitted files too large. Sends when Studio wakes.");
     expect(kept("repo_unverified")).toBe(
-      "Caveman can't read its repository. Sends when Studio wakes.",
+      "Ferryman can't read its repository. Sends when Studio wakes.",
     );
     // Never Cloud's own sentence, which is written for a log.
     expect(kept("folder")).not.toContain("laptop");
@@ -521,12 +521,12 @@ describe("the open chat's one line about where it runs", () => {
       note({
         place: {
           is: "failed",
-          detail: "image pull failed: ghcr.io/caveman/computer:9f3 not found",
+          detail: "image pull failed: ghcr.io/ferryman/computer:9f3 not found",
         },
       }),
     ).toEqual({
       words: "Cloud couldn't start. Trying again.",
-      detail: "image pull failed: ghcr.io/caveman/computer:9f3 not found",
+      detail: "image pull failed: ghcr.io/ferryman/computer:9f3 not found",
     });
   });
 
@@ -599,7 +599,7 @@ describe("the open chat's one line about where it runs", () => {
     ).toBe("This chat can't run in Cloud yet.");
   });
 
-  it("says a move Caveman refused in one line, with Caveman's own reason and fix a tap away", () => {
+  it("says a move Ferryman refused in one line, with Ferryman's own reason and fix a tap away", () => {
     const why =
       "Connect Claude on your Mac (Settings > Models & keys). It then works in Cloud too.";
     expect(note({ where: onMac, place: { is: "asleep" }, refused: why })).toEqual({
@@ -657,7 +657,7 @@ describe("a chat that did not start", () => {
 
   it("says Cloud's own refusals and the phone's own sentences as they are", () => {
     const used =
-      "You have used this month's Cloud computer time. It comes back on Dec 1, or add credits in Caveman.";
+      "You have used this month's Cloud computer time. It comes back on Dec 1, or add credits in Ferryman.";
     expect(startWords(new CloudError(402, used), cloud)).toBe(used);
     expect(
       startWords(
@@ -668,8 +668,8 @@ describe("a chat that did not start", () => {
     expect(startWords(new Error("Allow this phone on Studio (Settings > General)."), studio)).toBe(
       "Allow this phone on Studio (Settings > General).",
     );
-    expect(startWords(protocol("Caveman is not installed on this computer."), studio)).toBe(
-      "Caveman is not installed on this computer.",
+    expect(startWords(protocol("Ferryman is not installed on this computer."), studio)).toBe(
+      "Ferryman is not installed on this computer.",
     );
   });
 
@@ -759,24 +759,24 @@ describe("something that could not be done", () => {
   });
 
   it("never says a status, a token or which of our parts failed", () => {
-    expect(problemWords(new CloudError(402, "Caveman answered 402."), "sign-in")).toBe(
+    expect(problemWords(new CloudError(402, "Ferryman answered 402."), "sign-in")).toBe(
       "Couldn't sign in. Try again.",
     );
     expect(
-      problemWords(new CloudError(502, "Caveman minted no token for this phone."), "sign-in"),
+      problemWords(new CloudError(502, "Ferryman minted no token for this phone."), "sign-in"),
     ).toBe("Couldn't sign in. Try again.");
     expect(
-      problemWords(new CloudError(502, "Caveman sent an approve page on another site."), "sign-in"),
+      problemWords(new CloudError(502, "Ferryman sent an approve page on another site."), "sign-in"),
     ).toBe("Couldn't sign in. Try again.");
     // A start is tried again by itself before it says so (start.ts): what is left no longer says it is trying.
     expect(
-      problemWords(new CloudError(502, "Caveman made no Cloud computer for this chat."), "start"),
+      problemWords(new CloudError(502, "Ferryman made no Cloud computer for this chat."), "start"),
     ).toBe("Cloud couldn't start.");
     expect(problemWords(new TypeError("Network request failed"), "start")).toBe(
-      "Can't reach Caveman.",
+      "Can't reach Ferryman.",
     );
-    expect(problemWords(new CloudError(503, "Caveman is not reachable right now."))).toBe(
-      "Can't reach Caveman. Trying again.",
+    expect(problemWords(new CloudError(503, "Ferryman is not reachable right now."))).toBe(
+      "Can't reach Ferryman. Trying again.",
     );
     expect(problemWords(new TypeError("Network request failed"), "sign-in")).toBe(
       "Couldn't sign in. Try again.",
@@ -784,12 +784,12 @@ describe("something that could not be done", () => {
   });
 
   it("says where to go for what the person must do themselves", () => {
-    expect(problemWords(new SignedOut())).toBe("Sign in to Caveman again (Settings > Account).");
+    expect(problemWords(new SignedOut())).toBe("Sign in to Ferryman again (Settings > Account).");
     expect(
       problemWords(
         new CloudError(
           403,
-          "This Caveman server does not allow device sign-in.",
+          "This Ferryman server does not allow device sign-in.",
           "cave_device_login_disabled",
         ),
         "sign-in",
@@ -799,7 +799,7 @@ describe("something that could not be done", () => {
       problemWords(
         new CloudError(
           403,
-          "This Caveman server does not start Cloud chats from a phone yet. Start it on your Mac.",
+          "This Ferryman server does not start Cloud chats from a phone yet. Start it on your Mac.",
           "cave_agent_operation_forbidden",
         ),
         "start",

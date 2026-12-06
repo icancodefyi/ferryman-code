@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Plan and apply Supabase schema changes as migrations, check row-level security and advisors, and read logs when something fails.",
   "author": {
-    "name": "Caveman",
+    "name": "Ferryman",
     "url": "https://caveman.so"
   },
   "homepage": "https://supabase.com/",

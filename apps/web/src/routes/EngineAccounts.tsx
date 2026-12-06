@@ -55,8 +55,8 @@ type Steps = {
 /**
  * Settings -> Models & keys: one engine's accounts. A key is typed once into a
  * password field, cleared on submit, and never shown again: the runtime
- * answers with labels only ("OpenAI API key ...4f2a"). The Caveman engine's
- * keys are added on its own card (CavemanProviders).
+ * answers with labels only ("OpenAI API key ...4f2a"). The Ferryman engine's
+ * keys are added on its own card (FerrymanProviders).
  * `rows`: Settings rows under an agent's row in Models & keys, which carries
  * its status line.
  *
@@ -156,7 +156,7 @@ export function EngineAccounts({
     return (
       <>
         {engine.auth.accounts.length === 0 && writes.connections.length === 0 && offer === undefined && here && !login ? (
-          <SettingRow label="No account yet" description={id === "caveman" ? "Add a key or sign in below." : undefined} />
+          <SettingRow label="No account yet" description={id === "ferryman" ? "Add a key or sign in below." : undefined} />
         ) : null}
         <ConnectionRows
           engine={engine}
@@ -175,7 +175,7 @@ export function EngineAccounts({
           const extra = [a.active && ownMany && switchable ? "Active" : undefined, many ? usageText(a) : undefined].filter(Boolean).join(" · ");
           // What can be done to this login, in one menu: nothing that would be refused is listed.
           const first = switchable && ownMany && !a.active && !onConnection && here;
-          const removable = here && (id === "caveman" || harness || (id === "codex" && a.kind === "api_key") || extraLogin(id, a));
+          const removable = here && (id === "ferryman" || harness || (id === "codex" && a.kind === "api_key") || extraLogin(id, a));
           const switches = here && id === "claude-agent" && a.id === CLAUDE_OWN;
           const adds = here && login && a.kind !== "api_key";
           return (
@@ -282,7 +282,7 @@ export function EngineAccounts({
                 Use first
               </Button>
             ) : null}
-            {here && (id === "caveman" || harness || (id === "codex" && a.kind === "api_key") || extraLogin(id, a)) ? (
+            {here && (id === "ferryman" || harness || (id === "codex" && a.kind === "api_key") || extraLogin(id, a)) ? (
               <Button size="sm" variant="ghost" disabled={busy} aria-label={`Remove ${a.label}`} onClick={() => void run((c) => c.call("engine.account.remove", { request_id: requestId(), engine: id, account_id: a.id }))}>
                 Remove
               </Button>
@@ -291,8 +291,8 @@ export function EngineAccounts({
         </div>
       ))}
       {engine.auth.message && !missing && !(form && harness) ? (
-        // The Caveman engine's keys are added on its own card, which this page does not have: its line keeps the pointer.
-        <span className="block text-[12.5px] text-muted-foreground">{setupHereMessage(engine.auth.message, id !== "caveman")}</span>
+        // The Ferryman engine's keys are added on its own card, which this page does not have: its line keeps the pointer.
+        <span className="block text-[12.5px] text-muted-foreground">{setupHereMessage(engine.auth.message, id !== "ferryman")}</span>
       ) : null}
       {missing ? <InstallHelp engine={id as "claude-agent" | "codex"} rescan={rescan} onChecked={setChecked} /> : null}
       {!here ? null : id === "codex" ? (
@@ -373,7 +373,7 @@ export function ChatGptLoginSwitch({ engine, row = false }: { engine: EngineDesc
         <span className="text-[12.5px] leading-[18px]">
           <span className="block text-foreground">Use my ChatGPT sign-in</span>
           <span className="block text-muted-foreground">
-            Codex runs on your own <code className="font-mono">codex login</code> and your plan's limits. Relay never stores or reads the token; it only passes through on the way to OpenAI. Caveman signs in to ChatGPT separately.
+            Codex runs on your own <code className="font-mono">codex login</code> and your plan's limits. Ferryman never stores or reads the token; it only passes through on the way to OpenAI. Ferryman signs in to ChatGPT separately.
           </span>
         </span>
       </label>
@@ -848,15 +848,15 @@ function ClaudeSignIn(props: { engine: EngineDescriptor; busy: boolean; run: (ac
 }
 
 /**
- * Relay: what connecting Antigravity means, in Google's own terms (antigravity.google/terms, clause 6 and the FAQ).
- * Relay runs your own unmodified `agy` over ACP with the login agy keeps; it never reads that login's tokens.
+ * Ferryman: what connecting Antigravity means, in Google's own terms (antigravity.google/terms, clause 6 and the FAQ).
+ * Ferryman runs your own unmodified `agy` over ACP with the login agy keeps; it never reads that login's tokens.
  */
 function AntigravityNotice() {
   return (
     <p className="text-[12px] leading-[18px] text-muted-foreground">
-      Relay runs your own Antigravity CLI (<code className="font-mono text-[11.5px]">agy acp</code>) on the Google login it already keeps, as
-      Google&apos;s terms allow; Relay never sees that login. Google uses your Antigravity chats to improve its products, and only Gemini models
-      are offered to apps like Relay.{" "}
+      Ferryman runs your own Antigravity CLI (<code className="font-mono text-[11.5px]">agy acp</code>) on the Google login it already keeps, as
+      Google&apos;s terms allow; Ferryman never sees that login. Google uses your Antigravity chats to improve its products, and only Gemini models
+      are offered to apps like Ferryman.{" "}
       <a href="https://antigravity.google/terms" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
         Antigravity terms
       </a>

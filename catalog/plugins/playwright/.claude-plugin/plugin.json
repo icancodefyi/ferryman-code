@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Open the app in a real browser, click through it, read the page and console, and confirm a UI change works before you call it done.",
   "author": {
-    "name": "Caveman",
+    "name": "Ferryman",
     "url": "https://caveman.so"
   },
   "homepage": "https://playwright.dev/",

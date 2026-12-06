@@ -161,7 +161,7 @@ export function ChiefSheet({
             </div>
           </div>
         ) : (
-          <p className="px-6 py-8 text-[13px] text-muted-foreground">This runtime keeps one Chief with no settings of its own. Update Relay to name it and give it a character.</p>
+          <p className="px-6 py-8 text-[13px] text-muted-foreground">This runtime keeps one Chief with no settings of its own. Update Ferryman to name it and give it a character.</p>
         )}
       </DialogContent>
     </Dialog>

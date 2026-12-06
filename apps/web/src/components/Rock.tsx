@@ -1,7 +1,7 @@
 import rockUrl from "@ferryman/ui/assets/rock.svg";
 import { cn } from "@ferryman/ui/lib/cn";
 
-/** The pixel Caveman Rock: the Caveman engine's face and its working indicator. */
+/** The pixel Ferryman Rock: the Ferryman engine's face and its working indicator. */
 export function Rock({ size = 16, working = false, className }: { size?: number; working?: boolean; className?: string }) {
   return (
     <img

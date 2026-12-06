@@ -9,7 +9,7 @@ const external = { x: 1512, y: -200, width: 2560, height: 1440 };
 
 describe("window state", () => {
   it("round-trips through the file, rounded, and leaves no staging file behind", () => {
-    const dir = mkdtempSync(join(tmpdir(), "caveman-window-"));
+    const dir = mkdtempSync(join(tmpdir(), "ferryman-window-"));
     const file = join(dir, "window-state.json");
     expect(readWindowState(file)).toBeNull();
     writeWindowState(file, { bounds: { x: 120.4, y: 90.6, width: 1111, height: 707 }, maximized: true });
@@ -18,7 +18,7 @@ describe("window state", () => {
   });
 
   it("ignores a file it did not write, a broken one, or bounds below the minimum size", () => {
-    const file = join(mkdtempSync(join(tmpdir(), "caveman-window-")), "window-state.json");
+    const file = join(mkdtempSync(join(tmpdir(), "ferryman-window-")), "window-state.json");
     for (const body of ["{", "null", "[]", `{"bounds":{"x":"1","y":0,"width":900,"height":600}}`, `{"bounds":{"x":0,"y":0,"width":200,"height":100}}`]) {
       writeFileSync(file, body);
       expect(readWindowState(file)).toBeNull();

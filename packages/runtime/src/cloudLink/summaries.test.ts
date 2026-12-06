@@ -15,7 +15,7 @@ const workspace = (over: Partial<Workspace> = {}): Workspace =>
     title: "Fix login",
     repo: { path: "/r" },
     base_ref: "main",
-    branch: "caveman/fix-login",
+    branch: "ferryman/fix-login",
     engine: "codex",
     computer: { id: "c1", kind: "this_mac", label: "This Mac", status: "online" },
     status: "idle",
@@ -120,7 +120,7 @@ describe("chat summaries", () => {
     const writer = makeSummaryWriter({
       build: () => Effect.succeed(current),
       all: Effect.succeed(["s1"]),
-      put: (s) => (down ? Effect.fail({ message: "Caveman Cloud is not reachable" }) : Effect.sync(() => void puts.push(s))),
+      put: (s) => (down ? Effect.fail({ message: "Ferryman Cloud is not reachable" }) : Effect.sync(() => void puts.push(s))),
       putMany: (list) => Effect.sync(() => (batches.push(list.length), undefined)),
       debounceMs: 50,
       log: () => Effect.void,
@@ -164,7 +164,7 @@ describe("chat summaries", () => {
     const writer = makeSummaryWriter({
       build: () => Effect.succeed(current),
       all: Effect.succeed(["s1"]),
-      put: (s) => (failures-- > 0 ? Effect.fail({ message: "502 from Caveman Cloud" }) : Effect.sync(() => void puts.push(s))),
+      put: (s) => (failures-- > 0 ? Effect.fail({ message: "502 from Ferryman Cloud" }) : Effect.sync(() => void puts.push(s))),
       putMany: () => Effect.succeed(undefined),
       retryMs: 20,
       log: () => Effect.void,

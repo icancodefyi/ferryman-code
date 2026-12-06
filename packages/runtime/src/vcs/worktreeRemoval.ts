@@ -13,7 +13,7 @@ import type * as GitVcsDriver from "./GitVcsDriver.ts";
 const INDEX_LIST_MAX_BYTES = 64 * 1024 * 1024;
 
 /** Where a repository's removed worktrees wait to be deleted: in its common git dir, so a rename gets them there. */
-const TRASH = "caveman-trash";
+const TRASH = "ferryman-trash";
 /**
  * In the trash, the worktrees Git has not yet let go: never swept, as one may still go back. What a stopped runtime
  * left there recoverWorktreeTrash finishes.

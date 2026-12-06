@@ -2,11 +2,11 @@
 // addons it loads, and the server's own work up to listening. One line per phase on stderr, which the desktop keeps
 // in its log, so a slow first start on a person's PC (a cold disk, an antivirus reading every new file) can be told
 // apart from slow work of ours. For the desktop's runtime (--bootstrap-fd) and a Cloud computer's, whose entrypoint
-// sets CAVEMAN_STARTUP_TRACE=1 so a slow wake shows in the pod's log: a terminal's `caveman` prints none.
+// sets FERRYMAN_STARTUP_TRACE=1 so a slow wake shows in the pod's log: a terminal's `ferryman` prints none.
 // Plain Node, loaded first by bin.ts.
 import { basename } from "node:path";
 
-const enabled = process.argv.includes("--bootstrap-fd") || process.env.CAVEMAN_STARTUP_TRACE === "1";
+const enabled = process.argv.includes("--bootstrap-fd") || process.env.FERRYMAN_STARTUP_TRACE === "1";
 let natives: Array<string> = [];
 
 if (enabled) {

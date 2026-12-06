@@ -16,7 +16,7 @@ type PickerEngine = { readonly id: string; readonly label: string; readonly mode
 type KnownEngine = PickerEngine & { readonly auth?: { readonly accounts: ReadonlyArray<{ readonly id: string; readonly label: string }> } };
 
 /**
- * The Chief's picker: the composer's, over what the runtime says is connected (chief.get's `picker`): the Caveman
+ * The Chief's picker: the composer's, over what the runtime says is connected (chief.get's `picker`): the Ferryman
  * engine's models, then each Claude Agent and Codex login's. Each engine's own descriptor names and orders its models;
  * a connected model it does not list still shows. An option on a login is a section of its own, `engine#account`,
  * headed by the login's name where its engine has several (two Claude plans, a plan and a key).
@@ -47,10 +47,10 @@ export function chiefPickerValue(model: ChiefModel | null, engines: ReadonlyArra
   return first && first.models[0] ? { engine: first.id, model: first.models[0].id } : null;
 }
 
-/** settings.set's chief_model for a pick (a section id, `engine#account` for a login's): null for the Caveman engine's Auto, the default. */
+/** settings.set's chief_model for a pick (a section id, `engine#account` for a login's): null for the Ferryman engine's Auto, the default. */
 export const chiefModelSetting = (section: string, model: string, effort?: string): ChiefModel | null => {
   const [engine, account] = section.split("#") as [string, string | undefined];
-  return engine === "caveman" && model === "auto" ? null : { engine, model, ...(effort ? { effort } : {}), ...(account ? { account_id: account } : {}) };
+  return engine === "ferryman" && model === "auto" ? null : { engine, model, ...(effort ? { effort } : {}), ...(account ? { account_id: account } : {}) };
 };
 export type ChiefAvailability = Result<"chief.get">["availability"];
 /** Enter: the Chief decides. ⌥Enter: queue only, no model call. ⌘Enter: start now. */
@@ -305,7 +305,7 @@ function blocksText(value: unknown): string | undefined {
 }
 
 /**
- * A Chief tool's answer. The Caveman engine hands the runtime's answer back as text (JSON for
+ * A Chief tool's answer. The Ferryman engine hands the runtime's answer back as text (JSON for
  * objects, plain words for a few tools and every refusal); on Claude Agent it comes back as the
  * MCP content blocks Claude Code returns, on Codex as its dynamic tool's content items, whose text
  * is that same answer.

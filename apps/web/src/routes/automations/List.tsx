@@ -137,7 +137,7 @@ function Ring({ tone, paused }: { tone: Tone; paused: boolean }) {
   );
 }
 
-/** The newest `caveman-runtime agent run` work, each opening its run. Shown only once there is some. */
+/** The newest `ferryman-runtime agent run` work, each opening its run. Shown only once there is some. */
 function AgentRuns() {
   const runs = useAgentRuns().value ?? [];
   const open = useMatch("/automations/:id/runs/:runId")?.params.runId;

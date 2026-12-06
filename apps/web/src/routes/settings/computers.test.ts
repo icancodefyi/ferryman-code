@@ -38,7 +38,7 @@ const ready = (...computers: CloudComputerRow[]) => cloudComputersView({ availab
 
 // ----------------------------------------------------------------- Macs
 
-test("this Mac comes first with its own chats, then each other Mac by its own name, online or asleep as Caveman says", () => {
+test("this Mac comes first with its own chats, then each other Mac by its own name, online or asleep as Ferryman says", () => {
   const workspaces = [
     chatOn("a", HERE),
     chatOn("b", HERE, { state: "working" }),
@@ -58,7 +58,7 @@ test("this Mac comes first with its own chats, then each other Mac by its own na
     { key: "mac:Mini", name: "Mini", chats: 0, state: { label: "Online", tone: "ok" } },
     { key: "mac:Studio", name: "Studio", chats: 2, state: { label: "Asleep", tone: "idle" } },
   ]);
-  // Signed out of Caveman, another Mac is known only by the chats this window lists on it: no state is made up.
+  // Signed out of Ferryman, another Mac is known only by the chats this window lists on it: no state is made up.
   expect(macRows({ here: THIS_COMPUTER, workspaces, lives: livesHere })[1]).toEqual({ key: "mac:Studio", name: "Studio", chats: 2 });
   // The web is on no Mac: every Mac goes by its own name.
   expect(macRows({ here: null, workspaces: [], lives: livesHere, listed }).map((m) => m.name)).toEqual(["Ada's MacBook", "Mini", "Studio"]);
@@ -114,14 +114,14 @@ test("before Cloud's list is read, signed out, turned off or unreachable, the ro
   expect(at({ state: "loading" }).state.label).toBe("Loading…");
   expect(at({ state: "signed_out" })).toMatchObject({ state: { label: "Not signed in" }, action: "sign_in", chats: 1 });
   expect(at({ state: "off" }).state.label).toBe("Turned off by your admin");
-  expect(at({ state: "error", error: "Caveman had a problem. Try again." }).state).toEqual({ label: UNREACHABLE, tone: "warn", detail: "Caveman had a problem. Try again." });
+  expect(at({ state: "error", error: "Ferryman had a problem. Try again." }).state).toEqual({ label: UNREACHABLE, tone: "warn", detail: "Ferryman had a problem. Try again." });
 });
 
 // m-20: one failed poll replaced every row with an error (and unmounted an open dialog).
-test("a failed poll keeps the last good list under one line that says Caveman can't be reached (m-20)", () => {
+test("a failed poll keeps the last good list under one line that says Ferryman can't be reached (m-20)", () => {
   const good = ready(row("c1", "acme", "running", "running"));
-  const after = failedView(good, "Caveman had a problem. Try again.");
-  expect(after).toEqual({ state: "ready", computers: [row("c1", "acme", "running", "running")], error: "Caveman had a problem. Try again." });
+  const after = failedView(good, "Ferryman had a problem. Try again.");
+  expect(after).toEqual({ state: "ready", computers: [row("c1", "acme", "running", "running")], error: "Ferryman had a problem. Try again." });
   const out = cloudRow({ view: after, workspaces: [], projects: [] });
   expect(out.state.label).toBe(UNREACHABLE);
   expect(out.projects.map((p) => p.state.label)).toEqual(["Running"]);
@@ -198,7 +198,7 @@ test("deleting a project from Cloud asks once: the chats it archives, by name, a
 // A-7: deleting destroys the disk, and with it the uncommitted work archived chats keep there for Restore.
 test("the question never says nothing is there: archived chats that lose their work are named, and a list that can't be read says so (A-7)", () => {
   expect(deleteWords("acme", listed("c1", [], [chat("s1", "c1", "Old spike", "chat", true)])).description).toBe("Old spike is archived and loses its uncommitted work. Uncommitted work there is lost. Chat history is kept.");
-  expect(deleteWords("acme", { state: "unlisted", why: "Caveman had a problem. Try again." }, ["Fix login"]).description).toBe("Couldn't list its chats. Archives 1 chat: Fix login. Uncommitted work there is lost. Chat history is kept.");
+  expect(deleteWords("acme", { state: "unlisted", why: "Ferryman had a problem. Try again." }, ["Fix login"]).description).toBe("Couldn't list its chats. Archives 1 chat: Fix login. Uncommitted work there is lost. Chat history is kept.");
   // While Cloud's lists are read, Delete waits.
   expect(deleteWords("acme", { state: "loading" })).toMatchObject({ description: "Looking for its chats…", waiting: true });
 });
@@ -231,9 +231,9 @@ const summary: LidSummary = {
 };
 const CLAUDE = { id: "claude-agent", label: "Claude Agent" };
 const facts: Record<string, LidChatFacts> = {
-  "s-moves": { title: "Fix login", engine: { id: "caveman", label: "Caveman" } },
-  "s-gaps": { title: "Env chat", engine: { id: "caveman", label: "Caveman" } },
-  "s-big": { title: "Dataset import", engine: { id: "caveman", label: "Caveman" } },
+  "s-moves": { title: "Fix login", engine: { id: "ferryman", label: "Ferryman" } },
+  "s-gaps": { title: "Env chat", engine: { id: "ferryman", label: "Ferryman" } },
+  "s-big": { title: "Dataset import", engine: { id: "ferryman", label: "Ferryman" } },
   "s-claude": { title: "Tidy docs", engine: CLAUDE },
   "s-codex": { title: "Port tests", engine: { id: "codex", label: "Codex" } },
   "s-folder": { title: "Fix webhook retries", engine: CLAUDE, folder: true },

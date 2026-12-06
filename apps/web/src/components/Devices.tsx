@@ -1,4 +1,4 @@
-// Devices that drive This Mac through Caveman Cloud (DESIGN S13): on the device in your hand, the line that says the
+// Devices that drive This Mac through Ferryman Cloud (DESIGN S13): on the device in your hand, the line that says the
 // Mac has not allowed it yet; on the Mac, the "Allow?" question and Settings' list of devices with Remove. Only the
 // Mac's own screen can allow one: these calls are refused through the relay (session-protocol devices.ts). In the
 // desktop app the Allow and Remove are also signed with this Mac's key, so the person's other Macs that take its
@@ -40,7 +40,7 @@ const ALLOW_HOLD_MS = 1_000;
 
 const myName = () => deviceName(globalThis.navigator?.userAgent ?? "", globalThis.navigator?.maxTouchPoints ?? 0);
 
-/** On a device reaching a Mac through Caveman Cloud: one line while the Mac has not allowed it. */
+/** On a device reaching a Mac through Ferryman Cloud: one line while the Mac has not allowed it. */
 export function DeviceWaiting() {
   const runtimeId = CLOUD_HOSTED ? (chosenRuntime(localStorage)?.id ?? null) : null;
   const status = useSyncExternalStore(subscribeDeviceStatus, () => deviceStatusOf(runtimeId));
@@ -269,7 +269,7 @@ export function DeviceSettings() {
       title="Devices"
       description="Phones, browsers and Macs that may control this Mac."
     >
-      {empty ? <SettingRow label="No device has asked yet" description="Open Relay on your phone or the web and this Mac asks you here." /> : null}
+      {empty ? <SettingRow label="No device has asked yet" description="Open Ferryman on your phone or the web and this Mac asks you here." /> : null}
       {own ? <SettingRow label="This Mac's code" description={ownCodeCopy(deviceCode(own.device_id))} /> : null}
       {own && list.family ? <AddMac client={client} pairing={list.pairing} /> : null}
       {own && list.family ? <JoinMac /> : null}
@@ -360,7 +360,7 @@ function RemoveDevice({ device, shared, onCancel, onRemove }: { device: DeviceLi
 
 /**
  * Add a Mac (decision 31), in the desktop app: a one-time code this Mac shows for ten minutes, which the person types
- * into Relay on their other Mac (Join your other Mac). That Mac then asks here as one of their Macs. The code
+ * into Ferryman on their other Mac (Join your other Mac). That Mac then asks here as one of their Macs. The code
  * goes the moment a Mac tries it, right or wrong.
  */
 function AddMac({ client, pairing }: { client: Client; pairing: DeviceList["pairing"] }) {
@@ -424,7 +424,7 @@ export function PairingCode({ code, leftMs }: { code: string; leftMs: number }) 
 }
 
 /**
- * Join your other Mac (decision 31), in the desktop app: the person picks it from their Macs as Caveman lists them and
+ * Join your other Mac (decision 31), in the desktop app: the person picks it from their Macs as Ferryman lists them and
  * types the code its screen shows (Add a Mac); this Mac's desktop key proves it on a connection of its own, and that
  * Mac's screen asks once whether this Mac is one of theirs.
  */
@@ -461,7 +461,7 @@ function JoinMac() {
     ) : state.text ? (
       <span aria-live="polite">{state.text}</span>
     ) : targets.length === 0 ? (
-      "Your other Macs show here once they are signed in to Caveman with Remote control on."
+      "Your other Macs show here once they are signed in to Ferryman with Remote control on."
     ) : (
       "On your other Mac, choose Add a Mac in Settings, Devices, and type the code it shows here."
     );

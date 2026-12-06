@@ -2,7 +2,7 @@
 // list, delete; docs/). The runtime gathers and redacts
 // this computer's logs, a model describes the problem, the person reads and
 // edits all of it in the preview, and only Send puts it in the outbox, which
-// sends it on the kept Caveman sign-in (bugReports/sender.ts). Only this
+// sends it on the kept Ferryman sign-in (bugReports/sender.ts). Only this
 // runtime's owner may call them, as with the account: the logs are theirs.
 import * as Effect from "effect/Effect";
 

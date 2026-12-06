@@ -70,7 +70,7 @@ export type ServerAuthBootstrapMethod = typeof ServerAuthBootstrapMethod.Type;
  *   app after bootstrap/pairing
  * - `bearer-access-token`: scoped token suitable for non-cookie or
  *   non-browser clients
- * - `dpop-access-token`: a proof-bound token T3 issued to relay clients. Caveman
+ * - `dpop-access-token`: a proof-bound token T3 issued to relay clients. Ferryman
  *   Code never issues one and refuses one it finds; the literal stays so stored
  *   sessions still decode
  */

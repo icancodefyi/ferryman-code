@@ -6,7 +6,7 @@
 <title>IMG_0913.MOV</title>
 <!--
   Twenty seconds of phone footage from Mars. One file, three.js from a CDN, no assets: the picture, the sound and
-  the caveman (the app's own Chief sprite, packages/ui/src/mascot) are all made here.
+  the ferryman (the app's own Chief sprite, packages/ui/src/mascot) are all made here.
 
   How a frame is made:
     1. The scene (terrain, rocks, sun, dusty sky) is ray-marched once, at load, into two HDR panoramas: a wide one
@@ -14,7 +14,7 @@
        about the hand holding it, so the panoramas hold every frame of the take. Play is offered once they are
        baked, with as many samples to the pixel as the GPU affords in a few seconds.
     2. Sixty times a second the panoramas are filmed by a handheld phone: a path with a shaking hand on top, a
-       rolling shutter and motion blur, the caveman standing in the world as a flat picture that casts a shadow,
+       rolling shutter and motion blur, the ferryman standing in the world as a flat picture that casts a shadow,
        sun glare, auto-exposure, the phone's sharpening, tone curve and noise, then 8x8 DCT compression that
        breaks up when the picture moves fast.
     3. The sound is synthesised to the same clock: breath, wind, the hand on the phone, the club.
@@ -47,7 +47,7 @@
 <figure>
   <div class="video">
     <canvas id="frame" width="720" height="1280" role="img"
-      aria-label="Shaky phone footage on Mars. The person filming breathes hard, finds a small painted figure on a rock and bare footprints leading away from it, hears something, and turns around. A pixel-art caveman pops up and bonks them with his club."></canvas>
+      aria-label="Shaky phone footage on Mars. The person filming breathes hard, finds a small painted figure on a rock and bare footprints leading away from it, hears something, and turns around. A pixel-art ferryman pops up and bonks them with his club."></canvas>
     <button id="play" type="button" aria-label="Play, with sound" hidden>
       <svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34" fill="#000" fill-opacity=".45"/><path d="M27 20v28l22-14z" fill="#fff"/></svg>
     </button>
@@ -73,7 +73,7 @@ const params = new URLSearchParams(location.search);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SHAKE = calm ? 0.3 : 1;
 
-const POP = 17.42;                       // the caveman pops up
+const POP = 17.42;                       // the ferryman pops up
 const BONK = 18.62;                      // the club lands
 const CUT = BONK + 0.2;                  // the phone is face down in the dust
 const LENGTH = CUT + 1.6;
@@ -173,7 +173,7 @@ function axes({ yaw, pitch, roll }) {
   return { r: r.map((v, i) => v * cr + u[i] * sr), u: u.map((v, i) => v * cr - r[i] * sr), f };
 }
 
-// ───────────────────────────────────────────────────────────── the caveman
+// ───────────────────────────────────────────────────────────── the ferryman
 
 // The app's Chief, from packages/ui/src/mascot/sprites.ts (body cut): standing, breathing, then the three frames
 // of his club swing. One character is one of his pixels.
@@ -1031,7 +1031,7 @@ void main() {
 }
 `;
 
-// The light that reaches the sensor: the world through a moving lens, the caveman, the sun's glare.
+// The light that reaches the sensor: the world through a moving lens, the ferryman, the sun's glare.
 const OPTICS = HEAD + LENS + /* glsl */`
 uniform sampler2D uGuy;        // his frames, side by side
 uniform int uGuyFrame;         // which one; -1 when he is not there
@@ -1271,7 +1271,7 @@ const quantTex = (() => {
   return tex;
 })();
 
-// the caveman's frames, side by side
+// the ferryman's frames, side by side
 const guyTex = (() => {
   const across = GUY_COLS * GUY_FRAMES.length, data = new Uint8Array(across * GUY_ROWS * 4);
   GUY_FRAMES.forEach((art, f) => art.trim().split('\n').forEach((line, y) => [...line.trim()].forEach((ink, x) => {

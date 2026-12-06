@@ -1,4 +1,4 @@
-// This device's own key for driving a Mac through Caveman Cloud (DESIGN S13; the wire is session-protocol devices.ts).
+// This device's own key for driving a Mac through Ferryman Cloud (DESIGN S13; the wire is session-protocol devices.ts).
 // In a browser: a P-256 key WebCrypto made non-extractable, kept in IndexedDB, so page code can sign with it but never
 // read it out. In the desktop app: the shell's key, sealed with the system keychain (safeStorage) in the main
 // process, which signs only device-approval payloads. Each Mac allows the key once, on its own screen.
@@ -19,7 +19,7 @@ import type { DesktopDeviceKey } from "@ferryman/desktop/bridge";
 import { indexedDbKv, type Kv } from "./sync/kv.ts";
 
 const KEY = "device";
-const LOCK = "caveman-device-key";
+const LOCK = "ferryman-device-key";
 
 /** "iPhone, Safari", "Mac, Chrome": what a Mac shows when this browser asks to drive it. */
 export function deviceName(userAgent: string, touchPoints = 0): string {
@@ -84,7 +84,7 @@ let mine: Promise<DeviceKey> | undefined;
 /** This device's key, made on first use. A failure is not kept: the next connection tries again. */
 export function thisDevice(): Promise<DeviceKey> {
   mine ??= (async () => {
-    const bridge = globalThis.window?.cavemanDesktop?.device;
+    const bridge = globalThis.window?.ferrymanDesktop?.device;
     // The shell's keychain-sealed key when it has one; else (no keychain, an older shell) a WebCrypto key here.
     if (bridge) {
       const sealed = await desktopDeviceKey(bridge).catch(() => undefined);
@@ -92,7 +92,7 @@ export function thisDevice(): Promise<DeviceKey> {
     }
     const nav = globalThis.navigator as (Navigator & { locks?: { request<T>(name: string, run: () => Promise<T>): Promise<T> } }) | undefined;
     const locks = nav?.locks ? { request: <T,>(name: string, run: () => Promise<T>) => nav.locks!.request(name, run) } : undefined;
-    return loadDeviceKey(indexedDbKv("caveman-device"), deviceName(nav?.userAgent ?? "", nav?.maxTouchPoints ?? 0), locks);
+    return loadDeviceKey(indexedDbKv("ferryman-device"), deviceName(nav?.userAgent ?? "", nav?.maxTouchPoints ?? 0), locks);
   })();
   mine.catch(() => (mine = undefined));
   return mine;

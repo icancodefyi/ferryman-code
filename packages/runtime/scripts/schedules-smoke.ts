@@ -1,6 +1,6 @@
 // Schedules smoke against a real `node packages/runtime/src/bin.ts` in a scratch home. A chat's agent calls the
 // orchestrator MCP tools with the chat's own MCP credential (read from what the runtime hands the engine): it
-// registers a project with `t3_project_create` (schedule_task refuses Caveman Code's own session projects) and
+// registers a project with `t3_project_create` (schedule_task refuses Ferryman Code's own session projects) and
 // schedules work there. A one-time task fires at its time, launching a chat on the engine, and then has no next run; repeats (the last day of the month, weekday cron in another
 // zone, every other Monday, an interval with a run count) report next runs that read right on their own wall clock; a
 // time in the past and a cron croner cannot read are refused. A Me automation file with `once` fires once too. The
@@ -35,7 +35,7 @@ const freePort = () =>
     });
   });
 const port = portArg < 0 ? await freePort() : Number(process.argv[portArg + 1]);
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-schedules-smoke-"));
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-schedules-smoke-"));
 const home = path.join(scratch, "home");
 const stateDir = path.join(scratch, "runtime", "userdata");
 fs.mkdirSync(home, { recursive: true });
@@ -92,12 +92,12 @@ const wall = (iso: string, zone: string) => {
 
 const trace = path.join(scratch, "claude-trace.ndjson");
 const repo = path.join(scratch, "shop");
-fs.mkdirSync(path.join(repo, ".caveman", "local", "automations"), { recursive: true });
-fs.writeFileSync(path.join(repo, ".caveman", ".gitignore"), "local/\nstate/\n");
+fs.mkdirSync(path.join(repo, ".ferryman", "local", "automations"), { recursive: true });
+fs.writeFileSync(path.join(repo, ".ferryman", ".gitignore"), "local/\nstate/\n");
 fs.writeFileSync(path.join(repo, "README.md"), "shop\n");
 // A Me file with a repeat the form edits: every other Monday at 10:00 from a start, for six runs.
 fs.writeFileSync(
-  path.join(repo, ".caveman", "local", "automations", "release-notes.yaml"),
+  path.join(repo, ".ferryman", "local", "automations", "release-notes.yaml"),
   `# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
 version: 1
 description: Every other Monday, draft release notes from what merged
@@ -132,16 +132,16 @@ try {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: home,
-    CAVEMAN_CODE_HOME: path.join(scratch, "runtime"),
-    CAVEMAN_CODE_NO_BROWSER: "1",
+    FERRYMAN_CODE_HOME: path.join(scratch, "runtime"),
+    FERRYMAN_CODE_NO_BROWSER: "1",
     SHELL: "/bin/zsh",
     SMOKE_CLAUDE_TRACE: trace,
   };
   for (const name of [
     "CLAUDE_CONFIG_DIR",
     "CODEX_HOME",
-    "CAVEMAN_PROXY_BIN",
-    "CAVEMAN_MCP_BIN",
+    "FERRYMAN_PROXY_BIN",
+    "FERRYMAN_MCP_BIN",
     "ANTHROPIC_API_KEY",
     "OPENAI_API_KEY",
   ])

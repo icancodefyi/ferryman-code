@@ -174,9 +174,9 @@ function makeLayer(input: {
       ConfigProvider.layer(
         ConfigProvider.fromEnv({
           env: input.env ?? {
-            CAVEMAN_CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0",
-            CAVEMAN_CODE_BITBUCKET_EMAIL: "user@example.com",
-            CAVEMAN_CODE_BITBUCKET_API_TOKEN: "token",
+            FERRYMAN_CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0",
+            FERRYMAN_CODE_BITBUCKET_EMAIL: "user@example.com",
+            FERRYMAN_CODE_BITBUCKET_API_TOKEN: "token",
           },
         }),
       ),
@@ -462,8 +462,8 @@ it.effect("sends a self-hosted Bitbucket remote nowhere unless an API base url i
       remoteUrl,
     };
     const cloudEnv = {
-      CAVEMAN_CODE_BITBUCKET_EMAIL: "user@example.com",
-      CAVEMAN_CODE_BITBUCKET_API_TOKEN: "t",
+      FERRYMAN_CODE_BITBUCKET_EMAIL: "user@example.com",
+      FERRYMAN_CODE_BITBUCKET_API_TOKEN: "t",
     };
     const response = (request: HttpClientRequest.HttpClientRequest) =>
       Response.json(request.url.endsWith("/branching-model") ? {} : repositoryJson);
@@ -714,7 +714,7 @@ it.effect("never puts a saved token that is unsafe for an HTTP header on the wir
 it.effect("reports saved credentials as configured when Bitbucket cannot confirm them", () => {
   const { layer } = makeLayer({
     response: () => new Response(null, { status: 401 }),
-    env: { CAVEMAN_CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0" },
+    env: { FERRYMAN_CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0" },
   });
 
   return Effect.gen(function* () {
@@ -806,17 +806,17 @@ it.effect("checks out fork pull requests through an ensured fork remote", () => 
       cwd: "/repo",
       remoteName: "octocat",
       remoteBranch: "main",
-      localBranch: "caveman-code/pr-42/main",
+      localBranch: "ferryman-code/pr-42/main",
     });
     assert.deepStrictEqual(git.setBranchUpstream.mock.calls[0]?.[0], {
       cwd: "/repo",
-      branch: "caveman-code/pr-42/main",
+      branch: "ferryman-code/pr-42/main",
       remoteName: "octocat",
       remoteBranch: "main",
     });
     assert.deepStrictEqual(git.switchRef.mock.calls[0]?.[0], {
       cwd: "/repo",
-      refName: "caveman-code/pr-42/main",
+      refName: "ferryman-code/pr-42/main",
     });
   }).pipe(Effect.provide(layer));
 });

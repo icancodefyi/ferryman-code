@@ -2,7 +2,7 @@
 // Agent adapter and SDK with the stand-in claude (scripts/smoke-claude.mjs, no model, no network). Its state lives in
 // CHAOS_BASE, so a restart after kill -9 opens the same database, journal and link identity. As This Mac
 // (CHAOS_ROLE=mac) it enrolls with CHAOS_CLOUD_URL, when set, on its first start only (else it signs in as the app does); as a Cloud computer's runtime the harness
-// wrote its link dir (CAVEMAN_CLOUD_LINK_DIR) and checkout (CAVEMAN_WORKSPACE_ROOT) as the computers service does.
+// wrote its link dir (FERRYMAN_CLOUD_LINK_DIR) and checkout (FERRYMAN_WORKSPACE_ROOT) as the computers service does.
 // Like the app's server it settles what a crash left open before it serves (serverRuntimeStartup's recovery). Writes
 // {url, token, stateDir, pid} to CHAOS_OUT once it serves, and runs until killed.
 //
@@ -92,7 +92,7 @@ const runtime = await startRuntime(config, "fake-claude", undefined, { recoverOn
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(`${out}.tmp`, JSON.stringify({ url: runtime.url, port: runtime.port, token: runtime.token(), stateDir: config.stateDir, dbPath: config.dbPath, pid: process.pid }));
 fs.renameSync(`${out}.tmp`, out);
-// A clean stop, as `systemctl stop caveman-runtime` makes one before a Cloud computer goes down: the runtime closes
+// A clean stop, as `systemctl stop ferryman-runtime` makes one before a Cloud computer goes down: the runtime closes
 // (its journal's crash marker goes with it) and the process ends.
 process.once("SIGTERM", () => void runtime.close().then(() => process.exit(0), () => process.exit(1)));
 // Never outlive the harness: a test runner that died (or was stopped) takes its runtimes with it.

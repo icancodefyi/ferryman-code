@@ -39,14 +39,14 @@ const stubbed = <T extends object>(target: T): T =>
     },
   });
 
-const userData = mkdtempSync(join(tmpdir(), "caveman-desktop-main-"));
+const userData = mkdtempSync(join(tmpdir(), "ferryman-desktop-main-"));
 
 let resolveReady!: () => void;
 const ready = new Promise<void>((done) => (resolveReady = done));
 
 class FakeApp extends EventEmitter {
   readonly isPackaged = false;
-  readonly name = "Relay";
+  readonly name = "Ferryman";
   readonly commandLine = { hasSwitch: () => true, appendSwitch: () => undefined };
   readonly dock = undefined;
   badge = 0;
@@ -296,7 +296,7 @@ export const fake = {
     const listener = ipcListeners.get(channel) ?? ipcHandlers.get(channel);
     if (!listener) throw new Error(`main.ts has no IPC on ${channel}`);
     const event: { senderFrame: { url: string }; sender: unknown; returnValue?: unknown } = {
-      senderFrame: { url: "relay-code://app/" },
+      senderFrame: { url: "ferryman-code://app/" },
       sender: windows[0]?.webContents,
     };
     const result = listener(event, ...args);

@@ -11,7 +11,7 @@ import { SettingRow, SettingsCard } from "../routes/settings/rows.tsx";
 import { useUnlinkConfirm } from "./cloud/trust.tsx";
 
 /**
- * How the first run signs in through Caveman Cloud's page: `provider` starts that sign-in at once; `email` prefills it.
+ * How the first run signs in through Ferryman Cloud's page: `provider` starts that sign-in at once; `email` prefills it.
  */
 export type SignInHow = { readonly provider?: "github" | "google"; readonly email?: string; readonly intent?: "signin" | "signup" };
 
@@ -79,7 +79,7 @@ export function useRemoteControl(): RemoteControl {
   const setOn = (on: boolean) =>
     run(async () => {
       if (!client) return;
-      // Signed in without a registered computer: switching it on asks Caveman to register it again, as Try again does.
+      // Signed in without a registered computer: switching it on asks Ferryman to register it again, as Try again does.
       if (on && (needsSignIn(status) || notRegistered(status))) {
         // The runtime keeps Remote control off until the person switches it on again for the account that approved.
         const started = await client.call("cloud.signin", { request_id: requestId() });
@@ -112,7 +112,7 @@ export function RemoteControlSettings() {
   const { status, view } = remote;
   const cloudUrl = status?.cloud_url ?? settings?.cloud_url ?? HOSTED_CLOUD;
   const enrolled = status?.runtime_id !== undefined;
-  // CAVEMAN_CLOUD_URL: an IT team chose the Cloud, so it is not changed here.
+  // FERRYMAN_CLOUD_URL: an IT team chose the Cloud, so it is not changed here.
   const managed = settings?.cloud_url_managed === true;
   const saveUrl = async () => {
     if (!client || url === null) return;
@@ -158,14 +158,14 @@ export function RemoteControlSettings() {
           </SettingRow>
         ) : null}
         {!CLOUD_HOSTED && (view.step === "sign_in" || view.step === "sign_in_again") && !status?.signin ? (
-          <SettingRow label="Sign in" description="Other devices reach this computer through your Caveman account.">
+          <SettingRow label="Sign in" description="Other devices reach this computer through your Ferryman account.">
             <Button disabled={remote.busy} onClick={() => void remote.signIn()}>
-              {view.step === "sign_in_again" ? "Sign in again" : "Sign in to Caveman"}
+              {view.step === "sign_in_again" ? "Sign in again" : "Sign in to Ferryman"}
             </Button>
           </SettingRow>
         ) : null}
         {!CLOUD_HOSTED && view.step === "not_registered" ? (
-          <SettingRow label="Computer not registered" description="Other devices reach this computer once Caveman registers it. You stay signed in.">
+          <SettingRow label="Computer not registered" description="Other devices reach this computer once Ferryman registers it. You stay signed in.">
             <Button variant="outline" disabled={remote.busy} onClick={() => void remote.signIn()}>
               Try again
             </Button>
@@ -178,7 +178,7 @@ export function RemoteControlSettings() {
         ) : null}
         {url === null ? (
           <SettingRow
-            label="Caveman server"
+            label="Ferryman server"
             description={
               <>
                 <span className="block truncate font-mono text-[12px]">{cloudUrl}</span>
@@ -193,7 +193,7 @@ export function RemoteControlSettings() {
             ) : null}
           </SettingRow>
         ) : (
-          <SettingRow id={`${id}-url`} label="Caveman server" stacked>
+          <SettingRow id={`${id}-url`} label="Ferryman server" stacked>
             <form
               className="flex gap-2"
               onSubmit={(e) => {

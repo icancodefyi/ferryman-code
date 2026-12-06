@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { hslToHex } from "../panels/terminal/theme.ts";
-import { BUILT_IN_THEMES, CAVEMAN_THEME_ID, THEME_TOKEN_NAMES, contrast, ensureContrast, findTheme, hexToHslTriple, themeHalf, themeTokens } from "./themes.ts";
+import { BUILT_IN_THEMES, FERRYMAN_THEME_ID, THEME_TOKEN_NAMES, contrast, ensureContrast, findTheme, hexToHslTriple, themeHalf, themeTokens } from "./themes.ts";
 
 const HEX = /^#[0-9a-f]{6}$/;
 
 describe("built-in themes", () => {
-  it("have unique ids, Caveman first, and every other theme at least one palette of #rrggbb colours", () => {
-    expect(BUILT_IN_THEMES[0]!.id).toBe(CAVEMAN_THEME_ID);
+  it("have unique ids, Ferryman first, and every other theme at least one palette of #rrggbb colours", () => {
+    expect(BUILT_IN_THEMES[0]!.id).toBe(FERRYMAN_THEME_ID);
     expect(new Set(BUILT_IN_THEMES.map((t) => t.id)).size).toBe(BUILT_IN_THEMES.length);
     for (const t of BUILT_IN_THEMES.slice(1)) {
       expect(t.dark ?? t.light, t.id).toBeDefined();
@@ -46,12 +46,12 @@ describe("theme helpers", () => {
     expect(contrast(lifted, "#282a36")).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("falls back to Caveman for unknown ids, and a one-sided theme wears its side", () => {
-    expect(findTheme("nope").id).toBe(CAVEMAN_THEME_ID);
-    expect(findTheme(undefined).id).toBe(CAVEMAN_THEME_ID);
+  it("falls back to Ferryman for unknown ids, and a one-sided theme wears its side", () => {
+    expect(findTheme("nope").id).toBe(FERRYMAN_THEME_ID);
+    expect(findTheme(undefined).id).toBe(FERRYMAN_THEME_ID);
     expect(themeHalf(findTheme("monokai"), "light").appearance).toBe("dark");
     expect(themeHalf(findTheme("catppuccin-mocha"), "light").palette?.panel).toBe("#eff1f5");
-    expect(themeHalf(findTheme(CAVEMAN_THEME_ID), "light")).toEqual({ appearance: "light", palette: null });
+    expect(themeHalf(findTheme(FERRYMAN_THEME_ID), "light")).toEqual({ appearance: "light", palette: null });
     const custom = { id: "custom:x", name: "X", light: findTheme("github").light! };
     expect(findTheme("custom:x", [custom]).name).toBe("X");
   });

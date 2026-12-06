@@ -598,11 +598,11 @@ describe("worktree_handoff", () => {
     });
   });
 
-  // Ours: a Caveman Code workspace owns its thread's worktree and would never follow a handoff.
-  it.effect("refuses a thread of a Caveman Code project", () => {
+  // Ours: a Ferryman Code workspace owns its thread's worktree and would never follow a handoff.
+  it.effect("refuses a thread of a Ferryman Code project", () => {
     const harness = makeHarness({ thread: { projectId: projectIdFor(workspaceRoot) } });
     return Effect.gen(function* () {
-      const exit = yield* Effect.exit(runHandoff(harness, { branch: "feature/caveman" }));
+      const exit = yield* Effect.exit(runHandoff(harness, { branch: "feature/ferryman" }));
       expectTypedFailure(exit, { _tag: "WorktreeMcpFailure", code: "invalid_request" });
       expect(harness.createWorktree).not.toHaveBeenCalled();
     });

@@ -1,10 +1,10 @@
 // An engine's accounts as the client sorts them (Session Protocol README, "Sign in once"). A connection is an account
-// the person made once, kept in Caveman Cloud: which one a chat runs on is their order's to say, never a chat's. A
+// the person made once, kept in Ferryman Cloud: which one a chat runs on is their order's to say, never a chat's. A
 // login or key kept on this computer is its own, and a chat can be put on it by hand.
 
 type Placed = { readonly where?: "everywhere" | "cloud" | "this_mac" | undefined };
 
-/** A connection kept in Caveman Cloud (EngineAccount.where `everywhere` or `cloud`). */
+/** A connection kept in Ferryman Cloud (EngineAccount.where `everywhere` or `cloud`). */
 export const isConnection = (account: Placed): boolean =>
   account.where === "everywhere" || account.where === "cloud";
 

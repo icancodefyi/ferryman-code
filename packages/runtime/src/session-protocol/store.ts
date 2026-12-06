@@ -94,7 +94,7 @@ export interface WorkspaceInternal {
   readonly openAsks?: ReadonlyArray<OpenAsk>;
   /**
    * A chat a Cloud computer started on a pull request (handlers.ts): the pull request's own branch and the commit it
-   * was at when the chat last moved it, so each push of the chat's caveman/pr-N-* branch moves it on through Cloud
+   * was at when the chat last moved it, so each push of the chat's ferryman/pr-N-* branch moves it on through Cloud
    * (update-head), or, for a fork Cloud may not write, goes to one follow-up pull request against its base.
    */
   readonly pullRequestHead?: {
@@ -290,7 +290,7 @@ export const submittedMessageId = (sessionId: string, requestId: string) =>
   `sp-msg:${createHash("sha256").update(`${sessionId}\0${requestId}`).digest("hex").slice(0, 24)}`;
 
 /**
- * The workspace id of a chat Caveman Cloud placed on this Cloud computer, from the id of the workspace Cloud placed
+ * The workspace id of a chat Ferryman Cloud placed on this Cloud computer, from the id of the workspace Cloud placed
  * for it (workspace.create's placed_workspace_id): a device that had Cloud place the chat names it by this id from that
  * moment, before this runtime made it (apps/web state/sync/message-id.ts placedWorkspaceId, the same sum). A v4-shaped
  * id, as every other workspace's: Cloud's own ids start with their time, and a branch is named by an id's start.
@@ -421,7 +421,7 @@ export class SessionStore extends Context.Service<
     readonly putQuotes: (workspaceId: string, sourceSessionIds: ReadonlyArray<string>, quotes: ReadonlyArray<string>) => Effect.Effect<ReadonlyArray<UserQuote>, Error>;
     readonly quotes: (workspaceId: string) => Effect.Effect<ReadonlyArray<UserQuote>>;
   }
->()("caveman/session-protocol/SessionStore") {}
+>()("ferryman/session-protocol/SessionStore") {}
 
 /**
  * A record after events journaled for it: its open asks and what its chat is at (Workspace.activity), from the

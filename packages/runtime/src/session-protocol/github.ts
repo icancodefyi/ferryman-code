@@ -1,5 +1,5 @@
 // github.status, github.issues and github.connect (docs/): GitHub as this runtime sees
-// it, for first run's GitHub row and its "start from an issue" list, and connecting it to Caveman Cloud from there. The login is Connectors.github's: Caveman Cloud's lease of the
+// it, for first run's GitHub row and its "start from an issue" list, and connecting it to Ferryman Cloud from there. The login is Connectors.github's: Ferryman Cloud's lease of the
 // person's GitHub login while signed in and connected there, else this computer's gh or GH_TOKEN. Every read goes
 // through the runtime's GitHub client pinned to that login (PinnedGitHubCredential), so a request never carries
 // another account's token. Only the login's name leaves the runtime; the token is never returned, logged or traced.
@@ -34,7 +34,7 @@ const FULL_NAME = /^[\w.-]+\/[\w.-]+$/;
 export interface GitHubHandlerDeps {
   /** Connectors.github: the login, or what the person can do without one. */
   readonly login: Effect.Effect<GitHubLogin, string>;
-  /** Connectors.connectGitHub: Cloud's page to connect GitHub there, undefined while not signed in to Caveman Cloud. */
+  /** Connectors.connectGitHub: Cloud's page to connect GitHub there, undefined while not signed in to Ferryman Cloud. */
   readonly connect: Effect.Effect<string | undefined, ProtocolError>;
   /** The runtime's GitHub client; without one nothing is read. */
   readonly api: GitHubApi.GitHubApi["Service"] | undefined;
@@ -66,7 +66,7 @@ export const OUTSIDE_RECONNECT_TEXT = `GitHub's sign-in expired. Reconnect GitHu
  */
 export function proxiedFailure(cause: unknown, operation: string, now: number): GitHubApi.GitHubApiError | ProxiedReadError {
   const tags = { host: HOST, operation };
-  if (!(cause instanceof CloudError)) return new ProxiedReadError(`Caveman did not answer for GitHub: ${cause instanceof Error ? cause.message : String(cause)}`);
+  if (!(cause instanceof CloudError)) return new ProxiedReadError(`Ferryman did not answer for GitHub: ${cause instanceof Error ? cause.message : String(cause)}`);
   if (cause.code !== UPSTREAM) return new ProxiedReadError(cause.code === "cave_code_github_scope" ? OUTSIDE_SCOPE_TEXT : cause.code === "cave_code_connection_reconnect" ? OUTSIDE_RECONNECT_TEXT : refusalText(cause), cause.code);
   if (cause.status === 404) return new GitHubApi.GitHubApiNotFoundError(tags);
   if (cause.status === 429 || (cause.status === 403 && cause.retryAfterMs !== undefined)) {
@@ -79,7 +79,7 @@ export function proxiedFailure(cause: unknown, operation: string, now: number): 
 
 /** What to do when GitHub itself refuses the login, by where it came from. */
 const refused: Record<GitHubLogin["source"], string> = {
-  cloud: "GitHub refused Caveman's GitHub login: connect GitHub again.",
+  cloud: "GitHub refused Ferryman's GitHub login: connect GitHub again.",
   gh: "GitHub refused this computer's gh login: run `gh auth login` in a terminal.",
   env: "GitHub refused the GH_TOKEN this runtime runs with: replace it, or unset it and run `gh auth login`.",
 };
@@ -171,7 +171,7 @@ export const makeGitHubHandlers = (
       deps.connect.pipe(
         Effect.flatMap((url) =>
           url === undefined
-            ? Effect.fail(new ProtocolError({ reason: "invalid_state", message: "Sign in to Caveman first: GitHub connects through it." }))
+            ? Effect.fail(new ProtocolError({ reason: "invalid_state", message: "Sign in to Ferryman first: GitHub connects through it." }))
             : Effect.succeed({ url }),
         ),
       ),

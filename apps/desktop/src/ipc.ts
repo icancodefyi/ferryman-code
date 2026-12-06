@@ -2,9 +2,9 @@
 export const RUNTIME_CHANNEL = "caveman:runtime";
 /**
  * In the main window's renderer argv (webPreferences.additionalArguments) when the app is packaged and not the smoke
- * test: the page's `cavemanDesktop.packaged`, which keeps the required Cloud sign-in to the person's real app.
+ * test: the page's `ferrymanDesktop.packaged`, which keeps the required Cloud sign-in to the person's real app.
  */
-export const PACKAGED_ARG = "--caveman-packaged";
+export const PACKAGED_ARG = "--ferryman-packaged";
 /** main -> page: the user pressed ⌘W (or chose File > Close). */
 export const CLOSE_REQUEST_CHANNEL = "caveman:close-request";
 /** page -> main: nothing in the page took the request; close the window. */
@@ -51,7 +51,7 @@ export const UPDATES_SET_CHANNEL_CHANNEL = "caveman:updates-set-channel";
 export const UPDATES_RUNTIME_CHANNEL = "caveman:updates-runtime";
 /** page -> main: quit, install the downloaded update and reopen. */
 export const UPDATES_INSTALL_CHANNEL = "caveman:updates-install";
-/** page -> main (invoke): the `caveman-code` command (src/cli.ts); `install` links it into /usr/local/bin. */
+/** page -> main (invoke): the `ferryman-code` command (src/cli.ts); `install` links it into /usr/local/bin. */
 export const CLI_STATUS_CHANNEL = "caveman:cli-status";
 export const CLI_INSTALL_CHANNEL = "caveman:cli-install";
 /** page -> main: crash and onboarding counts (src/telemetry.ts): read or set the choice, report a step or a page error. */
@@ -86,7 +86,7 @@ export const COMPUTER_GUIDE_OPEN_CHANNEL = "caveman:computer-guide-open";
 export const COMPUTER_GUIDE_STATE_CHANNEL = "caveman:computer-guide-state";
 /** The panel → main: I added it, Not now, Reopen, Open System Settings again. */
 export const COMPUTER_GUIDE_ACTION_CHANNEL = "caveman:computer-guide-action";
-/** The panel → main: the tile's drag began; main drags Relay.app. */
+/** The panel → main: the tile's drag began; main drags Ferryman.app. */
 export const COMPUTER_GUIDE_DRAG_CHANNEL = "caveman:computer-guide-drag";
 /**
  * Problem reports (src/bugReport.ts). page -> main (invoke): a PNG of the window as it is now, taken before the report

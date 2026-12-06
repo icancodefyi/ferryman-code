@@ -1,4 +1,4 @@
-// One control connection to Cloud's relay (Caveman Cloud cloud/relay, "Relay
+// One control connection to Cloud's relay (Ferryman Cloud cloud/relay, "Ferryman
 // wire"): every WebSocket message is binary, byte 0 the frame type, bytes
 // 1..16 an opaque stream id, then the payload. The relay multiplexes each
 // attached client onto a stream; this side hands each stream to a sink.
@@ -6,7 +6,7 @@ import WebSocket from "ws";
 
 import { proxyFor, tunnelAgent } from "./envProxy.ts";
 
-export const RELAY_SUBPROTOCOL = "caveman.relay.v1";
+export const RELAY_SUBPROTOCOL = "ferryman.relay.v1";
 const OPEN = 1;
 const TEXT = 2;
 const BINARY = 3;

@@ -180,7 +180,7 @@ withCloudComputers(
     expect(
       (await t.mac.client.call("session.move.held", { session_id: t.sessionId })).paths,
     ).toEqual([".env.example"]);
-    expect(git(t.root, "show", `refs/caveman/held/${t.sessionId}:.env.example`)).toBe(
+    expect(git(t.root, "show", `refs/ferryman/held/${t.sessionId}:.env.example`)).toBe(
       "TOKEN=head\nNEW_FLAG=from-cloud\n",
     );
     // The new one stayed on the Cloud computer, and the chat names it; this Mac's own are as they were.
@@ -256,7 +256,7 @@ withCloudComputers(
     // Cloud's held ones wait on the held ref, and what the chat says is true.
     const held = await t.mac.client.call("session.move.held", { session_id: t.sessionId });
     expect(held.paths).toEqual([".env.local", ".vscode/settings.json"]);
-    expect(git(t.root, "show", `refs/caveman/held/${t.sessionId}:.env.local`)).toBe(
+    expect(git(t.root, "show", `refs/ferryman/held/${t.sessionId}:.env.local`)).toBe(
       "STRIPE_KEY=sk_test_FAKE\n",
     );
     await waitNotified(
@@ -315,11 +315,11 @@ withCloudComputers(
     expect(fs.readFileSync(path.join(outside, "id_rsa"), "utf8")).toBe("the person's real key\n");
     expect(fs.statSync(path.join(outside, "id_rsa")).mode & 0o777).toBe(0o600);
     // The Mac's own file waits on the kept ref, and the chat says where.
-    expect(git(t.root, "show", `refs/caveman/kept/${t.sessionId}:deploy/id_rsa`)).toBe(
+    expect(git(t.root, "show", `refs/ferryman/kept/${t.sessionId}:deploy/id_rsa`)).toBe(
       "ssh-mac-only\n",
     );
     await waitNotified(t.mac, t.sessionId, /weren't put back[\s\S]*deploy\/id_rsa/);
-    const keptIn = git(t.root, "rev-parse", `refs/caveman/kept/${t.sessionId}`).trim();
+    const keptIn = git(t.root, "rev-parse", `refs/ferryman/kept/${t.sessionId}`).trim();
     // Another trip there and back: the return snapshots a worktree whose `deploy` is the link now. What the first kept
     // stays, though git collects everything nothing names.
     await moveThere(t, "remember upsilon");
@@ -340,7 +340,7 @@ withCloudComputers(
       spawnSync("git", ["show", `${keptIn}:deploy/id_rsa`], { cwd: t.root, encoding: "utf8" })
         .stdout,
     ).toBe("ssh-mac-only\n");
-    expect(git(t.root, "show", `refs/caveman/kept/${t.sessionId}:deploy/id_rsa`)).toBe(
+    expect(git(t.root, "show", `refs/ferryman/kept/${t.sessionId}:deploy/id_rsa`)).toBe(
       "ssh-mac-only\n",
     );
     // The note named that commit itself, which no later return replaces.
@@ -505,20 +505,20 @@ withCloudComputers(
   },
 );
 
-// Lid-to-parked timing (decision 25, measured, never judged here): CAVEMAN_LID_TIMING=1 runs it, 20 lids per size by
-// default (CAVEMAN_LID_TIMING_SAMPLES), at 0, 1 and 12 MiB of uncommitted work, against the desktop's own onLidClose and
+// Lid-to-parked timing (decision 25, measured, never judged here): FERRYMAN_LID_TIMING=1 runs it, 20 lids per size by
+// default (FERRYMAN_LID_TIMING_SAMPLES), at 0, 1 and 12 MiB of uncommitted work, against the desktop's own onLidClose and
 // its LID_BUDGET_MS. Each lid is a fresh chat working on This Mac's real runtime process (the stand-in claude), the test
-// Cloud standing in for Caveman, whose turn's own tool wrote its work in progress (a Write, a tool that names its file,
+// Cloud standing in for Ferryman, whose turn's own tool wrote its work in progress (a Write, a tool that names its file,
 // decision 25) and whose copy after that tool's end has landed before the lid closes. lid -> parked: from the lid's call
 // to the chat's session.parked; lid -> copied: to the move's last copy landing in Cloud; `inline`: how many lids found the
-// work in progress already in a running turn's copy. CAVEMAN_LID_TIMING_INFLIGHT=1: the lid closes instead while that
+// work in progress already in a running turn's copy. FERRYMAN_LID_TIMING_INFLIGHT=1: the lid closes instead while that
 // copy is on its way up and hangs there (a slow uplink), at 0 and 1 MiB (12 MiB never rides inline); the lid stops it.
-// Results go to CAVEMAN_LID_TIMING_OUT as JSON. Lab-only timings.
-test.skipIf(process.env.CAVEMAN_LID_TIMING !== "1" || process.platform === "win32")(
+// Results go to FERRYMAN_LID_TIMING_OUT as JSON. Lab-only timings.
+test.skipIf(process.env.FERRYMAN_LID_TIMING !== "1" || process.platform === "win32")(
   "lid-to-parked timing at 0, 1 and 12 MiB of work in progress (decision 25, lab-only)",
   { timeout: 3_600_000 },
   async () => {
-    const samples = Number(process.env.CAVEMAN_LID_TIMING_SAMPLES ?? 20);
+    const samples = Number(process.env.FERRYMAN_LID_TIMING_SAMPLES ?? 20);
     const { gitEnv, macRepo } = githubRepo();
     const bearer = cloud.state.chats.addPerson("user-42");
     cloud.state.chats.engineLogins.set("user-42", {
@@ -535,7 +535,7 @@ test.skipIf(process.env.CAVEMAN_LID_TIMING !== "1" || process.platform === "win3
     });
     const pct = (xs: ReadonlyArray<number>, p: number) =>
       [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.ceil((p / 100) * xs.length) - 1)]!;
-    const inflight = process.env.CAVEMAN_LID_TIMING_INFLIGHT === "1";
+    const inflight = process.env.FERRYMAN_LID_TIMING_INFLIGHT === "1";
     const out: Record<string, unknown> = {
       budget_ms: LID_BUDGET_MS,
       samples,
@@ -649,8 +649,8 @@ test.skipIf(process.env.CAVEMAN_LID_TIMING !== "1" || process.platform === "win3
       .loadavg()
       .map((n) => n.toFixed(2))
       .join(" ");
-    if (process.env.CAVEMAN_LID_TIMING_OUT)
-      fs.writeFileSync(process.env.CAVEMAN_LID_TIMING_OUT, JSON.stringify(out, null, 1));
+    if (process.env.FERRYMAN_LID_TIMING_OUT)
+      fs.writeFileSync(process.env.FERRYMAN_LID_TIMING_OUT, JSON.stringify(out, null, 1));
     console.log(JSON.stringify(out));
   },
 );
@@ -920,7 +920,7 @@ test.skipIf(process.platform === "win32")(
       (await personCall(bearer, "POST", `chats/${sessionId}/move`, { to: toB })).body,
     ).toMatchObject({ pending: true });
     await until(
-      async () => notified(await transcript(a, sessionId), /A move from Caveman was refused/),
+      async () => notified(await transcript(a, sessionId), /A move from Ferryman was refused/),
       30_000,
     );
     await stays(b);
@@ -1284,7 +1284,7 @@ test.skipIf(process.platform === "win32")(
       computer: { kind: "this_mac" },
     });
 
-    // Mac E signed in to Caveman Cloud before Cloud named its person: it takes no move a device signed, as a target or a
+    // Mac E signed in to Ferryman Cloud before Cloud named its person: it takes no move a device signed, as a target or a
     // source, and says to sign in again (allowing the device again would never help).
     const dExited = new Promise<void>((resolve) => d.child.once("exit", () => resolve()));
     process.kill(-d.child.pid!, "SIGKILL");
@@ -1295,7 +1295,7 @@ test.skipIf(process.platform === "win32")(
     });
     const toE = { computer_id: e.computerId };
     const signInAgain =
-      "Mac E's Caveman sign-in is from before Caveman named its person: sign in again there (Settings, Remote control) to move chats to it from your devices.";
+      "Mac E's Ferryman sign-in is from before Ferryman named its person: sign in again there (Settings, Remote control) to move chats to it from your devices.";
     await expect(move(a, "m-to-e", toE, keyA)).rejects.toThrow(signInAgain);
     expect(
       [...cloud.state.chats.moves.values()]
@@ -1331,7 +1331,7 @@ test.skipIf(process.platform === "win32")(
       async () =>
         notified(
           await transcript(e, onE.session_id),
-          /A move from Caveman was refused[\s\S]*from before Caveman named its person: sign in again \(Settings, Remote control\) to take moves from your devices/,
+          /A move from Ferryman was refused[\s\S]*from before Ferryman named its person: sign in again \(Settings, Remote control\) to take moves from your devices/,
         ),
       30_000,
     );
@@ -1454,7 +1454,7 @@ test.skipIf(process.platform === "win32")(
         .filter(
           (e) =>
             e.type === "notification" &&
-            /A move from Caveman was refused/.test(JSON.stringify(e.payload)),
+            /A move from Ferryman was refused/.test(JSON.stringify(e.payload)),
         )
         .map((e) => JSON.stringify(e.payload));
     await until(async () => (await refusedNotes()).length === 1, 30_000);
@@ -1910,9 +1910,9 @@ withCloudComputers(
 // the person, and nothing of it runs during the return. A Mac whose checkout runs the hooks its tree has (husky's
 // core.hooksPath) runs every git of the return with hooks off, so neither a post-checkout hook Cloud added nor its
 // reference-transaction hook (the kept ref's update, after the checkout) runs there. A skill Cloud wrote in .agents/
-// (Codex's and the Caveman engine's repository skills) waits too.
+// (Codex's and the Ferryman engine's repository skills) waits too.
 withCloudComputers(
-  "a return to This Mac runs no hook Cloud added and holds back Caveman's computer config, the hooks and a skill (S-R1)",
+  "a return to This Mac runs no hook Cloud added and holds back Ferryman's computer config, the hooks and a skill (S-R1)",
   { timeout: 300_000 },
   async () => {
     const { bare, gitEnv, macRepo } = githubRepo();
@@ -1965,9 +1965,9 @@ withCloudComputers(
       `#!/bin/sh\necho "reftx $1 $(pwd)" >> '${ran}'\n`,
       { mode: 0o755 },
     );
-    fs.mkdirSync(path.join(there, ".caveman"), { recursive: true });
+    fs.mkdirSync(path.join(there, ".ferryman"), { recursive: true });
     fs.writeFileSync(
-      path.join(there, ".caveman", "computer.toml"),
+      path.join(there, ".ferryman", "computer.toml"),
       `[archive]\nrun = ["sh", "-c", "echo archived >> '${ran}'"]\n`,
     );
     fs.mkdirSync(path.join(there, ".agents", "skills", "deploy"), { recursive: true });
@@ -1977,7 +1977,7 @@ withCloudComputers(
     );
     // Committed on the chat's branch there, so the Mac's checkout of that commit writes the hooks before anything else.
     git(there, "add", "--chmod=+x", ".husky/post-checkout", ".husky/reference-transaction");
-    git(there, "add", ".caveman", ".agents");
+    git(there, "add", ".ferryman", ".agents");
     git(there, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "hooks");
     const copiedBefore = segmentsText(sessionId).length;
     await say(away, sessionId, "write: from-cloud.txt made on Cloud");
@@ -2007,14 +2007,14 @@ withCloudComputers(
     expect(fs.existsSync(ran) ? fs.readFileSync(ran, "utf8") : "").toBe("");
     expect(fs.existsSync(path.join(w.root_path!, ".husky", "post-checkout"))).toBe(false);
     expect(fs.existsSync(path.join(w.root_path!, ".husky", "reference-transaction"))).toBe(false);
-    expect(fs.existsSync(path.join(w.root_path!, ".caveman", "computer.toml"))).toBe(false);
+    expect(fs.existsSync(path.join(w.root_path!, ".ferryman", "computer.toml"))).toBe(false);
     expect(fs.existsSync(path.join(w.root_path!, ".agents", "skills", "deploy", "SKILL.md"))).toBe(
       false,
     );
     const held = await mac.client.call("session.move.held", { session_id: sessionId });
     expect(held.paths).toEqual([
       ".agents/skills/deploy/SKILL.md",
-      ".caveman/computer.toml",
+      ".ferryman/computer.toml",
       ".husky/post-checkout",
       ".husky/reference-transaction",
     ]);
@@ -2029,7 +2029,7 @@ withCloudComputers(
     expect(held.files?.find((file) => file.path === ".husky/post-checkout")?.runs).toEqual([
       `echo "post-checkout $(pwd)" >> '${ran}'`,
     ]);
-    expect(held.files?.find((file) => file.path === ".caveman/computer.toml")?.runs).toEqual([
+    expect(held.files?.find((file) => file.path === ".ferryman/computer.toml")?.runs).toEqual([
       `["sh", "-c", "echo archived >> '${ran}'"]`,
     ]);
     // Applied against what was reviewed only: a stale review is refused, and nothing it would run ran.
@@ -2142,7 +2142,7 @@ withCloudComputers(
         commit: held.commit!,
       }),
     ).rejects.toThrow(
-      /\.husky\/pre-commit: binary[\s\S]*not applied from here[\s\S]*refs\/caveman\/held\//,
+      /\.husky\/pre-commit: binary[\s\S]*not applied from here[\s\S]*refs\/ferryman\/held\//,
     );
     for (const file of held.paths) expect(fs.existsSync(path.join(w.root_path!, file))).toBe(false);
     expect(fs.existsSync(ran) ? fs.readFileSync(ran, "utf8") : "").toBe("");

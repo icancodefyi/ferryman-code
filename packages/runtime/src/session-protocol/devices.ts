@@ -2,12 +2,12 @@
 // connection to a laptop runtime is never handed to the Session Protocol server until the device on the other end
 // proved it holds a key this Mac's own screen allowed: the runtime challenges every relayed stream (a nonce and an
 // ephemeral ECDH key), checks the device's signature, and from then on takes only frames sealed under the channel key
-// both derived, in sequence. Caveman Cloud carries the frames but holds no key: a stolen Cloud session, or Cloud
+// both derived, in sequence. Ferryman Cloud carries the frames but holds no key: a stolen Cloud session, or Cloud
 // itself, can open a stream, but it cannot answer the challenge, replay an old answer, or slip a frame into a stream a
 // device opened. Allowing, listing and removing devices is for local clients only. A Cloud computer is driven on the
 // person's Cloud sign-in alone, as before: no gate there.
 //
-// A Mac whose sign-in names its person is that person's: it takes only their devices, as Caveman Cloud lets a person
+// A Mac whose sign-in names its person is that person's: it takes only their devices, as Ferryman Cloud lets a person
 // attach only to computers of their own. Another person's device is refused at its hello ("<This Mac> takes only its
 // owner's devices."), before its key is looked at: it asks no screen and is never listed. A Mac whose sign-in names
 // nobody (one from before Cloud named the person) cannot tell, and asks its screen about any device, as before.
@@ -246,7 +246,7 @@ export async function queuedCallAllowed(
 ): Promise<{ readonly ok: true } | { readonly ok: false; readonly code: "device_not_approved" | "call_expired"; readonly reason: string }> {
   const no = (reason: string) => ({ ok: false, code: "device_not_approved", reason }) as const;
   if (!device || typeof device.device_id !== "string" || typeof device.at !== "string" || typeof device.signature !== "string")
-    return no("This Mac runs calls queued with Caveman only from a device it allowed; this one carries none.");
+    return no("This Mac runs calls queued with Ferryman only from a device it allowed; this one carries none.");
   const known = devices.find((d) => d.device_id === device.device_id && d.user_id === userId);
   if (!known) return no("The device that queued this call is not allowed on this Mac. Allow it on the Mac (Settings, Devices).");
   // Too old to run is its own answer: the device is fine, the call waited too long.
@@ -283,7 +283,7 @@ function machineName(): string {
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 
 /** The clock device requests lapse and keep-awake windows run on (tests move it). */
-export class DevicesClock extends Context.Reference<() => number>("caveman/session-protocol/DevicesClock", { defaultValue: () => Date.now }) {}
+export class DevicesClock extends Context.Reference<() => number>("ferryman/session-protocol/DevicesClock", { defaultValue: () => Date.now }) {}
 
 export interface DevicesOptions {
   /** Sends a notification to every local client (never a relayed one). */
@@ -309,7 +309,7 @@ const IDLE_MS = 5 * 60_000;
 const SIGNED_OUT_MS = 30_000;
 /**
  * A refusal Cloud gives again for the same statement (personSettings' final): kept here, never sent again. A 403 is
- * not one: Cloud refuses the whole put while the person may not run Caveman Code for a while (a role or membership
+ * not one: Cloud refuses the whole put while the person may not run Ferryman Code for a while (a role or membership
  * change), so what waits, a stolen phone's removal too, stays in the outbox for the follow loop's next try.
  */
 const final = (error: unknown) => error instanceof CloudError && error.status >= 400 && error.status < 500 && ![401, 403, 404, 405, 408, 429].includes(error.status);
@@ -570,7 +570,7 @@ export const makeDevices = (options: DevicesOptions) =>
     const pairStart = Effect.gen(function* () {
       if (computer !== undefined) return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: "A Cloud computer is not one of your Macs: Macs join each other in their own app" }));
       if (!person())
-        return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: "This Mac adds your other Macs once its Caveman sign-in names you (Settings, Remote control)" }));
+        return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: "This Mac adds your other Macs once its Ferryman sign-in names you (Settings, Remote control)" }));
       const code = pairingCode();
       pairing = { code, expires: now() + PAIRING_CODE_TTL_MS };
       changed();
@@ -855,7 +855,7 @@ export const makeDevices = (options: DevicesOptions) =>
               if (why !== undefined) {
                 saved.refused[yield* Effect.promise(() => statementId(s))] = why;
                 parked = true;
-                yield* Effect.logWarning(`devices: Caveman Cloud would not carry a ${s.kind} of ${s.device_id} to the person's other Macs: ${why}`);
+                yield* Effect.logWarning(`devices: Ferryman Cloud would not carry a ${s.kind} of ${s.device_id} to the person's other Macs: ${why}`);
               }
               done.add(s);
             }
@@ -1074,7 +1074,7 @@ export const makeDevices = (options: DevicesOptions) =>
 
       const hello = async (id: unknown, params: unknown) => {
         self.phase = "verifying";
-        // A Mac that names its owner takes only their devices, as Caveman Cloud lets a person attach only to computers of
+        // A Mac that names its owner takes only their devices, as Ferryman Cloud lets a person attach only to computers of
         // their own: another person's (Cloud's word for who asks, as for every stream) is told so before its key is
         // looked at. It asks no screen, is never listed as waiting, and uses up no code this screen shows.
         const owner = person();
@@ -1290,7 +1290,7 @@ export const makeDevices = (options: DevicesOptions) =>
     const checked = (statement: unknown, kind: "allow" | "remove" | "agents", deviceId: string, record?: { readonly public_key: DevicePublicKey; readonly name: string; readonly user_id: string; readonly role?: DeviceKind | undefined }) =>
       Effect.gen(function* () {
         const who = person();
-        if (!who) return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: "This Mac shares approvals with your other Macs once its Caveman sign-in names you (Settings, Remote control)" }));
+        if (!who) return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: "This Mac shares approvals with your other Macs once its Ferryman sign-in names you (Settings, Remote control)" }));
         const bad = (why: string) => Effect.fail(new ProtocolError({ reason: "invalid_params", message: `the signed statement ${why}` }));
         const s = yield* Effect.promise(() => verifyStatement(statement));
         if (!s) return yield* bad("does not verify");
@@ -1489,7 +1489,7 @@ export const makeDevices = (options: DevicesOptions) =>
           return !stale();
         }),
       );
-    const unread = { ok: false, code: TRUST_UNREAD, reason: "This Mac has not read your Macs' device approvals in Caveman since it woke or started; it tries again." } as const;
+    const unread = { ok: false, code: TRUST_UNREAD, reason: "This Mac has not read your Macs' device approvals in Ferryman since it woke or started; it tries again." } as const;
 
     return {
       /** Null on a Cloud computer: its relayed streams go straight to the server. */

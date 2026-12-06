@@ -1,5 +1,5 @@
 // One row per chat in the sidebar, whatever computer it runs on (S3, S12): the chats of the runtime this window talks
-// to directly (This Mac on the desktop), merged with Caveman Cloud's list of every synced chat. A chat both lists know
+// to directly (This Mac on the desktop), merged with Ferryman Cloud's list of every synced chat. A chat both lists know
 // is one row: it stays where it was, and says where it runs now. Where a chat runs is a detail, shown as a glyph.
 import type { Workspace } from "@ferryman/session-protocol";
 import type { WorkspaceState, WorkspaceView } from "../model.ts";

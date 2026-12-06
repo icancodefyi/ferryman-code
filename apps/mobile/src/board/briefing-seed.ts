@@ -18,7 +18,7 @@ export function briefingSeed(now: number): { chats: Chat[]; decided: Omit<Said, 
   const usageCsv: Chat = {
     id: "usage-csv",
     title: "Usage export to CSV",
-    repo: "Caveman Cloud",
+    repo: "Ferryman Cloud",
     device: "cloud",
     chief: "grug",
     engine: "codex",

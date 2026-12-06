@@ -216,13 +216,13 @@ test("Claude: a CLI that ends with no token, shows no page, or is given up leave
 test("Claude: Cloud's own sentence for a refusal is shown, and never one that repeats a credential", async () => {
   const refused = connects({
     keepClaude: async () =>
-      Promise.reject(new Error("Claude plan connections are switched off on this Caveman Cloud.")),
+      Promise.reject(new Error("Claude plan connections are switched off on this Ferryman Cloud.")),
   });
   await started(refused, "claude-agent", `${CLAUDE_PAGE}\r\n`);
   refused.cli.print(`${TOKEN}\r\nStore this token securely\r\n`);
   expect(await refused.here.wait("claude-agent")).toEqual({
     state: "failed",
-    why: "Claude plan connections are switched off on this Caveman Cloud.",
+    why: "Claude plan connections are switched off on this Ferryman Cloud.",
   });
 
   const echoed = connects({
@@ -540,5 +540,5 @@ test("a folder a restart left behind is swept, and every sentence a person can s
   expect(NOT_THE_CODE).toBe(
     "That is not the code the sign-in page shows. Copy the whole code and paste it again.",
   );
-  expect(NOT_KEPT).toBe("Caveman couldn't save the sign-in. Try again.");
+  expect(NOT_KEPT).toBe("Ferryman couldn't save the sign-in. Try again.");
 });

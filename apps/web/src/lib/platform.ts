@@ -1,7 +1,7 @@
 // The OS the page runs on, for key glyphs, the words for the computer and its
 // file manager, the window's title band and paths. The page runs in the
 // desktop app and in an ordinary browser (the runtime serves it at / for
-// `caveman code`), so it reads the browser's own report, never the desktop
+// `ferryman code`), so it reads the browser's own report, never the desktop
 // preload: navigator.userAgentData.platform where Chromium has it, else
 // navigator.platform, else the user agent.
 

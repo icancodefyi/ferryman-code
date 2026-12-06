@@ -6,9 +6,9 @@ import { modelName } from "./catalog";
 describe("a model's name from its engine's id", () => {
   it("is the catalog's name for an id the catalog lists", () => {
     expect(modelName("claude-sonnet-5-5", "claude-agent")).toBe("Sonnet 5.5");
-    expect(modelName("anthropic/claude-opus-5-5", "caveman")).toBe("Claude Opus 5.5");
+    expect(modelName("anthropic/claude-opus-5-5", "ferryman")).toBe("Claude Opus 5.5");
     expect(modelName("gpt-5-5", "codex")).toBe("GPT-5.5");
-    expect(modelName("auto", "caveman")).toBe("Auto");
+    expect(modelName("auto", "ferryman")).toBe("Auto");
   });
   it("knows the board's short name for Claude Agent", () => {
     expect(modelName("claude-sonnet-5-5", "claude")).toBe("Sonnet 5.5");
@@ -23,14 +23,14 @@ describe("a model's name from its engine's id", () => {
     );
   });
   it("looks in the chat's own engine first, then in every engine", () => {
-    // Claude Agent names it without the vendor; the Caveman engine, which runs many vendors, with it.
+    // Claude Agent names it without the vendor; the Ferryman engine, which runs many vendors, with it.
     expect(modelName("claude-sonnet-5-5", "claude-agent")).toBe("Sonnet 5.5");
     expect(modelName("claude-sonnet-5-5")).toBe("Claude Sonnet 5.5");
-    expect(modelName("gpt-5-4-mini", "caveman")).toBe("GPT-5.4 mini");
+    expect(modelName("gpt-5-4-mini", "ferryman")).toBe("GPT-5.4 mini");
   });
   it("keeps a name that is already a name", () => {
     expect(modelName("Opus 5.5", "claude")).toBe("Opus 5.5");
-    expect(modelName("Auto", "caveman")).toBe("Auto");
+    expect(modelName("Auto", "ferryman")).toBe("Auto");
     expect(modelName("GPT-6.1 Sol", "codex")).toBe("GPT-6.1 Sol");
   });
 });
@@ -38,7 +38,7 @@ describe("a model's name from its engine's id", () => {
 describe("a model the catalog does not know", () => {
   it("reads as its id without the vendor and the date, in title case", () => {
     expect(modelName("claude-haiku-4-5-20251001")).toBe("Claude Haiku 4.5");
-    expect(modelName("anthropic/claude-haiku-4-5", "caveman")).toBe("Claude Haiku 4.5");
+    expect(modelName("anthropic/claude-haiku-4-5", "ferryman")).toBe("Claude Haiku 4.5");
     expect(modelName("claude-haiku-4-5-20251001", "claude")).toBe("Claude Haiku 4.5");
     expect(modelName("claude-3.5-sonnet@20241022")).toBe("Claude 3.5 Sonnet");
     expect(modelName("xai/grok-5-1-latest")).toBe("Grok 5.1");

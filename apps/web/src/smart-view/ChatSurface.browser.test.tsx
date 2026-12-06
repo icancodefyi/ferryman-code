@@ -2,7 +2,7 @@
 // follows it into its own tab. Opening a chat inside its own panel must not recursively mount more panels.
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { CavemanDesktop } from "../../../desktop/src/bridge.ts";
+import type { FerrymanDesktop } from "../../../desktop/src/bridge.ts";
 import { createCloseRouter } from "../../../desktop/src/closeRouter.ts";
 import { mountApp } from "../../test/app.tsx";
 import { RUNTIME_URL } from "../../test/fake-socket.ts";
@@ -58,7 +58,7 @@ test("send, steer and stop act on the sidebar chat while the Chief stays open", 
   await expect.element(panel().getByRole("log").getByText("Add a redirect test")).toBeVisible();
   await expect.element(box()).toHaveValue("");
   submit.answer({ turn_id: "t2", disposition: "started" });
-  peer.emit("ws-1", { type: "turn.started", turn_id: "t2", payload: { engine: "caveman" } });
+  peer.emit("ws-1", { type: "turn.started", turn_id: "t2", payload: { engine: "ferryman" } });
   await expect.element(panel().getByRole("button", { name: "Stop", exact: true })).toBeVisible();
 
   const steer = peer.hold("turn.submit");
@@ -84,16 +84,16 @@ test.each(["sidebar", "pane", "split"] as const)(
   "desktop close closes the chat surface, preserving its host (%s)",
   async (placement) => {
     const detached = placement !== "sidebar";
-    const previous = window.cavemanDesktop;
+    const previous = window.ferrymanDesktop;
     let closedWindows = 0;
     const close = createCloseRouter(() => closedWindows++);
-    window.cavemanDesktop = {
+    window.ferrymanDesktop = {
       runtime: { url: RUNTIME_URL, token: "browser-test" },
       onCloseRequest: close.register,
-    } as Partial<CavemanDesktop> as CavemanDesktop;
+    } as Partial<FerrymanDesktop> as FerrymanDesktop;
     onTestFinished(() => {
-      if (previous) window.cavemanDesktop = previous;
-      else delete window.cavemanDesktop;
+      if (previous) window.ferrymanDesktop = previous;
+      else delete window.ferrymanDesktop;
     });
     await besideChief();
     const tabs = windowTabs.get().list.map((t) => t.id);
@@ -294,7 +294,7 @@ test("model and permissions shortcuts act on the focused sidebar composer", asyn
 
 test("a refused Stop reports the reason and leaves the sidebar chat usable", async () => {
   const { peer } = await besideChief();
-  peer.emit("ws-1", { type: "turn.started", turn_id: "t2", payload: { engine: "caveman" } });
+  peer.emit("ws-1", { type: "turn.started", turn_id: "t2", payload: { engine: "ferryman" } });
   const stop = panel().getByRole("button", { name: "Stop", exact: true });
   await expect.element(stop).toBeVisible();
   const interrupt = peer.hold("turn.interrupt");

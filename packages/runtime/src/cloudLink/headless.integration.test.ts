@@ -81,7 +81,7 @@ beforeAll(async () => {
   const checkout = makeRepo(tempRoot("headless-checkout-"), { "config.txt": `API_TOKEN=${SECRET}\n`, "README.md": "widgets\n", "big.txt": big });
   execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/widgets.git"], { cwd: checkout });
   mount = tempRoot("headless-mount-");
-  process.env.CAVEMAN_SESSION_MOUNT = mount;
+  process.env.FERRYMAN_SESSION_MOUNT = mount;
   const config = await makeConfig();
   dbPath = config.dbPath;
   const provide = Layer.mergeAll(
@@ -94,7 +94,7 @@ beforeAll(async () => {
           automationStarts.push(input);
           if (input.automation.run_id === "run_unreadable") return yield* Effect.fail({ message: "The revision could not be read." });
           yield* input.emit("session.status", { status: "running", stop_reason: null });
-          yield* input.emit("automation.step", { run_id: input.automation.run_id, step: "triage", attempt: 1, status: "waiting", engine: "caveman", model: "fast" });
+          yield* input.emit("automation.step", { run_id: input.automation.run_id, step: "triage", attempt: 1, status: "waiting", engine: "ferryman", model: "fast" });
           yield* input.emit("requires_action", { ask_id: `automation:${input.automation.run_id}:triage`, kind: "approval", name: "triage" });
           yield* input.emit("session.status", { status: "requires_action", stop_reason: "requires_action" });
         }),
@@ -113,7 +113,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_SESSION_MOUNT;
+  delete process.env.FERRYMAN_SESSION_MOUNT;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -355,12 +355,12 @@ onComputer("run state goes again after a blip; usage charges the tree budget, an
   db((d) =>
     d
       .prepare("INSERT INTO caveman_sp_spend (at, workspace_id, usage) VALUES (?, ?, ?)")
-      .run(new Date().toISOString(), ws.id, JSON.stringify({ model: "caveman/side", input_tokens: 10, output_tokens: 2, cache_read_tokens: 0, cache_write_tokens: 0, cost: { usd: 0.75, basis: "list_price" }, billing: "api_key" })),
+      .run(new Date().toISOString(), ws.id, JSON.stringify({ model: "ferryman/side", input_tokens: 10, output_tokens: 2, cache_read_tokens: 0, cache_write_tokens: 0, cost: { usd: 0.75, basis: "list_price" }, billing: "api_key" })),
   );
   await until(() => lastStatus("sesn_budget")?.stop_reason === "budget_reached", 30_000);
   expect(lastStatus("sesn_budget")).toEqual({ status: "idle", stop_reason: "budget_reached" });
   expect(st.budgets.get("sesn_budget")).toMatchObject({ parked: true, spent_usd: 0.75 });
-  expect(st.usage.filter((u) => u.session_id === "sesn_budget" && u.cost !== null)).toEqual([expect.objectContaining({ model: "caveman/side", cost: { usd: 0.75, basis: "list_price" } })]);
+  expect(st.usage.filter((u) => u.session_id === "sesn_budget" && u.cost !== null)).toEqual([expect.objectContaining({ model: "ferryman/side", cost: { usd: 0.75, basis: "list_price" } })]);
   // Parked stays parked: the idle Cloud refuses is dropped, never sent again and again.
   await new Promise((r) => setTimeout(r, 2_000));
   const states = st.runStates.filter((r) => r.workspace === "ws-cloud-5").map((r) => r.run_state);

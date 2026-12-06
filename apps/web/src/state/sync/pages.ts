@@ -32,8 +32,8 @@ export interface Pages {
   exclusive<T>(name: string, take: () => Promise<T>): Promise<T>;
 }
 
-const LOCK = "caveman-page/";
-const CHANNEL = "caveman-pages";
+const LOCK = "ferryman-page/";
+const CHANNEL = "ferryman-pages";
 
 /** This page among the device's: Web Locks where the platform has them and lets this page use them, else onlyPage. */
 export function devicePages(id: string = crypto.randomUUID()): Pages {
@@ -77,7 +77,7 @@ export interface LockedPageOptions {
   readonly reload?: (why: "lost" | "shown") => void;
 }
 
-const RELOADS = "caveman-page/reloads";
+const RELOADS = "ferryman-page/reloads";
 /** How long a reload for a lost lock counts toward the next one's wait. */
 export const RELOAD_WINDOW_MS = 10 * 60_000;
 /** Reloads in RELOAD_WINDOW_MS that go at once; each one after that waits twice as long as the one before. */
@@ -271,7 +271,7 @@ export function lockedPages(
       if (state === "refused") return take();
       let ran = false;
       try {
-        return await locks.request(`caveman-outbox/${name}`, () => ((ran = true), take()));
+        return await locks.request(`ferryman-outbox/${name}`, () => ((ran = true), take()));
       } catch (error) {
         // The lock was refused, not the work: it runs all the same, but not on a page that lost its own lock.
         if (ran || state === "lost") throw error;

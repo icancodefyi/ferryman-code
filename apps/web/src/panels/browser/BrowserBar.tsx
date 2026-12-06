@@ -64,13 +64,13 @@ export function openExternal(url: string): void {
 }
 
 /**
- * A tab for a page whose address arrives after a call (a checkout, Caveman Cloud's GitHub page): in a browser it opens
+ * A tab for a page whose address arrives after a call (a checkout, Ferryman Cloud's GitHub page): in a browser it opens
  * now, inside the click, since one opened after an await is blocked (the hosted client's calls go through the relay);
  * `go` points it there, or closes it when there is nothing to open. The desktop opens links in the system browser,
  * where nothing is blocked, so it waits for the address.
  */
 export function openSoon(): (url: string | null | undefined) => void {
-  const tab = window.cavemanDesktop ? null : window.open("about:blank", "_blank");
+  const tab = window.ferrymanDesktop ? null : window.open("about:blank", "_blank");
   return (url) => {
     if (!tab) return url ? openExternal(url) : undefined;
     if (!url || !isWeb(url)) return tab.close();

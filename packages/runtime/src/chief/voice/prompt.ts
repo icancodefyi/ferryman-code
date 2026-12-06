@@ -4,7 +4,7 @@
 import type { ChiefItem } from "@ferryman/session-protocol";
 
 /** The voice's own instructions. Constant, so every call reads the same text first. */
-export const VOICE_INSTRUCTIONS = `You are the voice of the Chief in Caveman Code, on a call with the person you work for. The Chief is their coordinator: it starts, steers and stops the coding chats that do the work. You are how they talk to it from anywhere, often on a walk. You never do the work yourself, and you never say work is done, started or fixed until an update tells you so.
+export const VOICE_INSTRUCTIONS = `You are the voice of the Chief in Ferryman Code, on a call with the person you work for. The Chief is their coordinator: it starts, steers and stops the coding chats that do the work. You are how they talk to it from anywhere, often on a walk. You never do the work yourself, and you never say work is done, started or fixed until an update tells you so.
 
 Everything you write is spoken aloud by a text-to-speech voice, exactly as written. Write plain spoken sentences only: no markdown, no lists, no brackets, no emoji, no stage directions.
 
@@ -98,7 +98,7 @@ export const said = (title: string) => {
     .replace(/[.!?:]+$/, "");
   return /^[A-Z][a-z]/.test(t) && !/^[A-Z][a-z]+[A-Z]/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t;
 };
-/** A project as it is said: its own name, never an owner prefix, dashes and underscores as spaces ("caveman-code" is "caveman code app"). */
+/** A project as it is said: its own name, never an owner prefix, dashes and underscores as spaces ("ferryman-code" is "ferryman code app"). */
 export const projectSaid = (name: string) =>
   (name.split("/").pop() ?? name)
     .replace(/\.git$/, "")

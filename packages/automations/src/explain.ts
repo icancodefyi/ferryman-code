@@ -55,7 +55,7 @@ export interface EnvSnapshot {
   readonly defaultBudgetUsd?: number;
   /** Trigger kinds this environment serves, e.g. ["manual", "schedule", "github"]. */
   readonly servedTriggers: ReadonlyArray<string>;
-  /** No runtime to ask (the CLI with Caveman Code closed): classes stay classes, and say when they resolve. */
+  /** No runtime to ask (the CLI with Ferryman Code closed): classes stay classes, and say when they resolve. */
   readonly offline?: boolean;
 }
 
@@ -100,21 +100,21 @@ const EVENT_WORDS: Readonly<Record<GitHubEvent, string>> = {
 };
 const HOST_WORDS: Readonly<Record<EnvSnapshot["host"], string>> = { "this-mac": "This Mac", laptop: "this laptop", ci: "CI", cloud: "Cloud" };
 const COMPUTER_WORDS = {
-  full: (automation: string) => `full: a worktree on branch caveman/${automation}/<subject>`,
+  full: (automation: string) => `full: a worktree on branch ferryman/${automation}/<subject>`,
   readonly: () => "readonly: a copy at the run's commit; changes are discarded",
   code: () => "code: no checkout; runs JavaScript programs over its tools",
   none: () => "none: no checkout",
 } as const;
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const NEW_CHAT_DEFAULT = "the new-chat default";
-const shortPath = (path: string) => path.replace(/^\.caveman\//, "");
+const shortPath = (path: string) => path.replace(/^\.ferryman\//, "");
 /** The most steps a row names: in file order each step sees every one before it, and a file can hold thousands. */
 const LISTED = 8;
 /** `a, b, c`, or the first LISTED of `count` names and how many more. */
 const someOf = (names: ReadonlyArray<string>, count = names.length) =>
   count > LISTED ? `${names.slice(0, LISTED).join(", ")} and ${count - LISTED} more` : names.join(", ");
 
-/** Trigger words, as the list and detail page show them: "Issue labelled caveman". */
+/** Trigger words, as the list and detail page show them: "Issue labelled ferryman". */
 export function triggerWords(file: AutomationFile): string[] {
   const words: string[] = [];
   const github = file.on?.github;
@@ -128,7 +128,7 @@ export function triggerWords(file: AutomationFile): string[] {
         ? ["Pull request opened or updated"]
         : events.map((e) =>
             e === "issue_comment.created" && github.mention
-              ? "Comment mentioning @caveman"
+              ? "Comment mentioning @ferryman"
               : e === "pull_request.closed" && github.merged !== undefined
                 ? github.merged ? "Pull request merged" : "Pull request closed without merging"
               : (e === "workflow_run.completed" || e === "check_suite.completed") && github.conclusion
@@ -149,10 +149,10 @@ export function triggerWords(file: AutomationFile): string[] {
   }
   if (file.on?.webhook !== undefined) words.push("Webhook");
   const slack = file.on?.slack;
-  if (slack !== undefined) words.push(`Slack mention of @caveman${slack.channels !== undefined && slack.channels.length > 0 ? ` in ${slack.channels.join(", ")}` : ""}`);
+  if (slack !== undefined) words.push(`Slack mention of @ferryman${slack.channels !== undefined && slack.channels.length > 0 ? ` in ${slack.channels.join(", ")}` : ""}`);
   const tracker = (name: string, on: { readonly events?: ReadonlyArray<string>; readonly labels?: ReadonlyArray<string> }, scope: string | undefined) => {
     const events = on.events ?? [];
-    const what = events.length === 0 ? `${name} issue` : events.map((e) => (e === "issue.created" ? `${name} issue created` : e === "issue.labeled" ? `${name} issue labelled` : `${name} comment mentioning @caveman`)).join(" or ");
+    const what = events.length === 0 ? `${name} issue` : events.map((e) => (e === "issue.created" ? `${name} issue created` : e === "issue.labeled" ? `${name} issue labelled` : `${name} comment mentioning @ferryman`)).join(" or ");
     const labels = on.labels !== undefined && on.labels.length > 0 ? ` ${on.labels.join(" or ")}` : "";
     words.push(`${what}${labels}${scope !== undefined ? ` in ${scope}` : ""}`);
   };
@@ -239,9 +239,9 @@ export function explain(input: {
   const subscriptionEngines = new Set(env.engines.filter((e) => e.subscription).map((e) => e.id));
   const leverRows = (engine: string): ExplainRow[] => {
     let levers = env.levers.filter((l) => l.engine === engine);
-    // Offline the default engine is not known: show the Caveman engine's levers, and say when they apply.
-    const when = levers.length === 0 && env.offline ? "When it runs on the caveman engine." : undefined;
-    if (when !== undefined) levers = env.levers.filter((l) => l.engine === "caveman");
+    // Offline the default engine is not known: show the Ferryman engine's levers, and say when they apply.
+    const when = levers.length === 0 && env.offline ? "When it runs on the ferryman engine." : undefined;
+    if (when !== undefined) levers = env.levers.filter((l) => l.engine === "ferryman");
     if (levers.length === 0) return [{ key: "levers", value: `none reported for ${engine}` }];
     const row = (l: EnvSnapshot["levers"][number], key: string): ExplainRow => ({ key, value: `${l.label}: ${l.on ? "on" : "off"}`, ...(l.evidence ? { source: l.evidence } : {}) });
     const all = levers.find((l) => l.id === "all");
@@ -255,21 +255,21 @@ export function explain(input: {
   header.push({ key: "triggers", value: triggerWords(file).join(" · ") });
   const triggered = triggerKinds(file).some((k) => k !== "manual");
   const cloud = hostOf(file) === "cloud";
-  const home = automation.scope === "me" || env.triggerHome !== "github-actions" ? "Caveman Code" : "GitHub Actions";
+  const home = automation.scope === "me" || env.triggerHome !== "github-actions" ? "Ferryman Code" : "GitHub Actions";
   header.push({
     key: "runs on",
     value: cloud ? "Cloud" : HOST_WORDS[env.host],
     ...(cloud
       ? {
-          detail: "Cloud fires its triggers and runs it on a Cloud computer once you send it there with caveman-runtime apply; a revision that widens what it may do waits for the owner's approval.",
+          detail: "Cloud fires its triggers and runs it on a Cloud computer once you send it there with ferryman-runtime apply; a revision that widens what it may do waits for the owner's approval.",
           source: line(["host"]),
         }
       : triggered
         ? {
             detail:
               automation.scope === "me"
-                ? "Triggers fire in Caveman Code once you turn it on, and stop if the file later changes what it may do."
-                : `Triggers fire in ${home}${home === "Caveman Code" && file.on?.github ? ", which polls GitHub" : ""}, from the default branch's copy of this file.`,
+                ? "Triggers fire in Ferryman Code once you turn it on, and stop if the file later changes what it may do."
+                : `Triggers fire in ${home}${home === "Ferryman Code" && file.on?.github ? ", which polls GitHub" : ""}, from the default branch's copy of this file.`,
           }
         : {}),
   });
@@ -381,8 +381,8 @@ export function explain(input: {
           key: "agent",
           value: step.agent,
           ...(agentFile === undefined
-            ? { detail: "Not found; caveman check says why." }
-            : { source: agentFile, ...(ignored.length > 0 ? { detail: `Caveman reads past its Claude Code keys: ${ignored.join(", ")}.` } : {}) }),
+            ? { detail: "Not found; ferryman check says why." }
+            : { source: agentFile, ...(ignored.length > 0 ? { detail: `Ferryman reads past its Claude Code keys: ${ignored.join(", ")}.` } : {}) }),
         });
       } else {
         const prompt = (step.prompt ?? "").replace(/\s+/g, " ").trim();
@@ -521,11 +521,11 @@ function modelRow(key: string, asked: string | undefined, engine: string, env: E
   const classes = env.classes[engine];
   const from = source === undefined ? {} : { source };
   if (asked === undefined || asked === "inherit") return { key, value: "the engine's default", ...from };
-  if (asked === "auto") return { key, value: "auto", detail: "Caveman Auto picks the model and effort each turn.", ...from };
+  if (asked === "auto") return { key, value: "auto", detail: "Ferryman Auto picks the model and effort each turn.", ...from };
   if (isModelClass(asked)) {
     const resolved = classes?.[asked];
     if (resolved !== undefined) return { key, value: `${asked} · ${resolved}`, source: `class map: ${classes!.source}` };
-    if (env.offline) return { key, value: `${asked} (resolves when Caveman Code runs)`, ...from };
+    if (env.offline) return { key, value: `${asked} (resolves when Ferryman Code runs)`, ...from };
     return { key, value: asked, detail: `No ${asked} model is set for ${engine} here.`, ...from };
   }
   if (isClaudeAlias(asked)) return { key, value: asked, detail: "A Claude alias; the engine resolves it.", ...from };
@@ -533,7 +533,7 @@ function modelRow(key: string, asked: string | undefined, engine: string, env: E
 }
 
 /**
- * The aligned text `caveman explain` prints: key, value, where it comes from; a detail line under the value. The
+ * The aligned text `ferryman explain` prints: key, value, where it comes from; a detail line under the value. The
  * title line names the automation, its scope and file, then its description, so a card can be filled from it.
  * `levers: true` adds each lever under the one harness row (for a CLI `--levers`).
  */

@@ -81,11 +81,11 @@ describe("updates", () => {
   let version = "0.1.0";
   app.getVersion = () => version;
   const withFeed = (url: string) => {
-    const resources = mkdtempSync(join(tmpdir(), "caveman-updates-"));
+    const resources = mkdtempSync(join(tmpdir(), "ferryman-updates-"));
     writeFileSync(join(resources, "app-update.yml"), `provider: generic\nurl: ${url}\n`);
     Object.defineProperty(process, "resourcesPath", { value: resources, configurable: true });
   };
-  const fresh = (data = mkdtempSync(join(tmpdir(), "caveman-updates-data-"))) => {
+  const fresh = (data = mkdtempSync(join(tmpdir(), "ferryman-updates-data-"))) => {
     const lines: string[] = [];
     const updates = new Updates((line) => lines.push(line), data);
     return { updates, data, lines };
@@ -379,14 +379,14 @@ describe("updates", () => {
     const { updates, data } = fresh();
     let attached = true;
     updates.installBlocked = () =>
-      attached ? "Quit caveman-code in your terminal to update." : undefined;
+      attached ? "Quit ferryman-code in your terminal to update." : undefined;
     updates.start(false);
     await updates.check();
     updater.emit("update-downloaded", { version: "0.2.0" });
     expect(updates.current).toMatchObject({
       status: "ready",
       next: "0.2.0",
-      message: "Quit caveman-code in your terminal to update.",
+      message: "Quit ferryman-code in your terminal to update.",
     });
     expect(await updates.install()).toBe(false);
     expect(updater.quitAndInstall).not.toHaveBeenCalled();
@@ -434,7 +434,7 @@ describe("updates", () => {
   it("says when the last install did not take, and forgets one that did", () => {
     onPlatform("darwin");
     withFeed(MAC);
-    const data = mkdtempSync(join(tmpdir(), "caveman-updates-data-"));
+    const data = mkdtempSync(join(tmpdir(), "ferryman-updates-data-"));
     writeFileSync(join(data, INSTALL_RECORD_FILE), JSON.stringify({ from: "0.1.0", to: "0.2.0" }));
     const { updates, lines } = fresh(data);
     updates.start(false);
@@ -449,7 +449,7 @@ describe("updates", () => {
 
   it("is off, and says why, in a build without a feed", async () => {
     Object.defineProperty(process, "resourcesPath", {
-      value: mkdtempSync(join(tmpdir(), "caveman-updates-")),
+      value: mkdtempSync(join(tmpdir(), "ferryman-updates-")),
       configurable: true,
     });
     const { updates } = fresh();

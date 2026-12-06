@@ -46,7 +46,7 @@ export interface Listed {
 }
 
 export interface ListState {
-  /** Null: not read yet, or this Caveman serves no Review to a phone. */
+  /** Null: not read yet, or this Ferryman serves no Review to a phone. */
   readonly list: Listed | null;
   readonly reading: boolean;
   /** Why the first read failed, while there is nothing older to show. */

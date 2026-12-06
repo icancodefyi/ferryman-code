@@ -15,12 +15,12 @@ export function allowedCopy(device: Pick<Entry, "allowed_by" | "shared">): strin
 }
 
 /**
- * A statement this screen signed that Caveman Cloud would not carry: it counts on this Mac only, and the row says why.
- * One still waiting on this Mac to go (it has not reached Caveman since): the other Macs do not have it yet (m-j).
+ * A statement this screen signed that Ferryman Cloud would not carry: it counts on this Mac only, and the row says why.
+ * One still waiting on this Mac to go (it has not reached Ferryman since): the other Macs do not have it yet (m-j).
  */
 export function notSharedCopy(entry: { readonly not_shared?: string | undefined; readonly waiting?: boolean | undefined }): string {
   if (entry.not_shared) return ` Your other Macs did not get it: ${entry.not_shared.replace(/\.$/, "")}.`;
-  return entry.waiting ? " Not yet sent to your other Macs: it goes once this Mac reaches Caveman." : "";
+  return entry.waiting ? " Not yet sent to your other Macs: it goes once this Mac reaches Ferryman." : "";
 }
 
 /** Why a device is refused here: removed on this screen, or on another of the person's Macs. */
@@ -37,7 +37,7 @@ export function upgradeOf(list: Pick<DeviceList, "devices">, request: Pick<Devic
 }
 
 /** Where a Mac's own code is to be checked: the device asking already drives this Mac, so it shows no waiting code. */
-const ownCode = (code: string) => `the Relay app there shows ${code} as This Mac's code (Settings, Devices)`;
+const ownCode = (code: string) => `the Ferryman app there shows ${code} as This Mac's code (Settings, Devices)`;
 
 /**
  * The "Allow?" question: a Mac's app that joined with the code this Mac showed (decision 31) is named so, in words,
@@ -45,7 +45,7 @@ const ownCode = (code: string) => `the Relay app there shows ${code} as This Mac
  * a device this Mac lets in already, joining now to count as a Mac (upgradeOf).
  */
 export function requestCopy(request: Pick<DeviceRequest, "name" | "code" | "role">, upgrade = false): { readonly title: string; readonly detail: string } {
-  const control = "It could send to your chats here, answer their questions, open terminals and read files, through Caveman.";
+  const control = "It could send to your chats here, answer their questions, open terminals and read files, through Ferryman.";
   const approver = "As a Mac it could also allow other devices to control this Mac and your Macs that take this Mac's approvals. Removing it later removes those devices too.";
   if (request.role === "mac" && upgrade)
     return {
@@ -116,7 +116,7 @@ export function requestRowCopy(request: Pick<DeviceRequest, "code" | "role">, up
 /** Add a Mac: what to do with the code this Mac shows, and how long it has left (`leftMs`, counted down each second). */
 export function pairingCopy(leftMs: number): string {
   const seconds = Math.max(0, Math.floor(leftMs / 1000));
-  return `Type it in Relay on your other Mac: Settings, Devices, Join your other Mac. It works once, for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} more.`;
+  return `Type it in Ferryman on your other Mac: Settings, Devices, Join your other Mac. It works once, for ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} more.`;
 }
 
 /** Join your other Mac: the person's other Macs as Cloud lists their runtimes (never this one, never a Cloud computer), by name. */

@@ -96,8 +96,8 @@ export const downloadUrl = (
   const at = version === undefined ? "" : `${version}-`;
   const root = `https://download.caveman.so/code/${channel === "nightly" ? "nightly/" : ""}`;
   return platform === "win32"
-    ? `${root}win/Caveman-Code-Setup-${at}x64.exe`
-    : `${root}mac/Caveman-Code-${at}${arch === "x64" ? "x64" : "arm64"}.dmg`;
+    ? `${root}win/Ferryman-Code-Setup-${at}x64.exe`
+    : `${root}mac/Ferryman-Code-${at}${arch === "x64" ? "x64" : "arm64"}.dmg`;
 };
 
 const escapeHtml = (value: string) =>
@@ -116,22 +116,22 @@ const describeOffer = (offer: RecoveryOffer): { text: string; action: string } =
       return { text: "Looking for a newer version…", action: "" };
     case "update":
       return {
-        text: `Relay ${offer.version} is downloaded and may fix this.`,
+        text: `Ferryman ${offer.version} is downloaded and may fix this.`,
         action: link("update", `Restart to ${offer.version}`, true),
       };
     case "downloading":
       return {
-        text: `Downloading Relay ${offer.version}${offer.percent === null ? "" : ` (${Math.floor(offer.percent / 10) * 10}%)`}. It can install as soon as it is done.`,
+        text: `Downloading Ferryman ${offer.version}${offer.percent === null ? "" : ` (${Math.floor(offer.percent / 10) * 10}%)`}. It can install as soon as it is done.`,
         action: "",
       };
     case "reinstall":
       return {
-        text: `Relay ${offer.version} started on this computer before. Download it and install it to go back.`,
+        text: `Ferryman ${offer.version} started on this computer before. Download it and install it to go back.`,
         action: link("download", `Download ${offer.version}`, true),
       };
     case "download":
       return {
-        text: "Download the newest Relay and install it over this one.",
+        text: "Download the newest Ferryman and install it over this one.",
         action: link("download", "Download the newest", true),
       };
   }
@@ -146,11 +146,11 @@ export const recoveryHtml = (input: {
   const { failure, offer } = input;
   const refused = failure.kind === "refused-data";
   const title = refused
-    ? "Your chats were opened by a newer Relay"
-    : "Relay's runtime keeps stopping";
+    ? "Your chats were opened by a newer Ferryman"
+    : "Ferryman's runtime keeps stopping";
   const why = refused
-    ? "A newer version of Relay last opened your chats and settings, and this one can't read what it saved. Nothing was changed or deleted: they open again in a version at least as new."
-    : "It stopped several times in a row while starting, so Relay stopped restarting it. Your chats are kept and come back once it runs.";
+    ? "A newer version of Ferryman last opened your chats and settings, and this one can't read what it saved. Nothing was changed or deleted: they open again in a version at least as new."
+    : "It stopped several times in a row while starting, so Ferryman stopped restarting it. Your chats are kept and come back once it runs.";
   const detail = failure.detail?.trim() || "It wrote no error.";
   const { text, action } = describeOffer(offer);
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${escapeHtml(title)}</title><style>
@@ -170,7 +170,7 @@ pre{flex:1;min-height:60px;margin:0;overflow:auto;background:var(--code);border:
 <p>${escapeHtml(text)}</p>
 <div class="actions">${action}${refused ? "" : link("retry", "Try again")}${link("report", "Report a problem")}${link("copy", "Copy details")}${link("logs", "Show logs")}${link("quit", "Quit")}</div>
 <pre>${escapeHtml(detail)}</pre>
-<p class="muted">Relay ${escapeHtml(input.appVersion)}. Logs: ${escapeHtml(input.logDir)}</p>
+<p class="muted">Ferryman ${escapeHtml(input.appVersion)}. Logs: ${escapeHtml(input.logDir)}</p>
 </body></html>`;
 };
 
@@ -280,7 +280,7 @@ export class StartupRecovery {
       minWidth: 420,
       minHeight: 320,
       show: false,
-      title: "Relay can't start",
+      title: "Ferryman can't start",
       autoHideMenuBar: true,
       backgroundColor: nativeTheme.shouldUseDarkColors ? "#09090a" : "#f5f5f5",
       webPreferences: {
@@ -374,7 +374,7 @@ export class StartupRecovery {
         return;
       case "copy":
         clipboard.writeText(
-          `Relay ${this.options.appVersion} (${this.options.platform} ${this.options.arch}) could not start its runtime: ${failure.kind}.\n\n${failure.detail ?? "It wrote no error."}`,
+          `Ferryman ${this.options.appVersion} (${this.options.platform} ${this.options.arch}) could not start its runtime: ${failure.kind}.\n\n${failure.detail ?? "It wrote no error."}`,
         );
         return;
       case "logs":

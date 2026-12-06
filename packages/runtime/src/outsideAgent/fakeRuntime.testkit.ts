@@ -1,4 +1,4 @@
-// A stand-in for the runtime's Session Protocol endpoint, for `caveman-code mcp`'s tests: a loopback WebSocket server
+// A stand-in for the runtime's Session Protocol endpoint, for `ferryman-code mcp`'s tests: a loopback WebSocket server
 // that checks the bearer token, answers `outside_agent.become` as the runtime half will (and refuses everything else
 // on a socket that hasn't become an agent, as the gate does for agents), records every frame per socket, and can
 // publish itself as a home's runtime (server-runtime.json and the 0600 token) so liveRuntime finds it.
@@ -65,7 +65,7 @@ export async function startFakeRuntime(token = "owner-token-for-tests"): Promise
           ws.send(JSON.stringify(body !== null && typeof body === "object" && "error" in body ? { jsonrpc: "2.0", id: message.id, error: body.error } : { jsonrpc: "2.0", id: message.id, result: body }));
         if (message.method === "outside_agent.become" && agents.has(id)) return reply(forbidden("become runs once per connection"));
         // liveRuntime's probe is an owner call; anything else must come after become, as the gate would see it.
-        if (message.method !== "outside_agent.become" && message.method !== "engine.list" && !agents.has(id)) return reply(forbidden(`owner call ${message.method} from caveman-code mcp`));
+        if (message.method !== "outside_agent.become" && message.method !== "engine.list" && !agents.has(id)) return reply(forbidden(`owner call ${message.method} from ferryman-code mcp`));
         const handler = handlers.get(message.method);
         if (!handler) return reply({ error: { code: -32601, message: `unknown method ${message.method}` } });
         const result = handler(params, id);

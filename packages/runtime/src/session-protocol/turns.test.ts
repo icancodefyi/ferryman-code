@@ -11,14 +11,14 @@ import * as Layer from "effect/Layer";
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
 
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
-import { ROUTER_UNAVAILABLE, ROUTER_UNAVAILABLE_HERE } from "../router/cavemanRouter.ts";
+import { ROUTER_UNAVAILABLE, ROUTER_UNAVAILABLE_HERE } from "../router/ferrymanRouter.ts";
 import { COMPRESSION_OFF, COMPRESSION_OFF_RETRIEVE, writeProxyCloud } from "../router/proxyLauncher.ts";
 
 /** What a Cloud computer's chats were told before computers compressed: never again. */
 const COMPRESSION_OFF_ON_COMPUTERS = "Compression off on Cloud computers";
 
-// Auto's proxy check answers here; no test reaches a real caveman-proxy.
-// The app's own caveman-proxies, as if the runtime had started them (proxyLauncher.ts), and their home.
+// Auto's proxy check answers here; no test reaches a real ferryman-proxy.
+// The app's own ferryman-proxies, as if the runtime had started them (proxyLauncher.ts), and their home.
 const proxyHome = vi.hoisted(() => ({ dir: undefined as string | undefined, state: undefined as string | undefined, computer: false }));
 vi.mock("../router/proxyLauncher.ts", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -141,8 +141,8 @@ test("a worktree made ahead (workspace.prewarm) is the next new chat's, its bran
   // Nothing to wait for: no worktree row, the person's message and then the turn.
   expect(events.some((e) => e.type === "tool.started" && e.payload.name === "worktree")).toBe(false);
   expect(userTexts(events)).toEqual(["use the spare"]);
-  expect(w.branch).toMatch(/^caveman\/use-the-spare-/);
-  expect(git(repo, "branch", "--list", "caveman/*").trim().split(/\s+/).filter((b) => b !== "*" && b !== "+")).toEqual([w.branch]);
+  expect(w.branch).toMatch(/^ferryman\/use-the-spare-/);
+  expect(git(repo, "branch", "--list", "ferryman/*").trim().split(/\s+/).filter((b) => b !== "*" && b !== "+")).toEqual([w.branch]);
 
   // main moved after the spare was cut: the chat gets a fresh worktree and the stale spare goes.
   const stale = await prewarmed("pw-2", 3);
@@ -490,23 +490,23 @@ test("a task's thread links read as their labels in the workspace title and bran
     task: { text: `Review ${formatThreadReference("ws-1", "Fix login")} again\nthen ship` },
   });
   expect(w.title).toBe("Review Fix login again");
-  expect(w.branch).toMatch(/^caveman\/review-fix-login-again-then-ship-[0-9a-f]{6}$/);
+  expect(w.branch).toMatch(/^ferryman\/review-fix-login-again-then-ship-[0-9a-f]{6}$/);
 });
 
-test("Auto: listed first and a new chat's default while Caveman routes, taken without an effort, and a chat left on it fails plainly once routing is off", async () => {
-  const home = tempRoot("sp-caveman-home-");
+test("Auto: listed first and a new chat's default while Ferryman routes, taken without an effort, and a chat left on it fails plainly once routing is off", async () => {
+  const home = tempRoot("sp-ferryman-home-");
   proxyHome.dir = home;
   // The engine's own models, as the provider snapshot lists them: Auto goes before them.
   const providers = Layer.succeed(ProviderRegistry.ProviderRegistry, {
     getProviders: Effect.succeed([
-      // caveman v4 also puts its own caveman-auto in an engine's list (Codex's did): Auto still shows once.
+      // ferryman v4 also puts its own ferryman-auto in an engine's list (Codex's did): Auto still shows once.
       {
         instanceId: "claudeAgent",
         installed: true,
         auth: { status: "authenticated" },
         models: [
           { slug: MODEL, name: "Sonnet", isDefault: true, capabilities: { optionDescriptors: [] } },
-          { slug: "caveman-auto", name: "Auto", capabilities: { optionDescriptors: [] } },
+          { slug: "ferryman-auto", name: "Auto", capabilities: { optionDescriptors: [] } },
         ],
       },
     ]),
@@ -528,17 +528,17 @@ test("Auto: listed first and a new chat's default while Caveman routes, taken wi
     writeProxyCloud(home, cloud);
     expect((await models()).map((m) => m.id)).toEqual([MODEL]);
     expect((await claude())?.default_model).toBe(MODEL);
-    expect(await refusal(create("auto-off", "caveman-auto"))).toEqual({ reason: "invalid_params", message: ROUTER_UNAVAILABLE });
+    expect(await refusal(create("auto-off", "ferryman-auto"))).toEqual({ reason: "invalid_params", message: ROUTER_UNAVAILABLE });
     // A saved default of Auto gives way to the engine's own default while Auto is down: nobody picked it now.
-    await client.call("settings.set", { request_id: "auto-default", settings: { engines: { "claude-agent": { model: "caveman-auto" } } } });
+    await client.call("settings.set", { request_id: "auto-default", settings: { engines: { "claude-agent": { model: "ferryman-auto" } } } });
     expect(await refusal(create("auto-saved"))).toBeUndefined();
 
     writeProxyCloud(home, { ...cloud, routingKey: "cave_paid_router_fake" });
  // First, and the default a new chat starts on; a person may set another.
     const listed = await models();
-    expect(listed[0]).toEqual({ id: "caveman-auto", label: "Auto", efforts: [], description: "Caveman picks the model for each message" });
+    expect(listed[0]).toEqual({ id: "ferryman-auto", label: "Auto", efforts: [], description: "Ferryman picks the model for each message" });
     expect(listed.filter((m) => m.label === "Auto")).toHaveLength(1);
-    expect((await claude())?.default_model).toBe("caveman-auto");
+    expect((await claude())?.default_model).toBe("ferryman-auto");
     // Nothing saved: a new chat starts on Auto.
     await client.call("settings.set", { request_id: "auto-unset", settings: { engines: { "claude-agent": {} } } });
     const unset = await create("auto-unset-chat");
@@ -546,21 +546,21 @@ test("Auto: listed first and a new chat's default while Caveman routes, taken wi
     await client.attach(unset.session_id, 0, (e) => unsetEvents.push(e));
     await client.call("turn.submit", { request_id: "auto-unset-turn", session_id: unset.session_id, kind: "followup", input: { text: "hi" } });
     await until(() => unsetEvents.some((e) => e.type === "turn.started"));
-    expect(unsetEvents.find((e) => e.type === "turn.started")?.payload).toMatchObject({ model: "caveman-auto" });
+    expect(unsetEvents.find((e) => e.type === "turn.started")?.payload).toMatchObject({ model: "ferryman-auto" });
     // A non-Auto setting is the person's own default and wins over Auto.
     await client.call("settings.set", { request_id: "auto-other", settings: { engines: { "claude-agent": { model: MODEL } } } });
-    expect((await claude())?.default_model).toBe("caveman-auto");
-    await client.call("settings.set", { request_id: "auto-default-again", settings: { engines: { "claude-agent": { model: "caveman-auto" } } } });
-    const w = await create("auto-on", "caveman-auto");
+    expect((await claude())?.default_model).toBe("ferryman-auto");
+    await client.call("settings.set", { request_id: "auto-default-again", settings: { engines: { "claude-agent": { model: "ferryman-auto" } } } });
+    const w = await create("auto-on", "ferryman-auto");
     const submit = (request_id: string, options?: { model: string; effort: string }) =>
       client.call("turn.submit", { request_id, session_id: w.session_id, kind: "followup", input: { text: "hi" }, ...(options ? { options } : {}) });
-    expect(await refusal(submit("auto-effort", { model: "caveman-auto", effort: "high" }))).toMatchObject({ reason: "invalid_params" });
+    expect(await refusal(submit("auto-effort", { model: "ferryman-auto", effort: "high" }))).toMatchObject({ reason: "invalid_params" });
 
     // A project whose local Claude settings send Claude Code elsewhere: Auto asked for fails the chat once its worktree
     // (what the launch reads) is made, saying why; saved, it gives way.
     const elsewhere = { ".claude/settings.local.json": JSON.stringify({ env: { ANTHROPIC_BASE_URL: "https://llm.example.internal" } }) };
     const hereRepo = makeRepo(root, { "README.md": "hi\n", ...elsewhere });
-    const here = await client.call("workspace.create", { request_id: "auto-here", repo: { path: hereRepo }, engine: "claude-agent", options: { model: "caveman-auto" } });
+    const here = await client.call("workspace.create", { request_id: "auto-here", repo: { path: hereRepo }, engine: "claude-agent", options: { model: "ferryman-auto" } });
     const hereEvents: Array<SessionEvent> = [];
     await client.attach(here.session_id, 0, (e) => hereEvents.push(e));
     await until(() => hereEvents.some((e) => e.type === "notification"));
@@ -568,12 +568,12 @@ test("Auto: listed first and a new chat's default while Caveman routes, taken wi
     expect((await client.call("workspace.get", { workspace_id: here.id })).status).toBe("failed");
     // Refused after the worktree was made: the worktree and branch went again.
     expect(git(hereRepo, "worktree", "list").trim().split("\n")).toHaveLength(1);
-    expect(git(hereRepo, "branch", "--list", "caveman/*").trim()).toBe("");
+    expect(git(hereRepo, "branch", "--list", "ferryman/*").trim()).toBe("");
     // A gitignored settings.local.json stays in the main checkout: the new worktree, as each turn checks it, routes.
     const ignoredRepo = makeRepo(root, { "README.md": "hi\n", ".gitignore": ".claude/settings.local.json\n" });
     fs.mkdirSync(path.join(ignoredRepo, ".claude"), { recursive: true });
     fs.writeFileSync(path.join(ignoredRepo, ".claude", "settings.local.json"), elsewhere[".claude/settings.local.json"]);
-    const routed = await client.call("workspace.create", { request_id: "auto-ignored", repo: { path: ignoredRepo }, engine: "claude-agent", options: { model: "caveman-auto" } });
+    const routed = await client.call("workspace.create", { request_id: "auto-ignored", repo: { path: ignoredRepo }, engine: "claude-agent", options: { model: "ferryman-auto" } });
     expect(
       await refusal(client.call("turn.submit", { request_id: "auto-ignored-turn", session_id: routed.session_id, kind: "followup", input: { text: "hi" } })),
     ).toBeUndefined();

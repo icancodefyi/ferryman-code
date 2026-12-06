@@ -13,7 +13,7 @@ import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { defaultInstanceIdForDriver, EnvironmentHttpApi, type RepositoryIdentity } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, CavemanExecutionBackend, CavemanRuntimeToolsRef, CavemanToolsLauncher, CavemanToolsStreamRef, makeCavemanRewriter } from "@ferryman/provider-caveman/server";
+import { FERRYMAN_PROVIDER, FerrymanExecutionBackend, FerrymanRuntimeToolsRef, FerrymanToolsLauncher, FerrymanToolsStreamRef, makeFerrymanRewriter } from "@ferryman/provider-ferryman/server";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -32,7 +32,7 @@ import {
   rejectRequestsUntilServing,
 } from "./httpResponseErrorGuard.ts";
 import { fixPath } from "./os-jank.ts";
-import { loadCavemanEngineAfterStart } from "./cavemanEngineLoad.ts";
+import { loadFerrymanEngineAfterStart } from "./ferrymanEngineLoad.ts";
 import { markStartup } from "./startupTrace.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
@@ -155,7 +155,7 @@ import * as CursorKeychain from "@ferryman/provider-cursor/server/CursorKeychain
 import * as CursorUsageAccounts from "@ferryman/provider-cursor/server/CursorUsageAccounts";
 import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
 import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
-import { cavemanRuntimeTools } from "./mcp/cavemanRuntimeTools.ts";
+import { ferrymanRuntimeTools } from "./mcp/ferrymanRuntimeTools.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
@@ -291,7 +291,7 @@ const layerHttpServer = Layer.unwrap(
         // window is shared across frames — that also makes small frames cheap
         // to compress, so no size threshold is set (ws only honors
         // `threshold` when context takeover is disabled).
-        // Session Protocol clients offer caveman.session.v1; other upgrades keep ws's default pick.
+        // Session Protocol clients offer ferryman.session.v1; other upgrades keep ws's default pick.
         websocket: { perMessageDeflate: true, handleProtocols: SessionProtocol.selectSubprotocol },
       },
     );
@@ -613,7 +613,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       // delegate_task's Auto (router/subagentAuto.ts): the MCP service asks Cloud for a child's harness and model,
       // the Session Protocol projector puts the runner on the child and reports how it ended.
       SubagentAuto.layer.pipe(Layer.provide(ProviderHostLive.layer)),
-      // The Chief's profile for the Caveman adapter, bound by the Session Protocol route (chief/host.ts).
+      // The Chief's profile for the Ferryman adapter, bound by the Session Protocol route (chief/host.ts).
       ChiefHost.layer,
       // environment_build's way into the route's setup chats (session-protocol/environments.ts).
       SessionProtocol.layerSetupChats,
@@ -703,7 +703,7 @@ const layerCommandReadiness = HttpRouter.middleware(
  */
 const layerMcpHub = McpHub.layer.pipe(
   Layer.provideMerge(Connectors.layer),
-  // Trusted plugins' hooks around the Caveman engine's MCP calls.
+  // Trusted plugins' hooks around the Ferryman engine's MCP calls.
   Layer.provide(McpHub.layerHubHooks),
   // A thread's worktree, where its stdio servers may write and its hooks run.
   Layer.provide(SessionProtocolStore.layer),
@@ -747,16 +747,16 @@ const layerMakeRoutes = Layer.mergeAll(
     ClientToolsEndpoint.layerRoute.pipe(Layer.provide(SessionProtocol.layerClientTools)),
     ServerHttp.layerStaticAndDevRoute,
     Ws.layer,
-    // Session Protocol v1 (/session/v1) for Caveman Code clients.
+    // Session Protocol v1 (/session/v1) for Ferryman Code clients.
     SessionProtocol.layerRoute.pipe(
       Layer.provide(ProviderAdapterRegistry.layerFromProviderInstanceRegistry),
       // project.* commit to the orchestrator's own event sink (the same layer value, so one instance).
       Layer.provide(RuntimeLayer.layerEventSink),
-      // message.caveman_version on the cheapest model the user's Caveman keys allow.
+      // message.caveman_version on the cheapest model the user's Ferryman keys allow.
       Layer.provide(
         Layer.effect(
-          SessionProtocol.CavemanRewriter,
-          makeCavemanRewriter(defaultInstanceIdForDriver(CAVEMAN_PROVIDER)),
+          SessionProtocol.FerrymanRewriter,
+          makeFerrymanRewriter(defaultInstanceIdForDriver(FERRYMAN_PROVIDER)),
         ),
       ),
       // chat.search by meaning on this computer: the model downloads once into the state dir.
@@ -773,7 +773,7 @@ const layerMakeRoutes = Layer.mergeAll(
           }),
         ),
       ),
-      // skill.record and the rewriter run the Caveman engine on the user's stored key.
+      // skill.record and the rewriter run the Ferryman engine on the user's stored key.
       Layer.provide(ProviderHostLive.layer),
       // mcp.* and connector.* answer from the same hub as its route.
       Layer.provide(layerMcpHub),
@@ -826,7 +826,7 @@ const layerMakeRoutes = Layer.mergeAll(
 const layerMakeServer = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
-    // Before anything opens the database: one server per Caveman Code home.
+    // Before anything opens the database: one server per Ferryman Code home.
     const ownership = yield* ServerOwnership.acquireServerOwnership(config.serverRuntimeStatePath);
     const activation = yield* Deferred.make<void>();
     const awaitActivation = Deferred.await(activation);
@@ -844,7 +844,7 @@ const layerMakeServer = Layer.unwrap(
         const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
         yield* startup.markHttpListening;
         markStartup("listening");
-        yield* Effect.forkScoped(loadCavemanEngineAfterStart());
+        yield* Effect.forkScoped(loadFerrymanEngineAfterStart());
       }),
     );
     const layerRuntimeState = Layer.effectDiscard(
@@ -909,16 +909,16 @@ const layerMakeServer = Layer.unwrap(
       Layer.provide(VcsProcess.layer),
       // Every agent and terminal spawn reads this, so it sits below everything.
       Layer.provideMerge(toolsSocket === undefined ? AgentScopeLive.layer : CloudTools.agentScopeLayer(toolsSocket)),
-      // The Caveman engine's own tools (shell, file reads and writes) go to the tools container too.
-      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(CavemanExecutionBackend, CloudTools.toolsExecutionBackend(toolsSocket))),
+      // The Ferryman engine's own tools (shell, file reads and writes) go to the tools container too.
+      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanExecutionBackend, CloudTools.toolsExecutionBackend(toolsSocket))),
       // The harness's commands stream from there, so a long one keeps running under a handle while the model reads it.
-      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(CavemanToolsStreamRef, CloudTools.toolsStream(toolsSocket))),
+      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanToolsStreamRef, CloudTools.toolsStream(toolsSocket))),
       // and the Space stdio MCP servers it starts itself, with exactly their configured environment.
       Layer.provideMerge(
-        toolsSocket === undefined ? Layer.empty : Layer.succeed(CavemanToolsLauncher, (c) => CloudTools.toolsCommand(toolsSocket, c.command, c.args, c.cwd, c.env, {})),
+        toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanToolsLauncher, (c) => CloudTools.toolsCommand(toolsSocket, c.command, c.args, c.cwd, c.env, {})),
       ),
-      // The runtime's waiting tools and grill mode, declared to the Caveman engine.
-      Layer.provideMerge(Layer.succeed(CavemanRuntimeToolsRef, cavemanRuntimeTools)),
+      // The runtime's waiting tools and grill mode, declared to the Ferryman engine.
+      Layer.provideMerge(Layer.succeed(FerrymanRuntimeToolsRef, ferrymanRuntimeTools)),
       Layer.provideMerge(layerPlatformServices),
     );
   }),

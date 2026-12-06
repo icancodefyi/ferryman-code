@@ -1323,7 +1323,7 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
     Effect.scoped(
       Effect.gen(function* () {
         const repositories = yield* makeRepositories;
-        const flash = { instanceId: ProviderInstanceId.make("caveman"), model: "caveman/deepseek/deepseek-flash" };
+        const flash = { instanceId: ProviderInstanceId.make("ferryman"), model: "ferryman/deepseek/deepseek-flash" };
         const tried: Array<string> = [];
         const pressedDuring = (ownReference: PullRequestRef, othersFail: boolean) =>
           Effect.gen(function* () {
@@ -1440,7 +1440,7 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
         const repositories = yield* makeRepositories;
         // Its own number: a guide another test stored for an identical head would answer it.
         const ownReference = { ...reference, number: 7004 };
-        const flash = { instanceId: ProviderInstanceId.make("caveman"), model: "caveman/deepseek/deepseek-flash" };
+        const flash = { instanceId: ProviderInstanceId.make("ferryman"), model: "ferryman/deepseek/deepseek-flash" };
         const tried: Array<string> = [];
         const stored = yield* Deferred.make<void>();
         const service = yield* buildService({

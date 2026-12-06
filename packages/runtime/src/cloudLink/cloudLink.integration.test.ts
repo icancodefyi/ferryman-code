@@ -120,14 +120,14 @@ test.skipIf(process.platform === "win32")("Cloud computer: the snapshot checkout
   const identity = await enroll({ dir: linkDir, cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "computer" });
   // What the snapshot build leaves on the volume: the repo at its commit, caches, and the git-excluded marker.
   const checkout = makeRepo(tempRoot("cloud-computer-"), {
-    ".caveman/computer.toml": '[setup]\nrun = ["echo ran >> setup-ran.txt"]\ninputs = ["package.json"]\n',
+    ".ferryman/computer.toml": '[setup]\nrun = ["echo ran >> setup-ran.txt"]\ninputs = ["package.json"]\n',
     "package.json": "{}\n",
     ".gitignore": "setup-ran.txt\n",
   });
   const git = (...args: Array<string>) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
   git("remote", "add", "origin", "https://github.com/acme/widgets.git");
-  fs.appendFileSync(path.join(checkout, ".git/info/exclude"), ".caveman/snapshot.json\n");
-  fs.writeFileSync(path.join(checkout, ".caveman/snapshot.json"), JSON.stringify({ hash: "h", commit: git("rev-parse", "HEAD"), branch: "main", built_at: new Date().toISOString() }));
+  fs.appendFileSync(path.join(checkout, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+  fs.writeFileSync(path.join(checkout, ".ferryman/snapshot.json"), JSON.stringify({ hash: "h", commit: git("rev-parse", "HEAD"), branch: "main", built_at: new Date().toISOString() }));
 
   const config = await makeConfig();
   // References: providing them yields Layer<never>, which the harness's Layer<any> slot needs cast.
@@ -157,7 +157,7 @@ test.skipIf(process.platform === "win32")("Cloud computer: the snapshot checkout
   const workspace = await createReady(client, { request_id: "w1", repo: { url: "https://github.com/acme/widgets" }, title: "Fix the thing", engine: "claude-agent", options: { model: MODEL } });
   expect(workspace.computer).toMatchObject({ id: identity.computerId, kind: "caveman_cloud" });
   expect(workspace.root_path).toBeUndefined();
-  expect(workspace.branch).toMatch(/^caveman\/fix-the-thing-/);
+  expect(workspace.branch).toMatch(/^ferryman\/fix-the-thing-/);
   expect(git("symbolic-ref", "--short", "HEAD")).toBe(workspace.branch);
   const notes: Array<string> = [];
   await client.attach(workspace.session_id, 0, (event) => {
@@ -192,7 +192,7 @@ test.skipIf(process.platform === "win32")("Cloud computer with a tools container
   const linkDir = path.join(tempRoot("cloud-tools-link-"), "link");
   const identity = await enroll({ dir: linkDir, cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "computer" });
   const checkout = makeRepo(tempRoot("cloud-tools-computer-"), {
-    ".caveman/computer.toml": `[setup]\nrun = ['echo "$TOOLS_SIDE" > setup-side.txt']\n\n[archive]\nrun = ['echo "$TOOLS_SIDE" > archive-side.txt']\n`,
+    ".ferryman/computer.toml": `[setup]\nrun = ['echo "$TOOLS_SIDE" > setup-side.txt']\n\n[archive]\nrun = ['echo "$TOOLS_SIDE" > archive-side.txt']\n`,
     ".gitignore": "*-side.txt\n",
   });
   const git = (...args: Array<string>) => execFileSync("git", args, { cwd: checkout, encoding: "utf8" }).trim();
@@ -202,8 +202,8 @@ test.skipIf(process.platform === "win32")("Cloud computer with a tools container
   const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   await until(() => fs.existsSync(socket));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
-  cleanups.push(() => delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS);
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  cleanups.push(() => delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS);
 
   // The computer's claude: the stand-in behind a wrapper that marks where it ran (no script extension, so the SDK
   // runs it as the CLI binary it is on the image).
@@ -246,7 +246,7 @@ test.skipIf(process.platform === "win32")("Cloud computer with a tools container
   // Park snapshots the work in progress through an index the tools side made.
   fs.writeFileSync(path.join(checkout, "wip.txt"), "wip\n");
   await client.call("session.park", { request_id: "park", session_id: workspace.session_id });
-  expect(git("show", `refs/caveman/sessions/${workspace.session_id}:wip.txt`)).toBe("wip");
+  expect(git("show", `refs/ferryman/sessions/${workspace.session_id}:wip.txt`)).toBe("wip");
 
   await client.call("workspace.archive", { request_id: "a1", workspace_id: workspace.id });
   expect(fs.readFileSync(path.join(checkout, "archive-side.txt"), "utf8").trim()).toBe("yes");
@@ -272,7 +272,7 @@ test.skipIf(process.platform === "win32")("warm Cloud computer: serves before it
   const PATH = process.env.PATH;
   process.env.PATH = `${shims}${path.delimiter}${PATH}`;
   cleanups.push(() => (process.env.PATH = PATH));
-  const computer = cloudComputerFromEnv({ CAVEMAN_CLOUD_LINK_DIR: linkDir, CAVEMAN_RUNTIME_LINK_WAIT: "1", CAVEMAN_WORKSPACE_ROOT: checkout })!;
+  const computer = cloudComputerFromEnv({ FERRYMAN_CLOUD_LINK_DIR: linkDir, FERRYMAN_RUNTIME_LINK_WAIT: "1", FERRYMAN_WORKSPACE_ROOT: checkout })!;
   const config = await makeConfig();
   // Chat search's on-device model (about 170 MiB loaded) waits for the claim: this stand-in counts its loads.
   let modelLoads = 0;
@@ -373,7 +373,7 @@ test.skipIf(process.platform === "win32")("warm Cloud computer: the runtime asks
   cleanups.push(() => new Promise<void>((resolve) => (route.closeAllConnections(), route.close(() => resolve()))));
   const bootFile = path.join(mount, "bootstrap.json");
   fs.writeFileSync(bootFile, JSON.stringify({ cloud_url: `http://127.0.0.1:${(route.address() as AddressInfo).port}`, token: "pod-token", key: podKey.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64") }));
-  const computer = cloudComputerFromEnv({ CAVEMAN_CLOUD_LINK_DIR: linkDir, CAVEMAN_RUNTIME_LINK_WAIT: "1", CAVEMAN_RUNTIME_LINK_BOOTSTRAP: bootFile, CAVEMAN_WORKSPACE_ROOT: makeRepo(tempRoot("cloud-warm-boot-checkout-"), { "README.md": "hi\n" }) })!;
+  const computer = cloudComputerFromEnv({ FERRYMAN_CLOUD_LINK_DIR: linkDir, FERRYMAN_RUNTIME_LINK_WAIT: "1", FERRYMAN_RUNTIME_LINK_BOOTSTRAP: bootFile, FERRYMAN_WORKSPACE_ROOT: makeRepo(tempRoot("cloud-warm-boot-checkout-"), { "README.md": "hi\n" }) })!;
   const config = await makeConfig();
   const provide = Layer.mergeAll(Layer.succeed(CloudComputer, computer), Layer.succeed(CloudLinkState, {})) as unknown as Layer.Layer<any>;
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide });
@@ -402,7 +402,7 @@ test.skipIf(process.platform === "win32")("warm Cloud computer: the runtime asks
   expect(fs.statSync(path.join(linkDir, KEY_FILE)).mode & 0o777).toBe(0o600);
 }, 120_000);
 
-/** What the computers service does at a claim (Caveman Cloud Sandboxes Seal, format 1). */
+/** What the computers service does at a claim (Ferryman Cloud Sandboxes Seal, format 1). */
 function seal(podPublic: Buffer, files: Record<string, Buffer>): Buffer {
   const ephemeral = generateKeyPairSync("x25519");
   const ephemeralRaw = Buffer.from(ephemeral.publicKey.export({ format: "jwk" }).x!, "base64url");

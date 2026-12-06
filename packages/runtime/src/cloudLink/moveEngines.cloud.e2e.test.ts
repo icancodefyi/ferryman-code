@@ -425,7 +425,7 @@ withCloudComputers(
     );
     expect(cloud.state.chats.refuseMoves).toHaveLength(0);
     const onBox = await transcript(home, sessionId);
-    expect(notified(onBox, /The move did not go through|Sign in to Caveman again/)).toBe(false);
+    expect(notified(onBox, /The move did not go through|Sign in to Ferryman again/)).toBe(false);
     const back = await transcript(mac, sessionId);
     expect(replies(back).some((r) => r.startsWith("smoke ok: write: from-cloud.txt"))).toBe(true);
     expect(fs.readFileSync(path.join(w.root_path!, "from-cloud.txt"), "utf8")).toBe(
@@ -521,7 +521,7 @@ withCloudComputers(
       (await personCall(bearer, "POST", `chats/${sessionId}/move`, { to: toBox })).body,
     ).toMatchObject({ pending: true });
     await until(
-      async () => notified(await transcript(mac, sessionId), /A move from Caveman was refused/),
+      async () => notified(await transcript(mac, sessionId), /A move from Ferryman was refused/),
       30_000,
     );
     expect(await recordOn(mac, sessionId)).toMatchObject({
@@ -609,7 +609,7 @@ withCloudComputers(
       (await transcript(mac, sessionId)).filter(
         (e) =>
           e.type === "notification" &&
-          /A move from Caveman was refused/.test(JSON.stringify(e.payload)),
+          /A move from Ferryman was refused/.test(JSON.stringify(e.payload)),
       ).length;
     const before = await refusals();
     await personCall(bearer, "POST", `chats/${sessionId}/move`, {
@@ -866,7 +866,7 @@ withCloudComputers(
       "smoke ok: history: remember sigma",
     );
     const told = lastAsked(sessionFileOn(there.claudeDir, there.workspaceRoot)!);
-    expect(told).toMatch(/^\[Caveman Code\] While this chat ran on a Cloud computer/);
+    expect(told).toMatch(/^\[Ferryman Code\] While this chat ran on a Cloud computer/);
     expect(told).toContain("User:\nremember tau");
     expect(told).toContain("Assistant:\nsmoke ok: remember tau");
     expect(told).not.toContain("User:\nremember sigma");
@@ -986,12 +986,12 @@ withCloudComputers.each([{ rootHeld: false }, { rootHeld: true }])(
     // the chat; the occupied case then reserves that checkout with a real chat.
     const quote = (text: string) => `'${text.replace(/'/g, "'\\''")}'`;
     const signal = `${quote(process.execPath)} -e ${quote(`require("node:fs").writeFileSync(${JSON.stringify(booted)}, "ready")`)}`;
-    fs.mkdirSync(path.join(macRepo, ".caveman"), { recursive: true });
+    fs.mkdirSync(path.join(macRepo, ".ferryman"), { recursive: true });
     fs.writeFileSync(
-      path.join(macRepo, ".caveman", "computer.toml"),
+      path.join(macRepo, ".ferryman", "computer.toml"),
       `[on_wake]\nrun = [${JSON.stringify(signal)}]\n`,
     );
-    git(macRepo, "add", ".caveman/computer.toml");
+    git(macRepo, "add", ".ferryman/computer.toml");
     git(
       macRepo,
       "-c",

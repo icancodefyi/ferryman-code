@@ -376,7 +376,7 @@ export const makeCodexTextGeneration = Effect.fn("makeCodexTextGeneration")(func
       const workingDirectory =
         (operation === "generateThreadTitle" || operation === "generateBugReport" || operation === "findChats")
           ? yield* fileSystem
-              .makeTempDirectoryScoped({ prefix: "caveman-codex-title-" })
+              .makeTempDirectoryScoped({ prefix: "ferryman-codex-title-" })
               .pipe(Effect.mapError((cause) => normalizeCliError("codex", operation, cause, "Failed to create title directory")))
           : cwd;
       // Last, so the user's launch arguments cannot pick another provider.

@@ -12,21 +12,21 @@ import type { Scope } from "@ferryman/automations";
 export interface Worktree {
   /** The worktree's top folder. */
   readonly path: string;
-  /** The branch checked out there (`caveman/chat-58e341`). */
+  /** The branch checked out there (`ferryman/chat-58e341`). */
   readonly branch: string;
 }
 
 export interface Draft {
   readonly worktree: Worktree;
   readonly scope: Scope;
-  /** Repo-relative, `.caveman/automations/<name>.yaml` or `.caveman/local/automations/<name>.yaml`. */
+  /** Repo-relative, `.ferryman/automations/<name>.yaml` or `.ferryman/local/automations/<name>.yaml`. */
   readonly path: string;
 }
 
 /** Where a worktree keeps automation files, Project and Me. */
 export const DIRS: ReadonlyArray<{ readonly rel: string; readonly scope: Scope }> = [
-  { rel: ".caveman/automations", scope: "project" },
-  { rel: ".caveman/local/automations", scope: "me" },
+  { rel: ".ferryman/automations", scope: "project" },
+  { rel: ".ferryman/local/automations", scope: "me" },
 ];
 const FILE = /^[a-z][a-z0-9_-]{0,39}\.yaml$/;
 
@@ -185,7 +185,7 @@ export async function draftsOf(input: {
 }): Promise<Draft[]> {
   const out: Draft[] = [];
   for (const worktree of worktreesOf(input.root)) {
-    // The branch's own Project changes under .caveman/, asked of git once per worktree and only when a file differs.
+    // The branch's own Project changes under .ferryman/, asked of git once per worktree and only when a file differs.
     let own: Promise<ReadonlySet<string>> | undefined;
     const ownChanges = () => (own ??= ownChangesOf(worktree.path, input.defaultRef));
     for (const dir of DIRS) {
@@ -215,7 +215,7 @@ export async function draftsOf(input: {
   return out;
 }
 
-/** Paths under `.caveman/automations` the worktree changed: uncommitted (or untracked), or committed since it left the default branch. */
+/** Paths under `.ferryman/automations` the worktree changed: uncommitted (or untracked), or committed since it left the default branch. */
 async function ownChangesOf(
   worktree: string,
   defaultRef: string | undefined,
@@ -227,7 +227,7 @@ async function ownChangesOf(
     "-z",
     "--untracked-files=all",
     "--",
-    ".caveman/automations",
+    ".ferryman/automations",
   ]);
   // `XY path` entries; a rename's second (old) path follows as its own entry and is harmless here.
   for (const entry of status.stdout.split("\0")) if (entry.length > 3) out.add(entry.slice(3));
@@ -238,7 +238,7 @@ async function ownChangesOf(
       "-z",
       `${defaultRef}...HEAD`,
       "--",
-      ".caveman/automations",
+      ".ferryman/automations",
     ]);
     if (committed.code === 0)
       for (const p of committed.stdout.split("\0")) if (p !== "") out.add(p);

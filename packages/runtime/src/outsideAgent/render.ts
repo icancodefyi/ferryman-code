@@ -225,7 +225,7 @@ export function personAsk(ask: AskUser): string {
 
 /** The person-only instruction: tell your user, then wait. */
 export const tellYourUser = (w: Workspace) =>
-  `Tell your user: "${oneLine(w.title) || "A chat"} waits for you in Caveman Code". Then ${call("chat_wait", { chats: [w.id] })}.`;
+  `Tell your user: "${oneLine(w.title) || "A chat"} waits for you in Ferryman Code". Then ${call("chat_wait", { chats: [w.id] })}.`;
 
 /** A valid chat_answer for this card: the recommended picks when every question has one, else the first options. */
 export function answerExample(chatId: string, askId: string, ask: QuestionCard): string {
@@ -241,9 +241,9 @@ export function answerExample(chatId: string, askId: string, ask: QuestionCard):
 
 // -------------------------------------------------------------------- digest
 
-/** A Caveman-engine chat that ended its turn on a question asks in its answer, not with a card. */
+/** A Ferryman-engine chat that ended its turn on a question asks in its answer, not with a card. */
 const askedInAnswer = (d: WorkspaceDigest) =>
-  d.workspace.engine === "caveman" && d.workspace.status === "idle" && d.ask === undefined && /\?\s*$/.test(d.latest ?? "");
+  d.workspace.engine === "ferryman" && d.workspace.status === "idle" && d.ask === undefined && /\?\s*$/.test(d.latest ?? "");
 
 const fileList = (files: ReadonlyArray<TurnFile>, max = 12) => {
   const shown = files.slice(0, max).map((f) => `${f.path} +${f.additions} −${f.deletions}`);
@@ -285,7 +285,7 @@ export function digestText(d: WorkspaceDigest, { labels, now }: DigestOptions): 
   }
 
   if (d.ask) {
-    if (personOnly(d.ask.ask)) lines.push(`Waits on: the person in Caveman Code: ${personAsk(d.ask.ask)}`);
+    if (personOnly(d.ask.ask)) lines.push(`Waits on: the person in Ferryman Code: ${personAsk(d.ask.ask)}`);
     else lines.push(...askCard(d.ask.ask_id, d.ask.ask as QuestionCard).map((line, i) => (i === 0 ? `Waits on: ${line}` : line)));
   } else if (askedInAnswer(d)) lines.push("Waits on: it asked in its answer; reply with chat_send");
 
@@ -315,9 +315,9 @@ export function nextFor(d: WorkspaceDigest): string {
     case "failed":
       return `${call("chat_read", { chat: w.id, view: "transcript" })} to see why, then ${call("chat_send", { chat: w.id, text: "…" })} to try again`;
     case "parked":
-      return `${call("chat_send", { chat: w.id, text: "…" })} once it is back; the person sees where it went in Caveman Code`;
+      return `${call("chat_send", { chat: w.id, text: "…" })} once it is back; the person sees where it went in Ferryman Code`;
     case "archived":
-      return "it is archived; the person can restore it in Caveman Code";
+      return "it is archived; the person can restore it in Ferryman Code";
     case "idle":
       return call("chat_send", { chat: w.id, text: "…" });
     case "finished":
@@ -537,7 +537,7 @@ export function enginesText(engines: ReadonlyArray<EngineDescriptor>, level: Out
         ? `Your level is ${LEVEL_LABEL[level]}: you can start chats on every connected engine, at any access.`
         : `Your level is ${LEVEL_LABEL[level]} (${LEVEL_MEANS[level]}): you can start chats on the engines that honour "${ceiling}".`,
   ];
-  if (connected.length === 0) lines.push("No engine is connected. The person connects one in Caveman Code > Settings.");
+  if (connected.length === 0) lines.push("No engine is connected. The person connects one in Ferryman Code > Settings.");
   for (const e of connected) {
     const facts = [`${e.label} [${e.id}]`, e.auth.state === "api_key" ? "API key" : "signed in"];
     if (e.id === defaultEngine) facts.push("the default");
@@ -555,13 +555,13 @@ export function enginesText(engines: ReadonlyArray<EngineDescriptor>, level: Out
   }
   if (others.length) {
     const why = (e: EngineDescriptor) => (e.auth.state === "checking" ? "checking" : e.auth.state === "unavailable" ? "not installed" : "signed out");
-    lines.push(`Not connected: ${others.map((e) => `${e.label} [${e.id}] (${why(e)})`).join(", ")}. The person connects engines in Caveman Code > Settings.`);
+    lines.push(`Not connected: ${others.map((e) => `${e.label} [${e.id}] (${why(e)})`).join(", ")}. The person connects engines in Ferryman Code > Settings.`);
   }
   return lines.join("\n");
 }
 
 export function projectsText(projects: ReadonlyArray<Project>, labels: Labels, here: string | undefined, defaultEngine: string | undefined): string {
-  if (projects.length === 0) return `No projects yet. Add one: ${call("project_add", { path: "/path/to/repo" })} (Full access), or the person adds it in Caveman Code.`;
+  if (projects.length === 0) return `No projects yet. Add one: ${call("project_add", { path: "/path/to/repo" })} (Full access), or the person adds it in Ferryman Code.`;
   const lines = [`${plural(projects.length, "project")}:`];
   for (const p of projects) {
     const facts = [`[${p.id}] ${oneLine(p.name)}`, p.path];

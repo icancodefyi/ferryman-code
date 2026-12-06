@@ -7,7 +7,7 @@ import type { Client } from "@ferryman/session-protocol/client";
 import { requestId } from "./runtime.tsx";
 import type { Bringing } from "../routes/onboarding/model.ts";
 
-const KEY = "caveman.setupImport";
+const KEY = "ferryman.setupImport";
 type Ref = { from: "claude" | "codex" | "cursor"; kind: "marketplace" | "plugin" | "skill" | "mcp_server" | "instructions"; name: string };
 
 /** What this device last knew; a run it never saw answer reads as interrupted (the app quit or the page reloaded). */

@@ -1648,10 +1648,10 @@ describe("PiAdapterV2", () => {
       // A thread's long-lived process keeps Pi's startup model refresh unless the user opts out.
       assert.notInclude(spawn.args, "--offline");
       assert.isUndefined(spawn.env.PI_OFFLINE);
-      assert.isTrue(extensions.some((path) => path?.endsWith("pi-caveman-mcp-extension.ts")));
-      assert.equal(spawn.env.CAVEMAN_CODE_MCP_URL, "http://127.0.0.1:43123/mcp");
-      assert.equal(spawn.env.CAVEMAN_CODE_MCP_BEARER_TOKEN, "secret-pi-token");
-      assert.equal(spawn.env.CAVEMAN_CODE_PI_RUNTIME_MODE, "full-access");
+      assert.isTrue(extensions.some((path) => path?.endsWith("pi-ferryman-mcp-extension.ts")));
+      assert.equal(spawn.env.FERRYMAN_CODE_MCP_URL, "http://127.0.0.1:43123/mcp");
+      assert.equal(spawn.env.FERRYMAN_CODE_MCP_BEARER_TOKEN, "secret-pi-token");
+      assert.equal(spawn.env.FERRYMAN_CODE_PI_RUNTIME_MODE, "full-access");
     }).pipe(Effect.scoped, Effect.provide(layerTest)),
   );
 
@@ -2376,11 +2376,11 @@ describe("PiAdapterV2", () => {
             expected: { content, structuredContent: structured },
           },
           {
-            toolName: "mcp__caveman-code__preview_snapshot",
+            toolName: "mcp__ferryman-code__preview_snapshot",
             result: {
               content,
               structuredContent: scriptResult,
-              details: { server: "caveman-code", tool: "preview_snapshot" },
+              details: { server: "ferryman-code", tool: "preview_snapshot" },
             },
             expected: { content, structuredContent: { threadId: "child-thread" } },
           },
@@ -2395,7 +2395,7 @@ describe("PiAdapterV2", () => {
             expected: { content, structuredContent: { content: ["domain content"], ready: true } },
           },
           {
-            toolName: "mcp__caveman-code__preview_snapshot",
+            toolName: "mcp__ferryman-code__preview_snapshot",
             result: {
               content: [
                 { type: "text", text: "first" },
@@ -2407,7 +2407,7 @@ describe("PiAdapterV2", () => {
                   { type: "text", text: "second" },
                 ],
               },
-              details: { server: "caveman-code", tool: "preview_snapshot" },
+              details: { server: "ferryman-code", tool: "preview_snapshot" },
             },
             expected: {
               content: [
@@ -2575,7 +2575,7 @@ describe("PiAdapterV2", () => {
             loadMcpBridge({ modern: true, result: { content, structuredContent: metadata } }),
           );
           const tool = bridge.tools.find(
-            (tool) => tool.name === "mcp__caveman-code__preview_snapshot",
+            (tool) => tool.name === "mcp__ferryman-code__preview_snapshot",
           )!;
           const result = yield* Effect.promise(() => tool.execute("screenshot", {}));
           assert.deepEqual(result.structuredContent, { content, structuredContent: metadata });

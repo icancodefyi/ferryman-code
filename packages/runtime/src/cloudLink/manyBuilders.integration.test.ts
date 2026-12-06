@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 test.skipIf(process.platform === "win32")(
-  "the stand-in git proxy takes pushes to caveman/ branches and refuses any other ref whole, as Cloud's does",
+  "the stand-in git proxy takes pushes to ferryman/ branches and refuses any other ref whole, as Cloud's does",
   async () => {
     const cloud = await startTestCloud();
     cleanups.push(cloud.close);
@@ -47,19 +47,19 @@ test.skipIf(process.platform === "win32")(
     const git = gitIn(checkout);
     git("commit", "--allow-empty", "-qm", "work");
     const head = git("rev-parse", "HEAD");
-    // A caveman/ branch goes through.
-    expect((await push("HEAD:refs/heads/caveman/builder-01-abc123")).status).toBe(0);
-    expect(bare("rev-parse", "refs/heads/caveman/builder-01-abc123")).toBe(head);
+    // A ferryman/ branch goes through.
+    expect((await push("HEAD:refs/heads/ferryman/builder-01-abc123")).status).toBe(0);
+    expect(bare("rev-parse", "refs/heads/ferryman/builder-01-abc123")).toBe(head);
     // The default branch does not, nor a tag, nor a ref beside the branches; and a push naming one of each moves none.
     const main = bare("rev-parse", "refs/heads/main");
     expect((await push("HEAD:refs/heads/main")).status).not.toBe(0);
     expect((await push("HEAD:refs/tags/v1")).status).not.toBe(0);
     expect(
-      (await push("HEAD:refs/heads/caveman/builder-02-def456", "HEAD:refs/heads/main")).status,
+      (await push("HEAD:refs/heads/ferryman/builder-02-def456", "HEAD:refs/heads/main")).status,
     ).not.toBe(0);
     expect(bare("rev-parse", "refs/heads/main")).toBe(main);
     expect(bare("for-each-ref", "--format=%(refname)")).toBe(
-      "refs/heads/caveman/builder-01-abc123\nrefs/heads/main",
+      "refs/heads/ferryman/builder-01-abc123\nrefs/heads/main",
     );
     expect(cloud.state.gitRefused).toEqual(["refs/heads/main", "refs/tags/v1", "refs/heads/main"]);
     // What a push says it moves, before its pack (two commands, then the flush).
@@ -68,10 +68,10 @@ test.skipIf(process.platform === "win32")(
     expect(
       pushedRefs(
         Buffer.from(
-          `${line(`${zero} ${head} refs/heads/caveman/a\0report-status\n`)}${line(`${zero} ${head} refs/heads/main\n`)}0000PACK...`,
+          `${line(`${zero} ${head} refs/heads/ferryman/a\0report-status\n`)}${line(`${zero} ${head} refs/heads/main\n`)}0000PACK...`,
         ),
       ),
-    ).toEqual(["refs/heads/caveman/a", "refs/heads/main"]);
+    ).toEqual(["refs/heads/ferryman/a", "refs/heads/main"]);
   },
   120_000,
 );

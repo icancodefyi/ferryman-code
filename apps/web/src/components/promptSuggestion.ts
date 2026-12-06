@@ -1,4 +1,4 @@
-// The engine's guess at the person's next message, ): after a completed Caveman
+// The engine's guess at the person's next message, ): after a completed Ferryman
 // engine, Claude Agent or Codex turn the runtime holds one per chat, and `suggestion.watch` streams it to this connection as
 // `suggestion.live` frames (null once the chat sends again). The empty composer shows it in grey; Tab takes it,
 // Escape puts it away. Settings > General turns it off (prompt_suggestions).

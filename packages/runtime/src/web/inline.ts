@@ -1,4 +1,4 @@
-// What fits in one tool result inline. The Caveman engine keeps a result inline up to 32,768 bytes of its JSON
+// What fits in one tool result inline. The Ferryman engine keeps a result inline up to 32,768 bytes of its JSON
 // (the CallToolResult) and spills the rest to a file the model must read back; a web answer stays under
 // MAX_RESULT_BYTES as a JSON string, which leaves room for the envelope. Bytes, not characters: CJK text is three
 // bytes a character, a line break two once escaped.

@@ -25,9 +25,9 @@ const ALL_MCP_CAPABILITIES = [
 export type McpCapability = (typeof ALL_MCP_CAPABILITIES)[number];
 
 /** The `web` capability goes to the engine we own; Claude Agent and Codex keep their own web tools (they bill the person's account). */
-export const grantsWebTools = (driver: string) => driver === "caveman";
+export const grantsWebTools = (driver: string) => driver === "ferryman";
 
-/** A provider session Caveman Code launched for one thread. */
+/** A provider session Ferryman Code launched for one thread. */
 export interface McpThreadCaller {
   readonly threadId: ThreadId;
   readonly providerSessionId: string;
@@ -36,7 +36,7 @@ export interface McpThreadCaller {
   readonly subagent?: boolean;
 }
 
-/** An agent Caveman Code did not launch, signed in through MCP OAuth. */
+/** An agent Ferryman Code did not launch, signed in through MCP OAuth. */
 export interface McpClientCaller {
   readonly sessionId: string;
   readonly label: string;
@@ -72,7 +72,7 @@ export interface McpInvocationScope {
 export class McpInvocationContext extends Context.Service<
   McpInvocationContext,
   McpInvocationScope
->()("caveman-code/mcp/McpInvocationContext") {}
+>()("ferryman-code/mcp/McpInvocationContext") {}
 
 /**
  * `McpSchema.EnabledWhen` for tools a delegated child must not see or call.
@@ -140,7 +140,7 @@ export const requireThreadMcpCapability = <const C extends "preview" | "device">
 const threadCallerRequired = (operation: string) =>
   new OrchestratorMcpFailure({
     code: "thread_credential_required",
-    message: `${operation} acts as the calling thread, so it needs an agent running inside Caveman Code. This MCP client signed in from outside a thread.`,
+    message: `${operation} acts as the calling thread, so it needs an agent running inside Ferryman Code. This MCP client signed in from outside a thread.`,
   });
 
 /** A scope with a thread caller, for tools whose whole surface acts as the caller. */

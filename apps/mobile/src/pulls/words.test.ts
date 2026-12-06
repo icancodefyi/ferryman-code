@@ -200,7 +200,7 @@ describe("what could not be read", () => {
   it("says the one thing to do: connect GitHub, sign in again, or look on the Mac", () => {
     expect(unreadWords(refusal.notConnected(), "pull")).toBe(CONNECT_GITHUB);
     expect(unreadWords(Object.assign(new Error("gone"), { name: "SignedOut" }), "list")).toBe(
-      "Sign in to Caveman again (Settings > Account).",
+      "Sign in to Ferryman again (Settings > Account).",
     );
     expect(
       unreadWords(
@@ -243,7 +243,7 @@ describe("a change that was refused", () => {
   });
 
   it("says GitHub refused it where Cloud passed on no sentence of GitHub's", () => {
-    expect(refusedWords(refusal.github("Caveman answered 409."), "approve")).toBe(
+    expect(refusedWords(refusal.github("Ferryman answered 409."), "approve")).toBe(
       "GitHub refused it.",
     );
     expect(refusedWords(refusal.github("cave_code_github_refused"), "approve")).toBe(
@@ -290,7 +290,7 @@ describe("a change that was refused", () => {
         unreadWords(error, "list"),
         unreadWords(error, "pull"),
       ]) {
-        expect(said).not.toMatch(/\d{3}|cave_|Caveman answered|Cloud computer|Failed to fetch/);
+        expect(said).not.toMatch(/\d{3}|cave_|Ferryman answered|Cloud computer|Failed to fetch/);
         expect(said).not.toMatch(/try again|retry/i);
       }
     }

@@ -1,4 +1,4 @@
-// A synced chat's summary row in Caveman Cloud: what every device lists (title, engine, where
+// A synced chat's summary row in Ferryman Cloud: what every device lists (title, engine, where
 // and how it runs, the ask waiting on the person, a short preview, its journal's head and pull request). The runtime
 // that owns the chat writes it from the chat's workspace record: at once when what it is doing changes (its status,
 // the ask waiting on the person: S14), else 500 ms after the chat changes (one write for a burst of previews and
@@ -59,7 +59,7 @@ interface MovingMark {
 }
 
 /**
- * The move as Cloud's chat list carries it (CONTRACT §11): `to` is "cloud" or the Mac's computer id in Caveman Cloud,
+ * The move as Cloud's chat list carries it (CONTRACT §11): `to` is "cloud" or the Mac's computer id in Ferryman Cloud,
  * never a name. A move to a Mac this runtime cannot name by its computer says nothing: Cloud's own record of the move
  * names it once the move is under way.
  */
@@ -261,7 +261,7 @@ export const makeSummaryWriter = (input: {
         if (wasDown) runFork(reconcile.pipe(Effect.catch((error) => log(`summaries: reconciling after an outage failed: ${error.message}`))));
       }),
     );
-  const background = (sessionId: string) => writeNow(sessionId).pipe(Effect.catch((error) => log(`summaries: ${sessionId} did not reach Caveman Cloud (tried again): ${error.message}`)));
+  const background = (sessionId: string) => writeNow(sessionId).pipe(Effect.catch((error) => log(`summaries: ${sessionId} did not reach Ferryman Cloud (tried again): ${error.message}`)));
 
   const reconcile: Effect.Effect<number, { readonly message: string }> = Effect.gen(function* () {
     const ids = yield* input.all;
@@ -280,7 +280,7 @@ export const makeSummaryWriter = (input: {
         const refusal = refusedHere.get(summary.session_id);
         // Refused on its own (another epoch, another computer's now): not sent, so the next reconcile or change tries it again.
         if (refusal !== undefined) {
-          yield* log(`summaries: Caveman Cloud refused ${summary.session_id}: ${refusal.code} ${refusal.message}`);
+          yield* log(`summaries: Ferryman Cloud refused ${summary.session_id}: ${refusal.code} ${refusal.message}`);
           continue;
         }
         took++;

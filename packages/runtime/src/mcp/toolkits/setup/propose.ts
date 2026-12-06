@@ -1,7 +1,7 @@
 // propose_setup_change (docs/ D9): any engine's chat in a project with a GitHub
 // remote records a change to the repo's Cloud setup it found missing; the person applies it (the setup chat takes it
 // as its ask, and they review what it builds) or dismisses it. On the shared /mcp, so Claude Agent, Codex and the
-// Caveman engine all see it; environments.ts refuses a chat outside such a project and the setup chat itself.
+// Ferryman engine all see it; environments.ts refuses a chat outside such a project and the setup chat itself.
 import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -14,7 +14,7 @@ import * as McpToolAccess from "../../McpToolAccess.ts";
 
 export const ProposeSetupChangeTool = Tool.make("propose_setup_change", {
   description:
-    "Propose a change to this repo's Cloud computer setup (.caveman/computer.toml) when work showed something missing: a toolchain or version, a system library, a service (postgres, redis, mysql), an env var, a setup or check command. The person can hand it to the repo's setup chat, which test-builds it for their review. Changes nothing itself. Once per missing piece; GitHub repos only.",
+    "Propose a change to this repo's Cloud computer setup (.ferryman/computer.toml) when work showed something missing: a toolchain or version, a system library, a service (postgres, redis, mysql), an env var, a setup or check command. The person can hand it to the repo's setup chat, which test-builds it for their review. Changes nothing itself. Once per missing piece; GitHub repos only.",
   parameters: Schema.Struct({
     summary: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(300)).annotate({ description: "What to change, in one line: \"Install libvips (sharp needs it)\"." }),
     why: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000)).annotate({ description: "What failed without it, with the command and its error." }),

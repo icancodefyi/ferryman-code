@@ -1,4 +1,4 @@
-// Relay: which of the past chats an agent scan found are not in Relay yet (shell/PastChats.tsx). Pure.
+// Ferryman: which of the past chats an agent scan found are not in Ferryman yet (shell/PastChats.tsx). Pure.
 import type { ChatImportSource, ChatImportSourceId } from "@ferryman/session-protocol";
 
 export interface Past {
@@ -8,7 +8,7 @@ export interface Past {
   readonly updatedAt: string;
 }
 
-/** The sessions a scan found that Relay does not hold, newest first. */
+/** The sessions a scan found that Ferryman does not hold, newest first. */
 export function notImported(sources: ReadonlyArray<ChatImportSource>): Past[] {
   const past: Past[] = [];
   for (const entry of sources) {

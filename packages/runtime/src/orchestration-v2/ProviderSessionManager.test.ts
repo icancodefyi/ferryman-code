@@ -428,7 +428,7 @@ function unimplemented(detail: string) {
 const makeProviderAdapter = Effect.fnUntraced(function* (
   state: Ref.Ref<TestProviderRuntimeState>,
   options: {
-    /** The engine the adapter says it is; Codex unless a test needs another (the Caveman engine's web capability). */
+    /** The engine the adapter says it is; Codex unless a test needs another (the Ferryman engine's web capability). */
     readonly driver?: typeof CODEX_DRIVER;
     readonly failEventStream?: boolean;
     readonly capabilities?: OrchestrationV2ProviderCapabilities;
@@ -2048,7 +2048,7 @@ it.effect(
     }),
 );
 
-it.effect("ProviderSessionManagerV2 gives the Caveman engine's credential the web capability, and only its", () =>
+it.effect("ProviderSessionManagerV2 gives the Ferryman engine's credential the web capability, and only its", () =>
   Effect.gen(function* () {
     const state = yield* Ref.make(emptyState);
     const mcpConfigs = yield* Ref.make<ReadonlyArray<McpProviderSession.McpProviderSessionConfig | undefined>>([]);
@@ -2068,7 +2068,7 @@ it.effect("ProviderSessionManagerV2 gives the Caveman engine's credential the we
       assert.isTrue(captured?.capabilities?.has("web"));
       yield* manager.close(providerSessionId);
     });
-    yield* effect.pipe(Effect.provide(layerTest({ state, idleTimeoutMs: 1_000, mcpConfigs, driver: ProviderDriverKind.make("caveman") })));
+    yield* effect.pipe(Effect.provide(layerTest({ state, idleTimeoutMs: 1_000, mcpConfigs, driver: ProviderDriverKind.make("ferryman") })));
   }),
 );
 

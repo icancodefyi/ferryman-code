@@ -56,7 +56,7 @@ export function Activity(p: Props, env: LiveActivityEnvironment): LiveActivityLa
   const stale = !!env.isStale && p.mood !== "talk" && p.mood !== "done";
   const dim = !!env.isLuminanceReduced;
   const accent = stale || dim ? secondary : p.mood === "needs" ? amber : p.mood === "ready" || p.mood === "talk" ? green : primary;
-  const line = stale ? "Out of date. Open Caveman to catch up." : p.line;
+  const line = stale ? "Out of date. Open Ferryman to catch up." : p.line;
   const link = p.link ? [widgetURL(p.link)] : [];
   const talking = p.mood === "talk";
 

@@ -6,8 +6,8 @@
 // unless the person added a Firecrawl key: then a page that blocks this computer may go to Firecrawl Cloud on that
 // key. The process gets a bare environment, never the runtime's: no keys, tokens or project secrets.
 //
-// It is found, in order: CAVEMAN_FIRECRAWL_LOCAL_BIN (when set, the only place looked), `bin/` beside the runtime
-// (where a bundled copy would go, as caveman-proxy's does), then a copy the person installed on PATH or with
+// It is found, in order: FERRYMAN_FIRECRAWL_LOCAL_BIN (when set, the only place looked), `bin/` beside the runtime
+// (where a bundled copy would go, as ferryman-proxy's does), then a copy the person installed on PATH or with
 // `cargo install firecrawl-local`.
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -51,7 +51,7 @@ export function findFirecrawlLocal(
   env: NodeJS.ProcessEnv = process.env,
   bundledDir: string = BUNDLED_DIR,
 ): string | undefined {
-  const override = env.CAVEMAN_FIRECRAWL_LOCAL_BIN;
+  const override = env.FERRYMAN_FIRECRAWL_LOCAL_BIN;
   if (override !== undefined) return override !== "" && executable(override) ? override : undefined;
   const file = process.platform === "win32" ? "firecrawl-local.exe" : "firecrawl-local";
   const home = env.HOME ?? env.USERPROFILE ?? os.homedir();
@@ -65,7 +65,7 @@ export function findFirecrawlLocal(
 
 /** Which Firecrawl Local the runtime uses (tests and the session protocol's harness swap in none). */
 export class FirecrawlLocalBinary extends Context.Reference<() => string | undefined>(
-  "caveman/web/FirecrawlLocalBinary",
+  "ferryman/web/FirecrawlLocalBinary",
   {
     defaultValue: () => () => findFirecrawlLocal(),
   },

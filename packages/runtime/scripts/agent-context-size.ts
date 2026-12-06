@@ -10,7 +10,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { McpSchema, McpServer, Tool, Toolkit } from "effect/ai";
 
-import { cavemanAcpPromptWithInstructions } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { ferrymanAcpPromptWithInstructions } from "@ferryman/engine-core/server/orchestrationInstructions";
 
 import { makeClaudeQueryOptions } from "../src/orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import { buildCodexAdditionalContext } from "../src/provider/CodexDeveloperInstructions.ts";
@@ -37,7 +37,7 @@ const claudeAppend = (() => {
     nativeThreadId: "00000000-0000-4000-8000-000000000000",
     resume: false,
     cwd: null,
-    mcpServers: { "caveman-code": { type: "http", url: "http://127.0.0.1/mcp" } },
+    mcpServers: { "ferryman-code": { type: "http", url: "http://127.0.0.1/mcp" } },
   });
   const prompt = options.systemPrompt;
   return typeof prompt === "object" && prompt !== null && "append" in prompt ? (prompt.append ?? "") : "";
@@ -49,9 +49,9 @@ const codexContext = Object.values(
   .map((entry) => entry.value)
   .join("\n");
 
-const acpInstructions = cavemanAcpPromptWithInstructions({
+const acpInstructions = ferrymanAcpPromptWithInstructions({
   prompt: "",
-  state: { interactionMode: "default", hasCavemanMcp: true },
+  state: { interactionMode: "default", hasFerrymanMcp: true },
 });
 
 const instructions = {

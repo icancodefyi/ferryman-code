@@ -127,7 +127,7 @@ export interface AttachmentView {
 }
 
 /** An image src for a stored attachment that came by id, not bytes: media.ts reads it with attachment.read. */
-export const ATTACHMENT_SRC = "caveman-attachment:";
+export const ATTACHMENT_SRC = "ferryman-attachment:";
 export const attachmentSrc = (id: string) => `${ATTACHMENT_SRC}${id}`;
 
 export type TranscriptItem = TurnAttribution & (
@@ -140,11 +140,11 @@ export type TranscriptItem = TurnAttribution & (
       readonly attachments?: ReadonlyArray<AttachmentView>;
       /** Shown as it was sent, before the runtime's message.done (which takes its place, same id). */
       readonly pending?: true;
-      /** Pending and queued in Caveman Cloud for a computer that is asleep or out of reach: its one status line. */
+      /** Pending and queued in Ferryman Cloud for a computer that is asleep or out of reach: its one status line. */
       readonly queued?: string;
       /**
        * Another thread's agent wrote it, not the person. No workspace_id: a thread with no workspace to open (a delegated child).
-       * `agent`: an outside agent wrote it through `caveman-code mcp`, and `title` is its name.
+       * `agent`: an outside agent wrote it through `ferryman-code mcp`, and `title` is its name.
        */
       readonly from?: { readonly workspace_id?: string; readonly title: string; readonly agent?: true };
       /** A scheduled task sent it on its schedule, not the person typing it; its title while the task is known. */
@@ -209,7 +209,7 @@ export type TranscriptItem = TurnAttribution & (
       readonly finishedAt: string | null;
       readonly items: ReadonlyArray<TranscriptItem>;
     }
-  /** A state line; `action: "account"` leads to Settings > Account (a Caveman plan or credits limit); `action: "limit"` (Relay): the agent `engine` ran out, and the person may resend their last message on another. */
+  /** A state line; `action: "account"` leads to Settings > Account (a Ferryman plan or credits limit); `action: "limit"` (Ferryman): the agent `engine` ran out, and the person may resend their last message on another. */
   | { readonly kind: "notice"; readonly id: string; readonly tone: "info" | "warning" | "error"; readonly text: string; readonly action?: "account" | "limit"; readonly engine?: string }
   /**
    * A moment of a chat on a Chief's board (notification.moment), which the Chief's screen draws as its card. `text`:
@@ -272,7 +272,7 @@ export interface SessionView {
   readonly plan: ReadonlyArray<PlanStep>;
   readonly pendingAsk: Extract<TranscriptItem, { kind: "ask" }> | null;
   readonly changedFiles: number;
-  /** Agent files (`.caveman/agents/*.md`) this chat added or changed: what the composer offers to publish to Cloud. */
+  /** Agent files (`.ferryman/agents/*.md`) this chat added or changed: what the composer offers to publish to Cloud. */
   readonly agentFiles?: ReadonlyArray<string>;
   /** Bumps on every diff.changed, so the Changes tab reloads only then. */
   readonly diffVersion: number;

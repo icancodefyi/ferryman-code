@@ -21,7 +21,7 @@ import * as HostProcess from "@ferryman/shared/HostProcess";
 import { symlinksSupported } from "@ferryman/shared/testing/symlinks";
 
 // Temp folders count as known workspaces unless named as unknown.
-const UNKNOWN_WORKSPACE_PREFIX = "caveman-code-unknown-workspace-";
+const UNKNOWN_WORKSPACE_PREFIX = "ferryman-code-unknown-workspace-";
 const layerKnownWorkspacesTest = Layer.mock(KnownWorkspaces.KnownWorkspaces)({
   assertContains: (cwd) =>
     cwd.includes(UNKNOWN_WORKSPACE_PREFIX)

@@ -372,7 +372,7 @@ describe("helpers", () => {
     const calls: string[] = [];
     const exec = async (file: string, args: string[], options: { cwd?: string }) => {
       calls.push([file, ...args].join(" "));
-      if (file === "/bin/zsh") return args[1]!.includes("node -v") ? "Welcome 2026.10.18\n@@caveman-version@@\nv22.11.0\n" : "noise 1.2.3\n@@caveman-version@@\n9.12.0\n";
+      if (file === "/bin/zsh") return args[1]!.includes("node -v") ? "Welcome 2026.10.18\n@@ferryman-version@@\nv22.11.0\n" : "noise 1.2.3\n@@ferryman-version@@\n9.12.0\n";
       if (file === "lsof") return "p101\ncpostgres\nn127.0.0.1:5432\np202\ncredis-ser\nn*:6379\n";
       if (file === "ps") return args.includes("101") ? "/opt/homebrew/opt/postgresql@16/bin/postgres -D /x\n" : "/opt/homebrew/bin/redis-server *:6379\n";
       if (file === "/opt/homebrew/bin/redis-server") return "Redis server v=7.2.4 sha=0\n";

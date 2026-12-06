@@ -17,7 +17,7 @@ import { credentialRule } from "../cloudLink/credentialsOutside.ts";
 import { ProtocolError } from "./handlers.ts";
 
 /** What a call is told while Cloud cannot say whether credentials stay outside this computer. */
-export const RULE_UNHEARD = "Can't reach Caveman. Try again.";
+export const RULE_UNHEARD = "Can't reach Ferryman. Try again.";
 
 /** Passes where a credential may be made, taken or kept on this computer; refuses with `refusal` where they stay outside it. */
 export type InsideComputer = (refusal: string) => Effect.Effect<void, ProtocolError>;

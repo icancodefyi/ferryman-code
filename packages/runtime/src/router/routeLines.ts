@@ -1,4 +1,4 @@
-// "Routed to <model>" lines for chats on Auto. caveman-proxy logs each call it
+// "Routed to <model>" lines for chats on Auto. ferryman-proxy logs each call it
 // routes in its own SQLite database. While a chat's Auto turn runs, this reads
 // that log, locally and read-only, and shows the model a call ran on when it
 // changes. The route reason only filters rows; it never leaves this file.
@@ -10,13 +10,13 @@ import * as PubSub from "effect/PubSub";
 
 import type { DraftEvent } from "../session-protocol/projector.ts";
 import { SessionStore } from "../session-protocol/store.ts";
-import { isRouterModel, proxySession, ROUTER_MODEL } from "./cavemanRouter.ts";
+import { isRouterModel, proxySession, ROUTER_MODEL } from "./ferrymanRouter.ts";
 import { appProxyHome } from "./proxyLauncher.ts";
 
 /** The app proxies' database, in their own home; undefined before the runtime set it. */
 export const routerDatabase = (): string | undefined => {
   const home = appProxyHome();
-  return home === undefined ? undefined : NodePath.join(home, "caveman.db");
+  return home === undefined ? undefined : NodePath.join(home, "ferryman.db");
 };
 
 /** Read-only, closed after each read; `none` while the database, table or a column is missing. */
@@ -36,7 +36,7 @@ const read = <A>(file: string, body: (db: NodeSqlite.DatabaseSync) => A, none: A
 export const lastRouteId = (file: string): number | undefined =>
   read(file, (db) => Number((db.prepare("SELECT max(id) AS id FROM requests").get() as { id: number | null } | undefined)?.id ?? 0), undefined);
 
-// ponytail: reads caveman-proxy's requests table directly (id, session_id, route_from, route_to, route_reason); a read-only route endpoint on the proxy when that schema moves.
+// ponytail: reads ferryman-proxy's requests table directly (id, session_id, route_from, route_to, route_reason); a read-only route endpoint on the proxy when that schema moves.
 /**
  * The rows after `after`, each read once: the last one's id, and the chat's
  * own Auto calls among them with the model each ran on. Side requests,

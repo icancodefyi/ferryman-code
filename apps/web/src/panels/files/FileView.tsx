@@ -313,7 +313,7 @@ function FontView({ data, type, path, size }: { data: string; type: string; path
   const [family, setFamily] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const name = `caveman-preview-${++fontFaces}`;
+    const name = `ferryman-preview-${++fontFaces}`;
     const face = new FontFace(name, fromBase64(data));
     let live = true;
     setFailed(false);

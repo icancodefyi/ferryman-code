@@ -98,7 +98,7 @@ describe("the Chief's /clear", () => {
       .element(page.getByRole("note").filter({ hasText: /^Today .+, \d{1,2}:\d{2}/ }))
       .toBeVisible();
     expect(
-      Object.keys(localStorage).some((key) => key.startsWith("caveman.chief.cleared.v2.")),
+      Object.keys(localStorage).some((key) => key.startsWith("ferryman.chief.cleared.v2.")),
     ).toBe(true);
   });
 

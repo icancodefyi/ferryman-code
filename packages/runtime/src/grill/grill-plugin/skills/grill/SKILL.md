@@ -1,6 +1,6 @@
 ---
 name: grill
-description: Caveman Code grill mode. The runtime loads it when a session enters grill mode.
+description: Ferryman Code grill mode. The runtime loads it when a session enters grill mode.
 disable-model-invocation: true
 # Adapted from Matt Pocock's "grilling" skill (MIT, copyright 2026 Matt Pocock); see THIRD_PARTY_NOTICES.md.
 ---

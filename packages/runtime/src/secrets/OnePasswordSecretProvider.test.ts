@@ -29,7 +29,7 @@ const fakeOp = (
     readonly injectFails?: boolean;
   } = {},
 ): FakeOp => {
-  const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "caveman-fake-op-"));
+  const dir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "ferryman-fake-op-"));
   const log = NodePath.join(dir, "calls.jsonl");
   const config = {
     log,
@@ -160,7 +160,7 @@ describe("OnePasswordSecretProvider", () => {
   it.effect("no op on this computer is not_installed", () =>
     Effect.gen(function* () {
       const driver = makeDriver({
-        binary: NodePath.join(NodeOS.tmpdir(), "no-such-dir-caveman", "op"),
+        binary: NodePath.join(NodeOS.tmpdir(), "no-such-dir-ferryman", "op"),
       });
       assert.deepStrictEqual(yield* driver.read(app, ["op://Dev/A/key"], {}), [
         { failure: "not_installed" },

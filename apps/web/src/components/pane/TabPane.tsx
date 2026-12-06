@@ -76,7 +76,7 @@ function TabPaneView({ pane, tab: ref, focused, owner, notice }: { pane: Pane; t
   // ⌘W in this pane closes its tab, as it does in a side panel.
   useEffect(
     () =>
-      window.cavemanDesktop?.onCloseRequest?.(() => {
+      window.ferrymanDesktop?.onCloseRequest?.(() => {
         if (!ownsFocus(root.current)) return false;
         closeRef.current();
         return true;

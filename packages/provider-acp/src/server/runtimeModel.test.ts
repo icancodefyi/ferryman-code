@@ -1637,7 +1637,7 @@ describe("extractMcpToolCallIdentity", () => {
       },
     },
     { title: "hidden", _meta: { claudeCode: { toolName: "mcp__t3-code__t3_thread_send" } } },
-    { title: "caveman-code-thread_with_underscores_thread_send" },
+    { title: "ferryman-code-thread_with_underscores_thread_send" },
   ])("canonicalizes stored MCP identity: %j", (data) => {
     const call = toolCallFromUpdate({
       sessionUpdate: "tool_call",
@@ -1646,7 +1646,7 @@ describe("extractMcpToolCallIdentity", () => {
       ...data,
     });
     expect(extractMcpToolCallIdentity(call)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "thread_send",
     });
   });
@@ -1658,14 +1658,14 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "exec-f4591587-0754-4bb4-990b-f2767894ba93",
       kind: "execute",
-      title: "mcp.caveman-code.orchestrator_capabilities",
+      title: "mcp.ferryman-code.orchestrator_capabilities",
       status: "in_progress",
-      rawInput: { server: "caveman-code", tool: "orchestrator_capabilities", arguments: {} },
+      rawInput: { server: "ferryman-code", tool: "orchestrator_capabilities", arguments: {} },
       _meta: { is_mcp_tool_call: true },
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "orchestrator_capabilities",
     });
   });
@@ -1685,7 +1685,7 @@ describe("extractMcpToolCallIdentity", () => {
           '/usr/bin/node /srv/t3/bin.ts acp-mcp-call delegate_task {"task":"x"}',
         ],
       }),
-    ).toEqual({ server: "caveman-code", tool: "delegate_task", input: { task: "x" } });
+    ).toEqual({ server: "ferryman-code", tool: "delegate_task", input: { task: "x" } });
   });
 
   it("recovers T3 identity from pi-acp title-only fallback execs", () => {
@@ -1697,7 +1697,7 @@ describe("extractMcpToolCallIdentity", () => {
       toolCallId: "call_JdxnvzjHHrbvyASTLVekLYWV|fc_08f5a805a7159aa6016a7ec4afad548191",
       kind: "execute",
       title:
-        '"$CAVEMAN_CODE_ACP_MCP_NODE" "$CAVEMAN_CODE_ACP_MCP_ENTRYPOINT" acp-mcp-call orchestrator_capabilities \'{}\'',
+        '"$FERRYMAN_CODE_ACP_MCP_NODE" "$FERRYMAN_CODE_ACP_MCP_ENTRYPOINT" acp-mcp-call orchestrator_capabilities \'{}\'',
       status: "in_progress",
       rawInput: null,
       content: [
@@ -1710,7 +1710,7 @@ describe("extractMcpToolCallIdentity", () => {
 
     expect(toolCall.title).toBe("Ran command");
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "orchestrator_capabilities",
       input: {},
     });
@@ -1724,7 +1724,7 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "chatcmpl-tool-b2a6142ee1a510a5",
       kind: "other",
-      title: "caveman-code_orchestrator_capabilities",
+      title: "ferryman-code_orchestrator_capabilities",
       status: "pending",
       locations: [],
       rawInput: {},
@@ -1738,7 +1738,7 @@ describe("extractMcpToolCallIdentity", () => {
     const merged = mergeToolCallState(created, completed);
 
     expect(extractMcpToolCallIdentity(merged)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "orchestrator_capabilities",
     });
   });
@@ -1750,24 +1750,24 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "gemini-1",
       kind: "other",
-      title: "delegate_task (caveman-code MCP Server)",
+      title: "delegate_task (ferryman-code MCP Server)",
       status: "in_progress",
     });
     const qwen = toolCallFromUpdate({
       sessionUpdate: "tool_call",
       toolCallId: "qwen-1",
       kind: "other",
-      title: 'task_status (caveman-code MCP Server): {"taskId":"node:delegated-task:1"}',
+      title: 'task_status (ferryman-code MCP Server): {"taskId":"node:delegated-task:1"}',
       status: "pending",
       rawInput: { taskId: "node:delegated-task:1" },
     });
 
     expect(extractMcpToolCallIdentity(gemini)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "delegate_task",
     });
     expect(extractMcpToolCallIdentity(qwen)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "task_status",
     });
   });
@@ -1781,12 +1781,12 @@ describe("extractMcpToolCallIdentity", () => {
     // tail, cline args tail, Auggie tool-first suffix, fast-agent slash,
     // Kimi bare name with args tail.
     for (const title of [
-      "caveman-code___delegate_task",
-      "caveman-code-delegate_task",
+      "ferryman-code___delegate_task",
+      "ferryman-code-delegate_task",
       'mcp__caveman_code__delegate_task: {"mode":"async"}',
-      'caveman-code__delegate_task: {"mode":"async"}',
-      "delegate_task_caveman-code",
-      "caveman-code/delegate_task",
+      'ferryman-code__delegate_task: {"mode":"async"}',
+      "delegate_task_ferryman-code",
+      "ferryman-code/delegate_task",
       "delegate_task",
       'delegate_task: {"mode":"async"}',
       // Kimi retitles on every streamed args chunk with the raw partial JSON,
@@ -1802,7 +1802,7 @@ describe("extractMcpToolCallIdentity", () => {
         status: "pending",
       });
       expect(extractMcpToolCallIdentity(toolCall), title).toEqual({
-        server: "caveman-code",
+        server: "ferryman-code",
         tool: "delegate_task",
       });
     }
@@ -1830,14 +1830,14 @@ describe("extractMcpToolCallIdentity", () => {
       status: "in_progress",
       _meta: {
         goose: {
-          toolCall: { toolName: "caveman-code__task_status", extensionName: "caveman-code" },
+          toolCall: { toolName: "ferryman-code__task_status", extensionName: "ferryman-code" },
           messageId: "message-1",
         },
       },
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "task_status",
     });
   });
@@ -1853,14 +1853,14 @@ describe("extractMcpToolCallIdentity", () => {
       title: "unrelated display title",
       status: "pending",
       _meta: {
-        toolName: "mcp::caveman-code::thread_send",
-        serverId: "caveman-code",
+        toolName: "mcp::ferryman-code::thread_send",
+        serverId: "ferryman-code",
         provenance: "mcp",
       },
     });
 
     expect(extractMcpToolCallIdentity(toolCall)).toEqual({
-      server: "caveman-code",
+      server: "ferryman-code",
       tool: "thread_send",
     });
   });
@@ -1907,7 +1907,7 @@ describe("extractMcpToolCallIdentity", () => {
       sessionUpdate: "tool_call",
       toolCallId: "foreign-1",
       kind: "other",
-      title: "caveman-code_delegate_task",
+      title: "ferryman-code_delegate_task",
       status: "pending",
       _meta: { toolName: "delegate_task", serverId: "other-orchestrator" },
     });
@@ -1919,7 +1919,7 @@ describe("extractMcpToolCallIdentity", () => {
   });
 
   it("does not brand path-like or unknown-tool titles", () => {
-    for (const title of ["caveman-code/README.md", "caveman-code_not_a_real_tool"]) {
+    for (const title of ["ferryman-code/README.md", "ferryman-code_not_a_real_tool"]) {
       const toolCall = toolCallFromUpdate({
         sessionUpdate: "tool_call",
         toolCallId: "path-1",

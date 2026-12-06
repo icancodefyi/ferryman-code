@@ -345,7 +345,7 @@ export function projectTally(folder: SidebarFolder, statuses: ReadonlyMap<string
   return { needs, atWork, newest };
 }
 
-/** A long path with its middle folders folded, so its own folder always shows: ~/…/GitHub/caveman. Exported for its test. */
+/** A long path with its middle folders folded, so its own folder always shows: ~/…/GitHub/ferryman. Exported for its test. */
 export function fitPath(path: string, max = 36): string {
   if (path.length <= max) return path;
   const sep = path.includes("/") ? "/" : "\\";

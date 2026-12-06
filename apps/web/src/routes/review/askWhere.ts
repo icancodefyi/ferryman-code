@@ -111,9 +111,9 @@ export function waitOnline(
   });
 }
 
-/** The engines a Cloud computer runs; another engine's chat goes to the Caveman engine there. */
-export const CLOUD_ASK_ENGINES: ReadonlySet<string> = new Set(["caveman", "claude-agent", "codex"]);
-export const cloudEngine = (engine: string) => (CLOUD_ASK_ENGINES.has(engine) ? engine : "caveman");
+/** The engines a Cloud computer runs; another engine's chat goes to the Ferryman engine there. */
+export const CLOUD_ASK_ENGINES: ReadonlySet<string> = new Set(["ferryman", "claude-agent", "codex"]);
+export const cloudEngine = (engine: string) => (CLOUD_ASK_ENGINES.has(engine) ? engine : "ferryman");
 
 /** workspace.create for the chat on a Cloud computer: the repository by URL (its checkout is the computer's) and the pull request. */
 export function prChatParams(input: { readonly pr: Pick<PrSummary, "repo" | "number">; readonly engine: string; readonly title: string; readonly task: string; readonly requestId: string }): Params<"workspace.create"> {

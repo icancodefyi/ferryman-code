@@ -30,7 +30,7 @@ import * as Store from "./store.ts";
 
 export { selectSubprotocol, SESSION_PROTOCOL_PATH, TOKEN_FILE } from "./server.ts";
 export { MailboxBackend } from "./mailbox.ts";
-export { CavemanRewriter, SkillWriter } from "./services.ts";
+export { FerrymanRewriter, SkillWriter } from "./services.ts";
 export { Grill, layer as layerGrill } from "./grill.ts";
 export { ClientTools, layer as layerClientTools } from "./clientTools.ts";
 export { Embedder, makeLocalEmbedder } from "../search/Embedder.ts";
@@ -75,7 +75,7 @@ const FRAME_DENY = { "Content-Security-Policy": "frame-ancestors 'none'", "X-Fra
 /**
  * Succeeds once the desktop is gone: it holds our stdin open and never writes it, so EOF (it quit, or died) is the
  * signal to stop. The caller races the server against this, so the server stops as on SIGTERM, through its
- * finalizers (engines, ptys, the proxies, caveman-mcp). Never by signalling ourselves: on Windows
+ * finalizers (engines, ptys, the proxies, ferryman-mcp). Never by signalling ourselves: on Windows
  * `process.kill(process.pid, "SIGTERM")` is TerminateProcess, which runs no finalizer and orphans every child.
  */
 export const untilDesktopGone = (stdin: NodeJS.ReadableStream = process.stdin): Effect.Effect<void> =>
@@ -110,7 +110,7 @@ export const layerRoute = Layer.unwrap(
       Effect.catchCause((cause) => Effect.logWarning("Engine updates stopped", { cause })),
       Effect.forkScoped,
     );
-    // Claude Agent and Codex chats run through the app's own caveman-proxies: started now, brought back when one
+    // Claude Agent and Codex chats run through the app's own ferryman-proxies: started now, brought back when one
     // died (checked every 30 s), stopped with the runtime. Without one, its chats on a chosen model run direct.
     const launchProxy = yield* AppProxyLauncher;
     yield* Effect.addFinalizer(() => Effect.sync(() => (appProxy.stop(true), codexProxy.stop(true))));
@@ -125,8 +125,8 @@ export const layerRoute = Layer.unwrap(
             proxyStates[which] = state;
             if (!changed) return Effect.void;
             return state === "started"
-              ? Effect.logInfo(`Started Caveman Code's caveman-proxy for ${engine} (record) at ${proxy.url()}`)
-              : Effect.logWarning(`Caveman Code's caveman-proxy for ${engine} is not running (${state}: ${proxy.why() ?? "unknown"}); its chats run direct`);
+              ? Effect.logInfo(`Started Ferryman Code's ferryman-proxy for ${engine} (record) at ${proxy.url()}`)
+              : Effect.logWarning(`Ferryman Code's ferryman-proxy for ${engine} is not running (${state}: ${proxy.why() ?? "unknown"}); its chats run direct`);
           },
           { discard: true },
         ),
@@ -156,7 +156,7 @@ export const layerRoute = Layer.unwrap(
     yield* server.headless.pipe(afterClaim, Effect.forkScoped);
     // Done chats archived after the days Settings names (never by default).
     yield* server.archiveDone.pipe(afterClaim, Effect.forkScoped);
-    // The person's settings, the same on every computer they use (Caveman Cloud the spec).
+    // The person's settings, the same on every computer they use (Ferryman Cloud the spec).
     yield* server.settingsSync.pipe(afterClaim, Effect.forkScoped);
     // A Cloud computer's boot steps (bootSteps.ts): on_wake and start for each clone it holds. After the claim, as
     // everything that runs git or touches the workspace: a warm pod's runtime does neither before it.
@@ -175,9 +175,9 @@ export const layerRoute = Layer.unwrap(
       );
     }
     yield* UsageReporter.run.pipe(afterClaim, Effect.forkScoped);
-    // Settings and skills to Caveman Cloud (This Mac), or from it (a Cloud computer); secrets only where opted in.
+    // Settings and skills to Ferryman Cloud (This Mac), or from it (a Cloud computer); secrets only where opted in.
     yield* CloudSync.run.pipe(
-      Effect.catchCause((cause) => Effect.logError("Caveman Cloud sync stopped", cause)),
+      Effect.catchCause((cause) => Effect.logError("Ferryman Cloud sync stopped", cause)),
       afterClaim,
       Effect.forkScoped,
     );

@@ -9,7 +9,7 @@
  * Opt-in, and plan login only (no API key): it runs two short turns on the
  * cheapest model.
  *
- *   CAVEMAN_LIVE_CLAUDE=1 pnpm --filter @ferryman/runtime exec vitest run \
+ *   FERRYMAN_LIVE_CLAUDE=1 pnpm --filter @ferryman/runtime exec vitest run \
  *     src/orchestration-v2/Adapters/ClaudeAgentOrchestratorV2.live.test.ts
  *
  * The suite runs in a scratch HOME (root vitest config). Only the `claude`
@@ -76,15 +76,15 @@ import {
   CLAUDE_SPACE_PLUGIN_PROMPT,
 } from "../testkit/fixtures/claude_space_plugin/input.ts";
 
-const live = process.env.CAVEMAN_LIVE_CLAUDE === "1";
+const live = process.env.FERRYMAN_LIVE_CLAUDE === "1";
 const instanceId = ProviderInstanceId.make("claudeAgent");
 const modelSelection = {
   instanceId,
-  model: process.env.CAVEMAN_LIVE_CLAUDE_MODEL ?? "claude-haiku-4-5",
+  model: process.env.FERRYMAN_LIVE_CLAUDE_MODEL ?? "claude-haiku-4-5",
 } satisfies ModelSelection;
 
-// CAVEMAN_LIVE_CLAUDE_LOG=<file> keeps the CLI's native frames for diagnosis.
-const nativeLogPath = process.env.CAVEMAN_LIVE_CLAUDE_LOG;
+// FERRYMAN_LIVE_CLAUDE_LOG=<file> keeps the CLI's native frames for diagnosis.
+const nativeLogPath = process.env.FERRYMAN_LIVE_CLAUDE_LOG;
 const liveEventLoggers: ProviderEventLoggers.ProviderEventLoggers["Service"] =
   nativeLogPath === undefined
     ? ProviderEventLoggers.NoOpProviderEventLoggers
@@ -105,7 +105,7 @@ const layerPlatformTest = Layer.merge(
   }),
 );
 const layerServerConfig = ServerConfig.layerTest(process.cwd(), {
-  prefix: "caveman-claude-agent-v2-live-",
+  prefix: "ferryman-claude-agent-v2-live-",
 });
 const layerCheckpointStore = CheckpointStore.layer.pipe(
   Layer.provide(

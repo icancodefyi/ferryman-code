@@ -64,7 +64,7 @@ export function goToActions(query: string, settings: Settings | null, sidebarHid
   ];
   // A colour theme only when its own name is typed ("dracula", "nord theme"): "theme" alone would list all twenty.
   const named = allThemes(settings.custom_themes ?? [])
-    .filter((t) => t.id !== (settings.color_theme ?? "caveman"))
+    .filter((t) => t.id !== (settings.color_theme ?? "ferryman"))
     .filter((t) => query.toLowerCase().split(/\s+/).some((w) => w && `${t.name} ${t.family}`.toLowerCase().includes(w)))
     .map((t) => ({ key: `color:${t.id}`, label: `${t.name} theme`, description: "Colour theme", words: `colour color palette ${t.family}`, act: { settings: { color_theme: t.id } } }));
   return [...candidates, ...named].filter((a) => !query.trim() || matches(query, `${a.label} ${a.description} ${a.words}`)).map(({ words: _, ...a }) => a);

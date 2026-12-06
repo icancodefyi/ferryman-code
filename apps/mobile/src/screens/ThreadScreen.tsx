@@ -125,7 +125,7 @@ export function ThreadScreen({ route, navigation }: ScreenProps<"Thread">) {
   const [instead, setInstead] = useState(false);
   const [focusAsk, setFocusAsk] = useState(0);
   const typed = useRef(false);
-  // Share to Caveman put what came in this box while the chat waits on you (ui.ts focusBoxOf): the dock steps aside
+  // Share to Ferryman put what came in this box while the chat waits on you (ui.ts focusBoxOf): the dock steps aside
   // until it is sent or the box is emptied, and sending it is a message, never the ask's answer.
   const [held, setHeld] = useState(false);
   const shareHere = useBoxAsked(id);
@@ -240,7 +240,7 @@ export function ThreadScreen({ route, navigation }: ScreenProps<"Thread">) {
   const where = `${chat.repo} · ${device.name}`;
   const answer = chat.items.findLast((i): i is Extract<Chat["items"][number], { kind: "text" }> => i.kind === "text")?.text ?? "";
   const plainAnswer = answer.replace(/\*\*|`|\[\[|\]\]/g, "");
-  const link = `caveman://chat/${chat.id}`;
+  const link = `ferryman://chat/${chat.id}`;
   // Its details: beside the chat where the sidebar stands beside the panel (the inspector), else the sheet.
   const details = () => (shell.split ? shell.setInspector(true) : openDetails(chat.id));
   const toggleDetails = () => shell.setInspector(!shell.inspector);
@@ -358,7 +358,7 @@ export function ThreadScreen({ route, navigation }: ScreenProps<"Thread">) {
         waiting={waiting}
         title={title}
         subtitle={parent ? undefined : where}
-        // Who runs it, before the title: its model's vendor mark (the Caveman engine's own models wear its bust).
+        // Who runs it, before the title: its model's vendor mark (the Ferryman engine's own models wear its bust).
         mark={<VendorMark engine={shown.engine} model={shown.model} size={18} />}
         onTitle={shell.split ? toggleDetails : root ? undefined : () => openDetails(chat.id)}
         // Held: the chat's own menu, with the agent's browser and computer added over it, one tap from watching either.

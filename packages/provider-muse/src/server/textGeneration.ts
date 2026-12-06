@@ -123,7 +123,7 @@ async function generateMuseText(
       await host.connection.command("userInput/cancel", {
         sessionId,
         userInputId: request.userInputId,
-        reason: "Caveman Code text generation cannot request user input.",
+        reason: "Ferryman Code text generation cannot request user input.",
       });
     }
   };
@@ -167,7 +167,7 @@ async function generateMuseText(
   });
   host.connection.onProtocolError(rejectCompletion);
   host.connection.onServerRequest(async () => {
-    const error = new Error("Caveman Code text generation cannot approve interactive requests.");
+    const error = new Error("Ferryman Code text generation cannot approve interactive requests.");
     rejectCompletion(error);
     throw error;
   });

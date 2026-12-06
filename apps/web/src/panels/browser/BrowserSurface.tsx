@@ -39,7 +39,7 @@ export default function BrowserSurface(props: SurfaceProps<"browser">) {
   if (backend === "agent" && props.tab.params.backend === undefined) return <ToAgentTab {...props} />;
   if (backend === "agent") return <AgentBrowser {...props} engine={engines.find((e) => e.id === workspace?.engine)?.label ?? "The agent"} onThisMac={workspace ? livesHere(workspace) : false} />;
   if (backend === "local") {
-    const partition = window.cavemanDesktop?.browser?.partition;
+    const partition = window.ferrymanDesktop?.browser?.partition;
     return partition ? <DesktopBrowser {...props} partition={partition} /> : <LocalBrowser {...props} />;
   }
   // The workspace hasn't loaded yet: don't guess a backend and swap it under the user.
@@ -420,7 +420,7 @@ const DesktopBrowser = memo(function DesktopBrowser({ workspaceId, tab, partitio
     else v.reload();
   };
   // The shell asks first; a cleared browser reloads the page signed out.
-  const clearData = window.cavemanDesktop?.browser?.clearData;
+  const clearData = window.ferrymanDesktop?.browser?.clearData;
   const back = () => page.back && view.current?.goBack();
   const forward = () => page.forward && view.current?.goForward();
 

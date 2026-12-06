@@ -75,7 +75,7 @@ export function ciStatus(input: {
     // permission is a 403) leaves that half out.
     const api = <T>(route: string) =>
       get(`https://api.github.com/repos/${repo}/commits/${encodeURIComponent(commit)}/${route}`, {
-        headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "caveman-code" },
+        headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "ferryman-code" },
         signal,
       }).then(async (r): Promise<T | "not_found" | undefined> => (r.status === 404 ? "not_found" : r.ok ? ((await r.json()) as T) : undefined));
     // ponytail: the first 100 check runs; a commit with more still shows its first failing ones.

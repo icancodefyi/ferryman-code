@@ -28,19 +28,19 @@ test("each login of a harness is its own picker section under its name, and a pi
   expect(sectionOf(engines, { engine: "codex", instance_id: "k1" })).toBe("codex");
 });
 
-test("a pin's picker drops Caveman's own Auto; each login lists its harness's models", () => {
-  const caveman = engine("caveman", [{ id: "k", tag: "OA", active: true }], ["auto", "openai/gpt-6"]);
-  const sections = loginEngines([caveman, engines[0]!]);
+test("a pin's picker drops Ferryman's own Auto; each login lists its harness's models", () => {
+  const ferryman = engine("ferryman", [{ id: "k", tag: "OA", active: true }], ["auto", "openai/gpt-6"]);
+  const sections = loginEngines([ferryman, engines[0]!]);
   expect(sections[0]!.models.map((m) => m.id)).toEqual(["openai/gpt-6"]);
   expect(sections.slice(1).map((s) => s.models.map((m) => m.id))).toEqual([["opus", "sonnet"], ["opus", "sonnet"]]);
 });
 
-test("a Caveman chat or pin with several keys finds its one Caveman section, so its model shows", () => {
-  // Caveman credits and an OpenAI key: two accounts, still one picker section (loginEngines, chatPickerEngines).
-  const caveman = engine("caveman", [{ id: "caveman:caveman", tag: "CC", active: true }, { id: "caveman:openai", tag: "OA", active: false }], ["auto", "openai/gpt-6", "caveman/deepseek/deepseek-v4-pro"]);
-  const all = [caveman, ...engines];
-  expect(loginEngines(all).filter((s) => (s.harness ?? s.id) === "caveman").map((s) => s.id)).toEqual(["caveman"]);
-  expect(sectionOf(all, { engine: "caveman", instance_id: "caveman:openai" })).toBe("caveman");
+test("a Ferryman chat or pin with several keys finds its one Ferryman section, so its model shows", () => {
+  // Ferryman credits and an OpenAI key: two accounts, still one picker section (loginEngines, chatPickerEngines).
+  const ferryman = engine("ferryman", [{ id: "caveman:ferryman", tag: "CC", active: true }, { id: "caveman:openai", tag: "OA", active: false }], ["auto", "openai/gpt-6", "ferryman/deepseek/deepseek-v4-pro"]);
+  const all = [ferryman, ...engines];
+  expect(loginEngines(all).filter((s) => (s.harness ?? s.id) === "ferryman").map((s) => s.id)).toEqual(["ferryman"]);
+  expect(sectionOf(all, { engine: "ferryman", instance_id: "caveman:openai" })).toBe("ferryman");
 });
 
 test("a connection is never a login to pick: sections, pins and the picked section read this computer's own logins", () => {

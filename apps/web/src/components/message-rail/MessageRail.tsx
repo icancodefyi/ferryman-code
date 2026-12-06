@@ -388,7 +388,7 @@ export function settleMessageJump(root: HTMLElement, target: () => HTMLElement |
 }
 
 function useBookmarks(sessionId: string): [ReadonlySet<string>, (id: string) => void] {
-  const key = `caveman.rail.bookmarks.${sessionId}`;
+  const key = `ferryman.rail.bookmarks.${sessionId}`;
   const [marks, setMarks] = useState<ReadonlySet<string>>(() => read(key));
   useEffect(() => setMarks(read(key)), [key]);
   const toggle = useCallback(

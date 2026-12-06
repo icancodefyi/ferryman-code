@@ -1,7 +1,7 @@
 // Connecting in a window on a Cloud computer that keeps nothing of its person's (every engine there says
 // no_sign_in_here): the runtime connects and removes no connector and no GitHub login there, so a plugin's Connect
 // list, the install dialog's setup step and first run's GitHub row offer no button that would only be refused, and
-// say where it is done. A connector connected through Caveman runs there (through Cloud's connector proxy), and its
+// say where it is done. A connector connected through Ferryman runs there (through Cloud's connector proxy), and its
 // row says so. Nor does it keep a key for a server (credential.grant is refused there): a server's key has no paste
 // field, on its page or as it is added. On a Mac every control is as it was.
 import { button, click, mount, settle } from "../settings/browser.fixture.ts";
@@ -106,9 +106,9 @@ test("a plugin's Connect row there has no button, and says the runtime's reason,
     await page!.unmount();
   }
 
-  // One connected through Caveman runs there: the row says so, and still offers nothing to press.
+  // One connected through Ferryman runs there: the row says so, and still offers nothing to press.
   const connected = await show(OUTSIDE, row({ connected: true, held_by: "cloud" }));
-  expect(connected.container.textContent).toBe("linearConnected through Caveman");
+  expect(connected.container.textContent).toBe("linearConnected through Ferryman");
   expect(buttons(connected.container)).toEqual([]);
   await page!.unmount();
 
@@ -250,7 +250,7 @@ test("first run's GitHub row there offers no Connect and no gh login: it says wh
   expect(buttons(there.container)).toEqual([]);
   await page!.unmount();
 
-  // The runtime's connectors.ts OUTSIDE_GITHUB_TEXT: GitHub is read there once it is connected to Caveman.
+  // The runtime's connectors.ts OUTSIDE_GITHUB_TEXT: GitHub is read there once it is connected to Ferryman.
   const reason =
     "Connect GitHub on your Mac to read issues here. Pushing and pull requests already work.";
   const said = await show(OUTSIDE, createElement(ConnectGithub, { problem: reason }));
@@ -260,7 +260,7 @@ test("first run's GitHub row there offers no Connect and no gh login: it says wh
 
   const mac = await show(MAC, createElement(ConnectGithub, {}));
   expect(mac.container.textContent).toContain(
-    "Through Caveman, or run gh auth login in a terminal",
+    "Through Ferryman, or run gh auth login in a terminal",
   );
   expect(buttons(mac.container).map((b) => b.name)).toEqual(["", "Connect"]);
 });

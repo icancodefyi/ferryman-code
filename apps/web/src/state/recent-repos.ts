@@ -1,6 +1,6 @@
 // The repositories this browser started work in lately, newest first (localStorage): onboarding remembers the one it
 // added, and Settings > Secrets lists them beside the chats' own.
-const RECENT_KEY = "caveman.recentRepos";
+const RECENT_KEY = "ferryman.recentRepos";
 
 export function recentRepos(): string[] {
   try {

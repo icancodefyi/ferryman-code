@@ -14,7 +14,7 @@ export function Quiet({
   name,
   size,
 }: {
-  name: Exclude<PixelIconName, "engine-caveman">;
+  name: Exclude<PixelIconName, "engine-ferryman">;
   size: number;
 }) {
   const { c } = useTheme();

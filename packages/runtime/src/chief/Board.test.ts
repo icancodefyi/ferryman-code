@@ -460,15 +460,15 @@ describe("render", () => {
 
   test("in a project with several sources, each chat line names the repositories it works in", () => {
     const now = Date.parse("2026-10-29T08:00:00Z");
-    const items = [item("a", { rank: 1, state: "started", title: "Relay", workspace_ids: ["w1", "w2"], project_ids: ["p-app"] })];
+    const items = [item("a", { rank: 1, state: "started", title: "Ferryman", workspace_ids: ["w1", "w2"], project_ids: ["p-app"] })];
     const chats: Array<Board.ChatLine> = [
-      { id: "w1", title: "Relay reconnect", project: "app", status: "working", item_id: "a", started_at: "2026-10-29T07:35:00Z", repos: ["cloud"] },
-      { id: "w2", title: "Relay contract", project: "app", status: "idle", item_id: "a", repos: ["app", "cloud"] },
+      { id: "w1", title: "Ferryman reconnect", project: "app", status: "working", item_id: "a", started_at: "2026-10-29T07:35:00Z", repos: ["cloud"] },
+      { id: "w2", title: "Ferryman contract", project: "app", status: "idle", item_id: "a", repos: ["app", "cloud"] },
       { id: "w3", title: "Their own chat", project: "app", status: "working", repos: ["app"] },
       { id: "w4", title: "Old work", project: "app", status: "idle", active: false, repos: ["cloud"] },
     ];
     const text = Board.renderFull(items, chats, name, Board.BOARD_BUDGET_CHARS, now);
-    expect(text).toContain('- a [started] "Relay" · app · chats w1 (working, started 25 minutes ago, in cloud), w2 (in app + cloud)');
+    expect(text).toContain('- a [started] "Ferryman" · app · chats w1 (working, started 25 minutes ago, in cloud), w2 (in app + cloud)');
     expect(text).toContain('- w3 "Their own chat" app in app working');
     expect(text).toContain('- w4 "Old work" in cloud idle');
   });
@@ -537,7 +537,7 @@ describe("render", () => {
 
 describe("held fan-out siblings", () => {
   test("a held sibling's task keeps its images until it is sent, on a board from before they were kept too", async () => {
-    const shot = { id: "caveman-00000000-0000-0000-0000-000000000001-png", name: "shot.png", mime_type: "image/png", size_bytes: 68 };
+    const shot = { id: "ferryman-00000000-0000-0000-0000-000000000001-png", name: "shot.png", mime_type: "image/png", size_bytes: 68 };
     const result = await Effect.runPromise(
       Effect.gen(function* () {
         const sql = yield* SqlClient.SqlClient;
@@ -904,36 +904,36 @@ describe("projectsSection", () => {
   const now = Date.parse("2026-10-29T08:00:00Z");
   test("lists each project the Chief works in: its path, remote and description, and what its code is", () => {
     const profile = { summary: "The app", languages: ["TypeScript 90%"], areas: ["packages/runtime (chief)"], terms: new Map(), files: 3 };
-    const app = { id: "caveman-repo:aaa", name: "caveman-code", path: "/Users/me/code/caveman-code", remote: "git@github.com:caveman-ai/caveman-code.git", lastChatAt: "2026-10-29T07:55:00Z", profile };
+    const app = { id: "ferryman-repo:aaa", name: "ferryman-code", path: "/Users/me/code/ferryman-code", remote: "git@github.com:caveman-ai/caveman-code.git", lastChatAt: "2026-10-29T07:55:00Z", profile };
     const text = projectsSection([app]);
     expect(text).toBe(
-      "- caveman-code (caveman-repo:aaa): path /Users/me/code/caveman-code; remote git@github.com:caveman-ai/caveman-code.git. The app. Languages: TypeScript 90%. Areas: packages/runtime (chief).\n" +
+      "- ferryman-code (ferryman-repo:aaa): path /Users/me/code/ferryman-code; remote git@github.com:caveman-ai/caveman-code.git. The app. Languages: TypeScript 90%. Areas: packages/runtime (chief).\n" +
         "A note that names work in a repository that is no source of these projects: offer once, in one line, that the person add it as a source in a project's settings, so chats can work there. Adding it is theirs. Never offer it again for that repository, and start nothing there until it is a source.",
     );
-    const site = { id: "caveman-repo:ccc", name: "docs-site", path: "/Users/me/Desktop/GitHub/docs-site", description: "The marketing site" };
+    const site = { id: "ferryman-repo:ccc", name: "docs-site", path: "/Users/me/Desktop/GitHub/docs-site", description: "The marketing site" };
     const both = projectsSection([app, site], [], true);
     expect(both.split("\n")[0]).toBe("Every project, new ones too:");
-    expect(both).toContain("- docs-site (caveman-repo:ccc): path /Users/me/Desktop/GitHub/docs-site; The marketing site.");
+    expect(both).toContain("- docs-site (ferryman-repo:ccc): path /Users/me/Desktop/GitHub/docs-site; The marketing site.");
     expect(both).toContain("Two projects can share a name: pick by path or remote, and name the project by its id.");
     // A second clone of a repository says so, instead of its profile again.
-    expect(projectsSection([app, { ...app, id: "caveman-repo:bbb", path: "/tmp/caveman-code" }])).toContain("- caveman-code (caveman-repo:bbb): path /tmp/caveman-code; remote git@github.com:caveman-ai/caveman-code.git. Another clone of caveman-code (caveman-repo:aaa).");
+    expect(projectsSection([app, { ...app, id: "ferryman-repo:bbb", path: "/tmp/ferryman-code" }])).toContain("- ferryman-code (ferryman-repo:bbb): path /tmp/ferryman-code; remote git@github.com:caveman-ai/caveman-code.git. Another clone of ferryman-code (ferryman-repo:aaa).");
     // When it was touched never goes in the prefix.
     expect(text).not.toContain("ago");
     expect(text).not.toContain("2026");
     expect(projectsSection([], [], true)).toMatch(/^None yet: the person has no project\./);
   });
   test("past the ones in full, the rest are one line each: name, id and path", () => {
-    const full = Array.from({ length: PROJECTS_IN_FULL }, (_, i) => ({ id: `caveman-repo:${i}`, name: `p${i}`, path: `/r/p${i}`, description: `Project ${i}` }));
-    const rest = [{ id: "caveman-repo:x", name: "old", path: "/r/old" }];
+    const full = Array.from({ length: PROJECTS_IN_FULL }, (_, i) => ({ id: `ferryman-repo:${i}`, name: `p${i}`, path: `/r/p${i}`, description: `Project ${i}` }));
+    const rest = [{ id: "ferryman-repo:x", name: "old", path: "/r/old" }];
     const lines = projectsSection(full, rest).split("\n");
     expect(lines.filter((l) => l.startsWith("- p"))).toHaveLength(PROJECTS_IN_FULL);
-    expect(lines.slice(PROJECTS_IN_FULL, PROJECTS_IN_FULL + 2)).toEqual(["Also, by name and path:", "- old (caveman-repo:x): path /r/old"]);
+    expect(lines.slice(PROJECTS_IN_FULL, PROJECTS_IN_FULL + 2)).toEqual(["Also, by name and path:", "- old (ferryman-repo:x): path /r/old"]);
   });
   test("a project with several sources lists each with its own facts and profile, and how chat_start picks them", () => {
     const profile = (summary: string, areas: ReadonlyArray<string>) => ({ summary, languages: ["TypeScript 90%"], areas, terms: new Map(), files: 3 });
     const text = projectsSection([
       {
-        id: "caveman-repo:aaa",
+        id: "ferryman-repo:aaa",
         name: "launch",
         path: "/r/app",
         sources: [
@@ -945,7 +945,7 @@ describe("projectsSection", () => {
       },
     ]);
     expect(text.split("\n").slice(0, 6)).toEqual([
-      "- launch (caveman-repo:aaa), 4 sources:",
+      "- launch (ferryman-repo:aaa), 4 sources:",
       "  - app (its own): path /r/app; remote github.com/acme/app. The app. Languages: TypeScript 90%. Areas: apps/web (chief).",
       "  - cloud: path /r/cloud; remote github.com/acme/cloud; about workers/relay. The control plane. Languages: TypeScript 90%. Areas: workers/relay (socket).",
       "  - site: no checkout here yet; remote github.com/acme/site.",
@@ -967,48 +967,48 @@ const projectEvidence = (...args: Parameters<typeof evidenceOf>) => evidenceOf(.
 
 describe("projectEvidence", () => {
   const projects = [
-    { id: "caveman-repo:aaa", name: "caveman-code", path: "/Users/me/code/caveman-code" },
-    { id: "caveman-repo:bbb", name: "caveman-code", path: "/Users/me/Desktop/GitHub/caveman-code" },
-    { id: "caveman-repo:ccc", name: "docs-site", path: "/Users/me/Desktop/GitHub/docs-site" },
-    { id: "caveman-repo:ddd", name: "app", path: "/Users/me/Desktop/GitHub/app" },
+    { id: "ferryman-repo:aaa", name: "ferryman-code", path: "/Users/me/code/ferryman-code" },
+    { id: "ferryman-repo:bbb", name: "ferryman-code", path: "/Users/me/Desktop/GitHub/ferryman-code" },
+    { id: "ferryman-repo:ccc", name: "docs-site", path: "/Users/me/Desktop/GitHub/docs-site" },
+    { id: "ferryman-repo:ddd", name: "app", path: "/Users/me/Desktop/GitHub/app" },
   ];
   const files: Record<string, ReadonlyArray<string>> = {
-    "/Users/me/code/caveman-code": ["README.md", "docs/chief.md", "packages/runtime/src/chief/prompt.ts"],
-    "/Users/me/Desktop/GitHub/caveman-code": ["README.md", "docs/chief.md"],
+    "/Users/me/code/ferryman-code": ["README.md", "docs/chief.md", "packages/runtime/src/chief/prompt.ts"],
+    "/Users/me/Desktop/GitHub/ferryman-code": ["README.md", "docs/chief.md"],
     "/Users/me/Desktop/GitHub/docs-site": ["README.md", "src/pages/index.astro"],
     "/Users/me/Desktop/GitHub/app": ["README.md"],
   };
   const exists = (root: string, relative: string) => (files[root] ?? []).includes(relative);
   test("a unique name, a path tail, or a file that exists in one project each point at it; a namesake never matches by name", () => {
-    expect(projectEvidence(projects, "fix the hero on docs-site", exists)).toEqual([{ id: "caveman-repo:ccc", name: "docs-site", reasons: ["named docs-site"] }]);
-    // Two projects are called caveman-code: the name alone settles nothing.
-    expect(projectEvidence(projects, "a chief fix in caveman-code", exists)).toEqual([]);
-    expect(projectEvidence(projects, "the one in code/caveman-code", exists)).toEqual([{ id: "caveman-repo:aaa", name: "caveman-code", reasons: ["its path /Users/me/code/caveman-code"] }]);
-    expect(projectEvidence(projects, "edit packages/runtime/src/chief/prompt.ts", exists)).toEqual([{ id: "caveman-repo:aaa", name: "caveman-code", reasons: ["has packages/runtime/src/chief/prompt.ts"] }]);
+    expect(projectEvidence(projects, "fix the hero on docs-site", exists)).toEqual([{ id: "ferryman-repo:ccc", name: "docs-site", reasons: ["named docs-site"] }]);
+    // Two projects are called ferryman-code: the name alone settles nothing.
+    expect(projectEvidence(projects, "a chief fix in ferryman-code", exists)).toEqual([]);
+    expect(projectEvidence(projects, "the one in code/ferryman-code", exists)).toEqual([{ id: "ferryman-repo:aaa", name: "ferryman-code", reasons: ["its path /Users/me/code/ferryman-code"] }]);
+    expect(projectEvidence(projects, "edit packages/runtime/src/chief/prompt.ts", exists)).toEqual([{ id: "ferryman-repo:aaa", name: "ferryman-code", reasons: ["has packages/runtime/src/chief/prompt.ts"] }]);
     // A file both checkouts have points at both; one every project has points at none.
-    expect(projectEvidence(projects, "update docs/chief.md", exists).map((e) => e.id)).toEqual(["caveman-repo:aaa", "caveman-repo:bbb"]);
+    expect(projectEvidence(projects, "update docs/chief.md", exists).map((e) => e.id)).toEqual(["ferryman-repo:aaa", "ferryman-repo:bbb"]);
     expect(projectEvidence(projects, "touch README.md", exists)).toEqual([]);
-    // "app" is a whole word only: "caveman-code" and "apps" are not it.
-    expect(projectEvidence(projects, "rename in caveman-code and apps/web", exists)).toEqual([]);
-    expect(projectEvidence(projects, "the app login page", exists)).toEqual([{ id: "caveman-repo:ddd", name: "app", reasons: ["named app"] }]);
+    // "app" is a whole word only: "ferryman-code" and "apps" are not it.
+    expect(projectEvidence(projects, "rename in ferryman-code and apps/web", exists)).toEqual([]);
+    expect(projectEvidence(projects, "the app login page", exists)).toEqual([{ id: "ferryman-repo:ddd", name: "app", reasons: ["named app"] }]);
   });
   test("a path counts whole: not as the start of a longer name, with a trailing slash or full stop, and an inner project over its parent", () => {
     // A sibling checkout whose name starts the same is not this one, nor a tail inside a longer segment.
-    expect(projectEvidence(projects, "look in /Users/me/code/caveman-code-old/src", exists)).toEqual([]);
-    expect(projectEvidence(projects, "look in my-code/caveman-code", exists)).toEqual([]);
-    expect(projectEvidence(projects, "in /Users/me/code/caveman-code/docs, and code/caveman-code.", exists).map((e) => e.id)).toEqual(["caveman-repo:aaa"]);
+    expect(projectEvidence(projects, "look in /Users/me/code/ferryman-code-old/src", exists)).toEqual([]);
+    expect(projectEvidence(projects, "look in my-code/ferryman-code", exists)).toEqual([]);
+    expect(projectEvidence(projects, "in /Users/me/code/ferryman-code/docs, and code/ferryman-code.", exists).map((e) => e.id)).toEqual(["ferryman-repo:aaa"]);
     // A project path stored with a trailing slash matches the same.
-    const slashed = projects.map((p) => (p.id === "caveman-repo:aaa" ? { ...p, path: `${p.path}/` } : p));
-    expect(projectEvidence(slashed, "the one in code/caveman-code", exists)).toEqual([{ id: "caveman-repo:aaa", name: "caveman-code", reasons: ["its path /Users/me/code/caveman-code"] }]);
+    const slashed = projects.map((p) => (p.id === "ferryman-repo:aaa" ? { ...p, path: `${p.path}/` } : p));
+    expect(projectEvidence(slashed, "the one in code/ferryman-code", exists)).toEqual([{ id: "ferryman-repo:aaa", name: "ferryman-code", reasons: ["its path /Users/me/code/ferryman-code"] }]);
     // A file at the end of a sentence.
-    expect(projectEvidence(projects, "edit packages/runtime/src/chief/prompt.ts.", exists).map((e) => e.id)).toEqual(["caveman-repo:aaa"]);
-    const nested = [...projects, { id: "caveman-repo:eee", name: "web", path: "/Users/me/code/caveman-code/apps/web" }];
-    expect(projectEvidence(nested, "fix /Users/me/code/caveman-code/apps/web/src/main.tsx", exists).map((e) => e.id)).toEqual(["caveman-repo:eee"]);
+    expect(projectEvidence(projects, "edit packages/runtime/src/chief/prompt.ts.", exists).map((e) => e.id)).toEqual(["ferryman-repo:aaa"]);
+    const nested = [...projects, { id: "ferryman-repo:eee", name: "web", path: "/Users/me/code/ferryman-code/apps/web" }];
+    expect(projectEvidence(nested, "fix /Users/me/code/ferryman-code/apps/web/src/main.tsx", exists).map((e) => e.id)).toEqual(["ferryman-repo:eee"]);
   });
   test("the chat on their screen counts, reasons add up, and one project with evidence is clear", () => {
-    const evidence = evidenceOf(projects, "make the index page bigger (src/pages/index.astro)", exists, "caveman-repo:ccc");
-    expect(evidence).toEqual([{ id: "caveman-repo:ccc", name: "docs-site", reasons: ["has src/pages/index.astro", "the chat on their screen is there"], strong: true, score: 0, clones: [] }]);
-    expect(clearProject(evidence)?.id).toBe("caveman-repo:ccc");
+    const evidence = evidenceOf(projects, "make the index page bigger (src/pages/index.astro)", exists, "ferryman-repo:ccc");
+    expect(evidence).toEqual([{ id: "ferryman-repo:ccc", name: "docs-site", reasons: ["has src/pages/index.astro", "the chat on their screen is there"], strong: true, score: 0, clones: [] }]);
+    expect(clearProject(evidence)?.id).toBe("ferryman-repo:ccc");
     expect(clearProject(evidenceOf(projects, "update docs/chief.md", exists))).toBeUndefined();
     expect(clearProject([])).toBeUndefined();
     // Never outside a project root.
@@ -1109,7 +1109,7 @@ describe("the Chief's prompt", () => {
   });
 
   test("frames the work as missions the Chief owns, and a recurring one as a routine that names it", () => {
-    expect(CHIEF_INSTRUCTIONS).toMatch(/^You are a Chief in Caveman Code: a bot the person hands missions to\./);
+    expect(CHIEF_INSTRUCTIONS).toMatch(/^You are a Chief in Ferryman Code: a bot the person hands missions to\./);
     for (const rule of ["You do no work yourself", "one-off work runs in chats until its result is in", "Speak only for a result, a failure or a decision"]) expect(CHIEF_INSTRUCTIONS).toContain(rule);
     // Setting a routine up is a playbook, read when a mission repeats: the file names this Chief by its id.
     expect(CHIEF_INSTRUCTIONS).toContain("becomes a routine: read the routine playbook before you start anything for it; never use check_in or a monitor chat in its place.");

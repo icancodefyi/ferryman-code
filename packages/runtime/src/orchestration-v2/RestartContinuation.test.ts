@@ -1285,13 +1285,13 @@ it.effect("tells a turn cut mid-way about the background work it lost", () =>
   }),
 );
 
-it.effect("shows a continuation as a Caveman Code notice whose detail is the prompt", () =>
+it.effect("shows a continuation as a Ferryman Code notice whose detail is the prompt", () =>
   Effect.gen(function* () {
     const [resumed] = yield* continuationDispatches(cutMidTurn());
     assert.deepEqual(resumed?.notification, {
       source: { kind: "system" },
       outcome: "updated",
-      summary: "Caveman Code restarted and resumed this turn",
+      summary: "Ferryman Code restarted and resumed this turn",
       detail: CONTINUE_PROMPT,
     });
   }),

@@ -72,7 +72,7 @@ async function newChat(branch?: string) {
         return {
           workspace_id: "cw1",
           computer_id: "c1",
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
         };
       return {};
     },

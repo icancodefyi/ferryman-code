@@ -4,7 +4,7 @@ import { SCHEMA_LINE } from "./model.ts";
 
 // The File tab's open files after ⌘S's write answers. The editor stays editable during the write.
 describe("the File tab after a save", () => {
-  const path = ".caveman/automations/nightly.yaml";
+  const path = ".ferryman/automations/nightly.yaml";
   const onDisk = `${SCHEMA_LINE}\nname: nightly\n`;
   const sent = `${onDisk}schedule: daily\n`;
 

@@ -50,14 +50,14 @@ test("a pull request names the others by their pull request, or by repository an
       relatedPullRequests([
         {
           label: "acme/web",
-          branch: "caveman/x",
+          branch: "ferryman/x",
           pull_request: { number: 3, url: "https://github.com/acme/web/pull/3" },
         },
-        { label: "acme/docs", branch: "caveman/x" },
+        { label: "acme/docs", branch: "ferryman/x" },
       ]),
     ),
   ).toBe(
-    "Both sides.\n\nPart of one change across 3 repositories. The others:\n- acme/web: https://github.com/acme/web/pull/3\n- acme/docs: branch `caveman/x`",
+    "Both sides.\n\nPart of one change across 3 repositories. The others:\n- acme/web: https://github.com/acme/web/pull/3\n- acme/docs: branch `ferryman/x`",
   );
   expect(withRelated(undefined, "")).toBe("");
 });

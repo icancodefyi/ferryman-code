@@ -34,7 +34,7 @@ export function useGithubStatus(watch = false): Result<"github.status"> | null {
   return status;
 }
 
-/** The Caveman account's plan and offer; null while it loads or when Caveman Cloud can't answer. */
+/** The Ferryman account's plan and offer; null while it loads or when Ferryman Cloud can't answer. */
 export function useAccount(signedIn: boolean): { account: AccountSummary | null; reload: () => void } {
   const { client } = useRuntimeClient();
   const [account, setAccount] = useState<AccountSummary | null>(null);
@@ -88,7 +88,7 @@ export function useImportScan(): ReadonlyArray<ImportSource> | null {
 }
 
 /**
- * Turns the plan's usage on for the Caveman engine: Cloud mints a credits key for this runtime (account.credits), then
+ * Turns the plan's usage on for the Ferryman engine: Cloud mints a credits key for this runtime (account.credits), then
  * the engines are read again so the engine shows ready. What Settings > Plan's switch does.
  */
 export async function turnOnPlanUsage(client: Pick<Client, "call">, refresh: () => Promise<unknown>): Promise<void> {
@@ -97,7 +97,7 @@ export async function turnOnPlanUsage(client: Pick<Client, "call">, refresh: () 
 }
 
 /**
- * Connect GitHub through Caveman Cloud (github.connect): its page opens in the browser, and github.status, polled,
+ * Connect GitHub through Ferryman Cloud (github.connect): its page opens in the browser, and github.status, polled,
  * turns `source: "cloud"` once it is done. Through Cloud, the login follows the person to Cloud computers.
  */
 export function useConnectGithub(): { readonly start: () => void; readonly busy: boolean; readonly opened: boolean; readonly error: string | null } {

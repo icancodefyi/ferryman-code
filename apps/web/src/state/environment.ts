@@ -38,7 +38,7 @@ export type Tone = "ok" | "busy" | "warn" | "idle";
 export const CLOUD_OFF = "Cloud is off. Ask your admin.";
 /** A project Cloud cannot fetch: only a repository on GitHub runs there. */
 export const CLOUD_NEEDS_GITHUB = "Cloud needs this project on GitHub.";
-/** This computer is not signed in to Caveman. */
+/** This computer is not signed in to Ferryman. */
 export const CLOUD_NEEDS_SIGN_IN = "Sign in to use Cloud (Settings > Account).";
 
 /** Asked from inside Cloud, where a project's setup is not changed. */
@@ -46,7 +46,7 @@ export const CLOUD_SETUP_ON_MAC = "Change Cloud setup on your Mac (Settings > En
 
 /**
  * Why Cloud cannot be picked, from the runtime's reason (environment.get `reason`, which carries no code, so its
- * words are read): signed out of Caveman, asked from inside Cloud, else off for the organization. The runtime's own
+ * words are read): signed out of Ferryman, asked from inside Cloud, else off for the organization. The runtime's own
  * sentence is never shown: it names servers and what they prepare.
  */
 export function cloudUnavailable(reason: string | undefined): string {
@@ -71,7 +71,7 @@ export function runOnLabel(answer: EnvironmentAnswer | null): { chip: string; to
       return { chip: latest ? `Cloud · setting up ${stepProgress(latest, env.config)}` : "Cloud · setting up", tone: "busy" };
     case "failed":
       return { chip: "Cloud · setup failed", tone: "warn", failed: true };
-    // Not set up yet (Caveman sets it up with the first chat), set up, or set up with an update running or failed
+    // Not set up yet (Ferryman sets it up with the first chat), set up, or set up with an update running or failed
     // beside it: the chat starts either way, so there is nothing to say.
     case "not_set_up":
       return { chip: "Cloud", tone: "idle" };
@@ -169,7 +169,7 @@ export function failureCopy(build: EnvironmentBuild, env: Pick<Environment, "sna
         actions: ["fix", "log"],
       };
     case "start":
-      // Scheduling, an image pull, a Spot node that never came: Caveman Cloud's side, not the setup's.
+      // Scheduling, an image pull, a Spot node that never came: Ferryman Cloud's side, not the setup's.
       return { text: `Cloud couldn't start the setup: ${message}. The setup itself didn't run, so Rebuild tries it again.${keeps}`, actions: ["log"] };
     case "restore":
       return { text: `The new setup failed its checks from a fresh start: ${message}. It wasn't kept.${keeps}`, actions: ["fix", "log"] };

@@ -122,7 +122,7 @@ export const NOT_THE_CODE =
 export const CODE_NOT_TAKEN =
   "Claude didn't take that code. Copy it again from the page you just signed in on.";
 /** What a failed hand-over to Cloud says when Cloud gave no sentence of its own. */
-export const NOT_KEPT = "Caveman couldn't save the sign-in. Try again.";
+export const NOT_KEPT = "Ferryman couldn't save the sign-in. Try again.";
 
 interface Running {
   readonly dir: string;

@@ -93,7 +93,7 @@ const labels = (el: HTMLElement) =>
 
 test("on a Cloud computer that keeps nothing, Calls has no field for a voice key and says where one is added", async () => {
   expect(VOICE_KEY_ELSEWHERE).toBe(
-    "Calls and talk to type run on Caveman credits in Cloud. Add a voice key on your Mac (Settings > Chiefs).",
+    "Calls and talk to type run on Ferryman credits in Cloud. Add a voice key on your Mac (Settings > Chiefs).",
   );
   const there = await calls(OUTSIDE, VOICE);
   expect(there.textContent).toContain(VOICE_KEY_ELSEWHERE);

@@ -1,9 +1,9 @@
-// ADEMark (zqkra/ademark, the benchmark of agentic development environments) on Relay: the tests it ranks, run
+// ADEMark (zqkra/ademark, the benchmark of agentic development environments) on Ferryman: the tests it ranks, run
 // on this Mac against the packaged app, compared with its published leaders and held to budgets.json.
 //
 //   node apps/desktop/scripts/ademark/run.ts                  every test, a fresh seeded profile
 //   --tests A1,A5,B1        some of them (A1 A3 A4 A5 A6 A7 A10 A11 B1 B3 B4; A6 comes with A5, B3 and B4 with B1)
-//   --app <Relay.app>  another build (default: apps/desktop/release/mac-<arch>, package.mjs --local)
+//   --app <Ferryman.app>  another build (default: apps/desktop/release/mac-<arch>, package.mjs --local)
 //   --profile <dir>         reuse a seeded profile (a earlier run prints it) instead of seeding one
 //   --runs <n>              repetitions of the timed tests (default 6, ADEMark's minimum)
 //   --real                  Track B on the real API through Claude Code's own login (spends a little of it)
@@ -12,7 +12,7 @@
 //                           Mac they were measured on (budgets.json `machine`), so --check skips them elsewhere
 //
 // What it needs: the app packaged here, Bun (ADEMark's replay server), Swift (its sampler, built once) and a Claude
-// Code on PATH. It never touches ~/.caveman-code or the person's app: every run is a scratch home and profile.
+// Code on PATH. It never touches ~/.ferryman-code or the person's app: every run is a scratch home and profile.
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";

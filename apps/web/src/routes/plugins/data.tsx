@@ -18,7 +18,7 @@ export interface Market {
   readonly plugins: ReadonlyArray<PluginSummary>;
   readonly featured: ReadonlyArray<string>;
   readonly categories: ReadonlyArray<string>;
-  /** Caveman Cloud could not be read: team and project installs are the last ones it answered. */
+  /** Ferryman Cloud could not be read: team and project installs are the last ones it answered. */
   readonly cloudProblem?: string | undefined;
 }
 
@@ -105,7 +105,7 @@ export function usePluginsData(): PluginsData {
 }
 
 /**
- * Signed in to Caveman Cloud (Team installs exist), and whether this person may install for the whole team.
+ * Signed in to Ferryman Cloud (Team installs exist), and whether this person may install for the whole team.
  * `role` is the org role cloud.status reports for the signed-in account; until a runtime sends it, nobody is
  * treated as an admin and Cloud still refuses a Team write without org:update.
  */

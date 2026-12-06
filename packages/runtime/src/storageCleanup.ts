@@ -873,7 +873,7 @@ const make = Effect.gen(function* () {
       ...deletedThreads.filter((thread) => !groups.has(path.resolve(thread.worktreePath!))),
     ];
     for (const thread of candidates) {
-      // Ours: a Caveman Code workspace's worktree goes only when the workspace is archived.
+      // Ours: a Ferryman Code workspace's worktree goes only when the workspace is archived.
       if (isSessionProtocolProject(thread.projectId)) continue;
       const settings = resolveWorktreeCleanup(serverSettings, thread.projectId);
       if (!worktreeCleanupEnabled(settings)) continue;

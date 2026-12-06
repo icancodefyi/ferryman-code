@@ -343,7 +343,7 @@ export function PrPage({ pr: address, embedded = false, initialTab }: { pr: PrAd
       />
       {toast ? (
         <div role="status" className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-[12px] border border-border bg-popover py-1.5 pl-3 pr-1.5 text-[13px] shadow-overlay animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-snap">
-          <Glyph name="engine-caveman" />
+          <Glyph name="engine-ferryman" />
           <span className="max-w-[360px] truncate text-foreground">{toast.title}</span>
           <Button size="sm" variant="secondary" onClick={() => navigate(`/w/${encodeURIComponent(toast.id)}`)}>
             Open
@@ -415,10 +415,10 @@ function Tldr({ guide }: { guide: import("@ferryman/session-protocol").PrGuideRe
   if (!line && !guide?.running) return null;
   return (
     <div className="mt-5 flex max-w-[880px] items-start gap-3 rounded-xl bg-foreground/[0.04] px-4 py-3 ring-1 ring-inset ring-foreground/[0.06]" data-passage="the guide's TL;DR">
-      <Glyph name="engine-caveman" className="mt-0.5 shrink-0" />
+      <Glyph name="engine-ferryman" className="mt-0.5 shrink-0" />
       <p className="min-w-0 text-[15px] leading-6">
         <span className="mr-2 text-[12px] text-muted-foreground">TL;DR</span>
-        {line ? <span className="text-foreground">{line}</span> : <span className="lucy-shimmer text-muted-foreground">Caveman is reading the change…</span>}
+        {line ? <span className="text-foreground">{line}</span> : <span className="lucy-shimmer text-muted-foreground">Ferryman is reading the change…</span>}
       </p>
     </div>
   );
@@ -541,7 +541,7 @@ function AgentsMenu({ agents }: { agents: ReadonlyArray<import("../../state/mode
           const status = chatStatus(w);
           return (
             <DropdownMenuItem key={w.id} onSelect={() => navigate(`/w/${encodeURIComponent(w.id)}`)}>
-              {status ? <StatusMark status={status} compact /> : <Glyph name="engine-caveman" />}
+              {status ? <StatusMark status={status} compact /> : <Glyph name="engine-ferryman" />}
               <span className="min-w-0 flex-1 truncate">{w.title}</span>
               <span className="shrink-0 text-[12px] text-muted-foreground">{status?.label ?? ""}</span>
             </DropdownMenuItem>
@@ -583,7 +583,7 @@ export function AskMenu({ onSpawn, onOpenChange, place, inChat = false, long = t
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm" title={inChat ? "Ask this chat about its pull request" : "Start a chat on this pull request's head"}>
-          <Glyph name="engine-caveman" className="size-3.5" />
+          <Glyph name="engine-ferryman" className="size-3.5" />
           {inChat || !long ? "Ask" : "Ask agent"}
         </Button>
       </PopoverTrigger>
@@ -812,7 +812,7 @@ function MergeControl({ detail: d, method, onMethod, busy, error, long, onOpen }
 
 /** Which stops the person marked read, per pull request head, on this device. */
 function useReadMarks(key: string) {
-  const storageKey = `caveman.review.read.${key}`;
+  const storageKey = `ferryman.review.read.${key}`;
   const [marks, setMarks] = useState<ReadonlySet<number>>(() => load(storageKey));
   useEffect(() => setMarks(load(storageKey)), [storageKey]);
   const set = useCallback(

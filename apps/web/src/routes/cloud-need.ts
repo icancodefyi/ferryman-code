@@ -6,9 +6,9 @@ import type { EngineAccount, EngineDescriptor } from "@ferryman/session-protocol
 import { cloudNeed } from "../components/cloud/EngineSignIn.tsx";
 import { connectionsOf, connectionState } from "./settings/connections-model.ts";
 
-/** The agents that run in Cloud, by the names the app gives them: its image carries claude and codex beside the Caveman engine; ACP agents have no CLI there. */
+/** The agents that run in Cloud, by the names the app gives them: its image carries claude and codex beside the Ferryman engine; ACP agents have no CLI there. */
 export const CLOUD_AGENTS: ReadonlyArray<{ readonly id: string; readonly label: string }> = [
-  { id: "caveman", label: "Caveman" },
+  { id: "ferryman", label: "Ferryman" },
   { id: "claude-agent", label: "Claude Agent" },
   { id: "codex", label: "Codex" },
 ];
@@ -27,8 +27,8 @@ export interface CloudStartNeed {
 
 /**
  * What picking Cloud for this agent still needs, or null when a chat there runs. Only Claude Agent and Codex are
- * asked about, and only where plans connect once for every computer (auth.everywhere): the Caveman engine runs in
- * Cloud on the Caveman plan, and before plans connected once a chat signs in where it runs. The words are the chat's
+ * asked about, and only where plans connect once for every computer (auth.everywhere): the Ferryman engine runs in
+ * Cloud on the Ferryman plan, and before plans connected once a chat signs in where it runs. The words are the chat's
  * own line's (cloudNeed), said here before Send.
  */
 export function cloudStartNeed(
@@ -39,7 +39,7 @@ export function cloudStartNeed(
   if (!CLOUD_ENGINES.has(engine.id))
     return {
       kind: "unsupported",
-      line: `${engine.label} doesn't run in Cloud. Pick Claude Agent, Codex or Caveman.`,
+      line: `${engine.label} doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.`,
     };
   if (
     (engine.id !== "claude-agent" && engine.id !== "codex") ||

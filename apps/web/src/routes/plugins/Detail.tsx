@@ -15,7 +15,7 @@ import { CloudBadge, cloudOn, useProfileStatus } from "../../components/cloud/tr
 import { openExternal } from "../../panels/browser/BrowserBar.tsx";
 import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 import { type PluginDetail } from "./api.ts";
-import { CAVEMAN, sourceOf, sourcePath } from "./browse-model.ts";
+import { FERRYMAN, sourceOf, sourcePath } from "./browse-model.ts";
 import { useAccount, usePluginsData, useTryInChat } from "./data.tsx";
 import { useInstall } from "./InstallDialog.tsx";
 import { connectedLine, containmentText, displayName, type EngineKey, HOOK_EVENT_LABEL, includesLine, pluginScope, runsOutside, sharedByLine, tokenLabel } from "./model.ts";
@@ -57,8 +57,8 @@ export function DetailPage({ id }: { id: string }) {
   const installer = useInstall(() => void Promise.all([read.reload(), data.reloadAll()]));
   const markets = data.market.data?.marketplaces ?? [];
   const source = p ? sourceOf(p.marketplace, markets) : undefined;
-  // Back to the page it was opened from: the marketplace it is in, when that is not Caveman's.
-  const crumbs = [{ label: "Plugins", to: fromBrowse && source && source !== CAVEMAN ? sourcePath(source) : "/plugins" }, { label: p ? displayName(p) : "Plugin" }];
+  // Back to the page it was opened from: the marketplace it is in, when that is not Ferryman's.
+  const crumbs = [{ label: "Plugins", to: fromBrowse && source && source !== FERRYMAN ? sourcePath(source) : "/plugins" }, { label: p ? displayName(p) : "Plugin" }];
   const canUninstall = p !== null && p.installed && (!p.required || account.admin);
   const actions = p ? (
     <>
@@ -182,7 +182,7 @@ export function DetailPage({ id }: { id: string }) {
           open
           onOpenChange={(open) => !open && setUnshare(null)}
           title={`Disconnect ${unshare.shared_by ? `${unshare.shared_by}'s` : "the team's"} ${displayName(p)} account?`}
-          description="Everyone using it signs in with their own account until an admin connects the team's again. Caveman revokes its tokens."
+          description="Everyone using it signs in with their own account until an admin connects the team's again. Ferryman revokes its tokens."
           confirmLabel="Disconnect"
           destructive
           onConfirm={() => void act(() => client!.call("plugin.disconnect", { request_id: requestId(), id: p.id, server: unshare.name, ...here }))}
@@ -218,7 +218,7 @@ function Rail({ plugin: p }: { plugin: PluginDetail }) {
       </RailSection>
       <RailSection title="Source">
         <p className="break-all font-mono text-[12px] leading-[18px] text-muted-foreground">
-          {p.source === "caveman" ? "Caveman catalog" : p.source}
+          {p.source === "ferryman" ? "Ferryman catalog" : p.source}
           {p.commit ? ` at ${p.commit.slice(0, 7)}` : ""}
         </p>
         {p.links.website || p.links.privacy || p.links.terms ? (

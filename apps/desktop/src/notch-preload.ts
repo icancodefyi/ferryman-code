@@ -10,7 +10,7 @@ import {
   NOTCH_STATE_CHANNEL,
 } from "./ipc.ts";
 
-contextBridge.exposeInMainWorld("cavemanNotch", {
+contextBridge.exposeInMainWorld("ferrymanNotch", {
   /** What the notch shows, now and at every change. */
   onState: (handler: (state: unknown) => void) => {
     ipcRenderer.on(NOTCH_STATE_CHANNEL, (_event, state: unknown) => handler(state));

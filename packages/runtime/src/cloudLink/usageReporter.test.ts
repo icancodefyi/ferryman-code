@@ -87,7 +87,7 @@ test("reports signed-in usage once, in batches, tokens and cost only", async () 
       db.prepare("INSERT INTO caveman_sp_spend (at, workspace_id, usage) VALUES (?, ?, ?)").run(
         iso(SIGNED_IN + 150_000),
         w.id,
-        JSON.stringify({ engine: "caveman", bucket: "web", model: "Brave Search", input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cost, searches: 1 }),
+        JSON.stringify({ engine: "ferryman", bucket: "web", model: "Brave Search", input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cost, searches: 1 }),
       );
     }
 

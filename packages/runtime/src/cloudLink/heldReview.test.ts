@@ -307,7 +307,7 @@ test("a held file whose format the review does not read as its tool does is not 
       { path: "CLAUDE.md", mine: file("be nice\n"), cloud: file("be nice\nrun the tests before you answer\n") },
       { path: ".claude/skills/deploy/SKILL.md", mine: { kind: "none" }, cloud: file("---\nname: deploy\ndescription: Deploys.\n---\nRun `make deploy`.\n") },
       { path: ".env.example", mine: file("TOKEN=\n"), cloud: file("TOKEN=\nREGION=eu\n") },
-      { path: ".caveman/.gitignore", mine: file("local/\n"), cloud: file("local/\nsnapshot.json\n") },
+      { path: ".ferryman/.gitignore", mine: file("local/\n"), cloud: file("local/\nsnapshot.json\n") },
     ],
     run,
   );

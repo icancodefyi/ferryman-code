@@ -1,8 +1,8 @@
 // Ported from T3 Code (MIT), apps/desktop/src/preload.ts @ ab3a3cd1.
 // Sandboxed, context-isolated preload. It exposes exactly what the web client
-// reads, as typed in src/bridge.ts (CavemanDesktop; the exposed object `satisfies` it): window.cavemanDesktop.runtime, plus
+// reads, as typed in src/bridge.ts (FerrymanDesktop; the exposed object `satisfies` it): window.ferrymanDesktop.runtime, plus
 // onCloseRequest/closeWindow so ⌘W closes a side panel tab before the window,
-// pickFolder and pathForFile (a folder dropped on the sidebar) for Add project, updates, the `caveman-code` command and the
+// pickFolder and pathForFile (a folder dropped on the sidebar) for Add project, updates, the `ferryman-code` command and the
 // crash/onboarding counts choice for Settings > General, and the capture
 // shortcut for Settings > Chief, the side panel browser's partition, the
 // Dock badge for notices posted while the app was away, the image
@@ -17,7 +17,7 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
 import "@sentry/electron/preload";
 import { BROWSER_PARTITION } from "./browser.ts";
-import type { CavemanDesktop } from "./bridge.ts";
+import type { FerrymanDesktop } from "./bridge.ts";
 import { createCloseRouter, type CloseHandler } from "./closeRouter.ts";
 import {
   BADGE_CHANNEL,
@@ -107,7 +107,7 @@ const followZoom = () => {
 window.addEventListener("resize", followZoom);
 window.addEventListener("DOMContentLoaded", followZoom);
 
-contextBridge.exposeInMainWorld("cavemanDesktop", {
+contextBridge.exposeInMainWorld("ferrymanDesktop", {
   htmlPreview: {
     create: (html: string) => ipcRenderer.invoke(HTML_PREVIEW_CREATE_CHANNEL, html) as Promise<string | null>,
     release: (url: string) => ipcRenderer.send(HTML_PREVIEW_RELEASE_CHANNEL, url),
@@ -162,7 +162,7 @@ contextBridge.exposeInMainWorld("cavemanDesktop", {
     status: () => ipcRenderer.invoke(CLI_STATUS_CHANNEL),
     install: () => ipcRenderer.invoke(CLI_INSTALL_CHANNEL),
   },
-  /** This app's device key for driving another Mac through Caveman Cloud (src/deviceKey.ts): main signs, the key stays sealed there. */
+  /** This app's device key for driving another Mac through Ferryman Cloud (src/deviceKey.ts): main signs, the key stays sealed there. */
   device: {
     describe: () => ipcRenderer.invoke(DEVICE_DESCRIBE_CHANNEL),
     sign: async (data: Uint8Array) => new Uint8Array(await ipcRenderer.invoke(DEVICE_SIGN_CHANNEL, data)),
@@ -230,4 +230,4 @@ contextBridge.exposeInMainWorld("cavemanDesktop", {
     /** Asks, then clears that partition's cookies, site data and cache; true when cleared. */
     clearData: () => ipcRenderer.invoke(BROWSER_CLEAR_CHANNEL) as Promise<boolean>,
   },
-} satisfies CavemanDesktop);
+} satisfies FerrymanDesktop);

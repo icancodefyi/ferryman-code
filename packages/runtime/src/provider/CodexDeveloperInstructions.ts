@@ -3,8 +3,8 @@ import type { V2TurnStartParams__AdditionalContextEntry } from "@ferryman/codex-
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 
 import {
-  CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS,
-  CAVEMAN_CODE_ORCHESTRATION_SECTIONS,
+  FERRYMAN_CODE_BROWSER_TOOL_INSTRUCTIONS,
+  FERRYMAN_CODE_ORCHESTRATION_SECTIONS,
 } from "@ferryman/engine-core/server/orchestrationInstructions";
 
 /**
@@ -14,18 +14,18 @@ import {
  */
 export const CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES = 4_000;
 
-const CAVEMAN_CODE_DEVICE_TOOL_INSTRUCTIONS = `## Caveman Code devices
+const FERRYMAN_CODE_DEVICE_TOOL_INSTRUCTIONS = `## Ferryman Code devices
 
 For iOS Simulators and Android Emulators here, call \`device_list\`, then \`device_open\`. Drive the device with the exact \`agent-device\` launcher and flags it returns, on every command. Prefer \`agent-device snapshot -i\` refs over coordinates. Use \`device_screenshot\` to see the screen. Use \`xcrun simctl\` or \`adb\` only for builds, logs, and ports. If a platform is unavailable, say so.`;
 
-export interface CavemanCodeToolAvailability {
+export interface FerrymanCodeToolAvailability {
   readonly browser: boolean;
   readonly device: boolean;
 }
 
 const normalizeAvailability = (
-  availability: boolean | CavemanCodeToolAvailability,
-): CavemanCodeToolAvailability =>
+  availability: boolean | FerrymanCodeToolAvailability,
+): FerrymanCodeToolAvailability =>
   typeof availability === "boolean" ? { browser: availability, device: false } : availability;
 
 /**
@@ -35,11 +35,11 @@ const normalizeAvailability = (
  * from Playwright, agent-browser, and raw simctl/adb, so leaving them in would
  * talk it out of the only automation it still has.
  */
-const toolInstructions = (availability: boolean | CavemanCodeToolAvailability): string => {
+const toolInstructions = (availability: boolean | FerrymanCodeToolAvailability): string => {
   const tools = normalizeAvailability(availability);
   return [
-    tools.browser ? CAVEMAN_CODE_BROWSER_TOOL_INSTRUCTIONS : "",
-    tools.device ? CAVEMAN_CODE_DEVICE_TOOL_INSTRUCTIONS : "",
+    tools.browser ? FERRYMAN_CODE_BROWSER_TOOL_INSTRUCTIONS : "",
+    tools.device ? FERRYMAN_CODE_DEVICE_TOOL_INSTRUCTIONS : "",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -52,7 +52,7 @@ export interface CodexRuntimeInfo {
 }
 
 /**
- * Caveman Code context for `turn/start.additionalContext`. Codex renders each entry
+ * Ferryman Code context for `turn/start.additionalContext`. Codex renders each entry
  * as a `<key>value</key>` developer message and resends it only when the value
  * changes.
  *
@@ -63,18 +63,18 @@ export interface CodexRuntimeInfo {
 export function buildCodexAdditionalContext(
   runtime: CodexRuntimeInfo,
   /**
-   * Whether the `caveman-code` MCP server is attached to this turn. Callers derive
+   * Whether the `ferryman-code` MCP server is attached to this turn. Callers derive
    * it from the session's actual MCP configuration rather than re-reading the
    * setting, so the prompt cannot claim tools the turn doesn't have.
    */
-  toolsAvailable: boolean | CavemanCodeToolAvailability = true,
+  toolsAvailable: boolean | FerrymanCodeToolAvailability = true,
 ): Record<string, V2TurnStartParams__AdditionalContextEntry> {
   const tools = toolInstructions(toolsAvailable);
   // Separate keys keep each value under Codex's per-entry cap. Codex emits
   // entries in key order, so the numbering preserves the authored order.
   return {
     ...Object.fromEntries(
-      CAVEMAN_CODE_ORCHESTRATION_SECTIONS.map((section, index) => [
+      FERRYMAN_CODE_ORCHESTRATION_SECTIONS.map((section, index) => [
         `caveman_code_orchestration_${String(index + 1).padStart(2, "0")}`,
         { kind: "application" as const, value: section },
       ]),

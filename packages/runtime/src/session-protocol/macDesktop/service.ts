@@ -4,13 +4,13 @@
 // takes focus, and each chat has its own cursor on the screen, labelled with the chat, drawn over the apps it uses.
 //
 // The person decides, per app, the first time a chat touches it (an approval card: Always allow, Allow in this chat,
-// Deny); Always is kept in Settings > Computer use. Terminals, password managers, Caveman Code itself and macOS
+// Deny); Always is kept in Settings > Computer use. Terminals, password managers, Ferryman Code itself and macOS
 // security prompts are never available (apps.ts). One chat at a time acts in an app. A person who takes over a chat's
 // screen (computer.control) pauses its agent there and gets the app brought forward. A chat's screen in the Computer
 // tab is the app window its agent used last: computer.* (computer.ts) streams it through `screens` below.
 //
 // What this binds is the `desktop` tool. A chat that runs shell commands as the person (Full access) can reach the
-// same accessibility APIs through its shell, as any program Caveman Code starts can once macOS allows it.
+// same accessibility APIs through its shell, as any program Ferryman Code starts can once macOS allows it.
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -76,7 +76,7 @@ export class MacDesktop extends Context.Service<
     /** ask.respond for a computer-use ask. */
     readonly respond: (record: WorkspaceRecord, askId: string, response: AskResponse) => Effect.Effect<void, ComputerAskError>;
   }
->()("caveman/session-protocol/MacDesktop") {}
+>()("ferryman/session-protocol/MacDesktop") {}
 
 const MAX_STEPS = 16;
 /** Another chat acting in an app holds it this long after its last action. */
@@ -86,7 +86,7 @@ const GRANT_WAIT_MS = 180_000;
 /** Frames: JPEG at most this wide. An agent's screenshot: PNG at most this on its long side. */
 const FRAME_WIDTH = 1600;
 const SHOT_EDGE = 1366;
-const ENGINE_LABELS: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", caveman: "Caveman" };
+const ENGINE_LABELS: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", ferryman: "Ferryman" };
 
 type Permission = ComputerAccess["accessibility"];
 interface Permissions {
@@ -154,14 +154,14 @@ const make = (binary: AgentDesktopBinary) =>
       return { supported: true, ...granted, blocked: [...BLOCKED_LABELS], ...(version ? { version } : {}) };
     });
     /**
-     * Shows the person where to allow Caveman Code. Under the desktop app (CAVEMAN_DESKTOP_GUIDE), its own guide panel
+     * Shows the person where to allow Ferryman Code. Under the desktop app (FERRYMAN_DESKTOP_GUIDE), its own guide panel
      * over System Settings (apps/desktop/src/computerGuide.ts), asked for through computer.guide; elsewhere
      * agent-desktop's.
      */
     const guide = (permission?: keyof Permissions) =>
       Effect.suspend(() => {
         cached = undefined;
-        if (process.env.CAVEMAN_DESKTOP_GUIDE === "1") return PubSub.publish(changes, { type: "guide", ...(permission ? { permission } : {}) }).pipe(Effect.asVoid);
+        if (process.env.FERRYMAN_DESKTOP_GUIDE === "1") return PubSub.publish(changes, { type: "guide", ...(permission ? { permission } : {}) }).pipe(Effect.asVoid);
         return run(["permissions", "--guide"], 15_000).pipe(
           Effect.flatMap((envelope) => (envelope.ok ? Effect.void : fail("failed", envelope.error ? errorText(envelope.error) : "System Settings did not open"))),
         );
@@ -241,14 +241,14 @@ const make = (binary: AgentDesktopBinary) =>
     const engineOf = (record: WorkspaceRecord) => ENGINE_LABELS[record.workspace.engine] ?? "The agent";
 
     /**
-     * Screen Recording the person turned on that this Caveman Code can't use yet: macOS applies it once the app that
+     * Screen Recording the person turned on that this Ferryman Code can't use yet: macOS applies it once the app that
      * holds it reopens, and until then reports it off. Kept so a chat isn't asked again on every screenshot.
      */
     let screenRecordingAwaitsReopen = false;
     const AWAITS_REOPEN =
-      "The person turned on Screen Recording for Caveman Code, and macOS applies it once Caveman Code reopens. Until then work from snapshots, which read every app without it, and take no screenshots.";
+      "The person turned on Screen Recording for Ferryman Code, and macOS applies it once Ferryman Code reopens. Until then work from snapshots, which read every app without it, and take no screenshots.";
 
-    /** macOS lets Caveman Code do `kind`, or the person is asked to allow it in System Settings, and the call waits. */
+    /** macOS lets Ferryman Code do `kind`, or the person is asked to allow it in System Settings, and the call waits. */
     const ensurePermission = (record: WorkspaceRecord, kind: keyof Permissions) =>
       Effect.gen(function* () {
         if ((yield* permissions(60_000))[kind] === "granted") return;
@@ -263,14 +263,14 @@ const make = (binary: AgentDesktopBinary) =>
           title: kind === "accessibility" ? `Let ${engineOf(record)} use apps on this Mac?` : `Let ${engineOf(record)} see app windows on this Mac?`,
           detail:
             kind === "accessibility"
-              ? `macOS asks you to allow Caveman Code under Privacy & Security > ${what} first. Agents then work in your apps in the background: they never move your pointer, and each app asks you once.`
-              : `Screenshots and the Computer tab's view of an app need Caveman Code allowed under Privacy & Security > ${what}. Reading and using apps works without it.`,
+              ? `macOS asks you to allow Ferryman Code under Privacy & Security > ${what} first. Agents then work in your apps in the background: they never move your pointer, and each app asks you once.`
+              : `Screenshots and the Computer tab's view of an app need Ferryman Code allowed under Privacy & Security > ${what}. Reading and using apps works without it.`,
           options: [
             { id: "open", label: "Open System Settings", decision: "allow" },
             { id: "later", label: "Not now", decision: "deny" },
           ],
         });
-        if (option !== "open") return yield* fail("failed", `The person did not allow ${what} for Caveman Code${option === undefined ? " (nobody answered)" : ""}. Don't use the desktop tool again unless they ask.`);
+        if (option !== "open") return yield* fail("failed", `The person did not allow ${what} for Ferryman Code${option === undefined ? " (nobody answered)" : ""}. Don't use the desktop tool again unless they ask.`);
         yield* guide(kind).pipe(Effect.ignore);
         // While they switch it on: a card they can answer, which the runtime answers itself the moment macOS agrees.
         const granted = Effect.gen(function* () {
@@ -281,7 +281,7 @@ const make = (binary: AgentDesktopBinary) =>
           {
             kind: "approval",
             title: `Waiting for ${what}`,
-            detail: `Switch on Caveman Code under Privacy & Security > ${what}. This goes on by itself once macOS says so; if it doesn't notice, tell it here.`,
+            detail: `Switch on Ferryman Code under Privacy & Security > ${what}. This goes on by itself once macOS says so; if it doesn't notice, tell it here.`,
             options: [
               { id: "added", label: "I added it", decision: "allow" },
               { id: "cancel", label: "Cancel", decision: "deny" },
@@ -295,9 +295,9 @@ const make = (binary: AgentDesktopBinary) =>
             screenRecordingAwaitsReopen = true;
             return yield* fail("unsupported", AWAITS_REOPEN);
           }
-          return yield* fail("failed", "Accessibility still reads as off for Caveman Code. Ask the person to check that Caveman Code is switched on under Privacy & Security > Accessibility, then try again.");
+          return yield* fail("failed", "Accessibility still reads as off for Ferryman Code. Ask the person to check that Ferryman Code is switched on under Privacy & Security > Accessibility, then try again.");
         }
-        return yield* fail("failed", `${what} is still off for Caveman Code: the person did not allow it in System Settings. Don't use the desktop tool again unless they ask.`);
+        return yield* fail("failed", `${what} is still off for Ferryman Code: the person did not allow it in System Settings. Don't use the desktop tool again unless they ask.`);
       });
 
     /** The person allows `app` for this chat (Always, or this chat), or the call fails with why not. */
@@ -355,7 +355,7 @@ const make = (binary: AgentDesktopBinary) =>
     // ------------------------------------------------------------- the cursor overlay
     let session: Promise<string | undefined> | undefined;
     const sessionId = () =>
-      (session ??= runner.run(["session", "start", "--cursor", "--multi-agent", "--no-trace", "--name", "Caveman Code"], { timeoutMs: 15_000 }).then((envelope) =>
+      (session ??= runner.run(["session", "start", "--cursor", "--multi-agent", "--no-trace", "--name", "Ferryman Code"], { timeoutMs: 15_000 }).then((envelope) =>
         envelope.ok ? (envelope.data as { session_id?: string } | undefined)?.session_id : undefined,
       ));
     yield* Effect.addFinalizer(() =>
@@ -365,7 +365,7 @@ const make = (binary: AgentDesktopBinary) =>
         await fs.promises.rm(shots, { recursive: true, force: true });
       }),
     );
-    // The agents' cursor as files for agent-desktop: the dart in Caveman's green (scripts/agentDesktopCursors.ts).
+    // The agents' cursor as files for agent-desktop: the dart in Ferryman's green (scripts/agentDesktopCursors.ts).
     const cursorDir = path.join(runner.home, "cursors");
     fs.mkdirSync(cursorDir, { recursive: true });
     const image = { cursor: path.join(cursorDir, "agent-cursor.png"), pointer: path.join(cursorDir, "agent-pointer.png") };
@@ -650,6 +650,6 @@ export const layer = Layer.unwrap(
 
 /**
  * Whether this runtime offers computer use here (the `desktop` tool): on macOS with agent-desktop found, never on a
- * Cloud computer. Engines that declare the tool themselves (the Caveman engine) ask this, as `layer` does.
+ * Cloud computer. Engines that declare the tool themselves (the Ferryman engine) ask this, as `layer` does.
  */
 export const offered = () => process.platform === "darwin" && toolsSocket() === undefined && findAgentDesktop() !== undefined;

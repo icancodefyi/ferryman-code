@@ -193,5 +193,5 @@ export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironment
     return hostname;
   }
 
-  return normalizeLabel(input.cwdBaseName) ?? "Caveman Code";
+  return normalizeLabel(input.cwdBaseName) ?? "Ferryman Code";
 });

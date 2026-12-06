@@ -136,13 +136,13 @@ test("Chats: titles holding the query, this project first, then most recent; nev
 
 test("a picked plugin is a pill that sends a plugin:// link, beside chat links", () => {
   let d = type(EMPTY_DRAFT, 0, 0, "@sl");
-  const e = refEdit(d.text, 0, 3, { workspace_id: "", title: "Slack", plugin: "slack@caveman" });
+  const e = refEdit(d.text, 0, 3, { workspace_id: "", title: "Slack", plugin: "slack@ferryman" });
   d = type(d, 0, 3, e.insert, e.ref);
   d = type(d, d.text.length, d.text.length, "summarize ");
   d = pick(d, d.text.length, d.text.length, "w1", "Plan");
   expect(d.text).toBe("@Slack summarize @Plan ");
-  expect(serializeDraft(d)).toBe("[@Slack](plugin://slack@caveman) summarize [Plan](t3-context://v1/thread/w1) ");
-  expect(relink("@Slack again", [{ workspace_id: "", title: "Slack", plugin: "slack@caveman" }])).toBe("[@Slack](plugin://slack@caveman) again");
+  expect(serializeDraft(d)).toBe("[@Slack](plugin://slack@ferryman) summarize [Plan](t3-context://v1/thread/w1) ");
+  expect(relink("@Slack again", [{ workspace_id: "", title: "Slack", plugin: "slack@ferryman" }])).toBe("[@Slack](plugin://slack@ferryman) again");
 });
 
 test("a plugin mention's label cannot break its markdown", () => {

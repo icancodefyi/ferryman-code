@@ -74,7 +74,7 @@ test("folds a turn into user, assistant, tool, subagent and ask items; drops usa
   const m = new SessionModel();
   const events: SessionEvent[] = [
     ev("message.done", { role: "user", text: "fix it" }, { item_id: "u1" }),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("message.delta", { text: "Found " }, { item_id: "a1" }),
     ev("message.delta", { text: "the cause." }, { item_id: "a1" }),
     ev("tool.started", { name: "bash", title: "go test ./...", kind: "command", input: {} }, { item_id: "t1" }),
@@ -205,7 +205,7 @@ test("compaction, routing and retries become their own lines", () => {
   cursor = 0;
   const m = new SessionModel();
   for (const e of [
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("model.routed", { model: "anthropic/claude-opus-5-5" }, { item_id: "r1" }),
     ev("model.routed", { model: "anthropic/claude-opus-5-5" }, { item_id: "r2" }),
     ev("compaction.started", {}, { item_id: "c1" }),
@@ -243,11 +243,11 @@ test("a route line shows when the model changes from the last surviving route of
     const sub = v.items.find((i) => i.kind === "subagent");
     return { root: v.items.filter((i) => i.kind === "route").length, builder: sub?.kind === "subagent" ? sub.items.filter((i) => i.kind === "route").length : 0 };
   };
-  m.apply(ev("turn.started", { engine: "caveman" }));
+  m.apply(ev("turn.started", { engine: "ferryman" }));
   m.apply(ev("model.routed", { model: "anthropic/claude-opus-5-5" }, { item_id: "r1" }));
   m.apply(ev("turn.done", { status: "completed" }));
   const done = cursor;
-  m.apply(ev("turn.started", { engine: "caveman" }));
+  m.apply(ev("turn.started", { engine: "ferryman" }));
   m.apply(ev("model.routed", { model: "anthropic/claude-sonnet-5-5" }, { item_id: "r2" }));
   m.apply(ev("subagent.started", { title: "Review" }, { item_id: "sa1" }));
   m.apply(ev("model.routed", { model: "anthropic/claude-opus-5-5" }, { item_id: "r3", parent_item_id: "sa1" }));
@@ -313,7 +313,7 @@ test("grill: a round keeps every question, its body and pick; one answer per que
   // Approvals are no round; a turn that names no mode keeps the last one.
   m.apply(ev("ask.user", { kind: "approval", title: "Run it?", options: [{ id: "accept", label: "Allow", decision: "allow" }] }, { item_id: "k2" }));
   expect(m.snapshot().pendingAsk).toMatchObject({ round: null, questions: [] });
-  // An engine that repeats its title as the detail (the Caveman engine's "Run sleep 120") shows the line once.
+  // An engine that repeats its title as the detail (the Ferryman engine's "Run sleep 120") shows the line once.
   m.apply(ev("ask.user", { kind: "approval", title: "Run ls", detail: "Run ls", options: [{ id: "accept", label: "Allow", decision: "allow" }] }, { item_id: "k3" }));
   expect(m.snapshot().pendingAsk).toMatchObject({ prompt: "Run ls" });
   // Full access and it asked anyway: the card says why, and why at all; a reason that only repeats the title is dropped.
@@ -372,7 +372,7 @@ test("a stored proposed plan (plan mode, before grill mode) shows nothing and ke
   expect(v.plan).toEqual([{ text: "Jitter", status: "in_progress" }]);
 });
 
-test("the Caveman engine's reads and kills of a running command name what they did and the command", () => {
+test("the Ferryman engine's reads and kills of a running command name what they did and the command", () => {
   cursor = 0;
   const m = new SessionModel();
   m.apply(ev("tool.started", { name: "command", title: "sleep 20 && echo finished", kind: "command", input: { command: "sleep 20 && echo finished" } }, { item_id: "t1" }));
@@ -509,13 +509,13 @@ test("a native subagent's steps and result file under its row, and an end the en
   expect(nested.kind === "subagent" && nested.items.map((i) => i.kind === "assistant" && i.text)).toEqual(["Nested ok"]);
 });
 
-test("the runtime's own tools read in words in every engine's spelling, never as mcp__caveman-code__… names", () => {
+test("the runtime's own tools read in words in every engine's spelling, never as mcp__ferryman-code__… names", () => {
   cursor = 0;
   const m = new SessionModel();
-  // The Caveman engine's spelling (non-word characters become _), Claude's, and Codex's.
+  // The Ferryman engine's spelling (non-word characters become _), Claude's, and Codex's.
   m.apply(ev("tool.started", { name: "mcp__caveman_code__delegate_task", title: "mcp__caveman_code__delegate_task", kind: "mcp", input: { task: "CHILD" } }, { item_id: "d1" }));
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_send", title: "mcp__caveman-code__thread_send", kind: "mcp", input: {} }, { item_id: "d2" }));
-  m.apply(ev("tool.started", { name: "caveman-code.thread_wait", title: "caveman-code.thread_wait", kind: "mcp", input: {} }, { item_id: "d3" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__thread_send", title: "mcp__ferryman-code__thread_send", kind: "mcp", input: {} }, { item_id: "d2" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.thread_wait", title: "ferryman-code.thread_wait", kind: "mcp", input: {} }, { item_id: "d3" }));
   let tools = m.snapshot().items.filter((i) => i.kind === "tool");
   expect(tools.map((t) => t.kind === "tool" && [t.verb, t.subject])).toEqual([["Delegating a child task", ""], ["Sending to a thread", ""], ["Waiting for a thread", ""]]);
   m.apply(ev("tool.done", { status: "completed" }, { item_id: "d1" }));
@@ -527,10 +527,10 @@ test("the runtime's own tools read in words in every engine's spelling, never as
   const legacy = m.snapshot().items.at(-1)!;
   expect(legacy.kind === "tool" && legacy.verb).toBe("Sending to a thread");
   // An action tool reads as its action; a transcript from before the merge still reads the same.
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__preview_act", title: "mcp__caveman-code__preview_act", kind: "mcp", input: { action: "click", locator: "text=Send" } }, { item_id: "a1" }));
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__preview_click", title: "mcp__caveman-code__preview_click", kind: "mcp", input: { locator: "text=Send" } }, { item_id: "a2" }));
-  m.apply(ev("tool.started", { name: "caveman-code.queue", title: "caveman-code.queue", kind: "mcp", input: { action: "list" } }, { item_id: "a3" }));
-  m.apply(ev("tool.started", { name: "caveman-code.queue_list", title: "caveman-code.queue_list", kind: "mcp", input: {} }, { item_id: "a4" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__preview_act", title: "mcp__ferryman-code__preview_act", kind: "mcp", input: { action: "click", locator: "text=Send" } }, { item_id: "a1" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__preview_click", title: "mcp__ferryman-code__preview_click", kind: "mcp", input: { locator: "text=Send" } }, { item_id: "a2" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.queue", title: "ferryman-code.queue", kind: "mcp", input: { action: "list" } }, { item_id: "a3" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.queue_list", title: "ferryman-code.queue_list", kind: "mcp", input: {} }, { item_id: "a4" }));
   const acts = m.snapshot().items.filter((i) => i.kind === "tool").slice(-4);
   expect(acts.map((t) => t.kind === "tool" && t.verb)).toEqual([
     "Clicking in the preview browser",
@@ -549,25 +549,25 @@ test("a tool on other threads names them, opens to what it said there, and its r
   const m = new SessionModel();
   const tools = () => m.snapshot().items.filter((i): i is ToolItem => i.kind === "tool");
   const checkout = { workspace_id: "w-checkout", title: "Fix checkout" };
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_send", title: "mcp__caveman-code__thread_send", kind: "mcp", input: { threadId: "caveman:b", message: "Land **it**" }, threads: [checkout] }, { item_id: "s1" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__thread_send", title: "mcp__ferryman-code__thread_send", kind: "mcp", input: { threadId: "caveman:b", message: "Land **it**" }, threads: [checkout] }, { item_id: "s1" }));
   expect(tools()[0]).toMatchObject({ verb: "Sending to Fix checkout", subject: "", icon: "agent", threads: [{ thread: checkout, text: "Land **it**" }] });
   m.apply(ev("tool.done", { status: "completed", result: { threadId: "caveman:b" } }, { item_id: "s1" }));
-  expect(tools()[0]).toMatchObject({ verb: "Sent to Fix checkout", status: "done", threads: [{ thread: checkout }], parts: [{ action: "caveman", subject: "Sent to Fix checkout" }] });
+  expect(tools()[0]).toMatchObject({ verb: "Sent to Fix checkout", status: "done", threads: [{ thread: checkout }], parts: [{ action: "ferryman", subject: "Sent to Fix checkout" }] });
   // A question, and an answer to one.
-  m.apply(ev("tool.started", { name: "caveman-code.thread_send", title: "", kind: "mcp", input: { threadId: "caveman:b", message: "Which?", expectReply: true }, threads: [checkout] }, { item_id: "s2" }));
-  m.apply(ev("tool.started", { name: "caveman-code.thread_send", title: "", kind: "mcp", input: { threadId: "caveman:b", message: "This", inReplyTo: "m1" }, threads: [checkout] }, { item_id: "s3" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.thread_send", title: "", kind: "mcp", input: { threadId: "caveman:b", message: "Which?", expectReply: true }, threads: [checkout] }, { item_id: "s2" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.thread_send", title: "", kind: "mcp", input: { threadId: "caveman:b", message: "This", inReplyTo: "m1" }, threads: [checkout] }, { item_id: "s3" }));
   expect(tools().slice(1).map((t) => t.verb)).toEqual(["Asking Fix checkout", "Replying to Fix checkout"]);
   // A thread the runtime did not know reads as before, and still opens to its message.
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_send", title: "", kind: "mcp", input: { threadId: "gone", message: "Hello" } }, { item_id: "s4" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__thread_send", title: "", kind: "mcp", input: { threadId: "gone", message: "Hello" } }, { item_id: "s4" }));
   m.apply(ev("tool.done", { status: "failed", error: "thread_not_found" }, { item_id: "s4" }));
   expect(tools()[3]).toMatchObject({ verb: "Send to a thread", status: "failed", threads: [{ thread: null, text: "Hello" }] });
   // Its run's summary never says it was sent.
   expect(summarizeParts(tools()[3]!.parts)).toBe("Tried to send to a thread");
   // A read says nothing there: it names the thread, which its line opens.
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_read", title: "", kind: "mcp", input: { threadId: "caveman:b" }, threads: [checkout] }, { item_id: "r1" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__thread_read", title: "", kind: "mcp", input: { threadId: "caveman:b" }, threads: [checkout] }, { item_id: "r1" }));
   m.apply(ev("tool.done", { status: "completed" }, { item_id: "r1" }));
   expect(tools()[4]).toMatchObject({ verb: "Read Fix checkout", threads: [{ thread: checkout, text: null }] });
-  expect(summarizeParts(tools().flatMap((t) => t.parts))).toBe("Used 5 Relay tools");
+  expect(summarizeParts(tools().flatMap((t) => t.parts))).toBe("Used 5 Ferryman tools");
   expect(summarizeParts([...tools()[0]!.parts, ...tools()[4]!.parts, { action: "read", subject: "a.ts" }])).toBe("Sent to Fix checkout, read Fix checkout, read a.ts");
 });
 
@@ -575,11 +575,11 @@ test("a new thread goes by its input's title until the runtime names what it mad
   cursor = 0;
   const m = new SessionModel();
   const tools = () => m.snapshot().items.filter((i): i is ToolItem => i.kind === "tool");
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__thread_launch", title: "", kind: "mcp", input: { title: "Fix login", message: "Go" } }, { item_id: "l1" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__thread_launch", title: "", kind: "mcp", input: { title: "Fix login", message: "Go" } }, { item_id: "l1" }));
   expect(tools()[0]).toMatchObject({ verb: "Starting Fix login", threads: [{ thread: { title: "Fix login" }, text: "Go" }] });
   m.apply(ev("tool.done", { status: "completed", threads: [{ workspace_id: "w-a", title: "Fix login" }] }, { item_id: "l1" }));
   expect(tools()[0]).toMatchObject({ verb: "Started Fix login", threads: [{ thread: { workspace_id: "w-a", title: "Fix login" }, text: "Go" }] });
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__create_threads", title: "", kind: "mcp", input: { threads: [{ prompt: "A" }, { prompt: "B" }, { prompt: "C" }] } }, { item_id: "c1" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__create_threads", title: "", kind: "mcp", input: { threads: [{ prompt: "A" }, { prompt: "B" }, { prompt: "C" }] } }, { item_id: "c1" }));
   expect(tools()[1]).toMatchObject({ verb: "Creating threads", threads: [{ thread: null, text: "A" }, { thread: null, text: "B" }, { thread: null, text: "C" }] });
   const made = [{ workspace_id: "w1", title: "One" }, { workspace_id: "w2", title: "Two" }, { workspace_id: "w3", title: "Three" }];
   m.apply(ev("tool.done", { status: "completed", threads: made }, { item_id: "c1" }));
@@ -591,13 +591,13 @@ test("a delegate_task row gives way to its agent's card once both are there, in 
   const m = new SessionModel();
   const kinds = () => m.snapshot().items.map((i) => (i.kind === "tool" ? `tool:${i.verb}` : i.kind));
   const delegate = (id: string, task: string, cardFirst: boolean) => {
-    m.apply(ev("tool.started", { name: "mcp__caveman-code__delegate_task", title: "", kind: "mcp", input: { title: "Review", task: "Review it" } }, { item_id: id }));
+    m.apply(ev("tool.started", { name: "mcp__ferryman-code__delegate_task", title: "", kind: "mcp", input: { title: "Review", task: "Review it" } }, { item_id: id }));
     const card = () => m.apply(ev("subagent.started", { title: "Review", workspace_id: `w-${task}`, task_id: task }, { item_id: `card-${task}` }));
     if (cardFirst) card();
     m.apply(ev("tool.done", { status: "completed", result: { taskId: task } }, { item_id: id }));
     if (!cardFirst) card();
   };
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__delegate_task", title: "", kind: "mcp", input: { title: "Review", task: "Review it" } }, { item_id: "d0" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__delegate_task", title: "", kind: "mcp", input: { title: "Review", task: "Review it" } }, { item_id: "d0" }));
   expect(kinds()).toEqual(["tool:Delegating Review"]);
   m.apply(ev("tool.done", { status: "failed", error: "limit_reached" }, { item_id: "d0" }));
   delegate("d1", "node:t1", true);
@@ -606,7 +606,7 @@ test("a delegate_task row gives way to its agent's card once both are there, in 
   // A row settled before its card: the card stands where the row stood, ahead of what came after it.
   delegate("d3", "node:t3", false);
   m.apply(ev("message.done", { role: "assistant", text: "Both are on it." }, { item_id: "a1" }));
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__delegate_task", title: "", kind: "mcp", input: { title: "Docs", task: "Write it" } }, { item_id: "d4" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__delegate_task", title: "", kind: "mcp", input: { title: "Docs", task: "Write it" } }, { item_id: "d4" }));
   // Claude Agent keeps the MCP envelope: the task id is inside its text block.
   m.apply(ev("tool.done", { status: "completed", result: { content: [{ type: "text", text: JSON.stringify({ taskId: "node:t4" }) }] } }, { item_id: "d4" }));
   m.apply(ev("tool.started", { name: "Read", title: "Read a.ts", kind: "read", input: {} }, { item_id: "r1" }));
@@ -974,11 +974,11 @@ test("a message shows as it is sent; the runtime's message.done takes its place,
 test("a new chat's worktree row reads Setting up worktree, then Set up worktree, with its branch", () => {
   cursor = 0;
   const m = new SessionModel();
-  const input = { path: "/w/repo/fix-abc", branch: "caveman/fix-abc123", base_ref: "main" };
+  const input = { path: "/w/repo/fix-abc", branch: "ferryman/fix-abc123", base_ref: "main" };
   m.apply(ev("message.done", { role: "user", text: "fix it" }, { item_id: "sp-msg:1" }));
   m.apply(ev("tool.started", { name: "worktree", kind: "command", title: "git worktree add /w/repo/fix-abc", input }, { item_id: "worktree:w1" }));
   let tool = m.snapshot().items[1]!;
-  expect(tool.kind === "tool" && [tool.verb, tool.subject, tool.status]).toEqual(["Setting up worktree", "caveman/fix-abc123", "running"]);
+  expect(tool.kind === "tool" && [tool.verb, tool.subject, tool.status]).toEqual(["Setting up worktree", "ferryman/fix-abc123", "running"]);
   m.apply(ev("tool.done", { status: "completed" }, { item_id: "worktree:w1" }));
   tool = m.snapshot().items[1]!;
   expect(tool.kind === "tool" && [tool.verb, tool.status]).toEqual(["Set up worktree", "done"]);
@@ -1015,9 +1015,9 @@ test("a move that did not go through says so, and the chat carries on where it i
   cursor = 0;
   const m = new SessionModel();
   m.apply(ev("session.parked", { reason: "move", to: "cloud", cause: "lid" }));
-  m.apply(ev("session.resumed", { computer_id: "this-mac", move_failed: "This Caveman Cloud runs no Cloud computers" }));
+  m.apply(ev("session.resumed", { computer_id: "this-mac", move_failed: "This Ferryman Cloud runs no Cloud computers" }));
   // One line, in place of "Moved to Cloud…".
-  expect(m.snapshot().items.map((i) => i.kind === "notice" && [i.tone, i.text])).toEqual([["warning", "Didn't move: This Caveman Cloud runs no Cloud computers. It carries on here."]]);
+  expect(m.snapshot().items.map((i) => i.kind === "notice" && [i.tone, i.text])).toEqual([["warning", "Didn't move: This Ferryman Cloud runs no Cloud computers. It carries on here."]]);
   expect(m.snapshot().movedTo).toBeNull();
 });
 
@@ -1140,29 +1140,29 @@ test("the chat's agent files are offered for publishing; a deleted one is not", 
   m.apply(
     ev("diff.changed", {
       files: [
-        { path: ".caveman/agents/triager.md", status: "added", additions: 20, deletions: 0 },
-        { path: ".caveman/agents/old.md", status: "deleted", additions: 0, deletions: 9 },
+        { path: ".ferryman/agents/triager.md", status: "added", additions: 20, deletions: 0 },
+        { path: ".ferryman/agents/old.md", status: "deleted", additions: 0, deletions: 9 },
         { path: ".claude/agents/x.md", status: "added", additions: 3, deletions: 0 },
         { path: "src/a.ts", status: "modified", additions: 1, deletions: 1 },
       ],
     }),
   );
-  expect(m.snapshot().agentFiles).toEqual([".caveman/agents/triager.md"]);
+  expect(m.snapshot().agentFiles).toEqual([".ferryman/agents/triager.md"]);
 });
 
-test("a Caveman plan or credits limit is a warning that says until when and leads to the plan; a time that does not parse is never shown", () => {
+test("a Ferryman plan or credits limit is a warning that says until when and leads to the plan; a time that does not parse is never shown", () => {
   cursor = 0;
   const m = new SessionModel();
   const resets = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
-  m.apply(ev("engine.status", { engine: "caveman", rate_limit: { limited: true, resets_at: resets }, message: "Your Caveman plan's 5-hour usage window is used up." }));
-  m.apply(ev("engine.status", { engine: "caveman", rate_limit: { limited: true }, message: "No Caveman plan usage or credits are left for this model.  <b>Top up</b>" }));
-  m.apply(ev("engine.status", { engine: "caveman", rate_limit: { limited: true, resets_at: "not a time" }, message: "Your Caveman plan's weekly usage window is used up." }));
+  m.apply(ev("engine.status", { engine: "ferryman", rate_limit: { limited: true, resets_at: resets }, message: "Your Ferryman plan's 5-hour usage window is used up." }));
+  m.apply(ev("engine.status", { engine: "ferryman", rate_limit: { limited: true }, message: "No Ferryman plan usage or credits are left for this model.  <b>Top up</b>" }));
+  m.apply(ev("engine.status", { engine: "ferryman", rate_limit: { limited: true, resets_at: "not a time" }, message: "Your Ferryman plan's weekly usage window is used up." }));
   m.apply(ev("engine.status", { engine: "codex", rate_limit: { limited: true, resets_at: "garbage" } }));
   expect(m.snapshot().items).toEqual([
-    { kind: "notice", id: expect.any(String), tone: "warning", text: `Your Caveman plan's 5-hour usage window is used up. Resets ${resetTime(resets)}.`, action: "account" },
+    { kind: "notice", id: expect.any(String), tone: "warning", text: `Your Ferryman plan's 5-hour usage window is used up. Resets ${resetTime(resets)}.`, action: "account" },
     // Text only, as sent: the chat renders it as text, never as markup.
-    { kind: "notice", id: expect.any(String), tone: "warning", text: "No Caveman plan usage or credits are left for this model. <b>Top up</b>", action: "account" },
-    { kind: "notice", id: expect.any(String), tone: "warning", text: "Your Caveman plan's weekly usage window is used up.", action: "account" },
+    { kind: "notice", id: expect.any(String), tone: "warning", text: "No Ferryman plan usage or credits are left for this model. <b>Top up</b>", action: "account" },
+    { kind: "notice", id: expect.any(String), tone: "warning", text: "Your Ferryman plan's weekly usage window is used up.", action: "account" },
     { kind: "notice", id: expect.any(String), tone: "warning", text: "Rate limited." },
   ]);
 });
@@ -1178,12 +1178,12 @@ test("each item carries the model its turn started on, and keeps it when the nex
   cursor = 0;
   const m = new SessionModel();
   m.apply(ev("message.done", { role: "user", text: "draft them" }, { item_id: "u1" }));
-  m.apply(ev("turn.started", { engine: "caveman", model: "openrouter/x-ai/grok-4.7" }));
+  m.apply(ev("turn.started", { engine: "ferryman", model: "openrouter/x-ai/grok-4.7" }));
   m.apply(ev("message.delta", { text: "Three drafts" }, { item_id: "a1" }));
   m.apply(ev("turn.done", { status: "completed" }));
   m.apply(ev("message.done", { role: "user", text: "again" }, { item_id: "u2" }));
   // A turn that names no model attributes none (never the previous turn's).
-  m.apply(ev("turn.started", { engine: "caveman" }));
+  m.apply(ev("turn.started", { engine: "ferryman" }));
   m.apply(ev("message.delta", { text: "Again." }, { item_id: "a2" }));
   m.apply(ev("message.done", { role: "assistant", text: "Three drafts are in." }, { item_id: "a1" }));
   const items = m.snapshot().items;
@@ -1195,8 +1195,8 @@ test("each item carries the model its turn started on, and keeps it when the nex
 test("the desktop tool's row says what it did in which app, in every engine's spelling", () => {
   cursor = 0;
   const m = new SessionModel();
-  m.apply(ev("tool.started", { name: "mcp__caveman-code__desktop", title: "desktop", kind: "mcp", input: { app: "Safari", command: "snapshot" } }, { item_id: "d1" }));
-  m.apply(ev("tool.started", { name: "caveman-code.desktop", title: "desktop", kind: "mcp", input: { app: "Notes", steps: [{ command: "snapshot" }, { command: "type", args: { text: "hi" } }] } }, { item_id: "d2" }));
+  m.apply(ev("tool.started", { name: "mcp__ferryman-code__desktop", title: "desktop", kind: "mcp", input: { app: "Safari", command: "snapshot" } }, { item_id: "d1" }));
+  m.apply(ev("tool.started", { name: "ferryman-code.desktop", title: "desktop", kind: "mcp", input: { app: "Notes", steps: [{ command: "snapshot" }, { command: "type", args: { text: "hi" } }] } }, { item_id: "d2" }));
   m.apply(ev("tool.started", { name: "mcp__caveman_code__desktop", title: "desktop", kind: "mcp", input: { command: "click", args: { ref_id: "@a:e5" } } }, { item_id: "d3" }));
   const running = m.snapshot().items.filter((i) => i.kind === "tool");
   expect(running.map((t) => t.kind === "tool" && [t.verb, t.subject, t.icon])).toEqual([
@@ -1222,7 +1222,7 @@ test("a turn on another model or effort gets a switch divider before the message
     ev("turn.done", { status: "completed" }),
     ev("message.done", { role: "user", text: "what is this app?" }, { item_id: "u3" }),
     ev("turn.started", { engine: "claude-agent", model: "claude-sonnet-5-5", effort: "medium" }),
-    ev("message.done", { role: "assistant", text: "Relay." }, { item_id: "a3" }),
+    ev("message.done", { role: "assistant", text: "Ferryman." }, { item_id: "a3" }),
     ev("turn.done", { status: "completed" }),
   ]) m.apply(event);
   const kinds = m.snapshot().items.map((i) => (i.kind === "user" ? i.text : i.kind));
@@ -1246,7 +1246,7 @@ test("a turn that names no model (Auto) never borrows the last turn's: turnModel
   expect(auto.turn?.model).toBe("claude-opus-5-5");
 });
 
-test("Relay: a turn stopped by a usage limit names the agent that ran out, so the person can send it again elsewhere", () => {
+test("Ferryman: a turn stopped by a usage limit names the agent that ran out, so the person can send it again elsewhere", () => {
   cursor = 0;
   const m = new SessionModel();
   for (const event of [
@@ -1258,7 +1258,7 @@ test("Relay: a turn stopped by a usage limit names the agent that ran out, so th
   expect(notice).toMatchObject({ tone: "error", action: "limit", engine: "claude-agent", text: "You've hit your limit. Resets 3pm." });
 });
 
-test("Relay: any other failed turn is a plain error with no resend choices", () => {
+test("Ferryman: any other failed turn is a plain error with no resend choices", () => {
   cursor = 0;
   const m = new SessionModel();
   for (const event of [

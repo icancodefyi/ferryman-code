@@ -113,7 +113,7 @@ export function CodeRows({ rows, path, notes = [], className }: { rows: Readonly
               {here.map((note, k) => (
                 // A callout, not code: sans, its own surface, the bust saying who explains.
                 <aside key={k} className="my-2 ml-12 mr-4 flex max-w-[560px] gap-2.5 whitespace-normal rounded-lg bg-popover px-3 py-2.5 font-sans shadow-[0_0_0_1px_hsl(var(--border)),0_2px_6px_hsl(0_0%_0%/0.18)]">
-                  <Glyph name="engine-caveman" className="mt-px shrink-0" />
+                  <Glyph name="engine-ferryman" className="mt-px shrink-0" />
                   <div className="min-w-0">
                     <p className="text-[13px] font-semibold leading-5 text-foreground">{note.title}</p>
                     {note.body ? <Prose text={note.body} className="mt-0.5 block text-[13px] leading-[1.55] text-muted-foreground" /> : null}

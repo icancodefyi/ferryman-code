@@ -1,6 +1,6 @@
 /**
  * Model families and which of a family's models is the newest, so a new version takes its predecessor's place with
- * no list to edit: the Caveman engine's picker and Auto (provider-caveman providers.ts), and a maker's new release
+ * no list to edit: the Ferryman engine's picker and Auto (provider-ferryman providers.ts), and a maker's new release
  * found on models.dev beside an engine's own catalog (ModelCatalog.ts `withSuccessors`).
  *
  * A family is a model id with its version taken out (`gpt-6.1-sol` is `gpt-sol` 6.1, `claude-opus-5-5` is
@@ -25,7 +25,7 @@ export interface ModelLine {
 const GEO = /^(us|eu|apac|au|jp|ca|global)\./;
 const QUALIFIERS = new Set(["preview", "exp", "experimental", "beta"]);
 
-/** Each id's line, parsed once and shared (frozen): the Caveman engine weighs every models.dev id against every family. */
+/** Each id's line, parsed once and shared (frozen): the Ferryman engine weighs every models.dev id against every family. */
 const lines = new Map<string, ModelLine>();
 
 /** A model id's family and version. */

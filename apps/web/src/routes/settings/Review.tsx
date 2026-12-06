@@ -172,8 +172,8 @@ function WriterModel() {
   const settings = useRuntimeSelector((v) => v.settings);
   const save = useSaveSettings();
   const engines = all.filter(engineReady);
-  // Harnesses first, as in Agents' role pins: each login is its own section; the Caveman engine's models last.
-  const sections = loginEngines(withModelSources(engines)).sort((a, b) => Number(a.id === "caveman") - Number(b.id === "caveman"));
+  // Harnesses first, as in Agents' role pins: each login is its own section; the Ferryman engine's models last.
+  const sections = loginEngines(withModelSources(engines)).sort((a, b) => Number(a.id === "ferryman") - Number(b.id === "ferryman"));
   const pin = settings?.review_model ?? null;
   const value = pin ? { engine: sectionOf(engines, pin), model: pin.model } : null;
   const hit = findModel(sections, value);

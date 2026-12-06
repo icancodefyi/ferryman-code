@@ -50,10 +50,10 @@ const world = (files: Record<string, string>, options: { readonly marker?: boole
   execFileSync("git", ["clone", "-q", origin, clone]);
   const head = (at = clone, ref = "HEAD") => git(at, "rev-parse", ref).trim();
   if (options.marker !== false) {
-    fs.appendFileSync(path.join(clone, ".git/info/exclude"), ".caveman/snapshot.json\n");
-    fs.mkdirSync(path.join(clone, ".caveman"), { recursive: true });
+    fs.appendFileSync(path.join(clone, ".git/info/exclude"), ".ferryman/snapshot.json\n");
+    fs.mkdirSync(path.join(clone, ".ferryman"), { recursive: true });
     fs.writeFileSync(
-      path.join(clone, ".caveman/snapshot.json"),
+      path.join(clone, ".ferryman/snapshot.json"),
       JSON.stringify({
         hash: "h",
         commit: head(),
@@ -141,9 +141,9 @@ const wake = (
     over,
   );
 
-const SETUP = `[setup]\nrun = ['echo "$NODE_ENV $CAVEMAN_PORT" >> setup-ran.txt']\ninputs = ["package.json"]\n\n[run]\nports = ["web", "api"]\n\n[env]\nNODE_ENV = "development"\n`;
+const SETUP = `[setup]\nrun = ['echo "$NODE_ENV $FERRYMAN_PORT" >> setup-ran.txt']\ninputs = ["package.json"]\n\n[run]\nports = ["web", "api"]\n\n[env]\nNODE_ENV = "development"\n`;
 const FILES = {
-  ".caveman/computer.toml": SETUP,
+  ".ferryman/computer.toml": SETUP,
   "package.json": "{}\n",
   "README.md": "hi\n",
   ".gitignore": "*.txt\n*.pid\n",
@@ -187,7 +187,7 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
     expect(JSON.parse(state.kv.get(installedKey(clone))!).commit).toBe(again);
     // The build's marker is the build's: never rewritten here.
     expect(
-      JSON.parse(fs.readFileSync(path.join(clone, ".caveman/snapshot.json"), "utf8")).commit,
+      JSON.parse(fs.readFileSync(path.join(clone, ".ferryman/snapshot.json"), "utf8")).commit,
     ).toBe(built);
   });
 
@@ -245,7 +245,7 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
   test("a clone on a chat's branch is not moved, but its default branch is, as a ref, unless a worktree has it checked out or it left GitHub's", async () => {
     // The first chat's branch is checked out in the clone; main is checked out nowhere.
     const a = world(FILES);
-    git(a.clone, "checkout", "-q", "-b", "caveman/first");
+    git(a.clone, "checkout", "-q", "-b", "ferryman/first");
     const first = a.head();
     const pushed = a.push("package.json", '{"dependencies":{"dep":"2"}}\n');
     let asked = 0;
@@ -256,13 +256,13 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
     expect(a.head(a.clone, "refs/heads/main")).toBe(pushed);
     expect([a.head(), git(a.clone, "symbolic-ref", "--short", "HEAD").trim()]).toEqual([
       first,
-      "caveman/first",
+      "ferryman/first",
     ]);
     expect([asked, a.lines("setup-ran.txt")]).toEqual([0, []]);
 
     // main is checked out in a chat's worktree: that chat's to move.
     const b = world(FILES);
-    git(b.clone, "checkout", "-q", "-b", "caveman/first");
+    git(b.clone, "checkout", "-q", "-b", "ferryman/first");
     git(b.clone, "worktree", "add", "-q", path.join(b.dir, "on-main"), "main");
     const before = b.head(b.clone, "refs/heads/main");
     b.push("README.md", "hello\n");
@@ -278,7 +278,7 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
     c.push("README.md", "hello\n");
     expect(await wake(disk(), c.clone)).toEqual([]);
     expect(c.head()).toBe(local);
-    git(c.clone, "checkout", "-q", "-b", "caveman/first");
+    git(c.clone, "checkout", "-q", "-b", "ferryman/first");
     expect(await wake(disk(), c.clone)).toEqual([]);
     expect(c.head(c.clone, "refs/heads/main")).toBe(local);
   });
@@ -291,18 +291,18 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
     expect(plain.lines("setup-ran.txt")).toEqual([]);
     // A marker the repository commits is no build's either, though it names a commit the clone has and a lockfile changed since.
     const committed = world(FILES, { marker: false });
-    committed.push(".caveman/snapshot.json", JSON.stringify({ commit: committed.head() }));
+    committed.push(".ferryman/snapshot.json", JSON.stringify({ commit: committed.head() }));
     const moved = committed.push("package.json", '{"dependencies":{"dep":"2"}}\n');
     expect(await wake(disk(), committed.clone)).toEqual([]);
     expect(committed.head()).toBe(moved);
-    expect(fs.existsSync(path.join(committed.clone, ".caveman/snapshot.json"))).toBe(true);
+    expect(fs.existsSync(path.join(committed.clone, ".ferryman/snapshot.json"))).toBe(true);
     expect(committed.lines("setup-ran.txt")).toEqual([]);
   });
 
   test("a fetch that fails, or never answers, is said and stops nothing: the project's on_wake and start commands still run", async () => {
     const files = {
       ...FILES,
-      ".caveman/computer.toml": `${SETUP}\n[on_wake]\nrun = ["echo woke >> woke.txt"]\n\n[start]\nrun = ["echo started >> started.txt"]\n`,
+      ".ferryman/computer.toml": `${SETUP}\n[on_wake]\nrun = ["echo woke >> woke.txt"]\n\n[start]\nrun = ["echo started >> started.txt"]\n`,
     };
     const offline = world(files);
     const pushed = offline.push("package.json", '{"dependencies":{"dep":"2"}}\n');
@@ -338,7 +338,7 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
   test("the project's [on_wake].run runs after the fetch and the install, in the clone; a command that fails is said, and a setup that fails is said and tried at the next boot", async () => {
     const files = {
       ...FILES,
-      ".caveman/computer.toml": `[setup]\nrun = ["echo installed >> order.txt", "test -f allow-setup.txt"]\ninputs = ["package.json"]\n\n[on_wake]\nrun = ["echo woke at $(git rev-parse --short HEAD) >> order.txt", "echo no migrations >&2; exit 7", "echo never >> order.txt"]\n`,
+      ".ferryman/computer.toml": `[setup]\nrun = ["echo installed >> order.txt", "test -f allow-setup.txt"]\ninputs = ["package.json"]\n\n[on_wake]\nrun = ["echo woke at $(git rev-parse --short HEAD) >> order.txt", "echo no migrations >&2; exit 7", "echo never >> order.txt"]\n`,
     };
     const w = world(files);
     const bumped = w.push("package.json", '{"dependencies":{"dep":"2"}}\n');
@@ -368,10 +368,10 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
   test("a computer.toml with an error is said once, and nothing of the project's runs", async () => {
     const w = world({
       ...FILES,
-      ".caveman/computer.toml": `[start]\nrnu = ["echo started >> started.txt"]\n`,
+      ".ferryman/computer.toml": `[start]\nrnu = ["echo started >> started.txt"]\n`,
     });
     expect(await wake(disk(), w.clone)).toEqual([
-      'computer.toml has an error, so its on_wake and start commands did not run: .caveman/computer.toml:2: unknown key "start.rnu".',
+      'computer.toml has an error, so its on_wake and start commands did not run: .ferryman/computer.toml:2: unknown key "start.rnu".',
     ]);
     expect(w.lines("started.txt")).toEqual([]);
   });
@@ -388,7 +388,7 @@ describe("on_wake: the fetch, and the install when a lockfile changed since the 
     git(w.clone, "symbolic-ref", "-d", "refs/remotes/origin/HEAD");
     expect(await asked(w.clone)).toBe("main");
     fs.writeFileSync(
-      path.join(w.clone, ".caveman/snapshot.json"),
+      path.join(w.clone, ".ferryman/snapshot.json"),
       JSON.stringify({ commit: w.head(), branch: "HEAD" }),
     );
     expect(await asked(w.clone)).toBeUndefined();
@@ -412,7 +412,7 @@ describe("start: services and dev servers, every boot", () => {
   test("each command starts once per boot and is left running; one that exits with an error is said; all end with the runtime", async () => {
     const w = world({
       ...FILES,
-      ".caveman/computer.toml": `[run]\nports = ["web"]\n\n[env]\nNODE_ENV = "development"\n\n[start]\nrun = ['echo "$NODE_ENV $PORT" >> starts.txt; echo $$ > server.pid; exec sleep 60', "echo no such service >&2; exit 3", "echo up >> third.txt"]\n`,
+      ".ferryman/computer.toml": `[run]\nports = ["web"]\n\n[env]\nNODE_ENV = "development"\n\n[start]\nrun = ['echo "$NODE_ENV $PORT" >> starts.txt; echo $$ > server.pid; exec sleep 60', "echo no such service >&2; exit 3", "echo up >> third.txt"]\n`,
     });
     let pid = 0;
     const noted = await boot(disk(), (steps) =>
@@ -442,7 +442,7 @@ describe("start: services and dev servers, every boot", () => {
   test("a command that dies later is said then, for the next chat", async () => {
     const w = world({
       ...FILES,
-      ".caveman/computer.toml": `[start]\nrun = ["sleep 1; echo crashed >&2; exit 9"]\n`,
+      ".ferryman/computer.toml": `[start]\nrun = ["sleep 1; echo crashed >&2; exit 9"]\n`,
     });
     await boot(disk(), (steps) =>
       Effect.gen(function* () {
@@ -464,7 +464,7 @@ describe("start: services and dev servers, every boot", () => {
     const config = (wait: boolean) =>
       `[on_wake]\nrun = ["sleep 1; echo woke >> order.txt"]\nwait = ${wait}\n\n[start]\nrun = ["echo started >> order.txt"]\n`;
     const order = async (wait: boolean) => {
-      const w = world({ ...FILES, ".caveman/computer.toml": config(wait) });
+      const w = world({ ...FILES, ".ferryman/computer.toml": config(wait) });
       await wake(disk(), w.clone, (driver) => ({
         fetch: (root, branch) =>
           Effect.sync(() => fs.appendFileSync(path.join(root, "order.txt"), "fetched\n")).pipe(
@@ -499,7 +499,7 @@ test.skipIf(process.platform === "win32")(
     };
     try {
       await until(() => fs.existsSync(socket));
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
       // It runs there, in the folder and with the variables it was given, and what it wrote comes back with its code.
       const failed = await startScript(
         'echo "$TOOLS_SIDE $GREETING in $(basename "$PWD")"; echo broken >&2; exit 4',
@@ -528,7 +528,7 @@ test.skipIf(process.platform === "win32")(
       expect((await server.done).code).not.toBe(0);
       await until(() => !pids.some(alive), 10_000);
     } finally {
-      delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+      delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
       tools.kill();
     }
   },
@@ -617,7 +617,7 @@ describe("a chat's first message waits for on_wake or start only where the proje
   test("the boot steps offer a wait only for what says wait = true: on_wake until it finished, start until each command exited or was up", async () => {
     const files = (onWake: boolean, start: boolean) => ({
       ...FILES,
-      ".caveman/computer.toml": `[on_wake]\nrun = ["sleep 1; echo woke >> woke.txt"]\nwait = ${onWake}\n\n[start]\nrun = ["echo $$ > server.pid; exec sleep 60"]\nwait = ${start}\n`,
+      ".ferryman/computer.toml": `[on_wake]\nrun = ["sleep 1; echo woke >> woke.txt"]\nwait = ${onWake}\n\n[start]\nrun = ["echo $$ > server.pid; exec sleep 60"]\nwait = ${start}\n`,
     });
     // The default: nothing to wait for, though both are still running. The first message starts as it always did.
     const quiet = world(files(false, false));
@@ -691,9 +691,9 @@ test("what a clone's own commands run with: [env] as written and the build's por
     NODE_ENV: "development",
     // A service URL stays at the address every workspace shares: no workspace's database is the clone's.
     DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/postgres",
-    CAVEMAN_PORT_WEB: "3000",
-    CAVEMAN_PORT_API: "3001",
-    CAVEMAN_PORT: "3000",
+    FERRYMAN_PORT_WEB: "3000",
+    FERRYMAN_PORT_API: "3001",
+    FERRYMAN_PORT: "3000",
     PORT: "3000",
   });
   expect(sharedEnv(null)).toEqual({});
@@ -707,14 +707,14 @@ test("a chat's boot note carries what the computer's last wake could not do, aft
     now: Date.parse("2026-11-10T02:00:00Z"),
   } as const;
   expect(bootNote({ ...booted, setup: "skipped" })).toBe(
-    "[Caveman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup skipped: nothing it installs changed since.",
+    "[Ferryman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup skipped: nothing it installs changed since.",
   );
   expect(bootNote({ ...booted, setup: "skipped", steps: [] })).toBe(
     bootNote({ ...booted, setup: "skipped" }),
   );
   // A chat in a worktree of the clone the build filled: setup is not run, what it installed is copied in.
   expect(bootNote({ ...booted, setup: "copying" })).toBe(
-    "[Caveman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup is not run again: what it installed is being copied into this chat's checkout now; a note says when it is there.",
+    "[Ferryman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup is not run again: what it installed is being copied into this chat's checkout now; a note says when it is there.",
   );
   expect(
     bootNote({
@@ -726,6 +726,6 @@ test("a chat's boot note carries what the computer's last wake could not do, aft
       ],
     }),
   ).toBe(
-    "[Caveman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup skipped: nothing it installs changed since. When it last woke: Could not fetch main from GitHub, so this computer has it as of its last fetch: no route to host. `pnpm dev` ([start]) exited with code 1 after 0.4 s. It said: EADDRINUSE",
+    "[Ferryman Code] This Cloud computer booted from the repo's snapshot built 2 h ago at 0123456. Setup skipped: nothing it installs changed since. When it last woke: Could not fetch main from GitHub, so this computer has it as of its last fetch: no route to host. `pnpm dev` ([start]) exited with code 1 after 0.4 s. It said: EADDRINUSE",
   );
 });

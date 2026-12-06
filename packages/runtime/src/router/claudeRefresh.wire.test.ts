@@ -1,6 +1,6 @@
 // The app's egress sends a Claude Platform token refresh straight to Anthropic for its Claude routes. From
 // bin-v4.1.0 the packaged proxy also relays POST /v1/oauth/token itself, to its Anthropic upstream, byte for byte,
-// with no credential of its own and no spend row (caveman 72712c70). Exercise the real app egress HTTP entry point +
+// with no credential of its own and no spend row (ferryman 72712c70). Exercise the real app egress HTTP entry point +
 // that exact proxy, redirecting only Node's HTTPS transport to a scripted provider.
 // No real provider account, credential, external network call or inference is used. Models still cross the real proxy.
 import * as NodeFS from "node:fs";
@@ -25,7 +25,7 @@ vi.mock("node:https", async (importOriginal) => {
 });
 
 const binary = findProxyBinary();
-if (process.env.CAVEMAN_REQUIRE_PROXY === "1" && binary === undefined) throw new Error("Real pinned caveman-proxy is required for this wire gate");
+if (process.env.FERRYMAN_REQUIRE_PROXY === "1" && binary === undefined) throw new Error("Real pinned ferryman-proxy is required for this wire gate");
 
 interface Seen { url: string; method: string; headers: NodeHttp.IncomingHttpHeaders; body: string }
 const tokenAnswer = '{ "access_token": "SYNTHETIC-access", "refresh_token": "SYNTHETIC-rotated", "token_type": "Bearer" }\n';
@@ -68,8 +68,8 @@ const headers = { "content-type": "application/json", "anthropic-version": "2023
       httpsTargets.push(target.href);
       return NodeHttp.request(new URL(target.pathname + target.search, upstreamOrigin), options);
     }) as typeof NodeHttps.request);
-    NodeFS.writeFileSync(NodePath.join(home, "caveman.yaml"), `providers:\n  anthropic:\n    base_url: ${upstreamOrigin}\n`);
-    proxy = new AppProxy({ home, env: { HOME: home, PATH: process.env.PATH, CAVEMAN_PROXY_BIN: binary, CAVE_SSRF_ALLOWLIST: "127.0.0.1" } });
+    NodeFS.writeFileSync(NodePath.join(home, "ferryman.yaml"), `providers:\n  anthropic:\n    base_url: ${upstreamOrigin}\n`);
+    proxy = new AppProxy({ home, env: { HOME: home, PATH: process.env.PATH, FERRYMAN_PROXY_BIN: binary, CAVE_SSRF_ALLOWLIST: "127.0.0.1" } });
     expect(await proxy.ensure()).toBe("started");
     vi.spyOn(appProxy, "url").mockImplementation(() => proxy.url());
     egress = await startEgressProxy({ scrubber: () => createScrubber([]) });
@@ -84,13 +84,13 @@ const headers = { "content-type": "application/json", "anthropic-version": "2023
   });
 
   const rows = () => {
-    const db = new DatabaseSync(NodePath.join(home, "caveman.db"), { readOnly: true });
+    const db = new DatabaseSync(NodePath.join(home, "ferryman.db"), { readOnly: true });
     try { return (db.prepare("SELECT COUNT(*) AS n FROM requests").get() as { n: number }).n; }
     finally { db.close(); }
   };
   const bases = [
     ["chosen Claude", () => ANTHROPIC_VIA_PROXY],
-    ["Auto named Claude", () => `${proxy.url()!}/w/caveman-code-claude`],
+    ["Auto named Claude", () => `${proxy.url()!}/w/ferryman-code-claude`],
     ["Auto bare Anthropic", () => proxy.url()!],
     ["direct Anthropic", () => "https://api.anthropic.com"],
   ] as const;
@@ -156,7 +156,7 @@ const headers = { "content-type": "application/json", "anthropic-version": "2023
 
   it("a grant on another engine's proxy route reaches the proxy's Anthropic upstream as sent, with no credential", async () => {
     const before = rows();
-    const response = await fetch(`${egress.route(`${proxy.url()!}/w/caveman-code-codex`)!}/v1/oauth/token`, { method: "POST", headers, body: grant });
+    const response = await fetch(`${egress.route(`${proxy.url()!}/w/ferryman-code-codex`)!}/v1/oauth/token`, { method: "POST", headers, body: grant });
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(tokenAnswer);
     expect(seen).toHaveLength(1);

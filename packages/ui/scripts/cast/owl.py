@@ -8,7 +8,7 @@ done. Idle is a breath (the wings settle a beat after the head), then the head
 cocks to one side and it blinks slowly. No skin letters: a skin tone never
 touches it."""
 from pixelgrid import at, dots, flip, fx, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 # h (hair-hi) is the brown's shade; T and t (tunic) the iris, beak and feet.
 PALETTE = {'F': 'fur', 'f': 'fur-hi', 'A': 'sand', 'a': 'sand-shade'}

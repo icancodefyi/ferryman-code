@@ -88,11 +88,11 @@ test("Move to Cloud opens Cloud's sign-in page in the tab its click opened, and 
 test("a Move to Cloud that Cloud refuses closes the tab its click opened and says why", async () => {
   const b = await badge();
   await click(button(b.container, "Move to Cloud"));
-  b.answer.reject(new Error("Caveman did not answer: 503"));
+  b.answer.reject(new Error("Ferryman did not answer: 503"));
   await settle();
   expect(open()).toEqual([]);
   expect(links(b.container)).toEqual([]);
   expect(b.container.querySelector('[role="alert"]')?.textContent).toBe(
-    "Caveman did not answer: 503",
+    "Ferryman did not answer: 503",
   );
 });

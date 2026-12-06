@@ -71,7 +71,7 @@ const handlersWith = async (
 };
 
 const widget: ProjectRef = {
-  id: "caveman-repo:widget",
+  id: "ferryman-repo:widget",
   path: "/code/widget",
   repository: { host: "github.com", full_name: "acme/widget", web_url: "https://github.com/acme/widget", clone_url: "https://github.com/acme/widget.git" },
 };
@@ -95,11 +95,11 @@ it("github.status names the login's GitHub user, from the login's own token, and
 });
 
 it("github.status without a login says what to do, and one GitHub refuses says so by where it came from", async () => {
-  const none = await handlersWith(() => json({}), { login: Effect.fail("Run `gh auth login` in a terminal, or connect GitHub through Caveman.") });
+  const none = await handlersWith(() => json({}), { login: Effect.fail("Run `gh auth login` in a terminal, or connect GitHub through Ferryman.") });
   expect(await Effect.runPromise(none.handlers["github.status"]({}, ctx))).toEqual({
     login: null,
     source: null,
-    problem: "Run `gh auth login` in a terminal, or connect GitHub through Caveman.",
+    problem: "Run `gh auth login` in a terminal, or connect GitHub through Ferryman.",
   });
   expect(none.requests).toHaveLength(0);
 
@@ -147,18 +147,18 @@ it("github.issues lists the repository's open issues newest first, leaves pull r
 });
 
 it("github.issues answers an empty list with no GitHub remote, no login, a repository GitHub hides, or issues turned off; an unknown project is not_found", async () => {
-  const local: ProjectRef = { id: "caveman-repo:local", path: "/code/local" };
-  const gitlab: ProjectRef = { ...widget, id: "caveman-repo:gitlab", repository: { ...widget.repository!, host: "gitlab.com" } };
+  const local: ProjectRef = { id: "ferryman-repo:local", path: "/code/local" };
+  const gitlab: ProjectRef = { ...widget, id: "ferryman-repo:gitlab", repository: { ...widget.repository!, host: "gitlab.com" } };
   const projects = { [widget.id]: widget, [local.id]: local, [gitlab.id]: gitlab };
 
   const ok = await handlersWith(() => json([{ number: 1, title: "x", created_at: "2026-10-25T00:00:00Z", labels: [] }]), { projects });
   expect(await Effect.runPromise(ok.handlers["github.issues"]({ project_id: local.id }, ctx))).toEqual({ issues: [] });
   expect(await Effect.runPromise(ok.handlers["github.issues"]({ project_id: gitlab.id }, ctx))).toEqual({ issues: [] });
   expect(ok.requests).toHaveLength(0);
-  const missing = await Effect.runPromise(Effect.flip(ok.handlers["github.issues"]({ project_id: "caveman-repo:nope" }, ctx)));
+  const missing = await Effect.runPromise(Effect.flip(ok.handlers["github.issues"]({ project_id: "ferryman-repo:nope" }, ctx)));
   expect(missing).toMatchObject({ reason: "not_found" });
 
-  const noLogin = await handlersWith(() => json([]), { projects, login: Effect.fail("Run `gh auth login` in a terminal, or connect GitHub through Caveman.") });
+  const noLogin = await handlersWith(() => json([]), { projects, login: Effect.fail("Run `gh auth login` in a terminal, or connect GitHub through Ferryman.") });
   expect(await Effect.runPromise(noLogin.handlers["github.issues"]({ project_id: widget.id }, ctx))).toEqual({ issues: [] });
   expect(noLogin.requests).toHaveLength(0);
 
@@ -252,10 +252,10 @@ it("the proxy's own refusals say what a person can do, and GitHub's own statuses
 
   // No answer through Cloud at all (the network, a timeout): said as that, not as GitHub's.
   const down = proxied(() => new Error("fetch failed"));
-  expect(await Effect.runPromise(down.handlers["github.status"]({}, ctx))).toEqual({ login: null, source: "cloud", problem: "Caveman did not answer for GitHub: fetch failed" });
+  expect(await Effect.runPromise(down.handlers["github.status"]({}, ctx))).toEqual({ login: null, source: "cloud", problem: "Ferryman did not answer for GitHub: fetch failed" });
 });
 
-it("github.connect answers Cloud's page; not signed in to Caveman it refuses in a sentence, and Cloud's refusal passes through", async () => {
+it("github.connect answers Cloud's page; not signed in to Ferryman it refuses in a sentence, and Cloud's refusal passes through", async () => {
   const page = "https://cloud.example.com/connect/github?state=abc";
   const signedIn = await handlersWith(() => json({}), { connect: Effect.succeed(page) });
   expect(await Effect.runPromise(signedIn.handlers["github.connect"]({ request_id: "r1" }, ctx))).toEqual({ url: page });
@@ -263,9 +263,9 @@ it("github.connect answers Cloud's page; not signed in to Caveman it refuses in 
 
   const signedOut = await handlersWith(() => json({}));
   const refused = await Effect.runPromise(Effect.flip(signedOut.handlers["github.connect"]({ request_id: "r2" }, ctx)));
-  expect(refused).toMatchObject({ reason: "invalid_state", message: "Sign in to Caveman first: GitHub connects through it." });
+  expect(refused).toMatchObject({ reason: "invalid_state", message: "Sign in to Ferryman first: GitHub connects through it." });
 
-  const cloudSaidNo = new ProtocolError({ reason: "cloud_unauthorized", message: "Sign in to Caveman again" });
+  const cloudSaidNo = new ProtocolError({ reason: "cloud_unauthorized", message: "Sign in to Ferryman again" });
   const failing = await handlersWith(() => json({}), { connect: Effect.fail(cloudSaidNo) });
   expect(await Effect.runPromise(Effect.flip(failing.handlers["github.connect"]({ request_id: "r3" }, ctx)))).toBe(cloudSaidNo);
 });

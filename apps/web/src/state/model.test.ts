@@ -10,7 +10,7 @@ const ws = (id: string, over: Partial<WorkspaceView> = {}): WorkspaceView => ({
   state: "completed",
   asleep: false,
   detail: null,
-  engine: { id: "caveman", label: "Caveman" },
+  engine: { id: "ferryman", label: "Ferryman" },
   computer: { kind: "this_mac", label: "This Mac" },
   parentId: null,
   sessionId: null,
@@ -417,7 +417,7 @@ test("by topic: chats sharing a topic make a group, a lone topic or none stays l
   const folders = foldersForSidebar(projects, [
     ws("pricing-a", { title: "Plans page", topic: "Billing Redesign", updatedAt: "2026-10-15T08:00:00Z" }),
     ws("pricing-b", { title: "Seat math", topic: "Billing Redesign", projectId: "p-site", updatedAt: "2026-10-17T08:00:00Z" }),
-    ws("lone", { title: "Relay drops", topic: "Relay Reliability", updatedAt: "2026-10-16T08:00:00Z" }),
+    ws("lone", { title: "Ferryman drops", topic: "Ferryman Reliability", updatedAt: "2026-10-16T08:00:00Z" }),
     ws("none", { title: "Netflix", updatedAt: "2026-10-14T08:00:00Z" }),
     // A builder stays under its lead, whatever its own topic.
     ws("builder", { title: "Sub", parentId: "pricing-a", topic: "Other" }),
@@ -450,10 +450,10 @@ test("a chat dropped on a loose one starts a group in that chat's place", () => 
 
 test("handing a group to a Chief: a chat on another board and one outside its projects stay, the rest go", () => {
   const folders = foldersForSidebar(projects, [
-    ws("free", { topic: "Relay" }),
-    ws("other", { topic: "Relay" }),
-    ws("away", { topic: "Relay", projectId: "p-site" }),
-    ws("mine", { topic: "Relay" }),
+    ws("free", { topic: "Ferryman" }),
+    ws("other", { topic: "Ferryman" }),
+    ws("away", { topic: "Ferryman", projectId: "p-site" }),
+    ws("mine", { topic: "Ferryman" }),
   ]);
   const group = topicItems(folders, [])[0]!;
   if (group.kind !== "group") throw new Error("no group");

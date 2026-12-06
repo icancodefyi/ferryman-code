@@ -9,9 +9,9 @@ test("a builder that failed because nothing connected runs its agent says the ch
   const cases = [
     ["claude-agent", undefined],
     ["codex", undefined],
-    ["caveman", "openrouter"],
-    ["caveman", "anthropic"],
-    ["caveman", undefined],
+    ["ferryman", "openrouter"],
+    ["ferryman", "anthropic"],
+    ["ferryman", undefined],
   ] as const;
   for (const place of ["cloud", "mac"] as const) {
     for (const [engine, provider] of cases) {

@@ -34,7 +34,7 @@ const pathLike = (value: string): boolean => {
 };
 export const token = (value: unknown): string => (typeof value === "string" && TOKEN.test(value) && !pathLike(value) ? value : "other");
 
-const ENGINES = new Set(["caveman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"]);
+const ENGINES = new Set(["ferryman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"]);
 /** An engine the receiver knows, or an ACP agent by its name; anything else is "other". */
 export const engineToken = (value: unknown): string => {
   const name = token(value);

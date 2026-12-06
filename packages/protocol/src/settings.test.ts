@@ -1118,7 +1118,7 @@ describe("ServerSettings environment icon", () => {
   });
 });
 
-it("drops settings of features Caveman Code does not ship when an old file is read", () => {
+it("drops settings of features Ferryman Code does not ship when an old file is read", () => {
   const settings = Schema.decodeUnknownSync(ServerSettings)({
     deviceHosts: [{ id: "mini", label: "Mac mini", target: "user@mini" }],
     enableDeviceSupport: true,
@@ -1316,9 +1316,9 @@ describe("server model preferences", () => {
 });
 
 describe("default provider instances", () => {
-  it("runs Codex, Claude Agent and the Caveman engine before any configuration, so delegate_task can target them", () => {
+  it("runs Codex, Claude Agent and the Ferryman engine before any configuration, so delegate_task can target them", () => {
     const settings = decodeServerSettings({});
-    for (const id of ["codex", "claudeAgent", "caveman"]) {
+    for (const id of ["codex", "claudeAgent", "ferryman"]) {
       expect(resolveProjectProviderInstanceEnabled(settings, null, ProviderInstanceId.make(id))).toBe(true);
     }
     expect(resolveProjectProviderInstanceEnabled(settings, null, ProviderInstanceId.make("cursor"))).toBe(false);

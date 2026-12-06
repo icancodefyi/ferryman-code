@@ -37,8 +37,8 @@ function startedWords(at: number, now = Date.now()): string {
   return `${d.toLocaleDateString([], { day: "numeric", month: "short" })} at ${time}`;
 }
 
-/** The branch it works on: the one its change is on, else the worktree branch Caveman makes for a chat. */
-const branchOf = (chat: Chat) => chat.moment?.branch ?? `caveman/${chat.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32)}`;
+/** The branch it works on: the one its change is on, else the worktree branch Ferryman makes for a chat. */
+const branchOf = (chat: Chat) => chat.moment?.branch ?? `ferryman/${chat.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32)}`;
 
 export function DetailsSheet({ open, onClose, chatId }: { open: boolean; onClose: () => void; chatId: string | null }) {
   const chat = useChat(chatId);

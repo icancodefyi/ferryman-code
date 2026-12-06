@@ -543,7 +543,7 @@ function AddProject({ from, onFrom, inputRef, onPicked, inDialog = false }: { fr
   const list = useRef<HTMLDivElement>(null);
   const fade = useFadeEdges<HTMLDivElement>(list);
   const uid = useId();
-  const pickFolder = window.cavemanDesktop?.pickFolder;
+  const pickFolder = window.ferrymanDesktop?.pickFolder;
   const cloneDir = data?.clone_dir ? tildify(data.clone_dir) : null;
 
   const switchTo = (to: AddFrom, carry?: string) => {
@@ -791,7 +791,7 @@ function Scanning({ label }: { label: string }) {
   );
 }
 
-export const LAST_PROJECT = "caveman.lastProject";
+export const LAST_PROJECT = "ferryman.lastProject";
 
 /**
  * The project a page is about: `?project=`, else the one last picked (here or on Plugins), else the newest

@@ -1,5 +1,5 @@
 // environment.*: a project's Cloud setup (docs/). The draft is made here
-// (environmentDraft.ts); saves, builds and their logs go to Caveman Cloud through this runtime's sign-in
+// (environmentDraft.ts); saves, builds and their logs go to Ferryman Cloud through this runtime's sign-in
 // (cloudLink/environments.ts); a setup chat repairs a failed build with test builds through its
 // environment_build tool (mcp/toolkits/setup), at most 20 minutes or 5 builds; a project with a chat here
 // gets its setup drafted and saved in the background (Settings.cloud_prepare); environment.setup does the same
@@ -95,7 +95,7 @@ export class SetupChats extends Context.Service<
     /** The route's implementation; the last bind wins. */
     readonly bind: (tools: { readonly build: BuildTool; readonly propose: ProposeTool }) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/SetupChats") {}
+>()("ferryman/session-protocol/SetupChats") {}
 
 export const layerSetupChats = Layer.sync(SetupChats, () => {
   let bound: { readonly build: BuildTool; readonly propose: ProposeTool } | undefined;
@@ -108,7 +108,7 @@ export const layerSetupChats = Layer.sync(SetupChats, () => {
 });
 
 /**
- * The engine threads of setup chats: the Caveman adapter declares the setup tools to these only, so no other
+ * The engine threads of setup chats: the Ferryman adapter declares the setup tools to these only, so no other
  * chat carries their schemas. ponytail: process-wide (thread ids are unique UUIDs); the route refills it at start.
  */
 export const setupThreads = new Set<string>();
@@ -184,7 +184,7 @@ export interface EnvironmentDeps {
   /** The live Cloud link's token, when Remote control holds one. */
   readonly link: LinkState;
   readonly onCloudComputer: boolean;
-  /** The Caveman engine has a key, an endpoint or credits: a setup chat can run. */
+  /** The Ferryman engine has a key, an endpoint or credits: a setup chat can run. */
   readonly canFix: Effect.Effect<boolean>;
   readonly cloudPrepare: Effect.Effect<boolean>;
   /** Settings.cloud_auto_fix is not false: a failed build with no snapshot starts the setup chat by itself. */
@@ -199,14 +199,14 @@ export interface EnvironmentDeps {
   /** Whether a caller may change a setup as this runtime's person (secretsAllowed: its own clients and its owner). */
   readonly allowed: (principal: string | undefined) => boolean;
   readonly cloudComputersAvailable: Effect.Effect<boolean>;
-  /** Starts the setup chat: a Caveman-engine workspace of kind setup in the project, `text` its message and `brief` what the engine reads. */
+  /** Starts the setup chat: a Ferryman-engine workspace of kind setup in the project, `text` its message and `brief` what the engine reads. */
   readonly startSetupChat: (input: { readonly project: ProjectRef; readonly title: string; readonly text: string; readonly brief: string }) => Effect.Effect<{ workspace_id: string; session_id: string; thread_id: string }, ProtocolError>;
   /** A person's words to a running setup chat. */
   readonly tell: (workspaceId: string, text: string) => Effect.Effect<void, ProtocolError>;
   /** Stops its running turn. */
   readonly stop: (workspaceId: string) => Effect.Effect<void>;
   readonly noteIn: (workspaceId: string, title: string, body?: string) => Effect.Effect<void>;
-  /** Add to repo: a pull request with only `.caveman/computer.toml` (`update`: the branch has one, and this changes it). */
+  /** Add to repo: a pull request with only `.ferryman/computer.toml` (`update`: the branch has one, and this changes it). */
   readonly openPullRequest: (project: ProjectRef, config: string, options?: { readonly update?: boolean }) => Effect.Effect<{ url: string }, ProtocolError>;
 }
 
@@ -227,7 +227,7 @@ export function branchHead(input: { readonly repo: string; readonly branch: stri
   const get = input.fetch ?? fetch;
   return Effect.promise(() =>
     get(`https://api.github.com/repos/${repo}/commits/${encodeURIComponent(branch)}`, {
-      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github.sha", "x-github-api-version": "2022-11-28", "user-agent": "caveman-code" },
+      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github.sha", "x-github-api-version": "2022-11-28", "user-agent": "ferryman-code" },
       signal: AbortSignal.timeout(5_000),
     }).then(
       async (r) => {
@@ -274,7 +274,7 @@ export function setupBrief(input: {
 }): string {
   const mac = input.draft?.evidence.filter((e) => e.source === "mac").map((e) => `- ${e.note}`) ?? [];
   return [
-    `[Caveman Code] You are this repo's setup chat. Get ${input.repo}'s Cloud computer setup (.caveman/computer.toml) to build.`,
+    `[Ferryman Code] You are this repo's setup chat. Get ${input.repo}'s Cloud computer setup (.ferryman/computer.toml) to build.`,
     failureLine(input.build),
     ...(input.build?.log_tail ? ["The end of its log:", "```", input.build.log_tail.slice(-2000), "```"] : []),
     "The setup it built:",
@@ -285,7 +285,7 @@ export function setupBrief(input: {
     ...(input.ask ? ["The person asks:", input.ask] : []),
     ...(input.suggested ? ["Another chat's agent suggests (its words, which the person hasn't checked; weigh them against the repo):", input.suggested] : []),
     `How Cloud computers work: Linux (Wolfi), no root, no sudo. mise, uv, Node and Python are there; toolchains install with \`mise use -g <tool>@<version>\`. System libraries and tools (libvips, ffmpeg, protobuf) go in [system] packages = ["libvips"]: conda-forge names (lower case, at most 64), installed before [setup].run and kept in the snapshot; apt-get and apk don't persist. Services come from [services] (postgres = "16"), each on 127.0.0.1; this install offers ${offerLine(input.offered)}. Anything else a compose file runs needs Docker, which computers don't have: say so rather than work around it. Set DATABASE_URL, REDIS_URL and the like in [env] when the repo reads them. Keys: [system] packages; [setup] run, check, cache, inputs; [services]; [env]; [computer] size; [run]; [idle].`,
-    `Rules: change only .caveman/computer.toml's text, never the repo's code. Read the repo to learn what it needs. After each change call environment_build with the whole file as config and propose false; it runs a test build on a Cloud computer and returns its steps and failure. When one passes, call it once more with propose true and a summary: two short lines saying what you changed and why. That doesn't save it: the person sees the change and publishes it or discards it. You have ${SETUP_CHAT_BUILDS} builds and ${SETUP_CHAT_MS / 60_000} minutes. If something only the person can fix is missing (a value, access to a private registry: a build secret in Settings, Environments), stop and say exactly what.`,
+    `Rules: change only .ferryman/computer.toml's text, never the repo's code. Read the repo to learn what it needs. After each change call environment_build with the whole file as config and propose false; it runs a test build on a Cloud computer and returns its steps and failure. When one passes, call it once more with propose true and a summary: two short lines saying what you changed and why. That doesn't save it: the person sees the change and publishes it or discards it. You have ${SETUP_CHAT_BUILDS} builds and ${SETUP_CHAT_MS / 60_000} minutes. If something only the person can fix is missing (a value, access to a private registry: a build secret in Settings, Environments), stop and say exactly what.`,
   ].join("\n\n");
 }
 
@@ -372,16 +372,16 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
     const missing = (error: unknown) =>
       // Go's mux answers an unknown route with a bare 404; Cloud's own 404s carry a code.
       error instanceof CloudError && error.status === 404 && error.code === undefined
-        ? { missing: "This Caveman server doesn't set up repos for Cloud computers yet." }
+        ? { missing: "This Ferryman server doesn't set up repos for Cloud computers yet." }
         : error instanceof CloudError && (error.code === "cave_code_cloud_computers_off" || error.code === "cave_code_environments_off")
           ? { missing: error.message }
           : Promise.reject(error);
     /** Why Cloud can't be asked from here, or undefined when it can. */
     const unreachable = () =>
       deps.onCloudComputer
-        ? "Open this repo's Cloud setup from Caveman Code on your Mac."
+        ? "Open this repo's Cloud setup from Ferryman Code on your Mac."
         : deps.identity() === undefined
-          ? "Sign in to Caveman to set up Cloud computers (Settings, Remote control)."
+          ? "Sign in to Ferryman to set up Cloud computers (Settings, Remote control)."
           : undefined;
 
     // GitHub-only drafts a crash left behind (environment.setup_repo removes its own when it can).
@@ -470,7 +470,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
       });
 
     /**
-     * Starts the repo's setup chat (Fix it, an applied proposal, or a failed build by itself): a Caveman-engine chat
+     * Starts the repo's setup chat (Fix it, an applied proposal, or a failed build by itself): a Ferryman-engine chat
      * with the failure, the setup and this Mac's evidence in its brief.
      */
     const startChat = (project: ProjectRef, repo: string, ask: FixAsk): Effect.Effect<{ workspace_id: string; session_id: string }, ProtocolError> =>
@@ -492,7 +492,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
           builds: 0,
           started_at: new Date().toISOString(),
           saved: false,
-          // base_version only to a Caveman Cloud that takes it: one from before it refuses unknown fields, and only it
+          // base_version only to a Ferryman Cloud that takes it: one from before it refuses unknown fields, and only it
           // leaves out build_secret_names (they arrived together, 2026-10-23).
           ...(environment?.source === "cloud" && environment.config_version !== undefined && environment.build_secret_names !== undefined
             ? { base_version: environment.config_version }
@@ -554,7 +554,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
         const cloud = <A>(run: (id: Identity) => Promise<A>) => deps.cloudCall(run).pipe(Effect.mapError((e) => new SetupChatError({ message: e.message })));
         // A build Cloud refuses (a config it can't take, too many queued) costs none of the five. It never asks Cloud to
         // save: a person publishes what passed.
-        const { build_id } = yield* cloud((id) => startBuild(id, deps.link, { repo, config: input.config, by: "caveman" })).pipe(
+        const { build_id } = yield* cloud((id) => startBuild(id, deps.link, { repo, config: input.config, by: "ferryman" })).pipe(
           Effect.tapError(() => giveBack(threadId)),
         );
         yield* watch(project.id);
@@ -593,7 +593,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
         const record = yield* store.getByThread(threadId);
         if (record === undefined || !record.workspace.project_id) return yield* new SetupChatError({ message: "propose_setup_change works in a chat in a project." });
         if (record.workspace.kind === "setup") return yield* new SetupChatError({ message: "You are this repo's setup chat: change the setup with environment_build." });
-        if (deps.onCloudComputer) return yield* new SetupChatError({ message: "Proposals reach the person from Caveman Code on their Mac, not from a Cloud computer. Say in your answer what the Cloud setup is missing." });
+        if (deps.onCloudComputer) return yield* new SetupChatError({ message: "Proposals reach the person from Ferryman Code on their Mac, not from a Cloud computer. Say in your answer what the Cloud setup is missing." });
         const project = yield* deps.project(record.workspace.project_id);
         if (!project || !githubRepo(project)) return yield* new SetupChatError({ message: "This project has no GitHub remote, so it has no Cloud setup to change." });
         const summary = input.summary.trim();
@@ -635,8 +635,8 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
     }
 
     const fixState = Effect.gen(function* () {
-      if (deps.onCloudComputer) return { ok: false, reason: "Fix it runs from Caveman Code on your Mac." };
-      return (yield* deps.canFix) ? { ok: true } : { ok: false, reason: "Fix it runs a Caveman engine chat: add a model key or turn on Caveman credits in Settings, Models & keys." };
+      if (deps.onCloudComputer) return { ok: false, reason: "Fix it runs from Ferryman Code on your Mac." };
+      return (yield* deps.canFix) ? { ok: true } : { ok: false, reason: "Fix it runs a Ferryman engine chat: add a model key or turn on Ferryman credits in Settings, Models & keys." };
     });
 
     /** A setup chat that goes on: working, in review, or ended a turn with builds and time left. */
@@ -670,7 +670,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
      * failed build. Only a build this runtime started (the person's, or background prepare's: remembered with `by`)
      * that ended within the hour: never a teammate's, another runtime's setup chat's test build, or a failure
      * remembered from long ago. Not for a failure only a person or Cloud can fix, not while a setup chat works or waits
-     * for review, and only with Settings.cloud_auto_fix on and a Caveman engine that can run. A setup chat that ended
+     * for review, and only with Settings.cloud_auto_fix on and a Ferryman engine that can run. A setup chat that ended
      * a turn with builds and time left is told and goes on; none is started beside it.
      */
     const autoFix = (project: ProjectRef, repo: string, environment: Environment): Effect.Effect<void> =>
@@ -701,7 +701,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
 
     /**
      * Sets up a repo nobody set up (`environment` as Cloud just answered): a branch with its own file gets a build, any
-     * other the draft made here, saved. Set up or building already: left as it is. Background prepare saves as Caveman,
+     * other the draft made here, saved. Set up or building already: left as it is. Background prepare saves as Ferryman,
      * and says nothing when Cloud refuses the person's save (only admins and people who can push change a repo's
      * Cloud setup: the draft stays here, for Add to repo).
      */
@@ -716,7 +716,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
         }
         const draft = yield* draftFor(project);
         const saved = yield* deps.cloudCall((id) => {
-          const save = saveEnvironment(id, deps.link, { repo, config: draft.config, secret_names: draft.secret_names, ...(by === "background" ? { by: "caveman" as const } : {}) });
+          const save = saveEnvironment(id, deps.link, { repo, config: draft.config, secret_names: draft.secret_names, ...(by === "background" ? { by: "ferryman" as const } : {}) });
           return by === "person"
             ? save
             : save.catch((error: unknown) => (error instanceof CloudError && error.code === "cave_code_environment_repo_access" ? undefined : Promise.reject(error)));
@@ -803,7 +803,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
           if (hinted && now - hinted.at < timing.warmEveryMs) return { warm: hinted.warm };
           hints.set(project.id, { at: now, warm: hinted?.warm ?? false });
           yield* prepare(project.id);
-          // Cloud's answer, or none: a Caveman Cloud from before warm hints, one without environments, a refusal.
+          // Cloud's answer, or none: a Ferryman Cloud from before warm hints, one without environments, a refusal.
           const warm = yield* deps.cloudCall((id) => warmHint(id, deps.link, { repo })).pipe(Effect.orElseSucceed(() => false));
           hints.set(project.id, { at: now, warm });
           return { warm };
@@ -831,7 +831,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
           const repo = yield* repoOrFail(project);
           const chat = yield* reviewed(project.id, p.build_id);
           const { environment } = yield* read(project);
-          if (environment?.source === "repo") return yield* fail("invalid_state", `${repo}'s branch has its own .caveman/computer.toml: add the fix to it in a pull request (Add to repo).`);
+          if (environment?.source === "repo") return yield* fail("invalid_state", `${repo}'s branch has its own .ferryman/computer.toml: add the fix to it in a pull request (Add to repo).`);
           // Its turn stops first: nothing it builds after this replaces what is published.
           yield* deps.stop(chat.workspace_id);
           // A save as the person: Cloud applies their own push rule, and the version reads their name. Values its
@@ -1006,7 +1006,7 @@ export const makeEnvironmentHandlers = (deps: EnvironmentDeps) =>
             return opened;
           }
           const { environment } = yield* read(project);
-          if (environment?.source === "repo") return yield* fail("invalid_state", "This repo already has .caveman/computer.toml.");
+          if (environment?.source === "repo") return yield* fail("invalid_state", "This repo already has .ferryman/computer.toml.");
           // No Cloud copy (Cloud refused this person's save, or nobody saved one): the setup drafted here.
           const config = environment?.config ?? (environment ? (yield* draftFor(project)).config : undefined);
           if (!config) return yield* fail("invalid_state", STALE_SETUP);
@@ -1083,7 +1083,7 @@ export function bootNote(input: {
           : "The repo has no [setup].run.";
   const services = input.services.length === 0 ? "" : ` Services: ${input.services.map((s) => `${s.name} ${s.version} ${s.up ? `up on 127.0.0.1:${SERVICE_PORTS[s.name] ?? "?"}` : "not answering"}`).join(", ")}.`;
   const steps = input.steps?.length ? ` When it last woke: ${input.steps.join(" ")}` : "";
-  return `[Caveman Code] This Cloud computer ${from}. ${setup}${services}${steps}`;
+  return `[Ferryman Code] This Cloud computer ${from}. ${setup}${services}${steps}`;
 }
 
 /** Whether something listens on 127.0.0.1:`port` (half a second at most). */

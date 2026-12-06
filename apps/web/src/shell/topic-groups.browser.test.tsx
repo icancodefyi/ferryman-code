@@ -85,18 +85,18 @@ test("a group's emoji is picked for the whole group", async () => {
     "/new",
     runtimeFixture({
       workspaces: [
-        workspace("ws-1", { title: "Relay drops", status: "working", topic: "Relay" }),
-        workspace("ws-2", { title: "Relay retries", status: "working", topic: "Relay" }),
+        workspace("ws-1", { title: "Ferryman drops", status: "working", topic: "Ferryman" }),
+        workspace("ws-2", { title: "Ferryman retries", status: "working", topic: "Ferryman" }),
       ],
     }),
   );
   await byTopic();
-  await userEvent.click(sidebar().getByRole("button", { name: "Pick an emoji for Relay" }));
+  await userEvent.click(sidebar().getByRole("button", { name: "Pick an emoji for Ferryman" }));
   await userEvent.click(page.getByRole("button", { name: "🚀" }));
   await expect
     .poll(() => [peer.workspace("ws-1").topic_icon, peer.workspace("ws-2").topic_icon])
     .toEqual(["🚀", "🚀"]);
-  await expect.element(sidebar().getByRole("button", { name: /Relay's emoji, 🚀/ })).toBeVisible();
+  await expect.element(sidebar().getByRole("button", { name: /Ferryman's emoji, 🚀/ })).toBeVisible();
 });
 
 test("× closes a group whose chat has a finished agent under it, marking the agent done too", async () => {
@@ -231,7 +231,7 @@ test("a pinned group renamed stays pinned and open under its new name", async ()
   await expect.element(list.getByRole("button", { name: "Pricing Pinned" })).toBeVisible();
   // Pinned under both names while its chats moved; once they all have, under the new one alone.
   await expect
-    .poll(() => JSON.parse(localStorage.getItem("caveman.topicMarks") ?? "{}"))
+    .poll(() => JSON.parse(localStorage.getItem("ferryman.topicMarks") ?? "{}"))
     .toMatchObject({ pinned: ["Pricing"] });
 });
 
@@ -278,6 +278,6 @@ test("a rename that moves only some of a pinned group's chats keeps the pin on b
   // The two that moved are a pinned group under the new name; the old name, with the one that stayed, keeps its pin.
   await expect.element(list.getByRole("button", { name: "Pricing Pinned" })).toBeVisible();
   await expect
-    .poll(() => JSON.parse(localStorage.getItem("caveman.topicMarks") ?? "{}").pinned)
+    .poll(() => JSON.parse(localStorage.getItem("ferryman.topicMarks") ?? "{}").pinned)
     .toEqual(expect.arrayContaining(["Billing Redesign", "Pricing"]));
 });

@@ -500,7 +500,7 @@ function Foot({
         <Button
           label={narrow ? ASK_SHORT : BUTTON.ask}
           accessibilityLabel={BUTTON.ask}
-          icon={<PixelIcon name="engine-caveman" size={16} />}
+          icon={<PixelIcon name="engine-ferryman" size={16} />}
           stretch
           onPress={onAsk}
         />

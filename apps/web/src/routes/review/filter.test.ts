@@ -25,7 +25,7 @@ const pr = (over: Partial<PrSummary>): PrSummary => ({
 const prs = [
   pr({ number: 1, title: "Fix the merge gate", head_branch: "fix/merge-gate", review_requested: true, checks: "failing", author: { login: "dana" }, updated_at: "2026-10-19T03:00:00Z", additions: 10, deletions: 2 }),
   pr({ number: 2, title: "Review guide writer", head_branch: "feat/guide", mine: true, checks: "passing", review: "approved", author: { login: "me" }, labels: [{ name: "docs" }], updated_at: "2026-10-19T02:00:00Z", additions: 300, deletions: 40 }),
-  pr({ number: 3, title: "Draft: plugin filter bar", head_branch: "caveman/filter", state: "draft", workspace_id: "w1", author: { login: "dana" }, repo: "o/other", updated_at: "2026-10-19T01:00:00Z", created_at: "2026-10-19T01:00:00Z" }),
+  pr({ number: 3, title: "Draft: plugin filter bar", head_branch: "ferryman/filter", state: "draft", workspace_id: "w1", author: { login: "dana" }, repo: "o/other", updated_at: "2026-10-19T01:00:00Z", created_at: "2026-10-19T01:00:00Z" }),
 ];
 const none: Filters = { query: "", picked: {}, sort: "updated" };
 const ids = (f: Partial<Filters>) => filterPrs(prs, { ...none, ...f }).map((s) => s.pr.number);

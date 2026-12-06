@@ -81,7 +81,7 @@ beforeAll(async () => {
       res.end('{"ok":true}');
     });
   });
-  // As real upstreams idle (caveman-proxy 2 min): Node's 5 s default equals the scrub's free-socket timeout, so a
+  // As real upstreams idle (ferryman-proxy 2 min): Node's 5 s default equals the scrub's free-socket timeout, so a
   // request after a slow test (the PEM key's) could go out on a socket the stub is closing.
   upstream.keepAliveTimeout = 60_000;
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
@@ -222,11 +222,11 @@ describe("egress scrub proxy", () => {
       expect((await send(CODEX_VIA_PROXY, { authorization: "Bearer sk-key" })).status).toBe(200);
       expect((await send(OPENAI_VIA_PROXY, { "chatgpt-account-id": "acct-1" })).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers["x-cave-agent"]])).toEqual([
-        ["/codex-proxy/chatgpt/responses", "caveman-code-codex"],
+        ["/codex-proxy/chatgpt/responses", "ferryman-code-codex"],
         // The slug is in the path there: nothing added.
-        ["/codex-proxy/w/caveman-code-codex/v1/responses", undefined],
+        ["/codex-proxy/w/ferryman-code-codex/v1/responses", undefined],
         // OpenCode's OpenAI traffic: the proxy that compresses only what carries caveman_retrieve.
-        ["/app-proxy/chatgpt/responses", "caveman-code-codex"],
+        ["/app-proxy/chatgpt/responses", "ferryman-code-codex"],
       ]);
       expect(captured.every((c) => c.headers["x-cave-session"] === "thread-1" && c.headers["x-cave-probe"] === "kept")).toBe(true);
     } finally {
@@ -282,9 +282,9 @@ describe("egress scrub proxy", () => {
       // A key that is not the stand-in passes through untouched.
       expect((await send(ANTHROPIC_VIA_PROXY, "sk-ant-own-key")).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers["x-api-key"]])).toEqual([
-        ["/app-proxy/w/caveman-code-claude/v1/messages", ("sk-" + "ant-vault-canary")],
+        ["/app-proxy/w/ferryman-code-claude/v1/messages", ("sk-" + "ant-vault-canary")],
         ["/base/v1/messages", VAULT_KEY_STAND_IN],
-        ["/app-proxy/w/caveman-code-claude/v1/messages", "sk-ant-own-key"],
+        ["/app-proxy/w/ferryman-code-claude/v1/messages", "sk-ant-own-key"],
       ]);
     } finally {
       app.mockRestore();
@@ -308,9 +308,9 @@ describe("egress scrub proxy", () => {
       expect((await send(upstreamUrl, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
       expect((await send(CODEX_VIA_PROXY, VAULT_KEY_STAND_IN)).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers.authorization])).toEqual([
-        ["/codex-proxy/w/caveman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
+        ["/codex-proxy/w/ferryman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
         ["/base/responses", `Bearer ${CODEX_VAULT_KEY_STAND_IN}`],
-        ["/codex-proxy/w/caveman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
+        ["/codex-proxy/w/ferryman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
       ]);
     } finally {
       codex.mockRestore();
@@ -335,9 +335,9 @@ describe("egress scrub proxy", () => {
       // The app proxy's Claude route is not OpenAI's.
       expect((await send(ANTHROPIC_VIA_PROXY, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers.authorization])).toEqual([
-        ["/app-proxy/w/caveman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
-        ["/app-proxy/w/caveman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
-        ["/app-proxy/w/caveman-code-claude/responses", `Bearer ${CODEX_VAULT_KEY_STAND_IN}`],
+        ["/app-proxy/w/ferryman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
+        ["/app-proxy/w/ferryman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
+        ["/app-proxy/w/ferryman-code-claude/responses", `Bearer ${CODEX_VAULT_KEY_STAND_IN}`],
       ]);
     } finally {
       app.mockRestore();

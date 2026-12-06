@@ -44,7 +44,7 @@ import { CHIEF_TEMPLATES, freeName, type ChiefTemplate } from "./chief-templates
 import { iconButton } from "./sidebar-style.ts";
 import { useTabNav, wantsNewTab } from "./tab-nav.ts";
 
-const FOLDED_KEY = "caveman.sidebarChiefsFolded";
+const FOLDED_KEY = "ferryman.sidebarChiefsFolded";
 const NO_CHATS: ReadonlyArray<WorkspaceView> = [];
 
 /**
@@ -534,7 +534,7 @@ export function ChiefMenuItems({
           <span className="min-w-0">
             <span className="block truncate">Call {chief.name}</span>
             <span className="block text-[12px] text-muted-foreground">
-              Calls need Caveman credits or a {voice.engine_label} key
+              Calls need Ferryman credits or a {voice.engine_label} key
             </span>
           </span>
         </DropdownMenuItem>

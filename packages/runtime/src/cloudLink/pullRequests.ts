@@ -1,6 +1,6 @@
 // A Cloud computer's pull requests (DESIGN 2026-10-21 S9, CONTRACT §3/§4). Nothing on a computer holds a GitHub
 // credential: the tools container has no login, and git reaches GitHub only through Cloud's git proxy, which takes
-// pushes to caveman/* branches. So the runtime asks Cloud, with the computer's own link identity (never a
+// pushes to ferryman/* branches. So the runtime asks Cloud, with the computer's own link identity (never a
 // person's), and Cloud acts as the repository's GitHub App after checking that the chat's person has push access:
 // open (or update) a pull request, read one to start a chat on it, move a pull request's own branch to what the
 // chat pushed, and say which pull request a branch has, for the sidebar's pill.
@@ -13,7 +13,7 @@ import type { LinkState } from "./index.ts";
 const STATES = new Set<PullRequest["state"]>(["open", "draft", "merged", "closed"]);
 
 /**
- * Cloud's word for a branch's checks on its head commit (Caveman Cloud `BranchPullRequest.checks`: what the App's
+ * Cloud's word for a branch's checks on its head commit (Ferryman Cloud `BranchPullRequest.checks`: what the App's
  * check deliveries, or its own read of the head's check suites, add up to) as the protocol says it. "none" and
  * anything else say nothing: the pill shows no checks, as on a Mac before the first sync.
  */
@@ -41,7 +41,7 @@ export interface OpenPullRequest {
   readonly session_id: string;
   /** `owner/name`; Cloud checks it is the bound repository of the session's workspace on this computer. */
   readonly repo: string;
-  /** A `caveman/*` branch already pushed through the git proxy. */
+  /** A `ferryman/*` branch already pushed through the git proxy. */
   readonly head: string;
   readonly base: string;
   readonly sha: string;
@@ -56,7 +56,7 @@ export interface OpenPullRequest {
 export async function openPullRequest(identity: Identity, state: LinkState, input: OpenPullRequest, fetchImpl?: typeof fetch): Promise<PullRequest> {
   const answer = await call<unknown>(identity, state, "POST", "pull-requests", input, fetchImpl);
   const pr = pullRequestFrom(answer, input.draft);
-  if (pr === undefined) throw new Error("Caveman opened the pull request but did not say which");
+  if (pr === undefined) throw new Error("Ferryman opened the pull request but did not say which");
   return pr;
 }
 
@@ -87,7 +87,7 @@ export interface PullRequestInfo {
 export async function pullRequestInfo(identity: Identity, state: LinkState, input: { readonly session_id: string; readonly number: number }, fetchImpl?: typeof fetch): Promise<PullRequestInfo> {
   const a = await call<Partial<PullRequestInfo> | undefined>(identity, state, "POST", "pull-request-info", input, fetchImpl);
   const text = (value: unknown) => (typeof value === "string" ? value : "");
-  if (a === undefined || typeof a.number !== "number" || text(a.head_sha) === "" || text(a.base) === "") throw new Error(`Caveman could not read pull request #${input.number}`);
+  if (a === undefined || typeof a.number !== "number" || text(a.head_sha) === "" || text(a.base) === "") throw new Error(`Ferryman could not read pull request #${input.number}`);
   return {
     number: a.number,
     title: text(a.title),
@@ -104,7 +104,7 @@ export async function pullRequestInfo(identity: Identity, state: LinkState, inpu
 
 /**
  * `POST /code/runtime/pull-requests/{n}/update-head`: Cloud fast-forwards the pull request's own branch to `sha`,
- * which the chat pushed as its caveman/pr-N-* branch, only from `expected_head_sha`.
+ * which the chat pushed as its ferryman/pr-N-* branch, only from `expected_head_sha`.
  */
 export const updatePullRequestHead = (
   identity: Identity,

@@ -26,7 +26,7 @@ export type ProviderOrchestrationAdapterInfrastructure =
  */
 export const layer = Layer.mergeAll(
   // Claude Agent and Codex model traffic goes through the project-secrets egress
-  // scrub; its EgressRoute stays in the output for the in-process Caveman engine.
+  // scrub; its EgressRoute stays in the output for the in-process Ferryman engine.
   EngineEgress.layerEngines,
   CursorAgentSdk.layer.pipe(Layer.provideMerge(CursorSdk.layer)),
   CursorKeychain.layer,

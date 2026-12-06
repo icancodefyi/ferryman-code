@@ -3,7 +3,7 @@
 // bundle. The tour never runs on its own: only the person asks (Show me around in the first run, Help > Show the Tour,
 // the shortcut sheet's link). docs/ "Tour".
 
-export const PENDING_KEY = "caveman.tourPending";
+export const PENDING_KEY = "ferryman.tourPending";
 
 export const START_EVENT = "caveman:tour";
 export const END_EVENT = "caveman:tour-end";

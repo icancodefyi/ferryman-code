@@ -1,19 +1,19 @@
-Caveman Code is organized as a pnpm monorepo with clients under `apps/` and shared runtime packages under `packages/`.
+Ferryman Code is organized as a pnpm monorepo with clients under `apps/` and shared runtime packages under `packages/`.
 
 ```text
 apps/desktop (Electron)  ─┐
-apps/cli (caveman-code)  ─┼──► packages/runtime (daemon, worktrees, MCP, sync)
+apps/cli (ferryman-code)  ─┼──► packages/runtime (daemon, worktrees, MCP, sync)
 apps/web (Vite SPA)      ─┤          │
-apps/mobile (Expo)       ─┘          ├──► packages/provider-caveman ──► @caveman-ai/harness (v4)
+apps/mobile (Expo)       ─┘          ├──► packages/provider-ferryman ──► @caveman-ai/harness (v4)
                                      ├──► packages/provider-acp / codex / cursor / pi
-                                     └──► Caveman Cloud Relay (/v1/code/*)
+                                     └──► Ferryman Cloud Ferryman (/v1/code/*)
 ```
 
-`packages/provider-caveman` depends directly on the open-source `@caveman-ai/harness` package rather than vendoring private tarballs.
+`packages/provider-ferryman` depends directly on the open-source `@caveman-ai/harness` package rather than vendoring private tarballs.
 
 ## Open-source foundations
 
-Caveman Code builds gratefully on several open-source projects:
+Ferryman Code builds gratefully on several open-source projects:
 
 - **[T3 Code](https://github.com/pingdotgg/t3code)** (MIT) — desktop shell, protocol and runtime foundations, provider adapters, source-control integrations, and browser test patterns.
 - **[MonoCode](https://github.com/hardbeat920/monocode)** (MIT) — streaming word-reveal, live run window, quote selection, and diff polish.

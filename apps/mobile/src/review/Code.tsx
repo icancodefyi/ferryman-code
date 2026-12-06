@@ -10,7 +10,7 @@
 // own; and it breaks after a dot, a comma or a bracket rather than inside a name. With Wrap off (the guide's ···) the
 // numbers stay put and only the code scrolls sideways, a run at a time, so a note or a thread between runs keeps the
 // full width. A long block folds to its first lines with "N more lines". A note sits under the line it explains, on
-// the popover's surface with the caveman; a review thread under its line on the card grey with the person's mark.
+// the popover's surface with the ferryman; a review thread under its line on the card grey with the person's mark.
 //
 // Holding a line asks what to do with it (ask about it, ask for a change there). A line or a thread the guide sends
 // you to unfolds if it must, says where it is so the page can bring it into view, and lights for a moment.
@@ -112,7 +112,7 @@ function useFind(found: boolean, nonce: number) {
 /**
  * A review thread under its line (ThreadCard): each comment with its author's mark, login and age, then Reply and
  * Resolve. It is a person talking, not the guide, so it sits on the card grey with an avatar where a note has the
- * caveman. A resolved thread folds to one line that opens it.
+ * ferryman. A resolved thread folds to one line that opens it.
  */
 function ThreadCard({ thread, threads }: { thread: PrThread; threads: Threads }) {
   const { c, t } = useTheme();
@@ -246,13 +246,13 @@ function RowText({ text, language, marks, kind, from, wrap }: { text: string; la
   );
 }
 
-/** A note under its line: the caveman, what it is, and why, on the popover's surface. */
+/** A note under its line: the ferryman, what it is, and why, on the popover's surface. */
 function NoteCallout({ note }: { note: Note }) {
   const { c, t } = useTheme();
   return (
     <View style={{ flexDirection: "row", gap: 10, marginLeft: 12, marginRight: 12, marginVertical: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: c.popover, borderWidth: 1, borderColor: c.edge }}>
       <View style={{ paddingTop: 2 }}>
-        <PixelIcon name="engine-caveman" size={16} />
+        <PixelIcon name="engine-ferryman" size={16} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[t.label, { fontSize: 14, lineHeight: 19, fontWeight: "600" }]}>{note.title}</Text>

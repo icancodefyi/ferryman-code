@@ -65,8 +65,8 @@ test("Ask waits for a computer it woke to come online in Cloud's list, hearing t
 test("the chat on a Cloud computer names the repository by URL and the pull request, on an engine the computer runs", () => {
   const params = prChatParams({ pr: { repo: "acme/widgets", number: 7 }, engine: "claude-agent", title: "Ask: why", task: "Pull request #7 …", requestId: "r1" });
   expect(params).toEqual({ request_id: "r1", repo: { url: "https://github.com/acme/widgets" }, engine: "claude-agent", title: "Ask: why", task: { text: "Pull request #7 …" }, pull_request: { number: 7 } });
-  // An engine no Cloud computer runs: the Caveman engine there.
-  expect(prChatParams({ pr: { repo: "acme/widgets", number: 7 }, engine: "cursor", title: "t", task: "x", requestId: "r2" }).engine).toBe("caveman");
+  // An engine no Cloud computer runs: the Ferryman engine there.
+  expect(prChatParams({ pr: { repo: "acme/widgets", number: 7 }, engine: "cursor", title: "t", task: "x", requestId: "r2" }).engine).toBe("ferryman");
 });
 
 test("on a new Cloud computer, what the Cloud page starts carries the pull request", () => {

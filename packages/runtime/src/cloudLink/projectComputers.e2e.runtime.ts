@@ -1,6 +1,6 @@
 // Test-only: one Cloud computer's runtime process for projectComputers.e2e.test.ts. The real runtime with the real
 // Claude Agent adapter on the stand-in CLI (scripts/smoke-claude.mjs: no model, no network), started the way the
-// computers service starts one: CAVEMAN_CLOUD_LINK_DIR holds its enrolled identity and CAVEMAN_WORKSPACE_ROOT is its
+// computers service starts one: FERRYMAN_CLOUD_LINK_DIR holds its enrolled identity and FERRYMAN_WORKSPACE_ROOT is its
 // checkout. Writes {url, token, stateDir, worktreesDir, control} to PC_OUT once it serves, and runs until killed.
 //
 // `control` is a loopback endpoint for the test alone, behind a bearer of its own (PC_CONTROL_TOKEN): what a lead's

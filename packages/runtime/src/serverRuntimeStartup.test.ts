@@ -195,10 +195,10 @@ it.effect("automatic pull only updates enabled, behind, clean default-branch che
     ).pipe(Effect.provideService(GitVcsDriver.GitVcsDriver, git));
     assert.deepStrictEqual(pulled, ["/inherited"]);
 
-    // Ours: a Caveman Code project is never pulled, even with pulling on everywhere.
+    // Ours: a Ferryman Code project is never pulled, even with pulling on everywhere.
     pulled.length = 0;
     yield* ServerRuntimeStartup.autoPullProjects(
-      [{ id: projectIdFor("/caveman"), workspaceRoot: "/caveman" } as never],
+      [{ id: projectIdFor("/ferryman"), workspaceRoot: "/ferryman" } as never],
       { ...DEFAULT_SERVER_SETTINGS, defaultAutoPull: true },
     ).pipe(Effect.provideService(GitVcsDriver.GitVcsDriver, git));
     assert.deepStrictEqual(pulled, []);

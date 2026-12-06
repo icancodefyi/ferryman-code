@@ -1,5 +1,5 @@
-// The strip on a chat's box once the chat wrote an agent file (`.caveman/agents/*.md`) and its turn is over: publish it
-// to Caveman Cloud, as the chat's copy has it (by its absolute path), or not now. It shows only where this runtime
+// The strip on a chat's box once the chat wrote an agent file (`.ferryman/agents/*.md`) and its turn is over: publish it
+// to Ferryman Cloud, as the chat's copy has it (by its absolute path), or not now. It shows only where this runtime
 // reaches Cloud; a dismissal holds for that chat and file. Publishing is the Agents page's Publish (agent.publish).
 import { Button } from "@ferryman/ui/components/button";
 import { Icon, LinkSquare02Icon, CloudIcon } from "@ferryman/ui/icons/huge";
@@ -9,7 +9,7 @@ import { openExternal } from "../../panels/browser/BrowserBar.tsx";
 import { HOSTED_CLOUD } from "../../state/cloud.ts";
 import { requestId, useRuntimeSelector } from "../../state/runtime.tsx";
 
-const KEY = "caveman.publish-offer.dismissed";
+const KEY = "ferryman.publish-offer.dismissed";
 const dismissedKey = (workspaceId: string, path: string) => `${workspaceId}\n${path}`;
 
 function readDismissed(): Set<string> {

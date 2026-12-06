@@ -1,6 +1,6 @@
-"""Builds resources/icon.{svg,png,icns,ico} for Relay: two hand-off arrows, white and grey, on the dark macOS plate
+"""Builds resources/icon.{svg,png,icns,ico} for Ferryman: two hand-off arrows, white and grey, on the dark macOS plate
 (1024 canvas, 824 square inset 100 with ~185 radius corners, #1f1f21 to #121213 gradient, soft shadow).
-Needs python3 with Pillow, and macOS iconutil for the .icns. Replaces Caveman's flame (make-icon.py)."""
+Needs python3 with Pillow, and macOS iconutil for the .icns. Replaces Ferryman's flame (make-icon.py)."""
 import os, shutil, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFilter
 

@@ -26,7 +26,7 @@ export interface Choice {
   label: string;
   /** What activity.ts does with it in place: "deny:<chat>", "mute", "end". */
   target?: string;
-  /** Or the link that opens the app and answers there, behind Undo: caveman://chat/<id>?answer=allow|<option>. */
+  /** Or the link that opens the app and answers there, behind Undo: ferryman://chat/<id>?answer=allow|<option>. */
   open?: string;
   /** An SF Symbol beside the label. */
   icon?: string;
@@ -36,9 +36,9 @@ export interface Choice {
 
 export interface Glance {
   mood: Mood;
-  /** Who it is about: a Chief's name, "Voice chat", or "Caveman" for chats of your own. */
+  /** Who it is about: a Chief's name, "Voice chat", or "Ferryman" for chats of your own. */
   who: string;
-  /** That Chief's id, for its face: the home Chief's (the caveman) for chats of your own and for all done. */
+  /** That Chief's id, for its face: the home Chief's (the ferryman) for chats of your own and for all done. */
   chief: string;
   /** The face's picture, a file in the App Group (system/faces.ts); empty draws the flame. */
   face: string;
@@ -69,12 +69,12 @@ export interface Glance {
   rows: GlanceRow[];
 }
 
-export const chatLink = (id: string) => `caveman://chat/${encodeURIComponent(id)}`;
-export const chiefLink = (id: string) => `caveman://chief/${encodeURIComponent(id)}`;
+export const chatLink = (id: string) => `ferryman://chat/${encodeURIComponent(id)}`;
+export const chiefLink = (id: string) => `ferryman://chief/${encodeURIComponent(id)}`;
 /** Opens a chat and answers its ask there: "allow", or a question's option by its index (activity.ts answerFrom). */
 export const answerLink = (id: string, answer: string) => `${chatLink(id)}?answer=${encodeURIComponent(answer)}`;
 
-const nameOf = (chief: string | null) => (chief ? chiefById(chief).name : "Caveman");
+const nameOf = (chief: string | null) => (chief ? chiefById(chief).name : "Ferryman");
 
 /** When a row's ask was made, so the oldest is answered first (DECISIONS.md, the Needs you list). */
 const askedAt = (r: Row) => askOf(r.chat).need?.at ?? r.chat.updatedAt ?? r.chat.startedAt;
@@ -99,7 +99,7 @@ export function glanceOf(s: AppState, talk: Talk | null): Glance {
   ].slice(0, 3);
 
   if (talk) {
-    const link = talk.kind === "call" && talk.chief ? chiefLink(talk.chief) : talk.chat ? chatLink(talk.chat) : "caveman://new";
+    const link = talk.kind === "call" && talk.chief ? chiefLink(talk.chief) : talk.chat ? chatLink(talk.chat) : "ferryman://new";
     return {
       ...base,
       mood: "talk",
@@ -171,7 +171,7 @@ export function glanceOf(s: AppState, talk: Talk | null): Glance {
     };
   }
 
-  return { ...base, mood: "done", who: "Caveman", chief: HOME_CHIEF, title: "All done", line: "Nothing needs you.", detail: "", count: 0, link: "", rows: listed };
+  return { ...base, mood: "done", who: "Ferryman", chief: HOME_CHIEF, title: "All done", line: "Nothing needs you.", detail: "", count: 0, link: "", rows: listed };
 }
 
 /**

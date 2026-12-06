@@ -40,7 +40,7 @@ test.skipIf(!REAL_STACK)("Settings deletes a Cloud computer: Cloud archives the 
   const mac = await runtime("mac", { ...gitEnv, MOVES_CLOUD_URL: net.url, MOVES_BEARER: me.access_token });
   await mac.client.call("settings.set", { request_id: "moves-on", settings: { sync_chats: true, move_to_cloud: true } });
   const macComputer = (await mac.client.call("cloud.status", {})).computer_id!;
-  const w = await mac.client.call("workspace.create", { request_id: "w1", repo: { path: repo }, title: "Delete me", engine: "caveman", options: { model: MODEL, access: "auto" }, task: { text: "ask d1" } });
+  const w = await mac.client.call("workspace.create", { request_id: "w1", repo: { path: repo }, title: "Delete me", engine: "ferryman", options: { model: MODEL, access: "auto" }, task: { text: "ask d1" } });
   await waitReply(mac, w.session_id, /ask d1 \(on mac\)$/);
   await until(() => sql(`SELECT follow FROM code_sessions WHERE id = '${w.session_id}'`) === "t" && Number(sql(`SELECT cursor_seq FROM code_journal_index WHERE session_id = '${w.session_id}'`) || 0) > 0, 60_000);
   // Moved to Cloud: Cloud makes a Cloud computer for it.

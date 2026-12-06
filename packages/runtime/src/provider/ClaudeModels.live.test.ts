@@ -1,9 +1,9 @@
-// Live: the installed `claude`'s own model list reaches the picker (free; run with CAVEMAN_LIVE_CLAUDE=1).
+// Live: the installed `claude`'s own model list reaches the picker (free; run with FERRYMAN_LIVE_CLAUDE=1).
 //
 // Only initialize runs: no prompt is sent, so nothing reaches Anthropic and nothing is billed. Every Anthropic model
 // the CLI lists must be selectable, whether or not this build's manifest bundles it.
 //
-//   CAVEMAN_LIVE_CLAUDE=1 vitest run src/provider/ClaudeModels.live.test.ts
+//   FERRYMAN_LIVE_CLAUDE=1 vitest run src/provider/ClaudeModels.live.test.ts
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { ClaudeSettings } from "@ferryman/protocol";
@@ -13,7 +13,7 @@ import * as Schema from "effect/Schema";
 import { BUNDLED_CLAUDE_MODEL_CATALOG, parseClaudeReportedModels } from "./ClaudeModelCatalog.ts";
 import { checkClaudeProviderStatus, probeClaudeCapabilities } from "./ClaudeProvider.ts";
 
-const live = process.env.CAVEMAN_LIVE_CLAUDE === "1";
+const live = process.env.FERRYMAN_LIVE_CLAUDE === "1";
 const settings = Schema.decodeSync(ClaudeSettings)({});
 
 it.layer(NodeServices.layer)("Claude Agent's live model list", (it) => {

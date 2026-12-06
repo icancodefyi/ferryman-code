@@ -26,7 +26,7 @@ export const updateLine = (u: UpdateState): string => {
     case "downloading":
       return `Downloading ${next}${typeof u.percent === "number" ? ` (${u.percent}%)` : ""}…`;
     case "ready":
-      // A message: why it cannot install now (Windows, while caveman-code's runtime runs in a terminal), or why the
+      // A message: why it cannot install now (Windows, while ferryman-code's runtime runs in a terminal), or why the
       // last try did not.
       return `${u.next ?? "An update"} is ready. ${u.message ?? "It installs when you quit, or now."}`;
     case "current":
@@ -39,7 +39,7 @@ export const updateLine = (u: UpdateState): string => {
 };
 
 function Updates() {
-  const updates = window.cavemanDesktop?.updates;
+  const updates = window.ferrymanDesktop?.updates;
   const channelId = useId();
   const [state, setState] = useState<UpdateState | null>(null);
   const [attached, setAttached] = useState<AttachedRuntime | null>(null);
@@ -73,7 +73,7 @@ function Updates() {
   return (
     <>
       <SettingRow
-        label={`Relay ${state.version}`}
+        label={`Ferryman ${state.version}`}
         description={
           <>
             <span aria-live="polite">{updateLine(state)}</span>
@@ -120,11 +120,11 @@ function Updates() {
       ) : null}
       {attached ? (
         <SettingRow
-          label="Runtime from caveman-code"
+          label="Runtime from ferryman-code"
           description={
             attached.skew
-              ? `This app is using the runtime caveman-code started in a terminal, which is version ${attached.version}; this app is ${attached.appVersion}, so some things may work differently. Quit caveman-code and this app switches to its own runtime.`
-              : `This app is using the runtime caveman-code started in a terminal${attached.version ? ` (version ${attached.version})` : ""}. Quit caveman-code and this app switches to its own runtime.`
+              ? `This app is using the runtime ferryman-code started in a terminal, which is version ${attached.version}; this app is ${attached.appVersion}, so some things may work differently. Quit ferryman-code and this app switches to its own runtime.`
+              : `This app is using the runtime ferryman-code started in a terminal${attached.version ? ` (version ${attached.version})` : ""}. Quit ferryman-code and this app switches to its own runtime.`
           }
         />
       ) : null}
@@ -132,9 +132,9 @@ function Updates() {
   );
 }
 
-/** Settings and first run: the `caveman-code` command, linked onto PATH only when asked. */
+/** Settings and first run: the `ferryman-code` command, linked onto PATH only when asked. */
 export function CliInstall({ compact = false }: { compact?: boolean }) {
-  const cli = window.cavemanDesktop?.cli;
+  const cli = window.ferrymanDesktop?.cli;
   const [status, setStatus] = useState<CliStatus | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -150,8 +150,8 @@ export function CliInstall({ compact = false }: { compact?: boolean }) {
   const userPath = status.via === "user-path";
   const line = status.onPath
     ? userPath
-      ? `Installed: run caveman-code in a new terminal (${status.link} is on your PATH).`
-      : `Installed: run caveman-code in any terminal (${status.link}).`
+      ? `Installed: run ferryman-code in a new terminal (${status.link} is on your PATH).`
+      : `Installed: run ferryman-code in any terminal (${status.link}).`
     : status.conflict
       ? `Something else is at ${status.link}, so it stays. Run ${status.launcher} instead.`
       : userPath
@@ -159,7 +159,7 @@ export function CliInstall({ compact = false }: { compact?: boolean }) {
         : `Start or follow this app's sessions from a terminal. Links ${status.link}; macOS may ask for your password.`;
   if (compact && (status.onPath || status.conflict)) return null;
   return (
-    <SettingRow label="Command line: caveman-code" description={status.error ? `Not installed: ${status.error}` : line}>
+    <SettingRow label="Command line: ferryman-code" description={status.error ? `Not installed: ${status.error}` : line}>
       {!status.onPath && !status.conflict ? (
         <Button variant="outline" disabled={busy} onClick={() => void install()}>
           {busy ? "Installing…" : "Install"}
@@ -175,7 +175,7 @@ export function CliInstall({ compact = false }: { compact?: boolean }) {
  * onboarding screen's call (apps/desktop/src/telemetry.ts).
  */
 export function TelemetrySetting({ onShown }: { onShown?: () => void }) {
-  const telemetry = window.cavemanDesktop?.telemetry;
+  const telemetry = window.ferrymanDesktop?.telemetry;
   const id = useId();
   const [choice, setChoice] = useState<TelemetryChoice | null>(null);
   useEffect(() => {
@@ -198,10 +198,10 @@ export function TelemetrySetting({ onShown }: { onShown?: () => void }) {
       label="Usage stats"
       description={
         choice.envOff
-          ? "Off: DO_NOT_TRACK or CAVEMAN_TELEMETRY is set on this computer."
+          ? "Off: DO_NOT_TRACK or FERRYMAN_TELEMETRY is set on this computer."
           : choice.dryRun
             ? "This is a development or test build: nothing is sent, whatever the switch says."
-            : "Which first-run steps you reached, and how each turn went: its engine, model and effort, how long it took, its token and tool counts, and whether it failed or was undone. While you use Caveman's own Cloud, crash reports too: where the app failed, as the error and its stack or a native crash dump, with secrets, emails and your home folder taken out, sent to Sentry, our crash service. With the app version, OS, processor type and an anonymous install id. Never prompts, replies or code."
+            : "Which first-run steps you reached, and how each turn went: its engine, model and effort, how long it took, its token and tool counts, and whether it failed or was undone. While you use Ferryman's own Cloud, crash reports too: where the app failed, as the error and its stack or a native crash dump, with secrets, emails and your home folder taken out, sent to Sentry, our crash service. With the app version, OS, processor type and an anonymous install id. Never prompts, replies or code."
       }
     >
       <Switch id={id} disabled={choice.envOff} checked={choice.enabled && !choice.envOff} onCheckedChange={(on) => void telemetry.set(on).then((next) => next && setChoice(next))} />
@@ -211,7 +211,7 @@ export function TelemetrySetting({ onShown }: { onShown?: () => void }) {
 
 /** Idle sleep waits while chats work on this Mac, when turned on. */
 function KeepAwakeSetting() {
-  const power = window.cavemanDesktop?.power;
+  const power = window.ferrymanDesktop?.power;
   const id = useId();
   const [state, setState] = useState<PowerState | null>(null);
   useEffect(() => {
@@ -243,7 +243,7 @@ function NotchSetting() {
 
 /** Settings > General, desktop only: version, updates and their channel, the command line tool, sleep, the notch, crash and onboarding counts. */
 export function DesktopAppSettings() {
-  if (!window.cavemanDesktop?.updates) return null;
+  if (!window.ferrymanDesktop?.updates) return null;
   return (
     <SettingsCard title="This app" description="Version, updates and their channel, the command line tool, sleep, the notch, and crash reports.">
       <Updates />

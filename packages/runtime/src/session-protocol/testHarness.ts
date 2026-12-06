@@ -15,7 +15,7 @@ import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSe
 import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Context from "effect/Context";
-import { CavemanKeyTester } from "@ferryman/provider-caveman/server";
+import { FerrymanKeyTester } from "@ferryman/provider-ferryman/server";
 import { FirecrawlLocalBinary } from "../web/firecrawlLocal.ts";
 import { WebKeyChecker } from "../web/WebKeys.ts";
 import { AppProxyLauncher } from "../router/proxyLauncher.ts";
@@ -113,7 +113,7 @@ export const FAKE_CLAUDE = fileURLToPath(new URL("../../scripts/smoke-claude.mjs
  * Where tests keep T3's headless shell (about 100 MB, downloaded once on the
  * first browser test, as the runtime itself does on first use).
  */
-export const TEST_BROWSER_HOME = process.env.CAVEMAN_TEST_BROWSER_HOME ?? path.join(os.tmpdir(), "caveman-runtime-test-browser");
+export const TEST_BROWSER_HOME = process.env.FERRYMAN_TEST_BROWSER_HOME ?? path.join(os.tmpdir(), "ferryman-runtime-test-browser");
 const layerPreviewBrowser = Layer.effect(PreviewBrowser.PreviewBrowser, PreviewBrowser.makePreviewBrowser({ baseDir: TEST_BROWSER_HOME })).pipe(
   Layer.provide(Layer.mergeAll(FetchHttpClient.layer, NodeServices.layer, NodeCrypto.layer)),
 );
@@ -138,14 +138,14 @@ export async function startRuntime(
     readonly browser?: boolean;
     /** Services the route sees first (a fake SkillWriter, settings with spaces). */
     readonly provide?: Layer.Layer<any, never, any>;
-    /** Engines to run instead of `engine`'s Claude (a scripted Caveman engine). */
+    /** Engines to run instead of `engine`'s Claude (a scripted Ferryman engine). */
     readonly registry?: Layer.Layer<ProviderAdapterRegistry.ProviderAdapterRegistryV2>;
     /** Also serves grill mode's MCP endpoint (/mcp/grill) with the runtime's real credential registry, in the returned context. */
     readonly grillMcp?: boolean;
     /** Also serves the custom tools' MCP endpoint (/mcp/client), with that registry. */
     readonly clientMcp?: boolean;
     /** With "fake-claude": engines the stand-in CLI also serves (Claude driver, that engine's id), to watch what they are sent. */
-    readonly alsoAs?: ReadonlyArray<"caveman" | "codex" | "gemini">;
+    readonly alsoAs?: ReadonlyArray<"ferryman" | "codex" | "gemini">;
     /** With "fake-claude": the claude to run instead of the stand-in itself (a wrapper around it). */
     readonly claudeBinary?: string;
     /** Exercise retrieve status projection from the real SDK with the stand-in CLI. */
@@ -272,7 +272,7 @@ export async function startRuntime(
     Layer.provide(SessionProtocol.layerGrill),
   );
   // A key's add-time test call never leaves the machine in tests: one holding "refused" is refused, any other works.
-  const keyTester = Layer.succeed(CavemanKeyTester, (_provider, credential) =>
+  const keyTester = Layer.succeed(FerrymanKeyTester, (_provider, credential) =>
     Effect.succeed(credential.key?.includes("refused") ? { ok: false as const, kind: "auth" as const, message: "401 invalid key" } : { ok: true as const, model: "stub" }),
   );
   // Nor does a web search key's check: one holding "refused" is refused, "limited" is rate limited, any other works.
@@ -281,7 +281,7 @@ export async function startRuntime(
   );
   // Nor a Firecrawl Local this machine happens to have.
   const noFirecrawlLocal = Layer.succeed(FirecrawlLocalBinary, () => undefined);
-  // Never a real caveman-proxy.
+  // Never a real ferryman-proxy.
   const noProxy = Layer.succeed(AppProxyLauncher, () => Promise.resolve({ app: "no_binary" as const, codex: "no_binary" as const }));
   // As server.ts: an attached document's text is read out beside it, in a child process of the runtime's own.
   const documents = DocumentText.layer.pipe(Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
@@ -302,7 +302,7 @@ export async function startRuntime(
     // In the returned context too: tests drive T3's orchestrator as an agent would (delegate_task).
     Layer.provideMerge(orchestration),
     Layer.provide(registry),
-    // The Chief's host, shared by the route and the registry's Caveman adapter (one instance), and in the returned context.
+    // The Chief's host, shared by the route and the registry's Ferryman adapter (one instance), and in the returned context.
     Layer.provideMerge(SessionProtocol.layerChiefHost),
     // Setup chats' tool bridge, in the returned context too (tests call environment_build through it).
     Layer.provideMerge(SessionProtocol.layerSetupChats),
@@ -336,7 +336,7 @@ export async function startRuntime(
 export const tempRoot = (prefix: string) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 
 /**
- * A real app for a test desktop (CAVEMAN_TEST_DESKTOP_TOOLS): one text field over the whole page; its text is the
+ * A real app for a test desktop (FERRYMAN_TEST_DESKTOP_TOOLS): one text field over the whole page; its text is the
  * window's title, or past 200 characters its length and end (desktopLongTitle), so long text doesn't redraw a long title.
  */
 const DESKTOP_TEST_PAGE =
@@ -383,7 +383,7 @@ export async function createReady(client: ReturnType<typeof connect>, params: Pa
 export const orchestratorOf = (runtime: { readonly context: unknown }) =>
   Context.get(runtime.context as Context.Context<Orchestrator.OrchestratorV2>, Orchestrator.OrchestratorV2);
 
-/** What the caveman-code MCP's delegate_task dispatches, from the lead's running turn. */
+/** What the ferryman-code MCP's delegate_task dispatches, from the lead's running turn. */
 export async function delegateFrom(orchestrator: Orchestrator.OrchestratorV2["Service"], lead: Workspace, task: string, key: string) {
   const parentThreadId = ThreadId.make(`caveman:${lead.id}`);
   await until(async () => (await Effect.runPromise(orchestrator.getThreadProjection(parentThreadId))).runs.some((r) => r.status === "running"));

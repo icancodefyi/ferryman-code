@@ -42,7 +42,7 @@ describe("a copy's large parts as chunks (AC-08)", () => {
     expect(ref).toEqual({ sha256: sha(bytes), bytes: bytes.length, chunks: [sha(bytes.subarray(0, BLOB_CHUNK_BYTES)), sha(bytes.subarray(BLOB_CHUNK_BYTES, 2 * BLOB_CHUNK_BYTES)), sha(bytes.subarray(2 * BLOB_CHUNK_BYTES))] });
     const puts = cloud.calls.filter((c) => c.method === "PUT");
     expect(puts.map((c) => c.sha)).toEqual(ref.chunks);
-    for (const put of puts) expect(put.headers).toMatchObject({ "x-caveman-lease": "lease-1", "x-caveman-blob-bytes": String(bytes.length), "content-type": "application/octet-stream" });
+    for (const put of puts) expect(put.headers).toMatchObject({ "x-ferryman-lease": "lease-1", "x-ferryman-blob-bytes": String(bytes.length), "content-type": "application/octet-stream" });
     // Again: Cloud holds every chunk, so none is sent twice.
     cloud.calls.length = 0;
     expect(await putBlob(identity, state, "s 1", "lease-2", bytes, cloud.fetchImpl)).toEqual(ref);
@@ -79,7 +79,7 @@ describe("a copy's large parts as chunks (AC-08)", () => {
     await expect(getBlob(identity, state, "s 1", ref, cloud.fetchImpl)).rejects.toThrow(BlobUnverified);
     await expect(getBlob(identity, state, "s 1", ref, cloud.fetchImpl)).rejects.toThrow(/not what was copied/);
     cloud.held.delete(ref.chunks[1]!);
-    await expect(getBlob(identity, state, "s 1", ref, cloud.fetchImpl)).rejects.toThrow(/is not with Caveman \(/);
+    await expect(getBlob(identity, state, "s 1", ref, cloud.fetchImpl)).rejects.toThrow(/is not with Ferryman \(/);
     await putBlob(identity, state, "s 1", "lease-1", bytes, cloud.fetchImpl);
     const lying: BlobRef = { ...ref, sha256: sha(Buffer.from("other")) };
     await expect(getBlob(identity, state, "s 1", lying, cloud.fetchImpl)).rejects.toThrow(/its work in progress is not what was copied/);

@@ -385,7 +385,7 @@ export const OrchestrationV2LimitRecoveryUpdate = Schema.Struct({
 );
 export type OrchestrationV2LimitRecoveryUpdate = typeof OrchestrationV2LimitRecoveryUpdate.Type;
 
-/** The longest topic name: a group's heading in the sidebar ("Billing Redesign", "Relay Reliability"). */
+/** The longest topic name: a group's heading in the sidebar ("Billing Redesign", "Ferryman Reliability"). */
 export const THREAD_TOPIC_MAX = 40;
 export const ThreadTopicName = TrimmedNonEmptyString.check(Schema.isMaxLength(THREAD_TOPIC_MAX));
 /** The longest topic emoji in code units: room for a flag or a joined sequence ("👩‍💻"). */
@@ -1273,7 +1273,7 @@ export const OrchestrationV2NotificationSource = kindUnionWithFallback(
     CommandNotificationSource,
     Schema.Struct({ kind: Schema.Literal("monitor") }),
     Schema.Struct({ kind: Schema.Literal("background_task") }),
-    /** Caveman Code itself, such as a restart continuing an interrupted turn. */
+    /** Ferryman Code itself, such as a restart continuing an interrupted turn. */
     Schema.Struct({ kind: Schema.Literal("system") }),
   ],
   (kind) => Schema.Struct({ kind }),
@@ -1706,7 +1706,7 @@ export const OrchestrationV2TurnItem = Schema.Union([
     message: Schema.String,
     /** App-owned retrieve server state; the session layer journals one compression notice per outage. */
     compressionRetrieveStatus: Schema.optional(Schema.String),
-    /** The engine's own router moved its calls to this model (Caveman engine Auto): the Session Protocol's model.routed. */
+    /** The engine's own router moved its calls to this model (Ferryman engine Auto): the Session Protocol's model.routed. */
     routedModel: Schema.optional(Schema.String),
   }),
   Schema.Struct({
@@ -2504,7 +2504,7 @@ export const OrchestrationV2TurnItemJson = Schema.Union([
     message: Schema.String,
     /** App-owned retrieve server state; the session layer journals one compression notice per outage. */
     compressionRetrieveStatus: Schema.optional(Schema.String),
-    /** The engine's own router moved its calls to this model (Caveman engine Auto): the Session Protocol's model.routed. */
+    /** The engine's own router moved its calls to this model (Ferryman engine Auto): the Session Protocol's model.routed. */
     routedModel: Schema.optional(Schema.String),
   }),
   Schema.Struct({
@@ -2874,7 +2874,7 @@ export const OrchestrationV2Command = Schema.Union([
           strength: Schema.Literal("strong"),
         }),
         metadata: Schema.optional(OrchestrationV2ProviderThreadNativeMetadata),
-        /** The native conversation head to resume from (a chat moved from another computer, Caveman Code moves). */
+        /** The native conversation head to resume from (a chat moved from another computer, Ferryman Code moves). */
         headNativeId: Schema.optional(TrimmedNonEmptyString),
       }),
     ),

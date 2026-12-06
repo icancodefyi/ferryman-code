@@ -20,7 +20,7 @@ export const PROXY_PATH = "/relay/v1/mcp";
 /** GitHub's own MCP server: the one address the proxy sends the person's Cloud GitHub login to as an MCP server. */
 export const GITHUB_MCP_SERVER = "https://api.githubcopilot.com/mcp";
 /** The repository a chat works in (`host/owner/name`): it chooses among the workspaces Cloud placed on this computer. */
-export const REPOSITORY_HEADER = "x-caveman-repository";
+export const REPOSITORY_HEADER = "x-ferryman-repository";
 /** Cloud's code for an upstream's own answer, passed on with its status and Cloud's words. */
 export const UPSTREAM = "cave_code_upstream";
 
@@ -177,7 +177,7 @@ export async function githubApiGet(
       headers: {
         accept: options.accept ?? "application/vnd.github+json",
         "x-github-api-version": "2022-11-28",
-        "user-agent": "caveman-code",
+        "user-agent": "ferryman-code",
         authorization: `Bearer ${token}`,
       },
       signal: AbortSignal.timeout(options.timeoutMs ?? 8_000),

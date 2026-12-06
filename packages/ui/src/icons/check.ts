@@ -1,5 +1,5 @@
 // The two checks, drawn as real icons rather than pixels ("the pixelated checkmark everywhere in
-// caveman code looks awful, can we make it feel more like a real icon w way better visual alignment"). The rest of the
+// ferryman code looks awful, can we make it feel more like a real icon w way better visual alignment"). The rest of the
 // state family stays pixel art; a check is the one mark people read at a glance, and at 16 px its pixel steps read as
 // noise. One geometry for the desktop (PixelIcon.tsx) and the phone (apps/mobile Pixel.tsx), on the same 16 box as
 // every pixel glyph, so the swap moves nothing.

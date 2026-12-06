@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
 version: 1
 host: cloud
-description: Answer @caveman in Slack from the repository, in the thread it was asked in
+description: Answer @ferryman in Slack from the repository, in the thread it was asked in
 
 on:
   slack: { mention: true }        # add channels: ["#eng"] to listen in some channels only

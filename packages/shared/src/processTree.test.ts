@@ -59,7 +59,7 @@ describe.each([
 
   // Windows only: the current-directory search for a bare name is Windows' own (libuv's search_path).
   it.runIf(process.platform === "win32")("runs the real taskkill when the current folder holds a taskkill.exe", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-planted-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-planted-"));
     dirs.push(dir);
     // A copy of Node: run as `taskkill /pid N /T /F` it fails to load `/pid` and stops nothing.
     fs.copyFileSync(process.execPath, path.join(dir, "taskkill.exe"));

@@ -96,7 +96,7 @@ test("workspace -> turn -> events; drop mid-turn, replay a request_id, restart, 
     engine: "claude-agent",
     options: { model: MODEL },
   });
-  expect(workspace.branch).toMatch(/^caveman\/fixture-/);
+  expect(workspace.branch).toMatch(/^ferryman\/fixture-/);
   expect(workspace.base_ref).toBe("main");
   expect(workspace.status).toBe("starting");
   // It answered before its worktree: the chat's first events are a row for it, which ends once it is made.

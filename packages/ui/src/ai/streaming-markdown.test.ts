@@ -25,7 +25,7 @@ const DOCS = {
     "",
     "## What it is",
     "",
-    "Caveman Code is a *desktop app* with a ~~web~~ local runtime. It has:",
+    "Ferryman Code is a *desktop app* with a ~~web~~ local runtime. It has:",
     "",
     "- an Electron shell (`apps/desktop`)",
     "- a React client in **apps/web**",

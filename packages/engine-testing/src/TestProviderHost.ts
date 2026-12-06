@@ -20,7 +20,7 @@ import * as Stream from "effect/Stream";
 export interface TestProviderHostOptions {
   /** Session fallback cwd. Defaults to the test process cwd. */
   readonly cwd?: string;
-  /** A Cloud computer's Caveman credits key, as the runtime holds it (ProviderHost.credits). Defaults to none. */
+  /** A Cloud computer's Ferryman credits key, as the runtime holds it (ProviderHost.credits). Defaults to none. */
   readonly credits?: ProviderHost.CreditsCredentialSource;
   /** A Cloud computer's key connections (ProviderHost.connections). Defaults to none. */
   readonly connections?: ProviderHost.ConnectionKeySource;

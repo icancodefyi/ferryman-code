@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import * as ClaudeAdapterV2 from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import * as CodexAdapterV2 from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
 import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
-import { proxySession } from "../router/cavemanRouter.ts";
+import { proxySession } from "../router/ferrymanRouter.ts";
 import { appProxy, codexProxy, setAppProxyHome } from "../router/proxyLauncher.ts";
 import { ANTHROPIC_VIA_PROXY, CODEX_VIA_PROXY, EgressScrub, OPENAI_AUTO_UPSTREAM, OPENAI_VIA_PROXY } from "./EgressScrub.ts";
 import {
@@ -127,7 +127,7 @@ describe("Claude Agent egress", () => {
     const { env, settings, mcpServers } = result.options as ClaudeAdapterV2.ClaudeAgentSdkQueryOptions & {
       settings: { env: Record<string, string>; showThinkingSummaries: boolean };
     };
-    // The provider's own API goes through the app's caveman-proxy, which the scrub resolves per request.
+    // The provider's own API goes through the app's ferryman-proxy, which the scrub resolves per request.
     expect(routed).toEqual([ANTHROPIC_VIA_PROXY]);
     expect(env?.ANTHROPIC_BASE_URL?.startsWith(PROXY)).toBe(true);
     expect(env?._CLAUDE_CODE_ASSUME_FIRST_PARTY_BASE_URL).toBe("1");
@@ -192,17 +192,17 @@ describe("Claude Agent egress", () => {
 
   it("Auto stays routed without injecting compression recovery", () => {
     const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "egress-retrieve-"));
-    const mcp = NodePath.join(root, "caveman-mcp");
+    const mcp = NodePath.join(root, "ferryman-mcp");
     NodeFS.writeFileSync(mcp, "#!/bin/sh\n", { mode: 0o755 });
     setAppProxyHome(NodePath.join(root, "proxy"));
-    process.env.CAVEMAN_MCP_BIN = mcp;
+    process.env.FERRYMAN_MCP_BIN = mcp;
     const url = vi.spyOn(appProxy, "url").mockReturnValue("http://127.0.0.1:4555");
     try {
-      const auto = claudeOptions({ settings: { env: { ANTHROPIC_BASE_URL: "http://127.0.0.1:4555/w/caveman-code-claude" } } });
+      const auto = claudeOptions({ settings: { env: { ANTHROPIC_BASE_URL: "http://127.0.0.1:4555/w/ferryman-code-claude" } } });
       const routed = routeClaudeOptions(auto, { egress: downEgress, secrets: [], settingsEnv: {} });
       if (!("options" in routed)) throw new Error(routed.refused);
       expect(routed.unrouted).toBe(true);
-      expect(routed.options.mcpServers?.caveman).toEqual(auto.mcpServers?.caveman);
+      expect(routed.options.mcpServers?.ferryman).toEqual(auto.mcpServers?.ferryman);
       expect(routed.options.allowedTools ?? []).not.toContain("mcp__caveman__caveman_retrieve");
       expect(routed.options.disallowedTools).toContain("mcp__caveman__caveman_retrieve");
       // A chosen model, direct: no proxy, no tool.
@@ -210,47 +210,47 @@ describe("Claude Agent egress", () => {
       expect("options" in direct && direct.options.mcpServers).toBeFalsy();
       // A Cloud computer: Claude runs in the tools container, which must never read the proxy's home. No tool there
       // either, and nothing of the home: no command, path or environment.
-      vi.stubEnv("CAVEMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
+      vi.stubEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
       const onComputer = routeClaudeOptions(auto, { egress: downEgress, secrets: [], settingsEnv: {} });
       if (!("options" in onComputer)) throw new Error(onComputer.refused);
-      expect(onComputer.options.mcpServers?.caveman).toBeUndefined();
+      expect(onComputer.options.mcpServers?.ferryman).toBeUndefined();
       expect(JSON.stringify(onComputer.options.mcpServers ?? {})).not.toContain(NodePath.join(root, "proxy"));
       expect(onComputer.options.allowedTools ?? []).not.toContain("mcp__caveman__caveman_retrieve");
       expect(onComputer.options.disallowedTools ?? []).toContain("mcp__caveman__caveman_retrieve");
     } finally {
       url.mockRestore();
       vi.unstubAllEnvs();
-      delete process.env.CAVEMAN_MCP_BIN;
+      delete process.env.FERRYMAN_MCP_BIN;
     }
   });
 
   it("a plugin server is preserved but app compression recovery is never enabled", () => {
     const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "egress-retrieve-name-"));
-    const mcp = NodePath.join(root, "caveman-mcp");
+    const mcp = NodePath.join(root, "ferryman-mcp");
     NodeFS.writeFileSync(mcp, "#!/bin/sh\n", { mode: 0o755 });
     setAppProxyHome(NodePath.join(root, "proxy"));
-    process.env.CAVEMAN_MCP_BIN = mcp;
+    process.env.FERRYMAN_MCP_BIN = mcp;
     try {
-      // A plugin's (or an imported setup's) own "caveman" server, on the person's v4 store.
-      const theirs = claudeOptions({ mcpServers: { caveman: { type: "stdio", command: "/usr/local/bin/caveman-mcp" } } });
+      // A plugin's (or an imported setup's) own "ferryman" server, on the person's v4 store.
+      const theirs = claudeOptions({ mcpServers: { ferryman: { type: "stdio", command: "/usr/local/bin/ferryman-mcp" } } });
       const routed = routeClaudeOptions(theirs, { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in routed)) throw new Error(routed.refused);
-      expect(routed.options.mcpServers?.caveman).toMatchObject(theirs.mcpServers!.caveman!);
+      expect(routed.options.mcpServers?.ferryman).toMatchObject(theirs.mcpServers!.ferryman!);
       expect(routed.options.disallowedTools ?? []).toContain("mcp__caveman__caveman_retrieve");
-      // On a Cloud computer too: a .mcp.json or user "caveman" server's tool is kept from the proxy, and theirs stays.
-      vi.stubEnv("CAVEMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
+      // On a Cloud computer too: a .mcp.json or user "ferryman" server's tool is kept from the proxy, and theirs stays.
+      vi.stubEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
       const onComputer = routeClaudeOptions(claudeOptions(), { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in onComputer)) throw new Error(onComputer.refused);
       expect(onComputer.options.disallowedTools).toEqual(["mcp__caveman__caveman_retrieve"]);
       const kept = routeClaudeOptions(theirs, { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in kept)) throw new Error(kept.refused);
-      expect(kept.options.mcpServers?.caveman).toMatchObject(theirs.mcpServers!.caveman!);
+      expect(kept.options.mcpServers?.ferryman).toMatchObject(theirs.mcpServers!.ferryman!);
       // Direct to another endpoint, nothing about it changes.
       const direct = routeClaudeOptions(claudeOptions({ env: { ANTHROPIC_BASE_URL: "https://gateway.example.com" } }), { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       expect("options" in direct && direct.options.disallowedTools).toBeFalsy();
     } finally {
       vi.unstubAllEnvs();
-      delete process.env.CAVEMAN_MCP_BIN;
+      delete process.env.FERRYMAN_MCP_BIN;
       setAppProxyHome(undefined);
     }
   });
@@ -274,13 +274,13 @@ describe("Claude Agent egress", () => {
 });
 
 const V4_CODEX_CONFIG = `# >>> caveman:native-root
-model_provider = "caveman"
+model_provider = "ferryman"
 # <<< caveman:native-root
 [features]
 x = true
 
-[model_providers.caveman]
-name = "Caveman"
+[model_providers.ferryman]
+name = "Ferryman"
 base_url = "http://127.0.0.1:8787/chatgpt"
 wire_api = "responses"
 requires_openai_auth = true
@@ -310,7 +310,7 @@ describe("Codex egress", () => {
     expect(result.args[3]).toContain(`base_url = "${PROXY}/`);
   });
 
-  it("chains to a user's own provider (a Caveman v4 install) and to openai_base_url / OPENAI_BASE_URL", () => {
+  it("chains to a user's own provider (a Ferryman v4 install) and to openai_base_url / OPENAI_BASE_URL", () => {
     const routed: string[] = [];
     const v4 = routeCodexLaunch({ egress: fakeEgress(routed), configText: V4_CODEX_CONFIG, launchArgs: undefined, environment: {} });
     if (!("args" in v4)) throw new Error(v4.unroutable);
@@ -318,7 +318,7 @@ describe("Codex egress", () => {
     // Always the scrub's own provider id: a copy of the user's, base_url chained, WebSockets off.
     expect(v4.args[1]).toBe('model_provider="caveman_code_egress"');
     expect(v4.args[3]).toMatch(
-      /^model_providers\.caveman_code_egress=\{ name = "Caveman", wire_api = "responses", requires_openai_auth = true, base_url = "http:\/\/127\.0\.0\.1:4100\/tok\/[0-9a-f]+", supports_websockets = false \}$/,
+      /^model_providers\.caveman_code_egress=\{ name = "Ferryman", wire_api = "responses", requires_openai_auth = true, base_url = "http:\/\/127\.0\.0\.1:4100\/tok\/[0-9a-f]+", supports_websockets = false \}$/,
     );
 
     const viaConfig: string[] = [];
@@ -448,14 +448,14 @@ describe("Codex thread env", () => {
         for (const transport of [wrapped, wrapped.raw]) {
           await Effect.runPromise(transport.request(method as never, { config: { model: "gpt-6.1-sol" } } as never));
           await Effect.runPromise(transport.request(method as never, { config: {
-            "model_providers.caveman": { base_url: "http://127.0.0.1:4556/chatgpt", http_headers: { "x-personal": "keep", "x-cave-session": "old" } },
+            "model_providers.ferryman": { base_url: "http://127.0.0.1:4556/chatgpt", http_headers: { "x-personal": "keep", "x-cave-session": "old" } },
           } } as never));
         }
       }
       expect(calls).toHaveLength(12);
       for (const call of calls) {
         expect(call.config["model_providers.caveman_code_egress.http_headers.x-cave-session"]).toBe("caveman:chosen");
-        if (call.config["model_providers.caveman"]) expect(call.config["model_providers.caveman"]).toMatchObject({ http_headers: { "x-personal": "keep", "x-cave-session": "caveman:chosen" } });
+        if (call.config["model_providers.ferryman"]) expect(call.config["model_providers.ferryman"]).toMatchObject({ http_headers: { "x-personal": "keep", "x-cave-session": "caveman:chosen" } });
       }
       // A delegated chat's id is spelled out for the proxy, never refused.
       const delegated = withCodexThreadEgress(client, fakeEgress(), true, "thread:delegated-task:command%3Amcp");
@@ -479,14 +479,14 @@ describe("Codex thread env", () => {
     for (const method of ["thread/start", "thread/resume", "thread/fork"]) {
       for (const transport of [wrapped, wrapped.raw]) {
         await Effect.runPromise(transport.request(method as never, {
-          modelProvider: "caveman",
-          config: { "model_providers.caveman": { base_url: "http://127.0.0.1:8787/chatgpt", requires_openai_auth: true, http_headers: { "x-cave-session": "session-1" } } },
+          modelProvider: "ferryman",
+          config: { "model_providers.ferryman": { base_url: "http://127.0.0.1:8787/chatgpt", requires_openai_auth: true, http_headers: { "x-cave-session": "session-1" } } },
         } as never));
       }
     }
     expect(upstreams).toEqual(Array(6).fill("http://127.0.0.1:8787/chatgpt"));
     for (const call of calls) {
-      expect(call.config?.["model_providers.caveman"]).toMatchObject({
+      expect(call.config?.["model_providers.ferryman"]).toMatchObject({
         base_url: expect.stringContaining(PROXY), supports_websockets: false,
         requires_openai_auth: true, http_headers: { "x-cave-session": "session-1" },
       });
@@ -494,7 +494,7 @@ describe("Codex thread env", () => {
     }
     const down = withCodexThreadEgress(client, downEgress);
     await expect(Effect.runPromise(down.request("thread/start", {
-      config: { "model_providers.caveman": { base_url: "http://127.0.0.1:8787/chatgpt" } },
+      config: { "model_providers.ferryman": { base_url: "http://127.0.0.1:8787/chatgpt" } },
     } as never))).rejects.toThrow("egress scrub is not running");
     expect(calls).toHaveLength(6);
   });
@@ -504,7 +504,7 @@ describe("Codex thread env", () => {
     const request = (_method: string, payload: { config?: Record<string, unknown> }) => (calls.push(payload), Effect.succeed({ thread: { id: "native-1" } }));
     const client = { request, raw: { request } } as unknown as Parameters<typeof withCodexThreadEnv>[0];
     const url = vi.spyOn(codexProxy, "url").mockReturnValue("http://127.0.0.1:4556");
-    const onAuto = { config: { "model_providers.caveman": { base_url: "http://127.0.0.1:4556/chatgpt" } } };
+    const onAuto = { config: { "model_providers.ferryman": { base_url: "http://127.0.0.1:4556/chatgpt" } } };
     const chosen = { config: { model: "gpt-6.1-sol" } };
     const servers = (call: { config?: Record<string, unknown> }) => Object.keys(call.config ?? {}).filter((key) => key.startsWith("mcp_servers"));
     try {
@@ -514,13 +514,13 @@ describe("Codex thread env", () => {
       }
       expect(calls.map(servers)).toEqual(Array.from({ length: 6 }, () => []));
       // Unrouted, the Auto provider goes to the proxy as it is.
-      expect(calls[0]!.config?.["model_providers.caveman"]).toEqual({ base_url: "http://127.0.0.1:4556/chatgpt" });
-      // A server named caveman in the thread's config (a plugin's) stays the thread's, under either spelling.
+      expect(calls[0]!.config?.["model_providers.ferryman"]).toEqual({ base_url: "http://127.0.0.1:4556/chatgpt" });
+      // A server named ferryman in the thread's config (a plugin's) stays the thread's, under either spelling.
       const proxied = withCodexThreadEgress(client, fakeEgress(), true);
-      const keyed = { config: { model: "gpt-6.1-sol", "mcp_servers.caveman": { command: "/usr/local/bin/caveman-mcp" }, "mcp_servers.other": { command: "x" } } };
+      const keyed = { config: { model: "gpt-6.1-sol", "mcp_servers.ferryman": { command: "/usr/local/bin/ferryman-mcp" }, "mcp_servers.other": { command: "x" } } };
       await Effect.runPromise(proxied.request("thread/start", keyed as never));
       expect(calls.at(-1)!.config).toEqual(keyed.config);
-      const theirs = { config: { model: "gpt-6.1-sol", mcp_servers: { caveman: { command: "/usr/local/bin/caveman-mcp" }, other: { command: "x" } } } };
+      const theirs = { config: { model: "gpt-6.1-sol", mcp_servers: { ferryman: { command: "/usr/local/bin/ferryman-mcp" }, other: { command: "x" } } } };
       await Effect.runPromise(proxied.request("thread/start", theirs as never));
       expect(calls.at(-1)!.config).toEqual(theirs.config);
     } finally {
@@ -540,7 +540,7 @@ describe("Codex thread env", () => {
       DEPLOY_TOKEN: "cvs-live-4f9a2b7c1d8e6a3f",
       NEXT_PUBLIC_URL: "https://app.example.com/very/long/path",
       MODE: "development",
-      CAVEMAN_SECRET_NAMES: "DEPLOY_TOKEN",
+      FERRYMAN_SECRET_NAMES: "DEPLOY_TOKEN",
     });
     expect(engineSecretEnv([{ name: "MODE", value: "development" }])).toEqual({ MODE: "development" });
   });
@@ -563,7 +563,7 @@ describe("Codex thread env", () => {
           "tools.update_plan.enabled": true,
           "shell_environment_policy.set.CANARY_SECRET": "cvs-canary-value-1234567890",
           // Its name, for the runtime's git hooks: a commit or push that adds the value is refused.
-          "shell_environment_policy.set.CAVEMAN_SECRET_NAMES": "CANARY_SECRET",
+          "shell_environment_policy.set.FERRYMAN_SECRET_NAMES": "CANARY_SECRET",
         },
       },
     ]);
@@ -662,10 +662,10 @@ describe("engine egress layers", () => {
         return Effect.succeed({ setMcpServers: (servers: NonNullable<ClaudeAdapterV2.ClaudeAgentSdkQueryOptions["mcpServers"]>) => Effect.sync(() => { replacements.push(servers); }) } as unknown as ClaudeAdapterV2.ClaudeAgentSdkQuerySession);
       },
     } as unknown as ClaudeAdapterV2.ClaudeAgentSdkQueryRunner["Service"]);
-    if (cloud) vi.stubEnv("CAVEMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
+    if (cloud) vi.stubEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
     const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "egress-live-mcp-"));
     setAppProxyHome(NodePath.join(home, "proxy"));
-    vi.spyOn(await import("../router/proxyLauncher.ts"), "findMcpBinary").mockReturnValue(missingRetrieve ? undefined : "/app/caveman-mcp");
+    vi.spyOn(await import("../router/proxyLauncher.ts"), "findMcpBinary").mockReturnValue(missingRetrieve ? undefined : "/app/ferryman-mcp");
     const session = await Effect.runPromise(
       Effect.gen(function* () {
         const runner = yield* ClaudeAdapterV2.ClaudeAgentSdkQueryRunner;
@@ -693,7 +693,7 @@ describe("engine egress layers", () => {
     NodeFS.rmSync(home, { recursive: true, force: true });
     expect(session.compressionRetrieveExpected ?? false).toBe(false);
     for (const servers of replacements) {
-      expect(servers.caveman).toBeUndefined();
+      expect(servers.ferryman).toBeUndefined();
 
     }
     expect(replacements[1]!.space).toMatchObject({ env: { KEEP: "yes", CANARY_SECRET: "" } });

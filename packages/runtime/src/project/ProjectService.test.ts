@@ -212,18 +212,18 @@ it.layer(layerTest)("ProjectService", (it) => {
     }),
   );
 
-  // Ours: Caveman Code's Session Protocol owns caveman-repo projects; the cascade would delete its workspaces' threads.
-  it.effect("refuses to create, change or delete a Caveman Code project", () =>
+  // Ours: Ferryman Code's Session Protocol owns ferryman-repo projects; the cascade would delete its workspaces' threads.
+  it.effect("refuses to create, change or delete a Ferryman Code project", () =>
     Effect.gen(function* () {
       const service = yield* ProjectService.ProjectService;
       const sql = yield* SqlClient.SqlClient;
-      const projectId = projectIdFor("/work/caveman");
+      const projectId = projectIdFor("/work/ferryman");
       yield* sql`
         INSERT INTO projection_projects (
           project_id, title, workspace_root, default_model_selection_json,
           scripts_json, created_at, updated_at, deleted_at
         ) VALUES (
-          ${projectId}, 'Caveman', '/work/caveman', NULL,
+          ${projectId}, 'Ferryman', '/work/ferryman', NULL,
           '[]', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', NULL
         )
       `;
@@ -258,15 +258,15 @@ it.layer(layerTest)("ProjectService", (it) => {
         "ProjectOwnedBySessionsError",
       );
       assert.deepInclude(Option.getOrThrow(yield* service.getById(projectId)), {
-        title: "Caveman",
-        workspaceRoot: "/work/caveman",
+        title: "Ferryman",
+        workspaceRoot: "/work/ferryman",
         deletedAt: null,
       });
     }),
   );
 
-  // Ours: T3 and Caveman Code each keep one project per root; T3 asks only among its own.
-  it.effect("shares a root with a Caveman Code project and finds only T3's there", () =>
+  // Ours: T3 and Ferryman Code each keep one project per root; T3 asks only among its own.
+  it.effect("shares a root with a Ferryman Code project and finds only T3's there", () =>
     Effect.gen(function* () {
       const service = yield* ProjectService.ProjectService;
       const store = yield* ProjectStore.make;
@@ -277,7 +277,7 @@ it.layer(layerTest)("ProjectService", (it) => {
           project_id, title, workspace_root, default_model_selection_json,
           scripts_json, created_at, updated_at, deleted_at
         ) VALUES (
-          ${ours}, 'Caveman', '/work/shared-root', NULL,
+          ${ours}, 'Ferryman', '/work/shared-root', NULL,
           '[]', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', NULL
         )
       `;

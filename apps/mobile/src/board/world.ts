@@ -122,7 +122,7 @@ const HERO_MOMENT = moment(
 );
 
 /** Who is signed in: the one person whose computers, chats and Chiefs the world is (Profile, Settings, Home's avatar). */
-export const YOU = { name: "Julius Brussee", initial: "J", email: "julius@caveman.so", organization: "Caveman" } as const;
+export const YOU = { name: "Julius Brussee", initial: "J", email: "julius@caveman.so", organization: "Ferryman" } as const;
 
 export const FOLD_MOMENT = moment(
   "Date lines are in",
@@ -167,7 +167,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const migration = chat({
     id: "migration",
     title: "Usage table migration",
-    repo: "Caveman Cloud",
+    repo: "Ferryman Cloud",
     device: "cloud",
     engine: "codex",
     model: "GPT-5.5",
@@ -227,7 +227,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const audit = chat({
     id: "audit",
     title: "Audit the phone app",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "cloud",
     engine: "claude",
     model: "Opus 5.5",
@@ -248,7 +248,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     id: "audit-state",
     parent: "audit",
     title: "Audit: state and persistence",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "cloud",
     engine: "claude",
     model: "Sonnet 5.5",
@@ -275,7 +275,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     id: "audit-thread",
     parent: "audit",
     title: "Audit: the thread",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "cloud",
     engine: "claude",
     model: "Sonnet 5.5",
@@ -297,7 +297,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     id: "audit-composer",
     parent: "audit",
     title: "Audit: the composer",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "cloud",
     engine: "claude",
     model: "Sonnet 5.5",
@@ -326,7 +326,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const foldJump = chat({
     id: "fold-jump",
     title: "Thread jumps when a turn folds",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "mbp",
     engine: "claude",
     model: "Opus 5.5",
@@ -365,8 +365,8 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   );
   const relayLimits = chat({
     id: "relay-limits",
-    title: "Relay rate limits",
-    repo: "Caveman Cloud",
+    title: "Ferryman rate limits",
+    repo: "Ferryman Cloud",
     device: "cloud",
     engine: "codex",
     model: "GPT-5.5",
@@ -390,7 +390,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     [
       { label: "Your agents, in your pocket", detail: "Matches the hero", recommended: true },
       { label: "Answer your agents from anywhere", detail: "Says what it does" },
-      { label: "Caveman Code is on your phone", detail: "Plain news" },
+      { label: "Ferryman Code is on your phone", detail: "Plain news" },
     ],
     "Wrote the launch email in the hero's voice: three short paragraphs, one button.",
     ago(6 * MINUTE),
@@ -418,7 +418,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const darkRuns = chat({
     id: "dark-runs",
     title: "Dark mode for Runs",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "mbp",
     engine: "claude",
     model: "Opus 5.5",
@@ -426,7 +426,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     line: "Reading RunsPage.tsx",
     script: ["Editing RunsPage.tsx  +38 −12", "vitest runs  6/8", "vitest runs  8/8 passed", "Taking screenshots"],
     // It checks the page in its browser as it goes, light and dark; once it's ready the browser stays, to look at.
-    screens: { browser: { url: "http://localhost:5173/runs", title: "Runs · Caveman Code", view: "runs" } },
+    screens: { browser: { url: "http://localhost:5173/runs", title: "Runs · Ferryman Code", view: "runs" } },
     using: "browser",
     items: [
       you("Make the Runs page follow the app theme, dark by default.", ago(9 * MINUTE)),
@@ -451,7 +451,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const relay = chat({
     id: "relay",
     title: "Flaky relay reconnect",
-    repo: "Caveman Cloud",
+    repo: "Ferryman Cloud",
     device: "cloud",
     engine: "claude",
     model: "Sonnet 5.5",
@@ -476,7 +476,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     script: ["Rewriting the hero", "Trying the hero on the page", "Checking tone against WHY.md"],
     // It read the page in its browser first; now it tries each hero on the Cloud computer's desktop.
     screens: {
-      browser: { url: "http://localhost:4321/onboarding", title: "Welcome · caveman", view: "onboarding" },
+      browser: { url: "http://localhost:4321/onboarding", title: "Welcome · ferryman", view: "onboarding" },
       computer: { view: "desktop" },
     },
     using: "computer",
@@ -486,7 +486,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const resume = chat({
     id: "sdk-resume",
     title: "Resume and fork in the SDK",
-    repo: "caveman-agent-sdk",
+    repo: "ferryman-agent-sdk",
     device: "mbp",
     engine: "codex",
     model: "GPT-5.5",
@@ -504,7 +504,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const fold = chat({
     id: "fold",
     title: "Fold finished turns",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "studio",
     engine: "codex",
     model: "GPT-5.5",
@@ -565,9 +565,9 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const push = chat({
     id: "push",
     title: "Push for the Chief",
-    repo: "caveman-code",
+    repo: "ferryman-code",
     device: "mbp",
-    engine: "caveman",
+    engine: "ferryman",
     model: "Auto",
     phase: "ready",
     moment: PUSH_MOMENT,
@@ -595,7 +595,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
   const tooltips = chat({
     id: "tooltips",
     title: "Usage chart tooltips",
-    repo: "Caveman Cloud",
+    repo: "Ferryman Cloud",
     device: "cloud",
     engine: "grok",
     model: "Grok 4.7",
@@ -630,9 +630,9 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
 
   // ---------------------------------------------------------------- done, over the last days
 
-  const rail = done("caveman-code", "Chief rail redesign", ago(3 * HOUR), {
+  const rail = done("ferryman-code", "Chief rail redesign", ago(3 * HOUR), {
     id: "rail",
-    engine: "caveman",
+    engine: "ferryman",
     model: "Auto",
     device: "mbp",
     line: "Merged #471",
@@ -643,7 +643,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const adm = done("caveman-code", "adm-zip under onnxruntime", ago(5 * HOUR), {
+  const adm = done("ferryman-code", "adm-zip under onnxruntime", ago(5 * HOUR), {
     id: "adm",
     engine: "codex",
     model: "GPT-5.4",
@@ -656,7 +656,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const tls = done("Caveman Cloud", "Relay cert rotation", y(11), {
+  const tls = done("Ferryman Cloud", "Ferryman cert rotation", y(11), {
     id: "tls",
     engine: "codex",
     model: "GPT-5.5",
@@ -683,7 +683,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const sdkStream = done("caveman-agent-sdk", "Streaming types for the SDK", daysAgo(2, 10), {
+  const sdkStream = done("ferryman-agent-sdk", "Streaming types for the SDK", daysAgo(2, 10), {
     id: "sdk-stream",
     engine: "claude",
     model: "Opus 5.5",
@@ -696,7 +696,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const searchScopes = done("caveman-code", "Sidebar search scopes", daysAgo(2, 16), {
+  const searchScopes = done("ferryman-code", "Sidebar search scopes", daysAgo(2, 16), {
     id: "search-scopes",
     engine: "cursor",
     model: "Composer 2.5",
@@ -709,22 +709,22 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const whyPost = done("marketing", "Blog: why the caveman", daysAgo(3, 12), {
+  const whyPost = done("marketing", "Blog: why the ferryman", daysAgo(3, 12), {
     id: "why-post",
     engine: "codex",
     model: "GPT-5.5",
     device: "studio",
     line: "Merged #74",
     items: [
-      you("Draft a short post on why the mascot is a caveman. Use WHY.md, keep it under 600 words.", daysAgo(3, 12)),
-      work([step("read", "Read README.md", "project notes"), step("edit", "Wrote why-the-caveman.mdx", "+38")], daysAgo(3, 12), daysAgo(3, 13)),
-      final("Merged **#74**. 540 words: fewer words, same meaning, and a caveman who would rather be outside.", daysAgo(3, 13)),
+      you("Draft a short post on why the mascot is a ferryman. Use WHY.md, keep it under 600 words.", daysAgo(3, 12)),
+      work([step("read", "Read README.md", "project notes"), step("edit", "Wrote why-the-ferryman.mdx", "+38")], daysAgo(3, 12), daysAgo(3, 13)),
+      final("Merged **#74**. 540 words: fewer words, same meaning, and a ferryman who would rather be outside.", daysAgo(3, 13)),
     ],
   });
 
-  const webhooks = done("Caveman Cloud", "Billing webhook retries", daysAgo(4, 9), {
+  const webhooks = done("Ferryman Cloud", "Billing webhook retries", daysAgo(4, 9), {
     id: "webhooks",
-    engine: "caveman",
+    engine: "ferryman",
     model: "Kimi K3",
     device: "cloud",
     line: "Merged #431",
@@ -735,7 +735,7 @@ export function world(now: number): { chats: Chat[]; said: Said[]; queues: Recor
     ],
   });
 
-  const effect4 = done("caveman-agent-sdk", "Effect 4 in the SDK examples", daysAgo(5, 14), {
+  const effect4 = done("ferryman-agent-sdk", "Effect 4 in the SDK examples", daysAgo(5, 14), {
     id: "effect4",
     engine: "opencode",
     model: "GLM 5.3",

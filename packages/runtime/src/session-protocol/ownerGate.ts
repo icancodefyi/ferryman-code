@@ -5,7 +5,7 @@
 // member of the org on a Cloud computer. They drive chats there. They never read, replace or remove the owner's keys
 // and sign-ins, never change what runs with them, and never write what is the owner's own. So a method is here when it
 //   - takes, keeps, removes or returns one of the owner's credentials, or a reference to one;
-//   - signs this runtime in or out: of Caveman Cloud (which also names its owner), of a server, of GitHub;
+//   - signs this runtime in or out: of Ferryman Cloud (which also names its owner), of a server, of GitHub;
 //   - adds, removes or switches what runs with the owner's credentials attached: an MCP server, a marketplace, a
 //     plugin and its hooks, an import of them, an automation;
 //   - writes what the owner's later chats load, or reads it out of their home: a skill, their memory (rule.* checks
@@ -15,12 +15,12 @@
 //     (cloudLink/personSettings.ts). One answer in a chat writes a setting too, an app's Always allow, and is the
 //     owner's alone to give (OWNERS_TO_SAY). A chat started in a folder that is not a project yet would add one to
 //     their list, so only the owner starts one there (handlers.ts createWorkspace asks `ownersCall`);
-//   - acts in Caveman Cloud as the owner: their Cloud computers, a chat started on one;
+//   - acts in Ferryman Cloud as the owner: their Cloud computers, a chat started on one;
 //   - moves a chat, or what a move brought, between computers: where a chat runs, and so where its history and its
 //     work in progress go, is the owner's to say. A move the owner's own device signed is the owner's, whichever of
-//     their devices asks; one Caveman Cloud passes on by mail never comes through this table, and This Mac checks its
+//     their devices asks; one Ferryman Cloud passes on by mail never comes through this table, and This Mac checks its
 //     signature itself (devices.ts queuedMoveAllowed);
-//   - reads what Caveman Cloud or GitHub answers the owner's sign-in: their Cloud automations and published agents,
+//   - reads what Ferryman Cloud or GitHub answers the owner's sign-in: their Cloud automations and published agents,
 //     their repositories' Cloud setups and builds, their GitHub login and issues.
 // A read is here too when its answer can hold a key as the owner typed it: a server's command line, a marketplace's
 // URL, a webhook's path, a repository's origin. Reads that hold none stay open: plugin.list (the composer's mentions
@@ -52,7 +52,7 @@ const PLUGINS = "Only this computer's owner can see or change its plugins and ma
 const SIGN_INS = "Only this computer's owner can change its sign-ins.";
 const IMPORTS = "Only this computer's owner can import into it.";
 const AUTOMATIONS = "Only this computer's owner can see, change or run its automations.";
-const CLOUD_SIGN_IN = "Only this computer's owner can sign it in to Caveman or out.";
+const CLOUD_SIGN_IN = "Only this computer's owner can sign it in to Ferryman or out.";
 const SKILLS = "Only this computer's owner can read or change its skills.";
 const MEMORY = "Only this computer's owner can see or change its memory.";
 const PROJECTS = "Only this computer's owner can see or change its projects.";
@@ -99,7 +99,7 @@ export const OWNERS_ALONE: { readonly [M in MethodName]?: string } = {
   "plugin.uninstall": PLUGINS,
   "plugin.set_enabled": PLUGINS,
   "plugin.set_trusted": PLUGINS,
-  // Sign-ins the runtime (or Caveman Cloud, as the owner) then holds.
+  // Sign-ins the runtime (or Ferryman Cloud, as the owner) then holds.
   "plugin.connect": SIGN_INS,
   "plugin.disconnect": SIGN_INS,
   "connector.connect": SIGN_INS,
@@ -130,7 +130,7 @@ export const OWNERS_ALONE: { readonly [M in MethodName]?: string } = {
   "automation.cloud_answer": AUTOMATIONS,
   "agent.run": AUTOMATIONS,
   "agent.publish": AUTOMATIONS,
-  // Who this runtime is signed in to Caveman Cloud as: an enrollment names the runtime's owner, so anyone who could
+  // Who this runtime is signed in to Ferryman Cloud as: an enrollment names the runtime's owner, so anyone who could
   // enroll it would make themselves that.
   "cloud.enroll": CLOUD_SIGN_IN,
   "cloud.signin": CLOUD_SIGN_IN,
@@ -176,28 +176,28 @@ export const OWNERS_ALONE: { readonly [M in MethodName]?: string } = {
   "keybindings.set": SHORTCUTS,
   // What the owner's chats cost.
   "spend.summary": SPEND,
-  // Caveman Cloud takes these as the member who signed this runtime in: their computers, a chat on a new one, and
+  // Ferryman Cloud takes these as the member who signed this runtime in: their computers, a chat on a new one, and
   // the computer Cloud keeps standing for the chat they are about to start.
   "cloud.computers": CLOUD_COMPUTERS,
   "cloud.computer.set": CLOUD_COMPUTERS,
   "cloud.computer.delete": CLOUD_COMPUTERS,
   "cloud.workspace.create": CLOUD_COMPUTERS,
   "environment.warm": CLOUD_COMPUTERS,
-  // Moves: a chat's history and work in progress go to another computer, or come here from one. `check` asks Caveman
+  // Moves: a chat's history and work in progress go to another computer, or come here from one. `check` asks Ferryman
   // Cloud as the owner and answers which of their logins a move would use; `held` answers the files a move held back,
   // this Mac's secret-shaped ones among them. (session.move.apply_held is this Mac's own screen's alone, in handlers.ts.)
   "session.move": MOVES,
   "session.move.check": MOVES,
   "session.move.held": MOVES,
   "session.adopt": MOVES,
-  // What Caveman Cloud answers the owner's sign-in: their org's Cloud automations and runs, and the agents published there.
+  // What Ferryman Cloud answers the owner's sign-in: their org's Cloud automations and runs, and the agents published there.
   "automation.cloud_list": AUTOMATIONS,
   "automation.cloud_runs": AUTOMATIONS,
   "agent.published": AUTOMATIONS,
   // GitHub as the owner's login sees it: who they are there, and a repository's issues.
   "github.status": GITHUB,
   "github.issues": GITHUB,
-  // A repository's Cloud setup, its versions, builds and their logs, as Caveman Cloud answers the owner's sign-in
+  // A repository's Cloud setup, its versions, builds and their logs, as Ferryman Cloud answers the owner's sign-in
   // (the calls that change one check the owner in environments.ts).
   "environment.get": CLOUD_SETUP,
   "environment.draft": CLOUD_SETUP,

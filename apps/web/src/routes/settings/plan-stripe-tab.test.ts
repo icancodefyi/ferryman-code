@@ -164,7 +164,7 @@ test("a refused checkout closes the tab its click opened and says why", async ()
   expect(plans(p.container).querySelector('[role="alert"]')).toBeNull();
 });
 
-test("a first plan bought here turns Caveman credits on once it lands, as the Unlock sheet does", async () => {
+test("a first plan bought here turns Ferryman credits on once it lands, as the Unlock sheet does", async () => {
   let credits = free;
   const answer = deferred<{ url?: string }>();
   const calls: Array<{ method: string; params: unknown }> = [];

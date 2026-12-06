@@ -2,19 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Allow Relay</title>
+    <title>Allow Ferryman</title>
     <!--
       Computer use's guide panel (apps/desktop/src/computerGuide.ts): it floats beside System Settings while the
-      person allows Relay under Accessibility and Screen Recording, one step at a time, and moves on by itself
-      when macOS says so. One flat, neutral surface: the app's icon, the agents' own cursor carrying it in Caveman's
-      green (scripts/agentDesktopCursors.ts), and the one blue for "here": the slot in the list where Relay
+      person allows Ferryman under Accessibility and Screen Recording, one step at a time, and moves on by itself
+      when macOS says so. One flat, neutral surface: the app's icon, the agents' own cursor carrying it in Ferryman's
+      green (scripts/agentDesktopCursors.ts), and the one blue for "here": the slot in the list where Ferryman
       goes. Static, so it opens at once; colours are copied from packages/ui/src/styles/pixel.css
       because this page loads no app CSS. Without the desktop's bridge (a browser), ?step= shows one state, for review.
     -->
     <style>
       :root {
         color-scheme: dark;
-        --agent: #4ade80; /* the agents' cursor: Caveman's green, packages/ui globals.css --primary */
+        --agent: #4ade80; /* the agents' cursor: Ferryman's green, packages/ui globals.css --primary */
         --target: #3b82f6; /* --target, the one blue: "here" */
         --card: #121014;
         --foreground: hsl(220 5.7% 92%);
@@ -83,7 +83,7 @@
       }
       @keyframes lend { 0%, 15% { opacity: 1; } 19%, 63% { opacity: 0.28; } 70%, 100% { opacity: 1; } }
 
-      /* System Settings' list, in small: two apps that are there, and the slot Relay goes in. */
+      /* System Settings' list, in small: two apps that are there, and the slot Ferryman goes in. */
       .list {
         position: absolute;
         right: 22px;
@@ -303,14 +303,14 @@
     <main class="card" id="card" data-step="accessibility">
       <section class="stage" aria-hidden="false">
         <div class="scene">
-          <div class="tile" id="tile" draggable="true" tabindex="0" role="button" aria-label="Relay: drag it into the list in System Settings">
+          <div class="tile" id="tile" draggable="true" tabindex="0" role="button" aria-label="Ferryman: drag it into the list in System Settings">
             <img src="./icon-192.png" alt="" />
             <span class="hint">Drag me</span>
           </div>
           <div class="list" aria-hidden="true">
             <div class="pane" id="pane">Accessibility</div>
             <div class="row"><span class="app" style="background: #5b5bd6"></span><span class="bar" style="width: 58px"></span><span class="switch" style="background: var(--target)"></span></div>
-            <div class="row slot"><span class="app"></span><span class="name">Relay</span><span class="switch"></span></div>
+            <div class="row slot"><span class="app"></span><span class="name">Ferryman</span><span class="switch"></span></div>
             <div class="row"><span class="app" style="background: #3f8f63"></span><span class="bar" style="width: 44px"></span><span class="switch"></span></div>
           </div>
           <div class="carry" aria-hidden="true">
@@ -332,7 +332,7 @@
       <section class="body" aria-live="polite">
         <div class="step"><span id="count">Step 1 of 2</span><span class="pips" id="pips"></span></div>
         <h1 id="title">Allow Accessibility</h1>
-        <p class="lead" id="lead">Drag <b>Relay</b> into the list, then switch it on.</p>
+        <p class="lead" id="lead">Drag <b>Ferryman</b> into the list, then switch it on.</p>
         <p class="sub" id="sub">macOS asks for Touch ID or your password. Agents use your apps in the background and never move your pointer.</p>
         <div class="actions">
           <button class="quiet" id="later">Not now</button>

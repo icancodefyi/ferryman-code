@@ -40,10 +40,10 @@ test("says so when the runtime could not answer, instead of showing nothing", ()
 });
 
 test("on a Cloud computer that keeps nothing of its person's the card has no key field: it says where a key is added, and a key kept from before can only be removed", () => {
-  expect(WEB_KEYS_ELSEWHERE).toBe("Web search in Cloud runs on Caveman credits. Add your own key on your Mac (Settings > Models & keys).");
+  expect(WEB_KEYS_ELSEWHERE).toBe("Web search in Cloud runs on Ferryman credits. Add your own key on your Mac (Settings > Models & keys).");
   const there = card({ keys: none, outside: true });
   expect(there.replaceAll("&gt;", ">").replaceAll("&amp;", "&")).toContain(WEB_KEYS_ELSEWHERE);
-  expect(there).toContain("Caveman credits");
+  expect(there).toContain("Ferryman credits");
   expect(there).not.toContain("stored encrypted on this computer");
   // The runtime refuses web.keys.set there: no field, no Add, no link to get a key.
   expect(there).not.toContain("<input");
@@ -65,10 +65,10 @@ test("on a Cloud computer that keeps nothing of its person's the card has no key
 
 test("a company's own Cloud that sells no credits shows no credits row and says searches run on your own key", () => {
   const offered = card({ keys: none });
-  expect(offered).toContain("Caveman credits");
-  expect(offered).toContain("Search runs on Caveman credits, at cost");
+  expect(offered).toContain("Ferryman credits");
+  expect(offered).toContain("Search runs on Ferryman credits, at cost");
   const own = card({ keys: { ...none, credits: false }, credits: false });
-  expect(own).not.toContain("Caveman credits");
+  expect(own).not.toContain("Ferryman credits");
   expect(own).toContain("on a key of your own");
 });
 

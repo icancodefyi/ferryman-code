@@ -1,5 +1,5 @@
 // delegate_task children as first-class workspaces: an agent's delegation (driven here through upstream
-// orchestrator, as the caveman-code MCP tool does) gets a workspace nested under its lead, with its own
+// orchestrator, as the ferryman-code MCP tool does) gets a workspace nested under its lead, with its own
 // session, asks and transcript; the lead's transcript points at it; Stop on the lead stops it.
 // Real Claude adapter and SDK on scripts/smoke-claude.mjs.
 import * as fs from "node:fs";
@@ -22,7 +22,7 @@ const finished: Array<[string, string]> = [];
 const fakeAuto = Layer.succeed(
   SubagentAuto,
   SubagentAuto.of({
-    connected: Effect.succeed({ key: undefined, caveman: undefined }),
+    connected: Effect.succeed({ key: undefined, ferryman: undefined }),
     ask: () => Effect.die("unused"),
     remember: (commandId, runner) => Effect.sync(() => void recorded.set(commandId, runner)),
     adopt: (commandId) => Effect.sync(() => recorded.get(commandId)),
@@ -284,12 +284,12 @@ test.each([undefined, "not_paying", "cloud_unlinked", "cloud_error", "quota"] as
   expect(finished.find(([threadId]) => threadId === childThreadId)).toEqual([childThreadId, "completed"]);
 }, 90_000);
 
-test("a role pin names the account the person picked (Claude's one login, a Caveman key) and replaces the role's last pin whole", async () => {
+test("a role pin names the account the person picked (Claude's one login, a Ferryman key) and replaces the role's last pin whole", async () => {
   const set = (pins: object) => client.call("settings.set", { request_id: `pins-${JSON.stringify(pins)}`, settings: { subagent_role_pins: pins } });
-  await set({ review: { engine: "claude-agent", instance_id: "claudeAgent:default", model: "claude-opus-5-5", effort: "xhigh" }, research: { engine: "caveman", instance_id: "caveman:openai", model: "openai/gpt-6.1-sol" } });
+  await set({ review: { engine: "claude-agent", instance_id: "claudeAgent:default", model: "claude-opus-5-5", effort: "xhigh" }, research: { engine: "ferryman", instance_id: "caveman:openai", model: "openai/gpt-6.1-sol" } });
   expect((await client.call("settings.get", {})).subagent_role_pins).toEqual({
     review: { engine: "claude-agent", instance_id: "claudeAgent:default", model: "claude-opus-5-5", effort: "xhigh" },
-    research: { engine: "caveman", instance_id: "caveman:openai", model: "openai/gpt-6.1-sol" },
+    research: { engine: "ferryman", instance_id: "caveman:openai", model: "openai/gpt-6.1-sol" },
   });
   // Re-pinned to a model with no effort: the old effort does not carry over. null clears a role.
   await set({ review: { engine: "cursor", instance_id: "cursor", model: "composer-2" }, research: null });

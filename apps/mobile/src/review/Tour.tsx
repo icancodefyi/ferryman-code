@@ -9,7 +9,7 @@
 // request, and who wrote the guide for which commit; the author's own words wait folded under it.
 //
 // A short change gets no tour (Guide.tsx Short): its TL;DR, its call, a line on why, and the whole diff at once. A
-// guide still being written says so where the tour will be ("Caveman is reading the change…") over the files to read
+// guide still being written says so where the tour will be ("Ferryman is reading the change…") over the files to read
 // meanwhile; it is never left resting on "no tour yet".
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -60,13 +60,13 @@ export interface TourProps {
 /** Where a chapter is, said as the agent hears it. */
 export const whereOf = (index: number, stop: PrGuideStop) => `chapter ${index + 1} of the guide, “${stop.title}”`;
 
-/** The whole change in a sentence, on its own card, the Caveman mark and a mono "TL;DR" leading it. */
+/** The whole change in a sentence, on its own card, the Ferryman mark and a mono "TL;DR" leading it. */
 export function Tldr({ text, by }: { text: string; by?: PrGuide["by"] }) {
   const { c, t } = useTheme();
   return (
     <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, borderRadius: 16, backgroundColor: alpha(c.text, 0.04), borderWidth: 1, borderColor: alpha(c.text, 0.06) }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <PixelIcon name="engine-caveman" size={16} />
+        <PixelIcon name="engine-ferryman" size={16} />
         <Text style={{ fontFamily: mono, fontSize: 11, letterSpacing: 0.8, color: c.subtle }}>TL;DR{by === "chat" ? "  ·  FROM THE CHAT" : ""}</Text>
       </View>
       <Prose text={text} style={[t.body, { fontSize: 18, lineHeight: 26, color: c.text }]} />
@@ -230,7 +230,7 @@ function AskedHere({ items, asker, onOpen }: { items: readonly Asked[]; asker: s
           </Text>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <View style={{ paddingTop: 2 }}>
-              <PixelIcon name={a.answer ? "engine-caveman" : "state-working"} size={16} />
+              <PixelIcon name={a.answer ? "engine-ferryman" : "state-working"} size={16} />
             </View>
             {a.answer ? <Prose text={a.answer} lines={4} style={[t.body, { flex: 1, fontSize: 15, lineHeight: 22, color: c.soft }]} /> : <Shimmer text={`${asker} is reading the code…`} on style={[t.body, { flex: 1, fontSize: 15, lineHeight: 22 }]} />}
           </View>
@@ -345,7 +345,7 @@ function Skim({ items, review, read, onRead, onOpenFile, onPlace }: TourProps & 
   );
 }
 
-/** How far you are (Done): the count, or the caveman and the call that is yours now. */
+/** How far you are (Done): the count, or the ferryman and the call that is yours now. */
 function Done({ read, total, verbs }: { read: number; total: number; verbs: string }) {
   const { c, t } = useTheme();
   if (total === 0) return null;
@@ -463,7 +463,7 @@ function Pending({ pr, review, onOpenFile }: { pr: Pr; review: Review; onOpenFil
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14, marginHorizontal: 16, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderStyle: "dashed", borderColor: c.field }}>
         <PixelIcon name="state-working" size={20} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Shimmer text="Caveman is reading the change…" on style={[t.label, { fontSize: 16 }]} />
+          <Shimmer text="Ferryman is reading the change…" on style={[t.label, { fontSize: 16 }]} />
           <Text style={t.small}>
             {n} {n === 1 ? "file" : "files"}. The guide lands here in a moment; the code is in Files now.
           </Text>

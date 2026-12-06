@@ -140,7 +140,7 @@ test("posts only while the app is away and allowed; a click opens the session; c
 test("the desktop's Dock badge counts the sessions posted while away, and coming back clears it", () => {
   browser(false);
   const setBadge = vi.fn();
-  vi.stubGlobal("window", { focus: vi.fn(), cavemanDesktop: { setBadge } });
+  vi.stubGlobal("window", { focus: vi.fn(), ferrymanDesktop: { setBadge } });
   const shown = new Map<string, Notification>();
   const two = (status: Workspace["status"]) => list(ws(status), ws(status, { id: "w2", title: "Ship the docs" }));
   postNotices(two("working"), two("needs_input"), on, shown, vi.fn());
@@ -178,7 +178,7 @@ test("a notice clicked while the desktop window is closed brings the window back
   browser(false);
   const showWindow = vi.fn();
   const focus = vi.fn();
-  vi.stubGlobal("window", { focus, cavemanDesktop: { showWindow, setBadge: vi.fn() } });
+  vi.stubGlobal("window", { focus, ferrymanDesktop: { showWindow, setBadge: vi.fn() } });
   const open = vi.fn();
   postNotices(list(ws("working")), list(ws("needs_input")), on, new Map(), open);
   FakeNotice.posted[0]!.click();
@@ -202,8 +202,8 @@ test("the title counts the chats waiting on you, so a background tab says so", (
     w("chief", "needs_input", { kind: "chief" }),
   ]);
   expect(needsYouCount(list)).toBe(2);
-  expect(titleFor(2)).toBe("(2) Relay");
-  expect(titleFor(0)).toBe("Relay");
+  expect(titleFor(2)).toBe("(2) Ferryman");
+  expect(titleFor(0)).toBe("Ferryman");
 });
 
 test("a chat running mail from a chat on another Mac leaves the telling to that chat, except when it waits on you while that chat is not at work", () => {
@@ -345,7 +345,7 @@ test("Chief notices post only while the app is away; a click opens the Chief; th
   browser(false);
   const setBadge = vi.fn();
   const focus = vi.fn();
-  vi.stubGlobal("window", { focus, cavemanDesktop: { setBadge } });
+  vi.stubGlobal("window", { focus, ferrymanDesktop: { setBadge } });
   const open = vi.fn();
   post([reply, { title: "Maintainer", body: "Upgrade lodash · Merge #31?", tag: "chief-item:b", path: "/chief/c1" }], new Map(), open);
   expect(FakeNotice.posted.map((n) => [n.title, n.options.body, n.options.tag])).toEqual([

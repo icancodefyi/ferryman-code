@@ -341,7 +341,7 @@ test("a queued chat loaded before start is restored instead of discarded", async
       computer_id: "box",
       workspace_id: "placed",
       repo: "acme/api",
-      engine: "caveman",
+      engine: "ferryman",
       task: "Keep this queued chat",
       request_id: "req-1",
       with_task: true,

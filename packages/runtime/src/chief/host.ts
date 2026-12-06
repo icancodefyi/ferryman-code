@@ -1,4 +1,4 @@
-// Where the Caveman adapter finds the Chief's profile (engine-core ChiefSessions). The adapter
+// Where the Ferryman adapter finds the Chief's profile (engine-core ChiefSessions). The adapter
 // is built with the engine registry, before the Session Protocol route that owns the Chief:
 // the route binds the Chief here once its handlers exist. A session that opens before that
 // waits for it, and fails if it never comes: it never opens as a coding session by default.
@@ -20,7 +20,7 @@ export class ChiefHost extends Context.Service<
     /** The route's Chief; the last bind wins. */
     readonly bind: (profile: Profile) => Effect.Effect<void>;
   }
->()("caveman/chief/ChiefHost") {}
+>()("ferryman/chief/ChiefHost") {}
 
 /** One host for the adapter (ChiefSessions) and the route (ChiefHost): provide this same value to both. */
 export const layer = Layer.effectContext(

@@ -82,7 +82,7 @@ export class PreviewAutomationBroker extends Context.Service<
       request: PreviewAutomationInvokeInput,
     ) => Effect.Effect<A, PreviewAutomationError>;
   }
->()("caveman-code/mcp/PreviewAutomationBroker") {}
+>()("ferryman-code/mcp/PreviewAutomationBroker") {}
 
 interface ClientConnection {
   readonly clientId: string;

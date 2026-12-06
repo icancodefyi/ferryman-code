@@ -20,7 +20,7 @@ import type { Artifact } from "../../state/transcript-model.ts";
 import { SessionPane } from "./PaneFrame.tsx";
 
 /** This Mac's checkout of the chat, where its earlier turns ran. */
-const HERE = "/Users/dev/.caveman/worktrees/app-fix-login";
+const HERE = "/Users/dev/.ferryman/worktrees/app-fix-login";
 
 // markMovedAway's parked record: this Mac's worktree and the ports it allocated there stay on it.
 const parked: Workspace = {
@@ -29,7 +29,7 @@ const parked: Workspace = {
   repo: { url: "https://github.com/acme/app" },
   base_ref: "main",
   branch: "fix-login",
-  engine: "caveman",
+  engine: "ferryman",
   computer: { id: "this-mac", kind: "this_mac", label: "MacBook", status: "online" },
   session_id: "s1",
   status: "parked",
@@ -80,7 +80,7 @@ const earlierTurn = (): SessionEvent[] => {
   cursor = 0;
   return [
     ev("message.done", { role: "user", text: "fix the login" }, { item_id: "u1" }),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev(
       "tool.started",
       {
@@ -132,7 +132,7 @@ const chatComputer = (events: ReadonlyArray<SessionEvent>) => ({
       session: {
         id: sessionId,
         workspace_id: "w1",
-        engine: "caveman",
+        engine: "ferryman",
         state: "live",
         head: events.length,
       },
@@ -160,7 +160,7 @@ async function render(children: ReactNode, client: unknown) {
     raw: new Map([[parked.id, parked]]),
     projects: [],
     engines: [
-      { id: "caveman", label: "Caveman", auth: { state: "api_key" }, capabilities: {}, models: [] },
+      { id: "ferryman", label: "Ferryman", auth: { state: "api_key" }, capabilities: {}, models: [] },
     ],
     settings: null,
     refresh: async () => undefined,

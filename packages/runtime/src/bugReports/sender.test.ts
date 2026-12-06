@@ -187,7 +187,7 @@ describe("makeBugReportSender", () => {
     expect(waiting).toMatchObject({
       state: "queued",
       attempts: 0,
-      lastError: "Sign in to Caveman to send it.",
+      lastError: "Sign in to Ferryman to send it.",
     });
     expect(Date.parse(waiting!.nextAttemptAt!) - clock.t).toBe(SIGNED_OUT_WAIT_MS);
     store.session = { cloud_url: cloud.url, access_token: "token-ada" };
@@ -203,7 +203,7 @@ describe("makeBugReportSender", () => {
     const record = enqueue();
     expect(await sender.attempt(record.reportId)).toMatchObject({
       state: "queued",
-      lastError: "Sign in to Caveman to send it.",
+      lastError: "Sign in to Ferryman to send it.",
     });
     expect(store.session).toBeUndefined();
   });

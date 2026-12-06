@@ -84,9 +84,9 @@ const minute = 60_000;
 function others(now: number): Seed[] {
   return [
     {
-      repo: `${OWNER}/Caveman Cloud`,
+      repo: `${OWNER}/Ferryman Cloud`,
       number: 612,
-      title: "Relay: back off on reconnect storms",
+      title: "Ferryman: back off on reconnect storms",
       state: "open",
       author: "tessa",
       mine: false,
@@ -108,7 +108,7 @@ function others(now: number): Seed[] {
       body: "Every computer redials a dropped relay every 500 ms, all at once, which is what kept relay-3 down on Tuesday. This backs off with jitter up to 30 s and only resets once a connection has held for 10 s.\n\nThe flapping test reproduces Tuesday: a relay that accepts and drops in 50 ms.",
     },
     {
-      repo: `${OWNER}/caveman-code`,
+      repo: `${OWNER}/ferryman-code`,
       number: 479,
       title: "Settings: archive after a quiet week",
       state: "open",
@@ -130,7 +130,7 @@ function others(now: number): Seed[] {
       body: "Chats nobody opened for a week move to the archive on their own. Settings > Chats has the switch, on by default.",
     },
     {
-      repo: `${OWNER}/caveman-code`,
+      repo: `${OWNER}/ferryman-code`,
       number: 476,
       title: "Composer: paste images from the clipboard",
       state: "draft",

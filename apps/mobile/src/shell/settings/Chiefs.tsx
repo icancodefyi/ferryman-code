@@ -101,7 +101,7 @@ export function ChiefsSettings({ description }: { description: string }) {
         title="Calls"
         description="Call any Chief from its screen and just talk: it hands what you ask to that Chief and walks you through the work when it's ready. Your voice goes to Deepgram, which keeps none of it; the transcript stays in the Chief's chat."
       >
-        <SettingRow label="Deepgram" description="It hears you, talks back and knows when you're done talking. It runs on your Caveman credits; a key of your own goes first." under>
+        <SettingRow label="Deepgram" description="It hears you, talks back and knows when you're done talking. It runs on your Ferryman credits; a key of your own goes first." under>
           {s.chief_voice_key ? (
             <>
               <Text style={{ fontFamily: mono, fontSize: 13, color: c.muted }}>{s.chief_voice_key}</Text>

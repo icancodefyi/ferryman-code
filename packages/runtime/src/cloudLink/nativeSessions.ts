@@ -1,4 +1,4 @@
-// Moves for Claude Agent and Codex chats (Caveman Cloud the spec, amended 2026-10-21): the chat travels with the
+// Moves for Claude Agent and Codex chats (Ferryman Cloud the spec, amended 2026-10-21): the chat travels with the
 // file its CLI keeps the conversation in, so the computer it lands on resumes that conversation natively.
 //
 // Only named files are read, at paths derived here from the engine's config dir, the chat's working directory and
@@ -455,7 +455,7 @@ export const toolsNativeIo = (socket: string): NativeIo => {
     },
     write: async (file, bytes) => {
       const out = await sh(
-        'umask 077 && d=$(dirname -- "$1") && mkdir -p -- "$d" && { [ ! -e "$1" ] || { [ -f "$1" ] && [ ! -L "$1" ]; } || exit 4; } && t=$(mktemp "$d/.caveman-session.XXXXXX") && cat > "$t" && mv -f -- "$t" "$1"',
+        'umask 077 && d=$(dirname -- "$1") && mkdir -p -- "$d" && { [ ! -e "$1" ] || { [ -f "$1" ] && [ ! -L "$1" ]; } || exit 4; } && t=$(mktemp "$d/.ferryman-session.XXXXXX") && cat > "$t" && mv -f -- "$t" "$1"',
         [file],
         bytes,
       );

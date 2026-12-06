@@ -63,7 +63,7 @@ describe("the list", () => {
     });
   });
 
-  it("draws nothing where this Caveman serves no Review to a phone", async () => {
+  it("draws nothing where this Ferryman serves no Review to a phone", async () => {
     const { pulls } = setup({ list: null });
     await pulls.readList(ADA);
     expect(listView(pulls.store.get())).toEqual({ kind: "none" });

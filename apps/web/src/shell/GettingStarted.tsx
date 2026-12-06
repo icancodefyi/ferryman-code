@@ -78,7 +78,7 @@ function Checklist() {
       live = false;
     };
   }, [client, section, cwd]);
-  // What the person put off: sync where this Mac's Caveman offers it, and devices whose question they closed.
+  // What the person put off: sync where this Mac's Ferryman offers it, and devices whose question they closed.
   const { status } = useRemoteControl();
   const syncAsk = useSyncAsk().answer;
   const devices = useDevicesPutOff();
@@ -127,7 +127,7 @@ function Checklist() {
   );
 }
 
-const MAC_CARD = "caveman.macSteps";
+const MAC_CARD = "ferryman.macSteps";
 
 /**
  * In a browser window with no computer behind it: the three steps to the person's Mac, ticked from Cloud's list and
@@ -167,7 +167,7 @@ function MacSteps() {
     );
   }
   // The download is for a Mac. A browser on another computer (macNext offers it no download) never sees the "Get
-  // Relay for Mac" step while it is still to do: a row that says Mac with nothing to press still offers a Mac
+  // Ferryman for Mac" step while it is still to do: a row that says Mac with nothing to press still offers a Mac
   // download it cannot use, and the page says the desktop app is Mac only today. Once a Mac of theirs is signed in the
   // step is done and shows ticked, as it is true wherever they read it.
   const canDownload = macNext(mac)?.action?.kind === "download";
@@ -179,7 +179,7 @@ function MacSteps() {
         ? {}
         : s.id === "get"
           ? // Still to do and not filtered out above: this browser is on a Mac.
-            { go: () => void window.open(DOWNLOAD_URL, "_blank", "noopener"), goLabel: "Download Relay for Mac" }
+            { go: () => void window.open(DOWNLOAD_URL, "_blank", "noopener"), goLabel: "Download Ferryman for Mac" }
           : s.id === "allow" && mac.kind === "ask"
             ? // oxlint-disable-next-line react/hooks -- usePlace is the window's own method, not a React hook.
               { go: () => web.usePlace(mac.place), goLabel: `Connect to ${mac.name}` }

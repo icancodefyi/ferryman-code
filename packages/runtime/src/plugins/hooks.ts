@@ -1,7 +1,7 @@
 /**
  * The runtime's hook set: trusted plugins' PreToolUse, PostToolUse,
  * PostToolUseFailure, SessionStart, UserPromptSubmit and Stop `command` hooks, run by the runtime for an engine
- * without hooks of its own (the Caveman engine), in Claude Code's protocol:
+ * without hooks of its own (the Ferryman engine), in Claude Code's protocol:
  * the event as JSON on stdin; exit 2 blocks with stderr as the reason; or
  * JSON on stdout (`hookSpecificOutput.permissionDecision`, `decision:
  * "block"`, `additionalContext`, `continue: false`). Each command already
@@ -20,7 +20,7 @@ import type { RuntimeHooks } from "@ferryman/engine-core/server/SessionPlugins";
 import { toolsCommand, toolsSocket } from "../cloudLink/tools.ts";
 import type { PluginBundle } from "./resolve.ts";
 
-/** The Caveman engine's tools under Claude Code's names, so a plugin's matchers mean the same everywhere. */
+/** The Ferryman engine's tools under Claude Code's names, so a plugin's matchers mean the same everywhere. */
 const CLAUDE_NAMES: Readonly<Record<string, string>> = {
   bash: "Bash",
   read_file: "Read",
@@ -34,7 +34,7 @@ const CLAUDE_NAMES: Readonly<Record<string, string>> = {
 export const claudeToolName = (tool: string) => CLAUDE_NAMES[tool] ?? tool;
 
 const DEFAULT_TIMEOUT_S = 60;
-/** The events the runtime runs for the Caveman engine (the web's Hooks tab lists the same, routes/plugins/model.ts). */
+/** The events the runtime runs for the Ferryman engine (the web's Hooks tab lists the same, routes/plugins/model.ts). */
 export const RUNTIME_HOOK_EVENTS: ReadonlyArray<string> = ["PreToolUse", "PostToolUse", "PostToolUseFailure", "SessionStart", "UserPromptSubmit", "Stop"];
 const MAX_OUTPUT = 64 * 1024;
 

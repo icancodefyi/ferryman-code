@@ -1,5 +1,5 @@
 // The tour after the first run: six stops over the real shell, each a spotlight on one part (the rest dimmed) and a
-// card with the caveman. Arrows and Enter step, Esc ends. It never runs on its own: it starts when the person asks for
+// card with the ferryman. Arrows and Enter step, Esc ends. It never runs on its own: it starts when the person asks for
 // it (startTour: Show me around in the first run, Help > Show the Tour opening /tour, the shortcut sheet's link).
 // docs/ "Tour".
 
@@ -176,7 +176,7 @@ export function Tour() {
             <h2 className="text-[13px] font-semibold leading-5">{stop.title}</h2>
             <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
               {stop.text}
-              {stop.chord && window.cavemanDesktop ? <Keycap className="ml-1.5 bg-transparent align-[1px]">{formatChord(stop.chord)}</Keycap> : null}
+              {stop.chord && window.ferrymanDesktop ? <Keycap className="ml-1.5 bg-transparent align-[1px]">{formatChord(stop.chord)}</Keycap> : null}
             </p>
           </div>
         </div>

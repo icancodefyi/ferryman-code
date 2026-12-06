@@ -278,7 +278,7 @@ describe("ProcessDiagnostics", () => {
         pid: 4_242,
         signal: "SIGKILL",
         signaled: false,
-        message: Option.some("Process 4242 is not a signalable Caveman Code runtime descendant."),
+        message: Option.some("Process 4242 is not a signalable Ferryman Code runtime descendant."),
       });
 
       const diagnostics = yield* Effect.service(ProcessDiagnostics.ProcessDiagnostics).pipe(

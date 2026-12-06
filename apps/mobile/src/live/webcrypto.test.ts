@@ -355,7 +355,7 @@ describe("HKDF-SHA256", () => {
       name: "HKDF",
       hash: "SHA-256",
       salt: randomBytes(32),
-      info: utf8("caveman-device-v1 device-to-runtime"),
+      info: utf8("ferryman-device-v1 device-to-runtime"),
     };
     const keyOf = async (impl: Loose) =>
       impl.deriveKey(
@@ -431,7 +431,7 @@ describe("AES-256-GCM", () => {
     const params = {
       name: "AES-GCM",
       iv: randomBytes(12),
-      additionalData: utf8("caveman-device-v1\nto_runtime\n1"),
+      additionalData: utf8("ferryman-device-v1\nto_runtime\n1"),
       tagLength: 128,
     };
     const text = utf8('{"jsonrpc":"2.0","id":1,"method":"turn.submit"}');
@@ -454,7 +454,7 @@ describe("AES-256-GCM", () => {
       ).rejects.toThrow();
       await expect(
         opener.decrypt(
-          { ...params, additionalData: utf8("caveman-device-v1\nto_runtime\n2") },
+          { ...params, additionalData: utf8("ferryman-device-v1\nto_runtime\n2") },
           key,
           sealed,
         ),

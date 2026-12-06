@@ -19,11 +19,11 @@ steps:
 `;
 
 const PIPELINE = `version: 1
-description: Issues labelled caveman become draft pull requests
+description: Issues labelled ferryman become draft pull requests
 on:
   github:
     event: issues.labeled
-    label: caveman
+    label: ferryman
 steps:
   triage:
     agent: issue-triage
@@ -57,7 +57,7 @@ describe("reading a file as the form", () => {
 
   it("a pipeline: agent steps, their condition, checks and outputs", () => {
     const f = form(PIPELINE);
-    expect(f.triggers).toEqual([{ kind: "github", github: { events: ["issues.labeled"], labels: ["caveman"], mention: false } }]);
+    expect(f.triggers).toEqual([{ kind: "github", github: { events: ["issues.labeled"], labels: ["ferryman"], mention: false } }]);
     expect(f.steps.map((s) => s.kind)).toEqual(["agent", "agent"]);
     expect(f.steps[1]).toMatchObject({ agent: "builder", computer: "full", retries: 2, when: "triage decided implement", checks: ["pnpm test", "agent:reviewer"] });
     expect(f.outputs).toEqual(["github.pull_request"]);
@@ -121,8 +121,8 @@ describe("editing keeps what the form does not show", () => {
   });
 
   it("GitHub: one event bare, more as a list; a label; a mention only on comments", () => {
-    const one = setGitHub(PIPELINE, { events: ["issues.labeled"], labels: ["bug", "caveman"], mention: true });
-    expect(form(one).triggers[0]).toEqual({ kind: "github", github: { events: ["issues.labeled"], labels: ["bug", "caveman"], mention: false } });
+    const one = setGitHub(PIPELINE, { events: ["issues.labeled"], labels: ["bug", "ferryman"], mention: true });
+    expect(form(one).triggers[0]).toEqual({ kind: "github", github: { events: ["issues.labeled"], labels: ["bug", "ferryman"], mention: false } });
     const two = setGitHub(PIPELINE, { events: ["issue_comment.created", "issues.opened"], labels: [], mention: true });
     expect(form(two).triggers[0]).toEqual({ kind: "github", github: { events: ["issue_comment.created", "issues.opened"], labels: [], mention: true } });
     expect(two).not.toContain("label:");
@@ -169,7 +169,7 @@ describe("hand-written shapes the templates don't use", () => {
     event: issues.labeled
     label:
       - bug
-      - caveman
+      - ferryman
     mention: false
 budget: { usd: 6, turns: 40 }
 steps:
@@ -276,8 +276,8 @@ describe("words", () => {
     expect(daysWord(["mon"])).toBe("Mondays");
     expect(everyWord("30m")).toBe("Every 30 minutes");
     expect(everyWord("1h")).toBe("Every hour");
-    expect(githubWord({ events: ["issues.labeled"], labels: ["caveman"], mention: false })).toBe("An issue is labelled caveman");
-    expect(githubWord({ events: ["issue_comment.created", "push"], labels: [], mention: true })).toBe("Someone comments mentioning @caveman (+1)");
+    expect(githubWord({ events: ["issues.labeled"], labels: ["ferryman"], mention: false })).toBe("An issue is labelled ferryman");
+    expect(githubWord({ events: ["issue_comment.created", "push"], labels: [], mention: true })).toBe("Someone comments mentioning @ferryman (+1)");
     expect(modelWord("anthropic/claude-sonnet-5-5")).toBe("claude-sonnet-5-5");
     expect(modelWord(undefined)).toBe("Default");
   });

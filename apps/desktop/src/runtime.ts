@@ -6,7 +6,7 @@
 // on the same port and token if it dies, so the client just reconnects (on a
 // new port when another process took the old one while it was down). A
 // runtime refused by the state-directory owner (exit 78) is not restarted: the
-// desktop attaches to that owner (`caveman code` may have started it) instead,
+// desktop attaches to that owner (`ferryman code` may have started it) instead,
 // and starts its own again once that owner is gone, never stopping or signalling
 // it. A runtime that keeps exiting soon after it starts is not restarted
 // forever: after MAX_FAST_RESTARTS the supervisor stops and the app asks the
@@ -63,13 +63,13 @@ export const runtimeCommand = (node: string, entry: string, cwd: string, preload
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
   // Computer use: this app shows its own guide over System Settings (src/computerGuide.ts), so the runtime asks it to.
-  if (process.platform === "darwin") env.CAVEMAN_DESKTOP_GUIDE = "1";
+  if (process.platform === "darwin") env.FERRYMAN_DESKTOP_GUIDE = "1";
   const imports = preload === undefined ? [] : [`--import=${pathToFileURL(preload).href}`];
   return { command: node, args: ["--disable-sigusr1", RUNTIME_SEMI_SPACE, ...imports, entry, "--bootstrap-fd", "3"], env, cwd };
 };
 
 export interface SupervisorOptions {
-  /** Sent as `t3Home`; absent lets the runtime use its default (~/.caveman-code). */
+  /** Sent as `t3Home`; absent lets the runtime use its default (~/.ferryman-code). */
   readonly stateDir?: string | undefined;
   /**
    * This Mac's agents key (PKCS#8 PEM), read at each start and sent on the bootstrap descriptor only (agentsKey.ts). It
@@ -158,7 +158,7 @@ export const bootstrapEnvelope = (port: number, token: string, stateDir?: string
 // test/runtime.test.ts checks the two agree.
 export const STATE_DIR_OWNED_EXIT_CODE = 78;
 /**
- * The runtime's database is newer than it: a newer build migrated it (a nightly, or a newer `caveman code`). The
+ * The runtime's database is newer than it: a newer build migrated it (a nightly, or a newer `ferryman code`). The
  * runtime's migration guard exits with it and prints a DatabaseNewerThanRuntime line naming both versions; either
  * one is enough here (packages/runtime/src/persistence/Migrations.ts, DatabaseNewerThanRuntime).
  */
@@ -400,7 +400,7 @@ export class RuntimeSupervisor {
       if (code === STATE_DIR_OWNED_EXIT_CODE) {
         this.stopping = true;
         // ponytail: looked up once; an owner still starting up gets the dialog.
-        const home = this.options.stateDir ?? join(homedir(), ".relay-code");
+        const home = this.options.stateDir ?? join(homedir(), ".ferryman-code");
         const owner = discoverRuntime(home);
         if (owner !== undefined) {
           this.endpoint = { url: owner.url, token: owner.token };
@@ -454,7 +454,7 @@ export class RuntimeSupervisor {
   /**
    * Starts this app's own runtime again on its port, or on a new one when another process took it while the runtime
    * was down (the port came from the OS's ephemeral range, which outgoing connections and other servers draw from;
-   * an app that sat attached to `caveman code`'s runtime may have left it unused for hours). A new port, or a switch
+   * an app that sat attached to `ferryman code`'s runtime may have left it unused for hours). A new port, or a switch
    * back from the state-dir owner's endpoint, means the page must reload.
    */
   private async restart(endpointChanged: boolean): Promise<void> {
@@ -519,7 +519,7 @@ export class RuntimeSupervisor {
   }
 
   /**
-   * The owner `caveman code` started quits while the app is open: the state dir is free (the OS drops its lock even
+   * The owner `ferryman code` started quits while the app is open: the state dir is free (the OS drops its lock even
    * on SIGKILL), so the app starts its own runtime again rather than sit on a dead endpoint.
    */
   private watchOwner(pid: number): void {

@@ -520,7 +520,7 @@ const GIT_FAILURE_REASON_DETAILS: Partial<Record<GitCommandFailureReason, string
     "Another Git process kept the repository's config locked. Wait for it to finish, then retry.",
   // Any command that reads or writes files runs filters (a checkout smudges, staging cleans), so it names none.
   filter_failed:
-    "Git could not run a filter this repository needs, such as Git LFS. Install it where Caveman Code runs git, " +
+    "Git could not run a filter this repository needs, such as Git LFS. Install it where Ferryman Code runs git, " +
     "then try again.",
 };
 
@@ -4728,7 +4728,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             value: base.branchName,
           });
           if (base.baseRef.startsWith("refs/remotes/")) {
-            // gh reads its key as a branch on the provider; Caveman Code also keeps
+            // gh reads its key as a branch on the provider; Ferryman Code also keeps
             // the remote that was picked, so diffs and PRs compare against it.
             yield* writeConfigValue({
               cwd: input.cwd,

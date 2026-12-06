@@ -39,14 +39,14 @@ const fact = (over: Partial<ModelFacts> = {}): ModelFacts => ({ name: "GPT-6.2 S
 afterEach(() => setModelsDevFacts(undefined));
 
 const withUrl = async <A>(url: string | undefined, run: () => Promise<A>) => {
-  const previous = process.env.CAVEMAN_MODELS_DEV_URL;
-  if (url === undefined) delete process.env.CAVEMAN_MODELS_DEV_URL;
-  else process.env.CAVEMAN_MODELS_DEV_URL = url;
+  const previous = process.env.FERRYMAN_MODELS_DEV_URL;
+  if (url === undefined) delete process.env.FERRYMAN_MODELS_DEV_URL;
+  else process.env.FERRYMAN_MODELS_DEV_URL = url;
   try {
     return await run();
   } finally {
-    if (previous === undefined) delete process.env.CAVEMAN_MODELS_DEV_URL;
-    else process.env.CAVEMAN_MODELS_DEV_URL = previous;
+    if (previous === undefined) delete process.env.FERRYMAN_MODELS_DEV_URL;
+    else process.env.FERRYMAN_MODELS_DEV_URL = previous;
   }
 };
 
@@ -123,7 +123,7 @@ describe("refreshModelsDev", () => {
     assert.equal(asked.at(-1)?.etag, '"v2"');
   });
 
-  it("fetches nothing with update checks off or CAVEMAN_MODELS_DEV_URL=off, and reads a mirror when it names one", async () => {
+  it("fetches nothing with update checks off or FERRYMAN_MODELS_DEV_URL=off, and reads a mirror when it names one", async () => {
     const stateDir = mkdtempSync(join(tmpdir(), "models-dev-"));
     const asked: Array<string> = [];
     const fetchModelsDev = async (url: string): Promise<ModelsDevAnswer> => (asked.push(url), { json: API_JSON });
@@ -136,10 +136,10 @@ describe("refreshModelsDev", () => {
 });
 
 describe("loadModelsDevCache", () => {
-  it("takes the Caveman engine's older copy when there is no other, under models.dev's provider ids", async () => {
+  it("takes the Ferryman engine's older copy when there is no other, under models.dev's provider ids", async () => {
     const stateDir = mkdtempSync(join(tmpdir(), "models-dev-"));
     const facts = { openai: { "gpt-6.2-sol": fact() }, fireworks: { "accounts/fireworks/models/kimi-k4": fact({ name: "Kimi K4" }) } };
-    writeFileSync(join(stateDir, "caveman-models-dev.json"), JSON.stringify({ fetchedAtMs: 5, facts }));
+    writeFileSync(join(stateDir, "ferryman-models-dev.json"), JSON.stringify({ fetchedAtMs: 5, facts }));
     await loadModelsDevCache(stateDir);
     assert.ok(modelsDevFacts()?.openai?.["gpt-6.2-sol"]);
     assert.ok(modelsDevFacts()?.["fireworks-ai"]?.["accounts/fireworks/models/kimi-k4"]);

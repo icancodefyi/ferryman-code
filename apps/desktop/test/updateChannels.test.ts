@@ -75,7 +75,7 @@ describe("update channels", () => {
   });
 
   it("keep the channel picked, else follow the build's own", () => {
-    const dir = mkdtempSync(join(tmpdir(), "caveman-channel-"));
+    const dir = mkdtempSync(join(tmpdir(), "ferryman-channel-"));
     const file = join(dir, "nested", "update-channel.json");
     expect(readChannel(file, "0.4.2")).toBe("stable");
     expect(readChannel(file, "0.4.3-nightly.20261109.12")).toBe("nightly");

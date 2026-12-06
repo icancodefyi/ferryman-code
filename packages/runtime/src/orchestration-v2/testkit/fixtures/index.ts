@@ -439,7 +439,7 @@ const BASE_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixture> = [
       {
         driver: ProviderDriverKind.make("codex"),
         transcriptFile: new URL("./simple/codex_transcript.ndjson", import.meta.url),
-        // Caveman Code: re-recorded on codex 0.161 with an API-key account in an app-managed home.
+        // Ferryman Code: re-recorded on codex 0.161 with an API-key account in an app-managed home.
         modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-5-nano" },
         assertOutput: assertSimpleOutput,
       },
@@ -755,7 +755,7 @@ const BASE_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixture> = [
       {
         driver: ProviderDriverKind.make("codex"),
         transcriptFile: new URL("./todo_list/codex_transcript.ndjson", import.meta.url),
-        // Caveman Code: re-recorded on codex 0.161 with an API-key account in an app-managed home.
+        // Ferryman Code: re-recorded on codex 0.161 with an API-key account in an app-managed home.
         modelSelection: { ...CODEX_MODEL_SELECTION, model: "gpt-5-mini" },
         runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
         assertOutput: assertTodoListOutput,
@@ -984,7 +984,7 @@ const BASE_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixture> = [
       },
     ],
   },
-  // Recorded by Caveman Code on Claude Agent 2.1.300 + Agent SDK 0.3.300.
+  // Recorded by Ferryman Code on Claude Agent 2.1.300 + Agent SDK 0.3.300.
   {
     name: "claude_live_simple",
     buildInput: simpleInput,

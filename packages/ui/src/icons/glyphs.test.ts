@@ -22,7 +22,7 @@ function check(name: string, grid: string[], group: string) {
 
 describe("pixel glyphs", () => {
   it("draws every name except the mascot bust", () => {
-    const missing = PIXEL_ICON_NAMES.filter((n) => n !== "engine-caveman" && !GLYPHS[n as keyof typeof GLYPHS]);
+    const missing = PIXEL_ICON_NAMES.filter((n) => n !== "engine-ferryman" && !GLYPHS[n as keyof typeof GLYPHS]);
     expect(missing).toEqual([]);
   });
 

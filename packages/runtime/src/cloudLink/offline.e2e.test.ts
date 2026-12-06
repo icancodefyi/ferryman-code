@@ -1,11 +1,11 @@
-// Real-stack chaos for decision 26 (losing the network parks a chat, and it resumes), against a REAL local Caveman
+// Real-stack chaos for decision 26 (losing the network parks a chat, and it resumes), against a REAL local Ferryman
 // Cloud and real runtime processes (moves.e2e.kit.ts): This Mac reaches Cloud through the kit's proxy, so a test cuts
-// its network; Postgres goes away as `docker pause` of the stack's own container (CAVEMAN_E2E_PG_CONTAINER, that case
-// only runs when it is named). What every case holds once Caveman answers again: nothing archived on Cloud or the Mac,
+// its network; Postgres goes away as `docker pause` of the stack's own container (FERRYMAN_E2E_PG_CONTAINER, that case
+// only runs when it is named). What every case holds once Ferryman answers again: nothing archived on Cloud or the Mac,
 // one owner at an unchanged epoch, "Back online, continuing" in each chat the lease stop paused, its tool run once,
 // cursors with no gaps and no message answered twice.
 //
-// CAVEMAN_E2E_OFFLINE_MINUTES (default 11) and CAVEMAN_E2E_PG_PAUSE_SECONDS (default 180) set the outages. Timings are
+// FERRYMAN_E2E_OFFLINE_MINUTES (default 11) and FERRYMAN_E2E_PG_PAUSE_SECONDS (default 180) set the outages. Timings are
 // lab-only: Mac host processes plus OrbStack containers, not the fleet.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -22,13 +22,13 @@ import { cloudComputer, contiguous, labFunding, MODEL, person, proxy, REAL_STACK
 const results: Record<string, unknown> = {};
 afterAll(() => {
   stopAll();
-  if (process.env.CAVEMAN_E2E_RESULTS) fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS.replace(/(\.json)?$/, ".offline.json"), JSON.stringify(results, null, 1));
+  if (process.env.FERRYMAN_E2E_RESULTS) fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS.replace(/(\.json)?$/, ".offline.json"), JSON.stringify(results, null, 1));
 });
 const load = () => os.loadavg().map((n) => n.toFixed(2)).join(" ");
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const OFFLINE_MS = Number(process.env.CAVEMAN_E2E_OFFLINE_MINUTES ?? 11) * 60_000;
-const PG = process.env.CAVEMAN_E2E_PG_CONTAINER;
-const PG_PAUSE_MS = Number(process.env.CAVEMAN_E2E_PG_PAUSE_SECONDS ?? 180) * 1000;
+const OFFLINE_MS = Number(process.env.FERRYMAN_E2E_OFFLINE_MINUTES ?? 11) * 60_000;
+const PG = process.env.FERRYMAN_E2E_PG_CONTAINER;
+const PG_PAUSE_MS = Number(process.env.FERRYMAN_E2E_PG_PAUSE_SECONDS ?? 180) * 1000;
 
 let me: Person;
 let gitEnv: Record<string, string>;
@@ -52,7 +52,7 @@ beforeAll(async () => {
   git(seed, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init");
   git(seed, "push", "-q", "origin", "HEAD:main");
   effects = path.join(root, "effects.log");
-  results.stack = { cloud: process.env.CAVEMAN_E2E_CLOUD_URL, label: "lab-only: Mac host processes + OrbStack containers; network loss = the kit proxy's cut; Postgres away = docker pause; not fleet" };
+  results.stack = { cloud: process.env.FERRYMAN_E2E_CLOUD_URL, label: "lab-only: Mac host processes + OrbStack containers; network loss = the kit proxy's cut; Postgres away = docker pause; not fleet" };
 }, 120_000);
 
 /** This Mac through its own proxy, lid moves on, with a clone of the repository. */
@@ -77,7 +77,7 @@ const idleOn = (rt: Runtime, sessionId: string, ms = 60_000) => until(async () =
 /** A chat on the Mac whose first turn answered and whose copy follows in Cloud. */
 async function startChat(m: Mac, title: string, text: string) {
   // Full access: its command runs without asking, as an agent left to work does.
-  const w = await m.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: m.repo }, title, engine: "caveman", options: { model: MODEL, access: "full" }, task: { text } });
+  const w = await m.client.call("workspace.create", { request_id: `w-${randomUUID()}`, repo: { path: m.repo }, title, engine: "ferryman", options: { model: MODEL, access: "full" }, task: { text } });
   await waitReply(m, w.session_id, new RegExp(`${text} \\(on mac\\)$`));
   await idleOn(m, w.session_id);
   await until(() => sql(`SELECT follow FROM code_sessions WHERE id = '${w.session_id}'`) === "t" && Number(sql(`SELECT cursor_seq FROM code_journal_index WHERE session_id = '${w.session_id}'`) || 0) > 0, 60_000);
@@ -92,13 +92,13 @@ async function busy(m: Mac, sessionId: string, tag: string) {
   await until(() => sql(`SELECT lease_runtime_id IS NOT NULL FROM code_journal_index WHERE session_id = '${sessionId}'`) === "t", 60_000);
 }
 
-/** What every resumed chat holds once Caveman answered again. */
+/** What every resumed chat holds once Ferryman answered again. */
 async function resumed(m: Mac, sessionId: string, tag: string, at: { readonly epoch: number }) {
   await until(async () => notes(await transcript(m, sessionId), "Back online, continuing") === 1, 120_000);
   const events = await waitReply(m, sessionId, new RegExp(`approve hang ${tag} \\(on mac\\)$`), 120_000);
   await idleOn(m, sessionId);
   expect(contiguous(events)).toBe(true);
-  expect(notes(events, "Lost the connection to Caveman")).toBe(1);
+  expect(notes(events, "Lost the connection to Ferryman")).toBe(1);
   expect(replies(events).filter((r) => r.endsWith(`approve hang ${tag} (on mac)`))).toHaveLength(1);
   expect(owner(sessionId)).toBe(m.computerId);
   expect(epoch(sessionId)).toBe(at.epoch);
@@ -107,7 +107,7 @@ async function resumed(m: Mac, sessionId: string, tag: string, at: { readonly ep
   return events;
 }
 
-test.skipIf(!REAL_STACK)("(o1) a Mac offline for 11 minutes: its working chat stops within the lease, nothing is archived, and once Caveman answers it resumes by itself at the same epoch, its command run once", async () => {
+test.skipIf(!REAL_STACK)("(o1) a Mac offline for 11 minutes: its working chat stops within the lease, nothing is archived, and once Ferryman answers it resumes by itself at the same epoch, its command run once", async () => {
   const m = await mac();
   const w = await startChat(m, "Offline", "ask o0");
   await busy(m, w.session_id, "o1");
@@ -118,7 +118,7 @@ test.skipIf(!REAL_STACK)("(o1) a Mac offline for 11 minutes: its working chat st
   // Within the lease the turn stops here (a turn never runs on two computers), saying why; nothing is archived.
   await until(async () => (await recordOn(m, w.session_id))?.status === "idle", 150_000);
   const stoppedAfter = Date.now() - cut;
-  expect(notes(await transcript(m, w.session_id), "Lost the connection to Caveman")).toBe(1);
+  expect(notes(await transcript(m, w.session_id), "Lost the connection to Ferryman")).toBe(1);
   while (Date.now() - cut < OFFLINE_MS) {
     expect((await recordOn(m, w.session_id))?.status).toBe("idle");
     expect(cloudStatus(w.session_id)).toBe("active");

@@ -39,7 +39,7 @@ const said = (
   payload: { role, text, ...extra },
 });
 const turn = (id: string, ...body: EventDraft[][]): EventDraft[] => [
-  { type: "turn.started", turn_id: id, payload: { engine: "caveman" } },
+  { type: "turn.started", turn_id: id, payload: { engine: "ferryman" } },
   ...body.flat(),
   { type: "turn.done", turn_id: id, payload: { status: "completed" } },
 ];
@@ -112,11 +112,11 @@ describe("the Chief's conversation", () => {
 
   test("a turn that stopped or failed says so, though no footer follows a reply", async () => {
     await openChief([
-      { type: "turn.started", turn_id: "t1", payload: { engine: "caveman" } },
+      { type: "turn.started", turn_id: "t1", payload: { engine: "ferryman" } },
       said("t1", "t1-u", "Look into the flaky test", "user"),
       said("t1", "t1-r", "Looking now."),
       { type: "turn.done", turn_id: "t1", payload: { status: "interrupted" } },
-      { type: "turn.started", turn_id: "t2", payload: { engine: "caveman" } },
+      { type: "turn.started", turn_id: "t2", payload: { engine: "ferryman" } },
       said("t2", "t2-u", "Try again", "user"),
       { type: "turn.done", turn_id: "t2", payload: { status: "failed" } },
     ]);
@@ -421,7 +421,7 @@ async function openMoments(later: ReadonlyArray<EventDraft> = []) {
           ),
           // A wake it had nothing to say about, with a moment written while it ran.
           ...stamped(minutes(-25), [
-            { type: "turn.started", turn_id: "t2", payload: { engine: "caveman" } },
+            { type: "turn.started", turn_id: "t2", payload: { engine: "ferryman" } },
             wake("t2", "1 chat changed: Rate limit the API working"),
             ...tool("t2", "t2-a", "chat_digest"),
             moment(
@@ -496,7 +496,7 @@ async function openMoments(later: ReadonlyArray<EventDraft> = []) {
         ],
       },
     }),
-    { "caveman.chief.read.c-app": minutes(-45) },
+    { "ferryman.chief.read.c-app": minutes(-45) },
   );
   await expect.element(page.getByRole("log")).toBeVisible();
   return mounted;

@@ -156,7 +156,7 @@ describe("renderGuideComment", () => {
       `- [L12](${anchor}R12) **First red check wins** · One reason is enough to act on.`,
     );
     expect(body).toContain(
-      `<sub>Written for [\`4f3c2b1\`](https://github.com/acme/app/commit/${HEAD}) by Claude Haiku 5.5 · single pass · Made with [Caveman Code](https://caveman.so)</sub>`,
+      `<sub>Written for [\`4f3c2b1\`](https://github.com/acme/app/commit/${HEAD}) by Claude Haiku 5.5 · single pass · Made with [Ferryman Code](https://caveman.so)</sub>`,
     );
   });
 

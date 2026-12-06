@@ -344,7 +344,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     helperExecutable.includes("%s")
   ) {
     return yield* authSupportError(
-      "The Caveman Code runtime path cannot be used to suppress Antigravity browser launches.",
+      "The Ferryman Code runtime path cannot be used to suppress Antigravity browser launches.",
     );
   }
 
@@ -462,7 +462,7 @@ export function buildAntigravityAcpSpawnInput(input: {
   readonly auth?: AntigravityAuthConfig;
   readonly runtimeTempDirectory?: string;
 }): AcpSessionRuntime.AcpSpawnInput {
-  // Relay: the user's own `agy`, as Google documents for ACP clients: `agy acp`, on its own app data and cached login.
+  // Ferryman: the user's own `agy`, as Google documents for ACP clients: `agy acp`, on its own app data and cached login.
   // Only the API-key methods pass a key; the runtime's own variables are left out, as for the managed runtime.
   if (input.installation.source === "agy-cli") {
     const env: NodeJS.ProcessEnv = { ...withoutRuntimeEnv(input.baseEnv ?? process.env) };

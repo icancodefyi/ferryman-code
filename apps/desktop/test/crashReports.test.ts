@@ -67,7 +67,7 @@ describe("the gated transport", () => {
 
 describe("the runtime's spool", () => {
   const spool = (names: string[]) => {
-    const dir = mkdtempSync(join(tmpdir(), "caveman-crash-spool-"));
+    const dir = mkdtempSync(join(tmpdir(), "ferryman-crash-spool-"));
     for (const name of names) writeFileSync(join(dir, name), serializeEnvelope(envelope(name)));
     return dir;
   };

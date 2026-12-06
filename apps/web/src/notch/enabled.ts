@@ -2,7 +2,7 @@
 // Settings > General, kept on this device as the companion pick and the sidebar's switches are.
 import { useSyncExternalStore } from "react";
 
-const KEY = "caveman.notch";
+const KEY = "ferryman.notch";
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -18,4 +18,4 @@ export function setNotchOn(on: boolean): void {
 export const useNotchOn = (): boolean => useSyncExternalStore(subscribe, isOn);
 
 /** A desktop app that has a notch to show: a Mac's (apps/desktop src/preload.ts). */
-export const hasNotch = (): boolean => window.cavemanDesktop?.notch !== undefined;
+export const hasNotch = (): boolean => window.ferrymanDesktop?.notch !== undefined;

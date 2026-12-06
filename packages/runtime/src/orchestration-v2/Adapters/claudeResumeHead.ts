@@ -1,4 +1,4 @@
-// Relay: a chat remembers the Claude message it last ran at (its "head") and resumes the session there. When the
+// Ferryman: a chat remembers the Claude message it last ran at (its "head") and resumes the session there. When the
 // session was compacted afterwards (in the Claude CLI or Desktop), messages from before the compaction can no longer be
 // resumed at, and the CLI fails the turn with "No message found with message.uuid of ...". Taking the session's latest
 // state instead is always possible, so a head that is gone or older than the last compaction is ignored.
@@ -21,7 +21,7 @@ export function claudeSessionFile(cwd: string, sessionId: string, env: NodeJS.Pr
 
 /**
  * Whether the CLI can resume `session` at `uuid`: the message is in the file and comes after the last compaction.
- * An unreadable or missing file answers true, so a check that cannot run never changes what Relay did before.
+ * An unreadable or missing file answers true, so a check that cannot run never changes what Ferryman did before.
  */
 export async function headIsResumable(file: string, uuid: string): Promise<boolean> {
   if (!existsSync(file)) return true;

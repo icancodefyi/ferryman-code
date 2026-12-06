@@ -6,12 +6,12 @@ import * as FileSystem from "effect/FileSystem";
 import { withoutRuntimeEnv } from "@ferryman/engine-core/server/instanceEnvironment";
 import type { McpProviderSessionConfig } from "@ferryman/engine-core/server/mcpSession";
 import {
-  PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME,
-  PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE,
-  CAVEMAN_CODE_MCP_BEARER_ENV,
-  CAVEMAN_CODE_MCP_URL_ENV,
-  CAVEMAN_CODE_PI_RUNTIME_MODE_ENV,
-  CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV,
+  PI_FERRYMAN_CODE_MCP_EXTENSION_FILENAME,
+  PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE,
+  FERRYMAN_CODE_MCP_BEARER_ENV,
+  FERRYMAN_CODE_MCP_URL_ENV,
+  FERRYMAN_CODE_PI_RUNTIME_MODE_ENV,
+  FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV,
 } from "./mcpExtensionSource.ts";
 
 const RESERVED_PI_LAUNCH_ARGUMENTS = new Set([
@@ -116,7 +116,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
     if (reserved !== undefined) {
       return {
         ok: false,
-        message: `Pi launch argument '${reserved}' is controlled by Caveman Code and cannot be overridden.`,
+        message: `Pi launch argument '${reserved}' is controlled by Ferryman Code and cannot be overridden.`,
       };
     }
     if (arg === "--") {
@@ -151,7 +151,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
       continue;
     }
     if (arg.startsWith("-")) {
-      return { ok: false, message: `Pi launch argument '${arg}' is not supported by Caveman Code.` };
+      return { ok: false, message: `Pi launch argument '${arg}' is not supported by Ferryman Code.` };
     }
     return {
       ok: false,
@@ -225,19 +225,19 @@ function withoutToolSelectionArgs(args: ReadonlyArray<string>): ReadonlyArray<st
   return filtered;
 }
 
-function piCavemanMcpExtensionDestPath(cacheDir: string): string {
-  return `${cacheDir.replace(/\\/g, "/")}/${PI_CAVEMAN_CODE_MCP_EXTENSION_FILENAME}`;
+function piFerrymanMcpExtensionDestPath(cacheDir: string): string {
+  return `${cacheDir.replace(/\\/g, "/")}/${PI_FERRYMAN_CODE_MCP_EXTENSION_FILENAME}`;
 }
 
-export const materializePiCavemanMcpExtension = Effect.fn("materializePiCavemanMcpExtension")(function* (
+export const materializePiFerrymanMcpExtension = Effect.fn("materializePiFerrymanMcpExtension")(function* (
   cacheDir: string,
 ) {
   const fs = yield* FileSystem.FileSystem;
   yield* fs.makeDirectory(cacheDir, { recursive: true });
-  const dest = piCavemanMcpExtensionDestPath(cacheDir);
+  const dest = piFerrymanMcpExtensionDestPath(cacheDir);
   const existing = yield* fs.readFileString(dest).pipe(Effect.orElseSucceed(() => ""));
-  if (existing !== PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE) {
-    yield* fs.writeFileString(dest, PI_CAVEMAN_CODE_MCP_EXTENSION_SOURCE);
+  if (existing !== PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE) {
+    yield* fs.writeFileString(dest, PI_FERRYMAN_CODE_MCP_EXTENSION_SOURCE);
   }
   return dest;
 });
@@ -258,10 +258,10 @@ export function buildPiRpcLaunch(input: {
 }): {
   readonly args: ReadonlyArray<string>;
   readonly env: NodeJS.ProcessEnv;
-  readonly hasCavemanMcp: boolean;
+  readonly hasFerrymanMcp: boolean;
 } {
-  const hasCavemanExtension = input.disableExtensions !== true && input.extensionPath !== undefined;
-  const hasCavemanMcp = hasCavemanExtension && input.mcpSession !== undefined;
+  const hasFerrymanExtension = input.disableExtensions !== true && input.extensionPath !== undefined;
+  const hasFerrymanMcp = hasFerrymanExtension && input.mcpSession !== undefined;
   const extensionSafeArgs =
     input.disableExtensions === true
       ? withoutExplicitExtensions(input.launchArgs)
@@ -284,7 +284,7 @@ export function buildPiRpcLaunch(input: {
     ...(input.disableTools === true ? ["--no-tools"] : []),
   ];
   if (
-    hasCavemanExtension &&
+    hasFerrymanExtension &&
     input.extensionPath !== undefined &&
     !hasExplicitExtension(args, input.extensionPath)
   ) {
@@ -299,32 +299,32 @@ export function buildPiRpcLaunch(input: {
   delete environment.T3_MCP_URL;
   delete environment.T3_MCP_BEARER_TOKEN;
   delete environment.T3_PI_MCP_EXTENSION_PATH;
-  delete environment[CAVEMAN_CODE_MCP_URL_ENV];
-  delete environment[CAVEMAN_CODE_MCP_BEARER_ENV];
-  delete environment[CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV];
+  delete environment[FERRYMAN_CODE_MCP_URL_ENV];
+  delete environment[FERRYMAN_CODE_MCP_BEARER_ENV];
+  delete environment[FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV];
 
   return {
     args,
     env: {
       ...environment,
-      ...(hasCavemanExtension && input.extensionPath !== undefined
-        ? { [CAVEMAN_CODE_PI_MCP_EXTENSION_PATH_ENV]: input.extensionPath }
+      ...(hasFerrymanExtension && input.extensionPath !== undefined
+        ? { [FERRYMAN_CODE_PI_MCP_EXTENSION_PATH_ENV]: input.extensionPath }
         : {}),
-      ...(hasCavemanExtension && input.runtimeMode !== undefined
+      ...(hasFerrymanExtension && input.runtimeMode !== undefined
         ? {
-            [CAVEMAN_CODE_PI_RUNTIME_MODE_ENV]:
+            [FERRYMAN_CODE_PI_RUNTIME_MODE_ENV]:
               input.runtimeMode === "auto" ? "approval-required" : input.runtimeMode,
           }
         : {}),
-      ...(hasCavemanMcp && input.mcpSession !== undefined
+      ...(hasFerrymanMcp && input.mcpSession !== undefined
         ? {
-            [CAVEMAN_CODE_MCP_URL_ENV]: input.mcpSession.endpoint,
-            [CAVEMAN_CODE_MCP_BEARER_ENV]: bearerTokenFromAuthorizationHeader(
+            [FERRYMAN_CODE_MCP_URL_ENV]: input.mcpSession.endpoint,
+            [FERRYMAN_CODE_MCP_BEARER_ENV]: bearerTokenFromAuthorizationHeader(
               input.mcpSession.authorizationHeader,
             ),
           }
         : {}),
     },
-    hasCavemanMcp,
+    hasFerrymanMcp,
   };
 }

@@ -287,7 +287,7 @@ test("a journal that lost its tail here is rebuilt from Cloud's copy under a new
       kind: "followup",
       input: { text: "too early" },
     }),
-  ).rejects.toThrow(/waiting for Caveman/);
+  ).rejects.toThrow(/waiting for Ferryman/);
   expect(await headOf(mac.client, w.id)).toBe(head - 3);
   delete chats.down.journal;
   await until(
@@ -517,7 +517,7 @@ test("a copied chat that crashed stays held across a crash or a restart before C
       kind: "followup",
       input: { text: "too early" },
     }),
-  ).rejects.toThrow(/waiting for Caveman/);
+  ).rejects.toThrow(/waiting for Ferryman/);
   // Another OS crash now leaves the disk as it is: the crash marker as it stands, and what this run recorded of the
   // hold lost with the database's last commits (synchronous=NORMAL). The chat is still held after it.
   const marker = `${config.dbPath}.journaled`;
@@ -536,7 +536,7 @@ test("a copied chat that crashed stays held across a crash or a restart before C
       kind: "followup",
       input: { text: "after another crash" },
     }),
-  ).rejects.toThrow(/waiting for Caveman/);
+  ).rejects.toThrow(/waiting for Ferryman/);
   // Then the person quits and opens the app again, still offline.
   await mac.close();
   mac = await syncedMac(cloud, config);
@@ -547,7 +547,7 @@ test("a copied chat that crashed stays held across a crash or a restart before C
       kind: "followup",
       input: { text: "after the restart" },
     }),
-  ).rejects.toThrow(/waiting for Caveman/);
+  ).rejects.toThrow(/waiting for Ferryman/);
   expect(await headOf(mac.client, w.id)).toBe(head - 3);
 
   // Cloud answers: the journal is rebuilt from the copy under Cloud's new epoch, and the chat takes messages again.
@@ -643,14 +643,14 @@ test("a copied chat that crashed stays held while signed out and while Cloud fai
   // Back up with no network: held. The person signs out to get past it, and Cloud does not hear of it.
   cloud.state.unreachable = true;
   mac = await syncedMac(cloud, config);
-  await expect(send("t-early")).rejects.toThrow(/waiting for Caveman/);
+  await expect(send("t-early")).rejects.toThrow(/waiting for Ferryman/);
   const link = linkDirOf(config.stateDir);
   const linked = [RECORD_FILE, KEY_FILE].map(
     (file) => [path.join(link, file), fs.readFileSync(path.join(link, file))] as const,
   );
   await mac.client.call("cloud.signout", { request_id: "out", delete_cloud_copies: false });
   await passes();
-  await expect(send("t-signed-out")).rejects.toThrow(/signed in to Caveman again/);
+  await expect(send("t-signed-out")).rejects.toThrow(/signed in to Ferryman again/);
   expect(await headOf(mac.client, w.id)).toBe(head - 3);
 
   // Signed in again on this computer while Cloud fails to say what the copy holds: the link the sign-out removed comes
@@ -665,7 +665,7 @@ test("a copied chat that crashed stays held while signed out and while Cloud fai
     name: "Test Mac",
   });
   await passes();
-  await expect(send("t-cloud-failing")).rejects.toThrow(/It continues once Caveman answers/);
+  await expect(send("t-cloud-failing")).rejects.toThrow(/It continues once Ferryman answers/);
   expect(await headOf(mac.client, w.id)).toBe(head - 3);
 
   // Cloud answers: the journal is rebuilt from the copy under Cloud's new epoch, and it carries on at that epoch, Cloud's
@@ -764,10 +764,10 @@ test("a copied chat that crashed stays held when sync goes off, and its copy is 
   // Back up with no network: held. Sync goes off, and its copy cannot leave Cloud yet: the chat still waits for it.
   cloud.state.unreachable = true;
   mac = await syncedMac(cloud, config);
-  await expect(send("t-early")).rejects.toThrow(/waiting for Caveman/);
+  await expect(send("t-early")).rejects.toThrow(/waiting for Ferryman/);
   await mac.client.call("settings.set", { request_id: "s-off", settings: { sync_chats: false } });
   await new Promise((resolve) => setTimeout(resolve, 7_000));
-  await expect(send("t-sync-off")).rejects.toThrow(/waiting for Caveman/);
+  await expect(send("t-sync-off")).rejects.toThrow(/waiting for Ferryman/);
   expect(await headOf(mac.client, w.id)).toBe(head - 3);
 
   // Cloud answers: the lost tail comes back from the copy under Cloud's new epoch, and only then does the copy go.
@@ -826,7 +826,7 @@ test("a copied chat that crashed and whose copy Cloud no longer has takes its ne
       kind: "followup",
       input: { text: "too early" },
     }),
-  ).rejects.toThrow(/waiting for Caveman/);
+  ).rejects.toThrow(/waiting for Ferryman/);
   // Cloud no longer knows the chat (and takes no summary that would register it again): nothing there to check it
   // against, so devices read it again under an epoch from here.
   chats.sessions.delete(w.session_id);

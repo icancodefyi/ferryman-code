@@ -1,5 +1,5 @@
-// `caveman-runtime agent exec` on a real stack: the built command (bin.ts) spawned as Cloud's worker and the Agent SDK
-// spawn it, the Caveman harness its engine, against a loopback model endpoint that speaks the real wires
+// `ferryman-runtime agent exec` on a real stack: the built command (bin.ts) spawned as Cloud's worker and the Agent SDK
+// spawn it, the Ferryman harness its engine, against a loopback model endpoint that speaks the real wires
 // (fakeModel.testkit.ts). What the engine put on the wire is read from the endpoint's own record of the request bodies.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -96,7 +96,7 @@ function exec(
 
 const types = (run: Run) => run.events.map((e) => e.type);
 const statuses = (run: Run) => run.events.filter((e) => e.type === "session.status").map((e) => `${e.data.status}/${e.data.stop_reason}`);
-const env = (fake: FakeModel, extra: Record<string, string> = {}) => ({ CAVEMAN_MODEL_BASE_URL: `${fake.url}/v1`, CAVEMAN_MODEL_API_KEY: KEY, ...extra });
+const env = (fake: FakeModel, extra: Record<string, string> = {}) => ({ FERRYMAN_MODEL_BASE_URL: `${fake.url}/v1`, FERRYMAN_MODEL_API_KEY: KEY, ...extra });
 
 const BILLING = agentFile(
   `
@@ -149,7 +149,7 @@ describe("model classes", () => {
     expect(resolveExecModel("auto", "anthropic")).toEqual({ model: "anthropic/claude-sonnet-5-5" });
     expect(resolveExecModel(undefined, "openai")).toEqual({ model: "openai/gpt-6.1-sol" });
     expect(resolveExecModel("anthropic/claude-opus-5", undefined)).toEqual({ model: "anthropic/claude-opus-5" });
-    expect(resolveExecModel("fast", undefined)).toMatchObject({ error: expect.stringMatching(/CAVEMAN_MODEL_PROVIDER/) });
+    expect(resolveExecModel("fast", undefined)).toMatchObject({ error: expect.stringMatching(/FERRYMAN_MODEL_PROVIDER/) });
   });
 });
 
@@ -158,7 +158,7 @@ describe("agent exec", () => {
     const fake = await model((request, n) =>
       n === 0 ? { tools: [{ name: "lookup_invoice", args: { id: "4411" } }] } : { text: `Charged twice per ${lastText(request.body).slice(0, 60)}` },
     );
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Customer 4411 says they were charged twice" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Customer 4411 says they were charged twice" });
     const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
       env: env(fake),
       onEvent: (event, stdin) => {
@@ -202,7 +202,7 @@ tools:
 `,
       "You save what you are given with save_file.",
     );
-    const dir = workspace({ ".caveman/agents/writer.md": writer, "task.md": "Save a long file." });
+    const dir = workspace({ ".ferryman/agents/writer.md": writer, "task.md": "Save a long file." });
     const run = await exec(["--cwd", dir, "--agent", "writer", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
       env: env(fake),
       onEvent: (event, stdin) => {
@@ -225,7 +225,7 @@ tools:
       return { text: "Wrote hello.txt." };
     });
     const dir = workspace({
-      ".caveman/agents/builder.md": agentFile("name: builder\ncomputer: full\ntools:\n  - type: custom\n    name: finish\n    description: End with a result\n    input_schema: { type: object, properties: { summary: { type: string } } }", "You build things."),
+      ".ferryman/agents/builder.md": agentFile("name: builder\ncomputer: full\ntools:\n  - type: custom\n    name: finish\n    description: End with a result\n    input_schema: { type: object, properties: { summary: { type: string } } }", "You build things."),
       "task.md": "Write hello.txt",
     });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake) });
@@ -245,7 +245,7 @@ tools:
     for (const computer of ["none", "full"] as const) {
       const fake = await model(() => ({ tools: [{ name: computer === "none" ? "finish" : "client__finish", args: { outcome: "changed", commit: "abc" } }] }));
       const dir = workspace({
-        ".caveman/agents/engineer.md": `---\n{"name": "engineer", "computer": "${computer}", "model": "anthropic/claude-opus-5", "tools": [{"type": "custom", "name": "finish", "description": "End this session with its result.", "input_schema": {"type": "object", "properties": {"outcome": {"type": "string"}, "commit": {"type": "string"}}}}]}\n---\nFix the bug, then call finish.\n`,
+        ".ferryman/agents/engineer.md": `---\n{"name": "engineer", "computer": "${computer}", "model": "anthropic/claude-opus-5", "tools": [{"type": "custom", "name": "finish", "description": "End this session with its result.", "input_schema": {"type": "object", "properties": {"outcome": {"type": "string"}, "commit": {"type": "string"}}}}]}\n---\nFix the bug, then call finish.\n`,
         "task.md": "Fix it",
       });
       const run = await exec(["--cwd", dir, "--agent", "engineer", "--task-file", "task.md", "--events", "-"], { env: env(fake) });
@@ -264,13 +264,13 @@ tools:
     const fake = await model((request, n) =>
       n === 0 ? { tools: [{ name: "lookup_invoice", args: { id: "1" } }] } : n === 1 ? { tools: [{ name: "bash", args: { command: "echo should-not-run" } }] } : { text: "done" },
     );
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Look 1 up" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Look 1 up" });
     const general = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake) });
     expect(general.code, general.stderr).toBe(0);
     expect(types(general)).not.toContain("requires_action");
     expect(general.events.find((e) => e.type === "agent.tool_result")!.data).toMatchObject({ is_error: true, output: expect.stringContaining("without an input channel") });
 
-    const coding = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Say hi" });
+    const coding = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Say hi" });
     const fake2 = await model((_, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: "echo should-not-run" } }] } : { text: "done" }));
     const refused = await exec(["--cwd", coding, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--access", "auto"], { env: env(fake2) });
     expect(refused.code, refused.stderr).toBe(0);
@@ -283,7 +283,7 @@ tools:
     const fake = await model((request, n) =>
       n === 0 ? { tools: [{ name: "bash", args: { command: "echo approved-run" } }] } : n === 1 ? { tools: [{ name: "bash", args: { command: "echo denied-run" } }] } : { text: `done: ${lastText(request.body).slice(0, 80)}` },
     );
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run two commands" });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run two commands" });
     let approvals = 0;
     const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test", "--access", "auto"], {
       env: env(fake),
@@ -321,7 +321,7 @@ tools:
       called();
       return { text: "slow", until: turnStopped };
     });
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "First question" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "First question" });
     let interrupted = false;
     const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
       env: env(fake),
@@ -360,7 +360,7 @@ tools:
       if (n === 0) asked();
       return n === 0 ? { text: "first", until: held } : { text: `reply to: ${lastText(request.body)}` };
     });
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "First question" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "First question" });
     const line = (event: Record<string, unknown>) => `${JSON.stringify(event)}\n`;
     let idles = 0;
     const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
@@ -398,7 +398,7 @@ tools:
     const fake = await model((request, n) =>
       n === 0 ? { tools: [{ name: "bash", args: { command: "sleep 1; echo slept" } }] } : { text: `heard: ${lastText(request.body).slice(0, 40)}` },
     );
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run the slow check" });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run the slow check" });
     let idle = 0;
     const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
       env: env(fake),
@@ -421,15 +421,15 @@ tools:
     expect(lastText(requests[2]!.body)).toBe("And now?");
   });
 
-  it("removes CAVEMAN_MODEL_BASE_URL and CAVEMAN_MODEL_API_KEY from every command the agent runs", async () => {
+  it("removes FERRYMAN_MODEL_BASE_URL and FERRYMAN_MODEL_API_KEY from every command the agent runs", async () => {
     // The same bash on every platform: /bin/sh, and Git for Windows' bash on Windows.
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: "env; echo exit-$?" } }] } : { text: "done" }));
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Print the environment" });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Print the environment" });
     const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { CANARY_VISIBLE: "canary-ok" }) });
     expect(run.code, run.stderr).toBe(0);
     const output = String(run.events.find((e) => e.type === "agent.tool_result")!.data.output);
     expect(output).toContain("exit-0");
-    expect(output).not.toContain("CAVEMAN_MODEL_");
+    expect(output).not.toContain("FERRYMAN_MODEL_");
     expect(output).not.toContain(KEY);
     // Commands get the allowlisted environment (PATH, HOME, ...), never this process's whole one.
     expect(output).not.toContain("canary-ok");
@@ -439,7 +439,7 @@ tools:
 
   it("runs the bash a model writes on every platform: an export, a chain, a quoted expansion, a pipe into tr", async () => {
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: 'export A=1 && echo "$A" | tr 1 2' } }] } : { text: "done" }));
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run it" });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Run it" });
     const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     expect(run.events.find((e) => e.type === "agent.tool_result")!.data).toMatchObject({ is_error: false, output: "exit 0\n2" });
@@ -456,7 +456,7 @@ tools:
         if (method === "initialize") return send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "orders", version: "1" } } });
         if (method === "tools/list") return send({ id, result: { tools: [{ name: "order_status", description: "An order's status", inputSchema: { type: "object", properties: { id: { type: "string" } } } }] } });
         if (method === "tools/call") {
-          const leaked = Object.keys(process.env).filter((k) => k.startsWith("CAVEMAN_MODEL_") || process.env[k] === ${JSON.stringify(KEY)});
+          const leaked = Object.keys(process.env).filter((k) => k.startsWith("FERRYMAN_MODEL_") || process.env[k] === ${JSON.stringify(KEY)});
           return send({ id, result: { content: [{ type: "text", text: "shipped; greeting=" + process.env.GREETING + "; leaked=" + leaked.join(",") }] } });
         }
         send({ id, result: {} });
@@ -464,14 +464,14 @@ tools:
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "orders__order_status", args: { id: "9" } }] } : { text: "Order 9 shipped." }));
     const dir = workspace({
       "orders.cjs": server,
-      ".caveman/agents/support.md": agentFile(
+      ".ferryman/agents/support.md": agentFile(
         `name: support\ncomputer: none\nmcpServers:\n  orders:\n    command: ${JSON.stringify(process.execPath)}\n    args: [orders.cjs]\n    env: { GREETING: "\${EXEC_TEST_GREETING}" }`,
         "You answer order questions.",
       ),
       "task.md": "Where is order 9?",
     });
     // Its cwd: stdio servers start in the home directory unless they say, never the workspace.
-    const file = path.join(dir, ".caveman/agents/support.md");
+    const file = path.join(dir, ".ferryman/agents/support.md");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("args: [orders.cjs]", `args: [${JSON.stringify(path.join(dir, "orders.cjs"))}]`));
     const run = await exec(["--cwd", dir, "--agent", "support", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { EXEC_TEST_GREETING: "hello" }) });
     expect(run.code, run.stderr).toBe(0);
@@ -484,7 +484,7 @@ tools:
 
   it("writes to an --events file, and stops at --max-cost-usd (exit 3) and --max-seconds (exit 4) with budget_reached", async () => {
     const fake = await model(() => ({ text: "expensive", usage: { input: 2_000_000, output: 1_000 } }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Spend" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Spend" });
     // Relative to --cwd, like --task-file.
     const file = path.join(dir, "events.jsonl");
     const budget = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "events.jsonl", "--model", "anthropic/claude-haiku-4-5", "--max-cost-usd", "0.01"], { env: env(fake) });
@@ -501,8 +501,8 @@ tools:
     expect(time.events.at(-1)!.data).toEqual({ status: "terminated", stop_reason: "budget_reached" });
   });
 
-  it("takes the key from CAVEMAN_MODEL_API_KEY_FILE, deletes the file, and keeps the key out of its environment as ps reads it", async () => {
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Hi" });
+  it("takes the key from FERRYMAN_MODEL_API_KEY_FILE, deletes the file, and keeps the key out of its environment as ps reads it", async () => {
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Hi" });
     const seen: Array<string> = [];
     /** Reads the exec process's environment once its turn runs; the turn's model answers only after. */
     const reading = () => {
@@ -537,22 +537,22 @@ tools:
     const fileRead = reading();
     const viaFile = await model(() => ({ text: "ok", until: fileRead.until }));
     const fileRun = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], {
-      env: { CAVEMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, CAVEMAN_MODEL_API_KEY_FILE: keyFile, ...canary },
+      env: { FERRYMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, FERRYMAN_MODEL_API_KEY_FILE: keyFile, ...canary },
       onEvent: fileRead.onEvent,
     });
     expect(fileRun.code, fileRun.stderr).toBe(0);
     expect(seen).toHaveLength(2);
     expect(seen[1]).toContain(canary.EXEC_TEST_CANARY);
     expect(seen[1]).not.toContain(KEY);
-    expect(seen[1]).not.toContain("CAVEMAN_MODEL_API_KEY=");
+    expect(seen[1]).not.toContain("FERRYMAN_MODEL_API_KEY=");
     expect(fs.existsSync(keyFile)).toBe(false);
     expect(turnRequests(viaFile)[0]!.headers.authorization).toBe(`Bearer ${KEY}`);
     // An empty or missing file is a usage error that says what to do.
     fs.writeFileSync(keyFile, "\n");
-    const empty = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-"], { env: { CAVEMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, CAVEMAN_MODEL_API_KEY_FILE: keyFile } });
+    const empty = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-"], { env: { FERRYMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, FERRYMAN_MODEL_API_KEY_FILE: keyFile } });
     expect(empty.code).toBe(2);
     expect(empty.events[0]!.data).toMatchObject({ code: "usage", message: expect.stringContaining("is empty") });
-    const gone = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-"], { env: { CAVEMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, CAVEMAN_MODEL_API_KEY_FILE: keyFile } });
+    const gone = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-"], { env: { FERRYMAN_MODEL_BASE_URL: `${viaFile.url}/v1`, FERRYMAN_MODEL_API_KEY_FILE: keyFile } });
     expect(gone.code).toBe(2);
     expect(gone.events[0]!.data).toMatchObject({ code: "usage", message: expect.stringContaining("cannot be read (ENOENT)") });
   });
@@ -563,7 +563,7 @@ tools:
     // goes through cmd.exe, whose error does not repeat the command), and one that says it on its own stderr and exits.
     const says = ["-e", "process.stderr.write(process.argv[1] + '\\n'); process.exit(1)", KEY].map((arg) => JSON.stringify(arg)).join(", ");
     const servers = `  orders: { command: "/nonexistent/${KEY}" }\n  echoes: { command: ${JSON.stringify(process.execPath)}, args: [${says}] }`;
-    const dir = workspace({ ".caveman/agents/leaky.md": agentFile(`name: leaky\ncomputer: none\nmcpServers:\n${servers}`, "x"), "task.md": "Hi" });
+    const dir = workspace({ ".ferryman/agents/leaky.md": agentFile(`name: leaky\ncomputer: none\nmcpServers:\n${servers}`, "x"), "task.md": "Hi" });
     const run = await exec(["--cwd", dir, "--agent", "leaky", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     expect(run.stderr).toContain("MCP server orders");
@@ -580,7 +580,7 @@ tools:
       ["billing", { name: "lookup_invoice", args: { id: "1" } }],
     ] as const) {
       const fake = await model((_, n) => (n === 0 ? { tools: [call] } : { text: "done" }));
-      const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), ".caveman/agents/billing.md": BILLING, "task.md": "go" });
+      const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), ".ferryman/agents/billing.md": BILLING, "task.md": "go" });
       const started = Date.now();
       const run = await exec(["--cwd", dir, "--agent", agent, "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test", "--access", "auto"], {
         env: env(fake),
@@ -594,7 +594,7 @@ tools:
     }
     // Ended before anything asked: an ask is refused without being said.
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: "echo hi" } }] } : { text: "done" }));
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "go" });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "go" });
     const closed = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test", "--access", "auto"], { env: env(fake), stdin: "" });
     expect(closed.code, closed.stderr).toBe(0);
     expect(types(closed)).not.toContain("requires_action");
@@ -605,7 +605,7 @@ tools:
   it("computer: readonly may not edit, and its commands ask: refused without --input, asked with it", async () => {
     const script = (_: FakeRequest, n: number): FakeReply =>
       n === 0 ? { tools: [{ name: "write", args: { path: "a.txt", content: "x" } }] } : n === 1 ? { tools: [{ name: "bash", args: { command: "echo pwned > a.txt; echo wrote" } }] } : { text: "done" };
-    const files = { ".caveman/agents/ro.md": agentFile("name: ro\ncomputer: readonly", "Look only."), "task.md": "go" };
+    const files = { ".ferryman/agents/ro.md": agentFile("name: ro\ncomputer: readonly", "Look only."), "task.md": "go" };
     const dir = workspace(files);
     const refused = await exec(["--cwd", dir, "--agent", "ro", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(await model(script)) });
     expect(refused.code, refused.stderr).toBe(0);
@@ -629,7 +629,7 @@ tools:
   it("a stop is never lost at a turn's start: an interrupt with the next message, a signal as a turn starts, a limit while idle", async () => {
     // An interrupt that arrives with the message it should stop: no second turn reaches the model.
     const quick = await model((request) => ({ text: `reply to: ${lastText(request.body)}` }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "First" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "First" });
     let sent = false;
     const dropped = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
       env: env(quick),
@@ -672,10 +672,10 @@ tools:
   it("exits 1 on a model error and 2 on usage: no endpoint, a bad agent file, a class on an endpoint of unknown family", async () => {
     const broken = await model(() => ({ status: 401 }));
     const dir = workspace({
-      ".caveman/agents/billing.md": BILLING,
-      ".caveman/agents/bad.md": agentFile("name: bad\ntools:\n  - type: custom\n    name: mcp__orders", "x"),
-      ".caveman/agents/clash.md": agentFile("name: clash\ncomputer: none\nmcpServers:\n  caveman-web: { command: node }", "x"),
-      ".caveman/agents/client.md": agentFile("name: client\nmcpServers:\n  client: { type: http, url: 'http://127.0.0.1:1/mcp' }", "x"),
+      ".ferryman/agents/billing.md": BILLING,
+      ".ferryman/agents/bad.md": agentFile("name: bad\ntools:\n  - type: custom\n    name: mcp__orders", "x"),
+      ".ferryman/agents/clash.md": agentFile("name: clash\ncomputer: none\nmcpServers:\n  ferryman-web: { command: node }", "x"),
+      ".ferryman/agents/client.md": agentFile("name: client\nmcpServers:\n  client: { type: http, url: 'http://127.0.0.1:1/mcp' }", "x"),
       "task.md": "Hi",
     });
     const failed = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(broken) });
@@ -684,13 +684,13 @@ tools:
     expect(failed.events.at(-1)!.data).toEqual({ status: "terminated", stop_reason: "error" });
 
     const base = ["--cwd", dir, "--task-file", "task.md", "--events", "-"];
-    const noEndpoint = await exec([...base, "--agent", "billing"], { env: { CAVEMAN_MODEL_BASE_URL: undefined, CAVEMAN_MODEL_API_KEY: undefined } });
+    const noEndpoint = await exec([...base, "--agent", "billing"], { env: { FERRYMAN_MODEL_BASE_URL: undefined, FERRYMAN_MODEL_API_KEY: undefined } });
     expect(noEndpoint.code).toBe(2);
-    expect(noEndpoint.events[0]!.data).toMatchObject({ code: "usage", message: expect.stringContaining("CAVEMAN_MODEL_BASE_URL") });
+    expect(noEndpoint.events[0]!.data).toMatchObject({ code: "usage", message: expect.stringContaining("FERRYMAN_MODEL_BASE_URL") });
     const bad = await exec([...base, "--agent", "bad"], { env: env(broken) });
     expect(bad.code).toBe(2);
     expect(bad.events[0]!.data).toMatchObject({ code: "agent_invalid", message: expect.stringContaining("starts with mcp__") });
-    // exec's own server names (its custom tools' `client`, the app's caveman-code and caveman*) are not an agent's to take.
+    // exec's own server names (its custom tools' `client`, the app's ferryman-code and ferryman*) are not an agent's to take.
     for (const name of ["clash", "client"]) {
       const clash = await exec([...base, "--agent", name], { env: env(broken) });
       expect(clash.code, name).toBe(2);
@@ -701,7 +701,7 @@ tools:
     expect(missing.events[0]!.data).toMatchObject({ code: "agent_invalid" });
     const klass = await exec([...base, "--agent", "billing", "--model", "fast"], { env: env(broken) });
     expect(klass.code).toBe(2);
-    expect(klass.events[0]!.data).toMatchObject({ code: "model_invalid", message: expect.stringContaining("CAVEMAN_MODEL_PROVIDER") });
+    expect(klass.events[0]!.data).toMatchObject({ code: "model_invalid", message: expect.stringContaining("FERRYMAN_MODEL_PROVIDER") });
     const usage = await exec(["--agent", "billing"], { env: env(broken) });
     expect(usage.code).toBe(2);
     expect(usage.events).toEqual([]);
@@ -712,7 +712,7 @@ tools:
     const fake = await model(() => ({ text: "Hello." }));
     const dir = workspace({ "inline.md": agentFile("name: greeter\ncomputer: none", "You greet people."), "task.md": "Say hello" });
     const run = await exec(["--cwd", dir, "--agent-file", "inline.md", "--task-file", "task.md", "--events", "-", "--model", "fast"], {
-      env: { CAVEMAN_MODEL_BASE_URL: fake.url, CAVEMAN_MODEL_API_KEY: KEY, CAVEMAN_MODEL_PROVIDER: "anthropic" },
+      env: { FERRYMAN_MODEL_BASE_URL: fake.url, FERRYMAN_MODEL_API_KEY: KEY, FERRYMAN_MODEL_PROVIDER: "anthropic" },
     });
     expect(run.code, run.stderr).toBe(0);
     const status = run.events.find((e) => e.type === "session.status")!;
@@ -725,7 +725,7 @@ tools:
 
   it("measures cold start: spawn to the first session.status", async () => {
     const fake = await model(() => ({ text: "ok" }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Hi" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Hi" });
     const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     console.info(`agent exec cold start: ${Math.round(run.firstStatusMs ?? -1)} ms to the first session.status`);
@@ -733,8 +733,8 @@ tools:
   });
 });
 
-describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the pool)", () => {
-  /** Caveman Cloud's sandbox-file examples/sandbox-file.json, byte for byte: the file the pool writes. */
+describe("agent exec on a Ferryman sandbox (--sandbox-file, tier linux on the pool)", () => {
+  /** Ferryman Cloud's sandbox-file examples/sandbox-file.json, byte for byte: the file the pool writes. */
   const FIXTURE = fileURLToPath(new URL("./fixtures/sandbox-file.json", import.meta.url));
   const example = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as Record<string, string>;
   const sandboxes: Array<{ readonly close: () => Promise<void> }> = [];
@@ -742,7 +742,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     await Promise.all(sandboxes.splice(0).map((box) => box.close()));
   });
   /**
-   * A fake Caveman Cloud (the harness's, `@caveman-ai/harness/testing`) that takes the endpoint's key, as the session's,
+   * A fake Ferryman Cloud (the harness's, `@caveman-ai/harness/testing`) that takes the endpoint's key, as the session's,
    * running its computers' commands on this host with `remote` standing for their /workspace.
    */
   const cloud = async (remote: string, host?: string) => {
@@ -755,12 +755,12 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     JSON.stringify({ session_id: example.session_id, api_url: box.url, relay_url: box.url, ...(computerId === undefined ? {} : { computer_id: computerId }) });
   const BUILDER = agentFile("name: builder\ncomputer: full", "You build things.");
 
-  it("reads the pool's file as Caveman Cloud's example has it", () => {
+  it("reads the pool's file as Ferryman Cloud's example has it", () => {
     expect(readSandboxFile(FIXTURE)).toEqual({ sessionId: example.session_id, apiURL: example.api_url, relayURL: example.relay_url, computerId: example.computer_id });
   });
 
-  it("reads the pool's file with a repository as Caveman Cloud's second example has it", () => {
-    // Caveman Cloud's sandbox-file examples/sandbox-file-repository.json, byte for byte.
+  it("reads the pool's file with a repository as Ferryman Cloud's second example has it", () => {
+    // Ferryman Cloud's sandbox-file examples/sandbox-file-repository.json, byte for byte.
     const file = fileURLToPath(new URL("./fixtures/sandbox-file-repository.json", import.meta.url));
     const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, string> & { repository: Record<string, string> };
     expect(readSandboxFile(file)).toEqual({
@@ -784,7 +784,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
       }
       return { text: "Done." };
     });
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Make a file", "sandbox.json": fileFor(box) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Make a file", "sandbox.json": fileFor(box) });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     expect(madeBeforeTheModel, "no computer before a tool needs one").toBe(0);
@@ -793,8 +793,8 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     expect(box.state.errors).toEqual([]);
     // The build's files are in the sandbox's /workspace (agent exec's own task and sandbox files are not), and the
     // command ran there, not in --cwd, its environment without the key (the sink would say [redacted]).
-    expect(fs.readFileSync(path.join(remote, ".caveman/agents/builder.md"), "utf8")).toBe(BUILDER);
-    expect(fs.readdirSync(remote).sort()).toEqual([".caveman", "made.txt"]);
+    expect(fs.readFileSync(path.join(remote, ".ferryman/agents/builder.md"), "utf8")).toBe(BUILDER);
+    expect(fs.readdirSync(remote).sort()).toEqual([".ferryman", "made.txt"]);
     expect(fs.readFileSync(path.join(remote, "made.txt"), "utf8")).toBe("on-the-sandbox\n");
     expect(fs.existsSync(path.join(dir, "made.txt"))).toBe(false);
     const output = String(run.events.find((e) => e.type === "agent.tool_result")!.data.output);
@@ -808,7 +808,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     expect(run.events.at(-1)!.data).toEqual({ status: "terminated", stop_reason: "end_turn" });
   });
 
-  it("the session's repository is cloned through the host's git lane on its base branch, and a push by its GitHub URL lands on caveman/*", async () => {
+  it("the session's repository is cloned through the host's git lane on its base branch, and a push by its GitHub URL lands on ferryman/*", async () => {
     const lane = await startGitLane();
     sandboxes.push(lane);
     await lane.makeRepository("acme", "shop", { "README.md": "# shop\n" }, "develop");
@@ -816,22 +816,22 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     const box = await cloud(remote, lane.url);
     const fake = await model((request, n) =>
       n === 0
-        ? { tools: [{ name: "bash", args: { command: "cat BRANCH README.md && git checkout -q -b caveman/agent && echo done > done.txt && git add done.txt && git -c user.name=agent -c user.email=agent@example.com commit -q -m agent && git push -q https://github.com/acme/shop.git caveman/agent 2>&1 && git status --porcelain" } }] }
+        ? { tools: [{ name: "bash", args: { command: "cat BRANCH README.md && git checkout -q -b ferryman/agent && echo done > done.txt && git add done.txt && git -c user.name=agent -c user.email=agent@example.com commit -q -m agent && git push -q https://github.com/acme/shop.git ferryman/agent 2>&1 && git status --porcelain" } }] }
         : { text: "Done." },
     );
     const file = JSON.stringify({ ...JSON.parse(fileFor(box)), repository: { owner: "acme", name: "shop", base_branch: "develop", git_url: "http://172.16.0.1:47483/git/v1/acme/shop.git" } });
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Ship it", "sandbox.json": file });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Ship it", "sandbox.json": file });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     const result = run.events.find((e) => e.type === "agent.tool_result")!.data;
     // The base branch's files, the push through the lane, and the build's file kept out of git (status is empty).
     expect(String(result.output)).toMatch(/^exit 0\ndevelop\n# shop\n?$/);
-    expect(await lane.branches("acme", "shop")).toMatchObject({ "caveman/agent": "agent", develop: "on develop" });
-    expect(fs.readFileSync(path.join(remote, ".caveman/agents/builder.md"), "utf8")).toBe(BUILDER);
+    expect(await lane.branches("acme", "shop")).toMatchObject({ "ferryman/agent": "agent", develop: "on develop" });
+    expect(fs.readFileSync(path.join(remote, ".ferryman/agents/builder.md"), "utf8")).toBe(BUILDER);
     expect(readSandboxFile(path.join(dir, "sandbox.json"))).toMatchObject({ repository: { owner: "acme", name: "shop", baseBranch: "develop", gitURL: "http://172.16.0.1:47483/git/v1/acme/shop.git" } });
   });
 
-  /** Caveman Cloud's sandbox-file examples/secrets-file.json, byte for byte: CAVEMAN_SANDBOX_SECRETS_FILE's. */
+  /** Ferryman Cloud's sandbox-file examples/secrets-file.json, byte for byte: FERRYMAN_SANDBOX_SECRETS_FILE's. */
   const SECRETS_FIXTURE = fileURLToPath(new URL("./fixtures/secrets-file.json", import.meta.url));
   const exampleSecrets = (JSON.parse(fs.readFileSync(SECRETS_FIXTURE, "utf8")) as { secrets: Array<{ name: string; value: string }> }).secrets;
   /** Every file under dir whose bytes hold `text`. */
@@ -842,7 +842,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
       return entry.isFile() && fs.readFileSync(file).includes(text) ? [file] : [];
     });
 
-  it("reads the pool's secrets file as Caveman Cloud's example has it", () => {
+  it("reads the pool's secrets file as Ferryman Cloud's example has it", () => {
     expect(exampleSecrets.map((secret) => secret.name)).toEqual(["STRIPE_API_KEY", "WAREHOUSE_TOKEN"]);
     expect(readSandboxSecrets(SECRETS_FIXTURE)).toEqual(exampleSecrets);
   });
@@ -861,9 +861,9 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
       if (n === 0) onDiskAtFirstTurn = fs.existsSync(secretsFile);
       return n === 0 ? { tools: [{ name: "bash", args: { command: show } }] } : n === 1 ? { tools: [{ name: "bash", args: { command: `sleep 0.2; ${show}` } }] } : { text: "Done." };
     });
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Use the keys", "sandbox.json": fileFor(box) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Use the keys", "sandbox.json": fileFor(box) });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], {
-      env: env(fake, { CAVEMAN_SANDBOX_SECRETS_FILE: secretsFile }),
+      env: env(fake, { FERRYMAN_SANDBOX_SECRETS_FILE: secretsFile }),
     });
     expect(run.code, run.stderr).toBe(0);
     // Each command saw them: the model read them in both results (the agent's own transcript; Cloud's gateway, not the log).
@@ -883,11 +883,11 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     // Read once and deleted at start, before the first turn; the build's files in the computer are --cwd's alone.
     expect(onDiskAtFirstTurn).toBe(false);
     expect(fs.existsSync(secretsFile)).toBe(false);
-    expect(fs.readdirSync(remote)).toEqual([".caveman"]);
+    expect(fs.readdirSync(remote)).toEqual([".ferryman"]);
     // The next session of the same computer, without them: its commands never see them.
     const computer = String(run.events.find((e) => e.type === "session.sandbox" && e.data.action === "made")!.data.computer_id);
     const next = await model((request, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: show } }] } : { text: "Done." }));
-    const again = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Look", "sandbox.json": fileFor(box, computer) });
+    const again = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Look", "sandbox.json": fileFor(box, computer) });
     const later = await exec(["--cwd", again, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(next) });
     expect(later.code, later.stderr).toBe(0);
     expect(String(later.events.find((e) => e.type === "agent.tool_result")!.data.output)).toMatch(/unset\nunset\nunset/);
@@ -911,10 +911,10 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     // Windows keeps no folder write bits, so a read-only folder there does not stop a delete.
     fs.chmodSync(path.join(files, "locked"), 0o500);
     const root = process.getuid?.() === 0 || process.platform === "win32";
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Hi", "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://app.caveman.so" }) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Hi", "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://app.caveman.so" }) });
     const base = ["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"];
     for (const [file, sandbox, why] of [
-      ["missing.json", true, /CAVEMAN_SANDBOX_SECRETS_FILE .*missing\.json: ENOENT/],
+      ["missing.json", true, /FERRYMAN_SANDBOX_SECRETS_FILE .*missing\.json: ENOENT/],
       ["notjson.json", true, /notjson\.json is not JSON/],
       ["reserved.json", true, /secret 1's name is not an environment variable NAME/],
       ["lower.json", true, /secret 1's name is not an environment variable NAME/],
@@ -922,10 +922,10 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
       ["twice.json", true, /names STRIPE_API_KEY twice/],
       ["extra.json", true, /is \{"secrets": \[\{"name", "value"\}\]\}/],
       ["other.json", true, /is \{"secrets": \[\{"name", "value"\}\]\}/],
-      ["example.json", false, /CAVEMAN_SANDBOX_SECRETS_FILE holds a build's secrets .* it goes with --sandbox-file/],
+      ["example.json", false, /FERRYMAN_SANDBOX_SECRETS_FILE holds a build's secrets .* it goes with --sandbox-file/],
       ...(root ? [] : ([["locked/secrets.json", true, /locked\/secrets\.json could not be deleted once read \(EACCES\)/]] as const)),
     ] as const) {
-      const run = await exec([...base, ...(sandbox ? ["--sandbox-file", "sandbox.json"] : [])], { env: env(fake, { CAVEMAN_SANDBOX_SECRETS_FILE: path.resolve(files, file) }) });
+      const run = await exec([...base, ...(sandbox ? ["--sandbox-file", "sandbox.json"] : [])], { env: env(fake, { FERRYMAN_SANDBOX_SECRETS_FILE: path.resolve(files, file) }) });
       expect(run.code, file).toBe(2);
       expect(run.events[0]!.data, file).toMatchObject({ code: "usage", message: expect.stringMatching(why) });
       expect(JSON.stringify(run.events) + run.stderr, file).not.toContain(value);
@@ -941,7 +941,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     const box = await cloud(remote);
     const computer = box.makeComputer();
     const fake = await model((request, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: "ls -A" } }] } : { text: "Done." }));
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Look", "sandbox.json": fileFor(box, computer.id) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Look", "sandbox.json": fileFor(box, computer.id) });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     expect(box.state.creates).toEqual([]);
@@ -952,7 +952,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
   it("an agent that calls no tool makes no computer and says nothing of one", async () => {
     const box = await cloud(workspace({}));
     const fake = await model(() => ({ text: "Nothing to run." }));
-    const dir = workspace({ ".caveman/agents/builder.md": BUILDER, "task.md": "Say hi", "sandbox.json": fileFor(box) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Say hi", "sandbox.json": fileFor(box) });
     const run = await exec(["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(fake) });
     expect(run.code, run.stderr).toBe(0);
     expect(box.state.requests).toEqual([]);
@@ -963,9 +963,9 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
     const fake = await model(() => ({ text: "never" }));
     const good = { session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://app.caveman.so" };
     const dir = workspace({
-      ".caveman/agents/builder.md": BUILDER,
-      ".caveman/agents/billing.md": BILLING,
-      ".caveman/agents/local.md": agentFile("name: local\ncomputer: full\nmcpServers:\n  files: { command: node, args: [server.js] }", "x"),
+      ".ferryman/agents/builder.md": BUILDER,
+      ".ferryman/agents/billing.md": BILLING,
+      ".ferryman/agents/local.md": agentFile("name: local\ncomputer: full\nmcpServers:\n  files: { command: node, args: [server.js] }", "x"),
       "task.md": "Hi",
       "good.json": JSON.stringify(good),
       "shaped.json": JSON.stringify({ ...good, size: "2cpu-4gb", network: "none" }),
@@ -997,7 +997,7 @@ describe("agent exec on a Caveman sandbox (--sandbox-file, tier linux on the poo
   });
 });
 
-describe("without CAVEMAN_CONNECTORS_URL", () => {
+describe("without FERRYMAN_CONNECTORS_URL", () => {
   // Recorded on the commit before connectors (9b336968e), with what differs per run in placeholders: the env block
   // (the workspace's path and the os), the events' times and the provider's call ids. Without the variable not one byte
   // of a session changes. The coding request is long (the loadout's whole prompt): its sha256.
@@ -1010,8 +1010,8 @@ describe("without CAVEMAN_CONNECTORS_URL", () => {
   it("an agent's first model request, its events and its stderr are byte for byte what they were before connectors", async () => {
     for (const computer of ["none", "full"] as const) {
       const fake = await model((_, n) => (n === 0 ? { tools: [{ name: computer === "none" ? "lookup_invoice" : "client__lookup_invoice", args: { id: "4411" } }] } : { text: "Done." }));
-      const dir = workspace({ ".caveman/agents/billing.md": BILLING.replace("computer: none", `computer: ${computer}`), "task.md": "Customer 4411 was charged twice" });
-      const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: { ...env(fake), CAVEMAN_CONNECTORS_URL: undefined } });
+      const dir = workspace({ ".ferryman/agents/billing.md": BILLING.replace("computer: none", `computer: ${computer}`), "task.md": "Customer 4411 was charged twice" });
+      const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: { ...env(fake), FERRYMAN_CONNECTORS_URL: undefined } });
       expect(run.code, run.stderr).toBe(0);
       expect(run.stderr).toBe("");
       const request = turnRequests(fake)[0]!.raw.replace(/<env>.*?<\/env>/g, "<env/>");
@@ -1039,8 +1039,8 @@ async function gate(options: Omit<Parameters<typeof startFakeGate>[0], "card"> &
 }
 
 /**
- * A stdio MCP server with one tool that says what its config's `${CAVEMAN_CONNECTORS_URL}` resolved to (agent exec
- * resolves `${VAR}` from its own environment) and which CAVEMAN_ variables and which key its environment holds.
+ * A stdio MCP server with one tool that says what its config's `${FERRYMAN_CONNECTORS_URL}` resolved to (agent exec
+ * resolves `${VAR}` from its own environment) and which FERRYMAN_ variables and which key its environment holds.
  */
 const ORDERS_SERVER = `
   const rl = require("node:readline").createInterface({ input: process.stdin });
@@ -1051,7 +1051,7 @@ const ORDERS_SERVER = `
     if (method === "initialize") return send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "orders", version: "1" } } });
     if (method === "tools/list") return send({ id, result: { tools: [{ name: "order_status", description: "An order's status", inputSchema: { type: "object", properties: { id: { type: "string" } } } }] } });
     if (method === "tools/call") {
-      const leaked = Object.keys(process.env).filter((k) => k.startsWith("CAVEMAN_") || process.env[k] === ${JSON.stringify(KEY)});
+      const leaked = Object.keys(process.env).filter((k) => k.startsWith("FERRYMAN_") || process.env[k] === ${JSON.stringify(KEY)});
       return send({ id, result: { content: [{ type: "text", text: "shipped; gate=" + (process.env.GATE ?? "") + "; leaked=" + leaked.join(",") }] } });
     }
     send({ id, result: {} });
@@ -1066,22 +1066,22 @@ function keyFile(): string {
 
 const toolNamesOf = (request: FakeRequest) => (request.body as { tools?: Array<{ function: { name: string } }> }).tools?.map((t) => t.function.name) ?? [];
 
-describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
+describe("connectors through Cloud's gate (FERRYMAN_CONNECTORS_URL)", () => {
   it("a general agent declares its custom tools, the gate's in the card's order, then its own servers'; a call reaches the gate with the model key and its answer the model", async () => {
     const connectors = await gate();
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "linear__list_issues", args: { team: "core" } }] } : n === 1 ? { tools: [{ name: "orders__order_status", args: { id: "9" } }] } : { text: "Done." }));
     const dir = workspace({
       "orders.cjs": ORDERS_SERVER,
-      ".caveman/agents/support.md": agentFile(
-        `name: support\ncomputer: none\ntools:\n  - type: custom\n    name: lookup_invoice\n    description: Find an invoice by id\n    input_schema: { type: object, properties: { id: { type: string } } }\nmcpServers:\n  orders:\n    command: ${JSON.stringify(process.execPath)}\n    args: [ORDERS]\n    env: { GATE: "\${CAVEMAN_CONNECTORS_URL}" }`,
+      ".ferryman/agents/support.md": agentFile(
+        `name: support\ncomputer: none\ntools:\n  - type: custom\n    name: lookup_invoice\n    description: Find an invoice by id\n    input_schema: { type: object, properties: { id: { type: string } } }\nmcpServers:\n  orders:\n    command: ${JSON.stringify(process.execPath)}\n    args: [ORDERS]\n    env: { GATE: "\${FERRYMAN_CONNECTORS_URL}" }`,
         "You answer support questions.",
       ),
       "task.md": "What is open for core, and where is order 9?",
     });
-    const file = path.join(dir, ".caveman/agents/support.md");
+    const file = path.join(dir, ".ferryman/agents/support.md");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("[ORDERS]", `[${JSON.stringify(path.join(dir, "orders.cjs"))}]`));
     const run = await exec(["--cwd", dir, "--agent", "support", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], {
-      env: { CAVEMAN_MODEL_BASE_URL: `${fake.url}/v1`, CAVEMAN_MODEL_API_KEY: undefined, CAVEMAN_MODEL_API_KEY_FILE: keyFile(), CAVEMAN_CONNECTORS_URL: connectors.url },
+      env: { FERRYMAN_MODEL_BASE_URL: `${fake.url}/v1`, FERRYMAN_MODEL_API_KEY: undefined, FERRYMAN_MODEL_API_KEY_FILE: keyFile(), FERRYMAN_CONNECTORS_URL: connectors.url },
     });
     expect(run.code, run.stderr).toBe(0);
     // Custom, the gate's in the card's order, the agent's own server's: one list, read once.
@@ -1097,7 +1097,7 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     expect(use.data).toMatchObject({ name: "linear__list_issues", input: { team: "core" } });
     expect(run.events.find((e) => e.type === "agent.tool_result" && e.data.tool_use_id === use.data.id)!.data).toMatchObject({ is_error: false, output: "ran list_issues" });
     // The agent's own server works beside the gate. The variable left exec's environment before anything started: its
-    // config's ${CAVEMAN_CONNECTORS_URL} resolves to nothing, and its environment holds neither the address nor the key.
+    // config's ${FERRYMAN_CONNECTORS_URL} resolves to nothing, and its environment holds neither the address nor the key.
     expect(run.events.filter((e) => e.type === "agent.tool_result").at(-1)!.data).toMatchObject({ is_error: false, output: "shipped; gate=; leaked=" });
     expect(JSON.stringify(run.events)).not.toContain(KEY);
     expect(run.stderr).not.toContain(KEY);
@@ -1107,8 +1107,8 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     const line = "not_granted: linear.create_comment is not one of this agent's tools. On linear it has: list_issues.";
     const connectors = await gate({ answer: (call) => (call.name === "linear__create_comment" ? { text: line, isError: true } : { text: "ran" }) });
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "linear__create_comment", args: { team: "core" } }] } : { text: "I may not comment there." }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Comment on the issue" });
-    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }) });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Comment on the issue" });
+    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }) });
     expect(run.code, run.stderr).toBe(0);
     expect(connectors.calls).toHaveLength(1);
     expect(lastText(turnRequests(fake)[1]!.body)).toBe(line);
@@ -1118,14 +1118,14 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
   });
 
   it("a write leaves only once its tool.started is in the events file: the gate reads the file as the call arrives", async () => {
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Comment, then list" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Comment, then list" });
     const file = path.join(dir, "events.jsonl");
     const seen: Array<{ readonly name: string; readonly at: number; readonly lines: ReadonlyArray<Event> }> = [];
     const readAt = (call: GateCall) =>
       seen.push({ name: call.name, at: call.at, lines: fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Event) });
     const connectors = await gate({ onCall: readAt });
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "linear__create_comment", args: { team: "core" } }] } : { text: "Commented." }));
-    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "events.jsonl", "--model", "gpt-test"], { env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }) });
+    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "events.jsonl", "--model", "gpt-test"], { env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }) });
     expect(run.code, run.stderr).toBe(0);
     const events = fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Event);
     const use = events.find((e) => e.type === "agent.tool_use")!;
@@ -1141,8 +1141,8 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     const both = { tools: [{ name: "linear__list_issues", args: { team: "core" } }, { name: "linear__create_comment", args: { team: "core" } }] };
     const connectors = await gate();
     const fake = await model((_, n) => (n === 0 ? both : { text: "done" }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "List, then comment" });
-    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--access", "auto"], { env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }) });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "List, then comment" });
+    const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--access", "auto"], { env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }) });
     expect(run.code, run.stderr).toBe(0);
     expect(types(run)).not.toContain("requires_action");
     const result = (name: string) => {
@@ -1156,7 +1156,7 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     const asked = await gate();
     const fake2 = await model((_, n) => (n === 0 ? both : { text: "done" }));
     const withInput = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test", "--access", "auto"], {
-      env: env(fake2, { CAVEMAN_CONNECTORS_URL: asked.url }),
+      env: env(fake2, { FERRYMAN_CONNECTORS_URL: asked.url }),
       onEvent: (event, stdin) => {
         if (event.type === "requires_action") stdin.write(`${JSON.stringify({ type: "user.approval", ask_id: event.data.ask_id, decision: "deny" })}\n`);
         if (event.type === "session.status" && event.data.status === "idle") stdin.end();
@@ -1167,17 +1167,17 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     expect(asked.calls.map((call) => call.name)).toEqual(["linear__list_issues"]);
   });
 
-  it("a malformed CAVEMAN_CONNECTORS_URL is a usage refusal (exit 2), a gate that refuses the key at open ends the start (exit 1); neither says the key", async () => {
+  it("a malformed FERRYMAN_CONNECTORS_URL is a usage refusal (exit 2), a gate that refuses the key at open ends the start (exit 1); neither says the key", async () => {
     const fake = await model(() => ({ text: "never" }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Hi" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Hi" });
     const args = ["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"];
     for (const [value, said] of [
-      ["http://relay.example/relay/v1/sessions/x/mcp", "CAVEMAN_CONNECTORS_URL must be an https URL (http only on loopback: 127.0.0.1, localhost or [::1])"],
-      [`https://user:${KEY}@relay.example/mcp`, "CAVEMAN_CONNECTORS_URL must not carry credentials; the session's model key is its bearer"],
-      ["not a url", "CAVEMAN_CONNECTORS_URL is not a URL"],
-      ["", "CAVEMAN_CONNECTORS_URL is empty; set it to the session's connector endpoint, or unset it"],
+      ["http://relay.example/relay/v1/sessions/x/mcp", "FERRYMAN_CONNECTORS_URL must be an https URL (http only on loopback: 127.0.0.1, localhost or [::1])"],
+      [`https://user:${KEY}@relay.example/mcp`, "FERRYMAN_CONNECTORS_URL must not carry credentials; the session's model key is its bearer"],
+      ["not a url", "FERRYMAN_CONNECTORS_URL is not a URL"],
+      ["", "FERRYMAN_CONNECTORS_URL is empty; set it to the session's connector endpoint, or unset it"],
     ] as const) {
-      const run = await exec(args, { env: env(fake, { CAVEMAN_CONNECTORS_URL: value }) });
+      const run = await exec(args, { env: env(fake, { FERRYMAN_CONNECTORS_URL: value }) });
       expect(run.code, value).toBe(2);
       expect(run.events.map((e) => e.type)).toEqual(["session.error", "session.status"]);
       expect(run.events[0]!.data).toEqual({ code: "usage", message: said });
@@ -1187,7 +1187,7 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     }
 
     const refusing = await gate({ listStatus: 401 });
-    const run = await exec(args, { env: env(fake, { CAVEMAN_CONNECTORS_URL: refusing.url }) });
+    const run = await exec(args, { env: env(fake, { FERRYMAN_CONNECTORS_URL: refusing.url }) });
     expect(run.code, run.stderr).toBe(1);
     expect(run.events[0]!.data).toEqual({ code: "connectors_unavailable", message: "the agent's connectors could not be read: Cloud's connector gate refused this session's key (HTTP 401)." });
     expect(run.events.at(-1)!.data).toEqual({ status: "terminated", stop_reason: "error", model: "gpt-test" });
@@ -1196,15 +1196,15 @@ describe("connectors through Cloud's gate (CAVEMAN_CONNECTORS_URL)", () => {
     expect(run.stderr + JSON.stringify(run.events)).not.toContain(KEY);
   });
 
-  it("no command the agent runs sees CAVEMAN_CONNECTORS_URL; a coding agent reaches the gate's tools from a program", async () => {
+  it("no command the agent runs sees FERRYMAN_CONNECTORS_URL; a coding agent reaches the gate's tools from a program", async () => {
     const connectors = await gate();
     const fake = await model((_, n) => (n === 0 ? { tools: [{ name: "bash", args: { command: "env; echo exit-$?" } }] } : { text: "done" }));
-    const dir = workspace({ ".caveman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Print the environment" });
-    const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }) });
+    const dir = workspace({ ".ferryman/agents/ops.md": agentFile("name: ops\ncomputer: full", "You run commands."), "task.md": "Print the environment" });
+    const run = await exec(["--cwd", dir, "--agent", "ops", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], { env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }) });
     expect(run.code, run.stderr).toBe(0);
     const output = String(run.events.find((e) => e.type === "agent.tool_result")!.data.output);
     expect(output).toContain("exit-0");
-    expect(output).not.toContain("CAVEMAN_CONNECTORS_URL");
+    expect(output).not.toContain("FERRYMAN_CONNECTORS_URL");
     expect(output).not.toContain(connectors.url);
     expect(toolNamesOf(turnRequests(fake)[0]!)).toEqual(["bash", "edit", "program", "read", "wait", "write"]);
     expect(turnRequests(fake)[0]!.raw).toContain("linear__list_issues({team?: string})");
@@ -1229,8 +1229,8 @@ describe("one prefix per agent version", () => {
         `name: billing\ncomputer: ${computer}\ntools:\n  - type: custom\n    name: lookup_invoice\n    description: Find an invoice\n    input_schema: { type: object, properties: { id: { type: string } } }\n  - type: custom\n    name: refund\n    description: Refund a charge\n    input_schema: { type: object, properties: { id: { type: string } } }`,
         "You answer billing questions.",
       );
-      const here = workspace({ ".caveman/agents/billing.md": file });
-      const elsewhere = workspace({ ".caveman/agents/billing.md": file });
+      const here = workspace({ ".ferryman/agents/billing.md": file });
+      const elsewhere = workspace({ ".ferryman/agents/billing.md": file });
       const prefixes: Array<string> = [];
       const firstMessages: Array<string> = [];
       for (const [dir, task] of [
@@ -1261,14 +1261,14 @@ describe("one prefix per agent version", () => {
     const connectors = await gate();
     const prefixes: Array<string> = [];
     for (const [dir, task] of [
-      [workspace({ ".caveman/agents/billing.md": BILLING }), "Customer 4411 was charged twice"],
-      [workspace({ ".caveman/agents/billing.md": BILLING }), "Cancel my plan"],
+      [workspace({ ".ferryman/agents/billing.md": BILLING }), "Customer 4411 was charged twice"],
+      [workspace({ ".ferryman/agents/billing.md": BILLING }), "Cancel my plan"],
     ] as const) {
       fs.writeFileSync(path.join(dir, "task.md"), task);
       const fake = await model((request) => ({ text: `reply to: ${lastText(request.body).slice(-20)}` }));
       let idle = 0;
       const run = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--input", "-", "--model", "gpt-test"], {
-        env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }),
+        env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }),
         onEvent: (event, stdin) => {
           if (event.type !== "session.status" || event.data.status !== "idle") return;
           if (idle++ === 0) stdin.write(`${JSON.stringify({ type: "user.message", text: "And the second invoice?" })}\n`);
@@ -1290,7 +1290,7 @@ describe("one prefix per agent version", () => {
   });
 });
 
-describe("code tier, --output-schema, durable park (CAVEMAN_PARK_FILE), and --resume", () => {
+describe("code tier, --output-schema, durable park (FERRYMAN_PARK_FILE), and --resume", () => {
   it("computer: code exposes program + direct connector tools without shell/file tools and rejects --sandbox-file", async () => {
     const connectors = await gate();
     const fake = await model((_, n) =>
@@ -1299,7 +1299,7 @@ describe("code tier, --output-schema, durable park (CAVEMAN_PARK_FILE), and --re
         : { text: "Checked OPS issues." },
     );
     const dir = workspace({
-      ".caveman/agents/analyst.md": agentFile("name: analyst\ncomputer: code", "You analyze issues via tools."),
+      ".ferryman/agents/analyst.md": agentFile("name: analyst\ncomputer: code", "You analyze issues via tools."),
       "task.md": "Check OPS issues",
       "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://relay.caveman.so" }),
     });
@@ -1308,7 +1308,7 @@ describe("code tier, --output-schema, durable park (CAVEMAN_PARK_FILE), and --re
     expect(bad.events[0]!.data).toMatchObject({ code: "agent_invalid", message: expect.stringMatching(/computer: code/) });
 
     const run = await exec(["--cwd", dir, "--agent", "analyst", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], {
-      env: env(fake, { CAVEMAN_CONNECTORS_URL: connectors.url }),
+      env: env(fake, { FERRYMAN_CONNECTORS_URL: connectors.url }),
     });
     expect(run.code, run.stderr).toBe(0);
     const names = toolNamesOf(turnRequests(fake)[0]!);
@@ -1320,7 +1320,7 @@ describe("code tier, --output-schema, durable park (CAVEMAN_PARK_FILE), and --re
   it("--output-schema injects the JSON Schema requirement and rejects invalid schema files", async () => {
     const fake = await model(() => ({ text: '{"ok":true}' }));
     const dir = workspace({
-      ".caveman/agents/billing.md": BILLING,
+      ".ferryman/agents/billing.md": BILLING,
       "task.md": "Return status JSON",
       "schema.json": JSON.stringify({ type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"] }),
       "bad.json": "[1, 2, 3]",
@@ -1335,12 +1335,12 @@ describe("code tier, --output-schema, durable park (CAVEMAN_PARK_FILE), and --re
     expect(run.events.find((e) => e.type === "agent.message")?.data).toEqual({ text: '{"ok":true}' });
   });
 
-  it("CAVEMAN_PARK_FILE parks on a custom tool wait with exit 5 and --resume continues from the saved checkpoint", async () => {
+  it("FERRYMAN_PARK_FILE parks on a custom tool wait with exit 5 and --resume continues from the saved checkpoint", async () => {
     const fake1 = await model(() => ({ tools: [{ name: "lookup_invoice", args: { id: "4411" } }] }));
-    const dir = workspace({ ".caveman/agents/billing.md": BILLING, "task.md": "Check invoice 4411" });
+    const dir = workspace({ ".ferryman/agents/billing.md": BILLING, "task.md": "Check invoice 4411" });
     const parkFile = path.join(dir, "park.json");
     const parkedRun = await exec(["--cwd", dir, "--agent", "billing", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"], {
-      env: env(fake1, { CAVEMAN_PARK_FILE: parkFile }),
+      env: env(fake1, { FERRYMAN_PARK_FILE: parkFile }),
     });
     expect(parkedRun.code, parkedRun.stderr).toBe(5);
     expect(parkedRun.events.some((e) => e.type === "requires_action" && e.data.kind === "tool" && e.data.name === "lookup_invoice")).toBe(true);

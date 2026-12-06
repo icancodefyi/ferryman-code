@@ -16,7 +16,7 @@ const tempDir = () => {
 afterEach(() => dirs.splice(0).forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
 it("makes the folder with the guide, and hands over its companion files as written", async () => {
-  const folder = path.join(tempDir(), ".caveman", "companions");
+  const folder = path.join(tempDir(), ".ferryman", "companions");
   expect((await listCompanions(folder)).files).toEqual([]);
   expect(fs.readFileSync(path.join(folder, "README.md"), "utf8")).toBe(companionGuide(folder));
 

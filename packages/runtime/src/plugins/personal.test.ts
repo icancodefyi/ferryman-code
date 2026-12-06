@@ -28,7 +28,7 @@ import { SANDBOX_LAUNCHER } from "./resolve.ts";
 import { spaceIdFor } from "./spaces.ts";
 import { makeSpaceRepo } from "./testing.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-personal-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-personal-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 /** Values that must never come out of an import. */
@@ -220,7 +220,7 @@ const layer = () =>
     Layer.provideMerge(ServerSettingsModule.layer),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-personal-registry-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-personal-registry-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 
@@ -234,7 +234,7 @@ describe("personal servers in the registry", () => {
         yield* registry.saveServer({ name: "linear", url: "https://mcp.linear.app/mcp", auth: "oauth", source: "manual", enabled: true }, false);
         yield* registry.saveServer({ name: "hdr", url: "https://mcp.example.com/mcp", headers: ["Authorization"], source: "manual", enabled: true }, false);
         const duplicate = yield* Effect.flip(registry.saveServer({ name: "FS", command: "x", source: "manual", enabled: true }, false));
-        const reserved = yield* Effect.flip(registry.saveServer({ name: "caveman-code", command: "x", source: "manual", enabled: true }, false));
+        const reserved = yield* Effect.flip(registry.saveServer({ name: "ferryman-code", command: "x", source: "manual", enabled: true }, false));
         const both = yield* Effect.flip(registry.saveServer({ name: "both", command: "x", url: "https://x.example", source: "manual", enabled: true }, false));
         const undeclared = yield* Effect.flip(registry.grant(PERSONAL_SPACE_ID, "OTHER", Redacted.make("x")));
         yield* registry.grant(PERSONAL_SPACE_ID, "FS_TOKEN", Redacted.make("fs-granted"));

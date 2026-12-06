@@ -1,4 +1,4 @@
-// Share to Caveman (system/share.ts): what came in one shape, the words a box gets, the link the extension opens the
+// Share to Ferryman (system/share.ts): what came in one shape, the words a box gets, the link the extension opens the
 // app with, and which files are the app's to delete.
 import type { SharePayload } from "expo-sharing";
 import { describe, expect, it, vi } from "vitest";
@@ -58,13 +58,13 @@ describe("wordsOf", () => {
 
 describe("isShareLink", () => {
   it("is the extension's link, whatever the scheme", () => {
-    expect(isShareLink("caveman://expo-sharing")).toBe(true);
-    expect(isShareLink("caveman://expo-sharing?x=1")).toBe(true);
-    expect(isShareLink("exp+caveman://expo-sharing/")).toBe(true);
+    expect(isShareLink("ferryman://expo-sharing")).toBe(true);
+    expect(isShareLink("ferryman://expo-sharing?x=1")).toBe(true);
+    expect(isShareLink("exp+ferryman://expo-sharing/")).toBe(true);
   });
   it("is not a screen's link", () => {
-    expect(isShareLink("caveman://chat/abc")).toBe(false);
-    expect(isShareLink("caveman://expo-sharing-else")).toBe(false);
+    expect(isShareLink("ferryman://chat/abc")).toBe(false);
+    expect(isShareLink("ferryman://expo-sharing-else")).toBe(false);
   });
 });
 

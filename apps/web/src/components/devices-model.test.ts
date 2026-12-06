@@ -16,8 +16,8 @@ test("each row says how the device was allowed or removed", () => {
   expect(allowedCopy({})).toBe("This Mac only");
   expect(notSharedCopy({ not_shared: "The person's device log is full." })).toBe(" Your other Macs did not get it: The person's device log is full.");
   expect(notSharedCopy({})).toBe("");
-  // Still in this Mac's outbox (it has not reached Caveman since): the other Macs do not have it yet (m-j).
-  expect(notSharedCopy({ waiting: true })).toBe(" Not yet sent to your other Macs: it goes once this Mac reaches Caveman.");
+  // Still in this Mac's outbox (it has not reached Ferryman since): the other Macs do not have it yet (m-j).
+  expect(notSharedCopy({ waiting: true })).toBe(" Not yet sent to your other Macs: it goes once this Mac reaches Ferryman.");
   expect(notSharedCopy({ waiting: true, not_shared: "Refused." })).toBe(" Your other Macs did not get it: Refused.");
 });
 
@@ -37,18 +37,18 @@ test("a Mac that joined with this Mac's code is named a Mac in the question, wit
   expect(upgrade.title).toBe("Let Studio allow devices for this Mac?");
   expect(upgrade.detail).toContain("Studio controls this Mac already, as a device, and joined with this Mac's code to count as one of your Macs.");
   expect(upgrade.detail).toContain("allow other devices to control this Mac");
-  expect(upgrade.detail).toContain("the Relay app there shows 4F2-9KM as This Mac's code (Settings, Devices)");
+  expect(upgrade.detail).toContain("the Ferryman app there shows 4F2-9KM as This Mac's code (Settings, Devices)");
   // Settings' row names a Mac too, never as a plain waiting device.
   expect(requestRowCopy({ code: "4F2-9KM" })).toBe("Waiting for you. It shows 4F2-9KM.");
   expect(requestRowCopy({ code: "4F2-9KM", role: "mac" })).toBe("Joined with this Mac's code, as a Mac: it could also allow other devices to control this Mac. It shows 4F2-9KM.");
   expect(requestRowCopy({ code: "4F2-9KM", role: "mac" }, true)).toBe(
-    "Joined with this Mac's code to count as a Mac: it could also allow other devices to control this Mac. Allow it only if the Relay app there shows 4F2-9KM as This Mac's code (Settings, Devices).",
+    "Joined with this Mac's code to count as a Mac: it could also allow other devices to control this Mac. Allow it only if the Ferryman app there shows 4F2-9KM as This Mac's code (Settings, Devices).",
   );
   expect(ownCodeCopy("7QX-2DM")).toBe("This Mac's code is 7QX-2DM. When this Mac connects to another of your Macs, that Mac asks you to check it.");
 });
 
 test("Add a Mac shows the code with the time it has left, and Join lists the person's other Macs by name", () => {
-  expect(pairingCopy(599_400)).toBe("Type it in Relay on your other Mac: Settings, Devices, Join your other Mac. It works once, for 9:59 more.");
+  expect(pairingCopy(599_400)).toBe("Type it in Ferryman on your other Mac: Settings, Devices, Join your other Mac. It works once, for 9:59 more.");
   expect(pairingCopy(61_000)).toMatch(/for 1:01 more\.$/);
   expect(pairingCopy(0)).toMatch(/for 0:00 more\.$/);
   const runtimes = [

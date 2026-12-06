@@ -1,5 +1,5 @@
 /**
- * Provider credentials at rest (the Caveman engine's API keys, through
+ * Provider credentials at rest (the Ferryman engine's API keys, through
  * ProviderHost.credentials): each blob sealed with AES-256-GCM under a random
  * key in the runtime's secret store, as ProjectSecretsLive seals repository
  * secrets.

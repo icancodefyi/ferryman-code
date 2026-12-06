@@ -23,7 +23,7 @@ export interface TestRepo {
 
 /** `git init -b main`, with the given files committed when `commit` is true. */
 export function testRepo(files: Readonly<Record<string, string>> = {}, options: { readonly commit?: boolean } = {}): TestRepo {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-automations-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-automations-")));
   const git = (...args: string[]) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   git("init", "-q", "-b", "main");
   git("config", "user.email", "test@caveman.so");
@@ -51,7 +51,7 @@ export function testRepo(files: Readonly<Record<string, string>> = {}, options: 
  */
 export function gitFailing() {
   const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-git-shim-")));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-git-shim-")));
   const marker = path.join(dir, "fail-next");
   fs.writeFileSync(
     path.join(dir, "git"),
@@ -93,7 +93,7 @@ exec "${real}" "$@"
  */
 export function gitTranslated() {
   const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-git-de-")));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-git-de-")));
   fs.writeFileSync(
     path.join(dir, "git"),
     [
@@ -118,7 +118,7 @@ export function gitTranslated() {
 
 /** A folder in no git repository, holding these files. */
 export function plainFolder(files: Readonly<Record<string, string>> = {}): { readonly root: string; readonly remove: () => void } {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-folder-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-folder-")));
   for (const [rel, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), text);

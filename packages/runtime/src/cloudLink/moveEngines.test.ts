@@ -105,7 +105,7 @@ test("a handoff thread is T3's imported thread: valid domain events, the convers
     title: "Chat",
     modelSelection: { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-sonnet-4-6" },
     runtimeMode: "full-access",
-    branch: "caveman/x",
+    branch: "ferryman/x",
     worktreePath: "/workspace",
     messages,
     now: at,
@@ -143,7 +143,7 @@ test("mail another chat's agent sent stays its through a context handoff, never 
     title: "Chat",
     modelSelection: { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-sonnet-4-6" },
     runtimeMode: "full-access",
-    branch: "caveman/x",
+    branch: "ferryman/x",
     worktreePath: "/workspace",
     messages,
     now: at,
@@ -180,7 +180,7 @@ test("what a session missed while the chat ran on a Cloud computer: the transcri
     ev("turn.done", { status: "completed" }),
   ];
   const told = elsewhereContext(elsewhere)!;
-  expect(told.startsWith("[Caveman Code] While this chat ran on a Cloud computer")).toBe(true);
+  expect(told.startsWith("[Ferryman Code] While this chat ran on a Cloud computer")).toBe(true);
   expect(told).toContain("User:\nremember tau");
   expect(told).toContain("Assistant:\nNoted tau.");
   expect(withElsewhereContext(told, "history?").endsWith("\n\nUser message:\nhistory?")).toBe(true);
@@ -195,29 +195,29 @@ test("what a session missed while the chat ran on a Cloud computer: the transcri
 test("what a return to This Mac holds back: agent and tool config, instructions, git config and hooks, and any link", () => {
   for (const file of [".claude/settings.json", "pkg/.claude/commands/x.md", ".mcp.json", "sub/.mcp.json", ".codex/config.toml", ".cursor/rules", ".vscode/tasks.json", ".idea/workspace.xml", ".envrc", ".gitattributes", ".gitmodules", ".githooks/pre-commit", "CLAUDE.md", "docs/CLAUDE.local.md", "AGENTS.md", "agents.override.md", "docs/claude-notes.md"])
     expect([file, agentConfigPath(file)]).toEqual([file, true]);
-  // What runs code on This Mac by itself: Caveman's own computer, actions and automations config (archive and setup
+  // What runs code on This Mac by itself: Ferryman's own computer, actions and automations config (archive and setup
   // run [archive].run and [setup].run), git hook managers (husky, pre-commit, lefthook: on the next commit or checkout),
   // and a dev container's config.
-  for (const file of [".caveman/computer.toml", ".caveman/actions.toml", ".caveman/automations/nightly.toml", "pkg/.caveman/agents/x.md", ".husky/pre-commit", ".husky/_/husky.sh", ".pre-commit-config.yaml", ".devcontainer/devcontainer.json", ".devcontainer.json"])
+  for (const file of [".ferryman/computer.toml", ".ferryman/actions.toml", ".ferryman/automations/nightly.toml", "pkg/.ferryman/agents/x.md", ".husky/pre-commit", ".husky/_/husky.sh", ".pre-commit-config.yaml", ".devcontainer/devcontainer.json", ".devcontainer.json"])
     expect([file, agentConfigPath(file)]).toEqual([file, true]);
   // lefthook reads each of these (YAML, TOML, JSON, JSONC; dotted or not; -local beside; at the root or under .config/).
   for (const file of ["lefthook.yml", ".lefthook.yml", "lefthook.yaml", "lefthook.toml", ".lefthook.toml", "lefthook.json", ".lefthook.json", "lefthook.jsonc", "lefthook-local.yml", ".lefthook-local.toml", "lefthook-local.json", ".config/lefthook.yml", ".config/lefthook.toml", ".config/lefthook-local.jsonc"])
     expect([file, agentConfigPath(file)]).toEqual([file, true]);
   // The repository's skills and plugin marketplaces: Codex reads .agents/skills, the runtime gives it and .claude/skills to
-  // the Caveman engine (skills.ts, PluginRegistry repoSkillRoots), and the plugin registry reads the marketplaces (load.ts).
+  // the Ferryman engine (skills.ts, PluginRegistry repoSkillRoots), and the plugin registry reads the marketplaces (load.ts).
   for (const file of [".agents/skills/x/SKILL.md", ".agents/skills/x/scripts/run.sh", "pkg/.agents/skills/y/SKILL.md", ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json", ".claude-plugin/plugin.json"])
     expect([file, agentConfigPath(file)]).toEqual([file, true]);
-  for (const file of ["src/index.ts", "README.md", ".github/workflows/ci.yml", ".gitignore", "docs/notes-claude.md", "AGENTS_GUIDE.txt", "docs/caveman.md", "docs/husky.md", "docs/lefthook.md", "lefthook.ts", "agents/skills/x/SKILL.md"]) expect([file, agentConfigPath(file)]).toEqual([file, false]);
+  for (const file of ["src/index.ts", "README.md", ".github/workflows/ci.yml", ".gitignore", "docs/notes-claude.md", "AGENTS_GUIDE.txt", "docs/ferryman.md", "docs/husky.md", "docs/lefthook.md", "lefthook.ts", "agents/skills/x/SKILL.md"]) expect([file, agentConfigPath(file)]).toEqual([file, false]);
   const raw = [
     ":100644 100644 aaa bbb M", "src/a.ts",
     ":000000 100644 000 ccc A", ".claude/settings.json",
     ":000000 120000 000 ddd A", "docs/link",
     ":100644 000000 eee 000 D", "CLAUDE.md",
     ":000000 160000 000 fff A", "vendor/sub",
-    ":100644 100644 aaa ggg M", ".caveman/computer.toml",
+    ":100644 100644 aaa ggg M", ".ferryman/computer.toml",
     ":000000 100755 000 hhh A", ".husky/pre-commit",
   ].join("\0") + "\0";
-  expect(heldBackPaths(raw)).toEqual([".caveman/computer.toml", ".claude/settings.json", ".husky/pre-commit", "CLAUDE.md", "docs/link", "vendor/sub"]);
+  expect(heldBackPaths(raw)).toEqual([".ferryman/computer.toml", ".claude/settings.json", ".husky/pre-commit", "CLAUDE.md", "docs/link", "vendor/sub"]);
   // Secret-shaped files a Cloud computer changed (A-5), in any case and inside a folder so named: held for review too.
   const secrets = [":100644 100644 aaa bbb M", ".env.example", ":000000 100644 000 ccc A", "certs/Dev.PEM", ":100644 000000 ddd 000 D", "config/.env.d/app", ":100644 100644 aaa eee M", "docs/env.md"].join("\0") + "\0";
   expect(heldBackPaths(secrets)).toEqual([".env.example", "certs/Dev.PEM", "config/.env.d/app"]);

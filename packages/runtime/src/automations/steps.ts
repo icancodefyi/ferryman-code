@@ -28,7 +28,7 @@ import { gitEnv, isPlumbing } from "../cloudLink/tools.ts";
 import { resolveChildSelection } from "../mcp/delegationPolicy.ts";
 import type * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import type * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
-import { ROUTER_MODEL } from "../router/cavemanRouter.ts";
+import { ROUTER_MODEL } from "../router/ferrymanRouter.ts";
 import { effortOptions } from "../router/subagentAuto.ts";
 import type { GitVcsDriver } from "../vcs/GitVcsDriver.ts";
 import { costOfUsage, sumCosts, type UsagePayload } from "./budget.ts";
@@ -45,8 +45,8 @@ export function slugOf(subject: string): string {
 
 /**
  * §6.1: the one branch a run's full steps write, shared by every run of the automation on the same subject.
- * A Me automation's runs write under caveman/local/, so a Me and a Project automation with the same name
- * never share a branch. An agent run (agent.run) is its own subject: caveman/agent-<name>/<run id, short>.
+ * A Me automation's runs write under ferryman/local/, so a Me and a Project automation with the same name
+ * never share a branch. An agent run (agent.run) is its own subject: ferryman/agent-<name>/<run id, short>.
  */
 export function runBranch(input: { readonly automation: string; readonly subject: string; readonly scope?: "me" | "project" | "agent"; readonly runId?: string }): string {
   if (input.scope === "agent") return `relay/${input.automation}/${(input.runId ?? "").replace(/^r_/, "").slice(0, 12).toLowerCase() || slugOf(input.subject)}`;
@@ -354,7 +354,7 @@ export interface StepEngine {
   readonly select: (input: {
     readonly projectId: string;
     readonly engine: string | undefined;
-    /** A class, an alias, a pin, `auto` (Caveman Auto, the router) or `default` (the new-chat default). */
+    /** A class, an alias, a pin, `auto` (Ferryman Auto, the router) or `default` (the new-chat default). */
     readonly asked: string;
     readonly escalated: boolean;
     readonly effort: string | undefined;
@@ -460,8 +460,8 @@ export function makeThreadEngine(deps: {
           model = { asked: input.asked, resolved: base.modelSelection.model, via: `no ${input.asked} model on ${engine}; the engine's model` };
         }
       } else if (input.asked === "auto") {
-        // Caveman Auto, as a chat set to Auto asks for it: the Caveman engine's `auto`, the router's model elsewhere.
-        const routed = yield* launch(engine === "caveman" ? "auto" : ROUTER_MODEL).pipe(Effect.result);
+        // Ferryman Auto, as a chat set to Auto asks for it: the Ferryman engine's `auto`, the router's model elsewhere.
+        const routed = yield* launch(engine === "ferryman" ? "auto" : ROUTER_MODEL).pipe(Effect.result);
         if (routed._tag === "Success") {
           chosen = routed.success;
           model = { asked: "auto", resolved: chosen.modelSelection.model, via: input.escalated ? "escalate" : "auto" };

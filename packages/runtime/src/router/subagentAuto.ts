@@ -1,5 +1,5 @@
-// Auto for delegate_task (orchestrator v2 lane C2; Caveman Cloud the spec). When the lead names no
-// harness or model and the person pinned none for the role, Caveman Cloud's /v1/route picks the
+// Auto for delegate_task (orchestrator v2 lane C2; Ferryman Cloud the spec). When the lead names no
+// harness or model and the person pinned none for the role, Ferryman Cloud's /v1/route picks the
 // child's harness account and model from what is connected: every ready instance × its models, a
 // login whose usage limit is spent left out. The policy stays in Cloud; the app sends the pool, the
 // role and the brief, and maps the answer's pool id back to an instance and model.
@@ -9,7 +9,7 @@
 // routing key (credits first, else a paid-plan router:write key); the Code sign-in
 // and the link token carry no router scope, and v4's own login is never read. When the child ends,
 // its outcome goes back once against the answer's outcome token, to the gateway that issued it.
-import { CREDITS_GATEWAY_URL, cavemanModels, connectedModels, isCustomProvider, readCavemanKeys, slotProvider, type CavemanKeys } from "@ferryman/provider-caveman/server";
+import { CREDITS_GATEWAY_URL, ferrymanModels, connectedModels, isCustomProvider, readFerrymanKeys, slotProvider, type FerrymanKeys } from "@ferryman/provider-ferryman/server";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import type { RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId, type ServerProvider, type ServerProviderModel, type ServerProviderUsageWindow } from "@ferryman/protocol";
@@ -21,7 +21,7 @@ import * as Option from "effect/Option";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import { engineIdForInstance } from "../session-protocol/projector.ts";
-import { isRouterModel } from "./cavemanRouter.ts";
+import { isRouterModel } from "./ferrymanRouter.ts";
 import { effortDescriptorOf, effortValueOf } from "../provider/effortOption.ts";
 import { routingCredential } from "./routerKey.ts";
 
@@ -140,7 +140,7 @@ export const limitsExhausted = (p: Pick<ServerProvider, "usageLimits">, now: num
     (w) => w.usedPercent >= 100 && (w.resetsAt === undefined || Date.parse(w.resetsAt) > now) && windowStops(w, slug),
   );
 
-/** The catalog id Cloud prices: a slug's last segment (`caveman/anthropic/x`, `openai/x`), without Claude's `[1m]`. */
+/** The catalog id Cloud prices: a slug's last segment (`ferryman/anthropic/x`, `openai/x`), without Claude's `[1m]`. */
 export const catalogModel = (slug: string): string => variantOf(slug).replace(/\[1m\]$/, "");
 
 /** A slug's model with its context variant (`claude-opus-5-5[1m]`): the same on every engine and account that runs it. */
@@ -162,7 +162,7 @@ const HARNESS_HOSTS: Readonly<Record<string, string>> = {
   muse: "meta",
 };
 
-/** The provider an entry runs on (Cloud's pool host): the slug's source (credits `caveman`, a key's provider), else the harness's vendor. */
+/** The provider an entry runs on (Cloud's pool host): the slug's source (credits `ferryman`, a key's provider), else the harness's vendor. */
 export const hostOf = (harness: string, slug: string): string => {
   const slash = slug.indexOf("/");
   const raw = slash > 0 ? slug.slice(0, slash) : (HARNESS_HOSTS[harness] ?? harness);
@@ -181,14 +181,14 @@ const KEY_AUTH = /^(apikey|anthropicapikey|anthropicauthtoken|bedrock|amazonbedr
 const authKind = (type: string) => type.toLowerCase().replace(/[\s_-]+/g, "");
 
 /**
- * How a login pays, only where it is positively known: a plan's subscription, Caveman credits, or a
- * per-token key (a Caveman key, a Claude API key, Bedrock or Vertex). A local or custom endpoint, a login
+ * How a login pays, only where it is positively known: a plan's subscription, Ferryman credits, or a
+ * per-token key (a Ferryman key, a Claude API key, Bedrock or Vertex). A local or custom endpoint, a login
  * that says nothing (OpenCode, Pi) and registry agents are unknown: Cloud then ranks them last.
  */
 export const billingOf = (p: ServerProvider, harness: string, slug: string, chatGptLogin: boolean): Billing | undefined => {
-  if (harness === "caveman") {
+  if (harness === "ferryman") {
     const source = slotProvider(slug.slice(0, Math.max(0, slug.indexOf("/"))));
-    if (source === "caveman") return "credits";
+    if (source === "ferryman") return "credits";
     if (source === "chatgpt") return "subscription";
     return source === "" || source === "ollama" || source === "lmstudio" || isCustomProvider(source) ? undefined : "api_key";
   }
@@ -207,8 +207,8 @@ export interface PoolInput {
   /** Can run a delegated child (the orchestrator's own constraints). */
   readonly capable: (provider: ServerProvider) => boolean;
   readonly hidden?: (instanceId: string, slug: string) => boolean;
-  /** The Caveman engine's connected models (connected.ts); absent lists its advertised ones. */
-  readonly cavemanConnected?: ReadonlyArray<string> | undefined;
+  /** The Ferryman engine's connected models (connected.ts); absent lists its advertised ones. */
+  readonly ferrymanConnected?: ReadonlyArray<string> | undefined;
   readonly chatGptLogin?: (instanceId: string) => boolean;
   readonly now: number;
 }
@@ -216,7 +216,7 @@ export interface PoolInput {
 /**
  * Every instance × model that can run a child now, in provider order then each provider's model order: ready,
  * able to run a child, its quota for that model not spent (limitsExhausted); models the person hid stay out,
- * and the Caveman engine's are its connected set (the resolver its own Auto routes with).
+ * and the Ferryman engine's are its connected set (the resolver its own Auto routes with).
  */
 function candidates(input: PoolInput): ReadonlyArray<ReadonlyArray<{ readonly entry: PoolEntry; readonly target: PoolTarget }>> {
   const lanes: Array<Array<{ readonly entry: PoolEntry; readonly target: PoolTarget }>> = [];
@@ -226,9 +226,9 @@ function candidates(input: PoolInput): ReadonlyArray<ReadonlyArray<{ readonly en
     const harness = harnessOf(p.instanceId);
     const lane: Array<{ readonly entry: PoolEntry; readonly target: PoolTarget }> = [];
     for (const { slug } of p.models) {
-      if (isRouterModel(slug) || (harness === "caveman" && slug === "auto") || catalogModel(slug) === "") continue;
+      if (isRouterModel(slug) || (harness === "ferryman" && slug === "auto") || catalogModel(slug) === "") continue;
       if (input.hidden?.(p.instanceId, slug) === true || limitsExhausted(p, input.now, slug)) continue;
-      if (harness === "caveman" && input.cavemanConnected !== undefined && !input.cavemanConnected.includes(slug)) continue;
+      if (harness === "ferryman" && input.ferrymanConnected !== undefined && !input.ferrymanConnected.includes(slug)) continue;
       const id = `${p.instanceId}/${slug}`;
       if (seen.has(id)) continue;
       seen.add(id);
@@ -244,31 +244,31 @@ function candidates(input: PoolInput): ReadonlyArray<ReadonlyArray<{ readonly en
 }
 
 /**
- * A plan of the person's that runs `slug`'s model and context variant now, outside the Caveman engine: a Claude or compact plan, a
+ * A plan of the person's that runs `slug`'s model and context variant now, outside the Ferryman engine: a Claude or compact plan, a
  * Cursor or Grok sign-in. The lead names credits Opus while a Claude plan serves Opus: the child runs on the plan,
  * and orchestrator_capabilities folds the credits duplicate away. Credits are what pays last.
  */
 export function planServing(input: PoolInput, slug: string): PoolTarget | undefined {
   const variant = variantOf(slug);
   for (const lane of candidates(input)) {
-    const found = lane.find(({ entry, target }) => entry.harness !== "caveman" && entry.billing === "subscription" && variantOf(target.model) === variant);
+    const found = lane.find(({ entry, target }) => entry.harness !== "ferryman" && entry.billing === "subscription" && variantOf(target.model) === variant);
     if (found !== undefined) return found.target;
   }
   return undefined;
 }
 
-/** Every model variant (variantOf) a plan of the person's runs now, outside the Caveman engine (planServing). */
+/** Every model variant (variantOf) a plan of the person's runs now, outside the Ferryman engine (planServing). */
 export function planModels(input: PoolInput): ReadonlySet<string> {
   const models = new Set<string>();
   for (const lane of candidates(input)) {
-    for (const { entry, target } of lane) if (entry.harness !== "caveman" && entry.billing === "subscription") models.add(variantOf(target.model));
+    for (const { entry, target } of lane) if (entry.harness !== "ferryman" && entry.billing === "subscription") models.add(variantOf(target.model));
   }
   return models;
 }
 
-/** Whether `slug` on `provider` runs on Caveman credits (the `caveman` key slot, credits.ts). */
+/** Whether `slug` on `provider` runs on Ferryman credits (the `ferryman` key slot, credits.ts). */
 export const onCredits = (provider: Pick<ServerProvider, "instanceId">, slug: string): boolean =>
-  harnessOf(provider.instanceId) === "caveman" && slotProvider(slug.slice(0, Math.max(0, slug.indexOf("/")))) === "caveman";
+  harnessOf(provider.instanceId) === "ferryman" && slotProvider(slug.slice(0, Math.max(0, slug.indexOf("/")))) === "ferryman";
 
 /**
  * The pool Cloud picks from: one entry per harness × model, the instance that model's best billing is on
@@ -439,15 +439,15 @@ export async function postOutcome(link: RouteLink, key: string, token: string, k
 // ----------------------------------------------------------------- service
 
 /** Where Auto asks (the credits gateway) and, for tests, a key and fetch of their own. */
-export class SubagentRouteLink extends Context.Reference<RouteLink & { readonly key?: string | undefined }>("caveman/router/SubagentRouteLink", {
+export class SubagentRouteLink extends Context.Reference<RouteLink & { readonly key?: string | undefined }>("ferryman/router/SubagentRouteLink", {
   defaultValue: () => ({ url: CREDITS_GATEWAY_URL, fetch: globalThis.fetch, timeoutMs: ROUTE_TIMEOUT_MS }),
 }) {}
 
 export class SubagentAuto extends Context.Service<
   SubagentAuto,
   {
-    /** The route key (undefined: Cloud not linked) and the Caveman engine's connected models. */
-    readonly connected: Effect.Effect<{ readonly key: string | undefined; readonly caveman: ReadonlyArray<string> | undefined }>;
+    /** The route key (undefined: Cloud not linked) and the Ferryman engine's connected models. */
+    readonly connected: Effect.Effect<{ readonly key: string | undefined; readonly ferryman: ReadonlyArray<string> | undefined }>;
     readonly ask: (key: string, body: ReturnType<typeof routeBody>, targets: ReadonlyMap<string, PoolTarget>) => Effect.Effect<RouteAnswer>;
     /** Kept by the delegation's command id until the projector adopts its child thread. */
     readonly remember: (commandId: string, runner: SubagentRunner, outcome: RouteOutcome | undefined) => Effect.Effect<void>;
@@ -456,9 +456,9 @@ export class SubagentAuto extends Context.Service<
     /** The child ended: its outcome goes to Cloud once, when Cloud gave a token. Never fails. */
     readonly finish: (childThreadId: string, kind: "completed" | "failed" | "interrupted") => Effect.Effect<void>;
   }
->()("caveman/router/SubagentAuto") {}
+>()("ferryman/router/SubagentAuto") {}
 
-const CAVEMAN = ProviderInstanceId.make("caveman");
+const FERRYMAN = ProviderInstanceId.make("ferryman");
 
 export const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -478,10 +478,10 @@ export const make = Effect.gen(function* () {
 
   const connected = Effect.gen(function* () {
     const key = link.key ?? (yield* Effect.promise(() => routingCredential.get()))?.key;
-    if (Option.isNone(host)) return { key, caveman: undefined };
-    const keys = yield* readCavemanKeys(CAVEMAN).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed((): CavemanKeys => ({})));
-    const caveman = connectedModels(keys, yield* cavemanModels(keys));
-    return { key, caveman };
+    if (Option.isNone(host)) return { key, ferryman: undefined };
+    const keys = yield* readFerrymanKeys(FERRYMAN).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed((): FerrymanKeys => ({})));
+    const ferryman = connectedModels(keys, yield* ferrymanModels(keys));
+    return { key, ferryman };
   });
 
   return SubagentAuto.of({

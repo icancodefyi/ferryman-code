@@ -175,15 +175,15 @@ export class ThemeTargetMissingError extends Schema.TaggedError<ThemeTargetMissi
   {},
 ) {
   override get message(): string {
-    return "Provide a theme id or file, or run `caveman-runtime theme clear` to remove the theme.";
+    return "Provide a theme id or file, or run `ferryman-runtime theme clear` to remove the theme.";
   }
 }
 
-const envT3Home = Config.String("CAVEMAN_CODE_HOME").pipe(Config.option);
+const envT3Home = Config.String("FERRYMAN_CODE_HOME").pipe(Config.option);
 
 const resolveThemePaths = Effect.fn(function* (explicitBaseDir: Option.Option<string>) {
-  // Same precedence as the rest of the CLI: --base-dir, then CAVEMAN_CODE_HOME,
-  // then the default home. A provisioning script exporting CAVEMAN_CODE_HOME must
+  // Same precedence as the rest of the CLI: --base-dir, then FERRYMAN_CODE_HOME,
+  // then the default home. A provisioning script exporting FERRYMAN_CODE_HOME must
   // not have this one command silently target the default install.
   const envHome = Option.filter(yield* envT3Home, (value) => value.trim().length > 0);
   const configuredBaseDir = Option.orElse(explicitBaseDir, () => envHome);

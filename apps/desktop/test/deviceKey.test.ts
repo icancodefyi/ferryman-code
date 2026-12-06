@@ -22,16 +22,16 @@ const keychain = (available = true): SealedStorage & { sealed: number } => {
 };
 
 test("the desktop's device key is made once, sealed on disk, and signs device approvals a Mac can check", async () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-device-key-")), "device-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-device-key-")), "device-key.bin");
   const storage = keychain();
-  const key = new DesktopDeviceKey(file, storage, "Relay on Studio\n");
+  const key = new DesktopDeviceKey(file, storage, "Ferryman on Studio\n");
   const { name, public_key } = key.describe();
-  expect(name).toBe("Relay on Studio");
+  expect(name).toBe("Ferryman on Studio");
   // Windows has no POSIX modes: the file is private through the user profile's ACL.
   if (process.platform !== "win32") expect(statSync(file).mode & 0o077).toBe(0);
   expect(readFileSync(file, "utf8")).not.toContain("PRIVATE KEY");
   // A restart reads the same key back.
-  const again = new DesktopDeviceKey(file, storage, "Relay on Studio");
+  const again = new DesktopDeviceKey(file, storage, "Ferryman on Studio");
   expect(await deviceIdOf(again.describe().public_key)).toBe(await deviceIdOf(public_key));
   expect(storage.sealed).toBe(1);
 
@@ -42,17 +42,17 @@ test("the desktop's device key is made once, sealed on disk, and signs device ap
 });
 
 test("the key signs nothing but device approvals, and says when the keychain cannot keep it", () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-device-key-")), "device-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-device-key-")), "device-key.bin");
   const key = new DesktopDeviceKey(file, keychain(), "Studio");
-  for (const allowed of ["caveman-device-v1\n", "caveman-device-v2\n", "caveman-device-call-v1\n", "caveman-device-statement-v1\n"])
+  for (const allowed of ["ferryman-device-v1\n", "ferryman-device-v2\n", "ferryman-device-call-v1\n", "ferryman-device-statement-v1\n"])
     expect(() => key.sign(new TextEncoder().encode(`${allowed}anything`))).not.toThrow();
-  for (const refused of ["caveman-device-v3\nanything", "caveman-device-v2", "caveman-device-statement-v2\nanything", "caveman-device-statement-v1anything", "GET /api/v1/code/chats"])
+  for (const refused of ["ferryman-device-v3\nanything", "ferryman-device-v2", "ferryman-device-statement-v2\nanything", "ferryman-device-statement-v1anything", "GET /api/v1/code/chats"])
     expect(() => key.sign(new TextEncoder().encode(refused))).toThrow(/device approvals only/);
   expect(new DesktopDeviceKey(file, keychain(false), "Studio").available()).toBe(false);
 });
 
 test("as a Mac's desktop key it signs a v2 hello and a statement the person's other Macs verify", async () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-device-key-")), "device-key.bin");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-device-key-")), "device-key.bin");
   const key = new DesktopDeviceKey(file, keychain(), "Studio");
   const { name, public_key } = key.describe();
   const desktop = { device_id: await deviceIdOf(public_key), name, public_key, kind: "mac" as const, sign: async (data: Uint8Array) => key.sign(data) };

@@ -61,7 +61,7 @@ import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
 import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
-import { cavemanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { ferrymanOrchestrationSystemPrompt } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { SKILL_MENTION_PATTERN } from "@ferryman/shared/skillMention";
 import * as KeyedLock from "@ferryman/shared/KeyedLock";
 import { getModelSelectionStringOptionValue, modelSelectionsEqual } from "@ferryman/shared/model";
@@ -371,18 +371,18 @@ const rule = (action: string, effect: Rule["effect"]): Rule => ({ action, resour
  * tool namespace limit), and its router rejects adding one over 100, so a
  * thread id that does not fit is replaced by a digest of it.
  */
-export const cavemanMcpServerName = Effect.fn("cavemanMcpServerName")(function* (threadId: string) {
-  const name = `caveman-code-${threadId.replaceAll(/[^a-zA-Z0-9_-]/g, "_")}`;
+export const ferrymanMcpServerName = Effect.fn("ferrymanMcpServerName")(function* (threadId: string) {
+  const name = `ferryman-code-${threadId.replaceAll(/[^a-zA-Z0-9_-]/g, "_")}`;
   if (name.length <= 64) return name;
   const crypto = yield* Digest.Digest;
   const digest = yield* crypto
     .digest(Digest.sha256, new TextEncoder().encode(threadId))
     .pipe(Effect.orDie);
-  return `caveman-code-${Hex.encode(digest).slice(0, 16)}`;
+  return `ferryman-code-${Hex.encode(digest).slice(0, 16)}`;
 });
 
 /**
- * The rules that keep Caveman Code's MCP servers to their own thread, after the mode's:
+ * The rules that keep Ferryman Code's MCP servers to their own thread, after the mode's:
  * the last matching rule wins, so every thread's T3 server is denied and then
  * this thread's own is allowed again, in every mode.
  */
@@ -391,7 +391,7 @@ const mcpRules = (mcpServerName: string | null): ReadonlyArray<Rule> =>
     ? []
     : [
         { action: "t3-code-*", resource: "*", effect: "deny" }, // Legacy per-thread servers may survive in a reused process.
-        { action: "caveman-code-*", resource: "*", effect: "deny" },
+        { action: "ferryman-code-*", resource: "*", effect: "deny" },
         { action: `${mcpServerName}_*`, resource: "*", effect: "allow" },
       ];
 
@@ -559,13 +559,13 @@ const claudeUsageLimit = (message: string | undefined) =>
     : undefined;
 
 const INTERRUPT_TIMEOUT = "10 seconds";
-const INSTRUCTIONS_KEY = "caveman-code";
+const INSTRUCTIONS_KEY = "ferryman-code";
 const RECONNECT_ATTEMPTS = 5;
 const RECONNECT_DELAY = "2 seconds";
 const RECONCILE_TIMEOUT = "15 seconds";
 const RECONNECT_WAIT = "30 seconds";
 const LOST_BACKGROUND =
-  "Caveman Code lost its connection to OpenCode while this subagent ran, so its result is not shown.";
+  "Ferryman Code lost its connection to OpenCode while this subagent ran, so its result is not shown.";
 const INVENTORY_TIMEOUT = "5 seconds";
 const ACTIVE_CHECK_TIMEOUT = "5 seconds";
 /** Answers that mean the server refused a prompt; any other failure may have been accepted. */
@@ -654,7 +654,7 @@ const boundaryAfter = (
       return yield* new ProviderAdapter.ProviderAdapterProtocolError({
         driver: OPENCODE_PROVIDER,
         detail:
-          "This OpenCode conversation has turns from an earlier Caveman Code version, so it can't be cut there.",
+          "This OpenCode conversation has turns from an earlier Ferryman Code version, so it can't be cut there.",
       });
     }
     const positions = new Map(history.map((message, index) => [message.id, index]));
@@ -704,7 +704,7 @@ const sameModel = (left: ModelRef, right: ModelRef | undefined) =>
   left.id === right?.id &&
   (left.variant ?? "default") === (right?.variant ?? "default");
 
-// Caveman Code has no plan mode: every turn runs OpenCode's build agent.
+// Ferryman Code has no plan mode: every turn runs OpenCode's build agent.
 const agentFor = (_input: ProviderAdapter.ProviderAdapterV2TurnInput) => "build";
 
 const commandOf = (text: string) => {
@@ -746,7 +746,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
   const crypto = yield* Digest.Digest;
   const driver = OPENCODE_PROVIDER;
   const mcpServerNameFor = (threadId: string) =>
-    cavemanMcpServerName(threadId).pipe(Effect.provideService(Digest.Digest, crypto));
+    ferrymanMcpServerName(threadId).pipe(Effect.provideService(Digest.Digest, crypto));
 
   const borrow = Effect.gen(function* () {
     const lent = yield* Deferred.make<
@@ -1775,7 +1775,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       yield* finishTurn(state, {
         status: "failed",
         failure: makeProviderFailure({
-          message: "OpenCode is waiting on a request Caveman Code couldn't answer.",
+          message: "OpenCode is waiting on a request Ferryman Code couldn't answer.",
           class: "provider_error",
         }),
       });
@@ -2026,7 +2026,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       }
       // Cancelling ends OpenCode's execution as a user stop, so the turn is
       // failed here with the reason and that stop's end is skipped.
-      yield* Effect.logWarning("Declined an OpenCode form Caveman Code cannot show.", {
+      yield* Effect.logWarning("Declined an OpenCode form Ferryman Code cannot show.", {
         reason: mapped.unsupported,
       });
       const cancelled = yield* deliver(
@@ -2041,7 +2041,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       yield* finishTurn(asker, {
         status: "failed",
         failure: makeProviderFailure({
-          message: `OpenCode asked for ${mapped.unsupported}, which Caveman Code can't show. The question was declined.`,
+          message: `OpenCode asked for ${mapped.unsupported}, which Ferryman Code can't show. The question was declined.`,
           class: "provider_error",
         }),
       });
@@ -2152,7 +2152,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           if (event.data.name === "subagent") return yield* startCall(state, turn, event.data.id);
           turn.tools.set(event.data.id, { name: event.data.name, input: {} });
           turn.startedAt.set(event.data.id, yield* DateTime.now);
-          // The call's input is still streaming. Caveman Code: hold the row, keeping its place, until
+          // The call's input is still streaming. Ferryman Code: hold the row, keeping its place, until
           // session.tool.called says what it does; a row sent now reads "write" or "{}" in the chat for good.
           ordinalOf(turn, `${turn.scope}${event.data.id}`);
           return;
@@ -2725,7 +2725,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
                   status: "failed",
                   failure: makeProviderFailure({
                     message:
-                      "OpenCode ended the turn with an error while Caveman Code was reconnecting.",
+                      "OpenCode ended the turn with an error while Ferryman Code was reconnecting.",
                     class: "provider_error",
                   }),
                 }
@@ -2787,7 +2787,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       client = next.client;
       currentScope = scope;
       yield* Scope.close(previous, Exit.void);
-      // A restarted server forgot Caveman Code's MCP servers; the next turn adds them again.
+      // A restarted server forgot Ferryman Code's MCP servers; the next turn adds them again.
       for (const state of threads.values()) state.mcp = undefined;
       yield* lock.withPermit(reconcile).pipe(Effect.timeout(RECONCILE_TIMEOUT));
       return stream;
@@ -3191,7 +3191,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       const mcpSession = yield* mcpSessions.read(turnInput.threadId);
       const directory = turnInput.runtimePolicy.cwd ?? host.paths.cwd;
       const name = yield* mcpServerNameFor(turnInput.threadId);
-      // An external server may not reach Caveman Code's MCP endpoint, as with 1.x.
+      // An external server may not reach Ferryman Code's MCP endpoint, as with 1.x.
       const wanted =
         mcpSession === undefined || connection.external
           ? undefined
@@ -3224,7 +3224,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             Effect.timeout(INVENTORY_TIMEOUT),
             Effect.as(true),
             Effect.catchCause((cause) =>
-              Effect.logWarning("Could not add Caveman Code's MCP server to OpenCode.", cause).pipe(
+              Effect.logWarning("Could not add Ferryman Code's MCP server to OpenCode.", cause).pipe(
                 Effect.as(false),
               ),
             ),
@@ -3233,7 +3233,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       }
       const instructions = [
         buildRuntimeInstructions({ harness: "OpenCode", model: turnInput.modelSelection.model }),
-        cavemanOrchestrationSystemPrompt(mcpAvailable),
+        ferrymanOrchestrationSystemPrompt(mcpAvailable),
       ]
         .filter((part) => part !== undefined && part.length > 0)
         .join("\n\n");

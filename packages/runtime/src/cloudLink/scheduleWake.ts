@@ -1,4 +1,4 @@
-// A Cloud computer sleeps when it is idle (Caveman Cloud the spec) and wakes for what a workspace on it asked:
+// A Cloud computer sleeps when it is idle (Ferryman Cloud the spec) and wakes for what a workspace on it asked:
 // PUT /code/runtime/workspaces/<id>/wake-at (code_workspaces.wake_at). Hosted automation runs ask for their own timers
 // (automations/cloudHost.ts). This asks for the computer's schedules: the earliest next run of its scheduled tasks
 // (an agent's wake-ups among them) and of its automation files' schedule triggers. Without it, what an agent on a Cloud

@@ -32,7 +32,7 @@ export const buildJsonSchema = (): string => {
 
   const document = {
     $schema: "https://json-schema.org/draft/2020-12/schema",
-    title: "Caveman Session Protocol v1",
+    title: "Ferryman Session Protocol v1",
     description: "Generated from @ferryman/session-protocol. Do not edit; run `pnpm schema`.",
     envelopes: mapValues({ RpcRequest, RpcSuccess, RpcFailure, RpcNotification }, toJson),
     error_codes: ErrorCodes,

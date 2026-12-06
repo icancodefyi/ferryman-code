@@ -2,8 +2,8 @@ import type { ChiefAvatar } from "@ferryman/session-protocol";
 import type { MascotCharacter, MascotPose } from "@ferryman/ui/mascot/poses";
 import { Mascot } from "@ferryman/ui/mascot/Mascot";
 
-/** A runtime from before several Chiefs has no profile: its one Chief is the caveman. */
-export const DEFAULT_AVATAR: ChiefAvatar = { character: "caveman", tone: "medium-light" };
+/** A runtime from before several Chiefs has no profile: its one Chief is the ferryman. */
+export const DEFAULT_AVATAR: ChiefAvatar = { character: "ferryman", tone: "medium-light" };
 
 /**
  * A Chief's pixel character: the mascot's body (24x24 a scale) played by its pick of the cast, in its skin tone.

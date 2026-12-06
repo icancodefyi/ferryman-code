@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 
-const KEY = "caveman.liveSteps";
+const KEY = "ferryman.liveSteps";
 
 const listeners = new Set<() => void>();
 let current: boolean | null = null;

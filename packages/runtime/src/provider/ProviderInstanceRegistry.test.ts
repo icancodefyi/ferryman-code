@@ -597,7 +597,7 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
     }).pipe(Effect.provide(layerTest)),
   );
 
-  // Caveman Code product rule: the runtime never reads, stores or forwards the
+  // Ferryman Code product rule: the runtime never reads, stores or forwards the
   // user's Claude login. T3 read the OAuth token and account file to bank
   // rate-limit resets on Linux; any touch of those files fails this test.
   it.live.skipIf(windowsHost)("checks a Claude subscription login without reading its login files", () =>

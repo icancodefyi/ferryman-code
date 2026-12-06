@@ -1,8 +1,8 @@
-// A Cloud computer's Caveman chats pay from its person's credits (agent-continuity.md "Caveman · credits or plan"),
+// A Cloud computer's Ferryman chats pay from its person's credits (agent-continuity.md "Ferryman · credits or plan"),
 // end to end inside the runtime: the computer's ProviderHost (ProviderHostLive, as server.ts builds it) asks the Cloud
 // for a credits key with the computer's runtime token, holds it in memory only, puts it in the computer's scrubber,
-// and the Caveman engine's credits models send it, current, on every request to the gateway that Cloud named. This
-// Mac's ProviderHost holds none. Against the test Cloud's credits route (testCloud.ts), Caveman Cloud's own
+// and the Ferryman engine's credits models send it, current, on every request to the gateway that Cloud named. This
+// Mac's ProviderHost holds none. Against the test Cloud's credits route (testCloud.ts), Ferryman Cloud's own
 // runtime/credits/key in the real-stack test (computerCredits.e2e.test.ts).
 import * as fs from "node:fs";
 import * as http from "node:http";
@@ -13,7 +13,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { cavemanModels, readCavemanKeys } from "@ferryman/provider-caveman/server";
+import { ferrymanModels, readFerrymanKeys } from "@ferryman/provider-ferryman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -75,7 +75,7 @@ const filesHolding = (dir: string, needle: string): Array<string> =>
     return fs.readFileSync(file).includes(needle) ? [file] : [];
   });
 
-test("a Cloud computer's Caveman engine pays from its person's credits: a key Cloud mints its runtime, in memory only, sent current on every request", async () => {
+test("a Cloud computer's Ferryman engine pays from its person's credits: a key Cloud mints its runtime, in memory only, sent current on every request", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const gw = await gateway();
@@ -95,15 +95,15 @@ test("a Cloud computer's Caveman engine pays from its person's credits: a key Cl
 
   // The engine's keys on the computer: credits are offered, and reading them (a model list, a status probe) asks Cloud
   // for nothing.
-  const keys = await Effect.runPromise(readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
+  const keys = await Effect.runPromise(readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
   const minted = cloud.state.environments.credits.minted;
-  expect(keys.caveman).toBeDefined();
+  expect(keys.ferryman).toBeDefined();
   expect(minted).toHaveLength(0);
 
   // A credits model's first request asks for the key Cloud mints this runtime, and sends it to the gateway Cloud named.
-  const models = await Effect.runPromise(cavemanModels(keys));
-  const model = models.getModel("caveman", "deepseek/deepseek-flash")!;
-  const ask = (m = models) => m.complete(m.getModel("caveman", "deepseek/deepseek-flash")!, { messages: [{ role: "user", content: "hi", timestamp: Date.now() }] });
+  const models = await Effect.runPromise(ferrymanModels(keys));
+  const model = models.getModel("ferryman", "deepseek/deepseek-flash")!;
+  const ask = (m = models) => m.complete(m.getModel("ferryman", "deepseek/deepseek-flash")!, { messages: [{ role: "user", content: "hi", timestamp: Date.now() }] });
   expect(model).toBeDefined();
   expect((await ask()).content).toEqual([expect.objectContaining({ type: "text", text: "paid by credits" })]);
   expect(minted).toHaveLength(1);
@@ -114,8 +114,8 @@ test("a Cloud computer's Caveman engine pays from its person's credits: a key Cl
   expect(filesHolding(stateDir, minted[0]!.key)).toEqual([]);
   expect(filesHolding(linkDir, minted[0]!.key)).toEqual([]);
   // Held now: a read shows it, and the next request sends it, nothing minted again.
-  const held = await Effect.runPromise(readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
-  expect({ key: held.caveman?.key, gateway: held.caveman?.gateway }).toEqual({ key: minted[0]!.key, gateway: gw.url });
+  const held = await Effect.runPromise(readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
+  expect({ key: held.ferryman?.key, gateway: held.ferryman?.gateway }).toEqual({ key: minted[0]!.key, gateway: gw.url });
   await ask();
   expect(gw.keys).toEqual([`Bearer ${minted[0]!.key}`, `Bearer ${minted[0]!.key}`]);
   expect(minted).toHaveLength(1);
@@ -137,12 +137,12 @@ test("a Cloud computer's Caveman engine pays from its person's credits: a key Cl
     ),
     tempRoot("credits-computer-2-"),
   );
-  const offered = await Effect.runPromise(readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, refused.host)));
-  const failed = await ask(await Effect.runPromise(cavemanModels(offered)));
+  const offered = await Effect.runPromise(readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, refused.host)));
+  const failed = await ask(await Effect.runPromise(ferrymanModels(offered)));
   expect(failed.stopReason).toBe("error");
   expect(gw.keys).toHaveLength(2);
-  const after = await Effect.runPromise(readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, refused.host)));
-  expect(after.caveman).toBeUndefined();
+  const after = await Effect.runPromise(readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, refused.host)));
+  expect(after.ferryman).toBeUndefined();
 }, 60_000);
 
 test("This Mac's engine has no computer's credits: its ProviderHost holds none and asks Cloud nothing", async () => {
@@ -151,7 +151,7 @@ test("This Mac's engine has no computer's credits: its ProviderHost holds none a
   cloud.state.environments.credits.on = true;
   const { host } = await hostOf(Layer.succeed(CloudComputer, undefined) as never, tempRoot("credits-mac-"));
   expect(host.credits).toBeUndefined();
-  const keys = await Effect.runPromise(readCavemanKeys(ProviderInstanceId.make("caveman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
-  expect(keys.caveman).toBeUndefined();
+  const keys = await Effect.runPromise(readFerrymanKeys(ProviderInstanceId.make("ferryman")).pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
+  expect(keys.ferryman).toBeUndefined();
   expect(cloud.state.environments.credits.minted).toEqual([]);
 });

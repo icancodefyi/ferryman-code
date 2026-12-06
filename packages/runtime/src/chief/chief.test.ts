@@ -1,5 +1,5 @@
 // The Chief end to end on a real runtime (session-protocol/testHarness.ts): the Session Protocol
-// route, T3's orchestrator, the real Caveman engine with its model scripted (no network). The
+// route, T3's orchestrator, the real Ferryman engine with its model scripted (no network). The
 // Chief's turns are answered from `chiefTurns`; every chat it starts answers from `chatTurn`.
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
@@ -13,8 +13,8 @@ import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId, ThreadId } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@ferryman/provider-caveman/testing";
+import { FERRYMAN_PROVIDER, FerrymanAdapterV2Driver, makeFerrymanAdapterV2 } from "@ferryman/provider-ferryman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@ferryman/provider-ferryman/testing";
 import { connect, type ChiefBoard, type ChiefProfile, type ChiefView, type SessionEvent, type VoiceCall } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -73,9 +73,9 @@ const DONE = "Status: done\nFound: it is done.";
 let chatTurn: (context: PiContext) => Turn = () => ({ text: DONE });
 let callSerial = 0;
 
-const isChief = (context: PiContext) => JSON.stringify(context).includes("You are a Chief in Caveman Code");
+const isChief = (context: PiContext) => JSON.stringify(context).includes("You are a Chief in Ferryman Code");
 /** The project a Chief's Project section names (the sections end its system text); none once its project was removed. */
-const chiefProject = (context: PiContext) => /\((caveman-repo:[0-9a-f]{16})\)/.exec(context.systemPrompt ?? "")?.[1];
+const chiefProject = (context: PiContext) => /\((ferryman-repo:[0-9a-f]{16})\)/.exec(context.systemPrompt ?? "")?.[1];
 const lastUser = (context: PiContext) => {
   const user = [...context.messages].reverse().find((m) => m.role === "user") as { content?: unknown } | undefined;
   return typeof user?.content === "string" ? user.content : JSON.stringify(user?.content ?? "");
@@ -104,7 +104,7 @@ const lastResult = (tool: string, json = chiefContexts.at(-1)) => {
   return (result?.content ?? []).map((c) => c.text ?? "").join("");
 };
 // Each project once: the Projects section names a project again in its "Recently touched" line.
-const projectIds = (context: PiContext) => [...new Set([...JSON.stringify(context).matchAll(/\((caveman-repo:[0-9a-f]{16})\)/g)].map((m) => m[1]!))];
+const projectIds = (context: PiContext) => [...new Set([...JSON.stringify(context).matchAll(/\((ferryman-repo:[0-9a-f]{16})\)/g)].map((m) => m[1]!))];
 
 /**
  * The next answer for the Chief this call is for: app's Chiefs (and one with no project) answer from chiefTurns and are
@@ -206,14 +206,14 @@ beforeAll(async () => {
       ),
     ),
   );
-  const scripted: typeof CavemanAdapterV2Driver = {
-    ...CavemanAdapterV2Driver,
+  const scripted: typeof FerrymanAdapterV2Driver = {
+    ...FerrymanAdapterV2Driver,
     create: (input) =>
-      makeCavemanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
+      makeFerrymanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie),
   };
   const registry = ProviderAdapterRegistry.layerFromDrivers({
     drivers: [scripted],
-    configMap: { [ProviderInstanceId.make("caveman")]: { driver: CAVEMAN_PROVIDER, config: { optimization: "off" } } },
+    configMap: { [ProviderInstanceId.make("ferryman")]: { driver: FERRYMAN_PROVIDER, config: { optimization: "off" } } },
   }).pipe(Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)), Layer.orDie);
   // Memory as the runtime makes it, with a test key.
   const memoryLayer = Layer.effect(
@@ -274,8 +274,8 @@ describe("before a key: capture only", () => {
     expect(again.workspace.id).toBe(first.workspace.id);
     expect((await client.call("chief.list", {})).chiefs.map((c) => c.id)).toEqual([appChief]);
     expect(first.availability).toBe("no_key");
-    expect(first.workspace).toMatchObject({ kind: "chief", title: "Chief", engine: "caveman", base_ref: "", branch: "" });
-    expect(first.chief).toMatchObject({ name: "Chief", project_ids: [], home: false, avatar: { character: "caveman" } });
+    expect(first.workspace).toMatchObject({ kind: "chief", title: "Chief", engine: "ferryman", base_ref: "", branch: "" });
+    expect(first.chief).toMatchObject({ name: "Chief", project_ids: [], home: false, avatar: { character: "ferryman" } });
     expect(first.chief?.project_id).toBeUndefined();
     expect(first.chief?.project_default).toBeUndefined();
     expect(first.workspace.project_id).toBeUndefined();
@@ -286,7 +286,7 @@ describe("before a key: capture only", () => {
     expect((await client.call("chief.update", { request_id: rid(), chief_id: appChief, project_ids: [app.id] })).chief.project_ids).toEqual([app.id]);
     expect((await client.call("workspace.list", {})).workspaces.some((w) => w.kind === "chief")).toBe(false);
     expect((await client.call("workspace.list", { include_chief: true })).workspaces.map((w) => w.id)).toContain(first.workspace.id);
-    await expect(client.call("chief.get", { project_id: "caveman-repo:0000000000000000" })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
+    await expect(client.call("chief.get", { project_id: "ferryman-repo:0000000000000000" })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
 
     const events = await attach(first.workspace.session_id);
     // One project: a note that names no Chief is its Chief's.
@@ -311,7 +311,7 @@ describe("before a key: capture only", () => {
     }
     await new Promise((r) => setTimeout(r, 300));
     expect(events.filter((e) => e.type === "turn.started")).toHaveLength(0);
-    expect((await client.call("workspace.get", { workspace_id: workspace.id })).engine).toBe("caveman");
+    expect((await client.call("workspace.get", { workspace_id: workspace.id })).engine).toBe("ferryman");
   });
 
   test("only the runtime's owner reaches chief.*", async () => {
@@ -342,9 +342,9 @@ describe("with a key", () => {
   let caughtUp = "";
 
   beforeAll(async () => {
-    await client.call("engine.account.add", { request_id: rid(), engine: "caveman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") });
-    // Chats the Chief starts run on the Caveman engine here (its model scripted).
-    await client.call("settings.set", { request_id: rid(), settings: { default_engine: "caveman", engines: { caveman: { model: "anthropic/claude-haiku-4-5" } } } });
+    await client.call("engine.account.add", { request_id: rid(), engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") });
+    // Chats the Chief starts run on the Ferryman engine here (its model scripted).
+    await client.call("settings.set", { request_id: rid(), settings: { default_engine: "ferryman", engines: { ferryman: { model: "anthropic/claude-haiku-4-5" } } } });
     // One of the person's own notes, for the Chief's brief.
     await client.call("memory.put", { request_id: rid(), text: "Answer in British English spelling", scope: "me" });
     const cloudRepo = makeRepo(root, { "README.md": "cloud\n" });
@@ -852,7 +852,7 @@ describe("with a key", () => {
     git(cloud.path, "add", ".");
     git(cloud.path, "commit", "-qm", "spaces");
     // A chat in cloud makes it the project touched last.
-    const recent = await createReady(client, { request_id: rid(), repo: { path: cloud.path }, title: "Cloud warmup", engine: "caveman" });
+    const recent = await createReady(client, { request_id: rid(), repo: { path: cloud.path }, title: "Cloud warmup", engine: "ferryman" });
     const turns = chiefCalls;
     // No Chief works in cloud yet: a note about it reaches the Chief with the latest activity, the only one.
     const { item: unclaimed } = await client.call("chief.capture", { request_id: rid(), text: "the spaces thing in cloud", mode: "queue" });
@@ -951,7 +951,7 @@ describe("with a key", () => {
     // A Chief with no permissions picked (access null) starts chats as a new chat in their project starts: here the
     // project asks, over Settings' full.
     expect(chief.chief!.access).toBeNull();
-    await client.call("settings.set", { request_id: rid(), settings: { engines: { caveman: { model: "anthropic/claude-haiku-4-5" } }, default_access: "full" } });
+    await client.call("settings.set", { request_id: rid(), settings: { engines: { ferryman: { model: "anthropic/claude-haiku-4-5" } }, default_access: "full" } });
     await client.call("project.update", { request_id: rid(), project_id: app.id, default_access: "ask" });
     const before = chiefTurnsDone();
     chatTurn = (context) => (JSON.stringify(context).includes('"toolResult"') ? { text: DONE } : { tools: [{ name: "bash", args: { command: "rm -rf build" } }] });
@@ -1005,7 +1005,7 @@ describe("with a key", () => {
     await new Promise((r) => setTimeout(r, WAKE_DEBOUNCE_MS + 1_000));
     await chiefIdle();
     const before = chiefTurnsDone();
-    // The Caveman engine has no question card: a chat asks by ending its turn with a question report.
+    // The Ferryman engine has no question card: a chat asks by ending its turn with a question report.
     chatTurn = (context) =>
       JSON.stringify(context).includes("Use SQLite")
         ? { text: "Status: done\nCheck: pnpm test, 3 pass\n\nSessions are in SQLite now." }
@@ -1044,7 +1044,7 @@ describe("with a key", () => {
     const before = chiefTurnsDone();
     // A 1x1 PNG.
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-    const imageId = (context: PiContext) => /(caveman-[0-9a-f-]+-png): shot\.png/.exec(lastUser(context))?.[1];
+    const imageId = (context: PiContext) => /(ferryman-[0-9a-f-]+-png): shot\.png/.exec(lastUser(context))?.[1];
     chatTurn = () => ({ text: "Status: review\n\nSeen the screenshot." });
     chiefTurns.push((context) => ({
       tools: [{ name: "chat_start", args: { item_id: noteItem(context), project_ids: [projectIds(context)[0]], title: "Fix the wrap in the screenshot", brief: "Fix what the screenshot shows.", attachments: [imageId(context)] } }],
@@ -1274,7 +1274,7 @@ describe("with a key", () => {
     const before = chiefTurnsDone();
     // A 1x1 PNG.
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
-    const imageId = (context: PiContext) => /(caveman-[0-9a-f-]+-png): shot\.png/.exec(lastUser(context))?.[1];
+    const imageId = (context: PiContext) => /(ferryman-[0-9a-f-]+-png): shot\.png/.exec(lastUser(context))?.[1];
     // The first chat's first token comes after 1s: its item has started by the time the sibling's brief goes.
     chatTurn = () => ({ text: "Status: review\n\nSeen the screenshot.", delayMs: 1_000 });
     chiefTurns.push((context) => ({
@@ -1460,7 +1460,7 @@ describe("with a key", () => {
 
   test("at autonomy 1, the Chief messages only chats it started and chats the person pointed it at, and reads any chat in its project", () =>
     atAutonomy1(async () => {
-      const other = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Not the Chief's", engine: "caveman" });
+      const other = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Not the Chief's", engine: "ferryman" });
       let before = chiefTurnsDone();
       chiefTurns.push({ tools: [{ name: "chat_send", args: { workspace_id: other.id, text: "hi", mode: "queue" } }] });
       chiefTurns.push({ text: "Could not." });
@@ -1477,7 +1477,7 @@ describe("with a key", () => {
     }));
 
   test("a chat the person started joins a Chief's board by chief.attach: titled from it, followed, and the Chief may message it", async () => {
-    const own = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "My own chat", engine: "caveman", task: { text: "look around" } });
+    const own = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "My own chat", engine: "ferryman", task: { text: "look around" } });
     const ownEvents = await attach(own.session_id);
     await until(() => ownEvents.some((e) => e.type === "turn.done"), 30_000);
     await chiefIdle();
@@ -1498,10 +1498,10 @@ describe("with a key", () => {
   });
 
   test("a Chief that manages a group takes chats as they join it, gives back the ones it took when they leave while it manages the group, and hands over the ones already there only when asked", async () => {
-    const topic = "Relay Reliability";
+    const topic = "Ferryman Reliability";
     const home = (await client.call("chief.list", {})).chiefs.find((c) => c.id === appChief)!;
     const onBoard = async (id: string) => (await client.call("chief.items.list", {})).items.find((i) => i.workspace_ids.includes(id));
-    const before = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Relay drops", engine: "caveman", task: { text: "why does the relay drop" } });
+    const before = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Ferryman drops", engine: "ferryman", task: { text: "why does the relay drop" } });
     const beforeEvents = await attach(before.session_id);
     await until(() => beforeEvents.some((e) => e.type === "turn.done"), 30_000);
     await client.call("workspace.topic", { request_id: rid(), workspace_id: before.id, topic });
@@ -1514,7 +1514,7 @@ describe("with a key", () => {
     expect(await onBoard(before.id)).toBeUndefined();
 
     // A chat that joins the group goes on its board, as its group's.
-    const joined = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Reconnect backoff", engine: "caveman", task: { text: "add backoff to reconnects" } });
+    const joined = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Reconnect backoff", engine: "ferryman", task: { text: "add backoff to reconnects" } });
     const joinedEvents = await attach(joined.session_id);
     await until(() => joinedEvents.some((e) => e.type === "turn.done"), 30_000);
     await client.call("workspace.topic", { request_id: rid(), workspace_id: joined.id, topic });
@@ -1562,7 +1562,7 @@ describe("with a key", () => {
     const topic = "Running Group";
     const home = (await client.call("chief.list", {})).chiefs.find((c) => c.id === appChief)!;
     const onBoard = async (id: string) => (await client.call("chief.items.list", {})).items.find((i) => i.workspace_ids.includes(id));
-    const start = (title: string) => client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title, engine: "caveman", task: { text: title } });
+    const start = (title: string) => client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title, engine: "ferryman", task: { text: title } });
     const allIdle = () => until(async () => (await client.call("workspace.list", {})).workspaces.every((w) => w.status !== "working"), 15_000);
     let release = () => {};
     const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -1588,10 +1588,10 @@ describe("with a key", () => {
     db.prepare("UPDATE chief_profiles SET topics = ? WHERE id = ?").run("{not json", home.id);
     db.close();
     expect((await client.call("chief.list", {})).chiefs.find((c) => c.id === home.id)?.topics).toBeUndefined();
-    const stray = await start("Relay stray");
+    const stray = await start("Ferryman stray");
     await client.call("workspace.topic", { request_id: rid(), workspace_id: stray.id, topic });
     await client.call("chief.manage", { request_id: rid(), topic, chief_id: home.id });
-    const next = await start("Relay next");
+    const next = await start("Ferryman next");
     await client.call("workspace.topic", { request_id: rid(), workspace_id: next.id, topic });
     await until(async () => (await onBoard(next.id)) !== undefined, 10_000);
     await client.call("chief.manage", { request_id: rid(), topic, chief_id: null });
@@ -1610,7 +1610,7 @@ describe("with a key", () => {
     let calls = 0;
     chatTurn = () => (++calls === 1 ? { text: "Waiting for my research.", wait: leadGate } : { text: "Research complete.", wait: researchGate });
     try {
-      const lead = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Lead with a builder", engine: "caveman", task: { text: "research the relay" } });
+      const lead = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Lead with a builder", engine: "ferryman", task: { text: "research the relay" } });
       await attach(lead.session_id);
       await until(() => calls === 1, 15_000);
       await delegateFrom(orchestratorOf(runtime), lead, "Research the relay.", rid());
@@ -1646,14 +1646,14 @@ describe("with a key", () => {
       await client.call("chief.items.update", { request_id: rid(), item_id: flushed.id, state: "dropped" });
       // The person's own chat, started outside the Chief: its title is its note's first 80 characters, all filler.
       const goal =
-        "i need you to realyl dig deep into all of the things that could potentially break when installing caveman code from scratch on windows and macos. " +
+        "i need you to realyl dig deep into all of the things that could potentially break when installing ferryman code from scratch on windows and macos. " +
         "my friend's windows laptop took forever to onboard.";
       let release: () => void = () => undefined;
       const gate = new Promise<void>((resolve) => (release = resolve));
       chatTurn = (context) => (JSON.stringify(context).includes("realyl") ? { wait: gate, text: "Status: review\nCheck: installs on a clean VM" } : { text: DONE });
-      const own = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, engine: "caveman", task: { text: goal } });
+      const own = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, engine: "ferryman", task: { text: goal } });
       // And another of theirs, on no board: chat_search finds it too, and says the Chief may not message it.
-      const stripe = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Payments", engine: "caveman", task: { text: "the stripe refund flow double-charges on retry" } });
+      const stripe = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "Payments", engine: "ferryman", task: { text: "the stripe refund flow double-charges on retry" } });
       const ownEvents = await attach(own.session_id);
       const stripeEvents = await attach(stripe.session_id);
       await until(() => ownEvents.some((e) => e.type === "message.done" && e.payload.role === "user") && stripeEvents.some((e) => e.type === "turn.done"), 30_000);
@@ -1722,7 +1722,7 @@ describe("with a key", () => {
         setAutonomy(level);
         const topic = level === 2 ? "the dark mode toggle flickers on linux" : "the csv export drops unicode names";
         const query = level === 2 ? "dark mode linux" : "csv export";
-        const theirs = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, engine: "caveman", task: { text: `ok so ${topic}` } });
+        const theirs = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, engine: "ferryman", task: { text: `ok so ${topic}` } });
         const events = await attach(theirs.session_id);
         await until(() => events.some((e) => e.type === "turn.done"), 30_000);
         await chiefIdle();
@@ -1910,7 +1910,7 @@ describe("with a key", () => {
     expect(wakes().slice(woke).filter((input) => input.includes(`workspace=\\"${chatId}\\"`) && !input.includes("and one more note"))).toHaveLength(0);
   });
 
-  test("on the Caveman engine, what meets a turn in progress waits for it: the Chief's next piece for a busy chat, and that chat's wake of a busy Chief, each arrive once", async () => {
+  test("on the Ferryman engine, what meets a turn in progress waits for it: the Chief's next piece for a busy chat, and that chat's wake of a busy Chief, each arrive once", async () => {
     await chiefIdle();
     // The chat's first turn holds until the Chief is in a turn of its own; every later one answers at once.
     let releaseChat: () => void = () => undefined;
@@ -2032,7 +2032,7 @@ describe("with a key", () => {
       return row?.value;
     };
     const before = stamp();
-    const peer = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "A peer", engine: "caveman" });
+    const peer = await client.call("workspace.create", { request_id: rid(), repo: { path: app.path }, title: "A peer", engine: "ferryman" });
     await new Promise((r) => setTimeout(r, 10));
     await client.call("mail.ask", { request_id: rid(), session_id: peer.session_id, to_workspace_id: chief.workspace.id, body: "please remember to push to main" });
     await until(() => stamp() !== before, 15_000);
@@ -2232,15 +2232,15 @@ describe("with a key", () => {
   test("the Chief's picker offers what is connected, and its pick (its profile's) persists until set back to Auto", async () => {
     const got = await client.call("chief.get", { chief_id: appChief });
     expect(got.model ?? null).toBeNull();
-    const engine = got.picker?.find((o) => o.engine === "caveman");
+    const engine = got.picker?.find((o) => o.engine === "ferryman");
     expect(engine?.models).not.toContain("auto");
     const pick = engine!.models[0]!;
-    await client.call("chief.update", { request_id: rid(), chief_id: got.chief!.id, model: { engine: "caveman", model: pick } });
-    expect((await client.call("chief.get", { chief_id: appChief })).model).toEqual({ engine: "caveman", model: pick });
-    expect((await client.call("chief.get", { chief_id: appChief })).chief?.model).toEqual({ engine: "caveman", model: pick });
+    await client.call("chief.update", { request_id: rid(), chief_id: got.chief!.id, model: { engine: "ferryman", model: pick } });
+    expect((await client.call("chief.get", { chief_id: appChief })).model).toEqual({ engine: "ferryman", model: pick });
+    expect((await client.call("chief.get", { chief_id: appChief })).chief?.model).toEqual({ engine: "ferryman", model: pick });
     // Settings' chief_model is from before profiles: the runtime never reads it again.
     await client.call("settings.set", { request_id: rid(), settings: { chief_model: null } });
-    expect((await client.call("chief.get", { chief_id: appChief })).model).toEqual({ engine: "caveman", model: pick });
+    expect((await client.call("chief.get", { chief_id: appChief })).model).toEqual({ engine: "ferryman", model: pick });
     await client.call("chief.update", { request_id: rid(), chief_id: got.chief!.id, model: null });
     expect((await client.call("chief.get", { chief_id: appChief })).model).toBeNull();
   });
@@ -2436,7 +2436,7 @@ describe("with a key", () => {
     test("no key, no calls; a key Deepgram refuses is not kept; a good one is, and is never handed out", async () => {
       expect((await client.call("chief.get", { chief_id: appChief })).voice).toMatchObject({ state: "no_key", engine: "deepgram", engine_label: "Deepgram" });
       await expect(client.call("chief.voice.start", { request_id: rid(), chief_id: appChief, device: "Test" })).rejects.toThrow(/no_key/);
-      await expect(client.call("dictation.start", { request_id: rid() })).rejects.toThrow(/no_key: dictation needs a Caveman plan or credits, or a Deepgram key/);
+      await expect(client.call("dictation.start", { request_id: rid() })).rejects.toThrow(/no_key: dictation needs a Ferryman plan or credits, or a Deepgram key/);
       await expect(client.call("chief.voice.key", { request_id: rid(), engine: "deepgram", key: "dg-refused-0123456789abcdef" })).rejects.toThrow(/refused the key/);
       expect((await client.call("chief.get", { chief_id: appChief })).voice?.state).toBe("no_key");
       const status = await client.call("chief.voice.key", { request_id: rid(), engine: "deepgram", key: DG_KEY });
@@ -2566,7 +2566,7 @@ describe("with a key", () => {
       await until(() => said().some((l) => /context management/i.test(l)), 15_000);
       const line = said().find((l) => /context management/i.test(l))!;
       expect(line).toMatch(/chief context management and UI/i);
-      expect(line).not.toMatch(/\+|\bci-|caveman-repo|_/);
+      expect(line).not.toMatch(/\+|\bci-|ferryman-repo|_/);
       // Two results in one Chief turn: the first as it lands, the rest as one "Also" line, and the Chief's own words not on top.
       await speak(call.id, line);
       await until(() => said().some((l) => /^Also, queued memory UI research\.$/.test(l)), 15_000);
@@ -2711,7 +2711,7 @@ describe("with a key", () => {
         [chief.workspace.id, "Chief", [app.id], false],
         [(await cloudChief()).id, "cloud", [cloud.id], false],
       ]);
-      expect(chiefs[0]).toMatchObject({ avatar: { character: "caveman", tone: "medium-light" } });
+      expect(chiefs[0]).toMatchObject({ avatar: { character: "ferryman", tone: "medium-light" } });
       // An older client's one project reads as a list of it; a Chief in one project names it as project_id, for older
       // clients that show a Chief under one project; none is a project's default.
       flint = (await client.call("chief.create", { request_id: rid(), project_id: app.id, name: "Flint", avatar: { character: "mammoth", tone: "medium" } })).chief;
@@ -2727,7 +2727,7 @@ describe("with a key", () => {
       expect((await client.call("workspace.list", {})).workspaces.some((w) => w.id === flint.id)).toBe(false);
       // Of the Chiefs that work in app alone, chief.get naming only the project reaches the oldest.
       expect((await client.call("chief.get", { project_id: app.id })).workspace.id).toBe(chief.workspace.id);
-      // Unnamed: the first caveman name and the first character no Chief here has.
+      // Unnamed: the first ferryman name and the first character no Chief here has.
       spare = (await client.call("chief.create", { request_id: rid(), project_ids: [app.id] })).chief;
       expect(spare).toMatchObject({ name: "Ugg", avatar: { character: "elder", tone: "medium-light" }, home: false, project_ids: [app.id] });
       expect((await client.call("chief.list", {})).chiefs.map((c) => c.name)).toEqual(["Chief", "cloud", "Flint", "Ugg"]);
@@ -2737,8 +2737,8 @@ describe("with a key", () => {
         await expect(client.call("chief.create", { request_id: rid(), project_id: app.id, name })).rejects.toMatchObject({ error: { data: { reason: "invalid_state" } } });
       }
       await expect(client.call("chief.create", { request_id: rid(), project_id: app.id, name: "flint" })).rejects.toThrow(/Another Chief is called Flint/);
-      await expect(client.call("chief.create", { request_id: rid(), project_id: "caveman-repo:0000000000000000" })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
-      await expect(client.call("chief.create", { request_id: rid(), project_ids: [app.id, "caveman-repo:0000000000000000"] })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
+      await expect(client.call("chief.create", { request_id: rid(), project_id: "ferryman-repo:0000000000000000" })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
+      await expect(client.call("chief.create", { request_id: rid(), project_ids: [app.id, "ferryman-repo:0000000000000000"] })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
       expect((await client.call("chief.list", {})).chiefs).toHaveLength(4);
       await expect(client.call("chief.get", { chief_id: "no-such-chief" })).rejects.toThrow(/No Chief/);
       flintEvents = await attach(got.workspace.session_id);
@@ -2866,7 +2866,7 @@ describe("with a key", () => {
       expect((await client.call("chief.update", { request_id: rid(), chief_id: flint.id, name: "flint stone" })).chief.name).toBe("flint stone");
       expect((await client.call("chief.update", { request_id: rid(), chief_id: flint.id, name: "Flint Stone" })).chief.name).toBe("Flint Stone");
       // Its projects and its role: its next turn opens with its role and lists both projects; back again, app alone.
-      await expect(client.call("chief.update", { request_id: rid(), chief_id: flint.id, project_ids: [app.id, "caveman-repo:0000000000000000"] })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
+      await expect(client.call("chief.update", { request_id: rid(), chief_id: flint.id, project_ids: [app.id, "ferryman-repo:0000000000000000"] })).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
       await expect(client.call("chief.update", { request_id: rid(), chief_id: flint.id, role: "x".repeat(141) })).rejects.toMatchObject({ error: { data: { reason: "invalid_params" } } });
       const widened = (await client.call("chief.update", { request_id: rid(), chief_id: flint.id, project_ids: [cloud.id, app.id, app.id], role: "  keep the release\n notes current " })).chief;
       expect(widened).toMatchObject({ project_ids: [cloud.id, app.id], role: "keep the release notes current" });
@@ -2875,7 +2875,7 @@ describe("with a key", () => {
       await client.call("chief.capture", { request_id: rid(), chief_id: flint.id, text: "flint stone, both projects now?", mode: "decide" });
       await waitFlint(wider + 1);
       const system = String((JSON.parse(chiefContexts.at(-1)!) as { messages: Array<{ role: string; content: unknown }> }).messages.find((m) => m.role === "system")?.content);
-      expect(system).toContain("You are Flint Stone. Your job: keep the release notes current.\n\nYou are a Chief in Caveman Code");
+      expect(system).toContain("You are Flint Stone. Your job: keep the release notes current.\n\nYou are a Chief in Ferryman Code");
       expect(system).toContain(`# Your id\n\n${flint.id}`);
       expect(new Set(projectIds(JSON.parse(chiefContexts.at(-1)!) as PiContext))).toEqual(new Set([app.id, cloud.id]));
       const narrowed = (await client.call("chief.update", { request_id: rid(), chief_id: flint.id, project_ids: [app.id], role: "" })).chief;
@@ -3020,7 +3020,7 @@ describe("after a relaunch", () => {
     const app = (await client.call("project.list", {})).projects.find((p) => p.name === "app")!;
     const chief = await client.call("chief.get", { chief_id: appChief });
     const finished = (await items()).find((i) => i.state === "done" && i.workspace_ids.length > 0)!;
-    const sibling = await createReady(client, { request_id: rid(), repo: { path: app.path }, title: "Held sibling", engine: "caveman" });
+    const sibling = await createReady(client, { request_id: rid(), repo: { path: app.path }, title: "Held sibling", engine: "ferryman" });
     client.close();
     await runtime.close();
 
@@ -3144,7 +3144,7 @@ describe("after a relaunch", () => {
   /** The home Chief in the middle of a turn (its model call under way) when the runtime quits. */
   const quitMidTurn = async () => {
     // Run alone, these tests bring their own key.
-    await client.call("engine.account.add", { request_id: rid(), engine: "caveman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") }).catch(() => undefined);
+    await client.call("engine.account.add", { request_id: rid(), engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") }).catch(() => undefined);
     const home = await client.call("chief.get", { chief_id: appChief });
     const events = await attach(home.workspace.session_id);
     const started = events.filter((e) => e.type === "turn.started").length;
@@ -3242,7 +3242,7 @@ describe("after a relaunch", () => {
   });
 
   test("a redelivered note reacts in its new Chief's session while preserving where it was first heard", async () => {
-    await client.call("engine.account.add", { request_id: rid(), engine: "caveman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") }).catch(() => undefined);
+    await client.call("engine.account.add", { request_id: rid(), engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-chief-test-0123456789abcdef") }).catch(() => undefined);
     const text = "please keep the windows onboarding checklist in mind";
     chiefTurns.length = 0;
     const quartz = (await client.call("chief.create", { request_id: rid(), project_ids: [app.id], name: "Quartz" })).chief;

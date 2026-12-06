@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { heartbeatRepos, MAX_HEARTBEAT_REPOS, repoHash } from "./heartbeatRepos.ts";
 
 describe("repoHash", () => {
-  // The same vectors as Caveman Cloud runtime_repos_test.go TestGitHubRepoHash: Cloud hashes "github.com/<owner>/<name>".
+  // The same vectors as Ferryman Cloud runtime_repos_test.go TestGitHubRepoHash: Cloud hashes "github.com/<owner>/<name>".
   it("hashes every spelling of a GitHub remote as Cloud hashes its owner/name", () => {
     const widgets = "f60ecdb16e5e8e829d8346f19a25e2304ed38ace98f1c958ce4fd3792c2e8126";
     for (const remote of ["https://github.com/acme/widgets.git", "git@github.com:Acme/Widgets.git", "ssh://git@github.com/acme/widgets", "https://user:token@github.com/acme/widgets/", "https://github.com:443/acme/widgets"])

@@ -150,7 +150,7 @@ export const make = Effect.gen(function* () {
             (thread) => thread.lineage.relationshipToParent !== "subagent",
           )
         : threadSnapshot.threads;
-    // Ours: Caveman Code workspaces' threads stay out of discovery, as before their projects existed.
+    // Ours: Ferryman Code workspaces' threads stay out of discovery, as before their projects existed.
     const projects = new Map(
       projectShells
         .filter((project) => !isSessionProtocolProject(project.id))

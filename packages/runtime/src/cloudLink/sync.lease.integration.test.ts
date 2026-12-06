@@ -63,7 +63,7 @@ test("a chat the record still says is busy after its turn ended never takes a jo
     await new Promise((r) => setTimeout(r, 500));
   }
   expect(leased).toEqual([]);
-  expect(notes(w, "Lost the connection to Caveman")).toBe(0);
+  expect(notes(w, "Lost the connection to Ferryman")).toBe(0);
 }, 180_000);
 
 test("a running turn's tool that names files copies within seconds of its end, carrying the turn's files inline and the cursor they were taken at; a command's end copies them at no extra time (decision 25)", async () => {
@@ -253,10 +253,10 @@ test("a chat the lease stop paused offline resumes on reconnect though this comp
   });
   await until(() => chats.sessions.get(w.session_id)?.lease !== null && effects() === 1, 30_000);
   const epoch = chats.sessions.get(w.session_id)!.epoch;
-  // The network goes; within the lease the turn stops here and says it goes on by itself once Caveman answers.
+  // The network goes; within the lease the turn stops here and says it goes on by itself once Ferryman answers.
   cloud.state.unreachable = true;
   await until(
-    async () => (await status()) === "idle" && notes("Lost the connection to Caveman") === 1,
+    async () => (await status()) === "idle" && notes("Lost the connection to Ferryman") === 1,
     120_000,
   );
   // Then this Mac stops uncleanly, still offline (CHAOS-5: the note of journaled chats a clean stop removes, left).
@@ -299,7 +299,7 @@ test("a copy that fails here before Cloud answers anything amiss stops a working
   });
   await until(() => effects(w) === 1, 30_000);
   await until(async () => (await status(w)) === "idle", 120_000);
-  expect(notes(w, "Lost the connection to Caveman")).toBe(0);
+  expect(notes(w, "Lost the connection to Ferryman")).toBe(0);
   // Cloud's count right again: nothing takes the stopped turn up by itself.
   chats.journalReadsAstray.delete(w.session_id);
   await new Promise((r) => setTimeout(r, 15_000));

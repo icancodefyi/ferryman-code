@@ -33,8 +33,8 @@ Object.assign(globalThis, {
 });
 
 const engine = {
-  id: "caveman",
-  label: "Caveman",
+  id: "ferryman",
+  label: "Ferryman",
   version: "1",
   auth: { state: "signed_in", accounts: [] },
 } as unknown as EngineDescriptor;

@@ -1,6 +1,6 @@
 // End to end on this computer: the bug_report.* handlers over real log files
 // (with secrets planted in them), the real outbox on disk and the real sender,
-// against a stand-in Caveman Cloud on 127.0.0.1 that holds the agreed contract.
+// against a stand-in Ferryman Cloud on 127.0.0.1 that holds the agreed contract.
 import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -337,7 +337,7 @@ describe("bug_report.* end to end", () => {
     expect(cloud.requests.filter((r) => r.method === "POST")).toHaveLength(1);
   });
 
-  it("shows the status Caveman gives it, and deletes it everywhere", async () => {
+  it("shows the status Ferryman gives it, and deletes it everywhere", async () => {
     const { call, outbox } = setup();
     const preview = await call("bug_report.prepare", {
       surface: "chat",

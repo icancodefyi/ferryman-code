@@ -107,7 +107,7 @@ test("an outside agent starts and messages its own chat as itself, reads through
   expect((await refusal(agent.call("git.push", { request_id: "g1", workspace_id: workspace.id }))).message).toContain("needs the Full access level");
   expect(await refusal(agent.call("outside_agent.become", { agent_id: agentId, name: "You" }))).toEqual({ reason: "forbidden", message: "Outside agents can't call outside_agent.become." });
   expect((await refusal(agent.call("outside_agent.list", {}))).reason).toBe("forbidden");
-  // Installing Caveman MCP into a client writes the person's configs: theirs alone (mcpClients.test.ts has the rest).
+  // Installing Ferryman MCP into a client writes the person's configs: theirs alone (mcpClients.test.ts has the rest).
   expect(await refusal(agent.call("outside_agent.install", { request_id: "i1", client: "codex" }))).toEqual({ reason: "forbidden", message: "Outside agents can't call outside_agent.install." });
   // It heard its chats change, and nothing that is the person's alone.
   expect(heard).toContain("workspace.changed");
@@ -140,7 +140,7 @@ test("an outside agent starts and messages its own chat as itself, reads through
   const opens = states.filter((s) => s === "open").length;
   await until(() => states.lastIndexOf("connecting") > states.lastIndexOf("open") || states.filter((s) => s === "open").length > opens);
   const blocked = connect(runtime.url, runtime.token);
-  expect((await refusal(blocked.call("outside_agent.become", { agent_id: randomUUID(), name: "Grok" }))).message).toContain("Disconnected in Caveman Code > Settings > Caveman MCP");
+  expect((await refusal(blocked.call("outside_agent.become", { agent_id: randomUUID(), name: "Grok" }))).message).toContain("Disconnected in Ferryman Code > Settings > Ferryman MCP");
   expect((await owner.call("outside_agent.list", {})).agents[0]).toMatchObject({ name: "Grok", blocked: true });
   for (const client of [agent, watched, blocked]) client.close();
 }, 180_000);

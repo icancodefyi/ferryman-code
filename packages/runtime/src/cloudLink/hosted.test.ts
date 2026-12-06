@@ -1,13 +1,13 @@
-// Which hosts a Cloud's sign-in may send to: Caveman's hosted Cloud keeps Caveman's gateway; any other Cloud gets
-// only the gateway it named itself, never a Caveman host and never a fallback to one.
-import { CREDITS_GATEWAY_URL } from "@ferryman/provider-caveman/server";
+// Which hosts a Cloud's sign-in may send to: Ferryman's hosted Cloud keeps Ferryman's gateway; any other Cloud gets
+// only the gateway it named itself, never a Ferryman host and never a fallback to one.
+import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/server";
 import { expect, test } from "vitest";
 
-import { cloudGateway, creditsFit, creditsGatewayFor, HOSTED_CLOUD, onCavemanHost, serviceOrigin } from "./hosted.ts";
+import { cloudGateway, creditsFit, creditsGatewayFor, HOSTED_CLOUD, onFerrymanHost, serviceOrigin } from "./hosted.ts";
 
 const OWN = "https://app.customer.example";
 
-test("the hosted Cloud keeps Caveman's gateway; another Cloud only the one its grant named", () => {
+test("the hosted Cloud keeps Ferryman's gateway; another Cloud only the one its grant named", () => {
   expect(cloudGateway({ cloud_url: HOSTED_CLOUD })).toBe(CREDITS_GATEWAY_URL);
   expect(cloudGateway({ cloud_url: HOSTED_CLOUD, gateway_url: "https://gateway.elsewhere.example" })).toBe(CREDITS_GATEWAY_URL);
   expect(cloudGateway({ cloud_url: OWN, gateway_url: "https://gateway.customer.example" })).toBe("https://gateway.customer.example");
@@ -27,7 +27,7 @@ test("a held credits key fits only the Cloud that would mint it", () => {
   expect(creditsFit({ gateway: "https://gateway.other.example" }, own)).toBe(false);
 });
 
-test("a Cloud's gateway is an http(s) origin, and a Caveman host only for Caveman's own Cloud", () => {
+test("a Cloud's gateway is an http(s) origin, and a Ferryman host only for Ferryman's own Cloud", () => {
   expect(serviceOrigin(OWN, "https://gateway.customer.example")).toBe("https://gateway.customer.example");
   expect(serviceOrigin(OWN, "https://gateway.customer.example/")).toBe("https://gateway.customer.example");
   expect(serviceOrigin("http://127.0.0.1:3000", "http://127.0.0.1:8787")).toBe("http://127.0.0.1:8787");
@@ -38,5 +38,5 @@ test("a Cloud's gateway is an http(s) origin, and a Caveman host only for Cavema
   expect(serviceOrigin(OWN, "https://gateway.caveman.so")).toBeUndefined();
   expect(serviceOrigin(OWN, "https://caveman.so")).toBeUndefined();
   expect(serviceOrigin(HOSTED_CLOUD, "https://gateway.caveman.so")).toBe("https://gateway.caveman.so");
-  expect([onCavemanHost("https://api.caveman.so/x"), onCavemanHost("https://caveman.so"), onCavemanHost("https://notcaveman.so"), onCavemanHost("https://caveman.so.example")]).toEqual([true, true, false, false]);
+  expect([onFerrymanHost("https://api.caveman.so/x"), onFerrymanHost("https://caveman.so"), onFerrymanHost("https://notcaveman.so"), onFerrymanHost("https://caveman.so.example")]).toEqual([true, true, false, false]);
 });

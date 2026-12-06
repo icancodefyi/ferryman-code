@@ -68,8 +68,8 @@ const create = (repo: string, model?: string) =>
 
 test("the project's default, then the setting, then the engine's default_model; an explicit pick wins and a turn's pick saves nothing", async () => {
   const claude = (await client.call("engine.list", {})).engines.find((e) => e.id === "claude-agent")!;
-  // Signed out of Caveman here, so no Auto: the engine's own default.
-  expect(claude.models.some((m) => m.id === "caveman-auto")).toBe(false);
+  // Signed out of Ferryman here, so no Auto: the engine's own default.
+  expect(claude.models.some((m) => m.id === "ferryman-auto")).toBe(false);
   expect(claude.default_model).toBe(MODEL);
   const [setting, project] = claude.models.map((m) => m.id).filter((id) => id !== claude.default_model);
   const repo = makeRepo(root, { "README.md": "a\n" });
@@ -151,7 +151,7 @@ test("T3's defaultModelSelection gets only a model the person set, never a resol
   await client.call("settings.set", { request_id: "m2", settings: { engines: { "claude-agent": {} } } });
   // Nothing set: the last model the person named stays, rather than the default of this moment.
   expect(await mirrored()).toBe("claude-opus-4-6");
-  await client.call("settings.set", { request_id: "m3", settings: { engines: { "claude-agent": { model: "caveman-auto" } } } });
+  await client.call("settings.set", { request_id: "m3", settings: { engines: { "claude-agent": { model: "ferryman-auto" } } } });
   expect(await mirrored()).toBe("claude-opus-4-6");
 });
 

@@ -35,7 +35,7 @@ export function assertClaudeSpacePluginOutput(
   const plugins = (frame["plugins"] ?? []) as ReadonlyArray<{ readonly name?: string }>;
   assert.include(
     plugins.map((plugin) => plugin.name),
-    "caveman-space-fixture",
+    "ferryman-space-fixture",
   );
-  assert.include(frame["slash_commands"] as ReadonlyArray<string>, "caveman-space-fixture:space-ping");
+  assert.include(frame["slash_commands"] as ReadonlyArray<string>, "ferryman-space-fixture:space-ping");
 }

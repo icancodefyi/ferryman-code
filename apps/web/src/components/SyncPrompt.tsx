@@ -34,7 +34,7 @@ export const syncAnswer = (on: boolean, status: CloudStatus | null): Partial<Set
 });
 
 /**
- * Whether the prompt is on screen: in the app on This Mac, while its Caveman offers sync and the person has not
+ * Whether the prompt is on screen: in the app on This Mac, while its Ferryman offers sync and the person has not
  * answered (cloud.status `sync.ask`), and only once something asked for it (`opened`: Getting started's step). It
  * never opens by itself, whatever the session or the tour.
  */
@@ -81,7 +81,7 @@ export function SyncPrompt() {
             Your chats on every device
           </DialogTitle>
           <DialogDescription className="mt-1.5 text-balance text-[13px] leading-5 text-muted-foreground">
-            {`Sync copies ${THIS_COMPUTER}'s chats to Caveman, sealed with your organization's key, so your phone and the web can open them and work in them. A new device asks here first.`}
+            {`Sync copies ${THIS_COMPUTER}'s chats to Ferryman, sealed with your organization's key, so your phone and the web can open them and work in them. A new device asks here first.`}
           </DialogDescription>
         </div>
         {problem ? (

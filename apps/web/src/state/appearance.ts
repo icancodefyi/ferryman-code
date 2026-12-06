@@ -10,7 +10,7 @@ import { THEME_TOKEN_NAMES, findTheme, onlyAppearance, themeHalf, themeTokens } 
 
 export type Appearance = { [K in "theme" | "color_theme" | "custom_themes" | "text_size" | "mono_font" | "density"]?: Settings[K] | undefined };
 
-const KEY = "caveman.appearance";
+const KEY = "ferryman.appearance";
 
 /** Root font size: every text size (rem, via the build's px-to-rem pass) scales from it. */
 export const TEXT_SIZE_PX: Readonly<Record<NonNullable<Settings["text_size"]>, number>> = { small: 15, default: 16, large: 18, larger: 20 };
@@ -41,7 +41,7 @@ export function applyAppearance(a: Appearance): void {
   } else delete html.dataset.theme;
   setWallpaperTheme(theme.wallpaper ? theme.id : null);
   // Never derived from the media query: a forced side flips prefers-color-scheme, and System would flip it back, forever.
-  if (typeof window !== "undefined") window.cavemanDesktop?.setTheme?.(onlyAppearance(theme) ?? a.theme ?? "system");
+  if (typeof window !== "undefined") window.ferrymanDesktop?.setTheme?.(onlyAppearance(theme) ?? a.theme ?? "system");
   const px = TEXT_SIZE_PX[a.text_size ?? "default"];
   if (px === 16) html.style.removeProperty("font-size");
   else html.style.fontSize = `${px}px`;

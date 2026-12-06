@@ -1,4 +1,4 @@
-// A repo's Cloud setup from This Mac (docs/ §3): Caveman Cloud's
+// A repo's Cloud setup from This Mac (docs/ §3): Ferryman Cloud's
 // environments routes, called with the runtime's own token as the member who signed this runtime in, like
 // cloud.computers. Cloud's answers are copied field by field, so a field Cloud adds never reaches a client.
 import type { Environment, EnvironmentBuild, EnvironmentSummary, EnvironmentVersion } from "@ferryman/session-protocol";
@@ -76,10 +76,10 @@ export async function saveEnvironment(
   identity: Identity,
   state: LinkState,
   /**
-   * `by: "caveman"`: Caveman saved it (background prepare); the version reads updated_by Caveman. `base_version`: the
+   * `by: "ferryman"`: Ferryman saved it (background prepare); the version reads updated_by Ferryman. `base_version`: the
    * Cloud-copy version this text was based on; Cloud answers 409 cave_code_environment_changed when a newer one is saved.
    */
-  input: { readonly repo: string; readonly branch?: string; readonly config: string; readonly secret_names?: ReadonlyArray<string>; readonly by?: "caveman"; readonly base_version?: number },
+  input: { readonly repo: string; readonly branch?: string; readonly config: string; readonly secret_names?: ReadonlyArray<string>; readonly by?: "ferryman"; readonly base_version?: number },
   fetchImpl?: typeof fetch,
 ) {
   const out = await call<{ environment: Raw; build_id: string }>(identity, state, "PUT", "environments", input, fetchImpl);
@@ -89,7 +89,7 @@ export async function saveEnvironment(
 export async function startBuild(
   identity: Identity,
   state: LinkState,
-  input: { readonly repo: string; readonly branch?: string; readonly config?: string; readonly save?: boolean; readonly by?: "caveman" },
+  input: { readonly repo: string; readonly branch?: string; readonly config?: string; readonly save?: boolean; readonly by?: "ferryman" },
   fetchImpl?: typeof fetch,
 ) {
   return { build_id: str((await call<{ build_id: string }>(identity, state, "POST", "environments/builds", input, fetchImpl)).build_id) };

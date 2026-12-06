@@ -73,12 +73,12 @@ async function roomyComputer(name: string, settings?: Settings) {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   await startTools();
-  process.env.CAVEMAN_COMPUTER_CPUS = "16";
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "64";
+  process.env.FERRYMAN_COMPUTER_CPUS = "16";
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "64";
   cleanups.push(
     () => (
-      delete process.env.CAVEMAN_COMPUTER_CPUS,
-      delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+      delete process.env.FERRYMAN_COMPUTER_CPUS,
+      delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
     ),
   );
   cloud.state.gitBackend = githubWith(

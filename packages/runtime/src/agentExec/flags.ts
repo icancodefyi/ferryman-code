@@ -1,4 +1,4 @@
-// `caveman-runtime agent exec`'s flags (platform CONTRACT §8.1, with the Agent SDK's additive --events -,
+// `ferryman-runtime agent exec`'s flags (platform CONTRACT §8.1, with the Agent SDK's additive --events -,
 // --input -, --agent-file and --access). Plain parsing, no CLI framework: the command starts in well under a second.
 
 export const EXIT = { ended: 0, error: 1, usage: 2, budget: 3, time: 4, wait: 5, idle: 6 } as const;
@@ -8,7 +8,7 @@ export type Access = (typeof ACCESS)[number];
 
 export interface ExecFlags {
   readonly cwd: string;
-  /** `.caveman/agents/<agent>.md` under cwd, or the file at `agentFile`: exactly one. */
+  /** `.ferryman/agents/<agent>.md` under cwd, or the file at `agentFile`: exactly one. */
   readonly agent?: string;
   readonly agentFile?: string;
   /** A file, or `-` for stdin (only when stdin is not the input channel). */
@@ -23,8 +23,8 @@ export interface ExecFlags {
   /** Which calls ask before they run: full (none, the default), auto (commands and outside tools), ask (edits too). */
   readonly access: Access;
   /**
-   * A coding agent's tools run on the session's Caveman sandbox (tier linux on the harness pool), not here: the file
-   * (JSON) names the session, the Caveman Cloud and the computer to attach, if any (sandboxFile.ts).
+   * A coding agent's tools run on the session's Ferryman sandbox (tier linux on the harness pool), not here: the file
+   * (JSON) names the session, the Ferryman Cloud and the computer to attach, if any (sandboxFile.ts).
    */
   readonly sandboxFile?: string;
   /** Durable resume descriptor (JSON: resume_count, checkpoint, resolved_waits, pending_messages). */
@@ -33,29 +33,29 @@ export interface ExecFlags {
   readonly outputSchema?: string;
 }
 
-export const USAGE = `usage: caveman-runtime agent exec --cwd <dir> (--agent <name> | --agent-file <path>) --task-file <file|-> --events <file|->
+export const USAGE = `usage: ferryman-runtime agent exec --cwd <dir> (--agent <name> | --agent-file <path>) --task-file <file|-> --events <file|->
                                   [--input -] [--model <provider/model|fast|base|frontier|auto>] [--max-seconds <n>]
                                   [--max-cost-usd <x>] [--access full|auto|ask] [--sandbox-file <file>]
                                   [--resume <file>] [--output-schema <file>]
 
 Runs one agent headless in <dir> to its end and writes its public events as JSONL (one {seq, type, created_at, data}
-per line). The model endpoint is CAVEMAN_MODEL_BASE_URL (OpenAI-compatible or Anthropic Messages;
-CAVEMAN_MODEL_PROVIDER=anthropic|openai|openrouter names the family of a proxy) and its key is read from the file
-CAVEMAN_MODEL_API_KEY_FILE names, which is deleted once read. CAVEMAN_MODEL_API_KEY still works, but a key in the
+per line). The model endpoint is FERRYMAN_MODEL_BASE_URL (OpenAI-compatible or Anthropic Messages;
+FERRYMAN_MODEL_PROVIDER=anthropic|openai|openrouter names the family of a proxy) and its key is read from the file
+FERRYMAN_MODEL_API_KEY_FILE names, which is deleted once read. FERRYMAN_MODEL_API_KEY still works, but a key in the
 environment stays readable to every process of the same user (ps eww, /proc/<pid>/environ) for the life of this one;
-use the file. Neither reaches the agent's tools. CAVEMAN_CONNECTORS_URL, when set, is this session's endpoint at
+use the file. Neither reaches the agent's tools. FERRYMAN_CONNECTORS_URL, when set, is this session's endpoint at
 Cloud's connector gate: its tools join the agent's, read once at start with the model key as the bearer, and the
 variable never reaches the agent's tools. --events, --task-file and --agent-file are relative to --cwd.
 With --input -, stdin takes user.message, user.interrupt, user.approval, user.answer and user.tool_result events as
 JSONL, and the session stays open until stdin ends. --access says which calls ask first (full: none; auto: commands
 and outside tools; ask: edits too); an agent with computer: readonly may not edit, and its commands and outside tools
 always ask. With nobody to ask (no --input, or stdin ended) an ask is refused.
---sandbox-file runs a coding agent's commands and files on the session's Caveman sandbox instead of here: a JSON file
+--sandbox-file runs a coding agent's commands and files on the session's Ferryman sandbox instead of here: a JSON file
 of session_id, api_url, relay_url, computer_id for the session's computer already made, and repository {owner, name,
 base_branch, git_url} for the session's repository. The computer is made at the first tool call that needs one, with the
 endpoint's key (nothing in the sandbox holds it); the repository is cloned into it through its host (no credential in
 the computer), then the files in --cwd are written. What happens to the computer is said as session.sandbox events.
-CAVEMAN_SANDBOX_SECRETS_FILE (with --sandbox-file) names a JSON file of a build's secrets, {"secrets": [{name, value}]},
+FERRYMAN_SANDBOX_SECRETS_FILE (with --sandbox-file) names a JSON file of a build's secrets, {"secrets": [{name, value}]},
 read and deleted at start: each is in the environment of every command in the computer, never in a file there, and redacted
 from every event and stderr line.
 Exit: 0 ended, 1 agent or model error, 2 usage, 3 budget, 4 out of time, 5 parked waiting, 6 parked idle.`;

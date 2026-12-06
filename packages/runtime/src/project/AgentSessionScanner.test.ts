@@ -1016,7 +1016,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
         const codexHomePath = yield* makeTempDir("t3code-codex-home-");
         const fileSystem = yield* FileSystem.FileSystem;
 
-        const worktreeCwd = path.join(claudeHomePath, ".relay-code", "worktrees", "t3code", "wt-1");
+        const worktreeCwd = path.join(claudeHomePath, ".ferryman-code", "worktrees", "t3code", "wt-1");
         yield* fileSystem.makeDirectory(worktreeCwd, { recursive: true });
         yield* writeTranscript({
           filePath: path.join(claudeHomePath, "projects", "-slug", "a.jsonl"),
@@ -3964,7 +3964,7 @@ describe("parseAgentSessionTranscript", () => {
   });
 });
 
-describe("Relay: Claude slash-command records", () => {
+describe("Ferryman: Claude slash-command records", () => {
   it("are left out of the messages, while the session still comes from them", () => {
     const thread = AgentSessionScanner.parseAgentSessionTranscript({
       contents: [
@@ -3982,7 +3982,7 @@ describe("Relay: Claude slash-command records", () => {
   });
 });
 
-describe("Relay: a session of only slash commands", () => {
+describe("Ferryman: a session of only slash commands", () => {
   it("has no conversation to import", () => {
     const thread = AgentSessionScanner.parseAgentSessionTranscript({
       contents: JSON.stringify({ type: "user", sessionId: "s2", timestamp: "2026-08-24T10:00:00.000Z", message: { role: "user", content: "<command-name>/clear</command-name>" } }),

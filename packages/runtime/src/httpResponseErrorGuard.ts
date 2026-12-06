@@ -36,7 +36,7 @@ export function guardHttpResponseWriteErrors<T extends NodeHttp.Server>(
     socket.on("error", (error) => {
       onError?.(error);
     });
-    // Caveman: Node counts an upgrade as handled once any listener exists, and
+    // Ferryman: Node counts an upgrade as handled once any listener exists, and
     // the port opens before the routes add theirs. An upgrade in that gap would
     // wait forever (and a browser queues every later socket to the port behind
     // it), so refuse it and let the client retry.

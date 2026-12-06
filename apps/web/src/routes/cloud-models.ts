@@ -1,8 +1,8 @@
 // The model picker of a chat started in Cloud from a browser window (routes/NewChat.tsx). The window has no computer
-// to list models for it, so it lists what Cloud itself says: the models the Caveman plan serves (GET
+// to list models for it, so it lists what Cloud itself says: the models the Ferryman plan serves (GET
 // /api/v1/code/credits/models), and Claude Agent and Codex, which run in Cloud on a plan or key connected once. What
 // the person cannot pick yet is still listed, greyed, with the way to it (a plan, a sign-in, their Mac): founder
-// 2026-11-12, "im subscribed but i cant even use the caveman model picker in the cloud chats", "connect your claude or
+// 2026-11-12, "im subscribed but i cant even use the ferryman model picker in the cloud chats", "connect your claude or
 // connect your codex just like greyed out options". When the window is on a Cloud computer, that computer's own list
 // (names, efforts, speeds) is used as it is.
 import type {
@@ -12,7 +12,7 @@ import type {
 } from "@ferryman/ui/components/model-picker";
 import { CLOUD_AGENTS } from "./cloud-need.ts";
 
-/** The Caveman engine's pick of its own (provider-caveman autoModel.ts): on a plan, a model the plan serves. */
+/** The Ferryman engine's pick of its own (provider-ferryman autoModel.ts): on a plan, a model the plan serves. */
 export const AUTO_MODEL = "auto";
 /** Claude Agent's or Codex's own model, where no computer has listed theirs: the chat's box picks from there. */
 export const AGENT_DEFAULT = "default";
@@ -21,7 +21,7 @@ const AUTO: PickerModel = {
   id: AUTO_MODEL,
   label: "Auto",
   efforts: [],
-  description: "Caveman picks a model your plan serves.",
+  description: "Ferryman picks a model your plan serves.",
 };
 const DEFAULT: PickerModel = {
   id: AGENT_DEFAULT,
@@ -31,8 +31,8 @@ const DEFAULT: PickerModel = {
 };
 
 /**
- * Cloud's catalog provider (`moonshot/kimi-k3`) as the Caveman engine names it in a model id
- * (`caveman/moonshotai/kimi-k3`): provider-caveman server/credits.ts ROUTES, which decides what runs. A provider that
+ * Cloud's catalog provider (`moonshot/kimi-k3`) as the Ferryman engine names it in a model id
+ * (`ferryman/moonshotai/kimi-k3`): provider-ferryman server/credits.ts ROUTES, which decides what runs. A provider that
  * is not here yet is not listed; the engine could not run it either.
  */
 const ENGINE_PROVIDER: Readonly<Record<string, string>> = {
@@ -67,7 +67,7 @@ export function modelName(id: string): string {
   return out.join(" ");
 }
 
-/** Cloud's answer to GET /api/v1/code/credits/models as the Caveman engine's models, in Cloud's order. */
+/** Cloud's answer to GET /api/v1/code/credits/models as the Ferryman engine's models, in Cloud's order. */
 export function planModels(json: unknown): PickerModel[] {
   const models =
     typeof json === "object" && json !== null ? (json as { models?: unknown }).models : undefined;
@@ -84,10 +84,10 @@ export function planModels(json: unknown): PickerModel[] {
     seen.add(`${engine}/${id}`);
     return [
       {
-        id: `caveman/${engine}/${id}`,
+        id: `ferryman/${engine}/${id}`,
         label: modelName(id),
         efforts: [],
-        source: { id: "caveman", label: "Caveman plan" },
+        source: { id: "ferryman", label: "Ferryman plan" },
       },
     ];
   });
@@ -98,7 +98,7 @@ export type LiveEngine = PickerEngine & { readonly default_model?: string | unde
 
 /**
  * The picker's engines: the three agents Cloud runs, each with its models. `live`: a Cloud computer's own list of
- * them, when the window is on one; else `plan` (Cloud's own, null until it answers) under Caveman's Auto, and each
+ * them, when the window is on one; else `plan` (Cloud's own, null until it answers) under Ferryman's Auto, and each
  * other agent's default. `locks`: by agent id, why its models are greyed and the way to them.
  */
 export function cloudPickerEngines(input: {
@@ -111,7 +111,7 @@ export function cloudPickerEngines(input: {
     const models =
       there && there.models.length > 0
         ? there.models
-        : id === "caveman"
+        : id === "ferryman"
           ? [AUTO, ...(input.plan ?? [])]
           : [DEFAULT];
     const lock = input.locks[id];
@@ -122,7 +122,7 @@ export function cloudPickerEngines(input: {
 /**
  * The model the picker shows for an agent while the person has picked none: what its chat will start on, as far as
  * the window knows. A Cloud computer's own default where it lists one (`live`), else the agent's first model
- * (Caveman's Auto, an agent's own). Shown only: nothing the person did not pick is sent (startModel).
+ * (Ferryman's Auto, an agent's own). Shown only: nothing the person did not pick is sent (startModel).
  */
 export function shownModel(
   engines: ReadonlyArray<PickerEngine>,

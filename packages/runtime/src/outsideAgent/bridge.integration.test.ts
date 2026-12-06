@@ -1,5 +1,5 @@
 // The tools against the real runtime (the Session Protocol server, its gate, projector and journal; the fake `claude`
-// answers every turn), as `caveman-code mcp` reaches it: what chat_read's images view says about the images a person
+// answers every turn), as `ferryman-code mcp` reaches it: what chat_read's images view says about the images a person
 // attached, as workspace.digest's pages carry them.
 import { randomBytes, randomUUID } from "node:crypto";
 import * as fs from "node:fs";

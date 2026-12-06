@@ -1,4 +1,4 @@
-// An org workload's traces (Caveman Cloud CONTRACT §7): OpenTelemetry gen_ai spans for its turns, tool calls,
+// An org workload's traces (Ferryman Cloud CONTRACT §7): OpenTelemetry gen_ai spans for its turns, tool calls,
 // subagents and automation steps, posted as OTLP/JSON to /api/v1/code/runtime/traces, which Cloud ingests into the
 // service account's project like any other trace. Built from the same Session Protocol events the public events
 // are (publicEvents.ts), with the open spans kept in the mapper's state so a restart closes what it opened.
@@ -53,7 +53,7 @@ export interface OtlpSpan {
 }
 
 /** A session's trace id: stable, so every span of it lands in one trace whichever process posts it. */
-export const traceIdOf = (sessionId: string) => createHash("sha256").update(`caveman-session\0${sessionId}`).digest("hex").slice(0, 32);
+export const traceIdOf = (sessionId: string) => createHash("sha256").update(`ferryman-session\0${sessionId}`).digest("hex").slice(0, 32);
 const newSpanId = () => randomBytes(8).toString("hex");
 const nanos = (iso: string) => `${BigInt(Date.parse(iso)) * 1_000_000n}`;
 
@@ -89,8 +89,8 @@ const base = (ctx: TraceContext) => ({
   "gen_ai.system": ctx.engine,
   "gen_ai.agent.name": ctx.agentName,
   "x-cave-session": ctx.caveSession,
-  "caveman.session.id": ctx.sessionId,
-  "caveman.session.origin": ctx.origin,
+  "ferryman.session.id": ctx.sessionId,
+  "ferryman.session.origin": ctx.origin,
   ...(ctx.model ? { "gen_ai.request.model": ctx.model } : {}),
 });
 
@@ -103,7 +103,7 @@ export function traceEvent(state: TraceState, event: SessionEvent, ctx: TraceCon
     case "turn.started": {
       const key = `turn:${event.turn_id ?? event.cursor}`;
       state.turn = key;
-      state.open[key] = { spanId: newSpanId(), start: event.at, name: `invoke_agent ${ctx.agentName}`, attrs: { ...base(ctx), "gen_ai.operation.name": "invoke_agent", "caveman.engine": event.payload.engine } };
+      state.open[key] = { spanId: newSpanId(), start: event.at, name: `invoke_agent ${ctx.agentName}`, attrs: { ...base(ctx), "gen_ai.operation.name": "invoke_agent", "ferryman.engine": event.payload.engine } };
       break;
     }
     case "usage": {
@@ -113,7 +113,7 @@ export function traceEvent(state: TraceState, event: SessionEvent, ctx: TraceCon
       add("gen_ai.usage.input_tokens", event.payload.input_tokens);
       add("gen_ai.usage.output_tokens", event.payload.output_tokens);
       add("gen_ai.usage.cache_read_input_tokens", event.payload.cache_read_tokens);
-      if (event.payload.cost?.usd !== undefined) span.attrs["caveman.cost_usd"] = Math.round((Number(span.attrs["caveman.cost_usd"] ?? 0) + event.payload.cost.usd) * 1e6) / 1e6;
+      if (event.payload.cost?.usd !== undefined) span.attrs["ferryman.cost_usd"] = Math.round((Number(span.attrs["ferryman.cost_usd"] ?? 0) + event.payload.cost.usd) * 1e6) / 1e6;
       span.attrs["gen_ai.response.model"] = event.payload.model;
       break;
     }
@@ -140,7 +140,7 @@ export function traceEvent(state: TraceState, event: SessionEvent, ctx: TraceCon
         ...(turnSpan ? { parent: turnSpan } : {}),
         start: event.at,
         name: `invoke_agent ${event.payload.agent ?? event.payload.title}`,
-        attrs: { ...base(ctx), "gen_ai.operation.name": "invoke_agent", "caveman.subagent.title": event.payload.title, ...(event.payload.agent ? { "caveman.subagent.agent": event.payload.agent } : {}) },
+        attrs: { ...base(ctx), "gen_ai.operation.name": "invoke_agent", "ferryman.subagent.title": event.payload.title, ...(event.payload.agent ? { "ferryman.subagent.agent": event.payload.agent } : {}) },
       };
       break;
     }
@@ -157,7 +157,7 @@ export function traceEvent(state: TraceState, event: SessionEvent, ctx: TraceCon
         if (span) out.push(span);
       }
       if (state.turn !== undefined) {
-        const span = finish(state, state.turn, event.at, event.payload.status === "completed" ? undefined : (event.payload.error ?? event.payload.status), { "caveman.turn.outcome": event.payload.status });
+        const span = finish(state, state.turn, event.at, event.payload.status === "completed" ? undefined : (event.payload.error ?? event.payload.status), { "ferryman.turn.outcome": event.payload.status });
         if (span) out.push(span);
       }
       delete state.turn;
@@ -190,13 +190,13 @@ export function stepSpan(input: {
     "gen_ai.system": input.engine,
     "gen_ai.agent.name": `${input.automation}__${input.step}`,
     "x-cave-session": input.runId,
-    "caveman.session.id": input.sessionId,
-    "caveman.automation.step.attempt": input.attempt,
-    "caveman.automation.step.status": input.status,
+    "ferryman.session.id": input.sessionId,
+    "ferryman.automation.step.attempt": input.attempt,
+    "ferryman.automation.step.status": input.status,
     ...(input.model ? { "gen_ai.request.model": input.model } : {}),
     ...(input.inputTokens !== undefined ? { "gen_ai.usage.input_tokens": input.inputTokens } : {}),
     ...(input.outputTokens !== undefined ? { "gen_ai.usage.output_tokens": input.outputTokens } : {}),
-    ...(input.costUsd !== undefined ? { "caveman.cost_usd": input.costUsd } : {}),
+    ...(input.costUsd !== undefined ? { "ferryman.cost_usd": input.costUsd } : {}),
   };
   return {
     traceId: traceIdOf(input.sessionId),
@@ -214,8 +214,8 @@ export function stepSpan(input: {
 export const otlpRequest = (spans: ReadonlyArray<OtlpSpan>, ctx: { readonly sessionId: string; readonly origin: SessionOrigin }) => ({
   resourceSpans: [
     {
-      resource: { attributes: [attribute("service.name", "caveman-runtime"), attribute("caveman.session.id", ctx.sessionId), attribute("caveman.session.origin", ctx.origin)] },
-      scopeSpans: [{ scope: { name: "caveman-runtime" }, spans }],
+      resource: { attributes: [attribute("service.name", "ferryman-runtime"), attribute("ferryman.session.id", ctx.sessionId), attribute("ferryman.session.origin", ctx.origin)] },
+      scopeSpans: [{ scope: { name: "ferryman-runtime" }, spans }],
     },
   ],
 });

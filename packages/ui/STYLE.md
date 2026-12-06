@@ -1,4 +1,4 @@
-# Caveman Code UI Tokens & Guidelines
+# Ferryman Code UI Tokens & Guidelines
 
 Design tokens and styling primitives for `apps/web`, `apps/mobile`, and `packages/ui` live in `src/styles/pixel.css` and `tailwind-preset.cjs`.
 

@@ -38,7 +38,7 @@ function show() {
           <TooltipProvider>
             <section className="flex flex-col border border-border" style={{ height: 520 }}>
               <Conversation handle={handle} contentClassName="pl-14 pr-6 pt-4">
-                <Transcript items={items} sessionId="history-scroll" engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={false} onAnswer={() => undefined} cavemanVersion={null} />
+                <Transcript items={items} sessionId="history-scroll" engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={() => undefined} ferrymanVersion={null} />
               </Conversation>
             </section>
           </TooltipProvider>

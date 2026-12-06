@@ -1,7 +1,7 @@
 // Live canary for the egress scrub (paid, tiny: one short turn per engine on
-// the user's own logins; run only with CAVEMAN_LIVE_EGRESS=1).
+// the user's own logins; run only with FERRYMAN_LIVE_EGRESS=1).
 //
-//   CAVEMAN_LIVE_EGRESS=1 CAVEMAN_LIVE_EGRESS_OUT=<file> vitest run src/secrets/EgressScrub.live.test.ts
+//   FERRYMAN_LIVE_EGRESS=1 FERRYMAN_LIVE_EGRESS_OUT=<file> vitest run src/secrets/EgressScrub.live.test.ts
 //
 // The repository's secrets live in ProjectSecretsLive and the scrub is the
 // runtime's EgressScrub layer. Each engine runs routed exactly as EngineEgress
@@ -45,7 +45,7 @@ import {
   type Egress,
 } from "./EngineEgress.ts";
 
-const live = process.env.CAVEMAN_LIVE_EGRESS === "1";
+const live = process.env.FERRYMAN_LIVE_EGRESS === "1";
 // Vitest points HOME and XDG_* at a scratch dir; the CLIs need the user's real logins and config.
 const REAL_HOME = NodeOS.userInfo().homedir;
 const hostEnv = (): Record<string, string> => {
@@ -80,7 +80,7 @@ const summary: Record<string, unknown> = { canaryLength: CANARY.length };
 const stack = layerEgressScrub.pipe(
   Layer.provideMerge(ProjectSecretsLive.layer),
   Layer.provideMerge(ServerSecretStore.layer),
-  Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-egress-live-" }))),
+  Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-egress-live-" }))),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer)),
 );
 let runtime: ManagedRuntime.ManagedRuntime<EgressRoute | ProjectSecrets, unknown>;
@@ -96,7 +96,7 @@ beforeAll(async () => {
   cwd = NodeFS.mkdtempSync(NodePath.join(NodeFS.realpathSync(NodeOS.tmpdir()), "egress-canary-"));
   NodeFS.writeFileSync(NodePath.join(cwd, "notes.txt"), `release label ${FILE_CANARY}\n`);
   NodeChildProcess.execFileSync("git", ["-C", cwd, "init", "-q"]);
-  NodeChildProcess.execFileSync("git", ["-C", cwd, "remote", "add", "origin", "https://github.com/caveman-test/egress-canary.git"]);
+  NodeChildProcess.execFileSync("git", ["-C", cwd, "remote", "add", "origin", "https://github.com/ferryman-test/egress-canary.git"]);
   runtime = ManagedRuntime.make(stack);
   ({ scrub, engineSecrets } = await runtime.runPromise(
     Effect.gen(function* () {
@@ -121,7 +121,7 @@ afterAll(async () => {
   await runtime.dispose();
   await recorder.close();
   NodeFS.rmSync(cwd, { recursive: true, force: true });
-  if (process.env.CAVEMAN_LIVE_EGRESS_OUT) NodeFS.writeFileSync(process.env.CAVEMAN_LIVE_EGRESS_OUT, JSON.stringify(summary, null, 2));
+  if (process.env.FERRYMAN_LIVE_EGRESS_OUT) NodeFS.writeFileSync(process.env.FERRYMAN_LIVE_EGRESS_OUT, JSON.stringify(summary, null, 2));
 });
 
 /** Scrub in front, recorder behind, then the real upstream. */
@@ -183,7 +183,7 @@ describe.skipIf(!live)("egress scrub, live canary", () => {
     verdict("claude", reply, sinceUpstream);
   }, 180_000);
 
- // `user-config`: chained to the provider in ~/.codex/config.toml (here a Caveman v4 proxy, compact login).
+ // `user-config`: chained to the provider in ~/.codex/config.toml (here a Ferryman v4 proxy, compact login).
   // `built-in`: routing as if config.toml named no provider, so Codex's OpenAI provider is replaced and
  // requests go straight to compact backend, zstd-compressed.
   it.each(["user-config", "built-in"] as const)("Codex app-server (%s): the canary never reaches OpenAI", async (mode) => {
@@ -218,7 +218,7 @@ describe.skipIf(!live)("egress scrub, live canary", () => {
           );
           yield* client.handleServerNotification("turn/completed", () => Deferred.succeed(done, undefined).pipe(Effect.asVoid));
           yield* client.request("initialize", {
-            clientInfo: { name: "caveman-egress-canary", title: "Caveman egress canary", version: "0.0.0" },
+            clientInfo: { name: "ferryman-egress-canary", title: "Ferryman egress canary", version: "0.0.0" },
             capabilities: { experimentalApi: true, optOutNotificationMethods: null },
           } as never);
           yield* client.notify("initialized", undefined);

@@ -24,7 +24,7 @@ import {
 } from "../session-protocol/testHarness.ts";
 import { decodeSegment } from "./copySegments.ts";
 import { mergeBundles } from "./moves.ts";
-import { CAVEMAN_NOT_ON_CLOUD, CAVEMAN_UNPAID } from "./preflight.ts";
+import { FERRYMAN_NOT_ON_CLOUD, FERRYMAN_UNPAID } from "./preflight.ts";
 import {
   cleanups,
   closeEachTestsRuntimes,
@@ -468,7 +468,7 @@ test("a lid handoff Cloud answered pending, which its Cloud computer then cannot
   await sub.detach();
   const titles = events.flatMap((e) => (e.type === "notification" ? [e.payload.title] : []));
   expect(titles).toContain("Back on this computer");
-  expect(titles).not.toContain("Caveman sent this chat to this Mac");
+  expect(titles).not.toContain("Ferryman sent this chat to this Mac");
 }, 120_000);
 
 test("archiving a chat whose lid move has not settled keeps it archived: the move settling later never brings it back without its worktree (m-9)", async () => {
@@ -722,7 +722,7 @@ test("a move whose work in progress doesn't fit never lands on older files: the 
     | undefined;
   // Why: Cloud took no more chunks of its copy (said as that, never as changes too big for a move).
   expect(why?.move_failed).toBe(
-    "its copy with Caveman holds as many large files as one chat's copy may; commit and push the large files, or keep it on this Mac",
+    "its copy with Ferryman holds as many large files as one chat's copy may; commit and push the large files, or keep it on this Mac",
   );
   expect(
     (await mac.client.call("cloud.lid.summary", {})).chats.find(
@@ -730,12 +730,12 @@ test("a move whose work in progress doesn't fit never lands on older files: the 
     ),
   ).toMatchObject({
     outcome: "pauses",
-    reason: "Its copy with Caveman holds as many large files as one chat's copy may",
+    reason: "Its copy with Ferryman holds as many large files as one chat's copy may",
   });
   // A person's move: refused before it goes, with the same words, and the chat carries on here.
   await expect(
     mac.client.call("session.move", { request_id: "m1", session_id: w.session_id, to: "cloud" }),
-  ).rejects.toThrow(/its copy with Caveman holds as many large files as one chat's copy may/);
+  ).rejects.toThrow(/its copy with Ferryman holds as many large files as one chat's copy may/);
   expect(await mac.client.call("workspace.get", { workspace_id: w.id })).toMatchObject({
     status: "idle",
     computer: { kind: "this_mac" },
@@ -1014,7 +1014,7 @@ test("the lid never waits on a copy putting chunks up over a stalled uplink: it 
   expect((last.body as { wip_dropped?: boolean }).wip_dropped).toBeUndefined();
 }, 180_000);
 
-test("a boundary's large files going up slowly as chunks never let the next turn's journal lease lapse: that turn runs on, never told Caveman was lost (m-8)", async () => {
+test("a boundary's large files going up slowly as chunks never let the next turn's journal lease lapse: that turn runs on, never told Ferryman was lost (m-8)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const mac = await syncedMac(cloud, await makeConfig());
@@ -1079,7 +1079,7 @@ test("a boundary's large files going up slowly as chunks never let the next turn
   });
   await until(() => started() === before + 2, 30_000);
   await new Promise((r) => setTimeout(r, 85_000));
-  // Still running, its lease renewed between chunks, and nothing says Caveman was lost.
+  // Still running, its lease renewed between chunks, and nothing says Ferryman was lost.
   expect(
     events.some((e) => e.type === "notification" && /Lost the connection/.test(e.payload.title)),
   ).toBe(false);
@@ -1204,7 +1204,7 @@ test("every chat the lid keeps here says why in the chat, once: not answered yet
     "Moving chats to Cloud isn't set up on this Mac yet (Settings, Computers)",
   ]);
   expect(unansweredSaid).toBe(lid.said.get(unanswered.session_id)![0]);
-  // This Caveman server runs no Cloud computers.
+  // This Ferryman server runs no Cloud computers.
   await mac.client.call("settings.set", {
     request_id: "s1",
     settings: { sync_chats: true, move_to_cloud: true },
@@ -1221,14 +1221,14 @@ test("every chat the lid keeps here says why in the chat, once: not answered yet
       ? { handed_off: [], paused: [nowhere.session_id] }
       : { handed_off: [nowhere.session_id], paused: [] },
   );
-  expect(lid.said.get(nowhere.session_id)).toEqual(["This Caveman server runs no Cloud computers"]);
+  expect(lid.said.get(nowhere.session_id)).toEqual(["This Ferryman server runs no Cloud computers"]);
   expect(nowhereSaid).toBe(lid.said.get(nowhere.session_id)![0]);
 }, 240_000);
 
-test("a Caveman chat stays on this Mac where Cloud computers cannot run it: the lid pauses it saying why, as the summary and the move check say (AUDIT-W4-FINAL-CLOUD, Caveman credits)", async () => {
+test("a Ferryman chat stays on this Mac where Cloud computers cannot run it: the lid pauses it saying why, as the summary and the move check say (AUDIT-W4-FINAL-CLOUD, Ferryman credits)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["caveman"]);
+  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["ferryman"]);
   cleanups.push(() => mac.close());
   await mac.client.call("cloud.enroll", {
     request_id: "e1",
@@ -1242,49 +1242,49 @@ test("a Caveman chat stays on this Mac where Cloud computers cannot run it: the 
   });
   await mac.client.call("engine.account.add", {
     request_id: "key",
-    engine: "caveman",
+    engine: "ferryman",
     provider: "anthropic",
     key: ("sk-" + "ant-lid-test-0123456789abcdef"),
   });
-  // Cloud runs Cloud computers, but nothing carries Caveman credentials to them: it says so (caveman_on_computers false).
+  // Cloud runs Cloud computers, but nothing carries Ferryman credentials to them: it says so (caveman_on_computers false).
   cloud.state.environments.computers = true;
-  cloud.state.environments.cavemanOnComputers = false;
-  const repo = makeRepo(tempRoot("sync-caveman-"), { "README.md": "caveman\n" });
-  execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/caveman.git"], {
+  cloud.state.environments.ferrymanOnComputers = false;
+  const repo = makeRepo(tempRoot("sync-ferryman-"), { "README.md": "ferryman\n" });
+  execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/ferryman.git"], {
     cwd: repo,
   });
   const chat = await createReady(mac.client, {
-    request_id: "w-caveman",
+    request_id: "w-ferryman",
     repo: { path: repo },
-    title: "Caveman",
-    engine: "caveman",
+    title: "Ferryman",
+    engine: "ferryman",
     options: { model: MODEL },
   });
   await until(() => cloud.state.chats.sessions.get(chat.session_id)?.movable_flag === true, 30_000);
   const summary = (await mac.client.call("cloud.lid.summary", {})).chats.find(
     (c) => c.session_id === chat.session_id,
   );
-  expect(summary).toMatchObject({ outcome: "pauses", reason: CAVEMAN_NOT_ON_CLOUD });
+  expect(summary).toMatchObject({ outcome: "pauses", reason: FERRYMAN_NOT_ON_CLOUD });
   await expect(
     mac.client.call("session.move.check", { session_id: chat.session_id, to: "cloud" }),
-  ).rejects.toThrow(CAVEMAN_NOT_ON_CLOUD);
+  ).rejects.toThrow(FERRYMAN_NOT_ON_CLOUD);
   const lid = await lidNotes(mac, [chat]);
   expect(lid.out).toMatchObject(
     keptAfterTrying(lid, chat.session_id) === "paused"
       ? { handed_off: [], paused: [chat.session_id] }
       : { handed_off: [chat.session_id], paused: [] },
   );
-  expect(lid.said.get(chat.session_id)).toEqual([CAVEMAN_NOT_ON_CLOUD]);
+  expect(lid.said.get(chat.session_id)).toEqual([FERRYMAN_NOT_ON_CLOUD]);
   expect(cloud.state.chats.handoffs).toEqual([]);
   expect((await mac.client.call("workspace.get", { workspace_id: chat.id })).computer.kind).toBe(
     "this_mac",
   );
 }, 240_000);
 
-test("a Caveman chat whose person's plan and credits can't pay on a Cloud computer stays on this Mac: the lid, the summary and the move check say why and what fixes it", async () => {
+test("a Ferryman chat whose person's plan and credits can't pay on a Cloud computer stays on this Mac: the lid, the summary and the move check say why and what fixes it", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["caveman"]);
+  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["ferryman"]);
   cleanups.push(() => mac.close());
   await mac.client.call("cloud.enroll", {
     request_id: "e1",
@@ -1298,23 +1298,23 @@ test("a Caveman chat whose person's plan and credits can't pay on a Cloud comput
   });
   await mac.client.call("engine.account.add", {
     request_id: "key",
-    engine: "caveman",
+    engine: "ferryman",
     provider: "anthropic",
     key: ("sk-" + "ant-lid-test-0123456789abcdef"),
   });
-  // Cloud's computers run Caveman chats on the person's credits, and nothing can pay now (caveman_paid false).
+  // Cloud's computers run Ferryman chats on the person's credits, and nothing can pay now (caveman_paid false).
   cloud.state.environments.computers = true;
-  cloud.state.environments.cavemanOnComputers = true;
-  cloud.state.environments.cavemanPaid = false;
-  const repo = makeRepo(tempRoot("sync-unpaid-"), { "README.md": "caveman\n" });
+  cloud.state.environments.ferrymanOnComputers = true;
+  cloud.state.environments.ferrymanPaid = false;
+  const repo = makeRepo(tempRoot("sync-unpaid-"), { "README.md": "ferryman\n" });
   execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/unpaid.git"], {
     cwd: repo,
   });
   const chat = await createReady(mac.client, {
     request_id: "w-unpaid",
     repo: { path: repo },
-    title: "Caveman",
-    engine: "caveman",
+    title: "Ferryman",
+    engine: "ferryman",
     options: { model: MODEL },
   });
   await until(() => cloud.state.chats.sessions.get(chat.session_id)?.movable_flag === true, 30_000);
@@ -1323,19 +1323,19 @@ test("a Caveman chat whose person's plan and credits can't pay on a Cloud comput
   );
   expect(summary).toMatchObject({
     outcome: "pauses",
-    reason: CAVEMAN_UNPAID,
+    reason: FERRYMAN_UNPAID,
     fix: expect.stringContaining("Settings, Plan"),
   });
   await expect(
     mac.client.call("session.move.check", { session_id: chat.session_id, to: "cloud" }),
-  ).rejects.toThrow(CAVEMAN_UNPAID);
+  ).rejects.toThrow(FERRYMAN_UNPAID);
   const lid = await lidNotes(mac, [chat]);
   expect(lid.out).toMatchObject(
     keptAfterTrying(lid, chat.session_id) === "paused"
       ? { handed_off: [], paused: [chat.session_id] }
       : { handed_off: [chat.session_id], paused: [] },
   );
-  expect(lid.said.get(chat.session_id)).toEqual([CAVEMAN_UNPAID]);
+  expect(lid.said.get(chat.session_id)).toEqual([FERRYMAN_UNPAID]);
   expect(cloud.state.chats.handoffs).toEqual([]);
   expect((await mac.client.call("workspace.get", { workspace_id: chat.id })).computer.kind).toBe(
     "this_mac",
@@ -1347,7 +1347,7 @@ test("every chat the lid keeps here says why in the chat, once: by its kind, its
   cleanups.push(cloud.close);
   const { box, layer } = grabbing();
   const mac = await syncedMac(cloud, await makeConfig(), Layer.mergeAll(layer, keyStore()), [
-    "caveman",
+    "ferryman",
   ]);
   cleanups.push(() => mac.close());
   await mac.client.call("cloud.enroll", {
@@ -1454,7 +1454,7 @@ test("every chat the lid keeps here says why in the chat, once: by its kind, its
       : { handed_off: [offline.session_id], paused: [] },
   );
   expect(lid.said.get(offline.session_id)).toHaveLength(1);
-  expect(lid.said.get(offline.session_id)![0]).toMatch(/reach Caveman: /);
+  expect(lid.said.get(offline.session_id)![0]).toMatch(/reach Ferryman: /);
   // None handed to Cloud: a refusal Cloud gave the lid's handoff itself (a check the budget cut) is no move.
   expect(chats.handoffs.filter((h) => h.moved)).toEqual([]);
 }, 300_000);
@@ -1462,7 +1462,7 @@ test("every chat the lid keeps here says why in the chat, once: by its kind, its
 test("the lid never waits on Cloud for why a chat stays: with Cloud's holdings stalled, the chat that moves is handed off within the budget and the Chief pauses saying why", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["caveman"]);
+  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["ferryman"]);
   cleanups.push(() => mac.close());
   await mac.client.call("cloud.enroll", {
     request_id: "e1",
@@ -1547,7 +1547,7 @@ test("the lid never waits on Cloud for why a chat stays: with Cloud's holdings s
 test("the lid summary says what the lid then does to each chat, in the same words, from one holdings call and no call per chat (AC-12)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["caveman"]);
+  const mac = await syncedMac(cloud, await makeConfig(), keyStore(), ["ferryman"]);
   cleanups.push(() => mac.close());
   await mac.client.call("cloud.enroll", {
     request_id: "e1",
@@ -1817,7 +1817,7 @@ test("a boundary whose work in progress could not be snapshotted says it went wi
     cwd: w.root_path!,
     encoding: "utf8",
   }).trim();
-  const lock = path.join(common, "refs", "caveman", "sessions", `${w.session_id}.lock`);
+  const lock = path.join(common, "refs", "ferryman", "sessions", `${w.session_id}.lock`);
   fs.mkdirSync(path.dirname(lock), { recursive: true });
   fs.writeFileSync(lock, "");
   fs.writeFileSync(path.join(w.root_path!, "work.txt"), "written while the ref was locked\n");
@@ -1940,7 +1940,7 @@ test("secret-shaped files git does not ignore stay on this Mac: the copy never c
     "fetch",
     "-q",
     path.join(scratch, "wip.bundle"),
-    `refs/caveman/sessions/${w.session_id}:refs/heads/wip`,
+    `refs/ferryman/sessions/${w.session_id}:refs/heads/wip`,
   ]);
   const shown = (file: string) =>
     execFileSync("git", ["-C", path.join(scratch, "r"), "show", `${wip}:${file}`], {

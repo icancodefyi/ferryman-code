@@ -651,7 +651,7 @@ describe("AcpSessionRuntime", () => {
         (event) => event.method === "session/new" && event.status === "started",
       );
       expect(created?.payload).toMatchObject({
-        mcpServers: [{ type: "acp", name: "caveman-code", serverId: "caveman-code" }],
+        mcpServers: [{ type: "acp", name: "ferryman-code", serverId: "ferryman-code" }],
       });
     }).pipe(
       Effect.provide(
@@ -659,13 +659,13 @@ describe("AcpSessionRuntime", () => {
           spawn: {
             command: mockAgentCommand,
             args: mockAgentArgs,
-            env: { CAVEMAN_CODE_ACP_MCP_ACP: "1" },
+            env: { FERRYMAN_CODE_ACP_MCP_ACP: "1" },
           },
           cwd: process.cwd(),
           clientInfo: { name: "t3-test", version: "0.0.0" },
           authMethodId: "test",
-          mcpServers: [{ type: "stdio", name: "caveman-code", command: "/usr/bin/node", args: [] }],
-          acpMcpServers: [{ type: "acp", name: "caveman-code", serverId: "caveman-code" }],
+          mcpServers: [{ type: "stdio", name: "ferryman-code", command: "/usr/bin/node", args: [] }],
+          acpMcpServers: [{ type: "acp", name: "ferryman-code", serverId: "ferryman-code" }],
           requestLogger: (event) =>
             Effect.sync(() => {
               requestEvents.push(event);
@@ -687,7 +687,7 @@ describe("AcpSessionRuntime", () => {
         (event) => event.method === "session/new" && event.status === "started",
       );
       expect(created?.payload).toMatchObject({
-        mcpServers: [{ type: "stdio", name: "caveman-code", command: "/usr/bin/node", args: [] }],
+        mcpServers: [{ type: "stdio", name: "ferryman-code", command: "/usr/bin/node", args: [] }],
       });
     }).pipe(
       Effect.provide(
@@ -699,8 +699,8 @@ describe("AcpSessionRuntime", () => {
           cwd: process.cwd(),
           clientInfo: { name: "t3-test", version: "0.0.0" },
           authMethodId: "test",
-          mcpServers: [{ type: "stdio", name: "caveman-code", command: "/usr/bin/node", args: [] }],
-          acpMcpServers: [{ type: "acp", name: "caveman-code", serverId: "caveman-code" }],
+          mcpServers: [{ type: "stdio", name: "ferryman-code", command: "/usr/bin/node", args: [] }],
+          acpMcpServers: [{ type: "acp", name: "ferryman-code", serverId: "ferryman-code" }],
           requestLogger: (event) =>
             Effect.sync(() => {
               requestEvents.push(event);
@@ -713,8 +713,8 @@ describe("AcpSessionRuntime", () => {
   });
 
   it.effect.each([
-    { http: false, expected: ["caveman-code"] },
-    { http: true, expected: ["caveman-code", "linear"] },
+    { http: false, expected: ["ferryman-code"] },
+    { http: true, expected: ["ferryman-code", "linear"] },
   ])("sends http MCP servers only to an agent that supports them (http: $http)", ({ http, expected }) => {
     const requestEvents: Array<AcpSessionRuntime.AcpSessionRequestLogEvent> = [];
     return Effect.gen(function* () {
@@ -732,13 +732,13 @@ describe("AcpSessionRuntime", () => {
           spawn: {
             command: mockAgentCommand,
             args: mockAgentArgs,
-            ...(http ? { env: { CAVEMAN_CODE_ACP_MCP_HTTP: "1" } } : {}),
+            ...(http ? { env: { FERRYMAN_CODE_ACP_MCP_HTTP: "1" } } : {}),
           },
           cwd: process.cwd(),
           clientInfo: { name: "t3-test", version: "0.0.0" },
           authMethodId: "test",
           mcpServers: [
-            { type: "stdio", name: "caveman-code", command: "/usr/bin/node", args: [] },
+            { type: "stdio", name: "ferryman-code", command: "/usr/bin/node", args: [] },
             { type: "http", name: "linear", url: "https://mcp.linear.app/mcp", headers: [] },
           ],
           requestLogger: (event) =>

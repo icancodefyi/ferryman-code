@@ -1,6 +1,6 @@
 // A Cloud-hosted automation opens a pull request, end to end on the real runtime against the stand-in Cloud
 // (CORRECTNESS C1). The computer runs git in its tools container (a tools server over a socket, as on a Cloud
-// computer): the step's change is committed there, the caveman/* branch is pushed from the tools side's checkout
+// computer): the step's change is committed there, the ferryman/* branch is pushed from the tools side's checkout
 // through the runtime's mirror to Cloud's git proxy (here `git http-backend` over a bare repository, taking only the
 // runtime's token), and Cloud opens the pull request and posts the issue comment as the repository's App through
 // `/runtime/pull-requests` and `/runtime/comments`. The run record carries both, applied. A branch this computer did
@@ -32,7 +32,7 @@ import { gitOf, type StepEngine } from "./steps.ts";
 const FILE = [
   "host: cloud",
   "on:",
-  "  github: { event: issues.labeled, label: caveman }",
+  "  github: { event: issues.labeled, label: ferryman }",
   "steps:",
   "  fix:",
   "    prompt: Fix the answer.",
@@ -47,7 +47,7 @@ const SUMMARY = "The answer is 42 now.";
 /** Plays the agent: the fix step writes its change into the run's worktree, as an agent on the computer would. */
 const engine: StepEngine = {
   select: (input) =>
-    Effect.succeed({ engine: "caveman", modelSelection: { instanceId: "caveman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
+    Effect.succeed({ engine: "ferryman", modelSelection: { instanceId: "ferryman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
   start: (input) => Effect.sync(() => (fs.writeFileSync(path.join(input.cwd, "answer.txt"), "42\n"), { runId: input.threadId })),
   send: (input) => Effect.succeed({ runId: `${input.threadId}:${input.key}` }),
   wait: () => Effect.succeed({ status: "completed" as const, text: SUMMARY }),
@@ -77,7 +77,7 @@ beforeAll(async () => {
   tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   for (const deadline = Date.now() + 10_000; !fs.existsSync(socket) && Date.now() < deadline; ) await new Promise((r) => setTimeout(r, 50));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
 
   cloud = await startTestCloud();
   cleanups.push(cloud.close);
@@ -94,7 +94,7 @@ beforeAll(async () => {
       "zero=0000000000000000000000000000000000000000",
       "while read old new ref; do",
       '  if [ "$old" != "$zero" ] && grep -qxF "$ref" made-elsewhere 2>/dev/null && ! git merge-base --is-ancestor "$old" "$new"; then',
-      `    echo "caveman git proxy: $ref refused: a computer working for someone else made it, or it was not made through Cloud's git proxy, so a push may only fast-forward it; push to a new caveman/ branch instead" >&2`,
+      `    echo "ferryman git proxy: $ref refused: a computer working for someone else made it, or it was not made through Cloud's git proxy, so a push may only fast-forward it; push to a new ferryman/ branch instead" >&2`,
       "    exit 1",
       "  fi",
       "done",
@@ -108,7 +108,7 @@ beforeAll(async () => {
   const identity = await enroll({ dir: linkDir, cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "computer" });
   const checkout = makeRepo(tempRoot("automation-pr-checkout-"), { "answer.txt": "41\n" });
   execFileSync("git", ["remote", "add", "origin", "https://github.com/acme/widgets.git"], { cwd: checkout });
-  process.env.CAVEMAN_SESSION_MOUNT = tempRoot("automation-pr-mount-");
+  process.env.FERRYMAN_SESSION_MOUNT = tempRoot("automation-pr-mount-");
   const config = await makeConfig();
   stateDir = config.stateDir;
   const runner = Layer.effect(
@@ -140,13 +140,13 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_SESSION_MOUNT;
-  delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+  delete process.env.FERRYMAN_SESSION_MOUNT;
+  delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
 onComputer("an issue-to-pr run on a Cloud computer pushes its branch from the tools container through the git proxy, and Cloud opens the pull request and the comment", async () => {
-  cloud.state.automations.revisions.set("rev_pr", { files: { ".caveman/automations/fix-answers.yaml": FILE }, sha256: "sha256:pr" });
+  cloud.state.automations.revisions.set("rev_pr", { files: { ".ferryman/automations/fix-answers.yaml": FILE }, sha256: "sha256:pr" });
   cloud.state.sessions.post({
     verb: "task",
     authority: "automation",
@@ -163,7 +163,7 @@ onComputer("an issue-to-pr run on a Cloud computer pushes its branch from the to
         run_id: "run_pr",
         trigger: "github.issues.labeled",
         subject: "github:acme/widgets#7",
-        event: { source: "github", event: "issues.labeled", repo: "acme/widgets", label: "caveman", issue: { number: 7, title: "The answer is wrong", url: "https://github.com/acme/widgets/issues/7" }, trusted: true },
+        event: { source: "github", event: "issues.labeled", repo: "acme/widgets", label: "ferryman", issue: { number: 7, title: "The answer is wrong", url: "https://github.com/acme/widgets/issues/7" }, trusted: true },
       },
     },
   });
@@ -182,7 +182,7 @@ onComputer("an issue-to-pr run on a Cloud computer pushes its branch from the to
 
   // The branch reached GitHub through the proxy, with the runtime's token, at exactly the commit Cloud was told.
   const [pr] = cloud.state.automations.pullRequests;
-  expect(pr).toMatchObject({ session_id: "sesn_pr", repo: "acme/widgets", head: "caveman/fix-answers/acme-widgets-7", base: "main", draft: false, idempotency_key: "run_pr.fix.github.pull_request" });
+  expect(pr).toMatchObject({ session_id: "sesn_pr", repo: "acme/widgets", head: "ferryman/fix-answers/acme-widgets-7", base: "main", draft: false, idempotency_key: "run_pr.fix.github.pull_request" });
   expect(execFileSync("git", ["rev-parse", `refs/heads/${pr!.head}`], { cwd: bare, encoding: "utf8" }).trim()).toBe(pr!.sha);
   expect(execFileSync("git", ["show", `${pr!.sha}:answer.txt`], { cwd: bare, encoding: "utf8" })).toBe("42\n");
   const pushes = cloud.state.gitRequests.filter((r) => r.url.includes("git-receive-pack"));
@@ -193,7 +193,7 @@ onComputer("an issue-to-pr run on a Cloud computer pushes its branch from the to
   // It staged exactly that commit, under a ref of that push's own, which it removed once done (tools.ts, audit K).
   const mirror = path.join(stateDir, "git-mirror");
   expect(execFileSync("git", ["cat-file", "-t", pr!.sha], { cwd: mirror, encoding: "utf8" }).trim()).toBe("commit");
-  expect(execFileSync("git", ["for-each-ref", "refs/caveman/push"], { cwd: mirror, encoding: "utf8" }).trim()).toBe("");
+  expect(execFileSync("git", ["for-each-ref", "refs/ferryman/push"], { cwd: mirror, encoding: "utf8" }).trim()).toBe("");
 
   // The comment went to the issue that started the run, carrying this automation's marker for later edits.
   expect(cloud.state.automations.comments).toEqual([
@@ -229,13 +229,13 @@ const startFix = (issue: number) =>
         run_id: `run_pr${issue}`,
         trigger: "github.issues.labeled",
         subject: `github:acme/widgets#${issue}`,
-        event: { source: "github", event: "issues.labeled", repo: "acme/widgets", label: "caveman", issue: { number: issue, title: "The answer is wrong", url: `https://github.com/acme/widgets/issues/${issue}` }, trusted: true },
+        event: { source: "github", event: "issues.labeled", repo: "acme/widgets", label: "ferryman", issue: { number: issue, title: "The answer is wrong", url: `https://github.com/acme/widgets/issues/${issue}` }, trusted: true },
       },
     },
   });
 
 onComputer("a branch the proxy lets only fast-forward is left alone: the run pushes <branch>-cloud, and Cloud opens the pull request from it", async () => {
-  const someones = madeElsewhere("caveman/fix-answers/acme-widgets-8");
+  const someones = madeElsewhere("ferryman/fix-answers/acme-widgets-8");
   startFix(8);
   await until(() => cloud.state.automations.runs.some((r) => r.session_id === "sesn_pr8"), 90_000);
   const posted = cloud.state.automations.runs.find((r) => r.session_id === "sesn_pr8")!;
@@ -245,24 +245,24 @@ onComputer("a branch the proxy lets only fast-forward is left alone: the run pus
     outputs: [{ kind: "github.pull_request", status: "applied", url: expect.stringMatching(/^https:\/\/github\.com\/acme\/widgets\/pull\/\d+$/) }, { kind: "github.comment", status: "applied" }],
   });
   const pr = cloud.state.automations.pullRequests.find((p) => p.session_id === "sesn_pr8");
-  expect(pr).toMatchObject({ repo: "acme/widgets", head: "caveman/fix-answers/acme-widgets-8-cloud", base: "main", idempotency_key: "run_pr8.fix.github.pull_request" });
-  expect(refOf("caveman/fix-answers/acme-widgets-8-cloud")).toBe(pr!.sha);
+  expect(pr).toMatchObject({ repo: "acme/widgets", head: "ferryman/fix-answers/acme-widgets-8-cloud", base: "main", idempotency_key: "run_pr8.fix.github.pull_request" });
+  expect(refOf("ferryman/fix-answers/acme-widgets-8-cloud")).toBe(pr!.sha);
   expect(execFileSync("git", ["show", `${pr!.sha}:answer.txt`], { cwd: bare, encoding: "utf8" })).toBe("42\n");
   // The branch made elsewhere is where it was.
-  expect(refOf("caveman/fix-answers/acme-widgets-8")).toBe(someones);
+  expect(refOf("ferryman/fix-answers/acme-widgets-8")).toBe(someones);
 }, 120_000);
 
 onComputer("when <branch>-cloud is refused too, the pull request fails with the proxy's text and none is opened", async () => {
-  const someones = madeElsewhere("caveman/fix-answers/acme-widgets-9");
-  const someonesCloud = madeElsewhere("caveman/fix-answers/acme-widgets-9-cloud");
+  const someones = madeElsewhere("ferryman/fix-answers/acme-widgets-9");
+  const someonesCloud = madeElsewhere("ferryman/fix-answers/acme-widgets-9-cloud");
   startFix(9);
   await until(() => cloud.state.automations.runs.some((r) => r.session_id === "sesn_pr9"), 90_000);
   const posted = cloud.state.automations.runs.find((r) => r.session_id === "sesn_pr9")!;
   expect(posted.record, JSON.stringify(posted.record, null, 2)).toMatchObject({ run: "run_pr9", status: "failed", reason: "output_failed", outputs: [{ kind: "github.pull_request", status: "failed" }, {}] });
   const error = String((posted.record.outputs as Array<{ error?: string }>)[0]!.error);
-  expect(error).toContain("refs/heads/caveman/fix-answers/acme-widgets-9-cloud refused: ");
-  expect(error).toContain("may only fast-forward it; push to a new caveman/ branch instead");
+  expect(error).toContain("refs/heads/ferryman/fix-answers/acme-widgets-9-cloud refused: ");
+  expect(error).toContain("may only fast-forward it; push to a new ferryman/ branch instead");
   expect(cloud.state.automations.pullRequests.filter((p) => p.session_id === "sesn_pr9")).toEqual([]);
-  expect(refOf("caveman/fix-answers/acme-widgets-9")).toBe(someones);
-  expect(refOf("caveman/fix-answers/acme-widgets-9-cloud")).toBe(someonesCloud);
+  expect(refOf("ferryman/fix-answers/acme-widgets-9")).toBe(someones);
+  expect(refOf("ferryman/fix-answers/acme-widgets-9-cloud")).toBe(someonesCloud);
 }, 120_000);

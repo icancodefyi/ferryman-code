@@ -60,8 +60,8 @@ if (process.env.FIXTURE_CHILD) {
 }
 
 const engine = {
-  id: "caveman",
-  label: "Caveman (fixture)",
+  id: "ferryman",
+  label: "Ferryman (fixture)",
   capabilities: {
     structured: true, fork: false, steer: false, interrupt: false, tool_hooks: false,
     resume_across_machines: false, approvals: false, plans: false, subagents: false, images: false, mcp: false,
@@ -71,8 +71,8 @@ const engine = {
 };
 
 // Auth as the contract has it: `Authorization: Bearer` (Node) or the
-// `base64url.bearer.<token>` subprotocol beside caveman.session.v1 (browsers).
-const SUBPROTOCOL = "caveman.session.v1";
+// `base64url.bearer.<token>` subprotocol beside ferryman.session.v1 (browsers).
+const SUBPROTOCOL = "ferryman.session.v1";
 const BEARER = "base64url.bearer.";
 const bearerOf = (req) => {
   const header = req.headers.authorization;

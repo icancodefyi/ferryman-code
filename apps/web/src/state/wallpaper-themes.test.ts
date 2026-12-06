@@ -19,7 +19,7 @@ describe("wallpaper themes", () => {
     expect(WALLPAPER_CREDIT.author).toBe("Ahmed Hassan");
     expect(WALLPAPER_CREDIT.licenseUrl).toBe("https://creativecommons.org/licenses/by/4.0/");
     for (const art of WALLPAPERS) {
-      expect(art.image).toMatch(/^https:\/\/download\.caveman\.so\/code\/wallpapers\/v1\//);
+      expect(art.image).toMatch(/^https:\/\/download\.ferryman\.so\/code\/wallpapers\/v1\//);
       expect(art.credit.author).toBeTruthy();
       expect(art.credit.licenseUrl).toMatch(/^https:\/\//);
       for (const url of [
@@ -126,8 +126,8 @@ describe("theme gallery", () => {
   });
 
   it("can advance through every shelf theme without selection-dependent reordering", () => {
-    const expected = featuredThemes(themes, "caveman").map((theme) => theme.id);
-    let selected = "caveman";
+    const expected = featuredThemes(themes, "ferryman").map((theme) => theme.id);
+    let selected = "ferryman";
     const visited = [];
     for (let step = 0; step < expected.length; step++) {
       const shelf = featuredThemes(themes, selected).map((theme) => theme.id);
@@ -139,7 +139,7 @@ describe("theme gallery", () => {
   });
 
   it("keeps any active theme visible in the small shelf without duplicates", () => {
-    for (const selected of ["nord", "custom:mine", "super-visuals-ember-doorway", "caveman"]) {
+    for (const selected of ["nord", "custom:mine", "super-visuals-ember-doorway", "ferryman"]) {
       const featured = featuredThemes(themes, selected);
       expect(featured).toHaveLength(6);
       expect(featured.some((theme) => theme.id === selected)).toBe(true);

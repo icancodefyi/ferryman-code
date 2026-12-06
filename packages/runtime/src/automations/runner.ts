@@ -153,17 +153,17 @@ export interface RunnerDeps {
   readonly sharedWithTools?: boolean;
   /** Who the run's commits are by where git has no identity (a Cloud computer, no person's git config); absent: git's. */
   readonly commitIdentity?: CommitIdentity;
-  /** Where runs happen, for the run record: This Mac, or a Caveman Cloud computer. */
+  /** Where runs happen, for the run record: This Mac, or a Ferryman Cloud computer. */
   readonly environment?: "this-mac" | "cloud";
   /**
-   * Caveman Cloud posts slack.message, linear.comment and jira.comment for a run (POST /code/runtime/outputs).
-   * Absent (This Mac): a dry run shows them, and applying one says only Caveman Cloud posts it.
+   * Ferryman Cloud posts slack.message, linear.comment and jira.comment for a run (POST /code/runtime/outputs).
+   * Absent (This Mac): a dry run shows them, and applying one says only Ferryman Cloud posts it.
    */
   readonly post?: (input: CloudOutputPost) => Effect.Effect<{ readonly url?: string; readonly remoteId?: string }, OutputError>;
   /** Every journalled transition, after it is written: the Cloud host's step events, approvals and run record. */
   readonly observe?: (row: RunRow, event: RunEvent, state: RunState) => Effect.Effect<void>;
   /**
-   * Caveman Cloud writes to GitHub for a hosted run (CORRECTNESS C1): the branch goes through Cloud's git proxy, the
+   * Ferryman Cloud writes to GitHub for a hosted run (CORRECTNESS C1): the branch goes through Cloud's git proxy, the
    * pull request and the comment through Cloud's runtime routes, as the repository's App. Absent: the GitHub sign-in.
    */
   readonly cloudGitHub?: CloudGitHub;
@@ -224,7 +224,7 @@ export const agentAutomationIdOf = (projectId: string, agent: string): string =>
 /** A file automation's scope from its id (`file:<project>:<scope>:<name>`; project ids have colons of their own). */
 export const scopeOfId = (automationId: string): string | undefined => (automationId.startsWith("file:") ? automationId.split(":").at(-2) : undefined);
 
-/** The branch a run's full steps write: a Me automation's under caveman/local/, an agent run's its own (§6.1, A14, B6). */
+/** The branch a run's full steps write: a Me automation's under ferryman/local/, an agent run's its own (§6.1, A14, B6). */
 export const branchOf = (row: Pick<RunRow, "automation" | "automationId" | "subject" | "runId">): string =>
   runBranch({
     automation: row.automation,
@@ -271,7 +271,7 @@ const pick = (value: unknown, ...keys: string[]): string | undefined => {
 
 /**
  * Where a Cloud output goes, from the trigger that fired the run (its payload is data, read only for these ids): a
- * Slack reply in the thread that mentioned @caveman (or the output's channel), a comment on the Linear or Jira issue.
+ * Slack reply in the thread that mentioned @ferryman (or the output's channel), a comment on the Linear or Jira issue.
  */
 export function cloudOutputTarget(kind: CloudOutputPost["kind"], trigger: TriggerEvent, channel: string | undefined): string | undefined {
   const p = trigger.payload;
@@ -343,7 +343,7 @@ export function shareWithTools(dir: string): void {
 }
 
 /** Who a Cloud computer's run commits as (the archive commits' author in handlers.ts). */
-export const CLOUD_COMMIT_IDENTITY: CommitIdentity = { name: "Caveman Code", email: "code@caveman.so" };
+export const CLOUD_COMMIT_IDENTITY: CommitIdentity = { name: "Ferryman Code", email: "code@caveman.so" };
 
 const flightKey = (step: string, n: number) => `${step}.${n}`;
 
@@ -512,7 +512,7 @@ export const makeRunner = (deps: RunnerDeps) =>
       Effect.gen(function* () {
         const pr = prOf(run.row.trigger);
         if (pr !== undefined) {
-          const ref = `refs/caveman/pr/${pr.number}`;
+          const ref = `refs/ferryman/pr/${pr.number}`;
           const fetched = yield* rootGit(root, ["fetch", "--quiet", "--no-tags", "origin", `+refs/pull/${pr.number}/head:${ref}`]);
           if (fetched.code !== 0) {
             return yield* new StepError({ reason: "agent_error", message: `Pull request #${pr.number}'s head could not be fetched from origin: ${(fetched.stderr || fetched.stdout).trim().slice(0, 300)}` });
@@ -1222,7 +1222,7 @@ export const makeRunner = (deps: RunnerDeps) =>
         });
       });
 
-    /** A Slack message or a Linear or Jira comment: Caveman Cloud posts it; This Mac shows what would go. */
+    /** A Slack message or a Linear or Jira comment: Ferryman Cloud posts it; This Mac shows what would go. */
     const cloudOutput = (run: Live, output: RunState["outputs"][number], mode: "apply" | "preview") =>
       Effect.gen(function* () {
         const kind = output.kind as CloudOutputPost["kind"];
@@ -1232,7 +1232,7 @@ export const makeRunner = (deps: RunnerDeps) =>
         if (mode === "preview") return { preview: `Cloud would post this as ${kind}${where}:\n\n${body}` };
         const post = host.post;
         if (post === undefined) {
-          return yield* new OutputError({ message: `Only Cloud posts ${kind}; set host: cloud and send the automation there with caveman-runtime apply.`, retryable: false });
+          return yield* new OutputError({ message: `Only Cloud posts ${kind}; set host: cloud and send the automation there with ferryman-runtime apply.`, retryable: false });
         }
         if (target === undefined) {
           return yield* new OutputError({ message: `Nothing to post ${kind} on: the trigger that fired this run names no ${kind === "slack.message" ? "Slack thread (give the output a channel)" : "issue"}.`, retryable: false, kind: "no_changes" });
@@ -1260,7 +1260,7 @@ export const makeRunner = (deps: RunnerDeps) =>
             }
             const cloudGitHub = host.cloudGitHub;
             if (cloudGitHub !== undefined) {
-              // Caveman Cloud comments as the repository's App, where the run's subject (or its event's commit) is.
+              // Ferryman Cloud comments as the repository's App, where the run's subject (or its event's commit) is.
               const place = commentPlace(run.row.subject, run.row.trigger.payload);
               if (place === undefined) return yield* new OutputError({ message: "This run's trigger has no issue, pull request or commit to comment on.", retryable: false, kind: "no_changes" });
               const marker = commentMarker(run.row.automation, run.row.subject);
@@ -1307,7 +1307,7 @@ export const makeRunner = (deps: RunnerDeps) =>
       Effect.gen(function* () {
         const { step } = output;
         const said = yield* Deferred.await(chiefSet).pipe(Effect.timeoutOption("2 minutes"));
-        if (Option.isNone(said)) return yield* new OutputError({ message: "Caveman Code's session server did not start, so no Chief heard this run.", retryable: false });
+        if (Option.isNone(said)) return yield* new OutputError({ message: "Ferryman Code's session server did not start, so no Chief heard this run.", retryable: false });
         const sink = said.value;
         if (sink === undefined) return yield* new OutputError({ message: "No Chief takes routine reports on this computer.", retryable: false, kind: "no_changes" });
         const state = stepState(run, step);
@@ -1640,7 +1640,7 @@ export const makeRunner = (deps: RunnerDeps) =>
     /**
      * K2: a finished run's worktree goes after WORKTREE_KEEP_MS, or sooner while its project holds more than
      * KEEP_WORKTREES, never while its dry-run outputs wait to be applied (and it is younger than that). Its local
-     * caveman/* branch goes with it when nothing pushed it and no other run uses it.
+     * ferryman/* branch goes with it when nothing pushed it and no other run uses it.
      */
     const cleanup: Effect.Effect<void> = Effect.gen(function* () {
       const rows = yield* journal.withWorktrees;
@@ -1833,7 +1833,7 @@ export const makeRunner = (deps: RunnerDeps) =>
     });
   });
 
-/** The runner on the runtime: steps as threads in Caveman Code projects, git through the runtime's driver. */
+/** The runner on the runtime: steps as threads in Ferryman Code projects, git through the runtime's driver. */
 export const layer = Layer.effect(
   AutomationRunner,
   Effect.gen(function* () {
@@ -1852,7 +1852,7 @@ export const layer = Layer.effect(
         ? Effect.succeed(current)
         : Deferred.await(ready).pipe(
             Effect.timeoutOption("2 minutes"),
-            Effect.flatMap(Option.match({ onNone: () => Effect.fail(new StepError({ reason: "engine_unavailable", message: "Caveman Code's session server did not start." })), onSome: Effect.succeed })),
+            Effect.flatMap(Option.match({ onNone: () => Effect.fail(new StepError({ reason: "engine_unavailable", message: "Ferryman Code's session server did not start." })), onSome: Effect.succeed })),
           ),
     );
     const engine = makeThreadEngine({
@@ -1876,7 +1876,7 @@ export const layer = Layer.effect(
         ),
       worktreesDir: path.join(config.worktreesDir, "automations"),
       sharedWithTools: toolsSocket() !== undefined,
-      // A Cloud computer's git has no person's identity: a run's commits are Caveman Code's (its pushes go as the App).
+      // A Cloud computer's git has no person's identity: a run's commits are Ferryman Code's (its pushes go as the App).
       ...(toolsSocket() !== undefined ? { commitIdentity: CLOUD_COMMIT_IDENTITY } : {}),
       coAuthor: sql<{ value: string }>`SELECT value FROM caveman_sp_kv WHERE key = 'settings'`.pipe(
         Effect.map((rows) => coAuthorOn(rows[0]?.value)),

@@ -222,7 +222,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
   const worksIn = sourcesFor(ticked, runsOn === "cloud");
   // The task as several chats (runs).
   const [count, setRuns] = useState(1);
-  // Relay: where the chat works, asked on every new chat: a separate copy on its own branch, or the project's folder.
+  // Ferryman: where the chat works, asked on every new chat: a separate copy on its own branch, or the project's folder.
   const [inFolder, setInFolder] = useState(() => {
     try {
       return localStorage.getItem(IN_FOLDER_KEY) === "1";
@@ -278,7 +278,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
       live,
       plan: webChat.plan,
       locks: {
-        caveman: nowhere ?? (webChat.free ? { title: "Caveman's models come with a plan.", action: { label: "Unlock", run: () => webChat.unlock.onOpenChange(true) } } : undefined),
+        ferryman: nowhere ?? (webChat.free ? { title: "Ferryman's models come with a plan.", action: { label: "Unlock", run: () => webChat.unlock.onOpenChange(true) } } : undefined),
         "claude-agent": nowhere ?? plans("claude-agent"),
         codex: nowhere ?? plans("codex"),
       },
@@ -381,7 +381,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
         const picked = { ...(model ? { model } : {}), ...(webChat.effort ? { effort: webChat.effort } : {}) };
         // Claude Agent and Codex start from Cloud's queue only once a plan or key of theirs works on every Cloud
         // computer: until then the start waits in this tab, which keeps the message in the chat's box for the sign-in.
-        const connected = webChat.agent === "caveman" || (need === null && cloudAgent?.auth.everywhere !== undefined);
+        const connected = webChat.agent === "ferryman" || (need === null && cloudAgent?.auth.everywhere !== undefined);
         const first = dock(text, attachments, model ?? undefined);
         let opened: string;
         try {
@@ -404,7 +404,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
       const there = webChat.macs.find((m) => `mac:${m.id}` === webChat.where);
       if (!client || chosenRuntime(localStorage)?.id !== there?.id) throw new Error(`Can't reach ${there?.name ?? "your Mac"} yet. Try again.`);
     }
-    if (!client) throw new Error("Can't reach Relay. Try again.");
+    if (!client) throw new Error("Can't reach Ferryman. Try again.");
     if (!project) throw new Error("Add a project to start a chat in.");
     if (!engine) throw new Error(NO_ENGINE);
     if (runsOn === "cloud") {
@@ -415,7 +415,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
       const chosen = cloudStartOptions(options);
       // Cloud holds the start of a chat whose agent runs on any Cloud computer now; one that must be connected first
       // carries on in the Cloud-hosted client, where it is.
-      const runsAnywhere = engine.id === "caveman" || (need === null && cloudAgent?.auth.everywhere !== undefined);
+      const runsAnywhere = engine.id === "ferryman" || (need === null && cloudAgent?.auth.everywhere !== undefined);
       navigate("/cloud/start", {
         state: {
           project_id: project.id,
@@ -650,10 +650,10 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
           running
           {...(engine ? { engine: engine.id } : {})}
           engineLabel={engine?.label ?? ""}
-          engineIsCaveman={engine?.id === "caveman"}
+          engineIsFerryman={engine?.id === "ferryman"}
           model={sent.model}
           onAnswer={() => undefined}
-          cavemanVersion={null}
+          ferrymanVersion={null}
         />
       </div>
     </Conversation>
@@ -728,7 +728,7 @@ function macRepo(project: Project, theirs: ReadonlyArray<Project> | null): Param
 const IN_FOLDER_KEY = "relay.newchat.inFolder";
 
 /**
- * Relay: where a new chat works. "Separate copy": a worktree on a branch of its own, so chats run side by side and
+ * Ferryman: where a new chat works. "Separate copy": a worktree on a branch of its own, so chats run side by side and
  * the folder stays as it is until the work is merged. "My folder": the agent edits the project's folder directly.
  */
 function WorkInPicker({ inFolder, onChange }: { inFolder: boolean; onChange: (inFolder: boolean) => void }) {

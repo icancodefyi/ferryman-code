@@ -1,4 +1,4 @@
-// One address for "connect GitHub in Caveman Cloud": the state's constant, which Review's Connect GitHub opens when
+// One address for "connect GitHub in Ferryman Cloud": the state's constant, which Review's Connect GitHub opens when
 // Cloud names no address of its own, and which the new chat's repo menu links to. source.ts keeps no copy of it.
 import { afterEach, expect, test, vi } from "vitest";
 import { GITHUB_CONNECT_PATH } from "../../state/cloud.ts";

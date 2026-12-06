@@ -330,7 +330,7 @@ export type TurnStartedPayload = typeof TurnStartedPayload.Type;
  * means every included count is valid, but the full turn total is not known.
  */
 const TurnTokenUsageCommonFields = {
-  /** `turn`: the counts (and price) include every subagent the turn ran (the Caveman engine). */
+  /** `turn`: the counts (and price) include every subagent the turn ran (the Ferryman engine). */
   usageScope: Schema.Literals(["main_agent", "turn"]),
   cachedInputTokens: Schema.optional(NonNegativeInt),
   cacheCreationTokens: Schema.optional(NonNegativeInt),
@@ -339,15 +339,15 @@ const TurnTokenUsageCommonFields = {
   hasSubagents: Schema.Boolean,
   /** Public-catalog list price of every call counted here, set only when the engine priced each one. */
   listPriceUsd: Schema.optional(Schema.Number.check(Schema.isGreaterThanOrEqualTo(0))),
-  /** `plan`: the engine knows every call ran on a subscription (the Caveman engine on a sign-in or a plan's key). */
+  /** `plan`: the engine knows every call ran on a subscription (the Ferryman engine on a sign-in or a plan's key). */
   billing: Schema.optional(Schema.Literal("plan")),
   /** The model the turn's last call ran on, when the engine resolved it (Auto names no model of its own). */
   model: Schema.optional(TrimmedNonEmptyStringSchema),
   /** Web searches the turn ran, when the engine counts them. Their price is already in the engine's own cost. */
   webSearches: Schema.optional(NonNegativeInt),
   /**
-   * The Caveman engine's lever mode for the turn: `local` when compression, Keep and cave_retrieve ran on the bundled
-   * caveman-engine, `off` when they could not (optimization off, or no engine binary). A turn's numbers are only
+   * The Ferryman engine's lever mode for the turn: `local` when compression, Keep and cave_retrieve ran on the bundled
+   * ferryman-engine, `off` when they could not (optimization off, or no engine binary). A turn's numbers are only
    * comparable within one mode.
    */
   cave: Schema.optional(Schema.Literals(["local", "off"])),

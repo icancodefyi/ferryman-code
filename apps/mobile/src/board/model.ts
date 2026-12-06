@@ -8,8 +8,8 @@ import type { CastCharacter, SkinTone } from "@ferryman/ui/mascot/poses";
 import type { BoardAction } from "../store/board";
 import type { Access } from "../shell/composer/menus";
 
-/** The harnesses the board runs chats on: Caveman, the two first-class connectors, then registry engines. */
-export type Engine = "caveman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
+/** The harnesses the board runs chats on: Ferryman, the two first-class connectors, then registry engines. */
+export type Engine = "ferryman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
 /** An effort level, as the engines name them (the catalog's Level); each model offers some of them. */
 export type Effort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "ultracode";
 
@@ -252,9 +252,9 @@ export interface Chief {
 
 /** The Chiefs every board starts with. */
 const SEEDED: readonly Chief[] = [
-  { id: "home", name: "Chief", character: "caveman", tone: "medium-light", projects: null },
+  { id: "home", name: "Chief", character: "ferryman", tone: "medium-light", projects: null },
   { id: "oona", name: "Oona", character: "cavewoman", tone: "medium", projects: ["marketing"] },
-  { id: "grug", name: "Grug", character: "elder", tone: "medium-dark", projects: ["Caveman Cloud"] },
+  { id: "grug", name: "Grug", character: "elder", tone: "medium-dark", projects: ["Ferryman Cloud"] },
 ];
 const ALL: Chief[] = [...SEEDED];
 
@@ -297,9 +297,9 @@ export interface Toast {
   chat?: string;
 }
 
-export const ENGINE_NAME: Record<Engine, string> = { caveman: "Caveman", claude: "Claude Agent", codex: "Codex", cursor: "Cursor", opencode: "OpenCode", grok: "Grok" };
+export const ENGINE_NAME: Record<Engine, string> = { ferryman: "Ferryman", claude: "Claude Agent", codex: "Codex", cursor: "Cursor", opencode: "OpenCode", grok: "Grok" };
 
-export const PROJECTS = ["caveman-code", "Caveman Cloud", "marketing", "caveman-agent-sdk"] as const;
+export const PROJECTS = ["ferryman-code", "Ferryman Cloud", "marketing", "ferryman-agent-sdk"] as const;
 
 /**
  * A computer chats run on: a Mac with the runtime (this one or another of yours) or a Cloud computer (Session
@@ -338,15 +338,15 @@ export const DEVICES: readonly Device[] = ALL_DEVICES;
 
 /**
  * Where a new chat can start on a board that is a computer's own, when that is not every computer: the person's Macs
- * and one Cloud (`CLOUD`), never a list of machines, since which Cloud computer a chat gets is Caveman's choice.
+ * and one Cloud (`CLOUD`), never a list of machines, since which Cloud computer a chat gets is Ferryman's choice.
  */
 let starts: readonly Device[] | null = null;
 
-/** Cloud as a place to start a chat: Caveman picks the project's Cloud computer, or makes one. */
+/** Cloud as a place to start a chat: Ferryman picks the project's Cloud computer, or makes one. */
 export const CLOUD: Device = { id: "live:cloud", name: "Cloud", kind: "cloud", status: "online", lastSeen: 0, about: "" };
 
 /**
- * The person's real computers take the scripted ones' place (live/link.ts, from Caveman Cloud's list); null puts the
+ * The person's real computers take the scripted ones' place (live/link.ts, from Ferryman Cloud's list); null puts the
  * scripted ones back. `startOn`: where a new chat can start, when not on each of them.
  */
 export function adoptDevices(real: readonly Device[] | null, startOn: readonly Device[] | null = null) {
@@ -357,7 +357,7 @@ export function adoptDevices(real: readonly Device[] | null, startOn: readonly D
 /** The computers a new chat can start on. */
 export const startDevices = (): readonly Device[] => starts ?? DEVICES;
 
-// With no computer listed (a person's own board before Caveman's list is read, or with none of theirs yet) an id
+// With no computer listed (a person's own board before Ferryman's list is read, or with none of theirs yet) an id
 // stands for Cloud: the one place there always is.
 export const deviceById = (id: string): Device => DEVICES.find((d) => d.id === id) ?? starts?.find((d) => d.id === id) ?? DEVICES[0] ?? CLOUD;
 

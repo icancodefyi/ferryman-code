@@ -203,7 +203,7 @@ function WhoGetsIt({ plugin, onInstalled }: { plugin: PluginSummary; onInstalled
             onSelect={() => setShared(true)}
             disabled={!account.admin}
             title="One shared account"
-            line={!account.signedIn ? "Needs a Caveman sign-in" : !account.admin ? "Only an admin can connect a shared account" : sharedLine(where, displayName(plugin))}
+            line={!account.signedIn ? "Needs a Ferryman sign-in" : !account.admin ? "Only an admin can connect a shared account" : sharedLine(where, displayName(plugin))}
           />
         </fieldset>
       ) : null}
@@ -303,10 +303,10 @@ function Setup({ plugin, targets, where, onDone }: { plugin: PluginSummary; targ
 }
 
 /**
- * One service to sign in to, drawn as the connection it makes: Caveman on one side, the service on the
+ * One service to sign in to, drawn as the connection it makes: Ferryman on one side, the service on the
  * other, and between them the mark (ConnectMark) on a wire. Connect opens the service's page; while the
- * browser is open the wire carries dashes in, the plus blinks and the caveman thinks; once plugin.read says
- * connected the plus flips into the check, the wire goes solid green and the caveman raises his club. Every state says in words
+ * browser is open the wire carries dashes in, the plus blinks and the ferryman thinks; once plugin.read says
+ * connected the plus flips into the check, the wire goes solid green and the ferryman raises his club. Every state says in words
  * what it is (the caption is a polite live region); the pictures only repeat it.
  */
 export function SignInStep({ plugin, target, where, step, next, onNext }: { plugin: PluginSummary; target: ConnectTarget; where: string; step: string | null; next: string | undefined; onNext: () => void }) {
@@ -338,7 +338,7 @@ export function SignInStep({ plugin, target, where, step, next, onNext }: { plug
           {phase === "connected" ? `Every engine can use ${displayName(plugin)} now.` : (unavailable ?? (target.shared ? sharedLine(where, service) : `Sign in to ${service} so every engine can use ${displayName(plugin)}.`))}
         </DialogDescription>
       </DialogHeader>
-      <div className="caveman-night relative flex h-[132px] flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border text-white">
+      <div className="ferryman-night relative flex h-[132px] flex-col items-center justify-center gap-4 overflow-hidden rounded-xl border border-border text-white">
         <div aria-hidden className="flex items-center gap-3">
           <Mascot cut="bust" scale={3} pose={phase === "connected" ? "done" : phase === "failed" ? "error" : mark === "waiting" ? "thinking" : "idle"} animate={phase !== "idle"} />
           <Wire side="start" mark={mark} land={land} />

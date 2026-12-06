@@ -1,13 +1,13 @@
 // Settings > Models & keys > Web search over the Session Protocol: a key is checked, kept sealed and shown only by
 // its tail; one the provider refuses is key_refused and not stored; a limited provider keeps the key with a note;
-// clear forgets it. `credits` follows the Caveman credits key. No key ever comes back or lands in the journal. The
+// clear forgets it. `credits` follows the Ferryman credits key. No key ever comes back or lands in the journal. The
 // keys are the runtime's owner's, as its other secrets are: another person's device reaches none of web.keys.*.
 import * as fs from "node:fs";
 
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { setCavemanKey } from "@ferryman/provider-caveman/server";
+import { setFerrymanKey } from "@ferryman/provider-ferryman/server";
 import { connect } from "@ferryman/session-protocol";
 import { NodeServices } from "@effect/platform-node";
 import * as Effect from "effect/Effect";
@@ -77,7 +77,7 @@ describe("web search keys over the Session Protocol", () => {
     expect(limited.note).toBe("Saved. Exa is rate limiting it right now: 429: slow down");
     expect(limited.providers[2]).toEqual({ id: "exa", configured: true, hint: "...0000" });
 
-    await Effect.runPromise(setCavemanKey(ProviderInstanceId.make("caveman"), "caveman", "cave_live_credits_key_0123").pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
+    await Effect.runPromise(setFerrymanKey(ProviderInstanceId.make("ferryman"), "ferryman", "cave_live_credits_key_0123").pipe(Effect.provideService(ProviderHost.ProviderHost, host)));
     expect((await client.call("web.keys.status", {})).credits).toBe(true);
 
     expect((await client.call("web.keys.clear", { request_id: "wk4", provider: "brave" })).providers[0]).toEqual({ id: "brave", configured: false });

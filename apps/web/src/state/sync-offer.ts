@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from "react";
 import type { WorkspaceView } from "./model.ts";
 
-const KEY = "caveman.syncOffer";
+const KEY = "ferryman.syncOffer";
 
 /** Chats that make someone settled: the third. */
 export const SETTLED_CHATS = 3;
@@ -62,7 +62,7 @@ export interface SyncOfferInput {
   /** This launch is the one that first saw this device: never offered in it. */
   readonly firstSession: boolean;
   readonly today: string;
-  /** cloud.status `sync`: what this Mac's Caveman says about sync. */
+  /** cloud.status `sync`: what this Mac's Ferryman says about sync. */
   readonly sync:
     | { readonly available: boolean; readonly on: boolean; readonly ask?: boolean | undefined }
     | null

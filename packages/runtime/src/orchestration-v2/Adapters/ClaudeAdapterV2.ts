@@ -172,7 +172,7 @@ import {
   claudeRouterEnv,
   claudeSettingsFilesEnv,
   isRouterModel,
-} from "../../router/cavemanRouter.ts";
+} from "../../router/ferrymanRouter.ts";
 import { followedLogins } from "../../cloudLink/engineLogins.ts";
 import { appProxyUrl } from "../../router/proxyLauncher.ts";
 import { CHIEF_MCP_SERVER, chiefMcpServer, chiefQueryKey, chiefQueryOptions } from "./claudeChief.ts";
@@ -204,7 +204,7 @@ import {
 } from "../../provider/claudeUsageLimits.ts";
 import type { ManagedServerProvider } from "@ferryman/engine-core/server/snapshot";
 import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
-import { CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import {
   mcpToolPresentation,
@@ -439,7 +439,7 @@ export function spawnClaudeProcessGroup(
 ): ClaudeSpawnedProcess {
   const child = NodeChildProcess.spawn(
     "/bin/sh",
-    ["-c", CLAUDE_GROUP_WATCH_SCRIPT, "caveman-claude", options.command, ...options.args],
+    ["-c", CLAUDE_GROUP_WATCH_SCRIPT, "ferryman-claude", options.command, ...options.args],
     {
       cwd: options.cwd,
       env: options.env,
@@ -541,7 +541,7 @@ export const ClaudeProviderCapabilitiesV2 = {
   planning: {
     emitsPlanUpdated: true,
     emitsTodoList: true,
-    // Claude proposes plans only through ExitPlanMode, which Caveman Code always disallows.
+    // Claude proposes plans only through ExitPlanMode, which Ferryman Code always disallows.
     emitsProposedPlan: false,
     supportsStructuredQuestions: true,
     planDeltasHaveItemIds: false,
@@ -1513,7 +1513,7 @@ type ClaudeFlagSettings = Parameters<ClaudeQuery["applyFlagSettings"]>[0];
  * Thinking is a launch flag (`--thinking`), so only a new process can change
  * it. Clearing an explicit effort also needs one: the live reset goes to the
  * model default, while a new process reads the user's settings files. Auto
- * runs through the Caveman proxy, a launch setting too.
+ * runs through the Ferryman proxy, a launch setting too.
  */
 function canApplyClaudeSelectionLive(
   live: CompiledClaudeModelSelection,
@@ -1540,7 +1540,7 @@ function claudeLiveSelectionFlagSettings(
   };
 }
 
-/** No plan mode in Caveman Code (README.md): grill mode replaces it, so Claude's own plan tools stay off. */
+/** No plan mode in Ferryman Code (README.md): grill mode replaces it, so Claude's own plan tools stay off. */
 const CLAUDE_PLAN_MODE_TOOLS = ["EnterPlanMode", "ExitPlanMode"] as const;
 
 // Claude Code defers MCP tools behind ToolSearch, so the agent only finds
@@ -1625,7 +1625,7 @@ export function makeClaudeQueryOptions(input: {
   readonly promptSuggestions?: boolean;
   readonly sdkSettings?: string | ClaudeSdkSettings;
   readonly environment?: NodeJS.ProcessEnv;
-  /** On Auto, the chat the Caveman proxy keys its routes to (`x-cave-session`): its thread id. */
+  /** On Auto, the chat the Ferryman proxy keys its routes to (`x-cave-session`): its thread id. */
   readonly routerSession?: string;
   /** On Auto, the `env` of the settings files the CLI will load (claudeSettingsFilesEnv). */
   readonly settingsFilesEnv?: Readonly<Record<string, string>>;
@@ -1711,12 +1711,12 @@ export function makeClaudeQueryOptions(input: {
           ...windowQuerySettings,
           env: { ...windowQuerySettings?.env, ENABLE_TOOL_SEARCH: input.toolSearchOverride },
         } as ClaudeSdkSettings);
-  // Auto runs Claude Code through the app's caveman-proxy, set in flag settings so
+  // Auto runs Claude Code through the app's ferryman-proxy, set in flag settings so
   // a base URL in the user's settings files cannot take it elsewhere. Never
   // while Claude Code is set up for another endpoint or a cloud lane: what it
   // sends there would go to the proxy. With the proxy down (or Claude Code set
   // up elsewhere) an Auto turn runs direct on the account's default model
-  // (Claude Code's `default` alias), never `caveman-auto`, which only the proxy knows.
+  // (Claude Code's `default` alias), never `ferryman-auto`, which only the proxy knows.
   // Flag settings' env (--settings, a Space's) beats the files', so an endpoint set there counts too.
   const flagSettingsEnv =
     typeof querySettings === "object" && querySettings !== null && querySettings.env !== undefined
@@ -1746,7 +1746,7 @@ export function makeClaudeQueryOptions(input: {
         } as ClaudeSdkSettings);
   const options: ClaudeAgentSdkQueryOptions = {
     model: auto || cloudAuto ? CLAUDE_ROUTER_MODEL : isRouterModel(compiledSelection.apiModelId) ? CLAUDE_CODE_DEFAULT_MODEL : compiledSelection.apiModelId,
-    // Caveman Code names chats; a supplied title skips Claude's redundant naming request.
+    // Ferryman Code names chats; a supplied title skips Claude's redundant naming request.
     ...(input.title === undefined ? {} : { title: input.title }),
     tools: claudeAgentSdkQueryToolsForSdk(selectedTools),
     permissionMode:
@@ -1805,9 +1805,9 @@ export function makeClaudeQueryOptions(input: {
       append: [
         buildRuntimeInstructions({ harness: "Claude Code" }) +
           // Only the runtime's own server carries these tools; Space servers don't.
-          (input.mcpServers?.["caveman-code"] === undefined
+          (input.mcpServers?.["ferryman-code"] === undefined
             ? ""
-            : CAVEMAN_CODE_ORCHESTRATION_INSTRUCTIONS + CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS),
+            : FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS + CLAUDE_BACKGROUND_WAIT_INSTRUCTIONS),
         ...(input.appendSystemPrompt === undefined ? [] : [input.appendSystemPrompt]),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
@@ -1897,32 +1897,32 @@ const readClaudeLaunchArgSettings = Effect.fn("ClaudeAdapterV2.readLaunchArgSett
   },
 );
 
-export const CLAUDE_CAVEMAN_CODE_MCP_TOOL_WILDCARD = "mcp__caveman-code__*";
+export const CLAUDE_FERRYMAN_CODE_MCP_TOOL_WILDCARD = "mcp__ferryman-code__*";
 /** The desktop tool (Cloud computers): the wildcard pre-approves it, so a PreToolUse hook asks for its input actions. */
-export const CLAUDE_COMPUTER_TOOL = "mcp__caveman-code__computer";
+export const CLAUDE_COMPUTER_TOOL = "mcp__ferryman-code__computer";
 /** Its actions that only look; every other one is input to the desktop, asked like a command. */
 const CLAUDE_COMPUTER_LOOKS: ReadonlySet<unknown> = new Set(["screenshot", "cursor_position", "wait"]);
 
 // Must stay in sync with the Tool.Readonly annotations on OrchestratorToolkit;
 // ClaudeAdapterV2.test.ts cross-checks this list against the toolkit.
-export const CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
-  "mcp__caveman-code__orchestrator_capabilities",
-  "mcp__caveman-code__list_scheduled_tasks",
-  "mcp__caveman-code__thread_list",
-  "mcp__caveman-code__thread_wait",
-  "mcp__caveman-code__worktree_status",
-  "mcp__caveman-code__worktree_list",
-  "mcp__caveman-code__project_list",
-  "mcp__caveman-code__project_read",
-  "mcp__caveman-code__thread_search",
-  "mcp__caveman-code__memory_sql",
-  "mcp__caveman-code__preview_list",
-  "mcp__caveman-code__environment_read",
-  "mcp__caveman-code__html_preview",
-  "mcp__caveman-code__html_render",
-  "mcp__caveman-code__automation_check",
-  "mcp__caveman-code__automation_explain",
-  "mcp__caveman-code__automation_templates",
+export const CLAUDE_READ_ONLY_FERRYMAN_CODE_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
+  "mcp__ferryman-code__orchestrator_capabilities",
+  "mcp__ferryman-code__list_scheduled_tasks",
+  "mcp__ferryman-code__thread_list",
+  "mcp__ferryman-code__thread_wait",
+  "mcp__ferryman-code__worktree_status",
+  "mcp__ferryman-code__worktree_list",
+  "mcp__ferryman-code__project_list",
+  "mcp__ferryman-code__project_read",
+  "mcp__ferryman-code__thread_search",
+  "mcp__ferryman-code__memory_sql",
+  "mcp__ferryman-code__preview_list",
+  "mcp__ferryman-code__environment_read",
+  "mcp__ferryman-code__html_preview",
+  "mcp__ferryman-code__html_render",
+  "mcp__ferryman-code__automation_check",
+  "mcp__ferryman-code__automation_explain",
+  "mcp__ferryman-code__automation_templates",
 ];
 
 // Claude Code aborts an HTTP MCP call after 60 s ("The operation timed out.")
@@ -1930,10 +1930,10 @@ export const CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS: ReadonlyArray<stri
 // delegate_task mode=wait) legitimately block for up to an hour
 // (MAX_WAIT_TIMEOUT_MS in OrchestratorMcpService), so the budget sits just
 // above that and the server's own wait timeout is what ends a long call.
-export const CLAUDE_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
+export const CLAUDE_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
 
 // The SDK's `allowedTools` only pre-approves tool calls; availability is the
-// separate `tools` option. Attaching the caveman-code MCP server therefore always
+// separate `tools` option. Attaching the ferryman-code MCP server therefore always
 // pre-approves its tools (headless modes like `dontAsk` deny anything that is
 // not pre-approved), but read-only sandboxes pre-approve only the annotated
 // read-only orchestrator tools so a read-only session cannot silently spawn
@@ -1957,8 +1957,8 @@ export function claudeMcpQueryOverrides(input: {
     return input.allowedTools === undefined ? {} : { allowedTools: input.allowedTools };
   }
   const mcpAllowedTools = input.readOnlySandbox
-    ? CLAUDE_READ_ONLY_CAVEMAN_CODE_MCP_ALLOWED_TOOLS
-    : [CLAUDE_CAVEMAN_CODE_MCP_TOOL_WILDCARD];
+    ? CLAUDE_READ_ONLY_FERRYMAN_CODE_MCP_ALLOWED_TOOLS
+    : [CLAUDE_FERRYMAN_CODE_MCP_TOOL_WILDCARD];
   return {
     // The grill tools only ask the user and record the end, so they never wait on an approval.
     // An allow rule for a server that is not attached costs the model nothing.
@@ -1966,13 +1966,13 @@ export function claudeMcpQueryOverrides(input: {
       new Set([...(input.allowedTools ?? []), ...mcpAllowedTools, ...CLAUDE_GRILL_MCP_TOOLS, ...(input.clientRules ?? [])]),
     ),
     mcpServers: {
-      "caveman-code": {
+      "ferryman-code": {
         type: "http",
         url: session.endpoint,
         headers: {
           Authorization: session.authorizationHeader,
         },
-        timeout: CLAUDE_CAVEMAN_CODE_MCP_TOOL_TIMEOUT_MS,
+        timeout: CLAUDE_FERRYMAN_CODE_MCP_TOOL_TIMEOUT_MS,
       },
     },
   };
@@ -2280,7 +2280,7 @@ const getNativeConversationHeadId = Effect.fnUntraced(function* (
 });
 
 /**
- * Relay: the message to resume the session at, or undefined for its latest state. A saved head from before the session
+ * Ferryman: the message to resume the session at, or undefined for its latest state. A saved head from before the session
  * was compacted (in the Claude CLI or Desktop) cannot be resumed at and would fail the turn.
  */
 const resumableConversationHeadId = Effect.fnUntraced(function* (
@@ -4888,7 +4888,7 @@ function claudeTaskString(value: unknown, key: string): string | undefined {
 }
 
 // A Claude Code mod can hold a tool call until the user acts in its terminal
-// pane. Caveman Code cannot provide the requested pane interaction.
+// pane. Ferryman Code cannot provide the requested pane interaction.
 // Passive panes never request focus and keep working.
 function claudeFocusRequestedPanePlugin(message: SDKMessage): string | null {
   if (message.type !== "system" || claudeTaskField(message, "subtype") !== "ui_panes") return null;
@@ -5357,7 +5357,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           : withClient;
     // The CLI holds its first turn until each server connects or times out: a process opened now leaves out the
     // person's that timed out at an earlier start (StalledMcpServers). Only the person's own: a name the runtime's own
-    // server took over (caveman-code, the client's, grill mode's) is never theirs to leave out. Only what is sent: the key
+    // server took over (ferryman-code, the client's, grill mode's) is never theirs to leave out. Only what is sent: the key
     // keeps them, so a live CLI is never relaunched for it, and it keeps what it opened with (ClaudeLiveQueryContext.leftOut).
     const sent: Readonly<Record<string, McpServerConfig>> | undefined = liveMcpServers;
     const persons = Object.keys(extensions.mcpServers).filter((name) => sent?.[name] === extensions.mcpServers[name]);
@@ -9787,7 +9787,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
 
           const message = input.message;
           if (input.query.compressionRetrieveExpected && message.type === "system" && message.subtype === "init") {
-            const server = message.mcp_servers.find((server) => server.name === "caveman" && server.source === "dynamic");
+            const server = message.mcp_servers.find((server) => server.name === "ferryman" && server.source === "dynamic");
             const status = server?.status ?? "failed";
             if (liveQuery.compressionRetrieveStatus !== status) {
               const context = yield* Ref.get(activeTurn);
@@ -9802,9 +9802,9 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                   );
                   yield* Effect.logWarning("Compression off: retrieve unavailable", {
                     threadId: context.input.threadId,
-                    server: "caveman",
+                    server: "ferryman",
                     status,
-                    reason: Option.isSome(details) ? details.value?.find((entry) => entry.name === "caveman" && entry.source === "dynamic")?.error ?? "App retrieve server absent or unavailable" : "MCP status unavailable",
+                    reason: Option.isSome(details) ? details.value?.find((entry) => entry.name === "ferryman" && entry.source === "dynamic")?.error ?? "App retrieve server absent or unavailable" : "MCP status unavailable",
                   });
                 }
                 yield* emitProviderEvent({
@@ -10040,7 +10040,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               failure: makeProviderFailure({
                 class: "provider_error",
                 code: "claude_mod_ui_unsupported",
-                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which Caveman Code cannot show. Disable the mod for sessions run from Caveman Code, or run the task in the Claude Code terminal.`,
+                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which Ferryman Code cannot show. Disable the mod for sessions run from Ferryman Code, or run the task in the Claude Code terminal.`,
               }),
             });
             // Closing ends the CLI process and abandons the held tool call
@@ -11775,7 +11775,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
         };
 
         // The desktop's clicks, keys and typing are commands: in the modes that ask before a command, this asks
-        // through the same card (canUseTool), as the caveman-code allow rule would otherwise run them unasked.
+        // through the same card (canUseTool), as the ferryman-code allow rule would otherwise run them unasked.
         const computerHook: HookCallback = async (hookInput, toolUseID, { signal }) => {
           if (hookInput.hook_event_name !== "PreToolUse") return {};
           const toolInput = (hookInput.tool_input ?? {}) as Record<string, unknown>;
@@ -12150,7 +12150,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 );
             }
             // A deferred relaunch attaches the new config's MCP servers live (a
-            // rotated caveman-code credential); its allow rules wait for the relaunch.
+            // rotated ferryman-code credential); its allow rules wait for the relaunch.
             const mcpServersFor = deferRelaunch ? queryPolicyKey : undefined;
             if (
               (existing.grill !== grill || existing.deferredQueryPolicyKey !== mcpServersFor) &&

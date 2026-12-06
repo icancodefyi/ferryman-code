@@ -118,7 +118,7 @@ test("opening and closing the popover without an answer writes nothing and leave
     expect(body()).toContain(TITLE);
     await visit.unmount();
     resetCloudOffer();
-    expect(localStorage.getItem("caveman.cloudOffer")).toBeNull();
+    expect(localStorage.getItem("ferryman.cloudOffer")).toBeNull();
   }
 });
 
@@ -126,7 +126,7 @@ test("Yes in the popover starts the approval and ends the offer", async () => {
   await open({ cloudStart: true });
   await click(buttons(document.body, "Yes")[0]);
   expect(body()).toContain("Approve it in your browser");
-  expect(JSON.parse(localStorage.getItem("caveman.cloudOffer")!)).toMatchObject({ answer: "yes" });
+  expect(JSON.parse(localStorage.getItem("ferryman.cloudOffer")!)).toMatchObject({ answer: "yes" });
   resetCloudOffer();
   await open({ cloudStart: true });
   expect(body()).not.toContain(TITLE);
@@ -137,7 +137,7 @@ test("an answer in the popover is kept: No says where to turn it on, and it does
   await click(buttons(document.body, "No")[0]);
   expect(body()).toContain("Turn it on any time in Settings > Models & keys.");
   await act(async () => resetCloudOffer());
-  expect(JSON.parse(localStorage.getItem("caveman.cloudOffer")!)).toMatchObject({ answer: "no" });
+  expect(JSON.parse(localStorage.getItem("ferryman.cloudOffer")!)).toMatchObject({ answer: "no" });
   await open({ cloudStart: true });
   expect(body()).not.toContain(TITLE);
 });

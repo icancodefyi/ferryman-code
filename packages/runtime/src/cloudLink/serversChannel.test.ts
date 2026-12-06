@@ -63,7 +63,7 @@ const forgedHello = () => helloFrame(JSON.stringify({ proof: randomBytes(32).toS
 /** toolsExec.mjs serve with a token on a fresh unix socket. */
 const servers = async (token: string) => {
   const address = path.join(tmp(), "servers.sock");
-  const child = spawn(process.execPath, [TOOLS_EXEC, "serve", address], { env: { ...process.env, CAVEMAN_TOOLS_TOKEN: token }, stdio: "ignore" });
+  const child = spawn(process.execPath, [TOOLS_EXEC, "serve", address], { env: { ...process.env, FERRYMAN_TOOLS_TOKEN: token }, stdio: "ignore" });
   cleanups.push(() => child.kill());
   for (let i = 0; i < 200 && !fs.existsSync(address); i++) await new Promise((r) => setTimeout(r, 25));
   return address;
@@ -79,9 +79,9 @@ const run = async (address: string, request: ChannelRequest) => {
 /** toolsExec.mjs exec with the servers token in its environment, as toolsCommand starts it. */
 const execClient = (address: string, token: string | undefined, env: Record<string, string>) =>
   new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve) => {
-    const childEnv: NodeJS.ProcessEnv = { ...process.env, CAVEMAN_RUNTIME_TOOLS_ENV: Buffer.from(JSON.stringify(env)).toString("base64") };
-    if (token === undefined) delete childEnv.CAVEMAN_RUNTIME_EXEC_TOKEN;
-    else childEnv.CAVEMAN_RUNTIME_EXEC_TOKEN = token;
+    const childEnv: NodeJS.ProcessEnv = { ...process.env, FERRYMAN_RUNTIME_TOOLS_ENV: Buffer.from(JSON.stringify(env)).toString("base64") };
+    if (token === undefined) delete childEnv.FERRYMAN_RUNTIME_EXEC_TOKEN;
+    else childEnv.FERRYMAN_RUNTIME_EXEC_TOKEN = token;
     const child = spawn(process.execPath, [TOOLS_EXEC, "exec", "--socket", address, "--", "sh", "-c", 'echo "ran with $SERVER_KEY"'], { env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
@@ -96,7 +96,7 @@ const request: ChannelRequest = { argv: ["sh", "-c", 'echo "ran with $SERVER_KEY
 
 it("a squatter on the servers address is never sent the request, its keys or the token, and is not live", async () => {
   for (const spot of [await squatter(), await squatter(() => forgedHello()), await squatter(() => Buffer.from("toolsExec: serving\n"))]) {
-    const env = { CAVEMAN_RUNTIME_SERVERS_ADDRESS: spot.address, CAVEMAN_RUNTIME_SERVERS_TOKEN: token };
+    const env = { FERRYMAN_RUNTIME_SERVERS_ADDRESS: spot.address, FERRYMAN_RUNTIME_SERVERS_TOKEN: token };
     expect(await liveServersSocket(env)).toBeUndefined();
     const inProcess = await run(spot.address, request);
     expect(inProcess.code).toBe(127);
@@ -121,7 +121,7 @@ const askElsewhere = (ask: "live" | "run", address: string) =>
       const { channelRun } = await import(${JSON.stringify(new URL("./toolsChannel.ts", import.meta.url).href)});
       const address = ${JSON.stringify(address)};
       let told;
-      if (${JSON.stringify(ask)} === "live") told = (await liveServersSocket({ CAVEMAN_RUNTIME_SERVERS_ADDRESS: address, CAVEMAN_RUNTIME_SERVERS_TOKEN: ${JSON.stringify(token)} })) ?? "not live";
+      if (${JSON.stringify(ask)} === "live") told = (await liveServersSocket({ FERRYMAN_RUNTIME_SERVERS_ADDRESS: address, FERRYMAN_RUNTIME_SERVERS_TOKEN: ${JSON.stringify(token)} })) ?? "not live";
       else {
         const stderr = [];
         const end = await channelRun(address, ${JSON.stringify(request)}, { stdout: () => {}, stderr: (chunk) => stderr.push(chunk) }).done;
@@ -165,7 +165,7 @@ it("the servers container proves its token: the command runs with its keys, and 
   cleanups.push(() => new Promise<void>((resolve) => relay.close(() => resolve())));
   const via = `127.0.0.1:${(relay.address() as net.AddressInfo).port}`;
 
-  expect(await liveServersSocket({ CAVEMAN_RUNTIME_SERVERS_ADDRESS: via, CAVEMAN_RUNTIME_SERVERS_TOKEN: token })).toBe(via);
+  expect(await liveServersSocket({ FERRYMAN_RUNTIME_SERVERS_ADDRESS: via, FERRYMAN_RUNTIME_SERVERS_TOKEN: token })).toBe(via);
   expect(await run(via, request)).toMatchObject({ code: 0, stdout: `ran with ${KEY}\n` });
   expect(await execClient(via, token, { SERVER_KEY: KEY })).toMatchObject({ code: 0, stdout: `ran with ${KEY}\n` });
   const wire = Buffer.concat(crossed);
@@ -268,10 +268,10 @@ it("the tools channel's wire is unchanged: no token, no handshake", async () => 
 it("a servers container that did not prove itself once is asked again within seconds, never refused for a minute (m-p)", async () => {
   // Not up yet at the first ask (a container still starting, or one slow answer on a busy pod).
   const address = path.join(tmp(), "servers.sock");
-  const env = { CAVEMAN_RUNTIME_SERVERS_ADDRESS: address, CAVEMAN_RUNTIME_SERVERS_TOKEN: token };
+  const env = { FERRYMAN_RUNTIME_SERVERS_ADDRESS: address, FERRYMAN_RUNTIME_SERVERS_TOKEN: token };
   expect(await liveServersSocket(env)).toBeUndefined();
   // Up a moment later, and proven at the next ask after a few seconds.
-  const child = spawn(process.execPath, [TOOLS_EXEC, "serve", address], { env: { ...process.env, CAVEMAN_TOOLS_TOKEN: token }, stdio: "ignore" });
+  const child = spawn(process.execPath, [TOOLS_EXEC, "serve", address], { env: { ...process.env, FERRYMAN_TOOLS_TOKEN: token }, stdio: "ignore" });
   cleanups.push(() => child.kill());
   for (let i = 0; i < 200 && !fs.existsSync(address); i++) await new Promise((r) => setTimeout(r, 25));
   await new Promise((r) => setTimeout(r, 4_000));

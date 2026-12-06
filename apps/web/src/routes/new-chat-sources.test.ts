@@ -93,7 +93,7 @@ async function newChat(project: Project) {
         return {
           workspace_id: "cw1",
           computer_id: "c1",
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
         };
       if (method === "workspace.create")
         return {
@@ -102,7 +102,7 @@ async function newChat(project: Project) {
           session_id: "s1",
           repo: { path: project.path },
           base_ref: "main",
-          branch: "caveman/x",
+          branch: "ferryman/x",
           engine: "claude-agent",
           status: "working",
           computer: { id: "this_mac", kind: "this_mac", label: "This Mac", status: "online" },
@@ -238,7 +238,7 @@ test("Cloud is pickable with a folder ticked: the folder is left out, the pill s
   expect(made[0]!.params).toMatchObject({ repo: "acme/app", checkouts: [{ repo: "acme/web" }] });
   expect(chat.created()).toEqual([]);
   // The pick the person made is remembered as they made it: the folder was never unticked for them.
-  expect(localStorage.getItem("caveman.newChat.sourcesLeftOut")).toBeNull();
+  expect(localStorage.getItem("ferryman.newChat.sourcesLeftOut")).toBeNull();
 });
 
 test("a Cloud start carries the other repositories as checkouts, and names every repository to the Cloud computer's chat", async () => {
@@ -320,7 +320,7 @@ test("a start link carries only repositories by owner/name as its sources, and a
       JSON.stringify({
         computer_id: "c1",
         repo: "acme/app",
-        engine: "caveman",
+        engine: "ferryman",
         task: "hi",
         ...start,
       }),

@@ -70,7 +70,7 @@ export interface ClaudeAgentPluginOptions {
 }
 
 /**
- * What the Caveman engine's brief calls the thread's memory copy: its file tools
+ * What the Ferryman engine's brief calls the thread's memory copy: its file tools
  * map paths under it to the copy, so every chat on a repo sends the same bytes.
  */
 export const MEMORY_ROOT = "/memory";
@@ -122,9 +122,9 @@ export interface CodexPluginOptions {
   readonly afterCompaction?: () => Promise<string | undefined>;
 }
 
-/** One titled block of instructions; the Caveman engine renders it as `# title`, then the text. */
+/** One titled block of instructions; the Ferryman engine renders it as `# title`, then the text. */
 export interface InstructionSection {
-  /** One line naming the source: `AGENTS.md`, `Team rules`, `Caveman Code`. */
+  /** One line naming the source: `AGENTS.md`, `Team rules`, `Ferryman Code`. */
   readonly title: string;
   readonly text: string;
 }
@@ -136,7 +136,7 @@ export interface InstructionSection {
 export type SessionStartSource = "startup" | "resume" | "compact";
 
 /**
- * The runtime's hook set for an engine that has none of its own (the Caveman
+ * The runtime's hook set for an engine that has none of its own (the Ferryman
  * engine): trusted plugins' PreToolUse, PostToolUse, SessionStart and Stop
  * command hooks in Claude Code's protocol. Tool names are Claude's (`Bash`,
  * `Read`, `Edit`, `Write`, `Grep`, `mcp__<server>__<tool>`), so one plugin's
@@ -167,8 +167,8 @@ export class HookBlockedPrompt extends Schema.TaggedError<HookBlockedPrompt>()("
   }
 }
 
-/** What the Caveman engine gets from the thread's spaces and repository. */
-export interface CavemanPluginOptions {
+/** What the Ferryman engine gets from the thread's spaces and repository. */
+export interface FerrymanPluginOptions {
   /** Space MCP servers, keyed `<plugin>__<server>`; the engine calls them from its code tool. */
   readonly mcpServers: Readonly<Record<string, PluginMcpServer>>;
   /**
@@ -201,11 +201,11 @@ export class SessionPlugins extends Context.Service<
     readonly claudeAgent: (threadId: ThreadId) => Effect.Effect<ClaudeAgentPluginOptions>;
     /** `source`: how the thread loads into Codex (thread/start, or thread/resume and thread/fork), for its SessionStart hooks. */
     readonly codex: (threadId: ThreadId, source: Exclude<SessionStartSource, "compact">) => Effect.Effect<CodexPluginOptions>;
-    /** The Caveman engine's projection; `cwd` is where its repository instructions are read. Absent: nothing is added. */
-    readonly caveman?: (threadId: ThreadId, cwd: string) => Effect.Effect<CavemanPluginOptions>;
+    /** The Ferryman engine's projection; `cwd` is where its repository instructions are read. Absent: nothing is added. */
+    readonly ferryman?: (threadId: ThreadId, cwd: string) => Effect.Effect<FerrymanPluginOptions>;
     /**
      * Variables the thread's tool processes get on top of what the engine
-     * already passes them: its workspace's CAVEMAN_PORT_* and computer.toml
+     * already passes them: its workspace's FERRYMAN_PORT_* and computer.toml
      * [env]. Only those, never the runtime's own environment. Absent or
      * empty: nothing is added.
      */
@@ -223,13 +223,13 @@ export class SessionPlugins extends Context.Service<
     ) => Effect.Effect<Readonly<Record<string, string>>, unknown>;
     /**
      * Text the runtime adds to the engine's own instructions for the thread
-     * (Caveman's commit attribution). `claudeAgent`, `codex` and `caveman`
+     * (Ferryman's commit attribution). `claudeAgent`, `codex` and `ferryman`
      * already carry it. Absent or empty: nothing is added.
      */
     readonly instructions?: (threadId: ThreadId) => Effect.Effect<string>;
     /**
      * The thread's hidden paths (Settings > Projects plus the checkout's
-     * committed .cavemanignore), gitignore lines relative to the checkout's
+     * committed .ferrymanignore), gitignore lines relative to the checkout's
      * top level, for engines that enforce them in their own file tools.
      * Absent or empty: nothing is hidden.
      */

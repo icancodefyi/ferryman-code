@@ -25,7 +25,7 @@ export const pulls = createPulls({
   say: (text) => notice({ id: `pull-${Date.now()}`, text, tone: "done" }),
 });
 
-/** Who is signed in to Caveman on this phone, by email; null when nobody is, or it is not read yet. */
+/** Who is signed in to Ferryman on this phone, by email; null when nobody is, or it is not read yet. */
 export const usePerson = (): string | null => useLink((s) => s.account?.email ?? null);
 
 /**
@@ -83,7 +83,7 @@ export function usePull(repo: string, number: number): PullState {
   return state ?? NO_PULL;
 }
 
-/** Whether a chat can start in Cloud from this phone: this Caveman runs Cloud for the person, or they have chats there. */
+/** Whether a chat can start in Cloud from this phone: this Ferryman runs Cloud for the person, or they have chats there. */
 export const useCloudStarts = (): boolean =>
   useLink((s) => s.cloud || (s.computers ?? []).some((c) => c.kind === "cloud"));
 
@@ -106,7 +106,7 @@ export function askAgent(
     text: askText(pr),
     repo: project.name,
     device: CLOUD.id,
-    engine: "caveman",
+    engine: "ferryman",
     model: "",
     picked: false,
   });

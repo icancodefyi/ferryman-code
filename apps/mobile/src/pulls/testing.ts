@@ -160,7 +160,7 @@ export const refusal = {
       { connect_url: connect },
     ),
   notFound: () => new CloudError(404, "cave_not_found", "cave_not_found"),
-  busy: () => new CloudError(503, "Caveman answered 503."),
+  busy: () => new CloudError(503, "Ferryman answered 503."),
   /** What fetch itself throws when nothing was reached. */
   offline: () => new TypeError("Failed to fetch"),
 };

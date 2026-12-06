@@ -716,7 +716,7 @@ export const recordCursorAgentSdkReplayTranscript = Effect.fn(
   });
   const sendOptions = {
     model: cursorSdkModelSelection(input.modelSelection),
-    mode: "agent", // Caveman Code has no plan mode.
+    mode: "agent", // Ferryman Code has no plan mode.
   } as const;
   // Agents sometimes search the workspace's parent too; map it to /tmp so the
   // recording host's temp layout stays out of the fixture.

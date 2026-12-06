@@ -881,7 +881,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Antigravity inst
       }),
   );
 
-  // Relay: the user's own Antigravity CLI on PATH wins over a downloaded runtime, launched as `agy acp`.
+  // Ferryman: the user's own Antigravity CLI on PATH wins over a downloaded runtime, launched as `agy acp`.
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
     "prefers the user's own agy CLI on PATH, then an override still wins",
     () =>

@@ -116,8 +116,8 @@ describe("AcpMcpStdioBridge", () => {
     };
     process.env = {
       ...originalEnvironment,
-      CAVEMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:1/mcp",
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer bridge-test",
+      FERRYMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:1/mcp",
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer bridge-test",
     };
     const structuredContent = { taskId: "task-1", status: "failed" };
     const explanation = { type: "text", text: "The command failed." };

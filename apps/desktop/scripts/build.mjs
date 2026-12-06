@@ -35,8 +35,8 @@ await build({
   format: "cjs",
   external: ["electron"],
   sourcemap: true,
-  // Caveman's crash service (src/crashReports.ts): the release workflows set it; a build without it reports nothing.
-  define: { __CAVEMAN_CRASH_DSN__: JSON.stringify(process.env.CAVEMAN_CRASH_DSN?.trim() ?? "") },
+  // Ferryman's crash service (src/crashReports.ts): the release workflows set it; a build without it reports nothing.
+  define: { __FERRYMAN_CRASH_DSN__: JSON.stringify(process.env.FERRYMAN_CRASH_DSN?.trim() ?? "") },
 });
 await build({
   ...shared,

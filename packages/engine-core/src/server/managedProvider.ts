@@ -383,7 +383,7 @@ export const makeManagedServerProvider = Effect.fn("makeManagedServerProvider")(
     ),
   ).pipe(Effect.forkScoped);
 
-  // Caveman Code: a placeholder first snapshot (`probePending`) whose first
+  // Ferryman Code: a placeholder first snapshot (`probePending`) whose first
   // probe failed outright reported nothing: stop reading as pending, and say so.
   const settleProbePending = Ref.modify(snapshotStateRef, (state) => {
     if (!state.snapshot.probePending) return [null, state] as const;

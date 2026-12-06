@@ -1,5 +1,5 @@
 // A claude.ai or compact sign-in on a Cloud computer, made where the agent can neither read nor write it (security
-// ruling S-R3, 2026-10-21; Caveman Cloud the spec). The CLI's own login runs in a pty in the runtime container (the
+// ruling S-R3, 2026-10-21; Ferryman Cloud the spec). The CLI's own login runs in a pty in the runtime container (the
 // same image as tools, as the runtime's uid), never through the tools channel, with its config folder a fresh 0700
 // directory under the runtime's state, which the tools container does not mount. The person opens the link it prints
 // and, for Claude, pastes the page's code into the card; the runtime types it in. When the CLI has written its

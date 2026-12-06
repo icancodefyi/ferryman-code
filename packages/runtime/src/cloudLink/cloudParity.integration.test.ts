@@ -227,26 +227,26 @@ test.skipIf(process.platform === "win32")("a Mac profile runs on a Cloud compute
   const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, HOME: toolsHome }, cwd: workspace, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   await until(() => fs.existsSync(socket));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
-  cleanups.push(() => delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS);
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  cleanups.push(() => delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS);
   // I1: a third root, the servers container (its own uid on the pod): MCP servers and their keys start there.
   const serversHome = path.join(tempRoot("parity-servers-"), "home");
   fs.mkdirSync(serversHome);
   const serversSocket = path.join(tempRoot("parity-sock-"), "servers.sock");
   const serversToken = randomBytes(32).toString("hex");
-  const serversExec = spawn(process.execPath, [TOOLS_EXEC, "serve", serversSocket], { env: { ...process.env, HOME: serversHome, CAVEMAN_TOOLS_TOKEN: serversToken }, cwd: workspace, stdio: "ignore" });
+  const serversExec = spawn(process.execPath, [TOOLS_EXEC, "serve", serversSocket], { env: { ...process.env, HOME: serversHome, FERRYMAN_TOOLS_TOKEN: serversToken }, cwd: workspace, stdio: "ignore" });
   cleanups.push(() => serversExec.kill());
   await until(() => fs.existsSync(serversSocket));
-  process.env.CAVEMAN_RUNTIME_SERVERS_ADDRESS = serversSocket;
-  process.env.CAVEMAN_RUNTIME_SERVERS_TOKEN = serversToken;
+  process.env.FERRYMAN_RUNTIME_SERVERS_ADDRESS = serversSocket;
+  process.env.FERRYMAN_RUNTIME_SERVERS_TOKEN = serversToken;
   cleanups.push(() => {
-    delete process.env.CAVEMAN_RUNTIME_SERVERS_ADDRESS;
-    delete process.env.CAVEMAN_RUNTIME_SERVERS_TOKEN;
+    delete process.env.FERRYMAN_RUNTIME_SERVERS_ADDRESS;
+    delete process.env.FERRYMAN_RUNTIME_SERVERS_TOKEN;
   });
   // The agent's commands share the pod's loopback: without the token the servers channel runs nothing.
   const intruder = await new Promise<{ code: number | null; stderr: string }>((resolve) => {
     const env = { ...process.env };
-    delete env.CAVEMAN_RUNTIME_SERVERS_TOKEN;
+    delete env.FERRYMAN_RUNTIME_SERVERS_TOKEN;
     const child = spawn(process.execPath, [TOOLS_EXEC, "exec", "--socket", serversSocket, "--", "sh", "-c", "echo ran"], { env, stdio: ["ignore", "pipe", "pipe"] });
     let stderr = "";
     child.stderr.on("data", (c) => (stderr += c));
@@ -332,8 +332,8 @@ test.skipIf(process.platform === "win32")("a Mac profile runs on a Cloud compute
   expect(fs.realpathSync(pluginScript!).startsWith(path.join(fs.realpathSync(computerState), "spaces") + path.sep)).toBe(true);
   expect(pluginSaw).toBe("hidden");
   expect(pluginHome).toBe(serversHome);
-  expect(fs.existsSync(path.join(toolsHome, ".caveman", "spaces"))).toBe(false);
-  expect(fs.existsSync(path.join(serversHome, ".caveman", "spaces"))).toBe(false);
+  expect(fs.existsSync(path.join(toolsHome, ".ferryman", "spaces"))).toBe(false);
+  expect(fs.existsSync(path.join(serversHome, ".ferryman", "spaces"))).toBe(false);
   // What the bundle itself names is the checkout in the state dir, which the tools container cannot see: the hub's copy is what runs.
   expect(JSON.stringify(out.session.bundle.mcpServers.kit__files)).toContain(fs.realpathSync(computerState));
   // The opted-in server's key reached its own process (its hash), and the runtime's own environment did not.
@@ -492,7 +492,7 @@ test.skipIf(process.platform === "win32")("H1: a computer that Cloud refuses (sh
   await pull.pullNow();
   expect(Context.get(computer, CloudSyncState).status).toMatchObject({
     state: "error",
-    error: "Caveman refused: this computer also runs another person's work, so it gets no one's settings or secrets; none of your settings are used here",
+    error: "Ferryman refused: this computer also runs another person's work, so it gets no one's settings or secrets; none of your settings are used here",
   });
   expect(await servers()).toEqual([]);
   expect(fs.readdirSync(path.join(computerState, "profile-skills", "current"))).toEqual([]);

@@ -1,4 +1,4 @@
-// The Caveman sign-in, driven by the runtime (cloud.signin): Caveman Cloud's
+// The Ferryman sign-in, driven by the runtime (cloud.signin): Ferryman Cloud's
 // device flow with the "code" connection (the activate page grants org:read,
 // code:read, code:write, and billing:write when the role holds it), and the
 // provider a signed-out person signs in with there when the client names one
@@ -61,7 +61,7 @@ export interface SigninState {
   current?: PendingSignin | undefined;
   error?: string | undefined;
 }
-export class CloudSigninState extends Context.Reference<SigninState>("caveman/cloudSignin/State", { defaultValue: () => ({}) }) {}
+export class CloudSigninState extends Context.Reference<SigninState>("ferryman/cloudSignin/State", { defaultValue: () => ({}) }) {}
 
 interface DeviceCode {
   device_code: string;
@@ -137,10 +137,10 @@ export async function startSignin(input: {
     });
     if (!response.ok) {
       const failure = await cloudFailure(response);
-      throw failure.code === "cave_device_login_disabled" ? new CloudError(403, "This Caveman server does not allow device sign-in.", failure.code) : failure;
+      throw failure.code === "cave_device_login_disabled" ? new CloudError(403, "This Ferryman server does not allow device sign-in.", failure.code) : failure;
     }
     const code = (await response.json()) as DeviceCode;
-    if (!sameCloud(code.verification_uri) || !sameCloud(code.verification_uri_complete)) throw new CloudError(502, "Caveman sent an approve page on another site.");
+    if (!sameCloud(code.verification_uri) || !sameCloud(code.verification_uri_complete)) throw new CloudError(502, "Ferryman sent an approve page on another site.");
     const expiresAt = Date.now() + code.expires_in * 1000;
     const pending: PendingSignin = {
       cloudUrl,
@@ -208,7 +208,7 @@ export async function startSignin(input: {
         continue;
       }
       if (grant.error === "access_denied") return finish(undefined, "The sign-in was denied in the browser. Sign in again if that was you.");
-      if (grant.error || !grant.access_token) return finish(undefined, "Caveman refused the sign-in. Sign in again.");
+      if (grant.error || !grant.access_token) return finish(undefined, "Ferryman refused the sign-in. Sign in again.");
       return finish(...(await useOnce(fetchImpl, cloudUrl, active.code.device_code, grant, { dir: input.dir, name: input.name, signal: abort.signal, keep: input.keep })));
     }
   })();
@@ -291,8 +291,8 @@ async function useOnce(
  * (Cloud's own sentence, or the network's). Said beside the signed-in account (cloud.status `signin_error`).
  */
 function notRegistered(error: unknown): string {
-  if (error instanceof CloudError && error.status === 403) return "Your role in your Caveman organization cannot turn on remote control (Engineer, Admin or Owner can).";
-  return `Caveman did not register this computer: ${error instanceof Error ? error.message : String(error)}`;
+  if (error instanceof CloudError && error.status === 403) return "Your role in your Ferryman organization cannot turn on remote control (Engineer, Admin or Owner can).";
+  return `Ferryman did not register this computer: ${error instanceof Error ? error.message : String(error)}`;
 }
 
 /** The account (and its organization's name, when Cloud tells) whose approval the bearer carries. */
@@ -302,7 +302,7 @@ async function approver(fetchImpl: typeof fetch, cloudUrl: string, bearer: strin
   if (!me.ok) throw await cloudFailure(me);
   const user = ((await me.json()) as { user?: { email?: unknown; role?: unknown } }).user;
   const email = user?.email;
-  if (typeof email !== "string" || email === "") throw new CloudError(502, "Caveman did not say which account approved");
+  if (typeof email !== "string" || email === "") throw new CloudError(502, "Ferryman did not say which account approved");
   const role = appRole(user?.role);
   const org = await get("/api/v1/org").then((r) => (r.ok ? (r.json() as Promise<{ name?: unknown }>) : undefined), () => undefined);
   return { email, ...(typeof org?.name === "string" && org.name !== "" ? { organization_name: org.name } : {}), ...(role === undefined ? {} : { role }) };

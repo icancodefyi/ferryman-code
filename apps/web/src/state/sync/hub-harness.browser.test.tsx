@@ -7,7 +7,7 @@ import { indexedDbKv, LOCAL_SCOPE, scopedKv } from "./kv.ts";
 import { TranscriptCache } from "./transcript-cache.ts";
 
 test("the app harness drains an accepted append before another connection clears the next fixture", async () => {
-  const anotherConnection = indexedDbKv("caveman-sync");
+  const anotherConnection = indexedDbKv("ferryman-sync");
   const entered = Promise.withResolvers<void>();
   const released = Promise.withResolvers<void>();
   const stopBegan = Promise.withResolvers<void>();

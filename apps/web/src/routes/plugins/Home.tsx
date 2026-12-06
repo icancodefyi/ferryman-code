@@ -1,4 +1,4 @@
-// Plugins: one page, and the marketplace is the page. On Caveman's own it opens on Recommended, a row of large cards
+// Plugins: one page, and the marketplace is the page. On Ferryman's own it opens on Recommended, a row of large cards
 // (Recommended.tsx); then its tiles by category, as many across as fit (native Browse MCPs, compact Apps): a
 // plugin's plus installs it in one click and becomes its switch. Beneath the marketplace, on the same page: what you
 // have installed, your MCP servers, your skills and your rules, each a grid of the same tile.
@@ -56,7 +56,7 @@ import type { PluginSummary } from "./api.ts";
 import {
   type BrowseSource,
   browseSources,
-  CAVEMAN,
+  FERRYMAN,
   sourceOf,
   sourcePath,
   sourcePlugins,
@@ -202,7 +202,7 @@ function SourceMenu({
           {rows.map((r) => (
             <DropdownMenuItem
               key={r.source}
-              onSelect={() => navigate(r.source === CAVEMAN ? "/plugins" : sourcePath(r.source))}
+              onSelect={() => navigate(r.source === FERRYMAN ? "/plugins" : sourcePath(r.source))}
               className="gap-2"
             >
               <span className="min-w-0 flex-1 truncate">{r.title}</span>
@@ -525,7 +525,7 @@ function MarketView({ source }: { source: BrowseSource }) {
   const markets = useMemo(() => market?.marketplaces ?? [], [market]);
   const searching = query.trim() !== "";
   const title = sourceTitle(source, markets);
-  const added = markets.find((m) => m.name === source && m.kind !== "caveman" && m.kind !== "team");
+  const added = markets.find((m) => m.name === source && m.kind !== "ferryman" && m.kind !== "team");
   // A search looks in every marketplace: what is wanted is rarely in the one that happens to be open.
   const pool = useMemo(
     () =>
@@ -552,7 +552,7 @@ function MarketView({ source }: { source: BrowseSource }) {
           market.categories,
         );
   const picks =
-    market && !searching && source === CAVEMAN
+    market && !searching && source === FERRYMAN
       ? recommended(market.plugins, market.featured, PICKS)
       : [];
 
@@ -725,7 +725,7 @@ function MarketView({ source }: { source: BrowseSource }) {
       {market?.cloudProblem ? (
         <p role="status" className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
           <span className="min-w-0 flex-1 truncate">
-            Couldn't reach Caveman. Team and project plugins are the ones it last sent.
+            Couldn't reach Ferryman. Team and project plugins are the ones it last sent.
           </span>
           <QuietButton onClick={() => void data.market.reload()}>Try again</QuietButton>
         </p>

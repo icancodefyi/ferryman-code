@@ -188,8 +188,8 @@ it.layer(layerTest)("PiDriver workspace discovery", (it) => {
 
   it.effect("keeps the runtime's own variables off every Pi process its probes start", () => {
     const runtimeOnly = {
-      CAVEMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
-      CAVEMAN_CLOUD_LINK_DIR: "/cloud/link",
+      FERRYMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
+      FERRYMAN_CLOUD_LINK_DIR: "/cloud/link",
     };
     return Effect.gen(function* () {
       // The runtime's own env, as the runtime process holds it.

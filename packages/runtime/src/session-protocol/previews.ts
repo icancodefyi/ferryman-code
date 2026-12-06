@@ -26,7 +26,7 @@ const SHUTDOWN_GRACE_MS = 1_200;
 /** Maximum command output kept for an error, including its omission marker. */
 const OUTPUT_TAIL = 4_000;
 /** A command may name the exact address to open (with a token, say) on a line of its own output, before it listens. */
-const ANNOUNCE = /^CAVEMAN_PREVIEW_URL=(\S+)\s*$/m;
+const ANNOUNCE = /^FERRYMAN_PREVIEW_URL=(\S+)\s*$/m;
 
 /** Bounded at collection time too: noisy commands must not erase their first diagnosis. */
 function previewOutput() {
@@ -85,7 +85,7 @@ export interface PreviewStart {
   /** The address path, from "/". */
   readonly path: string;
   readonly port: number;
-  /** The workspace's variables (computer.toml [env], CAVEMAN_PORT_*). */
+  /** The workspace's variables (computer.toml [env], FERRYMAN_PORT_*). */
   readonly env: Readonly<Record<string, string>>;
 }
 
@@ -96,7 +96,7 @@ interface Running {
   readonly child: ChildProcess;
   readonly pid: number;
   readonly port: number;
-  /** The address its command announced, if any (CAVEMAN_PREVIEW_URL=). */
+  /** The address its command announced, if any (FERRYMAN_PREVIEW_URL=). */
   readonly announced: string | undefined;
   lastOpened: number;
   exited: boolean;
@@ -309,7 +309,7 @@ export function makePreviewServers(options: PreviewServersOptions) {
         ...process.env,
         ...spec.env,
         PORT: String(spec.port),
-        CAVEMAN_PORT: spec.env.CAVEMAN_PORT ?? String(spec.port),
+        FERRYMAN_PORT: spec.env.FERRYMAN_PORT ?? String(spec.port),
         BROWSER: "none",
       },
       // Its own process group: stopped as a whole, and never a member of the runtime's.

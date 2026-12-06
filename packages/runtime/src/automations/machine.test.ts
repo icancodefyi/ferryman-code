@@ -188,7 +188,7 @@ describe("run machine: attempts, retries, escalate (§3.1-3.4)", () => {
 
   it("orders command checks before agent checks, each in file order (§3.7)", () => {
     const file = parseAutomation({
-      path: ".caveman/automations/x.yaml",
+      path: ".ferryman/automations/x.yaml",
       text: "steps:\n  s:\n    prompt: go\n    computer: full\n    checks: [{ agent: reviewer }, pnpm lint, { agent: second }, pnpm test]\n    retries: 1\n",
     }).file!;
     expect(planOf(file, [], true, "x").steps[0]!.checks).toEqual([
@@ -201,7 +201,7 @@ describe("run machine: attempts, retries, escalate (§3.1-3.4)", () => {
 
   it("a prompt step's own decides reaches the plan, so it can branch the steps after it", () => {
     const file = parseAutomation({
-      path: ".caveman/automations/x.yaml",
+      path: ".ferryman/automations/x.yaml",
       text: "steps:\n  gate:\n    prompt: Is this worth a review?\n    decides: [review, skip]\n  review:\n    if: { gate: review }\n    prompt: go\n",
     }).file!;
     expect(planOf(file, [], true, "x").steps[0]!.decides).toEqual(["review", "skip"]);
@@ -209,7 +209,7 @@ describe("run machine: attempts, retries, escalate (§3.1-3.4)", () => {
 
   it("the plan: step model, else the agent's, else the new-chat default; timeouts by computer; outputs in declaration order", () => {
     const file = parseAutomation({
-      path: ".caveman/automations/x.yaml",
+      path: ".ferryman/automations/x.yaml",
       text: "steps:\n  a:\n    agent: tri\n  b:\n    prompt: go\n    computer: full\n    model: frontier\n  c:\n    prompt: go\n    computer: none\noutputs:\n  github.pull_request: { from: b, draft: true }\n  github.comment: a.summary\n",
     }).file!;
     const p = planOf(file, [{ name: "tri", model: "fast", effort: "low" }], false, "x");
@@ -446,7 +446,7 @@ describe("run machine: graphs (§1.2-1.4)", () => {
 
   it("planOf marks a file with needs as a graph and carries every v2 key", () => {
     const file = parseAutomation({
-      path: ".caveman/automations/x.yaml",
+      path: ".ferryman/automations/x.yaml",
       text: [
         "host: cloud",
         "on: { slack: { mention: true } }",
@@ -489,7 +489,7 @@ describe("run machine: escalation ladders (§3.3)", () => {
     let actions = r.send({ type: "check_result", step: "s", n: 1, index: 0, passed: false, exit: 1, text: "FAIL" });
     expect(actions).toEqual([expect.objectContaining({ type: "start_attempt", n: 2, asked: "frontier", escalated: true, session: "new" })]);
     expect(actions[0]).not.toHaveProperty("engine");
-    r.send({ type: "step_started", step: "s", n: 2, model: { asked: "frontier", resolved: "frontier" }, engine: "caveman", computer: "readonly", session: "new", thread_id: "t2" });
+    r.send({ type: "step_started", step: "s", n: 2, model: { asked: "frontier", resolved: "frontier" }, engine: "ferryman", computer: "readonly", session: "new", thread_id: "t2" });
     r.finished("s", 2);
     actions = r.send({ type: "check_result", step: "s", n: 2, index: 0, passed: false, exit: 1, text: "FAIL again" });
     expect(actions).toEqual([expect.objectContaining({ type: "start_attempt", n: 3, asked: "frontier", engine: "codex", escalated: true, session: "new" })]);
@@ -716,7 +716,7 @@ describe("run machine: untrusted trigger text (SECURITY M1)", () => {
   const until = "2026-10-23T00:00:00.000Z";
 
   it("planOf gates every step that can write when the text is untrusted, and none when it is trusted", () => {
-    const parse = (text: string) => parseAutomation({ path: ".caveman/automations/x.yaml", text }).file!;
+    const parse = (text: string) => parseAutomation({ path: ".ferryman/automations/x.yaml", text }).file!;
     const file = parse(FILE);
     const gated = (p: RunPlan) => p.steps.filter((s) => s.gate !== undefined).map((s) => s.name);
     // build has a full computer; answer only replies in the Slack thread the text came from, so it runs as usual,

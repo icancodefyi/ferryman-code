@@ -2,7 +2,7 @@
 // This Mac, in this process; the lid closes (`cloud.suspend`, the one word the desktop's onLidClose says); and the
 // stand-in Cloud, a round trip away (FAR_MS), says when each of the Mac's calls reached it and how long it held it:
 // the move check, the last copy's segment and its journal, the handoff. What lies between two calls is this Mac's own
-// work (the turn stopped and parked, the work in progress snapshotted). Printed, and written to CAVEMAN_LID_RESULTS
+// work (the turn stopped and parked, the work in progress snapshotted). Printed, and written to FERRYMAN_LID_RESULTS
 // when set; the budget is judged up to a load of MAX_LOAD per core, past which the timings measure the machine.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -22,8 +22,8 @@ import {
 } from "../session-protocol/testHarness.ts";
 import { startTestCloud } from "./testCloud.ts";
 
-/** A round trip to Cloud (CAVEMAN_LID_FAR_MS, 25): each request to the stand-in waits that long before it is looked at. */
-const FAR_MS = Number(process.env.CAVEMAN_LID_FAR_MS ?? 25);
+/** A round trip to Cloud (FERRYMAN_LID_FAR_MS, 25): each request to the stand-in waits that long before it is looked at. */
+const FAR_MS = Number(process.env.FERRYMAN_LID_FAR_MS ?? 25);
 /** From the lid closing to Cloud holding the move (its handoff answered) and the lid's call back: S12's 3 s is the Mac's whole budget. */
 const LID_BUDGET_MS = 3_000;
 const MAX_LOAD = 3.5;
@@ -161,8 +161,8 @@ test.skipIf(process.platform === "win32")(
       cpus: os.cpus().length,
     };
     console.log(`lid timing: ${JSON.stringify(result)}`);
-    if (process.env.CAVEMAN_LID_RESULTS)
-      fs.appendFileSync(process.env.CAVEMAN_LID_RESULTS, `${JSON.stringify(result)}\n`);
+    if (process.env.FERRYMAN_LID_RESULTS)
+      fs.appendFileSync(process.env.FERRYMAN_LID_RESULTS, `${JSON.stringify(result)}\n`);
     if (load > MAX_LOAD)
       return context.skip(
         `the machine is overloaded (load per core ${load.toFixed(2)} > ${MAX_LOAD}): timings printed, budgets not judged`,

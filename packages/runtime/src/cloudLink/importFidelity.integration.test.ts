@@ -165,7 +165,7 @@ test.skipIf(process.platform === "win32")("Bring my setup keeps argv, helper mod
   );
   const row = (name: string) => imported.codex.find((i) => i.name === name);
   expect(row("argv")).toMatchObject({ action: "import", detail: expect.stringMatching(/^node -e const rl = .* …$/s) });
-  expect(row("scoped")).toMatchObject({ action: "skip", reason: "it starts in a folder of its own (cwd), which Caveman Code can't set yet" });
+  expect(row("scoped")).toMatchObject({ action: "skip", reason: "it starts in a folder of its own (cwd), which Ferryman Code can't set yet" });
   expect(imported.applied).toEqual({ imported: 4, failed: [] });
   const argv = imported.servers.find((s) => s.name === "argv")!;
   // The argv Codex would give it: as the independent reader has it, where python3 can read TOML.
@@ -194,7 +194,7 @@ test.skipIf(process.platform === "win32")("Bring my setup keeps argv, helper mod
   // What Cloud stored: text only, and the helper's bit as the manifest that names it.
   const stored = cloud.state.parity.profile as { profile: { skills: Array<{ name: string; files: Array<{ path: string; content: string }> }> } };
   const launch = stored.profile.skills.find((s) => s.name === "launch")!;
-  expect(launch.files.find((f) => f.path === ".caveman-skill.json")?.content).toBe(JSON.stringify({ executable: ["scripts/check.sh"] }));
+  expect(launch.files.find((f) => f.path === ".ferryman-skill.json")?.content).toBe(JSON.stringify({ executable: ["scripts/check.sh"] }));
 
   // ---------------------------------------------------------------- the Cloud computer
   const toolsRoot = tempRoot("fidelity-tools-");
@@ -206,8 +206,8 @@ test.skipIf(process.platform === "win32")("Bring my setup keeps argv, helper mod
   const tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, HOME: toolsHome }, cwd: workspace, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   await until(() => fs.existsSync(socket));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
-  cleanups.push(() => delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS);
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  cleanups.push(() => delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS);
 
   const linkDir = path.join(tempRoot("fidelity-link-"), "link");
   const identity = await enroll({ dir: linkDir, cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "computer" });
@@ -244,7 +244,7 @@ test.skipIf(process.platform === "win32")("Bring my setup keeps argv, helper mod
   expect(inTools(path.join(applied, "scripts", "check.sh"))).toMatchObject({ status: 0, stdout: "skill-ok\n" });
   expect(fs.statSync(path.join(applied, "templates", "hook.sh")).mode & 0o777).toBe(0o644);
   expect(inTools(path.join(applied, "templates", "hook.sh")).stdout).not.toContain("data");
-  expect(fs.existsSync(path.join(applied, ".caveman-skill.json"))).toBe(false);
+  expect(fs.existsSync(path.join(applied, ".ferryman-skill.json"))).toBe(false);
   expect(fs.existsSync(path.join(applied, "bin", "tool"))).toBe(false);
   // H09: the name's one skill on the computer is the one This Mac said would go.
   expect(fs.readFileSync(path.join(computerState, "profile-skills", "current", "deploy", "SKILL.md"), "utf8")).toContain("Claude's way.");

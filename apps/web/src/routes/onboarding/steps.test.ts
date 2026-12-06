@@ -26,11 +26,11 @@ const render = (engines: ReadonlyArray<EngineDescriptor>) =>
   );
 
 test("lists the logins found, offers the engines without one, and Continue goes on", () => {
-  const html = render([engine("caveman", "Caveman", "signed_out"), engine("claude-agent", "Claude Agent", "signed_in", [{ label: "Claude Max 20x Subscription", kind: "login" }])]);
+  const html = render([engine("ferryman", "Ferryman", "signed_out"), engine("claude-agent", "Claude Agent", "signed_in", [{ label: "Claude Max 20x Subscription", kind: "login" }])]);
   expect(html).toContain("Here&#x27;s what you already have");
-  // Relay: a found login is offered with its switch: Added (no choice made yet) or Available.
+  // Ferryman: a found login is offered with its switch: Added (no choice made yet) or Available.
   expect(html).toMatch(/Claude Max 20x.*Runs Claude Agent.*(Added|Available)/s);
-  expect(html).toContain("Not found: Caveman");
+  expect(html).toContain("Not found: Ferryman");
   expect(html).toMatch(/New chats start on.*Claude Agent/s);
   expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
 });
@@ -48,7 +48,7 @@ test("Your setup never asks about Cloud, for a plan login that could run there o
 });
 
 test("with nothing found, it shows the ways in, Continue waits, and Set up later is the way past", () => {
-  const html = render([engine("caveman", "Caveman", "signed_out"), engine("claude-agent", "Claude Agent", "signed_out"), engine("codex", "Codex", "signed_out")]);
+  const html = render([engine("ferryman", "Ferryman", "signed_out"), engine("claude-agent", "Claude Agent", "signed_out"), engine("codex", "Codex", "signed_out")]);
   expect(html).toContain("Nothing to run on yet");
   expect(html).toContain("Claude Pro or Max");
   expect(html).toContain("ChatGPT Plus or Pro");
@@ -109,7 +109,7 @@ test("the project step can be skipped, and says how the setup coming over is goi
             projects: [],
             workspaces: [],
             // The chooser names the computer it adds to (AddProject reads it), as the real runtime context always has it.
-            identity: { orgName: "Relay", computerName: "This Mac", computerWord: "this Mac", computerOnline: true, userName: "You", plan: null },
+            identity: { orgName: "Ferryman", computerName: "This Mac", computerWord: "this Mac", computerOnline: true, userName: "You", plan: null },
             refresh: async () => undefined,
           } as unknown as RuntimeContextValue,
         },

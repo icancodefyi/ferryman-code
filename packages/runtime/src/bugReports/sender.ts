@@ -1,10 +1,10 @@
-// Sends what the outbox holds to Caveman Cloud (docs/):
-// POST /api/v1/code/bug-reports on the kept Caveman sign-in, multipart with the
+// Sends what the outbox holds to Ferryman Cloud (docs/):
+// POST /api/v1/code/bug-reports on the kept Ferryman sign-in, multipart with the
 // `report` part first (Cloud checks idempotency and rate limits before it reads
 // an attachment, and refuses another order with 400). A report waits through
 // being offline, signed out or rate limited and is tried again with backoff; a
 // report Cloud refuses for good (too large, malformed) says why. Only over
-// HTTPS, or to a Cloud on this computer (a local Caveman Cloud in development).
+// HTTPS, or to a Cloud on this computer (a local Ferryman Cloud in development).
 // Once Cloud has it, the logs and screenshot leave this computer's outbox.
 import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
 import type { BugReportOutbox, OutboxRecord } from "@ferryman/bug-report/node";
@@ -109,14 +109,14 @@ export function makeBugReportSender(deps: SenderDeps) {
       // Not counted towards giving up quickly: signing in is the person's to do.
       return outbox.update(id, {
         state: "queued",
-        lastError: "Sign in to Caveman to send it.",
+        lastError: "Sign in to Ferryman to send it.",
         nextAttemptAt: iso(now() + SIGNED_OUT_WAIT_MS),
       });
     }
     if (!secureCloudUrl(session.cloud_url)) {
       return outbox.update(id, {
         state: "failed",
-        lastError: "Not sent: the Caveman server you're signed in to isn't on HTTPS.",
+        lastError: "Not sent: the Ferryman server you're signed in to isn't on HTTPS.",
         nextAttemptAt: undefined,
       });
     }
@@ -152,13 +152,13 @@ export function makeBugReportSender(deps: SenderDeps) {
       if (error instanceof SignedOut)
         return outbox.update(id, {
           state: "queued",
-          lastError: "Sign in to Caveman to send it.",
+          lastError: "Sign in to Ferryman to send it.",
           nextAttemptAt: iso(now() + SIGNED_OUT_WAIT_MS),
         });
       log(
         `bug report ${id}: not sent (${error instanceof Error ? error.message : String(error)}); will retry`,
       );
-      return retryLater(record, "Couldn't reach Caveman. It sends when you're back online.");
+      return retryLater(record, "Couldn't reach Ferryman. It sends when you're back online.");
     }
     if (response.ok) {
       const body = (await response.json().catch(() => ({}))) as {
@@ -185,21 +185,21 @@ export function makeBugReportSender(deps: SenderDeps) {
       return outbox.update(id, {
         state: "failed",
         attempts: record.attempts + 1,
-        lastError: "Too large for Caveman to take. Send it again without the logs or screenshot.",
+        lastError: "Too large for Ferryman to take. Send it again without the logs or screenshot.",
         nextAttemptAt: undefined,
       });
     if (response.status === 429) {
       const after = Number(response.headers.get("retry-after"));
       return retryLater(
         record,
-        "Caveman is taking no more reports from you today. It sends later.",
+        "Ferryman is taking no more reports from you today. It sends later.",
         Number.isFinite(after) && after > 0 ? after * 1000 : undefined,
       );
     }
     if (response.status >= 500 || response.status === 408)
       return retryLater(
         record,
-        `Caveman couldn't take it just now (${response.status}). It tries again.`,
+        `Ferryman couldn't take it just now (${response.status}). It tries again.`,
       );
     // No report route on this Cloud (not deployed yet, or a company's own without it): the report stays here, its
     // parts kept, and is tried once a day until the week is up, so it goes once the route ships.
@@ -209,7 +209,7 @@ export function makeBugReportSender(deps: SenderDeps) {
     return outbox.update(id, {
       state: "failed",
       attempts: record.attempts + 1,
-      lastError: `Caveman refused it: ${why}`,
+      lastError: `Ferryman refused it: ${why}`,
       nextAttemptAt: undefined,
     });
   };
@@ -256,7 +256,7 @@ export function makeBugReportSender(deps: SenderDeps) {
       );
       if (response.status === 404)
         return outbox.update(id, {
-          lastError: "Caveman no longer holds this report (deleted, or past 90 days).",
+          lastError: "Ferryman no longer holds this report (deleted, or past 90 days).",
         });
       if (!response.ok) return record;
       const body = (await response.json()) as { status?: string; fixedInVersion?: string };
@@ -284,7 +284,7 @@ export function makeBugReportSender(deps: SenderDeps) {
           fetchImpl,
         );
         if (!response.ok && response.status !== 404)
-          throw new Error(`Caveman couldn't delete it: ${await reason(response)}`);
+          throw new Error(`Ferryman couldn't delete it: ${await reason(response)}`);
       }
       outbox.remove(id);
     },

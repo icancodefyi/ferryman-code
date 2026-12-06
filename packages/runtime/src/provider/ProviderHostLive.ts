@@ -37,7 +37,7 @@ export const layer = Layer.effect(
     const fileSystem = yield* FileSystem.FileSystem;
     // Credentials are sealed at rest under a key in the runtime's secret store (ProviderKeySeal).
     const seal = yield* ProviderKeySeal.make;
-    // A Cloud computer's Caveman chats pay from its person's credits: a short-lived key Cloud mints its runtime, in
+    // A Cloud computer's Ferryman chats pay from its person's credits: a short-lived key Cloud mints its runtime, in
     // memory only (cloudLink/computerCredits.ts). None on This Mac.
     const credits = yield* computerCreditsSource;
     // And where its person's credentials stay outside it, their own keys stay in Cloud: the engine's key slots are

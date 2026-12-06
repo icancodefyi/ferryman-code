@@ -599,7 +599,7 @@ const normalized = (url: string) =>
     catch: () => new ProtocolError({ reason: "invalid_params", message: `not a web address: ${url}` }),
   });
 
-/** Caveman Code's words for a launch failure (T3's own text names T3); T3's detail goes to the log. */
+/** Ferryman Code's words for a launch failure (T3's own text names T3); T3's detail goes to the log. */
 const launchFailure = (error: ServerBrowser.ServerBrowserLaunchError, doing: string) => {
   const tag = (error.cause as { readonly _tag?: unknown } | undefined)?._tag;
   const installing = tag === "PreviewBrowserInstallingError";

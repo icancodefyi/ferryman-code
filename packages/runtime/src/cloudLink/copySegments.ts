@@ -1,4 +1,4 @@
-// Cloud's copy of a chat (Caveman Cloud the spec, CONTRACT §2): the journal range a copy owes Cloud, cut into
+// Cloud's copy of a chat (Ferryman Cloud the spec, CONTRACT §2): the journal range a copy owes Cloud, cut into
 // segments that each fit Cloud's cap. Events go in order, as many to a segment as fit; an event too big to copy whole
 // goes with its longest text cut and `copy_truncated: true` (this runtime keeps it whole). Only the last segment of a
 // turn boundary carries the engine's conversation and the work in progress, as the moves copy always did; a boundary
@@ -105,7 +105,7 @@ export function cutEvent(event: SessionEvent, max = EVENT_COPY_MAX_BYTES): Sessi
     if (longest === undefined) break;
     const found = longest as { holder: Record<string | number, unknown>; key: string | number; length: number };
     const text = found.holder[found.key] as string;
-    found.holder[found.key] = `${text.slice(0, Math.floor(text.length / 2))}\n[cut in Caveman's copy]`;
+    found.holder[found.key] = `${text.slice(0, Math.floor(text.length / 2))}\n[cut in Ferryman's copy]`;
   }
   return copy as unknown as SessionEvent;
 }
@@ -300,7 +300,7 @@ export function planSegments(input: {
 const isGzip = (raw: Uint8Array) => raw.length >= 2 && raw[0] === 0x1f && raw[1] === 0x8b;
 
 /**
- * A segment a newer Caveman Code wrote: in a format, or at a protocol revision, this runtime does not know. Read anyway,
+ * A segment a newer Ferryman Code wrote: in a format, or at a protocol revision, this runtime does not know. Read anyway,
  * the chat would land half understood, so whoever reads it refuses it with this message (a move's adopt answers Cloud
  * with it, and the chat goes back to where it was).
  */
@@ -318,9 +318,9 @@ export function decodeSegment(raw: Uint8Array): MoveBundle & { readonly epoch?: 
   // Absent from segments written before runtimes said: revision 0.
   const revision = typeof body.revision === "number" ? body.revision : 0;
   if (!SEGMENT_FORMATS.has(body.v) || revision > PROTOCOL_REVISION) {
-    const writer = typeof body.runtime_version === "string" && body.runtime_version !== "" ? `Caveman Code ${body.runtime_version}` : "a newer Caveman Code";
+    const writer = typeof body.runtime_version === "string" && body.runtime_version !== "" ? `Ferryman Code ${body.runtime_version}` : "a newer Ferryman Code";
     throw new NewerCopyError(
-      `Caveman Code ${RUNTIME_VERSION} can't read this chat's copy, which ${writer} made (copy format ${String(body.v)}, protocol revision ${revision}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
+      `Ferryman Code ${RUNTIME_VERSION} can't read this chat's copy, which ${writer} made (copy format ${String(body.v)}, protocol revision ${revision}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
     );
   }
   const events = ((body.events as Array<Record<string, unknown>> | undefined) ?? []).map((item) =>

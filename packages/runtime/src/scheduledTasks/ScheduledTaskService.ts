@@ -309,7 +309,7 @@ export class ScheduledTaskService extends Context.Service<
       request: WebhookTriggerRequest,
     ) => Effect.Effect<WebhookTriggerResult, ScheduledTaskError>;
     /**
-     * The model each run starts on, asked when it runs: the task's own where this gives none. Caveman Code sets
+     * The model each run starts on, asked when it runs: the task's own where this gives none. Ferryman Code sets
      * it so an automation that follows the new-chat default runs on that default as it is then.
      */
     readonly setRunModel: (

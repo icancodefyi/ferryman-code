@@ -17,7 +17,7 @@ export const MIC_CONSTRAINTS: MediaStreamConstraints = {
 
 /** The microphone, asked for the way the desktop needs (macOS's own permission first). MicBlocked: refused. */
 export async function microphone(): Promise<MediaStream> {
-  const desktop = window.cavemanDesktop?.microphone;
+  const desktop = window.ferrymanDesktop?.microphone;
   if (desktop) {
     const status = await desktop.status();
     if (status === "not-determined" ? !(await desktop.ask()) : status === "denied" || status === "restricted") throw new MicBlocked();
@@ -112,7 +112,7 @@ export interface Capture extends WaveSource {
 async function micChain(ctx: AudioContext, stream: MediaStream, rate: number) {
   await ctx.audioWorklet.addModule(WORKLETS_URL);
   const source = ctx.createMediaStreamSource(stream);
-  const capture = new AudioWorkletNode(ctx, "caveman-capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { rate } });
+  const capture = new AudioWorkletNode(ctx, "ferryman-capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { rate } });
   const analyser = analyserOn(ctx);
   // The capture node has to be pulled to run: into a muted gain, so the person never hears themselves.
   const sink = ctx.createGain();
@@ -139,7 +139,7 @@ export async function openCapture(ctx: AudioContext, stream: MediaStream, rate: 
 
 export async function openMedia(ctx: AudioContext, stream: MediaStream, rates: { readonly input: number; readonly output: number }): Promise<CallMedia> {
   const { source, capture, analyser: micAnalyser, sink } = await micChain(ctx, stream, rates.input);
-  const player = new AudioWorkletNode(ctx, "caveman-player", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { rate: rates.output } });
+  const player = new AudioWorkletNode(ctx, "ferryman-player", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { rate: rates.output } });
   const voiceAnalyser = analyserOn(ctx);
   player.connect(voiceAnalyser);
   player.connect(ctx.destination);

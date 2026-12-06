@@ -64,7 +64,7 @@ const chat = {
   session_id: "S-run",
   title: "Chat",
   status: "idle",
-  engine: "caveman",
+  engine: "ferryman",
   repo: { url: "" },
   base_ref: "",
   branch: "",
@@ -234,10 +234,10 @@ test("Run on a shell block in a reply, pressed again after the run ended, runs t
     items: v.items,
     engineLabel: "Claude Agent",
     engine: "claude-agent",
-    engineIsCaveman: false,
+    engineIsFerryman: false,
     running: false,
     onAnswer: () => undefined,
-    cavemanVersion: null,
+    ferrymanVersion: null,
     workspaceId: chat.id,
   });
   expect(await pressAgainAfterItEnds(view)).toEqual(RAN_AGAIN);

@@ -44,12 +44,12 @@ test("Codex dynamic/MCP imagegen survives ordinary WebSocket projection, authent
   expect(data[0]!.length).toBeGreaterThan(256 * 1024);
   const image = (i = 0) => ({ type: "inputImage", imageUrl: `data:image/png;base64,${data[i]}` });
   const block = (i = 0) => ({ type: "image", mimeType: "image/png", data: data[i] });
-  const dynamic = (id: string, contentItems: unknown[], extra = {}) => ({ type: "dynamicToolCall", id, namespace: "images", tool: "generate_image", arguments: { prompt: "Pixel caveman" }, status: "completed", success: true, contentItems, ...extra });
-  const mcp = (id: string, content: unknown[], extra = {}) => ({ type: "mcpToolCall", id, server: "studio", tool: "image_generation", arguments: { prompt: "Pixel caveman" }, status: "completed", result: { content, ...extra } });
+  const dynamic = (id: string, contentItems: unknown[], extra = {}) => ({ type: "dynamicToolCall", id, namespace: "images", tool: "generate_image", arguments: { prompt: "Pixel ferryman" }, status: "completed", success: true, contentItems, ...extra });
+  const mcp = (id: string, content: unknown[], extra = {}) => ({ type: "mcpToolCall", id, server: "studio", tool: "image_generation", arguments: { prompt: "Pixel ferryman" }, status: "completed", result: { content, ...extra } });
   const huge = "A".repeat(4 * Math.ceil((16 * 1024 * 1024) / 3) + 4);
   const items = [
     dynamic("dynamic", [image(), image(1), { type: "inputText", text: JSON.stringify({ threadId: "dynamic-thread" }) }]),
-    mcp("mcp", [block(1), block()], { structuredContent: { threadId: "mcp-thread", revised_prompt: "A revised caveman", transparent_background: true, private_body: "never transport me" } }),
+    mcp("mcp", [block(1), block()], { structuredContent: { threadId: "mcp-thread", revised_prompt: "A revised ferryman", transparent_background: true, private_body: "never transport me" } }),
     dynamic("max-eight", Array.from({ length: 9 }, () => image())),
     dynamic("remote", [{ type: "inputImage", imageUrl: "https://example.invalid/private.png" }]),
     dynamic("file", [{ type: "inputImage", imageUrl: "file:///etc/private.png" }]),
@@ -95,7 +95,7 @@ test("Codex dynamic/MCP imagegen survives ordinary WebSocket projection, authent
     expect(results.slice(0, 3).map((r) => r?.saved_paths?.length)).toEqual([2, 2, 8]);
     expect(done.slice(0, 3).map((e) => e.payload.status)).toEqual(["completed", "completed", "completed"]);
     expect(results[0]).toMatchObject({ threadId: "dynamic-thread" });
-    expect(results[1]).toMatchObject({ threadId: "mcp-thread", revised_prompt: "A revised caveman", transparent_background: true });
+    expect(results[1]).toMatchObject({ threadId: "mcp-thread", revised_prompt: "A revised ferryman", transparent_background: true });
     const files = results.slice(0, 3).flatMap((r) => r.saved_paths!);
     for (const [i, file] of files.entries()) {
       expect(path.isAbsolute(file)).toBe(true);

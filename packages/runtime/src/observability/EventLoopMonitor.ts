@@ -147,7 +147,7 @@ export const layerWith = (
           rssMb: Math.round(rssBytes / 1024 / 1024),
         };
         // Root, as the stall has no caller to attach to. Warn level keeps it when
-        // CAVEMAN_CODE_TRACE_MIN_LEVEL is raised to cut trace noise.
+        // FERRYMAN_CODE_TRACE_MIN_LEVEL is raised to cut trace noise.
         yield* Effect.logWarning(`event loop stalled for ${delayMaxMs} ms`).pipe(
           Effect.withSpan("server.eventLoop.stall", { root: true, level: "Warn", attributes }),
         );

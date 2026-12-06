@@ -206,11 +206,11 @@ export function mergePathEntries(
 }
 
 function envCaptureStart(name: string): string {
-  return `__CAVEMAN_CODE_ENV_${name}_START__`;
+  return `__FERRYMAN_CODE_ENV_${name}_START__`;
 }
 
 function envCaptureEnd(name: string): string {
-  return `__CAVEMAN_CODE_ENV_${name}_END__`;
+  return `__FERRYMAN_CODE_ENV_${name}_END__`;
 }
 
 export function buildEnvironmentCaptureCommand(

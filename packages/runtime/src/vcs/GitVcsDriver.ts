@@ -323,7 +323,7 @@ export interface GitWriteConfigValueInput {
  * `refs/remotes/<remote>/...`). gh's `gh-merge-base` holds only a provider branch
  * name, which loses the remote when several remotes share a branch name.
  */
-export const mergeBaseRefConfigKey = (branch: string) => `branch.${branch}.caveman-merge-base-ref`;
+export const mergeBaseRefConfigKey = (branch: string) => `branch.${branch}.ferryman-merge-base-ref`;
 
 export interface GitFetchWorktreeBaseCommitInput {
   cwd: string;
@@ -490,9 +490,9 @@ const CHECKPOINT_RECOVERY_MAX_CANDIDATES = 64;
 const CHECKPOINT_RECOVERY_TIMEOUT = "5 seconds";
 /** Who checkpoint commits are by. */
 const CHECKPOINT_IDENTITY = {
-  GIT_AUTHOR_NAME: "Caveman Code",
+  GIT_AUTHOR_NAME: "Ferryman Code",
   GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com",
-  GIT_COMMITTER_NAME: "Caveman Code",
+  GIT_COMMITTER_NAME: "Ferryman Code",
   GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com",
 };
 const GIT_CHECK_IGNORE_MAX_STDIN_BYTES = 256 * 1024;
@@ -804,7 +804,7 @@ const makeRestoreSurvey = Effect.gen(function* () {
             kind: "git",
             detail:
               "Git could not run a filter this repository needs, such as Git LFS, to compare the files restoring " +
-              "would write over with this checkpoint's. Install it where Caveman Code runs git, then restore again.",
+              "would write over with this checkpoint's. Install it where Ferryman Code runs git, then restore again.",
           });
         return yield* new VcsProcessExitError({
           operation,

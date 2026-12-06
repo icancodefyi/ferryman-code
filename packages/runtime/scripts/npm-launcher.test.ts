@@ -22,13 +22,13 @@ const writeJson = (file: string, value: unknown) => {
 
 /** `<top>/app/node_modules/@caveman-ai/code` as npm installs the launcher. */
 function installLauncher(optional: Record<string, string> = { [`@caveman-ai/code-${KEY}`]: VERSION }): { top: string; scope: string; root: string } {
-  const top = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-launcher-"));
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-launcher-"));
   roots.push(top);
   const scope = path.join(top, "app", "node_modules", "@caveman-ai");
   const root = path.join(scope, "code");
   writeJson(path.join(root, "package.json"), { name: "@caveman-ai/code", version: VERSION, optionalDependencies: optional });
   fs.mkdirSync(path.join(root, "bin"));
-  fs.copyFileSync(LAUNCHER, path.join(root, "bin", "caveman-code.mjs"));
+  fs.copyFileSync(LAUNCHER, path.join(root, "bin", "ferryman-code.mjs"));
   return { top, scope, root };
 }
 
@@ -39,7 +39,7 @@ function platformPackage(dir: string, pkg: { name?: string; version?: string } =
 }
 
 const launch = (root: string, cwd = os.tmpdir()) =>
-  spawnSync(process.execPath, [path.join(root, "bin", "caveman-code.mjs"), "--help"], { cwd, encoding: "utf8", windowsHide: true, timeout: 30_000 });
+  spawnSync(process.execPath, [path.join(root, "bin", "ferryman-code.mjs"), "--help"], { cwd, encoding: "utf8", windowsHide: true, timeout: 30_000 });
 
 it("runs the platform package npm put beside it, or in its own node_modules", () => {
   const flat = installLauncher();
@@ -55,7 +55,7 @@ it("refuses one at another version or name, one it does not list, and one only N
   const refused = (result: ReturnType<typeof launch>) => {
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toContain(`no Caveman Code build for ${KEY} is installed`);
+    expect(result.stderr).toContain(`no Ferryman Code build for ${KEY} is installed`);
   };
   const otherVersion = installLauncher();
   platformPackage(path.join(otherVersion.scope, `code-${KEY}`), { version: "6.6.6" });
@@ -73,7 +73,7 @@ it("refuses one at another version or name, one it does not list, and one only N
   const above = installLauncher();
   platformPackage(path.join(above.top, "node_modules", "@caveman-ai", `code-${KEY}`));
   refused(launch(above.root));
-  const project = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-project-"));
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-project-"));
   roots.push(project);
   platformPackage(path.join(project, "node_modules", "@caveman-ai", `code-${KEY}`));
   refused(launch(above.root, project));

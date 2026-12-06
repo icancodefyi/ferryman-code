@@ -20,10 +20,10 @@ import { installConfirmationKeys } from "./shell/confirmation-keys.ts";
 import "./styles.css";
 
 // html[data-desktop]: the macOS desktop window is translucent behind the shell (styles.css); Windows' is solid.
-if (window.cavemanDesktop && IS_MAC) document.documentElement.dataset.desktop = "";
+if (window.ferrymanDesktop && IS_MAC) document.documentElement.dataset.desktop = "";
 // html[data-wco]: Windows draws the window's caption buttons over the title band (styles.css), except in full screen.
 const captionButtons = (navigator as Navigator & { windowControlsOverlay?: EventTarget & { readonly visible: boolean } }).windowControlsOverlay;
-if (window.cavemanDesktop && captionButtons) {
+if (window.ferrymanDesktop && captionButtons) {
   const follow = () => document.documentElement.toggleAttribute("data-wco", captionButtons.visible);
   follow();
   captionButtons.addEventListener("geometrychange", follow);
@@ -47,12 +47,12 @@ const router = createHashRouter([
       {
         element: <AppShell />,
         children: [
-          // Relay: a launch comes back on the tab in front (AppShell); otherwise New chat is home. Chiefs are Caveman's
+          // Ferryman: a launch comes back on the tab in front (AppShell); otherwise New chat is home. Chiefs are Ferryman's
           // cloud coordinators and have no page here.
           { index: true, element: <Navigate to={windowTabs.launchPath() ?? "/new"} replace /> },
           { path: "new", lazy: () => import("./routes/NewChat.tsx").then((m) => ({ Component: m.NewChatRoute })) },
           { path: "cloud/start", lazy: () => import("./routes/CloudStart.tsx").then((m) => ({ Component: m.CloudStartRoute })) },
-          // Relay: the Chief pages are gone; their old addresses land on New chat.
+          // Ferryman: the Chief pages are gone; their old addresses land on New chat.
           { path: "chief/*", element: <Navigate to="/new" replace /> },
           { path: "inbox", element: <Navigate to="/new" replace /> },
           { path: "runs", element: <Navigate to="/new" replace /> },
@@ -71,7 +71,7 @@ const router = createHashRouter([
               { path: "rule", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.RuleRoute })) },
               { path: "p/:id", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.PluginRoute })) },
               { path: "browse/:source?", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.BrowseRoute })) },
-              // The tabs this page had (/plugins/caveman, /plugins/mcp, …), /plugins/from/<marketplace>, /plugins/manage/<tab>.
+              // The tabs this page had (/plugins/ferryman, /plugins/mcp, …), /plugins/from/<marketplace>, /plugins/manage/<tab>.
               { path: "from/:marketplace", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.OldTabRoute })) },
               { path: "manage/:tab?", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.OldTabRoute })) },
               { path: ":tab", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.OldTabRoute })) },
@@ -115,7 +115,7 @@ const router = createHashRouter([
 
 // Never run inside a frame: a page in the side panel's browser could navigate
 // its frame to the app's origin and then reach `parent` as the app.
-if (window.top !== window.self) throw new Error("Relay does not run inside a frame.");
+if (window.top !== window.self) throw new Error("Ferryman Code does not run inside a frame.");
 
 // Desktop app: uncaught page errors count as crashes, by error name only; where the desktop sends crash reports they
 // go as reports too, with their stack (state/crashReports.ts).

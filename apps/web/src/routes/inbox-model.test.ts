@@ -12,7 +12,7 @@ const w = (id: string, over: Partial<WorkspaceView>): WorkspaceView => ({
   state: "working",
   asleep: false,
   detail: null,
-  engine: { id: "caveman", label: "Caveman" },
+  engine: { id: "ferryman", label: "Ferryman" },
   computer: { kind: "this_mac", label: "This Mac" },
   parentId: null,
   sessionId: `s-${id}`,

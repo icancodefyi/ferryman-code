@@ -1,6 +1,6 @@
 // A chat whose computer does not answer, as the live source holds it: its chats from Cloud's list, a message queued
 // in Cloud signed by this phone and what it says while it waits, a message that was refused kept in the thread, one
-// Caveman could not be reached for sent again by itself, an answer that waits said as waiting, Cloud's move both ways,
+// Ferryman could not be reached for sent again by itself, an answer that waits said as waiting, Cloud's move both ways,
 // and a runtime bound and let go without losing any of it. The sentences themselves are pinned in words.test.ts; the
 // real routes and runtimes are in packages/runtime's phoneLive.integration.test.ts. Here Cloud is a stand-in that
 // records what it was asked.
@@ -24,7 +24,7 @@ const chat = (patch: Partial<CloudChat> = {}): CloudChat => ({
   title: "Fix the relay test",
   engine: "claude-agent",
   repo: "acme/relay",
-  branch: "caveman/fix-the-relay-test",
+  branch: "ferryman/fix-the-relay-test",
   status: "idle",
   last_activity_at: AT,
   calls: [],
@@ -120,7 +120,7 @@ function cloud(list: CloudChat[]) {
   const away: Away = {
     chats: async () => state.list,
     queue: async (session, call) => {
-      // No network: fetch itself fails, and nothing reached Caveman.
+      // No network: fetch itself fails, and nothing reached Ferryman.
       if (state.down) throw new TypeError("Network request failed");
       if (state.refuse) throw state.refuse;
       queued.push({ session, call });
@@ -637,7 +637,7 @@ describe("a computer with no runtime to reach", () => {
     source.close();
   });
 
-  it("sends a message again by itself while Caveman cannot be reached, and says so once that has lasted", async () => {
+  it("sends a message again by itself while Ferryman cannot be reached, and says so once that has lasted", async () => {
     const shown = board();
     const { away, queued, state } = cloud([chat()]);
     let now = 1_000_000;
@@ -1007,7 +1007,7 @@ describe("a chat read while its computer sleeps", () => {
       more: false,
     });
 
-  it("reads what Caveman saved of it, with nothing woken: the whole chat, and what it asks", async () => {
+  it("reads what Ferryman saved of it, with nothing woken: the whole chat, and what it asks", async () => {
     const shown = board();
     const { away, queued } = cloud([
       inCloud({ status: "needs_you", needs_you: { kind: "approval", summary: "pnpm db:migrate" } }),

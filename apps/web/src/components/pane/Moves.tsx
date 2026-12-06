@@ -23,11 +23,11 @@ import { thisDevice } from "../../state/device-key.ts";
 import { DiffRows } from "../../panels/diff/FileDiff.tsx";
 import { parsePatch, type DiffFile } from "../../panels/diff/parsePatch.ts";
 
-// Moves (Caveman Cloud the spec, amended 2026-10-21): a chat moves between This Mac, the person's other Macs and Cloud
-// computers as one session, whatever its engine: Caveman, and Claude Agent and Codex with their CLI's own session.
+// Moves (Ferryman Cloud the spec, amended 2026-10-21): a chat moves between This Mac, the person's other Macs and Cloud
+// computers as one session, whatever its engine: Ferryman, and Claude Agent and Codex with their CLI's own session.
 
 /** The engines whose chats move between computers. */
-export const MOVABLE_ENGINES: ReadonlySet<string> = new Set(["caveman", "claude-agent", "codex"]);
+export const MOVABLE_ENGINES: ReadonlySet<string> = new Set(["ferryman", "claude-agent", "codex"]);
 
 type MoveTo = Params<"session.move">["to"];
 type Login = "vault_key" | "computer_sign_in" | "followed_sign_in" | null;
@@ -39,15 +39,15 @@ export type MoveCheck =
 const checkedOk = (r: Result<"session.move.check">): MoveCheck => ({ state: "ok", login: r.login, left: r.preflight?.work.left ?? [], ...(r.preflight?.context ? { context: r.preflight.context } : {}) });
 
 /**
- * What pays where the chat lands, for the move card; null for the Caveman engine (its own keys travel with the person).
- * `followed_sign_in` is the person's plan, kept sealed by Caveman and never inside a computer; `computer_sign_in` is a
+ * What pays where the chat lands, for the move card; null for the Ferryman engine (its own keys travel with the person).
+ * `followed_sign_in` is the person's plan, kept sealed by Ferryman and never inside a computer; `computer_sign_in` is a
  * login made on the computer itself (another Mac's own, or a Cloud computer's from before plans connected once).
  */
 export function loginLine(engine: string, login: Login): string | null {
   if (login === null || (engine !== "claude-agent" && engine !== "codex")) return null;
   const vendor = engine === "codex" ? "OpenAI" : "Anthropic";
-  if (login === "vault_key") return `It runs there on your ${vendor} API key, kept by Caveman.`;
-  if (login === "followed_sign_in") return `It runs there on your ${engine === "codex" ? "ChatGPT" : "Claude"} plan, kept by Caveman.`;
+  if (login === "vault_key") return `It runs there on your ${vendor} API key, kept by Ferryman.`;
+  if (login === "followed_sign_in") return `It runs there on your ${engine === "codex" ? "ChatGPT" : "Claude"} plan, kept by Ferryman.`;
   return `It runs there on the ${engine === "codex" ? "Codex" : "Claude"} sign-in made on that computer.`;
 }
 
@@ -350,7 +350,7 @@ function usePendingTimeout(state: "idle" | "busy" | "pending", setState: (s: "id
  */
 export async function pullToThisMac(own: Client, sessionId: string, options: { readonly stop?: boolean; readonly device?: () => Promise<DeviceKey>; readonly replace?: boolean } = {}) {
   const computer = (await own.call("cloud.status", {})).computer_id;
-  if (!computer) throw new Error(`Sign ${thisComputer} in to Caveman first (Settings, Remote control).`);
+  if (!computer) throw new Error(`Sign ${thisComputer} in to Ferryman first (Settings, Remote control).`);
   // `replace`: the person said yes to setting aside what changed here (outside what the device signs: the move is the same).
   return own.call("session.move", { ...(await continueHereParams(sessionId, computer, await (options.device ?? thisDevice)(), { stop: options.stop === true })), ...(options.replace ? { replace: true as const } : {}) });
 }
@@ -509,7 +509,7 @@ export function ContinueHere({ workspace }: { workspace: Workspace }) {
 export function MovedCard({ client, workspace, to }: { client: Client; workspace: Workspace; to: "cloud" | "this_mac" }) {
   const back = useContinueOnThisMac(client, workspace);
   // The runtime names no computer when Cloud moved the chat while this Mac slept (handlers.ts markMovedAway): the picker.
-  const computer = workspace.computer.id === "caveman-cloud" ? null : workspace.computer.id;
+  const computer = workspace.computer.id === "ferryman-cloud" ? null : workspace.computer.id;
   const openInCloud = async () => {
     const follow = computer ? { computer_id: computer, workspace_id: workspace.id } : null;
     if (CLOUD_HOSTED) {
@@ -524,7 +524,7 @@ export function MovedCard({ client, workspace, to }: { client: Client; workspace
   const otherMac = !CLOUD_HOSTED && to === "this_mac" && workspace.computer.label !== THIS_COMPUTER ? workspace.computer.label : "";
   const line =
     to === "this_mac"
-      ? `It continues in Relay on ${otherMac || `your ${COMPUTER}`}.`
+      ? `It continues in Ferryman on ${otherMac || `your ${COMPUTER}`}.`
       : back.state === "pending"
         ? `Bringing it back to ${THIS_COMPUTER} once the Cloud computer finishes its turn.`
         : `It keeps going on a Cloud computer while ${thisComputer} is away.`;
@@ -600,7 +600,7 @@ export function MovesNotice({ workspace }: { workspace: Workspace }) {
           Moves to Cloud when the lid closes
         </div>
         <div className="text-[13px] text-muted-foreground">
-          After each turn, this chat's history and uncommitted changes go to Caveman, sealed with your organization's key, so a Cloud computer can carry on when you close the lid. Nothing is copied until you choose.
+          After each turn, this chat's history and uncommitted changes go to Ferryman, sealed with your organization's key, so a Cloud computer can carry on when you close the lid. Nothing is copied until you choose.
         </div>
         {problem ? (
           <div role="alert" className="text-[12.5px] text-destructive">
@@ -873,7 +873,7 @@ export const cloudLoginFix = (once: boolean): { readonly label: string; readonly
 
 /**
  * Once, in a Claude Agent or Codex chat on This Mac while its chats copy to Cloud: with nothing connected that runs
- * the engine on a Cloud computer (a plan or a key, kept in Caveman Cloud), closing the lid would pause the chat
+ * the engine on a Cloud computer (a plan or a key, kept in Ferryman Cloud), closing the lid would pause the chat
  * instead of moving it. Asked before the first lid close, never after.
  */
 export function CloudLoginNotice({ client, workspace }: { client: Client; workspace: Workspace }) {
@@ -1058,7 +1058,7 @@ export function HeldReview({
           ) : null}
           {unshown !== undefined ? (
             <div className="text-[12.5px] text-muted-foreground">
-              {unshown}, so they can't be applied from here. Keep this Mac's, or look at them and apply them in git from <span className="font-mono">refs/caveman/held/{sessionId}</span>.
+              {unshown}, so they can't be applied from here. Keep this Mac's, or look at them and apply them in git from <span className="font-mono">refs/ferryman/held/{sessionId}</span>.
             </div>
           ) : null}
         </div>

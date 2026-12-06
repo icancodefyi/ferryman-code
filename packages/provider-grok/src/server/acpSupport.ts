@@ -73,7 +73,7 @@ export function buildGrokAcpSpawnInput(
     command: grokSettings?.binaryPath || "grok",
     args: [...grokAcpSpawnArgs(runtimeMode)],
     cwd,
-    // T3 sets GROK_OAUTH2_REFERRER to its own client id here; Caveman Code has
+    // T3 sets GROK_OAUTH2_REFERRER to its own client id here; Ferryman Code has
     // no xAI referrer id, so the user's environment passes through as it is.
     env: { ...environment },
   };

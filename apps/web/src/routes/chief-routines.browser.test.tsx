@@ -23,7 +23,7 @@ const automation = (id: string, title: string, over: Partial<Automation> = {}): 
   enabled: true,
   trigger: { type: "file", kinds: ["schedule"], words: ["Every day at 09:00, until Sun Nov 15"] },
   project_id: PROJECT.id,
-  engine: "caveman",
+  engine: "ferryman",
   model: "auto",
   next_run_at: null,
   last_run_at: AT,
@@ -32,7 +32,7 @@ const automation = (id: string, title: string, over: Partial<Automation> = {}): 
   run_count: 3,
   source: "file",
   scope: "me",
-  path: `.caveman/local/automations/${title}.yaml`,
+  path: `.ferryman/local/automations/${title}.yaml`,
   ...over,
 });
 
@@ -202,7 +202,7 @@ describe("a Chief's routines", () => {
   });
 
   test("a Me routine a chat wrote in its worktree: listed, and Turn on adds its file to the project and turns it on", async () => {
-    const branch = "caveman/chat-1a2b";
+    const branch = "ferryman/chat-1a2b";
     const draft = `file:${PROJECT.id}@${branch}:me:new-bugs`;
     const { peer } = await openWork({}, [
       automation(draft, "new-bugs", {
@@ -225,7 +225,7 @@ describe("a Chief's routines", () => {
           scope: "me",
           from: {
             name: "new-bugs",
-            text: `# ${PROJECT.id}@${branch}:.caveman/local/automations/new-bugs.yaml\n`,
+            text: `# ${PROJECT.id}@${branch}:.ferryman/local/automations/new-bugs.yaml\n`,
           },
         }),
       ]);
@@ -243,7 +243,7 @@ describe("a Chief's routines", () => {
   });
 
   test("Turn on never writes over a different file of that name in the project: it says so", async () => {
-    const branch = "caveman/chat-3c4d";
+    const branch = "ferryman/chat-3c4d";
     const { peer } = await openWork({}, [
       automation(`file:${PROJECT.id}@${branch}:me:launch-bugs`, "launch-bugs", {
         enabled: false,

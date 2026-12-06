@@ -237,7 +237,7 @@ const seed = Effect.fn("seedIdleThread")(function* (value: IdleCompactionRecords
   });
 });
 
-it.effect("sends /compact as Caveman Code once the cache is about to expire", () =>
+it.effect("sends /compact as Ferryman Code once the cache is about to expire", () =>
   Effect.gen(function* () {
     yield* TestClock.setTime(NOW_MS);
     const value = records({ cacheExpiresInMs: 5 * MINUTE_MS });

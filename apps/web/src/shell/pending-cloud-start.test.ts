@@ -43,7 +43,7 @@ const runtime = (n: number): CloudRuntime => ({
 });
 
 /** The tab after a start in Cloud: the start held, and the reload onto the new computer's runtime. */
-function hold(engine = "caveman") {
+function hold(engine = "ferryman") {
   holdPendingStart(sessionStorage, { computer_id: "cmp_1", repo: "acme/billing", engine, task });
   chooseRuntime(localStorage, runtime(1));
 }
@@ -51,7 +51,7 @@ function hold(engine = "caveman") {
 /** The page, connected to that runtime, whose workspace.create answers with `create`. */
 async function open(
   create: (params: Record<string, unknown>) => Promise<unknown>,
-  engines: ReadonlyArray<unknown> = [{ id: "caveman", auth: { state: "api_key" } }],
+  engines: ReadonlyArray<unknown> = [{ id: "ferryman", auth: { state: "api_key" } }],
 ) {
   const calls: Array<Record<string, unknown>> = [];
   const client = {
@@ -201,7 +201,7 @@ test("a failed Cloud start left as it is waits for the person: a reload asks aga
   holdPendingStart(sessionStorage, {
     computer_id: "cmp_1",
     repo: "acme/billing",
-    engine: "caveman",
+    engine: "ferryman",
     task,
   });
   expect(await afterWait()).toBe("cmp_1");
@@ -309,7 +309,7 @@ test("a #start link's card for a pull request names neither runs nor a base bran
   // An engine this computer does not list: the card names it as the link does.
   const { calls, unmount } = await open(
     () => Promise.resolve({ id: "w_1" }),
-    [{ id: "caveman", auth: { state: "api_key" } }],
+    [{ id: "ferryman", auth: { state: "api_key" } }],
   );
   onTestFinished(unmount);
 

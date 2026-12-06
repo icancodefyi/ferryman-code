@@ -1,5 +1,5 @@
-// A stand-in Caveman Cloud for scripts/first-run-e2e.mjs where no real one is reachable (a Windows runner): the device
-// sign-in Relay uses (packages/runtime session-protocol/cloudSignin.ts), approved the way Cloud's activate page
+// A stand-in Ferryman Cloud for scripts/first-run-e2e.mjs where no real one is reachable (a Windows runner): the device
+// sign-in Ferryman uses (packages/runtime session-protocol/cloudSignin.ts), approved the way Cloud's activate page
 // approves it (POST /api/v1/auth/device/approve, as packages/runtime cloudLink/realCloud.e2e.test.ts does against a
 // real stack), then who approved, the organization, and enrolling this computer. Signed in, the page reads the
 // person's chats and computers as Cloud's ListChats sends them (its desktop token, GET /api/v1/code/chats and the
@@ -22,7 +22,7 @@ export async function startE2eCloud() {
   const otherMac = { runtime_id: randomUUID(), computer_id: randomUUID(), kind: "laptop", name: "Ada's other Mac", online: false, last_seen_at: null, seq: 0 };
   const desktopTokens = new Set();
   const streams = new Set();
-  // The page reads Cloud from its own origin (relay-code://app), as it reads the hosted Cloud.
+  // The page reads Cloud from its own origin (ferryman-code://app), as it reads the hosted Cloud.
   const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, accept, x-cave-csrf", "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS" };
   const json = (res, status, body) => {
     res.writeHead(status, { "content-type": "application/json", date: new Date().toUTCString(), ...cors });
@@ -110,7 +110,7 @@ export async function startE2eCloud() {
   };
 }
 
-/** A real Cloud (CAVEMAN_E2E_CLOUD_URL with CAVEMAN_E2E_EMAIL and CAVEMAN_E2E_PASSWORD): approve as its person does. */
+/** A real Cloud (FERRYMAN_E2E_CLOUD_URL with FERRYMAN_E2E_EMAIL and FERRYMAN_E2E_PASSWORD): approve as its person does. */
 export async function realCloud(origin, email, password) {
   const login = await fetch(`${origin}/api/v1/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password }) });
   if (!login.ok) throw new Error(`sign-in to ${origin} answered ${login.status}: ${await login.text()}`);
@@ -124,7 +124,7 @@ export async function realCloud(origin, email, password) {
       const response = await api("POST", "/api/v1/auth/device/approve", {
         user_code: userCode,
         project_id: projects.data[0].id,
-        agent_connection: { name: "Relay", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
+        agent_connection: { name: "Ferryman", scopes: ["org:read", "code:read", "code:write", "billing:write", "org:update"] },
       });
       if (!response.ok) throw new Error(`approve answered ${response.status}: ${await response.text()}`);
     },

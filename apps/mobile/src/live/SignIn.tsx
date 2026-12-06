@@ -1,6 +1,6 @@
-// Signing in to Caveman on this phone, as one row: "Sign in to Caveman" beside its button; while a sign-in is under
-// way, the code to check on Caveman's page with Open and Cancel; signed in, the account with Sign out. Settings >
-// Account holds it (words: signing in to Caveman is Settings > Account), and Settings > Computers shows the same row
+// Signing in to Ferryman on this phone, as one row: "Sign in to Ferryman" beside its button; while a sign-in is under
+// way, the code to check on Ferryman's page with Open and Cancel; signed in, the account with Sign out. Settings >
+// Account holds it (words: signing in to Ferryman is Settings > Account), and Settings > Computers shows the same row
 // while nobody is signed in, so there is one way in and one set of words for it.
 import { useEffect } from "react";
 import { Text, View } from "react-native";
@@ -34,7 +34,7 @@ export function SignInRow({
               {signingIn.code}
             </Text>
           }
-          description="Check this code on Caveman's page, then approve."
+          description="Check this code on Ferryman's page, then approve."
           // The code has the row's width to itself, so it is never broken over two lines on a narrow phone.
           stacked
         >
@@ -42,7 +42,7 @@ export function SignInRow({
             <RowButton
               label="Open"
               onPress={() => platform.openUrl(signingIn.url)}
-              accessibilityLabel="Open Caveman's page"
+              accessibilityLabel="Open Ferryman's page"
             />
             <RowButton label="Cancel" variant="ghost" onPress={cancelSignIn} />
           </View>
@@ -52,7 +52,7 @@ export function SignInRow({
           <RowButton label="Sign out" variant="ghost" onPress={() => void signOut()} />
         </SettingRow>
       ) : (
-        <SettingRow label="Sign in to Caveman">
+        <SettingRow label="Sign in to Ferryman">
           <RowButton
             label="Sign in"
             variant="primary"

@@ -1,23 +1,23 @@
-// `caveman-runtime agent exec` (platform CONTRACT §8.1): one agent, headless,
+// `ferryman-runtime agent exec` (platform CONTRACT §8.1): one agent, headless,
 // in place, to its end. A third way into code that exists, beside an app chat and a Cloud computer's mail: the agent
-// file goes through the one agent loader (@ferryman/automations parseAgentFile), the engine is the Caveman engine in
-// the shape its file asks for (provider-caveman exec, on the Caveman harness: the coding loadout its model was measured
+// file goes through the one agent loader (@ferryman/automations parseAgentFile), the engine is the Ferryman engine in
+// the shape its file asks for (provider-ferryman exec, on the Ferryman harness: the coding loadout its model was measured
 // on, or the general loadout with only its own tools), and every event goes through the one
 // Session-Protocol-to-public-event mapper (cloudLink/publicEvents.ts) on its way out.
 // Flags stand where Cloud's session_start mail stands, stdin where its mailbox does, and stdout or a file where its
-// outbox does. No desktop, no Cloud link, no worktree, no keychain: the model endpoint is CAVEMAN_MODEL_BASE_URL and a
-// key from CAVEMAN_MODEL_API_KEY_FILE (read, then deleted) or CAVEMAN_MODEL_API_KEY, all taken out of this process's
+// outbox does. No desktop, no Cloud link, no worktree, no keychain: the model endpoint is FERRYMAN_MODEL_BASE_URL and a
+// key from FERRYMAN_MODEL_API_KEY_FILE (read, then deleted) or FERRYMAN_MODEL_API_KEY, all taken out of this process's
 // environment before anything starts, so no tool, command or MCP server the agent runs inherits the key. Only the file
 // keeps it out of the spawn environment, which same-user processes can read (`ps eww`, /proc/<pid>/environ).
-// CAVEMAN_CONNECTORS_URL, when Cloud's harness pool sets it, is the session's endpoint at Cloud's connector gate
-// (provider-caveman connectorGate.ts): taken out with them, its card read once before the session opens, with the
+// FERRYMAN_CONNECTORS_URL, when Cloud's harness pool sets it, is the session's endpoint at Cloud's connector gate
+// (provider-ferryman connectorGate.ts): taken out with them, its card read once before the session opens, with the
 // model key as its bearer.
 //
 // With --sandbox-file (tier linux on Cloud's harness pool), a coding agent's commands and files run on the session's
-// Caveman sandbox instead of in --cwd: the harness drives it through the public sandbox API with the endpoint's key (the
+// Ferryman sandbox instead of in --cwd: the harness drives it through the public sandbox API with the endpoint's key (the
 // session's own), makes it at the first tool call that needs one (or attaches the session's), writes the build's files
 // (--cwd) into one it made, and says what happens to it as session.sandbox events (sandboxFile.ts). Nothing in the
-// sandbox holds the key. A build's secrets (CAVEMAN_SANDBOX_SECRETS_FILE, read and deleted at start, kept in memory) ride
+// sandbox holds the key. A build's secrets (FERRYMAN_SANDBOX_SECRETS_FILE, read and deleted at start, kept in memory) ride
 // in each command's environment there, never in its files, and are redacted from all this command says.
 //
 // Lifecycle. Without --input the run ends at its first end of turn (exit 0). With --input -, a finished turn leaves the
@@ -45,7 +45,7 @@ import {
   type ExecApprovalCall,
   type ExecDraft,
   type ExecSession,
-} from "@ferryman/provider-caveman/exec";
+} from "@ferryman/provider-ferryman/exec";
 import type { SessionEvent } from "@ferryman/session-protocol";
 
 import { agentTypePrompt } from "../agents/agentTypes.ts";
@@ -57,8 +57,8 @@ import { resolveExecModel } from "./model.ts";
 import { buildFiles, readSandboxFile, readSandboxSecrets, SECRETS_ENV, type SandboxFile, type SandboxSecret } from "./sandboxFile.ts";
 
 /** The environment the model endpoint and the connector gate come from; taken out of this process's before anything starts. */
-export const MODEL_ENV = ["CAVEMAN_MODEL_BASE_URL", "CAVEMAN_MODEL_API_KEY", "CAVEMAN_MODEL_API_KEY_FILE", "CAVEMAN_CONNECTORS_URL"] as const;
-const PARK_FILE_ENV = "CAVEMAN_PARK_FILE";
+export const MODEL_ENV = ["FERRYMAN_MODEL_BASE_URL", "FERRYMAN_MODEL_API_KEY", "FERRYMAN_MODEL_API_KEY_FILE", "FERRYMAN_CONNECTORS_URL"] as const;
+const PARK_FILE_ENV = "FERRYMAN_PARK_FILE";
 /** Keep park.json safely below Cloud's 256 KiB pool limit (harness pool maxParkFileBytes). */
 const MAX_PARK_JSON_BYTES = 240 * 1024;
 
@@ -123,14 +123,14 @@ const now = () => new Date().toISOString();
 
 /** The agent file `--agent` or `--agent-file` names, through the one agent loader; a string says why it cannot run. */
 function loadAgent(flags: ExecFlags, cwd: string): ParsedAgent | string {
-  const file = flags.agentFile !== undefined ? path.resolve(cwd, flags.agentFile) : path.join(cwd, ".caveman", "agents", `${flags.agent}.md`);
+  const file = flags.agentFile !== undefined ? path.resolve(cwd, flags.agentFile) : path.join(cwd, ".ferryman", "agents", `${flags.agent}.md`);
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
   } catch (error) {
     return `${file}: ${(error as Error).message}`;
   }
-  const where = flags.agentFile !== undefined ? flags.agentFile : `.caveman/agents/${flags.agent}.md`;
+  const where = flags.agentFile !== undefined ? flags.agentFile : `.ferryman/agents/${flags.agent}.md`;
   const parsed = parseAgentFile({ path: where, text }, "project");
   const errors = parsed.diagnostics.filter((d) => d.severity === "error");
   if (parsed.agent === undefined || errors.length > 0) return errors.map((d) => `${where} line ${d.line}: ${d.message}`).join(" ") || `${where} has no usable name`;
@@ -189,10 +189,10 @@ function inputEvent(line: string):
 const resolveValue = async (value: string) => value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_, name: string) => process.env[name] ?? "");
 
 /**
- * The model endpoint, out of the environment before anything starts. The key comes from CAVEMAN_MODEL_API_KEY_FILE
- * (read, then the file deleted, so the key is only in this process's memory), else from CAVEMAN_MODEL_API_KEY (C5's;
+ * The model endpoint, out of the environment before anything starts. The key comes from FERRYMAN_MODEL_API_KEY_FILE
+ * (read, then the file deleted, so the key is only in this process's memory), else from FERRYMAN_MODEL_API_KEY (C5's;
  * the environment a process was spawned with stays readable to every process of its user, `ps eww` or
- * /proc/<pid>/environ, so Cloud moves to the file). The connector gate's endpoint, CAVEMAN_CONNECTORS_URL, leaves with
+ * /proc/<pid>/environ, so Cloud moves to the file). The connector gate's endpoint, FERRYMAN_CONNECTORS_URL, leaves with
  * them.
  */
 export function takeModelEnv(env: NodeJS.ProcessEnv = process.env): {
@@ -201,19 +201,19 @@ export function takeModelEnv(env: NodeJS.ProcessEnv = process.env): {
   readonly connectorsUrl: string | undefined;
   readonly error?: string;
 } {
-  const baseUrl = env.CAVEMAN_MODEL_BASE_URL;
-  const connectorsUrl = env.CAVEMAN_CONNECTORS_URL;
-  const file = env.CAVEMAN_MODEL_API_KEY_FILE?.trim();
-  let key = env.CAVEMAN_MODEL_API_KEY ?? "";
+  const baseUrl = env.FERRYMAN_MODEL_BASE_URL;
+  const connectorsUrl = env.FERRYMAN_CONNECTORS_URL;
+  const file = env.FERRYMAN_MODEL_API_KEY_FILE?.trim();
+  let key = env.FERRYMAN_MODEL_API_KEY ?? "";
   let error: string | undefined;
   for (const name of MODEL_ENV) delete env[name];
   if (file) {
     try {
       key = fs.readFileSync(file, "utf8").trim();
-      if (key === "") error = `CAVEMAN_MODEL_API_KEY_FILE ${file} is empty; write the endpoint's key in it`;
+      if (key === "") error = `FERRYMAN_MODEL_API_KEY_FILE ${file} is empty; write the endpoint's key in it`;
     } catch (cause) {
       key = "";
-      error = `CAVEMAN_MODEL_API_KEY_FILE ${file} cannot be read (${(cause as NodeJS.ErrnoException).code ?? (cause as Error).message}); write the endpoint's key in a file this user can read`;
+      error = `FERRYMAN_MODEL_API_KEY_FILE ${file} cannot be read (${(cause as NodeJS.ErrnoException).code ?? (cause as Error).message}); write the endpoint's key in a file this user can read`;
     }
     fs.rmSync(file, { force: true });
   }
@@ -222,7 +222,7 @@ export function takeModelEnv(env: NodeJS.ProcessEnv = process.env): {
 
 /**
  * A linux session's build secrets, out of the environment before anything starts: read once from the file
- * CAVEMAN_SANDBOX_SECRETS_FILE names (readSandboxSecrets), the file deleted right after, and kept in this process's
+ * FERRYMAN_SANDBOX_SECRETS_FILE names (readSandboxSecrets), the file deleted right after, and kept in this process's
  * memory alone (the pool removes the file too, after the child, should this not have).
  */
 export function takeSandboxSecrets(env: NodeJS.ProcessEnv = process.env): { readonly file?: string; readonly secrets: ReadonlyArray<SandboxSecret>; readonly error?: string } {
@@ -233,7 +233,7 @@ export function takeSandboxSecrets(env: NodeJS.ProcessEnv = process.env): { read
   return typeof read === "string" ? { file, secrets: [], error: read } : { file, secrets: read };
 }
 
-/** Where to write a durable park descriptor (CAVEMAN_PARK_FILE), removed from process.env before tools run. */
+/** Where to write a durable park descriptor (FERRYMAN_PARK_FILE), removed from process.env before tools run. */
 function takeParkFile(env: NodeJS.ProcessEnv = process.env): string | undefined {
   const file = env[PARK_FILE_ENV]?.trim();
   delete env[PARK_FILE_ENV];
@@ -320,7 +320,7 @@ interface ParkRequest {
   readonly waits: ReadonlyArray<ParkWait>;
 }
 
-/** Writes the durable park descriptor to CAVEMAN_PARK_FILE, redacted and bounded under Cloud's 256 KiB limit. */
+/** Writes the durable park descriptor to FERRYMAN_PARK_FILE, redacted and bounded under Cloud's 256 KiB limit. */
 function writeParkFile(
   parkFile: string,
   park: ParkRequest,
@@ -344,7 +344,7 @@ function writeParkFile(
 }
 
 /**
- * What agent exec redacts from every event and stderr line, as the pool does (Caveman Cloud harness pool
+ * What agent exec redacts from every event and stderr line, as the pool does (Ferryman Cloud harness pool
  * pump.go `hidden`): the key, and each build secret's value as it is and as it reads inside a JSON string (an event
  * line carries a command's output escaped), longest first, so a value inside another is never cut first.
  */
@@ -444,11 +444,11 @@ async function execSession(context: {
   }
   const baseUrl = endpoint.baseUrl;
   if (baseUrl === undefined || baseUrl.trim() === "") {
-    return refuse("usage", "CAVEMAN_MODEL_BASE_URL is not set: the model endpoint (an OpenAI-compatible or Anthropic Messages URL), with its key in CAVEMAN_MODEL_API_KEY_FILE", EXIT.usage);
+    return refuse("usage", "FERRYMAN_MODEL_BASE_URL is not set: the model endpoint (an OpenAI-compatible or Anthropic Messages URL), with its key in FERRYMAN_MODEL_API_KEY_FILE", EXIT.usage);
   }
   const url = parseBaseUrl(baseUrl.trim());
   if (typeof url === "string") return refuse("usage", url, EXIT.usage);
-  const family = endpointFamily(url, process.env.CAVEMAN_MODEL_PROVIDER);
+  const family = endpointFamily(url, process.env.FERRYMAN_MODEL_PROVIDER);
   if (typeof family === "object") return refuse("usage", family.error, EXIT.usage);
   const connectorsUrl = endpoint.connectorsUrl === undefined ? undefined : parseConnectorsUrl(endpoint.connectorsUrl);
   if (typeof connectorsUrl === "string") return refuse("usage", connectorsUrl, EXIT.usage);
@@ -457,7 +457,7 @@ async function execSession(context: {
   if (typeof agent === "string") return refuse("agent_invalid", agent, EXIT.usage);
   const reserved = Object.keys(agent.mcpServers ?? {}).filter(reservedServerName);
   if (reserved.length > 0) {
-    return refuse("agent_invalid", `MCP server ${reserved.join(", ")} has a name agent exec keeps for its own (client, caveman-code, caveman*); rename it in the agent file's mcpServers`, EXIT.usage);
+    return refuse("agent_invalid", `MCP server ${reserved.join(", ")} has a name agent exec keeps for its own (client, ferryman-code, ferryman*); rename it in the agent file's mcpServers`, EXIT.usage);
   }
 
   // Tier linux: the agent's commands and files are the sandbox's, so nothing of the agent's may start here.
@@ -472,7 +472,7 @@ async function execSession(context: {
     if (local.length > 0) {
       return refuse("agent_invalid", `MCP server ${local.join(", ")} would start a process beside the harness, not on the sandbox; give it a url (a remote server)`, EXIT.usage);
     }
-    if (apiKey === "") return refuse("usage", "--sandbox-file reaches the sandbox with the endpoint's key; write it in CAVEMAN_MODEL_API_KEY_FILE", EXIT.usage);
+    if (apiKey === "") return refuse("usage", "--sandbox-file reaches the sandbox with the endpoint's key; write it in FERRYMAN_MODEL_API_KEY_FILE", EXIT.usage);
     sandbox = { ...read, file: flags.sandboxFile };
   }
 

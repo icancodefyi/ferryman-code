@@ -88,11 +88,11 @@ describe("Muse SDK host", () => {
 
   it("keeps the runtime's own variables off Muse and the commands it runs", () => {
     const runtimeOnly = {
-      CAVEMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
-      CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
-      CAVEMAN_RUNTIME_STATE_DIR: "/runtime/state",
-      CAVEMAN_CLOUD_LINK_DIR: "/cloud/link",
-      CAVEMAN_WORKSPACE_ROOT: "/cloud/workspace",
+      FERRYMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
+      FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
+      FERRYMAN_RUNTIME_STATE_DIR: "/runtime/state",
+      FERRYMAN_CLOUD_LINK_DIR: "/cloud/link",
+      FERRYMAN_WORKSPACE_ROOT: "/cloud/workspace",
     };
     const environment = makeMuseEnvironment({ PATH: "/bin", ...runtimeOnly });
     expect(

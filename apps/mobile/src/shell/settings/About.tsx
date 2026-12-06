@@ -17,8 +17,8 @@ import { Card, Page, RowButton, SettingRow, useCardGreys } from "./kit";
 const RELEASE = {
   version: "0.1.0",
   date: "Oct 25, 2026",
-  title: "Caveman Code is here",
-  intro: "The first release of Caveman Code for Mac: every coding agent you use in one window, with a Chief that runs your chats for you.",
+  title: "Ferryman Code is here",
+  intro: "The first release of Ferryman Code for Mac: every coding agent you use in one window, with a Chief that runs your chats for you.",
   sections: [
     {
       heading: "A Chief runs your chats",
@@ -26,7 +26,7 @@ const RELEASE = {
     },
     {
       heading: "Every agent in one window",
-      body: "Chat with Caveman, Claude Agent (your own claude and its login), Codex, Cursor, OpenCode and more from one place. Pick the agent and the model for each chat.",
+      body: "Chat with Ferryman, Claude Agent (your own claude and its login), Codex, Cursor, OpenCode and more from one place. Pick the agent and the model for each chat.",
     },
     { heading: "Review pull requests", body: "The Review queue lists pull requests by repository, with a short guide and the diff for each. Ask about one and a chat starts on the pull request." },
     { heading: "Automations", body: "Write an automation once and run it by hand, on a schedule or on an event." },
@@ -51,7 +51,7 @@ export function AboutSettings({ description }: { description: string }) {
     <Page description={description}>
       <Card>
         {/* The version is your Mac's: the phone asks it, so a Mac that sleeps checks once it's back. */}
-        <SettingRow label={`Caveman Code ${RELEASE.version}`} description={checking ? "Checking for updates…" : !mac ? "Up to date." : mac.status === "online" ? `Up to date on ${mac.name}.` : `${mac.name} is ${mac.status === "asleep" ? "asleep" : "offline"}. It checks once it's back.`} under>
+        <SettingRow label={`Ferryman Code ${RELEASE.version}`} description={checking ? "Checking for updates…" : !mac ? "Up to date." : mac.status === "online" ? `Up to date on ${mac.name}.` : `${mac.name} is ${mac.status === "asleep" ? "asleep" : "offline"}. It checks once it's back.`} under>
           <RowButton label="Check for updates" disabled={checking || (!!mac && mac.status !== "online")} onPress={() => setChecking(true)} />
         </SettingRow>
       </Card>
@@ -91,8 +91,8 @@ function ReleaseHeader() {
   const { c, t } = useTheme();
   const greys = useCardGreys();
   const { character, tone } = useCompanion();
-  // A character drawn on the desktop alone has no body here yet; the caveman stands in.
-  const who = (character.startsWith("custom:") ? "caveman" : character) as CastCharacter;
+  // A character drawn on the desktop alone has no body here yet; the ferryman stands in.
+  const who = (character.startsWith("custom:") ? "ferryman" : character) as CastCharacter;
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 18, borderBottomWidth: 1, borderBottomColor: greys.line }}>
       <View style={{ alignItems: "center" }}>

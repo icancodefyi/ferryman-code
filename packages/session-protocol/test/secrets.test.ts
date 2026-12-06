@@ -330,8 +330,8 @@ describe("review fixes", () => {
     expect(isReservedEnvName("GIT_SSH_COMMAND", "process")).toBe(true);
     expect(isReservedEnvName("ANTHROPIC_API_KEY", "process")).toBe(false);
     expect(isReservedEnvName("ANTHROPIC_API_KEY", "engine")).toBe(true);
-    expect(isReservedEnvName("CAVEMAN_API_KEY", "process")).toBe(false);
-    expect(isReservedEnvName("CAVEMAN_PORT_WEB", "process")).toBe(true);
+    expect(isReservedEnvName("FERRYMAN_API_KEY", "process")).toBe(false);
+    expect(isReservedEnvName("FERRYMAN_PORT_WEB", "process")).toBe(true);
     expect(isReservedEnvName("STRIPE_SECRET_KEY", "engine")).toBe(false);
   });
 

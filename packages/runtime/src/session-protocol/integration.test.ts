@@ -40,7 +40,7 @@ const gitAt =
 const sh = (cwd: string, ...args: Array<string>) =>
   execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
-/** A lead's checkout on caveman/lead with one commit of its own, and builders' branches cut from it. */
+/** A lead's checkout on ferryman/lead with one commit of its own, and builders' branches cut from it. */
 function leadWith(builders: Record<string, Record<string, string>>) {
   const repo = makeRepo(tempRoot("integration-"), {
     "README.md": "widgets\n",
@@ -48,13 +48,13 @@ function leadWith(builders: Record<string, Record<string, string>>) {
   });
   sh(repo, "config", "user.email", "t@t");
   sh(repo, "config", "user.name", "t");
-  sh(repo, "checkout", "-q", "-b", "caveman/lead");
+  sh(repo, "checkout", "-q", "-b", "ferryman/lead");
   fs.writeFileSync(path.join(repo, "plan.md"), "the plan\n");
   sh(repo, "add", "plan.md");
   sh(repo, "commit", "-qm", "the lead's plan");
   const planned = sh(repo, "rev-parse", "HEAD");
   for (const [name, files] of Object.entries(builders)) {
-    sh(repo, "checkout", "-q", "-b", `caveman/${name}`, planned);
+    sh(repo, "checkout", "-q", "-b", `ferryman/${name}`, planned);
     for (const [file, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
       fs.writeFileSync(path.join(repo, file), text);
@@ -62,14 +62,14 @@ function leadWith(builders: Record<string, Record<string, string>>) {
     sh(repo, "add", "-A");
     sh(repo, "commit", "-qm", `${name}: its work`);
   }
-  sh(repo, "checkout", "-q", "caveman/lead");
+  sh(repo, "checkout", "-q", "ferryman/lead");
   return { repo, planned };
 }
 const candidate = (name: string): Candidate => ({
   key: name,
   title: name,
-  branch: `caveman/${name}`,
-  ref: `refs/heads/caveman/${name}`,
+  branch: `ferryman/${name}`,
+  ref: `refs/heads/ferryman/${name}`,
 });
 const merge = (repo: string, names: ReadonlyArray<string>, seen?: Array<string>) =>
   Effect.runPromise(mergeBranches(gitAt(repo, seen), names.map(candidate)));
@@ -93,10 +93,10 @@ test("clean branches merge onto the lead's head in the order given; a conflictin
   ]);
   expect(merged.outcomes[2]).toMatchObject({
     files: ["shared.txt"],
-    sha: sh(repo, "rev-parse", "caveman/gamma"),
+    sha: sh(repo, "rev-parse", "ferryman/gamma"),
   });
   // One branch: the lead's, moved by fast-forward to the last merge, its worktree with it.
-  expect(sh(repo, "symbolic-ref", "--short", "HEAD")).toBe("caveman/lead");
+  expect(sh(repo, "symbolic-ref", "--short", "HEAD")).toBe("ferryman/lead");
   expect(sh(repo, "rev-parse", "HEAD")).toBe(merged.head);
   expect(sh(repo, "status", "--porcelain")).toBe("");
   expect(fs.readFileSync(path.join(repo, "shared.txt"), "utf8")).toBe("one\ntwo beta\nthree\n");
@@ -105,9 +105,9 @@ test("clean branches merge onto the lead's head in the order given; a conflictin
   expect(fs.existsSync(path.join(repo, "c/gamma.txt"))).toBe(false);
   // The lead's own commit is under the merges, as it was: nothing of the lead's was rewritten.
   expect(sh(repo, "log", "--first-parent", "--format=%s", `${planned}..HEAD`).split("\n")).toEqual([
-    "Merge delta (caveman/delta)",
-    "Merge beta (caveman/beta)",
-    "Merge alpha (caveman/alpha)",
+    "Merge delta (ferryman/delta)",
+    "Merge beta (ferryman/beta)",
+    "Merge alpha (ferryman/alpha)",
   ]);
   expect(sh(repo, "rev-parse", "HEAD~3")).toBe(planned);
   // The same branches in the other order: gamma is in, and beta is the one that conflicts.
@@ -140,9 +140,9 @@ test("a branch already in the lead's is merged without a second merge: a pass th
   ).toEqual([]);
   expect(sh(repo, "rev-list", "--merges", "--count", "HEAD")).toBe("2");
   // A builder that never left the lead's commit has nothing to merge, and counts as in.
-  sh(repo, "branch", "caveman/idle", "HEAD~2");
+  sh(repo, "branch", "ferryman/idle", "HEAD~2");
   expect((await merge(repo, ["idle"])).outcomes).toEqual([
-    { key: "idle", kind: "merged", sha: sh(repo, "rev-parse", "caveman/idle") },
+    { key: "idle", kind: "merged", sha: sh(repo, "rev-parse", "ferryman/idle") },
   ]);
 });
 
@@ -186,11 +186,11 @@ test("an author who merges the lead's branch into its own and resolves is merged
     "conflict",
   ]);
   // gamma's author does what the conflict message asks: merge, not rebase.
-  sh(repo, "checkout", "-q", "caveman/gamma");
-  expect(spawnSync("git", ["merge", "caveman/lead"], { cwd: repo }).status).toBe(1);
+  sh(repo, "checkout", "-q", "ferryman/gamma");
+  expect(spawnSync("git", ["merge", "ferryman/lead"], { cwd: repo }).status).toBe(1);
   fs.writeFileSync(path.join(repo, "shared.txt"), "one\ntwo beta and gamma\nthree\n");
   sh(repo, "commit", "-qam", "gamma: merged the lead's branch");
-  sh(repo, "checkout", "-q", "caveman/lead");
+  sh(repo, "checkout", "-q", "ferryman/lead");
   const next = await merge(repo, ["beta", "gamma"]);
   expect(next.outcomes.map((o) => o.kind)).toEqual(["merged", "merged"]);
   expect(fs.readFileSync(path.join(repo, "shared.txt"), "utf8")).toBe(
@@ -238,15 +238,15 @@ test("a lead in several repositories: a builder's work goes into every one or in
   expect(
     sh(web.repo, "log", "--first-parent", "--format=%s", `${web.planned}..HEAD`).split("\n"),
   ).toEqual([
-    "Merge gamma (caveman/gamma)",
-    "Merge beta (caveman/beta)",
-    "Merge alpha (caveman/alpha)",
+    "Merge gamma (ferryman/gamma)",
+    "Merge beta (ferryman/beta)",
+    "Merge alpha (ferryman/alpha)",
   ]);
   expect(
     sh(core.repo, "log", "--first-parent", "--format=%s", `${core.planned}..HEAD`).split("\n"),
-  ).toEqual(["Merge beta (caveman/beta)", "Merge alpha (caveman/alpha)"]);
+  ).toEqual(["Merge beta (ferryman/beta)", "Merge alpha (ferryman/alpha)"]);
   for (const repo of [core.repo, web.repo]) {
-    expect(sh(repo, "symbolic-ref", "--short", "HEAD")).toBe("caveman/lead");
+    expect(sh(repo, "symbolic-ref", "--short", "HEAD")).toBe("ferryman/lead");
     expect(sh(repo, "status", "--porcelain")).toBe("");
   }
   expect(first.head).toBe(
@@ -255,11 +255,11 @@ test("a lead in several repositories: a builder's work goes into every one or in
 
   // delta's author merges the lead's branch in core and resolves. Meanwhile the lead has an uncommitted edit in web
   // to the file delta adds there: core moves, web is held and named, and nothing of the lead's edit is lost.
-  sh(core.repo, "checkout", "-q", "caveman/delta");
-  expect(spawnSync("git", ["merge", "caveman/lead"], { cwd: core.repo }).status).toBe(1);
+  sh(core.repo, "checkout", "-q", "ferryman/delta");
+  expect(spawnSync("git", ["merge", "ferryman/lead"], { cwd: core.repo }).status).toBe(1);
   fs.writeFileSync(path.join(core.repo, "shared.txt"), "one\ntwo beta and delta\nthree\n");
   sh(core.repo, "commit", "-qam", "delta: merged the lead's branch");
-  sh(core.repo, "checkout", "-q", "caveman/lead");
+  sh(core.repo, "checkout", "-q", "ferryman/lead");
   fs.writeFileSync(path.join(web.repo, "d.txt"), "the lead's own\n");
   const webBefore = sh(web.repo, "rev-parse", "HEAD");
   const held = await Effect.runPromise(mergeAcrossSources(sources()));
@@ -283,10 +283,10 @@ test("a lead in several repositories: a builder's work goes into every one or in
   ]);
   expect(sh(core.repo, "rev-parse", "HEAD")).toBe(coreBefore);
   expect(fs.readFileSync(path.join(web.repo, "d.txt"), "utf8")).toBe("web delta\n");
-  expect(sh(core.repo, "rev-list", "--merges", "--count", `${core.planned}..caveman/lead`)).toBe(
+  expect(sh(core.repo, "rev-list", "--merges", "--count", `${core.planned}..ferryman/lead`)).toBe(
     "4",
   );
-  expect(sh(web.repo, "rev-list", "--merges", "--count", `${web.planned}..caveman/lead`)).toBe("4");
+  expect(sh(web.repo, "rev-list", "--merges", "--count", `${web.planned}..ferryman/lead`)).toBe("4");
 });
 
 test("leaving a builder out is tried again: what the next one is tried against changed", async () => {
@@ -327,19 +327,19 @@ test("leaving a builder out is tried again: what the next one is tried against c
 test("what the author, the pull request and the lead read", () => {
   expect(
     conflictText({
-      branch: "caveman/gamma-1",
-      leadBranch: "caveman/lead-1",
+      branch: "ferryman/gamma-1",
+      leadBranch: "ferryman/lead-1",
       files: ["core/shared.txt"],
       round: 2,
       sources: ["core", "web"],
     }),
   ).toBe(
-    "[Caveman Code] Your branch caveman/gamma-1 does not merge into the lead's branch caveman/lead-1: both changed core/shared.txt. The other builders' work is in caveman/lead-1 now. Bring yours up to date: run `git merge caveman/lead-1` in each repository's folder (core, web), resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed. This is the last try: if it still conflicts, your work is left out of the pull requests.",
+    "[Ferryman Code] Your branch ferryman/gamma-1 does not merge into the lead's branch ferryman/lead-1: both changed core/shared.txt. The other builders' work is in ferryman/lead-1 now. Bring yours up to date: run `git merge ferryman/lead-1` in each repository's folder (core, web), resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed. This is the last try: if it still conflicts, your work is left out of the pull requests.",
   );
   expect(
     leadSummary({
-      branch: "caveman/lead-1",
-      results: [{ title: "Parser", branch: "caveman/parser-1", note: "", state: "merged" }],
+      branch: "ferryman/lead-1",
+      results: [{ title: "Parser", branch: "ferryman/parser-1", note: "", state: "merged" }],
       pullRequest: "https://github.com/acme/core/pull/7, https://github.com/acme/web/pull/3",
       several: true,
     }),
@@ -348,13 +348,13 @@ test("what the author, the pull request and the lead read", () => {
   );
   expect(
     conflictText({
-      branch: "caveman/gamma-1",
-      leadBranch: "caveman/lead-1",
+      branch: "ferryman/gamma-1",
+      leadBranch: "ferryman/lead-1",
       files: ["shared.txt", "src/a.ts"],
       round: 1,
     }),
   ).toBe(
-    "[Caveman Code] Your branch caveman/gamma-1 does not merge into the lead's branch caveman/lead-1: both changed shared.txt, src/a.ts. The other builders' work is in caveman/lead-1 now. Bring yours up to date: run `git merge caveman/lead-1` in your worktree, resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed.",
+    "[Ferryman Code] Your branch ferryman/gamma-1 does not merge into the lead's branch ferryman/lead-1: both changed shared.txt, src/a.ts. The other builders' work is in ferryman/lead-1 now. Bring yours up to date: run `git merge ferryman/lead-1` in your worktree, resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed.",
   );
   expect(conflictText({ branch: "b", leadBranch: "l", files: ["x"], round: 2 })).toMatch(
     /This is the last try: if it still conflicts, your work is left out of the pull request\.$/,
@@ -364,18 +364,18 @@ test("what the author, the pull request and the lead read", () => {
   const results = [
     {
       title: "Parser",
-      branch: "caveman/parser-1",
+      branch: "ferryman/parser-1",
       note: "Added the parser and its tests.",
       state: "merged" as const,
     },
     {
       title: "Printer",
-      branch: "caveman/printer-2",
+      branch: "ferryman/printer-2",
       note: "Wrote the printer.",
       state: "left_out" as const,
       why: leftOutForConflict(["shared.txt"], 2),
     },
-    { title: "Docs", branch: "caveman/docs-3", note: "", state: "merged" as const },
+    { title: "Docs", branch: "ferryman/docs-3", note: "", state: "merged" as const },
   ];
   expect(describeResult(results)).toBe(
     [
@@ -383,34 +383,34 @@ test("what the author, the pull request and the lead read", () => {
       "",
       "## What each agent did",
       "",
-      "- **Parser** (`caveman/parser-1`): Added the parser and its tests.",
-      "- **Docs** (`caveman/docs-3`): It left no note.",
+      "- **Parser** (`ferryman/parser-1`): Added the parser and its tests.",
+      "- **Docs** (`ferryman/docs-3`): It left no note.",
       "",
       "## Left out",
       "",
-      "- **Printer** (`caveman/printer-2`): it still conflicts with the rest in shared.txt after 2 tries at bringing it up to date. Its work is on its own branch.",
+      "- **Printer** (`ferryman/printer-2`): it still conflicts with the rest in shared.txt after 2 tries at bringing it up to date. Its work is on its own branch.",
     ].join("\n"),
   );
   expect(describeResult(results.slice(0, 1))).toBe(
-    "1 agent worked on this. The work of all of them is in this branch.\n\n## What each agent did\n\n- **Parser** (`caveman/parser-1`): Added the parser and its tests.",
+    "1 agent worked on this. The work of all of them is in this branch.\n\n## What each agent did\n\n- **Parser** (`ferryman/parser-1`): Added the parser and its tests.",
   );
   expect(
     leadSummary({
-      branch: "caveman/lead-1",
+      branch: "ferryman/lead-1",
       results,
       pullRequest: "https://github.com/acme/widgets/pull/7",
     }),
   ).toBe(
-    "[Caveman Code] Your builders have finished. 2 of 3 branches are merged into caveman/lead-1: Parser, Docs. Not in: Printer (it still conflicts with the rest in shared.txt after 2 tries at bringing it up to date). One pull request carries it all, with a note from each builder: https://github.com/acme/widgets/pull/7",
+    "[Ferryman Code] Your builders have finished. 2 of 3 branches are merged into ferryman/lead-1: Parser, Docs. Not in: Printer (it still conflicts with the rest in shared.txt after 2 tries at bringing it up to date). One pull request carries it all, with a note from each builder: https://github.com/acme/widgets/pull/7",
   );
   expect(
     leadSummary({
-      branch: "caveman/lead-1",
+      branch: "ferryman/lead-1",
       results: results.slice(0, 1),
       pullRequestProblem: "no source control provider is configured",
     }),
   ).toMatch(
-    /1 of 1 branch is merged into caveman\/lead-1: Parser\. No pull request was opened: no source control provider is configured$/,
+    /1 of 1 branch is merged into ferryman\/lead-1: Parser\. No pull request was opened: no source control provider is configured$/,
   );
   // No amount of money in any of it.
   for (const text of [describeResult(results), leadSummary({ branch: "b", results })])

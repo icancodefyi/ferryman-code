@@ -597,23 +597,23 @@ it.effect.each([
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
-// Ours: a Caveman Code workspace's worktree comes back only through workspace.restore.
-it.effect("never recreates the worktree of a Caveman Code project's thread", () =>
+// Ours: a Ferryman Code workspace's worktree comes back only through workspace.restore.
+it.effect("never recreates the worktree of a Ferryman Code project's thread", () =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const workspaceRoot = yield* fileSystem.makeTempDirectoryScoped({ prefix: "cave-rollback-" });
     // Archived: the worktree is gone and the branch is free for restore. Its path is a managed
-    // one, so only the Caveman Code guard keeps rollback from recreating it.
+    // one, so only the Ferryman Code guard keeps rollback from recreating it.
     const worktreesDir = path.join(workspaceRoot, "worktrees");
     const worktreePath = path.join(worktreesDir, "repo", "feature");
-    const threadId = ThreadId.make("rollback-caveman");
+    const threadId = ThreadId.make("rollback-ferryman");
     const projectId = projectIdFor(workspaceRoot);
-    const providerThreadId = ProviderThreadId.make("rollback-caveman-provider-thread");
-    const providerSessionId = ProviderSessionId.make("rollback-caveman-provider-session");
-    const providerInstanceId = ProviderInstanceId.make("rollback-caveman-provider-instance");
-    const checkpointId = CheckpointId.make("rollback-caveman-checkpoint");
-    const scopeId = CheckpointScopeId.make("rollback-caveman-scope");
+    const providerThreadId = ProviderThreadId.make("rollback-ferryman-provider-thread");
+    const providerSessionId = ProviderSessionId.make("rollback-ferryman-provider-session");
+    const providerInstanceId = ProviderInstanceId.make("rollback-ferryman-provider-instance");
+    const checkpointId = CheckpointId.make("rollback-ferryman-checkpoint");
+    const scopeId = CheckpointScopeId.make("rollback-ferryman-scope");
     const pruneWorktrees = vi.fn(() => Effect.void);
     const createWorktree = vi.fn(() => Effect.succeed({} as never));
     const projection = {
@@ -621,7 +621,7 @@ it.effect("never recreates the worktree of a Caveman Code project's thread", () 
         id: threadId,
         projectId,
         worktreePath,
-        branch: "feature/caveman",
+        branch: "feature/ferryman",
         activeProviderThreadId: providerThreadId,
         modelSelection: { instanceId: providerInstanceId, model: "test-model" },
       },

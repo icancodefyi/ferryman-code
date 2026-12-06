@@ -1,5 +1,5 @@
 // Vendor marks for React Native, in each vendor's own geometry: copied path for path from the desktop's
-// packages/ui/src/icons/brand.tsx (which copies Caveman Cloud's transcriptions of the vendors' published assets and T3
+// packages/ui/src/icons/brand.tsx (which copies Ferryman Cloud's transcriptions of the vendors' published assets and T3
 // Code's provider icons). Never draw one from memory; when the desktop's marks move, copy them again. Founder
 // 2026-10-15: a vendor's real logo wherever we name the vendor (STYLE.md 7). A mark with no colour of its own (OpenAI,
 // Cursor, Grok, Pi, xAI, Moonshot, GitHub) takes the text colour; the rest keep their own, the same in both themes.

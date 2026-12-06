@@ -1,6 +1,6 @@
 // The person's own keys for the web tools (docs/ "Search providers and keys", "Reading through
-// Firecrawl"), added in Settings > Models & keys: the search providers' and Firecrawl's. Sealed like the Caveman
-// engine's model keys (provider-caveman credentials.ts): one blob in the runtime's secret store through
+// Firecrawl"), added in Settings > Models & keys: the search providers' and Firecrawl's. Sealed like the Ferryman
+// engine's model keys (provider-ferryman credentials.ts): one blob in the runtime's secret store through
 // ProviderHost.credentials, sealed under a key in the OS keychain. A key is checked with one call before it is kept
 // (a search; Firecrawl's credit balance), and a key the provider refuses is not stored. A kept key a provider refuses
 // later (at search or read time) is marked by a fingerprint, so Settings can say so until it is replaced or answers
@@ -21,7 +21,7 @@ export type WebKeyId = WebProviderId | "firecrawl";
 export const WEB_KEY_IDS: ReadonlyArray<WebKeyId> = [...WEB_PROVIDERS.map((p) => p.id), "firecrawl"];
 const isWebKeyId = (id: string): id is WebKeyId => (WEB_KEY_IDS as ReadonlyArray<string>).includes(id);
 
-const NAMESPACE = "caveman-web";
+const NAMESPACE = "ferryman-web";
 const BINDING = "search";
 
 const Stored = Schema.fromJsonString(
@@ -46,9 +46,9 @@ export type WebKeyCheck = { readonly ok: true } | { readonly ok: false; readonly
 export type CheckWebKey = (provider: WebKeyId, key: string) => Promise<WebKeyCheck>;
 
 /** One cheap call with the key: a one-result search, or Firecrawl's free credit balance (Settings swaps it in tests). */
-export class WebKeyChecker extends Context.Reference<CheckWebKey>("caveman/web/WebKeyChecker", {
+export class WebKeyChecker extends Context.Reference<CheckWebKey>("ferryman/web/WebKeyChecker", {
   defaultValue: () => (provider, key) =>
-    (provider === "firecrawl" ? checkFirecrawlKey(key) : runProviderSearch(provider, key, { query: "caveman code", count: 1 }, fetch, { retries: 0 })).then(
+    (provider === "firecrawl" ? checkFirecrawlKey(key) : runProviderSearch(provider, key, { query: "ferryman code", count: 1 }, fetch, { retries: 0 })).then(
       (): WebKeyCheck => ({ ok: true }),
       (error: unknown): WebKeyCheck =>
         error instanceof WebProviderError ? { ok: false, kind: error.kind, message: error.message } : { ok: false, kind: "unavailable", message: String(error) },

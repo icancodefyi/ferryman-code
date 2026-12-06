@@ -1,7 +1,7 @@
 // Git on this computer (git.installed): adding a folder, cloning and every chat's worktree run it. A fresh Mac has only
 // Apple's /usr/bin/git stub until the Command Line Tools (or Xcode) are installed: running the stub opens Apple's
 // installer and fails, so a project could not be added and the person read "is not a git repository". A fresh Windows
-// has no git until Git for Windows is installed, which also brings the bash Claude Code and the Caveman engine run
+// has no git until Git for Windows is installed, which also brings the bash Claude Code and the Ferryman engine run
 // commands in. Your setup and the project step say what is missing and how to get it.
 
 import * as path from "node:path";
@@ -48,7 +48,7 @@ const missing = (platform: NodeJS.Platform): GitInstalled =>
   platform === "darwin"
     ? { ready: false, problem: MAC_NO_TOOLS, install: MAC_TOOLS }
     : platform === "win32"
-      ? { ready: false, problem: "Git for Windows isn't installed. Caveman Code needs its git, and the bash Claude Code and the Caveman engine run commands in.", install: WINDOWS_GIT }
+      ? { ready: false, problem: "Git for Windows isn't installed. Ferryman Code needs its git, and the bash Claude Code and the Ferryman engine run commands in.", install: WINDOWS_GIT }
       : { ready: false, problem: "git isn't installed. Install it with your package manager, then check again." };
 
 /** Whether git runs here, and if not, why and how to get it. Never runs Apple's stub while it would only ask to install. */
@@ -72,7 +72,7 @@ export const checkGit = (probe: GitProbe): Effect.Effect<GitInstalled> =>
     }
     const version = /git version (\S+)/.exec(ran.stdout)?.[1] ?? ran.stdout.trim();
     if (probe.platform === "win32" && probe.gitBash?.() === undefined)
-      return { ready: false, version, problem: "Git is here, but not Git for Windows' bash, which Claude Code and the Caveman engine run commands in.", install: WINDOWS_GIT };
+      return { ready: false, version, problem: "Git is here, but not Git for Windows' bash, which Claude Code and the Ferryman engine run commands in.", install: WINDOWS_GIT };
     return { ready: true, version };
   });
 

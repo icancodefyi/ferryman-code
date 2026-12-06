@@ -326,7 +326,7 @@ test("every heartbeat says the runtime's version, and each Cloud keeps the field
     run.link.stop();
   }
   // What the runtime says: the app's version that started it, else its own package's.
-  expect(runtimeVersion({ CAVEMAN_APP_VERSION: " 1.4.2 " })).toBe("1.4.2");
+  expect(runtimeVersion({ FERRYMAN_APP_VERSION: " 1.4.2 " })).toBe("1.4.2");
   expect(runtimeVersion({})).toMatch(/^\d+\.\d+\.\d+/);
 });
 

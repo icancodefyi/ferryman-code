@@ -49,7 +49,7 @@ export async function seed(
   const launched = launchApp(app, profile, env);
   try {
     const page = await launched.page();
-    await page.evaluate(() => localStorage.setItem("caveman.firstRunDone", "1"));
+    await page.evaluate(() => localStorage.setItem("ferryman.firstRunDone", "1"));
     await page.evaluate((id) => (location.hash = `#/w/${id}`), ids[0]!);
     await until(
       "a seeded chat's composer",

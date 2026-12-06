@@ -1,4 +1,4 @@
-// Cloud's routes for a chat's copy that sync adds to the moves journal (Caveman Cloud the spec, CONTRACT §1-§2, S12):
+// Cloud's routes for a chat's copy that sync adds to the moves journal (Ferryman Cloud the spec, CONTRACT §1-§2, S12):
 // the epoch bump a runtime asks for when it rebuilds a lost tail from the copy, the lid's handoff, and deleting a
 // chat's copy and summary when sync is turned off. The segments themselves go through moves.ts's journal routes.
 import { call } from "./computers.ts";

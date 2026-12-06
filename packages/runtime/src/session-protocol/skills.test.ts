@@ -42,15 +42,15 @@ test("lists plugin, home and project skills with the engines that load each", as
 
   const listed = await listSkills({ homes, home, codexOwnHome: false, projects: [{ id: "p1", root: repo }], plugins: plugins.map((plugin) => ({ plugin, enabled: false })) });
   expect(listed.map((s) => [s.name, s.scope, s.engines, s.enabled, s.project_id ?? s.marketplace ?? null])).toEqual([
-    ["ship", "plugin", ["claude-agent", "codex", "caveman"], false, "kit-1234abcd"],
-    // ~/.agents/skills reaches every engine: Codex itself, Claude Agent and the Caveman engine through the runtime.
-    ["deploy", "me", ["claude-agent", "codex", "caveman"], true, null],
+    ["ship", "plugin", ["claude-agent", "codex", "ferryman"], false, "kit-1234abcd"],
+    // ~/.agents/skills reaches every engine: Codex itself, Claude Agent and the Ferryman engine through the runtime.
+    ["deploy", "me", ["claude-agent", "codex", "ferryman"], true, null],
     ["review", "me", ["claude-agent"], true, null],
-    // The Caveman engine reads the repository's own folders too (PluginRegistry repoSkillRoots).
-    ["migrate", "project", ["claude-agent", "caveman"], true, "p1"],
-    ["lint", "project", ["codex", "caveman"], true, "p1"],
+    // The Ferryman engine reads the repository's own folders too (PluginRegistry repoSkillRoots).
+    ["migrate", "project", ["claude-agent", "ferryman"], true, "p1"],
+    ["lint", "project", ["codex", "ferryman"], true, "p1"],
   ]);
-  // C13: on a Cloud computer the Caveman engine does not read them (repoSkillRoots), and the list says so.
+  // C13: on a Cloud computer the Ferryman engine does not read them (repoSkillRoots), and the list says so.
   const onComputer = await listSkills({ homes, home, codexOwnHome: false, projects: [{ id: "p1", root: repo }], plugins: [], onComputer: true });
   expect(onComputer.filter((s) => s.scope === "project").map((s) => [s.name, s.engines])).toEqual([
     ["migrate", ["claude-agent"]],

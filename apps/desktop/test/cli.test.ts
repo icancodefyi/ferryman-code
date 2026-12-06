@@ -16,12 +16,12 @@ vi.mock("node:child_process", async (actual) => {
   };
 });
 
-const temp = () => mkdtempSync(join(tmpdir(), "caveman-cli-"));
+const temp = () => mkdtempSync(join(tmpdir(), "ferryman-cli-"));
 
 const WINDOWS = process.platform === "win32";
 
 /** A stand-in runtime dir: `node` (`node.exe`) is this Node, and bin.mjs prints its argv. */
-function fakeRuntime(parent: string, name = "it's Relay.app"): string {
+function fakeRuntime(parent: string, name = "it's Ferryman.app"): string {
   const dir = join(parent, name, "runtime");
   mkdirSync(dir, { recursive: true });
   const node = join(dir, WINDOWS ? "node.exe" : "node");
@@ -45,7 +45,7 @@ const runLauncher = (launcher: string, args: string[]): string => {
   return run.stdout;
 };
 
-describe("caveman-code launcher", () => {
+describe("ferryman-code launcher", () => {
   it("runs the bundled runtime's code command with the arguments, from a path with a quote in it", () => {
     const root = temp();
     const runtime = fakeRuntime(root);
@@ -58,7 +58,7 @@ describe("caveman-code launcher", () => {
   // parentheses of "Program Files (x86)" (a parenthesized block), and a path outside ASCII (the console code page).
   it("runs from a path with %, !, &, parentheses and letters outside ASCII", () => {
     const root = temp();
-    for (const name of ["100% & (x86) !Caveman! Code", "Cavémán Côde 洞穴"]) {
+    for (const name of ["100% & (x86) !Ferryman! Code", "Cavémán Côde 洞穴"]) {
       const launcher = writeLauncher(join(root, `home ${name}`), fakeRuntime(root, name), () => undefined)!;
       expect(JSON.parse(runLauncher(launcher, ["attach", "s 1"]))).toEqual(["code", "attach", "s 1"]);
     }
@@ -67,7 +67,7 @@ describe("caveman-code launcher", () => {
   it("says the app moved when the runtime is gone, and leaves a file it did not write", () => {
     const root = temp();
     const launcher = writeLauncher(join(root, "home"), join(root, "gone"), () => undefined)!;
-    expect(() => runLauncher(launcher, [])).toThrow(/exited 127: Relay has moved or been removed/);
+    expect(() => runLauncher(launcher, [])).toThrow(/exited 127: Ferryman has moved or been removed/);
     const foreign = join(root, "other");
     mkdirSync(join(foreign, "bin"), { recursive: true });
     writeFileSync(launcherPath(foreign), "#!/bin/sh\necho mine\n");
@@ -77,22 +77,22 @@ describe("caveman-code launcher", () => {
     expect(lines.join("\n")).toMatch(/did not write/);
   });
 
-  it("is a CRLF caveman-code.cmd on Windows, with % doubled and no delayed expansion", () => {
-    expect(launcherPath("C:\\Users\\me\\.caveman-code", "win32")).toBe(join("C:\\Users\\me\\.caveman-code", "bin", "caveman-code.cmd"));
-    const ascii = renderLauncher("C:\\Program Files (x86)\\100% Caveman\\resources\\runtime", "win32");
+  it("is a CRLF ferryman-code.cmd on Windows, with % doubled and no delayed expansion", () => {
+    expect(launcherPath("C:\\Users\\me\\.ferryman-code", "win32")).toBe(join("C:\\Users\\me\\.ferryman-code", "bin", "ferryman-code.cmd"));
+    const ascii = renderLauncher("C:\\Program Files (x86)\\100% Ferryman\\resources\\runtime", "win32");
     expect(ascii.split("\r\n").every((line) => !line.includes("\n"))).toBe(true);
     expect(ascii).toContain(MARKER);
     expect(ascii).toContain("setlocal EnableExtensions DisableDelayedExpansion");
-    expect(ascii).toContain('"C:\\Program Files (x86)\\100%% Caveman\\resources\\runtime\\node.exe" "C:\\Program Files (x86)\\100%% Caveman\\resources\\runtime\\bin.mjs" code %*');
+    expect(ascii).toContain('"C:\\Program Files (x86)\\100%% Ferryman\\resources\\runtime\\node.exe" "C:\\Program Files (x86)\\100%% Ferryman\\resources\\runtime\\bin.mjs" code %*');
     expect(ascii).not.toContain("chcp");
-    expect(renderLauncher("C:\\Users\\Zoë\\AppData\\Local\\Programs\\Relay\\resources\\runtime", "win32")).toContain("chcp 65001 >nul");
+    expect(renderLauncher("C:\\Users\\Zoë\\AppData\\Local\\Programs\\Ferryman\\resources\\runtime", "win32")).toContain("chcp 65001 >nul");
   });
 
   // Windows puts the launcher's folder on the user's PATH instead (below).
   it.skipIf(WINDOWS)("links the launcher onto PATH, replaces an older link of ours, and never a foreign file", async () => {
     const root = temp();
     const launcher = writeLauncher(join(root, "home"), fakeRuntime(root), () => undefined)!;
-    const link = join(root, "bin", "caveman-code");
+    const link = join(root, "bin", "ferryman-code");
     expect(cliStatus(launcher, link)).toMatchObject({ onPath: false, conflict: false });
     expect(await installOnPath(launcher, link)).toMatchObject({ onPath: true, conflict: false });
     expect(readlinkSync(link)).toBe(launcher);
@@ -115,7 +115,7 @@ describe("caveman-code launcher", () => {
     const launcher = writeLauncher(join(root, "home"), fakeRuntime(root), () => undefined)!;
     const bin = join(root, "bin");
     mkdirSync(bin);
-    const link = join(bin, "caveman-code");
+    const link = join(bin, "ferryman-code");
     symlinkSync(older, link);
     chmodSync(bin, 0o555);
     try {
@@ -128,7 +128,7 @@ describe("caveman-code launcher", () => {
   });
 });
 
-describe("caveman-code on the Windows user PATH", () => {
+describe("ferryman-code on the Windows user PATH", () => {
   const memoryPath = (value: string): UserPath & { value: string; writes: number } => {
     const path = {
       value,
@@ -173,8 +173,8 @@ describe("caveman-code on the Windows user PATH", () => {
         envs.push(options.env);
         callback(null, out, "");
       }) as never);
-    const before = process.env.CAVEMAN_PATH_SET;
-    process.env.CAVEMAN_PATH_SET = "1";
+    const before = process.env.FERRYMAN_PATH_SET;
+    process.env.FERRYMAN_PATH_SET = "1";
     try {
       answer(`${Buffer.from("C:\\bin;%USERPROFILE%\\x").toString("base64")}\r\n`);
       expect(await registryUserPath("Elsewhere").read()).toBe("C:\\bin;%USERPROFILE%\\x");
@@ -182,16 +182,16 @@ describe("caveman-code on the Windows user PATH", () => {
       answer("Welcome!\nQzpcYmlu");
       await expect(registryUserPath("Elsewhere").read()).rejects.toThrow("Could not read your PATH, so it was left unchanged.");
       expect(envs).toHaveLength(2);
-      for (const env of envs) expect(env).toMatchObject({ CAVEMAN_PATH_SET: "0", CAVEMAN_PATH_NAME: "Elsewhere" });
+      for (const env of envs) expect(env).toMatchObject({ FERRYMAN_PATH_SET: "0", FERRYMAN_PATH_NAME: "Elsewhere" });
     } finally {
-      if (before === undefined) delete process.env.CAVEMAN_PATH_SET;
-      else process.env.CAVEMAN_PATH_SET = before;
+      if (before === undefined) delete process.env.FERRYMAN_PATH_SET;
+      else process.env.FERRYMAN_PATH_SET = before;
     }
   });
 
   // The registry exists only on Windows. A value of its own beside Path, so the runner's PATH is never touched.
   it.skipIf(!WINDOWS)("reads and writes the registry value as REG_EXPAND_SZ, keeping %VAR% entries unexpanded", { timeout: 120_000 }, async () => {
-    const name = `CavemanCodeTest${process.pid}`;
+    const name = `FerrymanCodeTest${process.pid}`;
     const path = registryUserPath(name);
     try {
       expect(await path.read()).toBe("");

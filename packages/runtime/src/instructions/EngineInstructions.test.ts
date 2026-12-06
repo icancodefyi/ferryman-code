@@ -7,7 +7,7 @@ import * as Effect from "effect/Effect";
 import { describe, expect, it } from "vitest";
 
 import {
-  cavemanSections,
+  ferrymanSections,
   cutUtf8,
   importsOf,
   InstructionSources,
@@ -123,13 +123,13 @@ describe("CLAUDE.md imports", () => {
   });
 });
 
-describe("cavemanSections", () => {
+describe("ferrymanSections", () => {
   it("orders repository files, team rules, the runtime's text, then extra sources, dropping empty ones", async () => {
     const root = tree({ ".git/HEAD": "", "AGENTS.md": "Use pnpm.\n" });
     const threadId = ThreadId.make("thread-instructions");
     const seen: Array<string> = [];
     const sections = await Effect.runPromise(
-      cavemanSections({
+      ferrymanSections({
         threadId,
         cwd: root,
         rules: [{ plugin: "backend", name: "sql", text: "Never write raw SQL.\n" }],
@@ -144,9 +144,9 @@ describe("cavemanSections", () => {
     expect(sections).toEqual([
       { title: "AGENTS.md", text: "Use pnpm." },
       { title: "Plugin rules", text: "## sql (plugin rules from backend)\n\nNever write raw SQL." },
-      { title: "Caveman Code", text: "<project_instructions>Mine.</project_instructions>" },
+      { title: "Ferryman Code", text: "<project_instructions>Mine.</project_instructions>" },
       { title: "Memory", text: "You prefer tabs." },
     ]);
-    expect(seen).toEqual([`${threadId}:caveman`]);
+    expect(seen).toEqual([`${threadId}:ferryman`]);
   });
 });

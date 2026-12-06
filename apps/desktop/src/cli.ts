@@ -1,23 +1,23 @@
-// The `caveman-code` command: a launcher for the runtime bundled in this app
-// (`caveman-code` = `caveman code`, packages/runtime/src/cli/code.ts).
+// The `ferryman-code` command: a launcher for the runtime bundled in this app
+// (`ferryman-code` = `ferryman code`, packages/runtime/src/cli/code.ts).
 // Ported in spirit .ts (MIT,
-// ab3a3cd1): the packaged app keeps the launcher current in the Relay
-// home (~/.relay-code/bin, never on PATH, so it shadows nothing), and on the
+// ab3a3cd1): the packaged app keeps the launcher current in the Ferryman
+// home (~/.ferryman-code/bin, never on PATH, so it shadows nothing), and on the
 // person's say-so links it into /usr/local/bin. On Windows the launcher is
-// `caveman-code.cmd` (T3's DesktopCliShim.ts form), and installing adds its
+// `ferryman-code.cmd` (T3's DesktopCliShim.ts form), and installing adds its
 // folder to the user's PATH (HKCU, no administrator; upstream
-// DesktopCliCommand.ts). The name is not `caveman`, which is the v4 CLI's
+// DesktopCliCommand.ts). The name is not `ferryman`, which is the v4 CLI's
 // (@caveman-ai/cli).
 import { execFile } from "node:child_process";
 import { lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { writeFileStaged } from "./stagedWrite.ts";
 
-export const MARKER = "Written by Relay: runs the desktop app's bundled runtime.";
-export const COMMAND = "caveman-code";
+export const MARKER = "Written by Ferryman: runs the desktop app's bundled runtime.";
+export const COMMAND = "ferryman-code";
 export const PATH_LINK = `/usr/local/bin/${COMMAND}`;
 
-const MOVED = "Relay has moved or been removed. Open the app once to update this command.";
+const MOVED = "Ferryman has moved or been removed. Open the app once to update this command.";
 const shellWord = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
 /** cmd.exe expands `%` even inside quotes; Windows paths cannot hold `"`. */
 const cmdText = (value: string) => value.replaceAll("%", "%%");
@@ -40,7 +40,7 @@ export const renderLauncher = (runtimeDir: string, platform: NodeJS.Platform = p
 };
 
 /**
- * `caveman-code.cmd`, after T3 Code's t3.cmd (DesktopCliShim.ts, MIT): CRLF, no delayed expansion (it would rewrite
+ * `ferryman-code.cmd`, after T3 Code's t3.cmd (DesktopCliShim.ts, MIT): CRLF, no delayed expansion (it would rewrite
  * `!name!` in paths and arguments), and a goto rather than a parenthesized block, which "Program Files (x86)" would
  * close early. The file is UTF-8: only a runtime path outside ASCII switches the console to code page 65001 to read
  * it, and back after, since a Ctrl-C that ends the batch skips the restore.
@@ -72,7 +72,7 @@ export const launcherPath = (home: string, platform: NodeJS.Platform = process.p
   join(home, "bin", platform === "win32" ? `${COMMAND}.cmd` : COMMAND);
 
 /**
- * Writes the launcher for `runtimeDir` to `<home>/bin/caveman-code` when it
+ * Writes the launcher for `runtimeDir` to `<home>/bin/ferryman-code` when it
  * differs (written beside it and renamed over it, so a running command never
  * reads half a file). Leaves a file it did not write. Returns the path, or
  * undefined when it could not or would not write.
@@ -104,7 +104,7 @@ export function writeLauncher(home: string, runtimeDir: string, log: (line: stri
 }
 
 export interface CliStatus {
-  /** The launcher in the Relay home, if this app wrote it. */
+  /** The launcher in the Ferryman home, if this app wrote it. */
   readonly launcher: string | null;
   /** PATH_LINK points at the launcher; on Windows, the launcher's folder is on the user's PATH. */
   readonly onPath: boolean;
@@ -189,25 +189,25 @@ const sameWindowsPath = (a: string, b: string) => a.replace(/[\\/]+$/, "").toLow
 export const pathHasEntry = (value: string, dir: string): boolean => pathEntries(value).some((entry) => sameWindowsPath(entry, dir));
 
 /**
- * Reads, or with CAVEMAN_PATH_SET=1 writes CAVEMAN_PATH_VALUE to, the user's PATH in the registry (value
- * CAVEMAN_PATH_NAME, `Path` unless a test names another), keeping `%VAR%` entries unexpanded. A write keeps
+ * Reads, or with FERRYMAN_PATH_SET=1 writes FERRYMAN_PATH_VALUE to, the user's PATH in the registry (value
+ * FERRYMAN_PATH_NAME, `Path` unless a test names another), keeping `%VAR%` entries unexpanded. A write keeps
  * REG_EXPAND_SZ (SetEnvironmentVariable would store REG_SZ and break every `%VAR%` entry), then broadcasts
  * WM_SETTINGCHANGE so Explorer and the terminals it opens see it. A failed read exits nonzero rather than read as
  * empty, so a write never replaces the PATH wholesale. .ts (MIT).
  */
 export const WINDOWS_USER_PATH_SCRIPT = `
 $ErrorActionPreference = 'Stop'
-$name = if ($env:CAVEMAN_PATH_NAME) { $env:CAVEMAN_PATH_NAME } else { 'Path' }
-if ($env:CAVEMAN_PATH_SET -eq '1') {
+$name = if ($env:FERRYMAN_PATH_NAME) { $env:FERRYMAN_PATH_NAME } else { 'Path' }
+if ($env:FERRYMAN_PATH_SET -eq '1') {
   $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
   $kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
   if ($key.GetValueNames() -contains $name -and $key.GetValueKind($name) -eq 'String') {
     $kind = [Microsoft.Win32.RegistryValueKind]::String
   }
-  $key.SetValue($name, $env:CAVEMAN_PATH_VALUE, $kind)
-  Add-Type -Namespace CavemanCode -Name Env -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);'
+  $key.SetValue($name, $env:FERRYMAN_PATH_VALUE, $kind)
+  Add-Type -Namespace FerrymanCode -Name Env -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);'
   $result = [System.UIntPtr]::Zero
-  [void][CavemanCode.Env]::SendMessageTimeout([System.IntPtr]0xffff, 0x1A, [System.UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
+  [void][FerrymanCode.Env]::SendMessageTimeout([System.IntPtr]0xffff, 0x1A, [System.UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
 } else {
   $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment')
   $value = if ($key) { $key.GetValue($name, '', 'DoNotExpandEnvironmentNames') } else { '' }
@@ -223,16 +223,16 @@ export const registryUserPath = (name = "Path"): UserPath => {
       execFile(
         join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
         ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_USER_PATH_SCRIPT],
-        { env: { ...process.env, CAVEMAN_PATH_NAME: name, ...env }, timeout: 60_000, windowsHide: true },
+        { env: { ...process.env, FERRYMAN_PATH_NAME: name, ...env }, timeout: 60_000, windowsHide: true },
         (error, stdout) => (error ? reject(error) : resolve(stdout)),
       );
     });
   return {
     read: async () => {
       try {
-        // CAVEMAN_PATH_SET "0": a read, whatever this process's own environment says. Only base64 is an answer: a
+        // FERRYMAN_PATH_SET "0": a read, whatever this process's own environment says. Only base64 is an answer: a
         // profile or module that printed anything else must not become the PATH written back.
-        const out = (await powershell({ CAVEMAN_PATH_SET: "0" })).trim();
+        const out = (await powershell({ FERRYMAN_PATH_SET: "0" })).trim();
         if (!/^[A-Za-z0-9+/=]*$/.test(out)) throw new Error("not base64");
         return Buffer.from(out, "base64").toString("utf8");
       } catch {
@@ -241,7 +241,7 @@ export const registryUserPath = (name = "Path"): UserPath => {
     },
     write: async (value) => {
       try {
-        await powershell({ CAVEMAN_PATH_SET: "1", CAVEMAN_PATH_VALUE: value });
+        await powershell({ FERRYMAN_PATH_SET: "1", FERRYMAN_PATH_VALUE: value });
       } catch {
         throw new Error("Could not update your PATH.");
       }

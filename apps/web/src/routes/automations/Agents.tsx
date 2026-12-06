@@ -1,5 +1,5 @@
-// Agents (/automations/agents): every project's own agent files (`.caveman/agents/*.md`) in the list column, each with
-// the version Caveman Cloud runs; one open on the right (/automations/agents/:projectId/:name) shows its engine, model
+// Agents (/automations/agents): every project's own agent files (`.ferryman/agents/*.md`) in the list column, each with
+// the version Ferryman Cloud runs; one open on the right (/automations/agents/:projectId/:name) shows its engine, model
 // and file, edited in place, with Publish. Nothing open: New agent, which opens a chat that writes one.
 import { Button } from "@ferryman/ui/components/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ferryman/ui/components/dropdown-menu";
@@ -95,7 +95,7 @@ export function AgentsView({ files, error, cloud, byName, card }: AgentsViewProp
       ) : files === undefined ? (
         <ColumnSkeleton />
       ) : files.length === 0 ? (
-        <ColumnEmpty icon={UserGroupIcon} title="No agents yet">An agent is one Markdown file in .caveman/agents. Describe one on the right and Caveman writes it.</ColumnEmpty>
+        <ColumnEmpty icon={UserGroupIcon} title="No agents yet">An agent is one Markdown file in .ferryman/agents. Describe one on the right and Ferryman writes it.</ColumnEmpty>
       ) : (
         files.map((f) => card(f, byName.get(f.name)))
       )}
@@ -106,7 +106,7 @@ export function AgentsView({ files, error, cloud, byName, card }: AgentsViewProp
 
 /** Whether publishing works from here, in one quiet line under the cards. */
 function CloudLine({ cloud }: { cloud: CloudReach }) {
-  if (cloud.kind === "unavailable") return <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">This version of Relay can't publish to Cloud yet. Update it to publish from here.</p>;
+  if (cloud.kind === "unavailable") return <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">This version of Ferryman can't publish to Cloud yet. Update it to publish from here.</p>;
   if (cloud.kind === "error")
     return (
       <p className="px-3 pt-4 text-[12px] leading-[17px] text-muted-foreground">
@@ -151,8 +151,8 @@ export function AgentCardView({ file: f, projectName, projectGithub = false, vie
       selected={selected}
       top={
         <>
-          <EngineLogo engine={f.engine ?? "caveman"} label={f.engine ?? "caveman"} />
-          <span className="truncate">{[engineLabel ?? f.engine ?? "Caveman", model].filter(Boolean).join(" · ")}</span>
+          <EngineLogo engine={f.engine ?? "ferryman"} label={f.engine ?? "ferryman"} />
+          <span className="truncate">{[engineLabel ?? f.engine ?? "Ferryman", model].filter(Boolean).join(" · ")}</span>
         </>
       }
       title={f.name}
@@ -179,7 +179,7 @@ function useAgentView(f: AgentFile, published: PublishedAgent | undefined, cloud
 
 function AgentCard({ file: f, published, cloud, selected }: { file: AgentFile; published: PublishedAgent | undefined; cloud: CloudReach; selected: boolean }) {
   const project = useRuntimeSelector((v) => v.projects.find((p) => p.id === f.project_id));
-  const engineLabel = useRuntimeSelector((v) => v.engines.find((e) => e.id === (f.engine ?? "caveman"))?.label);
+  const engineLabel = useRuntimeSelector((v) => v.engines.find((e) => e.id === (f.engine ?? "ferryman"))?.label);
   return <AgentCardView file={f} projectName={project?.name} projectGithub={project?.repository?.host === "github.com"} view={useAgentView(f, published, cloud)} cloud={cloud} selected={selected} engineLabel={engineLabel} />;
 }
 
@@ -246,7 +246,7 @@ function AgentPane({ file: f, published, cloud }: { file: AgentFile; published: 
           <AgentProject projectId={f.project_id} />
           <span aria-hidden className="h-4 w-px bg-border" />
           <span className="flex items-center gap-1.5 text-foreground">
-            <EngineLogo engine={f.engine ?? "caveman"} label={f.engine ?? "caveman"} />
+            <EngineLogo engine={f.engine ?? "ferryman"} label={f.engine ?? "ferryman"} />
             {model}
           </span>
           <span aria-hidden className="h-4 w-px bg-border" />
@@ -335,7 +335,7 @@ function NewAgent({ cloud, onNew }: { cloud: CloudReach; onNew: () => void }) {
   const base = useConsoleBase();
   return (
     <Pane>
-      <PaneHeader title="New agent" lead="An agent is one Markdown file in .caveman/agents: what it does, its engine and its model. Steps and chats use it here; publish one and Cloud runs it on its own." />
+      <PaneHeader title="New agent" lead="An agent is one Markdown file in .ferryman/agents: what it does, its engine and its model. Steps and chats use it here; publish one and Cloud runs it on its own." />
       <button
         type="button"
         onClick={onNew}
@@ -346,7 +346,7 @@ function NewAgent({ cloud, onNew }: { cloud: CloudReach; onNew: () => void }) {
         </span>
         <span className="min-w-0 pt-0.5">
           <span className="block text-[14.5px] font-semibold text-foreground">Describe it</span>
-          <span className="mt-1 block text-[13.5px] leading-5 text-muted-foreground">Say what it should do. Caveman writes the file in a chat, checks it, and it shows on the left.</span>
+          <span className="mt-1 block text-[13.5px] leading-5 text-muted-foreground">Say what it should do. Ferryman writes the file in a chat, checks it, and it shows on the left.</span>
         </span>
       </button>
       {cloud.kind === "ok" ? (

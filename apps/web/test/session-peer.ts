@@ -1,4 +1,4 @@
-// A scripted Relay runtime for browser tests: it speaks Session Protocol v1 over the fake socket
+// A scripted Ferryman runtime for browser tests: it speaks Session Protocol v1 over the fake socket
 // (fake-socket.ts) from fixtures (fixtures.ts), and a test plays the engine's side by emitting session events.
 //
 // It holds the contract both ways, as the real runtime's server does (packages/runtime session-protocol/server.ts):
@@ -418,7 +418,7 @@ export class SessionPeer implements SocketPeer {
           enabled: true,
         };
         automations.splice(draft === -1 ? automations.length : draft, draft === -1 ? 0 : 1, made);
-        return { automation: made, written: [`.caveman/local/automations/${name}.yaml`] };
+        return { automation: made, written: [`.ferryman/local/automations/${name}.yaml`] };
       });
     }
     this.on("keybindings.get", () => ({ keybindings: [] }));

@@ -47,7 +47,7 @@ const ANSWER = "It is the acme widget service.";
 const prompts: string[] = [];
 const engine: StepEngine = {
   select: (input) =>
-    Effect.succeed({ engine: "caveman", modelSelection: { instanceId: "caveman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
+    Effect.succeed({ engine: "ferryman", modelSelection: { instanceId: "ferryman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
   start: (input) => Effect.sync(() => (prompts.push(input.text), { runId: input.threadId })),
   send: (input) => Effect.succeed({ runId: `${input.threadId}:${input.key}` }),
   wait: () => Effect.succeed({ status: "completed" as const, text: ANSWER }),
@@ -75,7 +75,7 @@ beforeAll(async () => {
   const identity = await enroll({ dir: linkDir, cloudUrl: cloud.url, bearer: cloud.state.personToken, name: "computer" });
   // The computer's checkout, as the snapshot build leaves it.
   const checkout = makeRepo(tempRoot("automation-host-checkout-"), { "README.md": "widgets: the acme widget service\n" });
-  process.env.CAVEMAN_SESSION_MOUNT = tempRoot("automation-host-mount-");
+  process.env.FERRYMAN_SESSION_MOUNT = tempRoot("automation-host-mount-");
   const config = await makeConfig();
   // The runtime's runner, as runtimeLayer.ts makes it, with a scripted engine in place of the agents.
   const runner = Layer.effect(
@@ -106,7 +106,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_SESSION_MOUNT;
+  delete process.env.FERRYMAN_SESSION_MOUNT;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -122,13 +122,13 @@ const start = (session: string, workspace: string, automation: Record<string, un
   });
 
 onComputer("a session_start with an automation runs its revision: step events, a gate answered by mail, the Slack reply and one run record", async () => {
-  cloud.state.automations.revisions.set("rev_1", { files: { ".caveman/automations/slack-answers.yaml": FILE }, sha256: "sha256:abc" });
+  cloud.state.automations.revisions.set("rev_1", { files: { ".ferryman/automations/slack-answers.yaml": FILE }, sha256: "sha256:abc" });
   start("sesn_auto", "ws-auto-1", {
     automation_id: "aut_1",
     revision_id: "rev_1",
     run_id: "run_1",
     trigger: "slack.app_mention",
-    event: { source: "slack", event: "app_mention", channel: "C42", ts: "1700.00", text: "<@caveman> what is this repo?", trusted: false },
+    event: { source: "slack", event: "app_mention", channel: "C42", ts: "1700.00", text: "<@ferryman> what is this repo?", trusted: false },
   });
 
   const asks = () => events("sesn_auto").filter((e) => e.type === "requires_action").map((e) => e.data);
@@ -199,7 +199,7 @@ onComputer("an interrupt mail for an automation's session stops its run: cancell
     revision_id: "rev_1",
     run_id: "run_3",
     trigger: "slack.app_mention",
-    event: { source: "slack", event: "app_mention", channel: "C42", ts: "1700.02", text: "<@caveman> and this?", trusted: false },
+    event: { source: "slack", event: "app_mention", channel: "C42", ts: "1700.02", text: "<@ferryman> and this?", trusted: false },
   });
   // Held at its gate, as a run superseded or disabled in Cloud would be mid-way.
   await until(() => events("sesn_stop").some((e) => e.type === "requires_action"), 60_000);
@@ -218,7 +218,7 @@ onComputer("an interrupt mail for an automation's session stops its run: cancell
 onComputer("a revision that does not check fails its run with result_invalid, and nothing runs; its record survives Cloud answering 503 (H2)", async () => {
   // control-api restarting: the first try of the record gets a 503; the record is owed in the journal and tried again.
   cloud.state.automations.runsDown = 1;
-  cloud.state.automations.revisions.set("rev_2", { files: { ".caveman/automations/slack-answers.yaml": FILE.replace("run: cat README.md", "agent: answrer") }, sha256: "sha256:def" });
+  cloud.state.automations.revisions.set("rev_2", { files: { ".ferryman/automations/slack-answers.yaml": FILE.replace("run: cat README.md", "agent: answrer") }, sha256: "sha256:def" });
   start("sesn_bad", "ws-auto-2", { automation_id: "aut_1", revision_id: "rev_2", run_id: "run_2", trigger: "slack.app_mention", event: { source: "slack", channel: "C42", ts: "1700.01" } });
   await until(() => events("sesn_bad").some((e) => e.type === "session.status" && e.data.status === "terminated"), 30_000);
   expect(events("sesn_bad").map((e) => [e.type, e.data.code ?? e.data.status])).toEqual([

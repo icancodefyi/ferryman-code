@@ -36,7 +36,7 @@ const chat = {
   updated_at: "",
   computer: { id: "cc-1", kind: "caveman_cloud", label: "Cloud computer", status: "online" },
 } as Workspace;
-const FOLDER = "/home/caveman/work/acme-api";
+const FOLDER = "/home/ferryman/work/acme-api";
 // Claude Agent's Edit, as its tool result records it: the file by its absolute path on that computer.
 const EDIT = JSON.stringify({
   filePath: `${FOLDER}/src/price.ts`,

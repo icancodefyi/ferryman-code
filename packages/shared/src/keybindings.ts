@@ -122,7 +122,7 @@ type WhenToken =
   | { type: "rparen" };
 
 export const DEFAULT_KEYBINDINGS: ReadonlyArray<KeybindingRule> = [
-  // Caveman Code's web app (Settings > Keyboard).
+  // Ferryman Code's web app (Settings > Keyboard).
   { key: "mod+k", command: "app.search" },
   { key: "mod+f", command: "app.findInChat" },
   { key: "mod+alt+b", command: "app.sidePanel" },

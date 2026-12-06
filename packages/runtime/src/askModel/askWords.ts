@@ -1,4 +1,4 @@
-// What Caveman Cloud's router reads of a task brief before and beside the ask model: the person's words without a
+// What Ferryman Cloud's router reads of a task brief before and beside the ask model: the person's words without a
 // harness's wrappers (askWords), whether it is a slash command (typedSlash), and the judgement-call cue that keeps a
 // coding ask high (judgementAsk). A port of gateway-managed/internal/routedecide ask_words.go.
 import { fields, headBytes, headRunes, tailBytes, toLower, trimSpace } from "./goText.ts";

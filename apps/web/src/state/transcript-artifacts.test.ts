@@ -83,7 +83,7 @@ test("html_render: a finished page is a page artifact; a running, failed or imit
   cursor = 0;
   const m = new SessionModel();
   // As a real Claude Agent turn journals it (the tool's MCP name, its result the runtime's page reference).
-  const page = { attachmentId: "caveman-d4f4d5c1-91ed-4b56-9ac5-af0363294e52-3220b046-bb3d-4d78-ba76-430474aba72a-html", title: "Model picker foot", height: 750, heights: [[320, 797], [728, 745], [1144, 710]] };
+  const page = { attachmentId: "ferryman-d4f4d5c1-91ed-4b56-9ac5-af0363294e52-3220b046-bb3d-4d78-ba76-430474aba72a-html", title: "Model picker foot", height: 750, heights: [[320, 797], [728, 745], [1144, 710]] };
   for (const e of [
     ev("tool.started", { name: "mcp__t3-code__html_render", title: "mcp__t3-code__html_render", kind: "mcp", input: { title: "Model picker foot", height: 750, html: "<!doctype html><p>x</p>" } }, { item_id: "h1" }),
     ev("tool.done", { status: "completed", result: { htmlRender: page } }, { item_id: "h1" }),
@@ -188,7 +188,7 @@ test("an attached image draws from its bytes, a large one from its store id; one
         text: "look",
         attachments: [
           { type: "image", name: "dot.png", mime_type: "image/png", data: "iVBORw0KGgo=" },
-          { type: "image", name: "huge.png", mime_type: "image/png", data: "", id: "caveman-t-1-png" },
+          { type: "image", name: "huge.png", mime_type: "image/png", data: "", id: "ferryman-t-1-png" },
           { type: "image", name: "old.png", mime_type: "image/png", data: "" },
           { type: "file", name: "notes.md", mime_type: "text/markdown", data: "" },
         ],
@@ -198,14 +198,14 @@ test("an attached image draws from its bytes, a large one from its store id; one
   );
   expect(m.snapshot().artifacts.map((a) => [a.kind, a.title, a.kind === "image" ? a.src : ""])).toEqual([
     ["image", "dot.png", "data:image/png;base64,iVBORw0KGgo="],
-    ["image", "huge.png", "caveman-attachment:caveman-t-1-png"],
+    ["image", "huge.png", "ferryman-attachment:ferryman-t-1-png"],
   ]);
 });
 
 test("proof: a path with spaces is an image; tools' image blocks and a builder's result are screenshots too", () => {
   cursor = 0;
   const m = new SessionModel();
-  const shot = "/Users/me/Library/Application Support/Relay (Dev)/after.png";
+  const shot = "/Users/me/Library/Application Support/Ferryman (Dev)/after.png";
   for (const e of [
     ev("tool.started", { name: "browser_take_screenshot", title: "playwright", kind: "mcp", input: {} }, { item_id: "t1" }),
     ev("tool.done", { status: "completed", result: { content: [{ type: "text", text: "saved" }, { type: "image", data: "BBBB", mimeType: "image/png" }, { type: "image", data: "<svg/>", mimeType: "image/svg+xml" }] } }, { item_id: "t1" }),

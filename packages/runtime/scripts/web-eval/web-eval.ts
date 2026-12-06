@@ -9,7 +9,7 @@
 // Usage (keys from the environment only; an arm without its key is skipped and reported as skipped):
 //   BRAVE_API_KEY=… PERPLEXITY_API_KEY=… EXA_API_KEY=… node scripts/web-eval/web-eval.ts \
 //     [--arms brave,perplexity,perplexity-fast,exa] [--runs 3] [--limit N] [--bucket api,error]
-//     [--concurrency 4] [--drop-known] [--seed 1] [--out ~/.cache/caveman-web-eval]
+//     [--concurrency 4] [--drop-known] [--seed 1] [--out ~/.cache/ferryman-web-eval]
 // Prints a markdown table and writes <out>/<timestamp>.json. No arm to run: writes the report, exits 2.
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -229,7 +229,7 @@ const main = async () => {
       concurrency: { type: "string", default: "4" },
       "drop-known": { type: "boolean", default: false },
       seed: { type: "string", default: "1" },
-      out: { type: "string", default: path.join(os.homedir(), ".cache", "caveman-web-eval") },
+      out: { type: "string", default: path.join(os.homedir(), ".cache", "ferryman-web-eval") },
     },
   });
   const arms = values.arms.split(",").map((a) => a.trim()).filter(Boolean);

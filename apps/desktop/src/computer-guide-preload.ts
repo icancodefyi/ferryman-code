@@ -3,7 +3,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 import { COMPUTER_GUIDE_ACTION_CHANNEL, COMPUTER_GUIDE_DRAG_CHANNEL, COMPUTER_GUIDE_STATE_CHANNEL } from "./ipc.ts";
 
-contextBridge.exposeInMainWorld("cavemanGuide", {
+contextBridge.exposeInMainWorld("ferrymanGuide", {
   onState: (handler: (state: unknown) => void) => {
     ipcRenderer.on(COMPUTER_GUIDE_STATE_CHANNEL, (_event, state: unknown) => handler(state));
   },

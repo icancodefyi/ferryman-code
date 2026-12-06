@@ -1,4 +1,4 @@
-// caveman-runtime.tgz unpacks without the monorepo, its launcher starts the
+// ferryman-runtime.tgz unpacks without the monorepo, its launcher starts the
 // runtime, and the exec channel a Cloud computer's tools container serves
 // runs from the unpacked copy. Packed here for this machine (`--here`); the
 // image's Linux pack is the same code in node:24-bookworm-slim.
@@ -15,8 +15,8 @@ import { packComputer, versionHere } from "./pack-computer.ts";
 
 // A Cloud computer runs Linux: the pack is a tar with a sh launcher, its runtime talks to tools over a unix socket.
 const notOnWindows = process.platform === "win32";
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-runtime-pack-test-"));
-const tgz = path.join(scratch, "caveman-runtime.tgz");
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-runtime-pack-test-"));
+const tgz = path.join(scratch, "ferryman-runtime.tgz");
 const opt = path.join(scratch, "opt");
 const children: Array<ChildProcess> = [];
 
@@ -25,7 +25,7 @@ beforeAll(async () => {
   const clientDir = path.join(scratch, "client-src");
   fs.mkdirSync(clientDir);
   fs.writeFileSync(path.join(clientDir, "index.html"), "<!doctype html><title>pack client</title>\n");
-  // No caveman binaries: nothing here runs a chat, and the pack's download of them is the release's to check.
+  // No ferryman binaries: nothing here runs a chat, and the pack's download of them is the release's to check.
   await packComputer(tgz, { clientDir, epoch: 1_760_000_000, binaries: false });
   fs.mkdirSync(opt);
   expect(spawnSync("tar", ["-xzf", tgz, "-C", opt]).status).toBe(0);
@@ -55,10 +55,10 @@ it.skipIf(notOnWindows)("holds the launcher and the bundle, owned by root, nothi
   const listing = spawnSync("tar", ["-tvzf", tgz], { encoding: "utf8" }).stdout.trim().split("\n");
   expect(listing.every((line) => / (root|0)[ /]+(root|wheel|0) /.test(line) || /\b0\s+0\b/.test(line)), listing.slice(0, 3).join("\n")).toBe(true);
   expect(fs.readdirSync(opt).sort()).toEqual(["bin", "lib"]);
-  expect(fs.statSync(path.join(opt, "bin/caveman-runtime")).mode & 0o111).not.toBe(0);
+  expect(fs.statSync(path.join(opt, "bin/ferryman-runtime")).mode & 0o111).not.toBe(0);
   // The launcher names this checkout's version, which the runtime's heartbeat tells Cloud: never the package's 0.0.0.
   expect(versionHere()).not.toBe("0.0.0");
-  expect(fs.readFileSync(path.join(opt, "bin/caveman-runtime"), "utf8")).toContain(`CAVEMAN_APP_VERSION="\${CAVEMAN_APP_VERSION:-${versionHere()}}"`);
+  expect(fs.readFileSync(path.join(opt, "bin/ferryman-runtime"), "utf8")).toContain(`FERRYMAN_APP_VERSION="\${FERRYMAN_APP_VERSION:-${versionHere()}}"`);
   for (const file of ["bin.mjs", "toolsExec.mjs", "toolsShellEnv.sh", "sandboxLaunch.mjs", "manifest.json", "node_modules/node-pty/package.json", "catalog/.agents/plugins/marketplace.json"])
     expect(fs.existsSync(path.join(opt, "lib", file)), file).toBe(true);
   expect(fs.readdirSync(path.join(opt, "lib")).filter((file) => file.endsWith(".map"))).toEqual([]);
@@ -102,7 +102,7 @@ it.skipIf(notOnWindows)("starts from the unpacked copy as a computer starts it, 
   const port = await freePort();
   const home = path.join(scratch, "home");
   fs.mkdirSync(home);
-  const child = spawn(path.join(opt, "bin/caveman-runtime"), ["--port", String(port)], {
+  const child = spawn(path.join(opt, "bin/ferryman-runtime"), ["--port", String(port)], {
     cwd: scratch,
     env: {
       PATH: process.env.PATH,
@@ -110,9 +110,9 @@ it.skipIf(notOnWindows)("starts from the unpacked copy as a computer starts it, 
       XDG_CONFIG_HOME: path.join(home, ".config"),
       CLAUDE_CONFIG_DIR: path.join(home, ".claude"),
       CODEX_HOME: path.join(home, ".codex"),
-      CAVEMAN_CODE_HOME: path.join(scratch, "state"),
-      CAVEMAN_CODE_NO_BROWSER: "1",
-      CAVEMAN_RUNTIME_TOOLS_ADDRESS: toolsAddress,
+      FERRYMAN_CODE_HOME: path.join(scratch, "state"),
+      FERRYMAN_CODE_NO_BROWSER: "1",
+      FERRYMAN_RUNTIME_TOOLS_ADDRESS: toolsAddress,
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: true,
@@ -124,7 +124,7 @@ it.skipIf(notOnWindows)("starts from the unpacked copy as a computer starts it, 
   const deadline = Date.now() + 60_000;
   let status = 0;
   while (Date.now() < deadline && child.exitCode === null) {
-    status = await fetch(`http://127.0.0.1:${port}/.well-known/caveman/environment`, { signal: AbortSignal.timeout(2_000) }).then((r) => r.status, () => 0);
+    status = await fetch(`http://127.0.0.1:${port}/.well-known/ferryman/environment`, { signal: AbortSignal.timeout(2_000) }).then((r) => r.status, () => 0);
     if (status === 200) break;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -162,7 +162,7 @@ it.skipIf(notOnWindows)("serves the exec channel from the unpacked copy, on loop
     spawnSync(process.execPath, [path.join(opt, "lib/toolsExec.mjs"), "exec", "--socket", socket, "--cwd", scratch, "--", ...argv], {
       input: stdin,
       encoding: "utf8",
-      env: { ...process.env, CAVEMAN_RUNTIME_TOOLS_ENV: Buffer.from(JSON.stringify(env)).toString("base64") },
+      env: { ...process.env, FERRYMAN_RUNTIME_TOOLS_ENV: Buffer.from(JSON.stringify(env)).toString("base64") },
     });
   // The client waits for a socket that is not there yet.
   const result = run(["sh", "-c", 'echo "out $PWD $X"; echo err >&2; cat; exit 3'], "from stdin", { X: "delta" });
@@ -177,10 +177,10 @@ it.skipIf(notOnWindows)("serves the exec channel from the unpacked copy, on loop
 // cannot load (here node-pty's, truncated) fails it by name, before the runtime would start on any computer.
 it.skipIf(notOnWindows)("the unpacked launcher's self-check loads the natives, and names node-pty when its addon is broken", () => {
   const selfCheck = () =>
-    spawnSync(path.join(opt, "bin/caveman-runtime"), ["self-check"], { cwd: scratch, encoding: "utf8", timeout: 60_000, env: { PATH: process.env.PATH, HOME: path.join(scratch, "self-check-home") } });
+    spawnSync(path.join(opt, "bin/ferryman-runtime"), ["self-check"], { cwd: scratch, encoding: "utf8", timeout: 60_000, env: { PATH: process.env.PATH, HOME: path.join(scratch, "self-check-home") } });
   const ok = selfCheck();
   expect(ok.status, ok.stderr).toBe(0);
-  expect(ok.stdout).toMatch(/^caveman-runtime: self-check ok: node v\d+\.\d+\.\d+ \S+; natives node-pty, @ff-labs\/fff-node, @napi-rs\/keyring, onnxruntime-node, node-datachannel/);
+  expect(ok.stdout).toMatch(/^ferryman-runtime: self-check ok: node v\d+\.\d+\.\d+ \S+; natives node-pty, @ff-labs\/fff-node, @napi-rs\/keyring, onnxruntime-node, node-datachannel/);
   const addon = path.join(opt, "lib/node_modules/node-pty/prebuilds", `${process.platform}-${process.arch}`, "pty.node");
   // A new file in its place: macOS kills a process that maps a signed binary rewritten in place.
   fs.renameSync(addon, `${addon}.saved`);
@@ -188,7 +188,7 @@ it.skipIf(notOnWindows)("the unpacked launcher's self-check loads the natives, a
     fs.writeFileSync(addon, fs.readFileSync(`${addon}.saved`).subarray(0, 4096));
     const broken = selfCheck();
     expect(broken.status, broken.stderr).toBe(1);
-    expect(broken.stderr).toMatch(/^caveman-runtime: self-check failed: node-pty: /m);
+    expect(broken.stderr).toMatch(/^ferryman-runtime: self-check failed: node-pty: /m);
   } finally {
     fs.renameSync(`${addon}.saved`, addon);
   }

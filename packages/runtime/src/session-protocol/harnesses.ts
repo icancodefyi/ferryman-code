@@ -23,7 +23,7 @@ interface Harness {
    * account needs a key.
    */
   readonly cliHome?: string;
-  /** Whether its model traffic can go through the app's caveman-proxy (EngineDescriptor.capabilities.proxy). */
+  /** Whether its model traffic can go through the app's ferryman-proxy (EngineDescriptor.capabilities.proxy). */
   readonly proxy: boolean;
   /** Narrows `proxy` to one instance: its version, its own settings, whether the egress scrub is up. */
   readonly proxyWhen?: (instance: HarnessInstance) => boolean;
@@ -40,7 +40,7 @@ export interface HarnessInstance {
   readonly scrubUp: boolean;
 }
 
-/** Whether this instance's traffic goes through the app's caveman-proxy. */
+/** Whether this instance's traffic goes through the app's ferryman-proxy. */
 export const harnessProxies = (engine: string, instance: HarnessInstance): boolean => {
   const harness = HARNESSES.get(engine);
   return harness !== undefined && harness.proxy && (harness.proxyWhen?.(instance) ?? true);
@@ -49,14 +49,14 @@ export const harnessProxies = (engine: string, instance: HarnessInstance): boole
 export const HARNESSES: ReadonlyMap<string, Harness> = new Map<string, Harness>([
  // native agent runs its models in native cloud; the SDK only talks to api2.cursor.sh.
   ["cursor", { client: cursorClient, keyEnv: "CURSOR_API_KEY", proxy: false, homeMarker: ".cursor" }],
-  // OpenCode 2's Anthropic and OpenAI providers go through the app's caveman-proxy (EngineEgress.routeOpenCodeEnvironment).
+  // OpenCode 2's Anthropic and OpenAI providers go through the app's ferryman-proxy (EngineEgress.routeOpenCodeEnvironment).
   [
     "opencode",
     {
       client: openCodeClient,
       cliSignIn: {
         command: "opencode auth login",
-        message: "Run opencode auth login in a terminal and pick your provider there. Caveman Code never sees those credentials: OpenCode keeps its own logins.",
+        message: "Run opencode auth login in a terminal and pick your provider there. Ferryman Code never sees those credentials: OpenCode keeps its own logins.",
       },
       // OpenCode keeps its logins in $XDG_DATA_HOME/opencode/auth.json.
       cliHome: "XDG_DATA_HOME",
@@ -73,29 +73,29 @@ export const HARNESSES: ReadonlyMap<string, Harness> = new Map<string, Harness>(
       client: museClient,
       cliSignIn: {
         command: "muse login",
-        message: "Run muse login in a terminal and sign in there. Caveman Code never sees your Muse credentials: Muse Code runs on its own login.",
+        message: "Run muse login in a terminal and sign in there. Ferryman Code never sees your Muse credentials: Muse Code runs on its own login.",
       },
       proxy: false,
     },
   ],
   // Grok's CLI talks to xAI's own chat proxy (cli-chat-proxy.grok.com) on its own login; the
-  // caveman-proxy has no route for it, so nothing on this computer can shorten its traffic.
+  // ferryman-proxy has no route for it, so nothing on this computer can shorten its traffic.
   ["grok", {
     client: grokClient,
     keyEnv: "XAI_API_KEY",
     cliSignIn: {
       command: "grok login",
-      message: "Run grok login in a terminal and sign in there. Caveman Code never sees your Grok credentials: Grok runs on its own login and your plan's limits.",
+      message: "Run grok login in a terminal and sign in there. Ferryman Code never sees your Grok credentials: Grok runs on its own login and your plan's limits.",
     },
     proxy: false,
   }],
-  // Stock Pi (not the Caveman engine). Its endpoints are per provider in the user's own Pi
-  // config, often an OAuth plan; caveman v4's Pi extension routes only the person's own proxy.
+  // Stock Pi (not the Ferryman engine). Its endpoints are per provider in the user's own Pi
+  // config, often an OAuth plan; ferryman v4's Pi extension routes only the person's own proxy.
   ["pi", {
     client: piClient,
     cliSignIn: {
       command: "pi",
-      message: "Run pi in a terminal and sign in there (/login), or set an API key in ~/.pi/agent. Caveman Code never sees your Pi credentials.",
+      message: "Run pi in a terminal and sign in there (/login), or set an API key in ~/.pi/agent. Ferryman Code never sees your Pi credentials.",
     },
     // Pi keeps its logins in its agent directory.
     cliHome: "PI_CODING_AGENT_DIR",

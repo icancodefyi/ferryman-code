@@ -23,7 +23,7 @@ import * as SessionStore from "../session-protocol/store.ts";
 import { ProjectSecrets } from "./ProjectSecrets.ts";
 import * as ProjectSecretsLive from "./ProjectSecretsLive.ts";
 
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-secret-env-")));
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-secret-env-")));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-C", cwd, ...args], { stdio: "ignore" });
@@ -36,7 +36,7 @@ const layer = PluginRegistry.layerSessionPlugins.pipe(
   Layer.provideMerge(ProjectSecretsLive.layer),
   Layer.provide(ServerSecretStore.layer),
   Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-  Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-secret-env-" }))),
+  Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-secret-env-" }))),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
@@ -97,6 +97,6 @@ it("names the repository's hidden secrets, never their values, in every engine's
       return yield* (yield* SessionPlugins).env!(ThreadId.make("caveman:ws-names"));
     }).pipe(Effect.scoped, Effect.provide(layer)),
   );
-  expect(env.CAVEMAN_SECRET_NAMES).toBe("DEPLOY_TOKEN");
+  expect(env.FERRYMAN_SECRET_NAMES).toBe("DEPLOY_TOKEN");
   expect(JSON.stringify(env)).not.toContain("cvs-live-4f9a2b7c1d8e6a3f");
 });

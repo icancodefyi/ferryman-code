@@ -1,5 +1,5 @@
-// Share to Caveman (docs/): what another app's share sheet hands the app. The share
-// extension (expo-sharing, app.json) writes what came into the App Group and opens the app on caveman://expo-sharing;
+// Share to Ferryman (docs/): what another app's share sheet hands the app. The share
+// extension (expo-sharing, app.json) writes what came into the App Group and opens the app on ferryman://expo-sharing;
 // this reads it as the app starts, when that link arrives and whenever the app comes to the front, as one share: its
 // words, its one link, its pictures. The pictures are copied into the app's own documents, so they outlive the App
 // Group's files (which go once copied), and the extension's inbox is cleared as it is read, so nothing comes twice.
@@ -78,7 +78,7 @@ export function wordsOf(shared: Pick<Shared, "text" | "url">): string {
   return [text, href && !text.includes(href) ? href : ""].filter(Boolean).join("\n");
 }
 
-/** The link the extension opens the app with (caveman://expo-sharing): not a screen, only "look at what came". */
+/** The link the extension opens the app with (ferryman://expo-sharing): not a screen, only "look at what came". */
 export const isShareLink = (url: string) => /^[a-z][\w+.-]*:\/\/expo-sharing(?:[/?#]|$)/i.test(url);
 
 // ---------------------------------------------------------------- what came, in one shape
@@ -308,7 +308,7 @@ export function listenForShares(): () => void {
 
 const SAMPLES: Record<string, Omit<Shared, "id">> = {
   link: {
-    url: { href: "https://github.com/caveman-ai/caveman-code/issues/412", host: "github.com", title: "Relay drops the session when the phone sleeps · Issue #412 · caveman-ai/caveman-code" },
+    url: { href: "https://github.com/caveman-ai/caveman-code/issues/412", host: "github.com", title: "Ferryman drops the session when the phone sleeps · Issue #412 · caveman-ai/caveman-code" },
     images: [],
   },
   text: {

@@ -1,4 +1,4 @@
-// A person's settings on every computer (Caveman Cloud the spec). The runtime is the only sync client: it holds the
+// A person's settings on every computer (Ferryman Cloud the spec). The runtime is the only sync client: it holds the
 // settings its chats start from, and every window reads them from it (settings.get, polled). Cloud keeps one row per
 // key, numbered with the person's chat changes.
 //
@@ -312,7 +312,7 @@ export const makeSettingsSync = (input: {
             : Exit.isSuccess(decodePatch(patch)) && (yield* input.set(patch).pipe(Effect.as(true), Effect.catch(() => Effect.succeed(false))));
         if (!ok) {
           refused[key] = here;
-          yield* Effect.logWarning(`settings: this computer cannot take Caveman Cloud's ${key}; it keeps its own`);
+          yield* Effect.logWarning(`settings: this computer cannot take Ferryman Cloud's ${key}; it keeps its own`);
         }
       }
       return { ...place, keys, refused };
@@ -336,7 +336,7 @@ export const makeSettingsSync = (input: {
           const sent = yield* send([one]).pipe(
             Effect.catch((error) =>
               final(error)
-                ? Effect.logWarning(`settings: Caveman Cloud keeps no ${one.key} as it is here: ${(error as Error).message}`).pipe(Effect.andThen(Effect.sync(() => void (refused[one.key] = one.text))))
+                ? Effect.logWarning(`settings: Ferryman Cloud keeps no ${one.key} as it is here: ${(error as Error).message}`).pipe(Effect.andThen(Effect.sync(() => void (refused[one.key] = one.text))))
                 : Effect.fail(error),
             ),
           );
@@ -460,7 +460,7 @@ export const makeSettingsSync = (input: {
         continue;
       }
       failures++;
-      yield* Effect.logWarning(`settings: a round with Caveman Cloud did not finish (${String(error)})`);
+      yield* Effect.logWarning(`settings: a round with Ferryman Cloud did not finish (${String(error)})`);
       yield* Effect.sleep(Math.min(RETRY_MIN_MS * 2 ** (failures - 1), RETRY_MAX_MS) * (0.5 + Math.random() / 2));
     }
   });

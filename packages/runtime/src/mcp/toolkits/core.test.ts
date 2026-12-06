@@ -81,10 +81,10 @@ const declaredFailure = (result: McpSchema.CallToolResult) => {
 import { PullRequestsToolkit } from "./pullRequests/tools.ts";
 import { HtmlToolkit } from "./html/tools.ts";
 import {
-  resolveCavemanMcpToolDefinition,
-  resolveCavemanMcpToolPresentation,
-  resolveCavemanMcpToolSummaryAction,
-} from "@ferryman/shared/cavemanMcpToolPresentation";
+  resolveFerrymanMcpToolDefinition,
+  resolveFerrymanMcpToolPresentation,
+  resolveFerrymanMcpToolSummaryAction,
+} from "@ferryman/shared/ferrymanMcpToolPresentation";
 import { htmlRenderFromToolItem } from "@ferryman/shared/toolOutput";
 
 const decodeMcpAttachmentInput = Schema.decodeUnknownEffect(McpAttachmentInput);
@@ -119,7 +119,7 @@ it("publishes unique tool names with reference-free object-root inputs", () => {
       // The published tool catalog must also work with providers without $ref support.
       expect(JSON.stringify(schema), tool.name).not.toContain('"$ref"');
       // Every published tool must have labels for its lifecycle, branding, and a summary.
-      const definition = resolveCavemanMcpToolDefinition(tool.name);
+      const definition = resolveFerrymanMcpToolDefinition(tool.name);
       expect(definition, tool.name).not.toBeNull();
       expect(
         definition?.labels.every((label) => label.trim().length > 0),
@@ -127,11 +127,11 @@ it("publishes unique tool names with reference-free object-root inputs", () => {
       ).toBe(true);
       for (const name of [
         tool.name,
-        `mcp__caveman-code__${tool.name}`,
-        `Caveman-code.${tool.name}`,
+        `mcp__ferryman-code__${tool.name}`,
+        `Ferryman-code.${tool.name}`,
       ]) {
-        expect(resolveCavemanMcpToolPresentation(name)?.logo, name).toBe("caveman-code");
-        expect(resolveCavemanMcpToolSummaryAction(name), name).not.toBeNull();
+        expect(resolveFerrymanMcpToolPresentation(name)?.logo, name).toBe("ferryman-code");
+        expect(resolveFerrymanMcpToolSummaryAction(name), name).not.toBeNull();
       }
     }
   }
@@ -371,13 +371,13 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
         Effect.provideService(McpSchema.McpServerClient, client),
       );
     const reference = htmlRenderFromToolItem({
-      toolName: "caveman-code.html_render",
+      toolName: "ferryman-code.html_render",
       output: result.structuredContent,
     });
     expect(reference).toMatchObject({ title: "Revenue", height: 240 });
     expect(
       htmlRenderFromToolItem({
-        toolName: "mcp__caveman-code__html_render",
+        toolName: "mcp__ferryman-code__html_render",
         output: result.content,
       }),
     ).toEqual(reference);

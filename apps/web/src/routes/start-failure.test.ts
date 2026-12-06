@@ -12,8 +12,8 @@ test("one of our own sentences is said as it is, with nothing behind it", () => 
     line: "The chat didn't start: The clone was refused.",
   });
   // A sentence with no full stop gets one.
-  expect(startFailure(new Error("Sign in to Caveman first")).line).toBe(
-    "The chat didn't start: Sign in to Caveman first.",
+  expect(startFailure(new Error("Sign in to Ferryman first")).line).toBe(
+    "The chat didn't start: Sign in to Ferryman first.",
   );
 });
 
@@ -25,10 +25,10 @@ test("a driver's words, a stack, a status code or a path are never the sentence:
     detail: raw,
   });
   for (const text of [
-    "Caveman answered 502",
+    "Ferryman answered 502",
     "Error: socket hang up",
     'pod {"phase":"Pending"} unschedulable',
-    "fatal: could not read /home/caveman/repo/.git/HEAD",
+    "fatal: could not read /home/ferryman/repo/.git/HEAD",
     "see https://status.example/incident",
     "lowercase reason from a driver",
   ]) {

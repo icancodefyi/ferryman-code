@@ -8,7 +8,7 @@ slapping the rock with the paddle, chews a birch stick to think and hops
 for a slap and a grin when done. No skin letters, so a skin tone never
 touches it."""
 from pixelgrid import at, dots, fx, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'F': 'wood', 'f': 'wood-hi', 'v': 'hair-hi', 'c': 'sand', 'u': 'sand-shade',
            'Y': 'slate', 'y': 'slate-shade', 'C': 'slate-light', 'p': 'pink'}

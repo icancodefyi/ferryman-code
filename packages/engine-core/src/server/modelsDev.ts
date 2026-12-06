@@ -1,12 +1,12 @@
 /**
  * models.dev (MIT): every maker's models, with names, limits, prices and which ones their maker deprecated. One copy
- * per process serves every engine: the Caveman engine runs a family's new version on its wire (provider-caveman
+ * per process serves every engine: the Ferryman engine runs a family's new version on its wire (provider-ferryman
  * modelsDev.ts), and the runtime lists a maker's new release beside an engine's own catalog (ModelCatalog.ts
  * `withSuccessors`). A new model then shows up within a quarter of an hour of models.dev listing it, with no app
  * release.
  *
  * Read every 15 minutes with the last answer's ETag, so a check that finds nothing new costs a 304. Nothing is fetched
- * while provider update checks are off or `CAVEMAN_MODELS_DEV_URL` is `off`; a copy fetched earlier stays in use.
+ * while provider update checks are off or `FERRYMAN_MODELS_DEV_URL` is `off`; a copy fetched earlier stays in use.
  * Offline and before the first fetch, the bundled catalogs alone decide.
  *
  * @module engine-core/server/modelsDev
@@ -19,8 +19,8 @@ export const MODELS_DEV_URL = "https://models.dev/api.json";
 const CHECK_EVERY_MS = 15 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 20_000;
 const CACHE_FILE = "models-dev.json";
-/** The Caveman engine's copy before this one, keyed by pi-ai's provider ids: read when there is no other. */
-const LEGACY_CACHE_FILE = "caveman-models-dev.json";
+/** The Ferryman engine's copy before this one, keyed by pi-ai's provider ids: read when there is no other. */
+const LEGACY_CACHE_FILE = "ferryman-models-dev.json";
 
 /** pi-ai provider ids models.dev names otherwise; every other one is the same id. */
 export const MODELS_DEV_PROVIDER_OF_PI_AI: Readonly<Record<string, string>> = {
@@ -137,9 +137,9 @@ export const setModelsDevFacts = (facts: Facts | undefined, fetchedAtMs = Date.n
   diskLoad = facts === undefined ? undefined : Promise.resolve();
 };
 
-/** Where models.dev is read from: `CAVEMAN_MODELS_DEV_URL` (a mirror, or `off` to read nothing), else models.dev. */
+/** Where models.dev is read from: `FERRYMAN_MODELS_DEV_URL` (a mirror, or `off` to read nothing), else models.dev. */
 export const modelsDevUrl = (): string | undefined => {
-  const configured = process.env.CAVEMAN_MODELS_DEV_URL?.trim();
+  const configured = process.env.FERRYMAN_MODELS_DEV_URL?.trim();
   return configured === "off" ? undefined : configured || MODELS_DEV_URL;
 };
 
@@ -154,7 +154,7 @@ const readCopy = async (file: string): Promise<Record<string, unknown> | undefin
 
 /**
  * Takes the copy fetched before this process started, once; it is local, so a provider check waits for it. With none,
- * the Caveman engine's older copy, its providers renamed to models.dev's ids, so a model it found keeps running offline
+ * the Ferryman engine's older copy, its providers renamed to models.dev's ids, so a model it found keeps running offline
  * after an upgrade; the next fetch writes the new copy.
  */
 export const loadModelsDevCache = (stateDir: string): Promise<void> =>

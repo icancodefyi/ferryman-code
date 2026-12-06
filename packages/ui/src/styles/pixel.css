@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
- * Caveman Code pixel layer.
+ * Ferryman Code pixel layer.
  *
  * packages/ui/STYLE.md is the law; this file is its tokens and utilities.
  * The chrome stays quiet Linear-dark (globals.css). Pixel art is the identity
@@ -27,7 +27,7 @@
   --font-pixel: "Geist Pixel";
 
   /* Identity palette, sampled from the launch video's sprites
-   * (packages/ui/scripts/caveman-avatar.py, assets/rock.svg). HSL triplets like
+   * (packages/ui/scripts/ferryman-avatar.py, assets/rock.svg). HSL triplets like
    * every deck token. Identity only: the mascot, engine tiles, pixel art. Never
    * a state colour (done/failed/working use --success/--destructive/--warning),
    * never a fill for chrome. */
@@ -85,7 +85,7 @@
   /* Runner accents (RunnerBadge): a delegated agent's 2px card edge and its faint running wash,
    * one per harness. Dark takes the tints above; light lifts the pale ones to 3:1 on the white
    * panel (below). Never text, never a fill under text beyond the 8% wash. */
-  --runner-caveman: var(--id-tunic);
+  --runner-ferryman: var(--id-tunic);
   --runner-claude-agent: var(--id-engine-claude);
   --runner-codex: var(--id-engine-codex);
   --runner-cursor: var(--id-engine-cursor);
@@ -117,7 +117,7 @@
 
 /* Light: every accent darkened to at least 3:1 on #fff (WCAG 1.4.11); hue kept. */
 :root:not(.dark) {
-  --runner-caveman: 30 75% 40%;
+  --runner-ferryman: 30 75% 40%;
   --runner-codex: 220 6% 22%;
   --runner-cursor: 40 40% 36%;
   --runner-opencode: 28 80% 42%;
@@ -348,7 +348,7 @@
 
 /* Skin tones (Settings > Companion): one sprite's skin ramp swapped through
  * the custom properties its paths read. The ramp in :root is "medium-light".
- * Skin letters paint skin only (scripts/caveman-avatar.py), so the club,
+ * Skin letters paint skin only (scripts/ferryman-avatar.py), so the club,
  * teeth and sparks keep their colour. */
 .px-skin-light {
   --id-skin: 28 80% 84%;         /* #f7d4b6 */

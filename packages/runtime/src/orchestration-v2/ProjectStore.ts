@@ -94,8 +94,8 @@ export class ProjectStoreV2 extends Context.Service<
     }) => Effect.Effect<ReadonlyArray<ProjectRow>, ProjectStoreV2Error>;
     /**
      * Workspace roots match by exact string; callers normalize before asking.
-     * Ours: a root may hold one T3 project and one Caveman Code project; this
-     * answers among T3's, or with `sessionProtocol` among Caveman Code's.
+     * Ours: a root may hold one T3 project and one Ferryman Code project; this
+     * answers among T3's, or with `sessionProtocol` among Ferryman Code's.
      */
     readonly findActiveByWorkspaceRoot: (
       workspaceRoot: string,

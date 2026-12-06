@@ -1,4 +1,4 @@
-// Connectors on a runtime signed in to Caveman Cloud: Cloud holds the connection, the hub attaches a
+// Connectors on a runtime signed in to Ferryman Cloud: Cloud holds the connection, the hub attaches a
 // leased token (kept in memory, leased again after a 401), a refused refresh asks for a reconnect,
 // GitHub leases the Cloud login (This Mac falls back to its own), and an unlinked Mac keeps the
 // loopback sign-in.
@@ -64,7 +64,7 @@ const layer = (options: { computer?: boolean; githubToken?: string } = {}) => {
     Layer.provideMerge(EgressScrub.layer.pipe(Layer.provideMerge(ProjectSecretsLive.layer))),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-cloud-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-cloud-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
   const withGithub =
@@ -110,7 +110,7 @@ const hubBearer = (target: { readonly key: string; readonly auth: { readonly aut
     );
   });
 
-describe("connectors through Caveman", () => {
+describe("connectors through Ferryman", () => {
   let cloud: TestCloud;
   let mcp: ReturnType<typeof fakeMcp>;
   beforeEach(async () => {
@@ -222,9 +222,9 @@ describe("connectors through Caveman", () => {
             const listed = yield* hub.handle(caller, "gh", { jsonrpc: "2.0", id: 2, method: "tools/list" });
             return { none, refusedHub, start, connected, leasedByStatus, listed };
           }).pipe(Effect.provide(layer()), Effect.provideService(CloudComputer, { linkDir: dir, computerId: identity.computerId, workspaceRoot: "/workspace" }));
-        }).pipe(Effect.scoped, Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-computer-" })), Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+        }).pipe(Effect.scoped, Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-computer-" })), Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
       );
-      expect(onComputer.none).toEqual({ status: "needs_sign_in", problem: "Connect GitHub to Caveman to use it on this computer." });
+      expect(onComputer.none).toEqual({ status: "needs_sign_in", problem: "Connect GitHub to Ferryman to use it on this computer." });
       expect(onComputer.refusedHub).toMatchObject({ error: { message: "gh needs a new sign-in: reconnect it in Plugins > Installed, on the server's page." } });
       expect(onComputer.start.status).toBe("signing_in");
       expect(onComputer.start.authorizationUrl).toMatch(new RegExp(`^${cloud.url}/`));
@@ -301,7 +301,7 @@ describe("connectors through Caveman", () => {
           Effect.provide(layer({ githubToken: "gho_thismac0123456789" })),
           Effect.provideService(CloudComputer, { linkDir: dir, computerId: identity.computerId, workspaceRoot: "/workspace" }),
         );
-      }).pipe(Effect.scoped, Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-connectors-computer-" })), Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+      }).pipe(Effect.scoped, Effect.provide(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-connectors-computer-" })), Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
     );
     expect(onComputer).toBe(NO_CLOUD_GITHUB_TEXT);
   });
@@ -358,7 +358,7 @@ describe("connectors through Caveman", () => {
     expect(cloud.state.leases).toEqual([]);
   });
 
-  it("Disconnect ends a plugin server's lease of that connection: its next connection asks Caveman and finds it gone", async () => {
+  it("Disconnect ends a plugin server's lease of that connection: its next connection asks Ferryman and finds it gone", async () => {
     const out = await Effect.runPromise(
       Effect.gen(function* () {
         yield* signIn(cloud, false);
@@ -367,7 +367,7 @@ describe("connectors through Caveman", () => {
         const started = yield* connectors.connect(server);
         yield* Effect.promise(() => fetch(started.authorizationUrl!).then((r) => r.text()));
         // A catalog plugin's server: the hub leases it under the plugin and the repository (PluginRegistry remoteAuth).
-        const target = { key: "linear__linear", auth: { auth: "oauth" as const, url: mcp.url(), plugin: "linear@caveman-curated", repository: "github.com/acme/app" } };
+        const target = { key: "linear__linear", auth: { auth: "oauth" as const, url: mcp.url(), plugin: "linear@ferryman-curated", repository: "github.com/acme/app" } };
         const used = yield* hubBearer(target);
         // Disconnect, by the URL written another way than the plugin's.
         yield* connectors.disconnect(mcp.url().replace(/^http:/, "HTTP:"));
@@ -385,10 +385,10 @@ describe("connectors through Caveman", () => {
         yield* signIn(cloud, false);
         const connectors = yield* Connectors;
         cloud.state.githubToken = ("gh" + "o_oldaccount0123456789");
-        const target = { key: "github__github", auth: { auth: "github" as const, url: GITHUB_MCP, plugin: "github@caveman-curated", repository: "github.com/acme/app" } };
+        const target = { key: "github__github", auth: { auth: "github" as const, url: GITHUB_MCP, plugin: "github@ferryman-curated", repository: "github.com/acme/app" } };
         const before = yield* hubBearer(target);
         yield* connectors.connectGitHub;
-        // The person connects another GitHub account in Caveman.
+        // The person connects another GitHub account in Ferryman.
         cloud.state.githubToken = ("gh" + "o_newaccount0123456789");
         return { before, after: yield* hubBearer(target) };
       }).pipe(Effect.scoped, Effect.provide(layer())),

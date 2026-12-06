@@ -153,7 +153,7 @@ function makeFakeCodexBinary(dir: string, input: FakeCodexInput) {
         "if (check.authStandInWithout !== null) {",
         "  let auth = '';",
         "  try { auth = NodeFS.readFileSync((process.env.CODEX_HOME ?? '') + '/auth.json', 'utf8'); } catch {}",
-        "  if (!auth.includes('caveman-stand-in')) fail('auth.json holds no stand-in', 10);",
+        "  if (!auth.includes('ferryman-stand-in')) fail('auth.json holds no stand-in', 10);",
         "  if (auth.includes(check.authStandInWithout)) fail('auth.json holds a real token', 11);",
         "}",
         'if (check.stderr !== null) process.stderr.write(check.stderr + "\\n");',
@@ -493,7 +493,7 @@ it.layer(layerCodexTextGenerationTest)("CodexTextGeneration", (it) => {
     ),
   );
 
-  it.effect("uses CAVEMAN_CODE_CODEX_LAUNCH_ARGS for codex exec over settings", () =>
+  it.effect("uses FERRYMAN_CODE_CODEX_LAUNCH_ARGS for codex exec over settings", () =>
     withFakeCodexEnv(
       {
         output: JSON.stringify({
@@ -501,7 +501,7 @@ it.layer(layerCodexTextGenerationTest)("CodexTextGeneration", (it) => {
           body: "",
         }),
         launchArgs: "--enable settings-feature",
-        environment: { ...process.env, CAVEMAN_CODE_CODEX_LAUNCH_ARGS: " --strict-config --listen off " },
+        environment: { ...process.env, FERRYMAN_CODE_CODEX_LAUNCH_ARGS: " --strict-config --listen off " },
         requireArg: "--strict-config",
         forbidArg: "settings-feature",
       },

@@ -1539,7 +1539,7 @@ describe("AcpRegistrySupport", () => {
           ? { npx: { package: "@example/acp@1.2.3", args: ["--stdio"] } }
           : { uvx: { package: "fast-agent-acp==0.10.1", args: ["--acp"] } },
       );
-      const secrets = ["CAVEMAN_CODE_OTLP_HEADERS", "GITHUB_TOKEN", "OPENAI_API_KEY"];
+      const secrets = ["FERRYMAN_CODE_OTLP_HEADERS", "GITHUB_TOKEN", "OPENAI_API_KEY"];
       return Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const cacheDir = yield* fileSystem.makeTempDirectoryScoped({
@@ -1552,7 +1552,7 @@ describe("AcpRegistrySupport", () => {
         // The runtime's own environment, as HostProcess.Environment holds it in production.
         const runtimeEnvironment: NodeJS.ProcessEnv = {
           ...toolchain.environment,
-          CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-sentinel",
+          FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-sentinel",
           GITHUB_TOKEN: "ghp_runtime_sentinel",
           OPENAI_API_KEY: "sk-runtime-sentinel",
         };

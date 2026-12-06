@@ -42,10 +42,10 @@ it.layer(NodeServices.layer)("@ferryman/codex-app-server live codex", (it) => {
       yield* Effect.gen(function* () {
         const client = yield* CodexClient.CodexAppServerClient;
         const initialized = yield* client.request("initialize", {
-          clientInfo: { name: "caveman-code-live-test", title: "Caveman Code live test", version: "0.0.0" },
+          clientInfo: { name: "ferryman-code-live-test", title: "Ferryman Code live test", version: "0.0.0" },
           capabilities: { experimentalApi: true, optOutNotificationMethods: null },
         });
-        assert.include(initialized.userAgent, "caveman-code-live-test");
+        assert.include(initialized.userAgent, "ferryman-code-live-test");
         yield* client.notify("initialized", undefined);
 
         const account = yield* client.request("account/read", {});

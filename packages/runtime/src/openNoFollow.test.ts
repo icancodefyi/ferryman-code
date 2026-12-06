@@ -6,7 +6,7 @@ import { afterAll, expect, it } from "vitest";
 
 import { openNoFollow, openNoFollowSync } from "./openNoFollow.ts";
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-nofollow-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-nofollow-"));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 const file = path.join(dir, "pin");
 fs.writeFileSync(file, "pinned\n");

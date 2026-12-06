@@ -115,7 +115,7 @@ export function useChatsOnComputer(computerId: string | null): ChatsOnComputer {
   const [out, setOut] = useState<{ readonly id: string; readonly chats: ChatsOnComputer } | null>(null);
   useEffect(() => {
     if (computerId === null) return setOut(null);
-    if (api === null) return setOut({ id: computerId, chats: { state: "unlisted", why: "this window can't read Caveman's list of your chats" } });
+    if (api === null) return setOut({ id: computerId, chats: { state: "unlisted", why: "this window can't read Ferryman's list of your chats" } });
     let live = true;
     readChatsOnComputer(api, computerId).then(
       (chats) => live && setOut({ id: computerId, chats }),

@@ -7,8 +7,8 @@ const note = (version: string, extra = "", body = "## Queue chats\n\nThe Chief s
 
 describe("parseRelease", () => {
   it("reads the fields, intro and one card per section", () => {
-    const r = parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://caveman.so/blog/code-0-2\nx: https://x.com/caveman/status/1\n", "## One\n\nFirst.\n\n## Fixes\n\n- a\n- b"));
-    expect(r).toMatchObject({ version: "0.2.0", date: "2026-10-20", blog: "https://caveman.so/blog/code-0-2", x: "https://x.com/caveman/status/1", draft: false, intro: "Intro line." });
+    const r = parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://caveman.so/blog/code-0-2\nx: https://x.com/ferryman/status/1\n", "## One\n\nFirst.\n\n## Fixes\n\n- a\n- b"));
+    expect(r).toMatchObject({ version: "0.2.0", date: "2026-10-20", blog: "https://caveman.so/blog/code-0-2", x: "https://x.com/ferryman/status/1", draft: false, intro: "Intro line." });
     expect(r.sections).toEqual([
       { heading: "One", body: "First." },
       { heading: "Fixes", body: "- a\n- b" },

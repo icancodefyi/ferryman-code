@@ -1,5 +1,5 @@
 // The model picker of a chat started in Cloud from a browser window (cloud-models.ts): the plan's models as Cloud
-// lists them, under the ids the Caveman engine runs them by, and what cannot be picked yet listed over the way to it.
+// lists them, under the ids the Ferryman engine runs them by, and what cannot be picked yet listed over the way to it.
 import { expect, test } from "vitest";
 import {
   AGENT_DEFAULT,
@@ -11,7 +11,7 @@ import {
   startModel,
 } from "./cloud-models.ts";
 
-/** Plan catalog v14's nine models, as GET /api/v1/code/credits/models answers them (provider-caveman credits.ts BUNDLED_CREDITS_MODELS). */
+/** Plan catalog v14's nine models, as GET /api/v1/code/credits/models answers them (provider-ferryman credits.ts BUNDLED_CREDITS_MODELS). */
 const SOLD = [
   "anthropic/claude-opus-5-5",
   "anthropic/claude-sonnet-5-5",
@@ -28,18 +28,18 @@ const answer = {
   models: SOLD.map((model) => ({ model, included: true, list_price: {} })),
 };
 
-test("the plan's models carry the ids the Caveman engine runs them by, in Cloud's order", () => {
+test("the plan's models carry the ids the Ferryman engine runs them by, in Cloud's order", () => {
   expect(planModels(answer).map((m) => m.id)).toEqual([
-    "caveman/anthropic/claude-opus-5-5",
-    "caveman/anthropic/claude-sonnet-5-5",
-    "caveman/anthropic/claude-haiku-5-5",
-    "caveman/openai/gpt-6.1-sol",
-    "caveman/openai/gpt-6-luna",
+    "ferryman/anthropic/claude-opus-5-5",
+    "ferryman/anthropic/claude-sonnet-5-5",
+    "ferryman/anthropic/claude-haiku-5-5",
+    "ferryman/openai/gpt-6.1-sol",
+    "ferryman/openai/gpt-6-luna",
     // The engine's own names for these two providers, not Cloud's catalog ids.
-    "caveman/moonshotai/kimi-k3",
-    "caveman/zai/glm-5.3",
-    "caveman/zai/glm-5.3-flash",
-    "caveman/deepseek/deepseek-flash",
+    "ferryman/moonshotai/kimi-k3",
+    "ferryman/zai/glm-5.3",
+    "ferryman/zai/glm-5.3-flash",
+    "ferryman/deepseek/deepseek-flash",
   ]);
 });
 
@@ -72,17 +72,17 @@ test("anything that is not a sold model is dropped: another shape, a provider th
         { model: "openai/gpt-6-luna" },
       ],
     }).map((m) => m.id),
-  ).toEqual(["caveman/openai/gpt-6-luna"]);
+  ).toEqual(["ferryman/openai/gpt-6-luna"]);
 });
 
-test("with no computer to ask: Caveman's Auto over the plan's models, and each other agent's own model", () => {
+test("with no computer to ask: Ferryman's Auto over the plan's models, and each other agent's own model", () => {
   const engines = cloudPickerEngines({ live: [], plan: planModels(answer), locks: {} });
   expect(engines.map((e) => [e.id, e.label, e.models.length, e.locked])).toEqual([
-    ["caveman", "Caveman", 10, undefined],
+    ["ferryman", "Ferryman", 10, undefined],
     ["claude-agent", "Claude Agent", 1, undefined],
     ["codex", "Codex", 1, undefined],
   ]);
-  expect(shownModel(engines, "caveman")).toBe(AUTO_MODEL);
+  expect(shownModel(engines, "ferryman")).toBe(AUTO_MODEL);
   expect(shownModel(engines, "codex")).toBe(AGENT_DEFAULT);
   // Before Cloud answers, Auto is there to start on.
   expect(
@@ -112,7 +112,7 @@ test("a Cloud computer's own list of an agent's models takes the place of what t
   ];
   const engines = cloudPickerEngines({ live, plan: [], locks: {} });
   // Only the agents Cloud runs, and only where that computer listed something.
-  expect(engines.map((e) => e.id)).toEqual(["caveman", "claude-agent", "codex"]);
+  expect(engines.map((e) => e.id)).toEqual(["ferryman", "claude-agent", "codex"]);
   expect(engines[1]!.models).toEqual(live[0]!.models);
   expect(engines[2]!.models.map((m) => m.id)).toEqual([AGENT_DEFAULT]);
 });
@@ -131,14 +131,14 @@ test("what cannot be picked yet is still listed, with why and the way to it", ()
     locked: lock,
     models: [{ id: AGENT_DEFAULT }],
   });
-  expect(engines.find((e) => e.id === "caveman")?.locked).toBeUndefined();
+  expect(engines.find((e) => e.id === "ferryman")?.locked).toBeUndefined();
 });
 
 test("a start names a model only when the person picked one: the agent's own pick is the computer's to make", () => {
   expect(startModel(null)).toBeUndefined();
   expect(startModel(AUTO_MODEL)).toBeUndefined();
   expect(startModel(AGENT_DEFAULT)).toBeUndefined();
-  expect(startModel("caveman/moonshotai/kimi-k3")).toBe("caveman/moonshotai/kimi-k3");
+  expect(startModel("ferryman/moonshotai/kimi-k3")).toBe("ferryman/moonshotai/kimi-k3");
 });
 
 test("with nothing picked the box shows what the chat will start on: a Cloud computer's own default, else the first listed", () => {

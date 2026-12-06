@@ -25,7 +25,7 @@ import type { Pick } from "./Sheets";
 /**
  * The sheets the shell holds over the stack. Profile (the avatar), Connect (Home's second circle: plugins, apps and MCP
  * servers, Grok's and native way), Details (a chat's title capsule: where it runs, its model, its family) and New
- * Chief are drawn in Overlays.tsx like the rest, all on one frame (Sheet.tsx SheetFrame). Share is Share to Caveman
+ * Chief are drawn in Overlays.tsx like the rest, all on one frame (Sheet.tsx SheetFrame). Share is Share to Ferryman
  * (ShareSheet.tsx): what another app shared, and where it goes.
  */
 export type SheetName = "model" | "where" | "settings" | "addProject" | "search" | "profile" | "connect" | "details" | "newChief" | "share";
@@ -88,7 +88,7 @@ function lastWhere(): Where {
   const chats = store.get().board.chats.filter((c) => !c.parent);
   const last = chats.reduce<(typeof chats)[number] | undefined>((a, b) => (!a || b.startedAt > a.startedAt ? b : a), undefined);
   // On a real computer's board no project is made up: with no chat yet, the box asks for one.
-  return { repo: last?.repo ?? (isLive() ? "" : "caveman-code"), computer: deviceLabel(deviceById(last?.device ?? THIS_MAC)) };
+  return { repo: last?.repo ?? (isLive() ? "" : "ferryman-code"), computer: deviceLabel(deviceById(last?.device ?? THIS_MAC)) };
 }
 
 const fresh = () =>
@@ -170,14 +170,14 @@ export const openNewChief = () => show("newChief");
 export const focusBox = () => ui.dispatch((s) => ({ ...s, boxFocus: s.boxFocus + 1 }));
 
 /**
- * Share to Caveman: what came, a sheet of its own over whatever was up (its X is a Cancel, never a Back into another
+ * Share to Ferryman: what came, a sheet of its own over whatever was up (its X is a Cancel, never a Back into another
  * sheet).
  */
 export const openShare = () => set(stacked(["share"]));
 
 /**
  * The box with this draft scope takes the keyboard, the caret at the end of its words, once its screen is on top,
- * whether it is drawn already or comes with the screen (Share to Caveman lands you in a box this way). A box that
+ * whether it is drawn already or comes with the screen (Share to Ferryman lands you in a box this way). A box that
  * never shows (its chat shows an ask instead) lets the ask go after a few seconds rather than take the keyboard later.
  */
 export function focusBoxOf(scope: string) {

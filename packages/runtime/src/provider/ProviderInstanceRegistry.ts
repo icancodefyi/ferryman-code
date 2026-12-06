@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ProviderInstanceRegistry.ts @ ab3a3cd1.
 // Ports T3 Code 97e35bcf23 (#27115): an environment variable may name a secret provider reference,
-// read when the instance is built. Caveman: a Claude Agent instance never reads one (CLAUDE.md:
-// Caveman Code never reads, stores or forwards Claude Agent's credentials).
+// read when the instance is built. Ferryman: a Claude Agent instance never reads one (CLAUDE.md:
+// Ferryman Code never reads, stores or forwards Claude Agent's credentials).
 /**
  * ProviderInstanceRegistry — the single Effect service in the new model.
  *

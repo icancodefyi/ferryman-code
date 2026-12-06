@@ -1,4 +1,4 @@
-// The desktop app's own device key (DESIGN S13): when this app drives another Mac through Caveman Cloud, that Mac
+// The desktop app's own device key (DESIGN S13): when this app drives another Mac through Ferryman Cloud, that Mac
 // asks it to sign a challenge. A P-256 key made here once, its private half sealed with the system keychain
 // (Electron's safeStorage) in <userData>/device-key.bin, never in the clear on disk and never handed to the page. The
 // page asks main to sign, and main signs only device-approval payloads, so the key is no general-purpose signer.

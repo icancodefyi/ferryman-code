@@ -114,7 +114,7 @@ export async function generatePreparedCache(runtimeDirInput: string): Promise<nu
   const runtimeDir = realpathSync(runtimeDirInput);
   const prepared = join(runtimeDir, PREPARED_DIR);
   rmSync(prepared, { recursive: true, force: true });
-  const scratch = join(tmpdir(), `caveman-compile-cache-${process.pid}`);
+  const scratch = join(tmpdir(), `ferryman-compile-cache-${process.pid}`);
   mkdirSync(scratch, { recursive: true });
   try {
     const result = NodeModule.enableCompileCache({ directory: scratch, portable: true });
@@ -167,7 +167,7 @@ if (
 } else if (isMainThread && process.platform !== "win32" && isRuntimeEntry(process.argv[1])) {
   // Preloaded (--import) by the runtime's own Node for its bin.mjs: never for another script started with the same
   // flags (a fork inherits them), or for its workers.
-  enablePreparedCache(here, join(tmpdir(), "caveman-code", "compile-cache", "prepared"));
+  enablePreparedCache(here, join(tmpdir(), "ferryman-code", "compile-cache", "prepared"));
 }
 
 function isRuntimeEntry(entry: string | undefined): boolean {

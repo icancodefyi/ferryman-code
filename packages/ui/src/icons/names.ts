@@ -23,7 +23,7 @@ type Entry = { group: PixelIconGroup; label: string };
 
 export const PIXEL_ICONS = {
   // Nav: the special buttons (STYLE.md "Special nav buttons").
-  chief: { group: "nav", label: "Chief" }, // the tribe chief: a bearded caveman head under a bone crown
+  chief: { group: "nav", label: "Chief" }, // the tribe chief: a bearded ferryman head under a bone crown
   inbox: { group: "nav", label: "Inbox" },
   runs: { group: "nav", label: "Runs" },
   spaces: { group: "nav", label: "Plugins" }, // the Plugins page (was Spaces): four blocks, four shapes
@@ -36,7 +36,7 @@ export const PIXEL_ICONS = {
   new: { group: "nav", label: "New workspace" },
 
   // Engines: our own tiles. Never a vendor logo, never a robot.
-  "engine-caveman": { group: "engine", label: "Caveman" }, // the mascot bust
+  "engine-ferryman": { group: "engine", label: "Ferryman" }, // the mascot bust
   "engine-claude-agent": { group: "engine", label: "Claude Agent" }, // clay monogram tile
   "engine-codex": { group: "engine", label: "Codex" }, // paper monogram tile
   "engine-acp": { group: "engine", label: "ACP agent" }, // sky monogram tile
@@ -50,7 +50,7 @@ export const PIXEL_ICONS = {
   "tool-web": { group: "tool", label: "Web" },
   "tool-mcp": { group: "tool", label: "Connector" },
   "tool-browser": { group: "tool", label: "Browser" },
-  "tool-subagent": { group: "tool", label: "Agent" }, // a tiny caveman, never a robot
+  "tool-subagent": { group: "tool", label: "Agent" }, // a tiny ferryman, never a robot
   "tool-other": { group: "tool", label: "Tool" },
 
   // States: shape carries the meaning, state colour (--warning, --success,
@@ -186,7 +186,7 @@ export const COMPUTER_KIND_ICON: Record<string, PixelIconName> = {
 
 /** EngineId -> icon. Unknown engines (any ACP agent) get the ACP tile. */
 export function engineIcon(engine: string): PixelIconName {
-  if (engine === "caveman") return "engine-caveman";
+  if (engine === "ferryman") return "engine-ferryman";
   if (engine === "claude-agent") return "engine-claude-agent";
   if (engine === "codex") return "engine-codex";
   return "engine-acp";

@@ -71,12 +71,12 @@ describe("routineRows", () => {
   });
 
   test("a Me routine a chat wrote in its worktree is listed, with the runs it made by hand there, and waits for Turn on", () => {
-    const draft = automation("file:p@caveman/chat-1:me:bugs", {
+    const draft = automation("file:p@ferryman/chat-1:me:bugs", {
       title: "bugs",
       source: "file",
       scope: "me",
       enabled: false,
-      worktree: { branch: "caveman/chat-1", path: "/w" },
+      worktree: { branch: "ferryman/chat-1", path: "/w" },
     });
     const [row] = routineRows([draft], [run("file:p:me:bugs", { decision: "quiet" })], {
       id: "c",

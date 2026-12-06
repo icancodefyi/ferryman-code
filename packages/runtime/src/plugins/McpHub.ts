@@ -8,10 +8,10 @@
  * login) never reaches an engine or a plugin; a thread's stdio servers start
  * once in the runtime, contained by the same launcher, and are shared by
  * every model the thread switches to; the runtime sees every tool call (its
- * hook set for the Caveman engine) and each server's tool schemas, which give
+ * hook set for the Ferryman engine) and each server's tool schemas, which give
  * the idle token estimate.
  *
- * The Caveman engine reaches every server through the hub. Claude Agent,
+ * The Ferryman engine reaches every server through the hub. Claude Agent,
  * Codex and ACP agents keep their native projections and reach only the
  * servers that sign in through it (`hubRoute.ts`).
  *
@@ -55,7 +55,7 @@ export class McpHubError extends Schema.TaggedError<McpHubError>()("McpHubError"
 /** Who is calling: the thread whose runtime credential it carries, if any. */
 export interface HubCaller {
   readonly threadId: ThreadId | undefined;
-  /** Run the runtime's hook set on its tool calls (the Caveman engine; other engines run their own). */
+  /** Run the runtime's hook set on its tool calls (the Ferryman engine; other engines run their own). */
   readonly hooks: boolean;
 }
 
@@ -80,7 +80,7 @@ export interface HubTarget {
   readonly server: PluginMcpServer;
   /**
    * `plugin`: the plugin id it serves and `repository` the repository the
-   * session works in, so Caveman Cloud can lease the org's shared account
+   * session works in, so Ferryman Cloud can lease the org's shared account
    * for that plugin there (Cloud finds the project from the repository).
    * `account`: a service account's connector Cloud named for this server where its credentials stay outside the
    * computer (accountCredentials.ts): the id Cloud's connector proxy knows it by, and the match_url it covers.
@@ -112,7 +112,7 @@ export interface TransportAuth {
 export class McpHubAuth extends Context.Service<
   McpHubAuth,
   { readonly transportAuth: (target: HubTarget & { readonly auth: NonNullable<HubTarget["auth"]> }) => Effect.Effect<TransportAuth, McpHubError> }
->()("caveman/plugins/McpHubAuth") {}
+>()("ferryman/plugins/McpHubAuth") {}
 
 /** Runs the runtime's hook set around a tool call (hooks.ts). Absent: no hooks. */
 export class McpHubHooks extends Context.Service<
@@ -123,7 +123,7 @@ export class McpHubHooks extends Context.Service<
     /** Text to hand the model with the result, or undefined. */
     readonly after: (threadId: ThreadId, tool: string, input: unknown, result: unknown) => Promise<string | undefined>;
   }
->()("caveman/plugins/McpHubHooks") {}
+>()("ferryman/plugins/McpHubHooks") {}
 
 /** What a server's tool list measured: names, and the bytes of the schemas an engine is handed. */
 export interface Measured {
@@ -152,7 +152,7 @@ export class McpHub extends Context.Service<
     /** Closes every connection to the server, in every thread's pool whatever key it has there (a sign-out or a changed server). */
     readonly disconnect: (server: HubServer) => Effect.Effect<void>;
   }
->()("caveman/plugins/McpHub") {}
+>()("ferryman/plugins/McpHub") {}
 
 /** Versions the hub answers with: the client's when it is one of these. */
 const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -334,7 +334,7 @@ export const make = Effect.gen(function* () {
               ...(signIn.fetch === undefined ? {} : { fetch: signIn.fetch }),
               openGetStream: false,
             });
-      const client = new McpClient({ name: "caveman-code", version: RUNTIME_VERSION, requestTimeoutMs: CALL_TIMEOUT_MS });
+      const client = new McpClient({ name: "ferryman-code", version: RUNTIME_VERSION, requestTimeoutMs: CALL_TIMEOUT_MS });
       const account = server.type === "http" && (leasedFor !== undefined || named !== undefined || accountVault.bearerFor(server.url) !== undefined) ? { account: accountVault.generation() } : {};
       return { client, ready: client.connect(transport).then(() => undefined), ...account, ...(transport instanceof StdioTransport ? { stderr: () => transport.stderr } : {}) };
     });
@@ -538,7 +538,7 @@ export const layerRoute = Layer.unwrap(
         const token = authorization.startsWith("Bearer ") ? authorization.slice("Bearer ".length).trim() : "";
         const invocation = token === "" ? undefined : yield* registry.resolve(token);
         if (invocation === undefined) {
-          return json({ error: "invalid_mcp_credential", message: "A valid Caveman Code MCP credential is required." }, 401);
+          return json({ error: "invalid_mcp_credential", message: "A valid Ferryman Code MCP credential is required." }, 401);
         }
         const body = yield* Effect.option(request.json);
         if (Option.isNone(body)) return json(rpcError(null, -32700, "the body is not JSON"), 400);

@@ -1,5 +1,5 @@
 // Plan usage as the app carries it: a percent and a reset, never dollars (docs/ section 9: what a plan holds
-// stays private). Caveman Cloud answers in that shape. A Cloud or a runtime from before it sent each limit's size and
+// stays private). Ferryman Cloud answers in that shape. A Cloud or a runtime from before it sent each limit's size and
 // use in micro-dollars instead; these read either and keep only the percent, so the dollars stop at whoever reads the
 // answer first and never reach a screen.
 
@@ -71,7 +71,7 @@ type Credits = NonNullable<AccountSummary["credits"]>;
 type Offer = NonNullable<AccountSummary["offer"]>;
 
 /**
- * An account's credits as read straight from Caveman Cloud (the hosted client before a computer is picked) or kept
+ * An account's credits as read straight from Ferryman Cloud (the hosted client before a computer is picked) or kept
  * from an earlier answer, with only what the protocol carries about the plan: each limit as a percent and a reset,
  * and none of the dollars an older Cloud sent for limits, models or computers.
  */

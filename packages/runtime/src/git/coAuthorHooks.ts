@@ -1,4 +1,4 @@
-// Caveman's co-author trailer, added by git itself: every engine's tool processes get
+// Ferryman's co-author trailer, added by git itself: every engine's tool processes get
 // core.hooksPath (GIT_CONFIG_COUNT/KEY/VALUE, the command-line scope, so a repository's own
 // core.hooksPath does not win) pointing at a runtime-owned directory. Its commit-msg hook adds
 // the trailer while Settings > General > Git says so (the flag file, read at commit time), then
@@ -10,7 +10,7 @@
 // of replacing them (pre-commit refuses any core.hooksPath), and every session start rewrites any
 // that changed. Its README says how to install a repository's own hooks from an engine's shell.
 // The same hooks keep repository secrets out of engines' commits and pushes: pre-commit and pre-push
-// refuse added lines holding a hidden secret's exact value (names in CAVEMAN_SECRET_NAMES, values in the
+// refuse added lines holding a hidden secret's exact value (names in FERRYMAN_SECRET_NAMES, values in the
 // environment the runtime gave the engine), naming the secret and the file, never the value.
 // ponytail: `git commit --no-verify` and plumbing (commit-tree) skip hooks; the engine
 // instruction (CO_AUTHOR_INSTRUCTION) still asks for the trailer there.
@@ -18,7 +18,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { toolsRun } from "../cloudLink/tools.ts";
-import { CAVEMAN_CO_AUTHOR } from "./coAuthor.ts";
+import { FERRYMAN_CO_AUTHOR } from "./coAuthor.ts";
 
 /**
  * githooks(5), less fsmonitor-watchman (core.fsmonitor names it, not the hooks directory).
@@ -34,7 +34,7 @@ const HOOK_NAMES = [
 ];
 const FLAG = "co-author-on";
 /** The repository's hidden secrets' names, space-separated, in an engine's environment beside their values (EngineEgress engineSecretEnv). */
-export const SECRET_NAMES_ENV = "CAVEMAN_SECRET_NAMES";
+export const SECRET_NAMES_ENV = "FERRYMAN_SECRET_NAMES";
 
 /**
  * Prints "NAME in FILE" for each added line of a unified diff on stdin that holds a secret's value: the whole
@@ -59,14 +59,14 @@ BEGIN {
 '`;
 
 const script = `#!/bin/sh
-# Written by Caveman Code; see packages/runtime/src/git/coAuthorHooks.ts.
+# Written by Ferryman Code; see packages/runtime/src/git/coAuthorHooks.ts.
 hook=\${0##*/}
 here=\${0%/*}
 replay=
 input=
 # Only on a message with words in it: an empty one still aborts the commit, as git means it to.
 if [ "$hook" = commit-msg ] && [ -f "$here/${FLAG}" ] && [ -n "$(git stripspace --strip-comments <"$1" 2>/dev/null)" ]; then
-  git interpret-trailers --in-place --where end --if-exists addIfDifferent --if-missing add --trailer '${CAVEMAN_CO_AUTHOR}' "$1" </dev/null || :
+  git interpret-trailers --in-place --where end --if-exists addIfDifferent --if-missing add --trailer '${FERRYMAN_CO_AUTHOR}' "$1" </dev/null || :
 fi
 # A repository secret's value in what a commit or push adds: refused, naming the secret and the file, never the value.
 if [ -n "$${SECRET_NAMES_ENV}" ] && { [ "$hook" = pre-commit ] || [ "$hook" = pre-push ]; }; then
@@ -85,7 +85,7 @@ if [ -n "$${SECRET_NAMES_ENV}" ] && { [ "$hook" = pre-commit ] || [ "$hook" = pr
   fi
   if [ -n "$found" ]; then
     what=commit; [ "$hook" = pre-push ] && what=push
-    printf 'Caveman Code refused this %s: it adds the value of a repository secret:\\n' "$what" >&2
+    printf 'Ferryman Code refused this %s: it adds the value of a repository secret:\\n' "$what" >&2
     printf '%s\\n' "$found" | sed 's/^/  /' >&2
     printf 'Use the variable instead of its value, and keep the value out of the repository.\\n' >&2
     exit 1
@@ -99,8 +99,8 @@ if [ -n "$replay" ]; then printf '%s' "$input" | "$own/$hook" "$@"; exit $?; fi
 exec "$own/$hook" "$@"
 `;
 
-const README = `Caveman Code's commit hooks: engines' git runs them (core.hooksPath, set through GIT_CONFIG_COUNT).
-They add Caveman's co-author trailer while Settings > General > Git says so, refuse a commit or push that adds
+const README = `Ferryman Code's commit hooks: engines' git runs them (core.hooksPath, set through GIT_CONFIG_COUNT).
+They add Ferryman's co-author trailer while Settings > General > Git says so, refuse a commit or push that adds
 the value of one of the repository's secrets, then run the repository's own hooks.
 They are read-only. To install a repository's own hooks from an engine's shell (pre-commit install,
 lefthook install), run the installer with GIT_CONFIG_COUNT=0: it then sees the repository's hooks directory.
@@ -140,17 +140,17 @@ export function writeCoAuthorHooks(stateDir: string): string {
  * On a Cloud computer engines' tools run in its tools container, which cannot read the runtime's state directory:
  * the same hooks live in the tools user's home there (git expands `~` in core.hooksPath).
  */
-export const TOOLS_HOOKS_DIR = "~/.caveman/git-hooks";
-const TOOLS_HOOKS_SHELL_DIR = '"$HOME/.caveman/git-hooks"';
+export const TOOLS_HOOKS_DIR = "~/.ferryman/git-hooks";
+const TOOLS_HOOKS_SHELL_DIR = '"$HOME/.ferryman/git-hooks"';
 // The bodies cross without their last newline: `$(cat file)` drops it too, so an unchanged file is left alone.
 const toolsWrite = `d=${TOOLS_HOOKS_SHELL_DIR}
 mkdir -p "$d" || exit 1
 for f in "$d"/* "$d"/.[!.]*; do
   [ -e "$f" ] || continue
-  case " $CAVEMAN_HOOK_NAMES README ${FLAG} " in *" \${f##*/} "*) ;; *) rm -rf "$f" ;; esac
+  case " $FERRYMAN_HOOK_NAMES README ${FLAG} " in *" \${f##*/} "*) ;; *) rm -rf "$f" ;; esac
 done
-for n in $CAVEMAN_HOOK_NAMES README; do
-  if [ "$n" = README ]; then body=$CAVEMAN_HOOK_README; mode=444; else body=$CAVEMAN_HOOK; mode=555; fi
+for n in $FERRYMAN_HOOK_NAMES README; do
+  if [ "$n" = README ]; then body=$FERRYMAN_HOOK_README; mode=444; else body=$FERRYMAN_HOOK; mode=555; fi
   [ -f "$d/$n" ] && [ "$(cat "$d/$n")" = "$body" ] && continue
   rm -rf "$d/$n" && printf '%s\n' "$body" > "$d/.$n.tmp" && chmod $mode "$d/.$n.tmp" && mv -f "$d/.$n.tmp" "$d/$n" || exit 1
 done
@@ -160,9 +160,9 @@ if [ "$1" = on ]; then : > "$d/${FLAG}"; else rm -f "$d/${FLAG}"; fi
 /** writeCoAuthorHooks and setCoAuthorFlag in a Cloud computer's tools container (TOOLS_HOOKS_DIR); false when tools could not. */
 export const writeToolsCoAuthorHooks = (socket: string, on: boolean): Promise<boolean> =>
   toolsRun(socket, "/", ["sh", "-c", toolsWrite, "sh", on ? "on" : "off"], {
-    CAVEMAN_HOOK: script.trimEnd(),
-    CAVEMAN_HOOK_README: README.trimEnd(),
-    CAVEMAN_HOOK_NAMES: HOOK_NAMES.join(" "),
+    FERRYMAN_HOOK: script.trimEnd(),
+    FERRYMAN_HOOK_README: README.trimEnd(),
+    FERRYMAN_HOOK_NAMES: HOOK_NAMES.join(" "),
   }).then((result) => result.code === 0, () => false);
 
 /** Settings > General > Git in a Cloud computer's tools container, where its hooks are (a session start writes them). */

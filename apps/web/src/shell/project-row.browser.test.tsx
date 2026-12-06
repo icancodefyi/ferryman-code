@@ -420,7 +420,7 @@ describe("sidebar arrangements", () => {
     await overRow("lib");
     await commands.releasePointer();
     await expect.poll(orderIds).toEqual([...initial].reverse());
-    expect(JSON.parse(localStorage.getItem("caveman.projectOrder")!)).toEqual(
+    expect(JSON.parse(localStorage.getItem("ferryman.projectOrder")!)).toEqual(
       [...initial].reverse(),
     );
     expect(source.hasAttribute("data-arranging")).toBe(false);
@@ -457,7 +457,7 @@ describe("sidebar arrangements", () => {
       if (cancel === "outside") await commands.pointerTo(900, 600);
       await commands.releasePointer();
       expect(orderIds()).toEqual(initial);
-      expect(localStorage.getItem("caveman.projectOrder")).toBeNull();
+      expect(localStorage.getItem("ferryman.projectOrder")).toBeNull();
       expect(sidebar().element().querySelector("[data-arranging]")).toBeNull();
       await expect.element(chatRow("Keep this open")).toBeVisible();
       expect(window.location.hash).toBe("#/new");
@@ -497,7 +497,7 @@ describe("sidebar arrangements", () => {
     expect(ghost.getBoundingClientRect().top).toBeGreaterThan(viewport.bottom);
     const before = orderIds();
     const scrollTop = scroller.scrollTop;
-    expect(localStorage.getItem("caveman.projectOrder")).toBeNull();
+    expect(localStorage.getItem("ferryman.projectOrder")).toBeNull();
     await holdRow("Studio");
     await overRow("Project 3");
     await expect
@@ -509,7 +509,7 @@ describe("sidebar arrangements", () => {
     await commands.releasePointer();
     expect(orderIds()).toEqual(before);
     expect(scroller.scrollTop).toBe(scrollTop);
-    expect(localStorage.getItem("caveman.projectOrder")).toBeNull();
+    expect(localStorage.getItem("ferryman.projectOrder")).toBeNull();
     expect(sidebar().element().querySelector("[data-order-drop]")).toBeNull();
     expect(window.location.hash).toBe("#/new");
   });
@@ -522,7 +522,7 @@ describe("sidebar arrangements", () => {
     await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
     expect(orderIds()).toEqual([LIB.id, PROJECT.id]);
     expect(document.activeElement).toBe(lib);
-    expect(JSON.parse(localStorage.getItem("caveman.projectOrder")!)).toEqual([LIB.id, PROJECT.id]);
+    expect(JSON.parse(localStorage.getItem("ferryman.projectOrder")!)).toEqual([LIB.id, PROJECT.id]);
     // At the top already: it stays.
     await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
     expect(orderIds()).toEqual([LIB.id, PROJECT.id]);

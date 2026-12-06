@@ -188,7 +188,7 @@ const watching = (chats: ReadonlyArray<WorkspaceRecord>) =>
     const chiefTurn = append(chief, {
       type: "turn.started",
       turn_id: `c${wakes.length}`,
-      payload: { engine: "caveman" },
+      payload: { engine: "ferryman" },
     }).pipe(
       Effect.andThen(
         append(chief, {
@@ -237,11 +237,11 @@ describe("makeWatcher", () => {
           }),
         );
 
-        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "caveman" } });
+        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "ferryman" } });
         yield* append(cloud, {
           type: "turn.started",
           turn_id: "tb",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         // The app half finishes with its pull request while the cloud half works on.
         yield* append(app, {
@@ -296,11 +296,11 @@ describe("makeWatcher", () => {
         ]);
         yield* started("ci-x", ["wa", "wb"]);
 
-        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "caveman" } });
+        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "ferryman" } });
         yield* append(cloud, {
           type: "turn.started",
           turn_id: "tb",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(app, {
           type: "message.done",
@@ -363,11 +363,11 @@ describe("makeWatcher", () => {
         ]);
         yield* started("ci-w", ["wa", "wb"]);
 
-        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "caveman" } });
+        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "ferryman" } });
         yield* append(cloud, {
           type: "turn.started",
           turn_id: "tb",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         // The cloud half finishes while the app half works on: its finish waits for the move that ends the item.
         yield* append(cloud, {
@@ -415,11 +415,11 @@ describe("makeWatcher", () => {
           yield* watching([app, cloud]);
         yield* started("ci-m", ["wa", "wb"]);
 
-        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "caveman" } });
+        yield* append(app, { type: "turn.started", turn_id: "ta", payload: { engine: "ferryman" } });
         yield* append(cloud, {
           type: "turn.started",
           turn_id: "tb",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(cloud, {
           type: "message.done",
@@ -480,7 +480,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(editor, {
           type: "message.done",
@@ -534,7 +534,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(editor, {
           type: "ask.user",
@@ -587,7 +587,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(editor, {
           type: "message.done",
@@ -628,13 +628,13 @@ describe("makeWatcher", () => {
           type: "turn.started",
           turn_id: "ta",
           at: at(1),
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(cloud, {
           type: "turn.started",
           turn_id: "tb",
           at: at(1),
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(app, {
           type: "message.done",
@@ -692,7 +692,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(editor, {
           type: "ask.user",
@@ -736,7 +736,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* call(editor, "r1", "read", "src/greet.js");
         yield* call(editor, "r1", "read", "src/greet.js");
@@ -766,7 +766,7 @@ describe("makeWatcher", () => {
         yield* append(quick, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* call(quick, "q1", "read", "README.md");
         yield* call(quick, "q2", "edit", "README.md");
@@ -929,7 +929,7 @@ describe("makeWatcher", () => {
             yield* journal(editor, {
               type: "turn.started",
               turn_id: "t1",
-              payload: { engine: "caveman" },
+              payload: { engine: "ferryman" },
             });
             for (const [id, title] of [
               ["r1", "src/greet.js"],
@@ -969,7 +969,7 @@ describe("makeWatcher", () => {
       yield* append(editor, {
         type: "turn.started",
         turn_id: "t1",
-        payload: { engine: "caveman" },
+        payload: { engine: "ferryman" },
       });
       yield* append(editor, {
         type: "turn.done",
@@ -995,7 +995,7 @@ describe("makeWatcher", () => {
         yield* append(editor, {
           type: "turn.started",
           turn_id: "t1",
-          payload: { engine: "caveman" },
+          payload: { engine: "ferryman" },
         });
         yield* append(editor, {
           type: "message.done",

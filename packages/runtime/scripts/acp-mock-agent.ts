@@ -20,7 +20,7 @@ import { beginAcpMockPrompt } from "./acpMockCancellationState.ts";
 import { waitForAcpMockCommandPids } from "./acpMockCommandReadiness.ts";
 
 const requestLogPath = process.env.T3_ACP_REQUEST_LOG_PATH;
-// Caveman Code: tests read the environment the agent was started with.
+// Ferryman Code: tests read the environment the agent was started with.
 if (process.env.T3_ACP_ENV_DUMP_PATH) {
   NodeFS.writeFileSync(process.env.T3_ACP_ENV_DUMP_PATH, JSON.stringify(process.env));
 }
@@ -120,8 +120,8 @@ const initialGrokReasoningEffort =
 const promptDelayMs = Number(process.env.T3_ACP_PROMPT_DELAY_MS ?? "0");
 const terminalOutputBytes = Number(process.env.T3_ACP_EMIT_TERMINAL_OUTPUT_BYTES ?? "0");
 const supportsSessionLifecycle = process.env.T3_ACP_SESSION_LIFECYCLE === "1";
-const supportsAcpMcp = process.env.CAVEMAN_CODE_ACP_MCP_ACP === "1";
-const supportsHttpMcp = process.env.CAVEMAN_CODE_ACP_MCP_HTTP === "1";
+const supportsAcpMcp = process.env.FERRYMAN_CODE_ACP_MCP_ACP === "1";
+const supportsHttpMcp = process.env.FERRYMAN_CODE_ACP_MCP_HTTP === "1";
 const supportsV2Management = process.env.T3_ACP_V2_MANAGEMENT === "1";
 const omitSessionListHandler = process.env.T3_ACP_OMIT_SESSION_LIST_HANDLER === "1";
 const advertisedAuthMethodId = process.env.T3_ACP_AUTH_METHOD_ID?.trim();
@@ -1445,9 +1445,9 @@ const program = Effect.gen(function* () {
             rawInput: { variant: "WebFetch", url: "https://t3.codes" },
             rawOutput: {
               type: "WebFetch",
-              Content: { url: "https://t3.codes", content: "Caveman Code page" },
+              Content: { url: "https://t3.codes", content: "Ferryman Code page" },
             },
-            content: [{ type: "content", content: { type: "text", text: "Caveman Code page" } }],
+            content: [{ type: "content", content: { type: "text", text: "Ferryman Code page" } }],
           },
           {
             sessionUpdate: "tool_call_update",

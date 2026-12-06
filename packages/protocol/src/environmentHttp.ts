@@ -313,7 +313,7 @@ export const AuthOtherClientSessionsRevokeResult = Schema.Struct({
 export type AuthOtherClientSessionsRevokeResult = typeof AuthOtherClientSessionsRevokeResult.Type;
 
 class EnvironmentMetadataHttpApi extends HttpApiGroup.make("metadata").add(
-  HttpApiEndpoint.get("descriptor", "/.well-known/caveman/environment", {
+  HttpApiEndpoint.get("descriptor", "/.well-known/ferryman/environment", {
     success: ExecutionEnvironmentDescriptor,
   }),
 ) {}

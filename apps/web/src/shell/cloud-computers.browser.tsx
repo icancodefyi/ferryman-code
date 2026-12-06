@@ -78,7 +78,7 @@ const chat = (
   }) as WorkspaceView;
 const CLAUDE = ["claude-agent", "Claude Agent"] as const;
 const CODEX = ["codex", "Codex"] as const;
-const CAVEMAN = ["caveman", "Caveman"] as const;
+const FERRYMAN = ["ferryman", "Ferryman"] as const;
 const HERE = { kind: "this_mac", label: "This Mac" } as const;
 const inCloud = (id: string) => ({ kind: "caveman_cloud", label: "Cloud", id }) as const;
 
@@ -108,7 +108,7 @@ const PROJECTS = [
 const CHATS: ReadonlyArray<WorkspaceView> = [
   chat("1", "Fix the login redirect", CLAUDE, HERE),
   chat("2", "Port settings to flat rows", CODEX, HERE),
-  chat("3", "Weekly notes", CAVEMAN, HERE, { projectId: "p-notes", repo: "/Users/ada/notes" }),
+  chat("3", "Weekly notes", FERRYMAN, HERE, { projectId: "p-notes", repo: "/Users/ada/notes" }),
   chat("4", "Tidy the release script", CLAUDE, {
     kind: "laptop",
     label: "Studio",
@@ -146,7 +146,7 @@ const lid = (
 
 interface Case {
   readonly computers: ReadonlyArray<CloudComputerRow>;
-  /** cloud.status and cloud.computers answer as: signed out of Caveman, Cloud turned off, or not at all. */
+  /** cloud.status and cloud.computers answer as: signed out of Ferryman, Cloud turned off, or not at all. */
   readonly cloud?: "signed_out" | "off" | "unreachable";
   /** The lid's settings; absent: never chosen. */
   readonly settings?: Partial<Settings>;
@@ -279,7 +279,7 @@ const CASES: Record<string, Case> = {
     computers: [],
     cloud: "unreachable",
     says: [
-      ["Can't reach Caveman. Trying again.", 1],
+      ["Can't reach Ferryman. Trying again.", 1],
       ["Details", 1],
     ],
     never: [...NEVER, "ECONNREFUSED"],
@@ -303,7 +303,7 @@ const CASES: Record<string, Case> = {
     refuseDelete: true,
     press: ["Cloud", "menu:acme-web in Cloud: options", "Delete…", "Delete"],
     says: [
-      ["Caveman had a problem. Try again.", 1],
+      ["Ferryman had a problem. Try again.", 1],
       ["acme-web", 1],
     ],
     never: NEVER,
@@ -404,7 +404,7 @@ const ENGINES = [
   engine("codex", "Codex", ["GPT-6 Luna"], { everywhere: "available" }),
 ];
 
-/** A runtime signed in to Caveman that lists the case's computers, and takes the settings the page saves. */
+/** A runtime signed in to Ferryman that lists the case's computers, and takes the settings the page saves. */
 function clientOf(save: (patch: Partial<Settings>) => void) {
   return {
     on: () => () => undefined,
@@ -418,7 +418,7 @@ function clientOf(save: (patch: Partial<Settings>) => void) {
           : {
               status: "connected",
               runtime_id: "rt-mac",
-              cloud_url: "https://caveman.example",
+              cloud_url: "https://ferryman.example",
               capabilities: { pull_requests: true, compression: false },
             };
       if (method === "cloud.computers") {
@@ -426,7 +426,7 @@ function clientOf(save: (patch: Partial<Settings>) => void) {
         return { available: picked.cloud !== "off", computers: listed };
       }
       if (method === "cloud.computer.delete") {
-        if (picked.refuseDelete) throw new Error("Caveman had a problem. Try again.");
+        if (picked.refuseDelete) throw new Error("Ferryman had a problem. Try again.");
         listed = listed.filter((c) => c.id !== params.computer_id);
         return {};
       }
@@ -565,7 +565,7 @@ flushSync(() =>
   createRoot(host).render(
     <MemoryRouter>
       <Runtime>
-        {/* Signed out of Caveman, this device reads none of Cloud's lists. */}
+        {/* Signed out of Ferryman, this device reads none of Cloud's lists. */}
         <ComputersCloudContext.Provider value={picked.cloud !== "signed_out" ? cloudApi : null}>
           <TooltipProvider>
             <main data-case={view} className="p-5 text-foreground max-md:p-0">

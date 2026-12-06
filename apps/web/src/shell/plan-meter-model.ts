@@ -1,4 +1,4 @@
-// The plan meter at the foot of the sidebar: how much of the person's Relay plan's week is used, read from the
+// The plan meter at the foot of the sidebar: how much of the person's Ferryman plan's week is used, read from the
 // same account.get that Settings > Account shows (Cloud's GET /api/v1/code/credits, broker.CreditsView). Pure, so
 // the choices it makes (which limit shows, when it turns amber or red, how a reset reads) are tested here.
 // A plan's limits show as a percent, a ring or a bar and a reset, never as dollars, and no
@@ -121,7 +121,7 @@ function row(w: UsageWindow, now: Date): UsageRow {
 }
 
 /**
- * The meter, or null when there is nothing to show: no answer yet, signed out of Caveman, or a Caveman Cloud that
+ * The meter, or null when there is nothing to show: no answer yet, signed out of Ferryman, or a Ferryman Cloud that
  * sells no Code plans (credits null). A plan with windows shows its week, or the limit that is used up; one without
  * (Free) the way to a plan.
  */

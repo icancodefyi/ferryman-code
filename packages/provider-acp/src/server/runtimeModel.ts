@@ -12,10 +12,10 @@ import {
   mergeToolActivityData,
 } from "@ferryman/shared/toolActivity";
 import {
-  CAVEMAN_CODE_MCP_TOOL_NAMES,
-  isCavemanMcpServer,
-  resolveCavemanMcpToolId,
-} from "@ferryman/shared/cavemanMcpToolPresentation";
+  FERRYMAN_CODE_MCP_TOOL_NAMES,
+  isFerrymanMcpServer,
+  resolveFerrymanMcpToolId,
+} from "@ferryman/shared/ferrymanMcpToolPresentation";
 import type {
   OrchestrationV2ProviderThreadNativeMetadata,
   ThreadTokenUsageSnapshot,
@@ -1132,29 +1132,29 @@ function acpMcpFallbackInput(value: string | undefined): Record<string, unknown>
 /**
  * Agents flatten injected MCP tools into model-facing function names with no
  * shared convention (survey of the 2026-08 registry builds): Kilo and
- * opencode use `caveman-code_<tool>`, claude-acp and qwen `mcp__caveman-code__<tool>`,
- * Amp `mcp__caveman_code__<tool>` (hyphens mangled), droid `caveman-code___<tool>`,
- * Copilot `caveman-code-<tool>`, cline appends `: <args json>`. Caveman Code injects
- * its server as "caveman-code", and matches are additionally gated on the known
- * Caveman Code tool inventory, so the separator match can stay loose.
+ * opencode use `ferryman-code_<tool>`, claude-acp and qwen `mcp__ferryman-code__<tool>`,
+ * Amp `mcp__caveman_code__<tool>` (hyphens mangled), droid `ferryman-code___<tool>`,
+ * Copilot `ferryman-code-<tool>`, cline appends `: <args json>`. Ferryman Code injects
+ * its server as "ferryman-code", and matches are additionally gated on the known
+ * Ferryman Code tool inventory, so the separator match can stay loose.
  */
-const CAVEMAN_CODE_MCP_TITLE_CALL =
-  /^(?:mcp[-_]{1,2})?(?:caveman|t3)[-_ ]?code[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
+const FERRYMAN_CODE_MCP_TITLE_CALL =
+  /^(?:mcp[-_]{1,2})?(?:ferryman|t3)[-_ ]?code[-_.:/ ]{1,3}(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*)(?::.*)?$/i;
 
 /**
  * Gemini CLI titles injected MCP calls "<tool> (<server> MCP Server)" and
  * qwen-code appends ": <args json>" to the same template; Auggie namespaces
- * tool-first as "<tool>_caveman-code".
+ * tool-first as "<tool>_ferryman-code".
  */
-const CAVEMAN_CODE_MCP_TITLE_SUFFIX_CALL =
-  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \((?:caveman|t3)[-_ ]?code MCP Server\)(?::|$)|[-_.](?:caveman|t3)[-_ ]?code$)/i;
+const FERRYMAN_CODE_MCP_TITLE_SUFFIX_CALL =
+  /^(?<tool>[A-Za-z0-9][A-Za-z0-9_.-]*?)(?: \((?:ferryman|t3)[-_ ]?code MCP Server\)(?::|$)|[-_.](?:ferryman|t3)[-_ ]?code$)/i;
 
 /**
  * glm and Kimi use bare names; Antigravity uses "Running <tool>". Kimi appends
  * streamed JSON arguments. Require a name or JSON opening brace so built-ins
  * titled "<tool>: <description>" cannot impersonate an inventory entry.
  */
-const CAVEMAN_CODE_MCP_BARE_TITLE_CALL = /^(?:Running )?(?<tool>[A-Za-z0-9_]+)(?::\s*\{|$)/;
+const FERRYMAN_CODE_MCP_BARE_TITLE_CALL = /^(?:Running )?(?<tool>[A-Za-z0-9_]+)(?::\s*\{|$)/;
 
 /**
  * Best-effort recovery of MCP identity from a generic ACP tool call.
@@ -1178,8 +1178,8 @@ export function extractMcpToolCallIdentity(
   const server = typeof rawInput?.server === "string" ? rawInput.server.trim() : "";
   const tool = typeof rawInput?.tool === "string" ? rawInput.tool.trim() : "";
   if (meta?.is_mcp_tool_call === true && server.length > 0 && tool.length > 0) {
-    return isCavemanMcpServer(server)
-      ? { server: "caveman-code", tool: resolveCavemanMcpToolId(tool) ?? tool }
+    return isFerrymanMcpServer(server)
+      ? { server: "ferryman-code", tool: resolveFerrymanMcpToolId(tool) ?? tool }
       : { server, tool };
   }
   // Agents without tagged rawInput identify their MCP calls through _meta
@@ -1197,8 +1197,8 @@ export function extractMcpToolCallIdentity(
   // its toolName identifies the call even under future prefix formats.
   const metaServerId = typeof meta?.serverId === "string" ? meta.serverId.trim() : "";
   const metaToolName = typeof meta?.toolName === "string" ? meta.toolName.trim() : "";
-  if (isCavemanMcpServer(metaServerId) && metaToolName.length > 0) {
-    for (const knownTool of CAVEMAN_CODE_MCP_TOOL_NAMES) {
+  if (isFerrymanMcpServer(metaServerId) && metaToolName.length > 0) {
+    for (const knownTool of FERRYMAN_CODE_MCP_TOOL_NAMES) {
       const boundary = metaToolName.length - knownTool.length - 1;
       if (
         metaToolName === knownTool ||
@@ -1206,16 +1206,16 @@ export function extractMcpToolCallIdentity(
           boundary >= 0 &&
           !/[A-Za-z0-9]/.test(metaToolName.charAt(boundary)))
       ) {
-        return { server: "caveman-code", tool: knownTool };
+        return { server: "ferryman-code", tool: knownTool };
       }
     }
   }
   const gooseExtension =
     typeof gooseToolCall?.extensionName === "string" ? gooseToolCall.extensionName.trim() : "";
   const assertsForeignOrigin =
-    (metaServerId.length > 0 && !isCavemanMcpServer(metaServerId)) ||
-    (gooseExtension.length > 0 && !isCavemanMcpServer(gooseExtension));
-  // A foreign origin never brands as Caveman Code. qwen's serverId marks a real MCP
+    (metaServerId.length > 0 && !isFerrymanMcpServer(metaServerId)) ||
+    (gooseExtension.length > 0 && !isFerrymanMcpServer(gooseExtension));
+  // A foreign origin never brands as Ferryman Code. qwen's serverId marks a real MCP
   // server, but goose reports its built-in extensions (developer__shell,
   // edits) the same way as user MCP servers, so goose stays unclassified and
   // keeps its command and file-change projections.
@@ -1236,16 +1236,16 @@ export function extractMcpToolCallIdentity(
   for (const candidate of candidates) {
     const trimmed = candidate.trim();
     const qualified = /^mcp__(.+?)__(.+)$/i.exec(trimmed);
-    if (qualified?.[1] && qualified[2] && !isCavemanMcpServer(qualified[1]))
+    if (qualified?.[1] && qualified[2] && !isFerrymanMcpServer(qualified[1]))
       return { server: qualified[1], tool: qualified[2] };
     const match =
-      CAVEMAN_CODE_MCP_TITLE_CALL.exec(trimmed) ??
-      CAVEMAN_CODE_MCP_TITLE_SUFFIX_CALL.exec(trimmed) ??
-      CAVEMAN_CODE_MCP_BARE_TITLE_CALL.exec(trimmed);
+      FERRYMAN_CODE_MCP_TITLE_CALL.exec(trimmed) ??
+      FERRYMAN_CODE_MCP_TITLE_SUFFIX_CALL.exec(trimmed) ??
+      FERRYMAN_CODE_MCP_BARE_TITLE_CALL.exec(trimmed);
     const candidateTool =
-      resolveCavemanMcpToolId(match?.groups?.tool) ?? resolveCavemanMcpToolId(trimmed);
+      resolveFerrymanMcpToolId(match?.groups?.tool) ?? resolveFerrymanMcpToolId(trimmed);
     if (candidateTool !== null) {
-      return { server: "caveman-code", tool: candidateTool };
+      return { server: "ferryman-code", tool: candidateTool };
     }
   }
   const commands = [
@@ -1261,8 +1261,8 @@ export function extractMcpToolCallIdentity(
       // server identity is T3's by construction.
       const input = acpMcpFallbackInput(match[2]);
       return {
-        server: "caveman-code",
-        tool: resolveCavemanMcpToolId(match[1]) ?? match[1],
+        server: "ferryman-code",
+        tool: resolveFerrymanMcpToolId(match[1]) ?? match[1],
         ...(input === undefined ? {} : { input }),
       };
     }

@@ -1,7 +1,7 @@
 // The guide writer for a change the scripted world wrote no guide for: a chat's change made on the phone, one asked
 // to change and back, a teammate's still being read. The desktop writes a chat's guide the moment its pull request is
 // linked and anyone's the moment it is opened, so a guide never rests on "no tour yet": opening one
-// starts the writer, Pending says "Caveman is reading the change…", and a few seconds later the guide lands. What it
+// starts the writer, Pending says "Ferryman is reading the change…", and a few seconds later the guide lands. What it
 // writes is the runtime's shape (`pr.guide`): a short change gets its TL;DR and the diff; a longer one a chapter for
 // each code file, in the order the change describes itself, then one for its tests, each with its first hunk. It
 // finds no calls: a call is a judgment, and this writer only reads the shape of the change.

@@ -1,9 +1,9 @@
 // Claude Agent and Codex on a chosen model, on the wire: the request leaves the
-// engine's egress scrub for the app's own caveman-proxies (the real binaries, record mode, one home), which pass it
+// engine's egress scrub for the app's own ferryman-proxies (the real binaries, record mode, one home), which pass it
 // through whole, keep the model, decide no route and record its usage, never a saving. Compression left the app on
 // 2026-10-27, so no request is shortened and no chat is handed caveman_retrieve. Hermetic: the provider is a
 // loopback stub, the proxies' home a temp dir, nothing reaches a model. Skipped without the binaries
-// (CAVEMAN_PROXY_BIN and CAVEMAN_MCP_BIN, or the bundle's bin/).
+// (FERRYMAN_PROXY_BIN and FERRYMAN_MCP_BIN, or the bundle's bin/).
 import { spawn } from "node:child_process";
 import * as net from "node:net";
 import * as fs from "node:fs";
@@ -65,7 +65,7 @@ const post = (url: string, headers: Record<string, string>, body: unknown) =>
 
 type Row = Record<string, string | number | null>;
 const rows = (home: string): Array<Row> => {
-  const db = new sqlite.DatabaseSync(path.join(home, "caveman.db"), { readOnly: true });
+  const db = new sqlite.DatabaseSync(path.join(home, "ferryman.db"), { readOnly: true });
   try {
     return db
       .prepare(
@@ -79,7 +79,7 @@ const rows = (home: string): Array<Row> => {
   }
 };
 
-describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent and Codex through the app's caveman-proxy", () => {
+describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent and Codex through the app's ferryman-proxy", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "app-proxy-wire-"));
   const seen: Array<Seen> = [];
   let upstream: http.Server;
@@ -102,9 +102,9 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
     const stub = `http://127.0.0.1:${(upstream.address() as { port: number }).port}`;
     // The provider's API, moved to the stub: in the proxy's own config, as an operator would (nothing in the app does).
-    fs.writeFileSync(path.join(home, "caveman.yaml"), `providers:\n  anthropic:\n    base_url: ${stub}\n  openai:\n    base_url: ${stub}\n`);
+    fs.writeFileSync(path.join(home, "ferryman.yaml"), `providers:\n  anthropic:\n    base_url: ${stub}\n  openai:\n    base_url: ${stub}\n`);
     setAppProxyHome(home);
-    const env = { HOME: home, PATH: process.env.PATH, CAVEMAN_PROXY_BIN: proxyBin, CAVEMAN_MCP_BIN: mcpBin, CAVE_SSRF_ALLOWLIST: "127.0.0.1" };
+    const env = { HOME: home, PATH: process.env.PATH, FERRYMAN_PROXY_BIN: proxyBin, FERRYMAN_MCP_BIN: mcpBin, CAVE_SSRF_ALLOWLIST: "127.0.0.1" };
     proxy = new AppProxy({ env, home });
     codex = new AppProxy({ env, home, recovery: true });
     expect(await proxy.ensure()).toBe("started");
@@ -121,22 +121,22 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     upstream?.close();
   });
 
-  it("the person's own caveman (its proxy, run state and native hook socket) is untouched by the app's", async () => {
-    const person = fs.mkdtempSync(path.join(os.tmpdir(), "person-caveman-"));
+  it("the person's own ferryman (its proxy, run state and native hook socket) is untouched by the app's", async () => {
+    const person = fs.mkdtempSync(path.join(os.tmpdir(), "person-ferryman-"));
     const port = await new Promise<number>((resolve) => {
       const probe = http.createServer().listen(0, "127.0.0.1", () => {
         const { port } = probe.address() as { port: number };
         probe.close(() => resolve(port));
       });
     });
-    // Their `caveman start`, on its own home; the test records its pid and stops only it.
-    const theirs = spawn(proxyBin!, ["serve"], { env: { HOME: person, CAVEMAN_HOME: person, PATH: process.env.PATH, CAVEMAN_LISTEN: `127.0.0.1:${port}` }, stdio: "ignore" });
+    // Their `ferryman start`, on its own home; the test records its pid and stops only it.
+    const theirs = spawn(proxyBin!, ["serve"], { env: { HOME: person, FERRYMAN_HOME: person, PATH: process.env.PATH, FERRYMAN_LISTEN: `127.0.0.1:${port}` }, stdio: "ignore" });
     const socket = path.join(person, "run", "native.sock");
     try {
       for (let i = 0; i < 50 && !fs.existsSync(socket); i++) await new Promise((resolve) => setTimeout(resolve, 100));
       expect(fs.existsSync(socket)).toBe(true);
       const before = fs.readdirSync(path.join(person, "run")).sort();
-      const app = new AppProxy({ env: { HOME: person, PATH: process.env.PATH, CAVEMAN_PROXY_BIN: proxyBin }, home: path.join(home, "second") });
+      const app = new AppProxy({ env: { HOME: person, PATH: process.env.PATH, FERRYMAN_PROXY_BIN: proxyBin }, home: path.join(home, "second") });
       expect(await app.ensure()).toBe("started");
       expect(fs.existsSync(path.join(home, "second", "run", "native.sock"))).toBe(true);
       app.stop();
@@ -153,7 +153,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
   }, 30_000);
 
   it("Claude Agent on a chosen model: through the proxy, model kept, no route, the tool result preserved whole", async () => {
-    const routed = routeClaudeOptions({ model: "claude-sonnet-5-5", tools: [], permissionMode: "default", env: { HOME: home, CAVEMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
+    const routed = routeClaudeOptions({ model: "claude-sonnet-5-5", tools: [], permissionMode: "default", env: { HOME: home, FERRYMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
       egress,
       secrets: [],
       settingsEnv: {},
@@ -161,7 +161,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     });
     if (!("options" in routed)) throw new Error(routed.refused);
     // Claude Code is handed no caveman_retrieve: nothing on the way is shortened, so there is nothing to get back.
-    expect(routed.options.mcpServers?.caveman).toBeUndefined();
+    expect(routed.options.mcpServers?.ferryman).toBeUndefined();
     expect(routed.options.allowedTools ?? []).not.toContain(CLAUDE_RETRIEVE_TOOL);
     const base = routed.options.env!.ANTHROPIC_BASE_URL!;
     expect(egress.owns(base)).toBe(true);
@@ -173,7 +173,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
       system: [{ type: "text", text: "You are Claude Code.", cache_control: { type: "ephemeral" } }],
       tools: [
         { name: "Bash", description: "Run a command", input_schema: { type: "object", properties: { command: { type: "string" } } } },
-        { name: CLAUDE_RETRIEVE_TOOL, description: "Get back what Caveman shortened", input_schema: { type: "object", properties: { handle: { type: "string" } } } },
+        { name: CLAUDE_RETRIEVE_TOOL, description: "Get back what Ferryman shortened", input_schema: { type: "object", properties: { handle: { type: "string" } } } },
       ],
       messages: [
         { role: "user", content: [{ type: "text", text: "Run the worker tests and tell me what failed." }] },
@@ -203,9 +203,9 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     await new Promise((resolve) => setTimeout(resolve, 1_500)); // rows are written after the response
     const row = rows(home).find((r) => r.provider === "anthropic")!;
     console.log(`[wire] Claude row ${JSON.stringify(row)}`);
-    expect(row).toMatchObject({ model: "claude-sonnet-5-5", runtime_mode: "record", agent_slug: "caveman-code-claude" });
+    expect(row).toMatchObject({ model: "claude-sonnet-5-5", runtime_mode: "record", agent_slug: "ferryman-code-claude" });
     expect(row).toMatchObject({ session_id: "caveman:claude-wire", session_correlation_basis: "explicit_header" });
-    const saving = readRequestSavings(path.join(home, "caveman.db")).find((r) => r.session === "caveman:claude-wire")!;
+    const saving = readRequestSavings(path.join(home, "ferryman.db")).find((r) => r.session === "caveman:claude-wire")!;
     expect(saving?.saved_tokens ?? 0).toBe(0);
     expect(saving?.saved_usd ?? 0).toBe(0);
     // No route decision: the row's route ran from the chosen model to itself, with the route stage off
@@ -219,7 +219,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
   }, 60_000);
 
   it("Claude Agent on a Claude login (subscription): preserved whole, rows tokens-only", async () => {
-    const routed = routeClaudeOptions({ model: "claude-opus-5-5", tools: [], permissionMode: "default", env: { HOME: home, CAVEMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
+    const routed = routeClaudeOptions({ model: "claude-opus-5-5", tools: [], permissionMode: "default", env: { HOME: home, FERRYMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
       egress,
       secrets: [],
       settingsEnv: {},
@@ -233,7 +233,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
       system: [{ type: "text", text: "You are Claude Code, Anthropic's official CLI for Claude.", cache_control: { type: "ephemeral" } }],
       tools: [
         { name: "Bash", description: "Run a command", input_schema: { type: "object", properties: { command: { type: "string" } } } },
-        { name: CLAUDE_RETRIEVE_TOOL, description: "Get back what Caveman shortened", input_schema: { type: "object", properties: { recovery_handle: { type: "string" } } } },
+        { name: CLAUDE_RETRIEVE_TOOL, description: "Get back what Ferryman shortened", input_schema: { type: "object", properties: { recovery_handle: { type: "string" } } } },
       ],
       messages: [
         { role: "user", content: [{ type: "text", text: "Why do the workers fail?" }] },
@@ -333,9 +333,9 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     await new Promise((resolve) => setTimeout(resolve, 1_500));
     const row = rows(home).find((r) => r.provider === "openai")!;
     console.log(`[wire] Codex row ${JSON.stringify(row)}`);
-    expect(row).toMatchObject({ model: "gpt-6.1-sol", runtime_mode: "record", agent_slug: "caveman-code-codex" });
+    expect(row).toMatchObject({ model: "gpt-6.1-sol", runtime_mode: "record", agent_slug: "ferryman-code-codex" });
     expect(row).toMatchObject({ session_id: "caveman:codex-wire", session_correlation_basis: "explicit_header" });
-    const saving = readRequestSavings(path.join(home, "caveman.db")).find((r) => r.session === "caveman:codex-wire")!;
+    const saving = readRequestSavings(path.join(home, "ferryman.db")).find((r) => r.session === "caveman:codex-wire")!;
     expect(saving?.saved_tokens ?? 0).toBe(0);
     expect(saving?.saved_usd ?? 0).toBe(0);
     expect(row).toMatchObject({ route_from: "gpt-6.1-sol", route_to: "gpt-6.1-sol" });
@@ -344,11 +344,11 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
   }, 60_000);
 
   it("Cloud requests stay whole without a recovery MCP server", async () => {
-    vi.stubEnv("CAVEMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
+    vi.stubEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
     try {
       const routed = routeClaudeOptions({ model: "claude-sonnet-5-5", tools: [], permissionMode: "default" } as unknown as ClaudeAgentSdkQueryOptions, { egress, secrets: [], settingsEnv: {} });
       if (!("options" in routed)) throw new Error(routed.refused);
-      expect(routed.options.mcpServers?.caveman).toBeUndefined();
+      expect(routed.options.mcpServers?.ferryman).toBeUndefined();
       const request = { model: "claude-sonnet-5-5", max_tokens: 1000, stream: true, messages: [{ role: "user", content: BIG_LOG }] };
       const answer = await post(`${routed.options.env!.ANTHROPIC_BASE_URL!}/v1/messages`, { "x-api-key": "sk-ant-api03-wire-test-key", "anthropic-version": "2023-06-01" }, request);
       expect(answer.status).toBe(200);

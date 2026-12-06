@@ -108,9 +108,9 @@ async function workspace(title: string, mode?: "grill") {
 test("grill mode: engine.list says so; the skill loads once on entry, never in default mode; access is unchanged", async () => {
   const { engines } = await client.call("engine.list", {});
   expect(engines.find((e) => e.id === "claude-agent")?.capabilities).toMatchObject({ grill_mode: true, native_goal: false, compact: true });
-  expect(grillModeRefusal("caveman", "grill")).toBeNull();
+  expect(grillModeRefusal("ferryman", "grill")).toBeNull();
   expect(grillModeRefusal("acp:gemini", "grill")).toBe("acp:gemini has no grill mode");
-  expect(grillModeRefusal("caveman", "default")).toBeNull();
+  expect(grillModeRefusal("ferryman", "default")).toBeNull();
   expect(grillModeRefusal("codex", "grill")).toBeNull();
 
   const { w, events, send } = await workspace("grill");
@@ -129,12 +129,12 @@ test("grill mode: engine.list says so; the skill loads once on entry, never in d
   const replies = texts(events, "assistant");
   // Default mode sees nothing of grill mode; entering runs the user-only skill natively, once.
   expect(replies[0]).toBe("smoke ok: mode=bypassPermissions");
-  expect(replies[1]).toBe("smoke ok: skill=caveman-grill:grill mode=bypassPermissions");
+  expect(replies[1]).toBe("smoke ok: skill=ferryman-grill:grill mode=bypassPermissions");
   expect(replies[2]).toBe("smoke ok: mode=bypassPermissions");
   // The first turn after grill mode says, in one line, that it ended.
-  expect(replies[3]).toBe("smoke ok: [Caveman Code] Grill mode has ended; don't call the grill tools, work normally from here.\n\nmode?");
+  expect(replies[3]).toBe("smoke ok: [Ferryman Code] Grill mode has ended; don't call the grill tools, work normally from here.\n\nmode?");
   expect(replies[4]).toBe("smoke ok: mode=bypassPermissions");
-  expect(replies.filter((r) => r.includes("caveman-grill"))).toHaveLength(1);
+  expect(replies.filter((r) => r.includes("ferryman-grill"))).toHaveLength(1);
   // The transcript keeps the user's own words.
   expect(texts(events, "user")).toEqual(["mode?", "mode?", "mode?", "mode?", "mode?"]);
   expect(events.flatMap((e) => (e.type === "turn.started" ? [e.payload.mode] : []))).toEqual(["default", "grill", "grill", "default", "default"]);
@@ -146,7 +146,7 @@ test("a workspace created in grill mode loads the skill with its first turn", as
   await until(async () => (await sessionMode(w.session_id)) === "grill");
   await send("mode?");
   await until(() => doneCount(events) === 1, 30_000);
-  expect(texts(events, "assistant")).toEqual(["smoke ok: skill=caveman-grill:grill mode=bypassPermissions"]);
+  expect(texts(events, "assistant")).toEqual(["smoke ok: skill=ferryman-grill:grill mode=bypassPermissions"]);
 });
 
 test("queue: list, edit, reorder and remove what waits; the edits are what runs", async () => {
@@ -340,10 +340,10 @@ test("Record a skill: a SKILL.md from the session into the project's skills or m
   const mine = await client.call("skill.record", { request_id: "k3", session_id: w.session_id, scope: "me" });
   expect(mine.path).toBe(path.join(fs.realpathSync(home), ".agents", "skills", "ship-parser", "SKILL.md"));
   expect(await reason(client.call("skill.record", { request_id: "k4", session_id: w.session_id, scope: "plugin", plugin_id: "nope@x" }))).toBe("not_found");
-  // The writer's call is spend: a runtime-level row under the Caveman engine and this workspace, never a session event.
+  // The writer's call is spend: a runtime-level row under the Ferryman engine and this workspace, never a session event.
   expect(events.some((e) => e.type === "usage" && e.payload.model === "fake/skill-writer")).toBe(false);
   const byEngine = await client.call("spend.summary", { group_by: "engine" });
-  expect(byEngine.rows.find((r) => r.key === "caveman")).toMatchObject({ input_tokens: 300, output_tokens: 60, measured_usd: 0.003, basis: "list_price" });
+  expect(byEngine.rows.find((r) => r.key === "ferryman")).toMatchObject({ input_tokens: 300, output_tokens: 60, measured_usd: 0.003, basis: "list_price" });
   const byWorkspace = await client.call("spend.summary", { group_by: "workspace" });
   expect(byWorkspace.rows.find((r) => r.key === w.id)).toMatchObject({ label: "skill", output_tokens: expect.any(Number) });
 });

@@ -329,8 +329,8 @@ test("a removal waits in the outbox while Cloud will not take it, survives a res
   const phone = await testDevice("iPhone, Safari");
   await allowOn(a, phone);
   await until(() => trusts(b, phone), 15_000);
-  // The person may not run Caveman Code for a while (a role change): Cloud refuses Mac A's put, 403.
-  cloud.state.devices.refuse = () => ({ status: 403, code: "cave_forbidden", message: "This runtime acts for no member who may run Caveman Code." });
+  // The person may not run Ferryman Code for a while (a role change): Cloud refuses Mac A's put, 403.
+  cloud.state.devices.refuse = () => ({ status: 403, code: "cave_forbidden", message: "This runtime acts for no member who may run Ferryman Code." });
   const reads = cloud.state.devices.reads.length;
   await removeOn(a, phone);
   expect(await statusOn(a, phone)).toBe("refused");
@@ -434,7 +434,7 @@ test("after a restart a removed phone's queued call and signed move wait for a f
     const sub = await a.local.attach(w.session_id, 0, (e) => events.push(e));
     await until(() => (events.at(-1)?.cursor ?? 0) >= sub.session.head, 10_000);
     await sub.detach();
-    return events.filter((e) => e.type === "notification" && /A move from Caveman was refused/.test(JSON.stringify(e.payload))).map((e) => JSON.stringify(e.payload));
+    return events.filter((e) => e.type === "notification" && /A move from Ferryman was refused/.test(JSON.stringify(e.payload))).map((e) => JSON.stringify(e.payload));
   };
   const stays = () => expect(cloud.state.chats.sessions.get(w.session_id)?.computer_id).toBe(home);
 
@@ -521,8 +521,8 @@ test("a device's signed move this Mac refused for good is spent: Cloud handing t
   // With a login there now, Cloud hands Mac A that same signed move again: spent, it moves nothing.
   cloud.state.chats.engineLogins.set("user-1", { "claude-agent": { vault_key: true, signed_in_on: [] } });
   handed();
-  await until(async () => (await notes("A move from Caveman was refused")).length === 1, 30_000);
-  expect((await notes("A move from Caveman was refused"))[0]).toContain("made once already");
+  await until(async () => (await notes("A move from Ferryman was refused")).length === 1, 30_000);
+  expect((await notes("A move from Ferryman was refused"))[0]).toContain("made once already");
   await new Promise((r) => setTimeout(r, 2_000));
   expect(cloud.state.chats.sessions.get(w.session_id)?.computer_id).toBe(home);
   expect((await a.local.call("workspace.get", { workspace_id: w.id })).computer.kind).toBe("this_mac");

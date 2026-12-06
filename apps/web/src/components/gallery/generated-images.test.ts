@@ -29,7 +29,7 @@ function render(state: "running" | "completed" | "failed", closed = false, count
   }
   return renderToStaticMarkup(createElement(TooltipProvider, null, createElement(MemoryRouter, null,
     createElement(RuntimeContext.Provider, { value: { client: null, engines: [], workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-      createElement(Transcript, { items: model.snapshot().items, engine: "codex", engineLabel: "Codex", engineIsCaveman: false, running: !closed, onAnswer: () => undefined, cavemanVersion: null })))));
+      createElement(Transcript, { items: model.snapshot().items, engine: "codex", engineLabel: "Codex", engineIsFerryman: false, running: !closed, onAnswer: () => undefined, ferrymanVersion: null })))));
 }
 
 test("the actual live transcript shows image-generation progress even while ordinary work cards wait for the fold", () => {

@@ -85,7 +85,7 @@ const readInstallRecord = (file: string): InstallRecord | undefined => {
   }
 };
 
-/** Relay: set to the fork's own feed once releases are published. Undefined: no update checks. */
+/** Ferryman: set to the fork's own feed once releases are published. Undefined: no update checks. */
 const RELAY_UPDATE_FEED: string | undefined = undefined;
 
 export class Updates {
@@ -108,7 +108,7 @@ export class Updates {
   onQuitForUpdate: () => void = () => undefined;
   /**
    * Set by main.ts: why a ready update must not install now, or undefined. On Windows the installer replaces the app's
-   * files, its node.exe among them, and cannot while a runtime this app did not start runs it (`caveman-code` in a
+   * files, its node.exe among them, and cannot while a runtime this app did not start runs it (`ferryman-code` in a
    * terminal); NSIS can then report success over a half-replaced install. Restart to Update refuses and install on
    * quit is skipped while it says so; the update stays ready for when it no longer does.
    */
@@ -175,7 +175,7 @@ export class Updates {
   /**
    * Packaged builds with a feed only; never development or the smoke test.
    * `testFeed`: another generic feed instead of the public one (the update test; main.ts
-   * passes CAVEMAN_UPDATE_FEED_URL only to builds made without --release). Nightly is it with nightly/ added.
+   * passes FERRYMAN_UPDATE_FEED_URL only to builds made without --release). Nightly is it with nightly/ added.
    */
   start(smoke: boolean, testFeed?: string): void {
     const version = app.getVersion();
@@ -324,7 +324,7 @@ export class Updates {
       status === "ready"
     )
       return this.current;
-    // Relay has no update feed yet: never ask Caveman's download server about this build.
+    // Ferryman has no update feed yet: never ask Ferryman's download server about this build.
     if (RELAY_UPDATE_FEED === undefined) return this.current;
     this.set(onCheckStart(this.state, this.now));
     try {

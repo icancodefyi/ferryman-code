@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { CAVEMANIGNORE } from "@ferryman/shared/ignorePaths";
+import { FERRYMANIGNORE } from "@ferryman/shared/ignorePaths";
 import type { AccessMode, ProjectAction } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 
@@ -18,7 +18,7 @@ export interface ProjectPrefs {
   readonly default_access?: AccessMode;
   /** The model the project's new chats start on, by engine, over Settings.engines[engine].model. */
   readonly default_models?: Readonly<Record<string, string>>;
-  /** The Actions tab's "Just me" list (the team's are in .caveman/actions.toml). */
+  /** The Actions tab's "Just me" list (the team's are in .ferryman/actions.toml). */
   readonly actions?: ReadonlyArray<ProjectAction>;
   /**
    * The project's sources beyond its own repository or folder, as this computer knows them (Project.sources): a
@@ -123,10 +123,10 @@ export const writeProjectSources = (store: Store, projectId: string, change: { r
     return next;
   });
 
-/** The committed .cavemanignore lines of a checkout; none when it has no such file. */
-export function readCavemanignore(root: string): string[] {
+/** The committed .ferrymanignore lines of a checkout; none when it has no such file. */
+export function readFerrymanignore(root: string): string[] {
   try {
-    return fs.readFileSync(path.join(root, CAVEMANIGNORE), "utf8").split(/\r?\n/);
+    return fs.readFileSync(path.join(root, FERRYMANIGNORE), "utf8").split(/\r?\n/);
   } catch {
     return [];
   }
@@ -135,5 +135,5 @@ export function readCavemanignore(root: string): string[] {
 /** Everything hidden in a checkout of the project: its own list, then the committed file. */
 export const hiddenPathsFor = (store: Store, projectId: string | undefined, root: string): Effect.Effect<string[]> =>
   (projectId === undefined ? Effect.succeed<ProjectPrefs>({}) : readProjectPrefs(store, projectId)).pipe(
-    Effect.map((prefs) => [...(prefs.ignorePaths ?? []), ...readCavemanignore(root)]),
+    Effect.map((prefs) => [...(prefs.ignorePaths ?? []), ...readFerrymanignore(root)]),
   );

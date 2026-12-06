@@ -234,7 +234,7 @@ test("one chat works in two repositories: a turn edits both, its checkpoint and 
   const typed = events
     .filter((e) => e.type === "message.done" && e.payload.role === "user")
     .map((e) => (e.type === "message.done" ? e.payload.text : ""));
-  expect(typed.some((text) => text.includes("[Caveman Code]"))).toBe(false);
+  expect(typed.some((text) => text.includes("[Ferryman Code]"))).toBe(false);
 
   // The turn's checkpoint is one: it names the files of both repositories, each under its repository's name.
   expect(first.files?.map((f) => f.path).sort()).toEqual([
@@ -359,7 +359,7 @@ test("one chat works in two repositories: a turn edits both, its checkpoint and 
   const [apiPr, webPr] = opened;
   expect(apiPr!.body).toContain("Both sides move to 3.");
   expect(apiPr!.body).toContain("Part of one change across 2 repositories");
-  expect(apiPr!.body).toMatch(/- web: branch `caveman\//);
+  expect(apiPr!.body).toMatch(/- web: branch `ferryman\//);
   expect(webPr!.body).toContain("- api: https://git.test/acme/api/pull/1");
   // Each branch is on its own origin.
   expect(
@@ -652,7 +652,7 @@ test("archive keeps every source's uncommitted work and restore puts it back; a 
   expect(readSourceRoot(folder)).toBeUndefined();
   for (const repo of [api.repo, web.repo])
     expect(
-      git(repo, "rev-parse", "--verify", "--quiet", `refs/caveman/archived/${w.id}`).trim(),
+      git(repo, "rev-parse", "--verify", "--quiet", `refs/ferryman/archived/${w.id}`).trim(),
     ).toMatch(/^[0-9a-f]{40}$/);
   const restored = await client.call("workspace.restore", {
     request_id: "restore",
@@ -671,15 +671,15 @@ test("archive keeps every source's uncommitted work and restore puts it back; a 
 
 test("each source's setup runs in its own worktree with its own ports, and a plain folder is linked in and never checkpointed", async () => {
   const toml = (name: string) =>
-    `[setup]\nrun = ["sh -c 'echo ${name} $PORT $CAVEMAN_WORKSPACE_ID > setup-ran.txt'"]\n[run]\ncommand = "serve"\nports = ["dev"]\n`;
+    `[setup]\nrun = ["sh -c 'echo ${name} $PORT $FERRYMAN_WORKSPACE_ID > setup-ran.txt'"]\n[run]\ncommand = "serve"\nports = ["dev"]\n`;
   const api = repoWithOrigin("core", {
     "README.md": "core\n",
-    ".caveman/computer.toml": toml("core"),
+    ".ferryman/computer.toml": toml("core"),
     ".gitignore": "setup-ran.txt\n",
   });
   const web = repoWithOrigin("ui", {
     "README.md": "ui\n",
-    ".caveman/computer.toml": toml("ui"),
+    ".ferryman/computer.toml": toml("ui"),
     ".gitignore": "setup-ran.txt\n",
   });
   const notes = path.join(root, "notes");

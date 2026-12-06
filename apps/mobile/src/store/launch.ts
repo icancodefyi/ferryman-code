@@ -1,4 +1,4 @@
-// Where the app opens. A deep link or a notification wins (caveman://chat/<id>, caveman://chief/<id>); else the chat
+// Where the app opens. A deep link or a notification wins (ferryman://chat/<id>, ferryman://chief/<id>); else the chat
 // or Chief you left less than 30 minutes ago, if it is still there, as the main panel's root (a subagent over its
 // parents), with its draft in its box; else a new chat. Nothing goes under it: its top left is the sidebar's button
 // (shell/DrawerLayout.tsx), as when the sidebar opened it. The keyboard rises on the first tap, never on launch. The
@@ -79,11 +79,11 @@ export function stackFor(route: LaunchRoute): LaunchRoute[] {
 }
 
 /**
- * The chat or Chief a link names: caveman://chat/<id>, any URL with /chat/<id> or /chief/<id> in its path (Expo Go's
+ * The chat or Chief a link names: ferryman://chat/<id>, any URL with /chat/<id> or /chief/<id> in its path (Expo Go's
  * exp://…/--/chat/<id>, the web build's), or ?chat=<id> / ?chief=<id>.
  */
 export function routeFromUrl(url: string): LaunchRoute | null {
-  const path = url.match(/(?:^caveman:\/\/|\/)(chat|chief)\/([^/?#]+)/i);
+  const path = url.match(/(?:^ferryman:\/\/|\/)(chat|chief)\/([^/?#]+)/i);
   if (path) return { to: path[1]!.toLowerCase() as "chat" | "chief", id: decodeURIComponent(path[2]!) };
   const query = url.split("?")[1]?.split("#")[0];
   if (!query) return null;

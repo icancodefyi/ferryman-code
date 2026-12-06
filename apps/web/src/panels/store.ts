@@ -100,7 +100,7 @@ export function setTabIdentity<K extends SurfaceKind>(kind: K, identity: TabIden
 
 // ------------------------------------------------------------------- store
 
-const STORAGE_KEY = "caveman.panels.v1";
+const STORAGE_KEY = "ferryman.panels.v1";
 /** Workspaces kept in storage, most recently touched first. */
 const MAX_STORED = 40;
 

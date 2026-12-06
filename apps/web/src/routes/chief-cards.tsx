@@ -121,7 +121,7 @@ function Started({ card }: { card: Extract<ChiefCard, { kind: "started" }> }) {
             onClick={() => open(chat.workspaceId)}
             className="group flex h-10 w-full max-w-[560px] items-center gap-2.5 rounded-lg border border-border bg-card px-3 text-left outline-none transition-colors duration-75 hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >
-            <EngineMark engine={w?.engine.id ?? "caveman"} className="shrink-0" />
+            <EngineMark engine={w?.engine.id ?? "ferryman"} className="shrink-0" />
             <span className="min-w-0 shrink truncate text-[13px] text-foreground">{w?.title ?? chat.title}</span>
             {where ? <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">{where}</span> : <span className="flex-1" />}
             {w?.pullRequest ? (

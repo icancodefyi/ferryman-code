@@ -45,7 +45,7 @@
       // its own .html.
       "entry": ["public/*.js!", "src/**/*.browser.tsx"]
     },
-    "oxlint-plugin-caveman": {
+    "oxlint-plugin-ferryman": {
       // test/lint.ts runs oxlint's bin by path.
       "ignoreDependencies": ["oxlint"]
     },
@@ -60,7 +60,7 @@
  // Kept .ts follows its JsonSchemaGenerator.
       "ignoreDependencies": ["@effect/openapi-generator"]
     },
-    "packages/provider-caveman": {
+    "packages/provider-ferryman": {
       "entry": ["bench/*.ts"],
       // Pinned so pi-ai loads one patched undici (src/lockfile.test.ts); nothing imports it directly.
       "ignoreDependencies": ["undici"]

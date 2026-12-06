@@ -1,4 +1,4 @@
-// Where a chat can run, as every device reads it from Caveman Cloud (CONTRACT §11): This Mac's runtime against the
+// Where a chat can run, as every device reads it from Ferryman Cloud (CONTRACT §11): This Mac's runtime against the
 // test Cloud, with the stand-in Claude CLI (no model). The runtime says of each chat whether it can run somewhere else
 // and the code of why not, in the chat's summary; the list a device reads carries it. A Cloud from before the fields
 // refuses them once, takes the same summary without them, and is not asked again. Cloud's own half (its narrowing,
@@ -70,13 +70,13 @@ const listed = async (cloud: Awaited<ReturnType<typeof startTestCloud>>, session
 test("a Mac's runtime says of each chat whether it can run somewhere else, and why not as a code; a device reads it from Cloud's list", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  // This Caveman runs Cloud (GET runtime/computers says so).
+  // This Ferryman runs Cloud (GET runtime/computers says so).
   cloud.state.environments.computers = true;
   const client = await syncedMac(cloud);
   const chats = cloud.state.chats;
   const said = (sessionId: string) => chats.summaryPuts.filter((p) => p.session_id === sessionId);
 
-  // On GitHub, saved to Caveman: it can run in Cloud, once its first save landed (before that it is not saved yet).
+  // On GitHub, saved to Ferryman: it can run in Cloud, once its first save landed (before that it is not saved yet).
   const free = await createReady(client, {
     request_id: "w1",
     repo: { path: repoOf("widgets", true) },

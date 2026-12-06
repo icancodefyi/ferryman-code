@@ -611,12 +611,12 @@ describe("ThreadPullRequestServiceV2 reads", () => {
     ),
   );
 
-  // Ours: as before their projects existed, Caveman Code workspaces' threads are never looked up.
-  it.effect("leaves the threads of Caveman Code projects out of discovery", () =>
+  // Ours: as before their projects existed, Ferryman Code workspaces' threads are never looked up.
+  it.effect("leaves the threads of Ferryman Code projects out of discovery", () =>
     Effect.scoped(
       Effect.gen(function* () {
-        const projectId = projectIdFor("/workspace/caveman");
-        const workspace = { ...threadShell("caveman:workspace"), projectId, branch: "caveman/workspace" };
+        const projectId = projectIdFor("/workspace/ferryman");
+        const workspace = { ...threadShell("caveman:workspace"), projectId, branch: "ferryman/workspace" };
         const activation = yield* Deferred.make<void>();
         const reads = yield* Queue.unbounded<unknown>();
         const resolved: Array<string> = [];
@@ -633,8 +633,8 @@ describe("ThreadPullRequestServiceV2 reads", () => {
               Effect.succeed([
                 {
                   id: projectId,
-                  title: "caveman",
-                  workspaceRoot: "/workspace/caveman",
+                  title: "ferryman",
+                  workspaceRoot: "/workspace/ferryman",
                   defaultModelSelection: null,
                   scripts: [],
                   repositoryIdentity: null,

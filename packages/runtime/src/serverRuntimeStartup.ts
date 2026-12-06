@@ -160,7 +160,7 @@ export const autoPullProjects = Effect.fn("autoPullProjects")(function* (
   const workspaceRoots = [
     ...new Set(
       projects
-        // Ours: Caveman Code's projects are the user's own checkouts, never pulled for them.
+        // Ours: Ferryman Code's projects are the user's own checkouts, never pulled for them.
         .filter(
           (project) =>
             !isSessionProtocolProject(project.id) &&
@@ -316,12 +316,12 @@ const resolveStartupBrowserTarget = Effect.gen(function* () {
 });
 
 /**
- * Prints the startup pairing URL to stdout, where Caveman Code users and the dev runner
+ * Prints the startup pairing URL to stdout, where Ferryman Code users and the dev runner
  * read it. The URL carries a one-time admin token, so it skips the logger: log
  * records also land in the trace file and any configured OTLP collector.
  */
 export const announceStartupPairingUrl = (pairingUrl: string) =>
-  Effect.logInfo("Authentication required. Open Caveman Code using the pairing URL.").pipe(
+  Effect.logInfo("Authentication required. Open Ferryman Code using the pairing URL.").pipe(
     // Indented to match the annotation line the pretty logger printed before.
     Effect.andThen(Console.log(`  pairingUrl: ${pairingUrl}`)),
   );
@@ -528,7 +528,7 @@ const make = (options?: StartupOptions) =>
           "orchestration-v2.effect-worker.start",
           startEffectWorkerWithRelay({
             runWorker: EffectWorker.runDaemon,
-            // Caveman Code has no T3 agent-awareness relay.
+            // Ferryman Code has no T3 agent-awareness relay.
             startRelay: Effect.void,
             workerFiberRef: effectWorkerFiber,
           }),

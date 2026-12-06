@@ -45,7 +45,7 @@ export function importHomes(env: NodeJS.ProcessEnv, home: string): ImportHomes {
 
 /** What this runtime already has, so the scan can say "available" instead of importing twice. */
 export interface ImportExisting {
-  /** Added marketplaces by name, with the key of the source they were added from (undefined: built in, like `caveman`). */
+  /** Added marketplaces by name, with the key of the source they were added from (undefined: built in, like `ferryman`). */
   readonly marketplaces: ReadonlyMap<string, string | undefined>;
   /** A source string's key, comparable with `marketplaces`' values (default: the string itself). */
   readonly sourceKey?: (source: string) => string;

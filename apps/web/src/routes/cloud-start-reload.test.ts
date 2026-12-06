@@ -47,7 +47,7 @@ function cloud(made: Promise<unknown> = Promise.resolve()) {
         run = made.then(() => ({
           workspace_id: `w${n}`,
           computer_id: `c${n}`,
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
         }));
         runs.set(id, run);
       }
@@ -99,7 +99,7 @@ function cloud(made: Promise<unknown> = Promise.resolve()) {
   };
   return { creates, boot };
 }
-const task = { project_id: "p1", text: "Fix the flaky login test", engine: "caveman" };
+const task = { project_id: "p1", text: "Fix the flaky login test", engine: "ferryman" };
 
 test("a reload after a Cloud start shows it started and makes no second Cloud computer for the same task", async () => {
   page.reset("#/new");
@@ -145,11 +145,11 @@ test("a reload while Cloud is still making the computer opens that computer's ch
   expect(creates).toHaveLength(1);
   // The link names the workspace Cloud placed, so the chat started from it takes up that placement.
   expect(page.opened).toEqual([
-    startLink("https://caveman.example/code/", {
+    startLink("https://ferryman.example/code/", {
       computer_id: "c1",
       workspace_id: "w1",
       repo: "acme/app",
-      engine: "caveman",
+      engine: "ferryman",
       task: task.text,
     }),
   ]);

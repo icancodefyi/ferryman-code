@@ -37,7 +37,7 @@ class Capture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("caveman-capture", Capture);
+registerProcessor("ferryman-capture", Capture);
 
 // The voice: 16-bit PCM at the engine's rate in, resampled to the context's, out of a ring buffer. It starts once a
 // little is buffered (so the first word never stutters), holds while told to (the ring plays through first), and
@@ -114,4 +114,4 @@ class Player extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("caveman-player", Player);
+registerProcessor("ferryman-player", Player);

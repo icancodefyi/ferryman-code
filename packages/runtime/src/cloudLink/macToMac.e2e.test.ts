@@ -1,6 +1,6 @@
-// One chat moves between two of a person's Macs against a REAL local Caveman Cloud (control-api on Postgres,
+// One chat moves between two of a person's Macs against a REAL local Ferryman Cloud (control-api on Postgres,
 // SeaweedFS for the journal segments, the relay on Valkey), as the same session, never a fork. Both Macs are real
-// runtime processes (moves.e2e.runtime.ts, MOVES_NAME "Mac A" and "Mac B") on the real Caveman engine with a scripted
+// runtime processes (moves.e2e.runtime.ts, MOVES_NAME "Mac A" and "Mac B") on the real Ferryman engine with a scripted
 // model, each with its own state dir, link key and device key; each Mac's desktop key is a WebCrypto P-256 device key
 // the other allowed through the real relay. GitHub is a local bare repository every git here reaches through
 // url.insteadOf. Both reach Cloud through one front origin served here: /relay/* to the relay (WebSocket upgrades
@@ -14,9 +14,9 @@
 // signed by Mac B's key, into Mac A's own worktree with Mac B's edit; and once more to Mac B from a phone both Macs
 // allowed, through Cloud's person route. Nothing is ever pushed to GitHub.
 //
-// Skipped unless CAVEMAN_E2E_MAC_TO_MAC=1 with CAVEMAN_E2E_CLOUD_URL (control-api), CAVEMAN_E2E_RELAY_URL (the relay),
-// CAVEMAN_E2E_EMAIL / CAVEMAN_E2E_PASSWORD (a member who may write Code) and CAVEMAN_E2E_PSQL (SQL on its database, a
-// shell command reading stdin). CAVEMAN_E2E_RESULTS names a file for the evidence.
+// Skipped unless FERRYMAN_E2E_MAC_TO_MAC=1 with FERRYMAN_E2E_CLOUD_URL (control-api), FERRYMAN_E2E_RELAY_URL (the relay),
+// FERRYMAN_E2E_EMAIL / FERRYMAN_E2E_PASSWORD (a member who may write Code) and FERRYMAN_E2E_PSQL (SQL on its database, a
+// shell command reading stdin). FERRYMAN_E2E_RESULTS names a file for the evidence.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -59,7 +59,7 @@ const say = (rt: Mac, sessionId: string, text: string) => rt.client.call("turn.s
 /** The chat idle on `rt` itself (a chat parked there for another Mac reads "parked"). */
 const landed = (rt: Mac, sessionId: string) => until(async () => (await recordOn(rt, sessionId))?.status === "idle", 120_000);
 
-test.skipIf(!process.env.CAVEMAN_E2E_MAC_TO_MAC || !CLOUD || !RELAY || !PSQL || !process.env.CAVEMAN_E2E_EMAIL || !process.env.CAVEMAN_E2E_PASSWORD)(
+test.skipIf(!process.env.FERRYMAN_E2E_MAC_TO_MAC || !CLOUD || !RELAY || !PSQL || !process.env.FERRYMAN_E2E_EMAIL || !process.env.FERRYMAN_E2E_PASSWORD)(
   "real Cloud: a chat moves from one of the person's Macs to another and back, only on a device the target allowed",
   async () => {
     const results: Record<string, unknown> = {};
@@ -103,13 +103,13 @@ test.skipIf(!process.env.CAVEMAN_E2E_MAC_TO_MAC || !CLOUD || !RELAY || !PSQL || 
     // Mac B's own clone, with a chat of its own in it: a chat moved there lands beside it.
     const bRepo = path.join(root, "mac-b-repo");
     execFileSync("git", ["clone", "-q", `https://github.com/octocat/${name}`, bRepo]);
-    const bOwn = await b.client.call("workspace.create", { request_id: "b-own", repo: { path: bRepo }, title: "Mac B's own", engine: "caveman", options: { model: MODEL, access: "auto" }, task: { text: "ask on b" } });
+    const bOwn = await b.client.call("workspace.create", { request_id: "b-own", repo: { path: bRepo }, title: "Mac B's own", engine: "ferryman", options: { model: MODEL, access: "auto" }, task: { text: "ask on b" } });
     await waitReply(b, bOwn.session_id, /ask on b \(on Mac B\)$/);
 
     // The chat on Mac A: two turns, copied to Cloud, and work in progress.
     const macRepo = path.join(root, "mac-a-repo");
     execFileSync("git", ["clone", "-q", `https://github.com/octocat/${name}`, macRepo]);
-    const w = await a.client.call("workspace.create", { request_id: "w1", repo: { path: macRepo }, title: "Mac to Mac", engine: "caveman", options: { model: MODEL, access: "auto" }, task: { text: "ask one" } });
+    const w = await a.client.call("workspace.create", { request_id: "w1", repo: { path: macRepo }, title: "Mac to Mac", engine: "ferryman", options: { model: MODEL, access: "auto" }, task: { text: "ask one" } });
     const sessionId = w.session_id;
     const worktree = w.root_path!;
     await waitReply(a, sessionId, /ask one \(on Mac A\)$/);
@@ -155,9 +155,9 @@ test.skipIf(!process.env.CAVEMAN_E2E_MAC_TO_MAC || !CLOUD || !RELAY || !PSQL || 
     }
     const unsignedPerson = await api(me.access_token, "POST", `/api/v1/code/chats/${sessionId}/move`, { to: toB });
     expect(unsignedPerson.body).toMatchObject({ pending: true });
-    await until(async () => notified(await transcript(a, sessionId), /A move from Caveman was refused/), 60_000);
+    await until(async () => notified(await transcript(a, sessionId), /A move from Ferryman was refused/), 60_000);
     await stays();
-    refusals["person route, unsigned"] = "A move from Caveman was refused";
+    refusals["person route, unsigned"] = "A move from Ferryman was refused";
     results.refusals = refusals;
     results.movesAfterRefusals = movesOf();
 
@@ -219,7 +219,7 @@ test.skipIf(!process.env.CAVEMAN_E2E_MAC_TO_MAC || !CLOUD || !RELAY || !PSQL || 
     results.cloudSessions = sessions.map((s) => s.id);
     results.githubRefs = refs();
     results.transcript = back.map((e) => `${e.cursor} ${e.type}${e.type === "message.done" ? `: ${(e.payload as { text: string }).text.slice(0, 80)}` : ""}`);
-    if (process.env.CAVEMAN_E2E_RESULTS) fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
+    if (process.env.FERRYMAN_E2E_RESULTS) fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
   },
   900_000,
 );

@@ -98,7 +98,7 @@ const chat = (id: string, title: string, over: Partial<Workspace>): Workspace =>
     engine: "claude-agent",
     repo: { path: API.path! },
     base_ref: "main",
-    branch: "caveman/rename-billing-endpoint",
+    branch: "ferryman/rename-billing-endpoint",
     project_id: ACME.id,
     created_at: at(40),
     updated_at: at(3),
@@ -111,7 +111,7 @@ const WEB_CHECKOUT = {
   repo: { url: WEB.repository!.clone_url },
   repository: WEB.repository!,
   base_ref: "main",
-  branch: "caveman/rename-billing-endpoint",
+  branch: "ferryman/rename-billing-endpoint",
 };
 const NOTES_CHECKOUT = {
   name: "notes",
@@ -124,7 +124,7 @@ const NOTES_CHECKOUT = {
 const ONE = chat("one", "Tidy the handbook's setup page", {
   project_id: SOLO.id,
   repo: { path: SOLO.path },
-  branch: "caveman/tidy-setup-page",
+  branch: "ferryman/tidy-setup-page",
   pull_request: pr("acme/handbook", 31, "open"),
   // The line under its title in the queue (the others say what waits to land).
   activity: {
@@ -149,14 +149,14 @@ const TWO = chat("two", "Rename the billing endpoint", {
 });
 const THREE = chat("three", "Document the webhook retries", {
   source: "api",
-  branch: "caveman/webhook-retries",
+  branch: "ferryman/webhook-retries",
   checkouts: [
-    { ...WEB_CHECKOUT, branch: "caveman/webhook-retries", unmerged: { files: 1, commits: 0 } },
+    { ...WEB_CHECKOUT, branch: "ferryman/webhook-retries", unmerged: { files: 1, commits: 0 } },
     NOTES_CHECKOUT,
   ],
 });
 const ONE_OF_SEVERAL = chat("alone", "Speed up the invoice query", {
-  branch: "caveman/invoice-query",
+  branch: "ferryman/invoice-query",
 });
 const CHATS = [ONE, TWO, THREE, ONE_OF_SEVERAL];
 
@@ -277,7 +277,7 @@ function journal(w: Workspace): SessionEvent[] {
       type: "checkpoint.created",
       payload: {
         checkpoint_id: "checkpoint:1",
-        ref: "refs/caveman/1",
+        ref: "refs/ferryman/1",
         files: (FILES[w.id] ?? []).map((f) => ({ path: f.path, ...counts(f) })),
       },
       turn_id: "t1",
@@ -323,7 +323,7 @@ const CASES: Record<string, Case> = {
     chat: ONE,
     panel: "diff",
     says: ["Changed 2 files", "docs/setup.md", "setup.md"],
-    never: ["Chat's folder", "handbook caveman"],
+    never: ["Chat's folder", "handbook ferryman"],
   },
   two: {
     kind: "chat",
@@ -348,7 +348,7 @@ const CASES: Record<string, Case> = {
     kind: "chat",
     chat: TWO,
     press: [`>${TWO.title}`],
-    says: ["This Mac", "caveman/rename-billing-endpoint", "Add notes", "Folder"],
+    says: ["This Mac", "ferryman/rename-billing-endpoint", "Add notes", "Folder"],
     never: ["Add a source", "Add web"],
   },
   "menu-one-of-several": {
@@ -666,18 +666,18 @@ function Page() {
 
 if (picked.leftOut)
   localStorage.setItem(
-    "caveman.newChat.sourcesLeftOut",
+    "ferryman.newChat.sourcesLeftOut",
     JSON.stringify({ [ACME.id]: picked.leftOut }),
   );
-else localStorage.removeItem("caveman.newChat.sourcesLeftOut");
-localStorage.setItem("caveman.lastProject", ACME.id);
+else localStorage.removeItem("ferryman.newChat.sourcesLeftOut");
+localStorage.setItem("ferryman.lastProject", ACME.id);
 // The sidebar keeps its view: by project for `rows`, the queue for `queue`.
-localStorage.setItem("caveman.sidebarQueue", view === "queue" ? "1" : "0");
-localStorage.setItem("caveman.diff.files", "1");
+localStorage.setItem("ferryman.sidebarQueue", view === "queue" ? "1" : "0");
+localStorage.setItem("ferryman.diff.files", "1");
 // The file list beside a side panel's diffs is the person's to open: open in the chat in three sources.
-localStorage.setItem("caveman.diff.files.narrow", view === "three" ? "1" : "0");
+localStorage.setItem("ferryman.diff.files.narrow", view === "three" ? "1" : "0");
 // The side panel remembers its tabs per chat: each state starts from none.
-localStorage.removeItem("caveman.panels.v1");
+localStorage.removeItem("ferryman.panels.v1");
 resetPanels();
 if (picked.chat && picked.panel) openSurface(picked.chat.id, picked.panel, {});
 

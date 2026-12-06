@@ -8,8 +8,8 @@ import { toyFor } from "./toys";
 // The two checks are vectors (check.ts), not pixel drawings: they have their own tests below.
 const CHECKS = ["state-done", "state-connected"] as const;
 const drawn = PIXEL_ICON_NAMES.filter(
-  (n): n is Exclude<(typeof PIXEL_ICON_NAMES)[number], "engine-caveman" | (typeof CHECKS)[number]> =>
-    n !== "engine-caveman" && !(CHECKS as readonly string[]).includes(n),
+  (n): n is Exclude<(typeof PIXEL_ICON_NAMES)[number], "engine-ferryman" | (typeof CHECKS)[number]> =>
+    n !== "engine-ferryman" && !(CHECKS as readonly string[]).includes(n),
 );
 
 describe("PixelIcon", () => {

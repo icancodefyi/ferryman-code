@@ -28,10 +28,10 @@ test("with nothing picked: Auto from the connected set, else a Claude plan, else
 });
 
 test("a pick holds while its account is connected, and gives way once it is gone", () => {
-  expect(chiefModelChoice({ pick: { engine: "caveman", model: deepseek[0]! }, connected: deepseek, logins: [] }).choice).toBe("pick");
+  expect(chiefModelChoice({ pick: { engine: "ferryman", model: deepseek[0]! }, connected: deepseek, logins: [] }).choice).toBe("pick");
   expect(chiefModelChoice({ pick: opus, connected: [], logins: [own] }).choice).toBe("pick");
   // The key was removed: Auto on what is left, and the Chief says so.
-  expect(chiefModelChoice({ pick: { engine: "caveman", model: deepseek[0]! }, connected: plan, logins: [] })).toEqual({ choice: "auto", dropped: true });
+  expect(chiefModelChoice({ pick: { engine: "ferryman", model: deepseek[0]! }, connected: plan, logins: [] })).toEqual({ choice: "auto", dropped: true });
   // The Claude login is gone: Auto on the engine, or nothing.
   expect(chiefModelChoice({ pick: opus, connected: plan, logins: [] })).toEqual({ choice: "auto", dropped: true });
   expect(chiefModelChoice({ pick: opus, connected: [], logins: [] })).toEqual({ choice: "none", dropped: true });

@@ -114,7 +114,7 @@ test("a call dialed again after its connection dropped starts on the new connect
   let sockets = 0;
   let dropped: string | undefined;
   const blip: SocketFactory = (url, bearer) => {
-    const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
+    const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(bearer).toString("base64url")}`]);
     const first = ++sockets === 1;
     let start: unknown;
     return {

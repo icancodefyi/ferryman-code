@@ -46,7 +46,7 @@ test("an answer, three tool calls and a sign-off reach the client in that order,
   await client.attach(w.session_id, 0, (e) => events.push(e));
   // Long enough to stream past the secret scrub's hold-back (secrets.ts), as a real answer does.
   const answer =
-    "I'm the Chief for your Caveman Code setup. I coordinate your work: you type notes, and I sort each one, answering quick questions, queueing things for later, or starting chats that do the actual coding in your projects. I don't write or run code myself; the chats do that, and I keep you posted when something's ready.";
+    "I'm the Chief for your Ferryman Code setup. I coordinate your work: you type notes, and I sort each one, answering quick questions, queueing things for later, or starting chats that do the actual coding in your projects. I don't write or run code myself; the chats do that, and I keep you posted when something's ready.";
   await client.call("turn.submit", { request_id: "t-shape", session_id: w.session_id, kind: "followup", input: { text: `chief-shape: ${answer}` } });
   await until(() => events.some((e) => e.type === "turn.done"), 60_000);
 
@@ -65,7 +65,7 @@ test("a reply a steer cuts off mid-stream is withdrawn; the turn answers the ste
   await client.attach(w.session_id, 0, (e) => events.push(e));
   // As long as a real first sentence and a half, so it streams to the client before the steer.
   const partial =
-    "I'm the Chief for your Caveman Code setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of them";
+    "I'm the Chief for your Ferryman Code setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of them";
   const running = await client.call("turn.submit", { request_id: "t-cut", session_id: w.session_id, kind: "followup", input: { text: `steer-cut: ${partial}` } });
   // The CLI has streamed the half reply (and holds it, unfinished) before the steer arrives.
   const cutMessage = () => {

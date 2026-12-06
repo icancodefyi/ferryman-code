@@ -2,7 +2,7 @@
 // and logs every call: the person is asked once per app in the chat (an approval card), Always allow is kept in
 // Settings and Deny holds for the chat, blocked apps are never asked for, refs must come from this chat's snapshot of
 // that app, a person's Take over pauses the agent, and the Computer tab streams the app's window. The real binary on a
-// real Mac is exercised by scripts/computer-use-live.ts, which needs Caveman Code allowed in System Settings.
+// real Mac is exercised by scripts/computer-use-live.ts, which needs Ferryman Code allowed in System Settings.
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -46,12 +46,12 @@ describe("what the agent reads", () => {
     expect(resultText("click", result!, false)).toBe("STALE_REF (saved_ref_absent): gone retry: safe.");
   });
 
-  test("terminals, password managers, Caveman Code and security prompts are blocked under any of their names", async () => {
+  test("terminals, password managers, Ferryman Code and security prompts are blocked under any of their names", async () => {
     expect(blockedReason({ name: "Terminal" })).toMatch(/runs commands/);
     expect(blockedReason({ name: "x", bundleId: "COM.GOOGLECODE.ITERM2" })).toMatch(/runs commands/);
     expect(blockedReason({ name: "x", executable: "wezterm-gui" })).toMatch(/runs commands/);
     expect(blockedReason({ name: "1Password" })).toMatch(/passwords/);
-    expect(blockedReason({ name: "Caveman Code", bundleId: "so.caveman.code" })).toMatch(/Caveman Code itself/);
+    expect(blockedReason({ name: "Ferryman Code", bundleId: "so.ferryman.code" })).toMatch(/Ferryman Code itself/);
     expect(blockedReason({ name: "x", bundleId: "com.apple.SecurityAgent" })).toMatch(/security prompts/);
     expect(blockedReason({ name: "Safari", bundleId: "com.apple.Safari" })).toBeUndefined();
     expect(await resolveApp("clipboard")).toEqual({ name: "Clipboard", pseudo: true });
@@ -276,7 +276,7 @@ describe("on the runtime", () => {
     await client.call("settings.set", { request_id: "on", settings: { computer_use: true } });
   });
 
-  test("Screen Recording macOS won't report until Caveman Code reopens: I added it, and later screenshots don't ask again", { timeout: 60_000 }, async () => {
+  test("Screen Recording macOS won't report until Ferryman Code reopens: I added it, and later screenshots don't ask again", { timeout: 60_000 }, async () => {
     const { w, thread, asks } = await chat();
     const look = use(thread, { app: "Maps", command: "snapshot" });
     await until(() => asks().length === 1);
@@ -297,14 +297,14 @@ describe("on the runtime", () => {
       expect(waiting.payload.kind === "approval" && waiting.payload.options.map((o) => o.label)).toEqual(["I added it", "Cancel"]);
       await answer(w.session_id, waiting.item_id!, "added");
       const added = await second;
-      expect(added._tag === "Failure" && added.failure.message).toMatch(/applies it once Caveman Code reopens/);
+      expect(added._tag === "Failure" && added.failure.message).toMatch(/applies it once Ferryman Code reopens/);
       const third = await use(thread, { app: "Maps", command: "screenshot" });
-      expect(third._tag === "Failure" && third.failure.message).toMatch(/applies it once Caveman Code reopens/);
+      expect(third._tag === "Failure" && third.failure.message).toMatch(/applies it once Ferryman Code reopens/);
       expect(asks()).toHaveLength(3);
     } finally {
       fs.rmSync(path.join(root, "screen-off"), { force: true });
     }
-    // Once macOS reports it (Caveman Code reopened), screenshots work again.
+    // Once macOS reports it (Ferryman Code reopened), screenshots work again.
     const shot = await use(thread, { app: "Maps", command: "screenshot" });
     expect(shot._tag === "Success" && shot.success.screenshot?.mimeType).toBe("image/png");
   });

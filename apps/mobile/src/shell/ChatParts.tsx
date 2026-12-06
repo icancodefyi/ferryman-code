@@ -98,7 +98,7 @@ export function ChatWhere({ chat, inbox }: { chat: Chat; inbox: Inbox }) {
           </Text>
         </Line>
       ) : null}
-      <Line icon={<EngineLogo engine={chat.engine} size={chat.engine === "caveman" ? 16 : 14} />}>
+      <Line icon={<EngineLogo engine={chat.engine} size={chat.engine === "ferryman" ? 16 : 14} />}>
         <Text numberOfLines={1} style={text}>
           {chat.model}
           <Text style={{ color: c.muted }}> · {ENGINE_NAME[chat.engine]}</Text>

@@ -1,6 +1,6 @@
 // What a window opens on (FirstRun.tsx FirstRunGate). The desktop app keeps its first run exactly: nothing kept from an
 // earlier launch shows it from the first paint, with the account required in a packaged app, and a runtime's own page
-// with no link asks for one. A browser window Caveman Cloud serves has neither and no front door: signed out it is one
+// with no link asks for one. A browser window Ferryman Cloud serves has neither and no front door: signed out it is one
 // line and one button; signed in it is the app, with or without a runtime, and nothing asks which computer.
 import { render, settle } from "./dom.test-support.ts";
 import { createElement, type ReactNode } from "react";
@@ -36,7 +36,7 @@ import { chatPlaces, webWindow } from "../state/sync/web-window.ts";
 import { FirstRunGate } from "./FirstRun.tsx";
 
 afterEach(() => {
-  delete (window as { cavemanDesktop?: unknown }).cavemanDesktop;
+  delete (window as { ferrymanDesktop?: unknown }).ferrymanDesktop;
   localStorage.clear();
 });
 
@@ -99,23 +99,23 @@ async function opens(
 }
 
 test("the desktop app's first run is as it was: shown while its runtime starts with nothing kept, the account required when packaged", async () => {
-  const w = window as { cavemanDesktop?: unknown };
-  w.cavemanDesktop = { runtime: { url: "ws://127.0.0.1:1", token: "t" }, packaged: true };
+  const w = window as { ferrymanDesktop?: unknown };
+  w.ferrymanDesktop = { runtime: { url: "ws://127.0.0.1:1", token: "t" }, packaged: true };
   // Nothing kept from an earlier launch: the first run from the first paint, never the empty shell.
   expect(await opens(runtime({ status: "connecting" }))).toBe("first run, sign-in required");
   expect(await opens(runtime({ status: "connected" }))).toBe("first run, sign-in required");
   // A development build may skip the account.
-  w.cavemanDesktop = { runtime: { url: "ws://127.0.0.1:1", token: "t" } };
+  w.ferrymanDesktop = { runtime: { url: "ws://127.0.0.1:1", token: "t" } };
   expect(await opens(runtime({ status: "connected" }))).toBe("first run, sign-in optional");
   // Chats kept or listed: the app. Settings stays reachable from the first run. Once finished here, it stays finished.
   expect(await opens(runtime({ status: "connected", workspaces: chats(2) }))).toBe("The app");
   expect(await opens(runtime({ status: "connected" }), null, "/settings/models")).toBe("The app");
-  localStorage.setItem("caveman.firstRunDone", "1");
+  localStorage.setItem("ferryman.firstRunDone", "1");
   expect(await opens(runtime({ status: "connected" }))).toBe("The app");
 });
 
 test("a runtime's own page with no link asks for one, as before; with one and no chats it shows the first run", async () => {
-  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Relay");
+  expect(await opens(runtime({ status: "unconfigured" }))).toContain("Connect to Ferryman");
   expect(await opens(runtime({ status: "connected" }))).toBe("first run, sign-in optional");
   expect(await opens(runtime({ status: "connecting" }))).toBe("The app");
 });
@@ -123,7 +123,7 @@ test("a runtime's own page with no link asks for one, as before; with one and no
 test("a browser window with nobody signed in is one line and one button, in plain words", async () => {
   const said = await opens(runtime({ status: "unconfigured" }), web(false, null));
   expect(said).toBe("RelaySign in to see your chats.Sign in");
-  expect(said).not.toMatch(/Caveman need|Pick a computer|runtime/);
+  expect(said).not.toMatch(/Ferryman need|Pick a computer|runtime/);
 });
 
 test("a browser window signed in is the app: no door, no connect screen and no first run, with or without a runtime", async () => {

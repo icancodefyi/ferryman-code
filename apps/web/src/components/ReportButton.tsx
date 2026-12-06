@@ -20,7 +20,7 @@ export function ReportButton({
       size="sm"
       variant="ghost"
       className={cn("shrink-0 text-foreground", className)}
-      aria-label={`${label} this problem to Caveman`}
+      aria-label={`${label} this problem to Ferryman`}
       onClick={() => reportProblem(request)}
     >
       {label}

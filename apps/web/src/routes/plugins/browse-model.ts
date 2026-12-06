@@ -1,12 +1,12 @@
-// Browse's list: where plugins come from. Caveman's catalog and the team's are one source each however many
+// Browse's list: where plugins come from. Ferryman's catalog and the team's are one source each however many
 // marketplaces back them; every other marketplace (one you added, your own, the open repository's) is its own.
 import type { MarketplaceInfo, PluginSummary } from "./api.ts";
 
-/** CAVEMAN, TEAM, or a marketplace's name. */
+/** FERRYMAN, TEAM, or a marketplace's name. */
 export type BrowseSource = string;
 
-// A marketplace's name is [a-z0-9._-], so these can never be one: a marketplace you added named "caveman" is its own.
-export const CAVEMAN = "@caveman";
+// A marketplace's name is [a-z0-9._-], so these can never be one: a marketplace you added named "ferryman" is its own.
+export const FERRYMAN = "@ferryman";
 export const TEAM = "@team";
 
 /** The source a plugin's marketplace belongs to. */
@@ -15,10 +15,10 @@ export function sourceOf(
   markets: ReadonlyArray<MarketplaceInfo>,
 ): BrowseSource {
   const kind = markets.find((m) => m.name === marketplace)?.kind;
-  return kind === "caveman" ? CAVEMAN : kind === "team" ? TEAM : marketplace;
+  return kind === "ferryman" ? FERRYMAN : kind === "team" ? TEAM : marketplace;
 }
 
-/** Where Browse shows a source. Caveman's has its own too: on a phone, /plugins/browse is the list alone. */
+/** Where Browse shows a source. Ferryman's has its own too: on a phone, /plugins/browse is the list alone. */
 export const sourcePath = (source: BrowseSource) => `/plugins/browse/${encodeURIComponent(source)}`;
 
 /** The plugins one source lists. */
@@ -31,7 +31,7 @@ export function sourcePlugins(
 }
 
 export function sourceTitle(source: BrowseSource, markets: ReadonlyArray<MarketplaceInfo>): string {
-  if (source === CAVEMAN) return "Caveman";
+  if (source === FERRYMAN) return "Ferryman";
   if (source === TEAM) return "Your team";
   return markets.find((m) => m.name === source)?.display_name ?? source;
 }
@@ -47,7 +47,7 @@ export interface SourceRow {
 const plural = (n: number) => (n === 1 ? "1 plugin" : `${n} plugins`);
 
 /**
- * Caveman first, then the team's (signed in), then the open repository's, then the marketplaces you added or made,
+ * Ferryman first, then the team's (signed in), then the open repository's, then the marketplaces you added or made,
  * in the order they were added. A marketplace still being copied, or one that failed, says so on its line.
  */
 export function browseSources(
@@ -56,10 +56,10 @@ export function browseSources(
   signedIn: boolean,
 ): ReadonlyArray<SourceRow> {
   const count = (source: BrowseSource) => sourcePlugins(source, plugins, markets).length;
-  const own = markets.filter((m) => m.kind !== "caveman" && m.kind !== "team");
+  const own = markets.filter((m) => m.kind !== "ferryman" && m.kind !== "team");
   const rank = (m: MarketplaceInfo) => (m.kind === "repo" ? 0 : m.kind === "personal" ? 2 : 1);
   return [
-    { source: CAVEMAN, title: "Caveman", line: plural(count(CAVEMAN)) },
+    { source: FERRYMAN, title: "Ferryman", line: plural(count(FERRYMAN)) },
     ...(signedIn
       ? [
           {

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { cavemanRunCarries, readCavemanRun, writeCavemanRun } from "@ferryman/provider-caveman/server";
+import { ferrymanRunCarries, readFerrymanRun, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
 import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
@@ -108,14 +108,14 @@ test("a segment a newer runtime wrote is refused in words naming both builds: a 
   const newer = () => decodeSegment(body({ revision: PROTOCOL_REVISION + 1, runtime_version: "9.9.0-nightly.20261201.1" }));
   expect(newer).toThrow(NewerCopyError);
   expect(newer).toThrow(
-    `Caveman Code ${RUNTIME_VERSION} can't read this chat's copy, which Caveman Code 9.9.0-nightly.20261201.1 made (copy format 2, protocol revision ${PROTOCOL_REVISION + 1}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
+    `Ferryman Code ${RUNTIME_VERSION} can't read this chat's copy, which Ferryman Code 9.9.0-nightly.20261201.1 made (copy format 2, protocol revision ${PROTOCOL_REVISION + 1}; it reads formats 1 and 2 up to revision ${PROTOCOL_REVISION}), so it needs updating before it takes the chat`,
   );
   // A format this runtime has never seen, from a writer that did not say which it was.
-  expect(() => decodeSegment(body({ v: 3 }))).toThrow(/which a newer Caveman Code made \(copy format 3, protocol revision 0;/);
+  expect(() => decodeSegment(body({ v: 3 }))).toThrow(/which a newer Ferryman Code made \(copy format 3, protocol revision 0;/);
   expect(() => decodeSegment(body({ v: undefined }))).toThrow(NewerCopyError);
 });
 
-// The head run's journal as the Caveman engine writes it: run_started and run_completed carry the whole conversation.
+// The head run's journal as the Ferryman engine writes it: run_started and run_completed carry the whole conversation.
 const msg = (role: string, text: string) => ({ role, content: [{ type: "text", text }] });
 const run = (id: string, before: Array<unknown>, after: Array<unknown>) => [
   JSON.stringify({ type: "run_started", runId: id, conversation: { sessionId: "c", messagesSha256: `sha-${before.length}`, messages: before } }),
@@ -156,11 +156,11 @@ test("segments carry only what the conversation adds, and merge back to the head
 });
 
 test("a harness checkpoint travels as one line: a later copy sends only the messages it adds, and both unpack to the line the journal wrote", async () => {
-  // As readCavemanRun gives a harness run's head: one line, its conversation the checkpoint file with its digest.
+  // As readFerrymanRun gives a harness run's head: one line, its conversation the checkpoint file with its digest.
   const checkpoint = (runId: string, messages: Array<unknown>) =>
     JSON.stringify({
       type: "harness_checkpoint",
-      conversation: { format: "caveman-harness/1", runId, model: "anthropic/claude-haiku-4-5", loadout: "app-claude", messages, messagesSha256: createHash("sha256").update(JSON.stringify(messages)).digest("hex") },
+      conversation: { format: "ferryman-harness/1", runId, model: "anthropic/claude-haiku-4-5", loadout: "app-claude", messages, messagesSha256: createHash("sha256").update(JSON.stringify(messages)).digest("hex") },
     });
   const u1 = msg("user", "<env>\ncwd: /w\n</env>\n\nask one");
   const a1 = { role: "assistant", content: [{ type: "toolCall", id: "c1", name: "read", arguments: { path: "a.txt" } }] };
@@ -191,9 +191,9 @@ test("a harness checkpoint travels as one line: a later copy sends only the mess
   // Where it lands, the line writes the checkpoint whole (its digest checked again) and reads back as the same run.
   const stateDir = mkdtempSync(join(tmpdir(), "moves-harness-"));
   try {
-    expect(cavemanRunCarries(merged.engine!.journal)).toBe(true);
-    await writeCavemanRun(stateDir, "cvm-1-bbbb", merged.engine!.journal);
-    expect((await readCavemanRun(stateDir, "cvm-1-bbbb")).map((line) => JSON.parse(line))).toEqual(second.map((line) => JSON.parse(line)));
+    expect(ferrymanRunCarries(merged.engine!.journal)).toBe(true);
+    await writeFerrymanRun(stateDir, "cvm-1-bbbb", merged.engine!.journal);
+    expect((await readFerrymanRun(stateDir, "cvm-1-bbbb")).map((line) => JSON.parse(line))).toEqual(second.map((line) => JSON.parse(line)));
   } finally {
     rmSync(stateDir, { recursive: true, force: true });
   }
@@ -229,7 +229,7 @@ test("a Claude Agent chat's session file merges across segments; an engine switc
     segment(3, [4], { engine: { ...engine(native(1, ["y"], second)).engine!, native_thread_id: second } }),
   ]);
   expect(chain.engine?.native?.files).toEqual([{ path: `${second}.jsonl`, from: 0, lines: ["x", "y"] }]);
-  // Back on the Caveman engine: no native session travels.
+  // Back on the Ferryman engine: no native session travels.
   expect(mergeBundles([segment(0, [1], engine(native(0, ["a"])))]).engine?.native).toBeDefined();
   expect(mergeBundles([segment(0, [1])]).engine?.native).toBeUndefined();
 });

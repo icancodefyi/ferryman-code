@@ -1,6 +1,6 @@
 // Builders (DESIGN S9 "Builders"). A lead starts builders with delegate_task. On This Mac T3 makes each a
 // worktree-isolated child thread, as before. On a Cloud computer the lead keeps the checkout and each builder is a
-// Caveman Code workspace of its own: a worktree of that checkout under `<worktreesDir>/chats`, made by git in the
+// Ferryman Code workspace of its own: a worktree of that checkout under `<worktreesDir>/chats`, made by git in the
 // tools container, while the computer has room for another chat (capacity.ts). Beyond that, and for a lead on
 // This Mac that asks for Cloud (`where: "cloud"`), a builder gets a Cloud computer of its own through Cloud's
 // `mail/spawn`; a lead that names one of the person's Cloud computers (`computerId`) sends it there instead. Its
@@ -77,7 +77,7 @@ export interface ScheduleControl {
 /** A Cloud schedule's builder row is keyed by this, then the schedule's id. */
 export const SCHEDULE_KEY = "schedule:";
 /** A control mail's body starts with this; the rest is a ScheduleControl as JSON. It never reaches the builder's agent. */
-export const SCHEDULE_CONTROL = "[caveman-schedule] ";
+export const SCHEDULE_CONTROL = "[ferryman-schedule] ";
 
 export interface BuilderStarted {
   /** The builder's workspace: local, or Cloud's on its own computer. */
@@ -102,8 +102,8 @@ export interface BuilderComputers {
 
 export interface BuildersShape {
   /**
-   * Starts a builder for a Caveman Code lead, or answers undefined when T3's own delegated child applies (a lead on
-   * This Mac that did not ask for Cloud or another computer, a thread that is no Caveman Code chat).
+   * Starts a builder for a Ferryman Code lead, or answers undefined when T3's own delegated child applies (a lead on
+   * This Mac that did not ask for Cloud or another computer, a thread that is no Ferryman Code chat).
    */
   readonly start: (input: BuilderStart) => Effect.Effect<BuilderStarted | undefined, BuilderError>;
   /** A builder that started earlier, by the workspace id start answered (task_status). */
@@ -137,12 +137,12 @@ export interface BuilderStatus extends BuilderStarted {
 }
 
 /** Why a thread lists no computer but its own, and why where/computerId cannot take its task elsewhere. */
-export const NOT_A_LEAD = "Only a Caveman Code chat sends builders to other computers.";
+export const NOT_A_LEAD = "Only a Ferryman Code chat sends builders to other computers.";
 
-/** The engines a Cloud computer runs (Caveman Cloud mailbox.go placeBuilder: an ACP agent's CLI is not on it). */
-const CLOUD_ENGINES = new Set(["caveman", "claude-agent", "codex"]);
+/** The engines a Cloud computer runs (Ferryman Cloud mailbox.go placeBuilder: an ACP agent's CLI is not on it). */
+const CLOUD_ENGINES = new Set(["ferryman", "claude-agent", "codex"]);
 /** The same three as orchestrator_capabilities names harnesses (provider driver kinds). */
-const CLOUD_DRIVER_KINDS = ["caveman", "claudeAgent", "codex"];
+const CLOUD_DRIVER_KINDS = ["ferryman", "claudeAgent", "codex"];
 /**
  * Cloud's list of computers is kept this long (a failure or no answer, for RETRY), and waited for at most TIMEOUT:
  * capabilities never hang on Cloud. A start refuses a computer the last list showed unable to take a builder only
@@ -151,7 +151,7 @@ const CLOUD_DRIVER_KINDS = ["caveman", "claudeAgent", "codex"];
 const COMPUTERS_TTL_MS = 30_000;
 const COMPUTERS_RETRY_MS = 5_000;
 const COMPUTERS_TIMEOUT_MS = 3_000;
-/** The name Cloud gives a computer it makes for one builder (Caveman Cloud mailbox.go placeBuilder, which also sets spawned_for). */
+/** The name Cloud gives a computer it makes for one builder (Ferryman Cloud mailbox.go placeBuilder, which also sets spawned_for). */
 const BUILDER_COMPUTER_NAME = "builder";
 /** Cloud refusing a named computer it does not place builders on: a laptop, an unknown id (mailbox.go placeBuilder notFound("Computer")). */
 export const NO_SUCH_COMPUTER = "No Cloud computer of yours has that id; orchestrator_capabilities lists them.";
@@ -237,7 +237,7 @@ export class Builders extends Context.Service<
     /** The route's implementation; the last bind wins. */
     readonly bind: (impl: BuildersShape) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/Builders") {}
+>()("ferryman/session-protocol/Builders") {}
 
 export const layer = Layer.sync(Builders, () => {
   let bound: BuildersShape | undefined;
@@ -259,7 +259,7 @@ export const layer = Layer.sync(Builders, () => {
 const RESULT_MAX_CHARS = 16_000;
 /**
  * The most builders one lead runs at once, whatever Settings > Agents says: a guard against a runaway.
- * Caveman Cloud's mailbox.go MaxBuilders caps the ones it places.
+ * Ferryman Cloud's mailbox.go MaxBuilders caps the ones it places.
  */
 export const MAX_BUILDERS_PER_LEAD = 64;
 /** A builder in one of these states holds one of its lead's slots; one that finished or failed gave it back (P4). */
@@ -376,9 +376,9 @@ interface MergeRow {
 }
 
 /** After a hosted builder's result: what it pushed, as JSON, on a line of its own. The lead's agent never reads it. */
-export const BRANCH_TRAILER = "\n\n[caveman-branch] ";
+export const BRANCH_TRAILER = "\n\n[ferryman-branch] ";
 /** A lead's mail to a builder on another computer whose branch conflicts starts with this, then JSON and a newline. */
-export const CONFLICT_MAIL = "[caveman-conflict] ";
+export const CONFLICT_MAIL = "[ferryman-conflict] ";
 
 /** What the route needs from the handlers that own workspaces. */
 export interface BuilderRouteDeps {
@@ -432,7 +432,7 @@ export interface BuilderRouteDeps {
    */
   readonly fetchBranch: (lead: WorkspaceRecord, branch: string, into: string, /** The lead's worktree of the source to fetch into, for a lead that works in several; absent: the lead's own. */ worktree?: string) => Effect.Effect<boolean>;
   /**
-   * A builder's branch pushed from this computer to GitHub, where its lead's computer fetches it: its own caveman/
+   * A builder's branch pushed from this computer to GitHub, where its lead's computer fetches it: its own ferryman/
    * branch, never forced. Undefined when it could not go.
    */
   readonly publishBranch: (builder: WorkspaceRecord) => Effect.Effect<{ readonly branch: string; readonly sha: string } | undefined>;
@@ -493,10 +493,10 @@ export function resultOf(events: ReadonlyArray<SessionEvent>, throughCursor: num
 const COMMIT_NOTE =
   "Commit your work on this branch: when every builder has finished, the branches are merged into the lead's and go into one pull request, and what is not committed is not in it.";
 /** What a builder on its lead's computer reads after its brief. */
-const localNote = `[Caveman Code] You are a builder, in a worktree and on a branch of your own. ${COMMIT_NOTE} When your turn ends, your last answer goes back to your lead by itself: say in a few sentences what you did and what is left.`;
+const localNote = `[Ferryman Code] You are a builder, in a worktree and on a branch of your own. ${COMMIT_NOTE} When your turn ends, your last answer goes back to your lead by itself: say in a few sentences what you did and what is left.`;
 /** What a builder Cloud spawned here reads after its brief: how its work gets back to its lead. */
 const hostedNote = (lead: string) =>
-  `[Caveman Code] You are a builder for a lead on another computer. When your turn ends, your last answer goes back to it by itself: say what you did, on which branch, and what is left. ${COMMIT_NOTE} To ask the lead something sooner, use thread_send with threadId "${CLOUD_THREAD}${lead}".`;
+  `[Ferryman Code] You are a builder for a lead on another computer. When your turn ends, your last answer goes back to it by itself: say what you did, on which branch, and what is left. ${COMMIT_NOTE} To ask the lead something sooner, use thread_send with threadId "${CLOUD_THREAD}${lead}".`;
 
 /** A control mail's JSON, or undefined when it is none. */
 export function parseControl(text: string): ScheduleControl | undefined {
@@ -520,7 +520,7 @@ export function parseControl(text: string): ScheduleControl | undefined {
 
 /** What a scheduled builder's agent reads after each scheduled prompt. */
 const scheduledNote = (lead: string) =>
-  `[Caveman Code] This runs on a schedule, on a Cloud computer of its own, for a chat on another computer. When your turn ends, your last answer goes back to that chat by itself: say what you found or did, and what needs the person. To reach the chat sooner, use t3_thread_send with threadId "${CLOUD_THREAD}${lead}".`;
+  `[Ferryman Code] This runs on a schedule, on a Cloud computer of its own, for a chat on another computer. When your turn ends, your last answer goes back to that chat by itself: say what you found or did, and what needs the person. To reach the chat sooner, use t3_thread_send with threadId "${CLOUD_THREAD}${lead}".`;
 
 const scheduleWakeText = (title: string, workspaceId: string, status: string, text: string) =>
   `[Cloud schedule "${title}" ${status === "completed" ? "ran" : status === "interrupted" ? "was stopped" : "failed"} (on its own Cloud computer, workspace ${workspaceId})]\n\n${text}`;
@@ -566,7 +566,7 @@ export const RESUME_TEXT = "Continue where you left off.";
 /** A refusal that named no reset: the builders try again after this long. */
 const RETRY_UNKNOWN_RESET_MS = 60 * 60_000;
 /** An engine as a note names it. */
-const ENGINE_NAMES: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", caveman: "Caveman" };
+const ENGINE_NAMES: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", ferryman: "Ferryman" };
 const engineName = (engine: string) => (Object.hasOwn(ENGINE_NAMES, engine) ? ENGINE_NAMES[engine]! : engine);
 /**
  * The one note a lead gets when a plan runs out under its builders: whose plan (by the engine it ran out under), and
@@ -593,7 +593,7 @@ export const usedUpNote = (
 };
 /**
  * A pause's key: a lead's tree and the engine whose plan ran out. A plan belongs to an engine (a Claude plan, a
- * compact plan, the Caveman engine's own), so one running out says nothing of the others: a Claude Agent lead's Codex
+ * compact plan, the Ferryman engine's own), so one running out says nothing of the others: a Claude Agent lead's Codex
  * builders go on when its Claude plan is used up. A key with no engine is a pause an earlier build kept, for them all.
  */
 const pauseKey = (leadId: string, engine: string) => `${leadId}@${engine}`;
@@ -674,7 +674,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
     const cloudCall = <A>(run: (identity: Identity, state: LinkState) => Promise<A>) =>
       Effect.suspend(() => {
         const link = deps.link();
-        if (link === undefined) return Effect.fail(new BuilderError({ reason: "unavailable", message: "This runtime has no Caveman link, so builders cannot start on Cloud computers. Sign in to Caveman first." }));
+        if (link === undefined) return Effect.fail(new BuilderError({ reason: "unavailable", message: "This runtime has no Ferryman link, so builders cannot start on Cloud computers. Sign in to Ferryman first." }));
         return Effect.tryPromise({ try: () => run(link.identity, link.state), catch: builderErrorOf });
       });
 
@@ -717,7 +717,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
         const computerId = input.computerId === thisComputer() ? undefined : input.computerId;
         const elsewhere = input.where === "cloud" || computerId !== undefined;
         const lead = yield* store.getByThread(input.parentThreadId);
-        // Not a Caveman Code chat, or This Mac's own children: T3's delegated child, as before.
+        // Not a Ferryman Code chat, or This Mac's own children: T3's delegated child, as before.
         if (lead === undefined || (!deps.onComputer && !elsewhere && input.schedule === undefined)) return undefined;
         // An automation's run or step (daemon.ts adoptAutomationRun: delegated, no parent) is no lead: its delegates
         // finish inside its turn, so they are T3's waiting children wherever it runs, never a Cloud computer's builders.
@@ -783,7 +783,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
             if (!CLOUD_ENGINES.has(engine))
               return yield* new BuilderError({
                 reason: "invalid_request",
-                message: `A Cloud computer runs the Caveman engine, Claude Agent or Codex (caveman, claude-agent, codex), not ${engine}. Pick one of those for a builder there, or run it on this computer.`,
+                message: `A Cloud computer runs the Ferryman engine, Claude Agent or Codex (ferryman, claude-agent, codex), not ${engine}. Pick one of those for a builder there, or run it on this computer.`,
               });
             // A named computer Cloud just listed as one that cannot take it: Cloud would take the spawn, and its builder
             // would never start (it wakes no computer nothing pays for, mailbox.go post).
@@ -872,10 +872,10 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
         .then(
           (value) => {
             if (value.available) lastList = { key, seq: ++listSeq, computers: value.computers };
-            const out: BuilderComputers = value.available ? builderTargets(value.computers, link.identity.computerId) : { computers: [], note: "This Caveman Cloud runs no Cloud computers." };
+            const out: BuilderComputers = value.available ? builderTargets(value.computers, link.identity.computerId) : { computers: [], note: "This Ferryman Cloud runs no Cloud computers." };
             return { out, keep: COMPUTERS_TTL_MS };
           },
-          (error: unknown) => ({ out: { computers: [], note: `Caveman Cloud did not list its computers: ${error instanceof Error ? error.message : String(error)}` } satisfies BuilderComputers, keep: COMPUTERS_RETRY_MS }),
+          (error: unknown) => ({ out: { computers: [], note: `Ferryman Cloud did not list its computers: ${error instanceof Error ? error.message : String(error)}` } satisfies BuilderComputers, keep: COMPUTERS_RETRY_MS }),
         )
         .then(({ out, keep }) => {
           request.settled = true;
@@ -895,7 +895,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
         const request = askCloud(link, key);
         const answer = yield* Effect.promise(() => request.answer).pipe(Effect.timeoutOption(`${COMPUTERS_TIMEOUT_MS} millis`));
         if (Option.isSome(answer)) return answer.value;
-        const out: BuilderComputers = { computers: [], note: "Caveman Cloud did not answer in time." };
+        const out: BuilderComputers = { computers: [], note: "Ferryman Cloud did not answer in time." };
         // Callers in the next few seconds hear the same at once; Cloud's answer, when it comes, replaces it.
         if (!request.settled) listed = { key, until: Date.now() + COMPUTERS_RETRY_MS, out };
         return out;
@@ -931,7 +931,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
         if (lead.workspace.parent_workspace_id !== undefined || lead.internal.delegated === true)
           return { computers: [], note: "A builder does its own work: only its lead sends builders to other computers." } satisfies BuilderComputers;
         const link = deps.link();
-        if (link === undefined) return { computers: [], note: "Signed out of Caveman Cloud: sign in to send builders to Cloud computers." } satisfies BuilderComputers;
+        if (link === undefined) return { computers: [], note: "Signed out of Ferryman Cloud: sign in to send builders to Cloud computers." } satisfies BuilderComputers;
         return yield* cloudComputers(link);
       });
 
@@ -1235,7 +1235,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
                   // On another computer: its branch as it pushed it, fetched beside the lead's (never onto a branch here).
                   // A fetch that failed leaves what an earlier pass fetched: a branch already merged stays merged, and
                   // only one that never arrived names no commit (missing).
-                  const into = `refs/caveman/builders/${row.workspace_id}`;
+                  const into = `refs/ferryman/builders/${row.workspace_id}`;
                   yield* deps.fetchBranch(lead, branch, into, checkout.worktreePath);
                   candidates.push({ key: row.request_key, title: row.title, branch, ref: into });
                 }

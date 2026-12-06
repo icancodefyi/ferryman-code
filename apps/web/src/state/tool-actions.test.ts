@@ -47,7 +47,7 @@ test("tests, checks, builds and installs by what they do, naming the package or 
 test("git and GitHub by what they did", () => {
   expect(said(`git commit --only -m "$(cat <<'EOF'\nfix(web): commands say what they did\n\nBody.\nEOF\n)" -- apps/web`)).toBe("Committed fix(web): commands say what they did");
   expect(said("git add apps/web/src/a.ts && git commit -am wip")).toBe("Staged apps/web/src/a.ts, committed wip");
-  expect(said("git push -u origin caveman/fix")).toBe("Pushed caveman/fix");
+  expect(said("git push -u origin ferryman/fix")).toBe("Pushed ferryman/fix");
   expect(said("git fetch -q origin && git merge --ff-only origin/main")).toBe("Fetched origin, merged origin/main");
   expect(said("git show 9773f66 --stat")).toBe("Viewed 9773f66");
   expect(said("git -C ../app log --oneline -5")).toBe("Read git history");
@@ -100,8 +100,8 @@ test("a run that wrote and edited files says it once, by file", () => {
 });
 
 test("the desktop tool is known in every engine's spelling, and nothing else is", () => {
-  expect(["mcp__caveman-code__desktop", "caveman-code.desktop", "mcp__caveman_code__desktop"].every(isDesktopTool)).toBe(true);
-  expect(["desktop", "mcp__caveman-code__browser", "mcp__other__desktop", "caveman-code.desktop_x"].some(isDesktopTool)).toBe(false);
+  expect(["mcp__ferryman-code__desktop", "ferryman-code.desktop", "mcp__caveman_code__desktop"].every(isDesktopTool)).toBe(true);
+  expect(["desktop", "mcp__ferryman-code__browser", "mcp__other__desktop", "ferryman-code.desktop_x"].some(isDesktopTool)).toBe(false);
 });
 
 test("a desktop call says what it did in which app, like Codex says computer use", () => {

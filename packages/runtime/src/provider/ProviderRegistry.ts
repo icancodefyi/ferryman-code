@@ -222,7 +222,7 @@ export function upsertProviderWorkspaceSnapshot(
 }
 
 const shouldRetainMissingProviderModels = (provider: ServerProvider): boolean => {
-  if (provider.driver === ProviderDriverKind.make("caveman")) {
+  if (provider.driver === ProviderDriverKind.make("ferryman")) {
     // This in-process catalog is complete: a missing model's key or endpoint was removed.
     return provider.status === "error";
   }

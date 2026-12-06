@@ -259,10 +259,10 @@ function StepChat({ workspaceId }: { workspaceId: string }) {
       historyVersion={historyVersion}
       engine={w.engine}
       engineLabel={engine?.label ?? w.engine}
-      engineIsCaveman={w.engine === "caveman"}
+      engineIsFerryman={w.engine === "ferryman"}
       running={view.running}
       onAnswer={answer}
-      cavemanVersion={null}
+      ferrymanVersion={null}
       root={w.root_path ?? null}
     />
   );

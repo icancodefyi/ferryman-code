@@ -13,7 +13,7 @@ import { CloudComputer, CloudLinkState, type LinkState } from "./index.ts";
  *
  * While the link runs the ask goes out on the link's own token, never one minted beside it (computers.ts tokenFor,
  * K14). Before the link runs there is no token to wait for, and the first ask is made then: a starting runtime reads
- * its engines' keys (readCavemanKeys, modelConnections.ts computerKeySource) on its way to listening, and starts its
+ * its engines' keys (readFerrymanKeys, modelConnections.ts computerKeySource) on its way to listening, and starts its
  * link only once it listens. Waiting here for the link held every Cloud computer's start, and so every wake, for the
  * whole call timeout (10 s), and then asked on a minted token anyway. So it asks at once: tokenFor mints one for the
  * call, as for every call made while no link runs, and the link's own mint, made after it, is the newer.

@@ -12,7 +12,7 @@ const chat = (id: string, parent: string | null = null) =>
     session_id: `s_${id}`,
     title: `Chat ${id}`,
     status: "idle",
-    engine: "caveman",
+    engine: "ferryman",
     repo: { path: "/Users/me/acme/app" },
     base_ref: "main",
     branch: "main",
@@ -109,8 +109,8 @@ async function mountWindow({
     projects: [],
     engines: [
       {
-        id: "caveman",
-        label: "Caveman",
+        id: "ferryman",
+        label: "Ferryman",
         auth: { state: "api_key" },
         capabilities: { fork: true },
         models: [],

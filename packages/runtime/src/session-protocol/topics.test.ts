@@ -134,12 +134,12 @@ describe("workspace.topic", () => {
       repo: { path: repo },
       engine: "claude-agent",
       options: { model: MODEL },
-      title: "Relay drops",
+      title: "Ferryman drops",
     });
     await client.call("workspace.topic", {
       request_id: "topic-follow-1",
       workspace_id: w.id,
-      topic: "Relay Reliability",
+      topic: "Ferryman Reliability",
     });
     const before = await client.call("workspace.get", { workspace_id: w.id });
     expect(before.topic_icon).toBeUndefined();
@@ -150,7 +150,7 @@ describe("workspace.topic", () => {
           type: "thread.metadata.update",
           commandId: CommandId.make(`topic-follow-thread-${n}`),
           threadId: ThreadId.make(`caveman:${w.id}`),
-          topic: "Relay Reliability",
+          topic: "Ferryman Reliability",
           topicIcon,
         }),
       );
@@ -159,7 +159,7 @@ describe("workspace.topic", () => {
       async () => (await client.call("workspace.get", { workspace_id: w.id })).topic_icon === "📡",
     );
     const followed = await client.call("workspace.get", { workspace_id: w.id });
-    expect(followed).toMatchObject({ topic: "Relay Reliability", topic_icon: "📡" });
+    expect(followed).toMatchObject({ topic: "Ferryman Reliability", topic_icon: "📡" });
     // Its group's mark changed, not its place in the list.
     expect(followed.updated_at).toBe(before.updated_at);
 
@@ -169,7 +169,7 @@ describe("workspace.topic", () => {
         (await client.call("workspace.get", { workspace_id: w.id })).topic_icon === undefined,
     );
     expect((await client.call("workspace.get", { workspace_id: w.id })).topic).toBe(
-      "Relay Reliability",
+      "Ferryman Reliability",
     );
   });
 });

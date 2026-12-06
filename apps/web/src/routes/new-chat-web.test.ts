@@ -1,4 +1,4 @@
-// New chat in a browser window Caveman Cloud serves: the window has no computer of its own, so a first visit is New
+// New chat in a browser window Ferryman Cloud serves: the window has no computer of its own, so a first visit is New
 // chat on a repository Cloud sees, running in Cloud, on one of the agents Cloud runs. Nothing of the runtime the
 // window quietly uses shows (its project, its branch, its agents), nothing is a dead end ("Add a project to start",
 // "Choose a model"), and Send asks Cloud for the chat's place and holds the start for the window's one-line wait.
@@ -111,7 +111,7 @@ const link = (full_name: string) => ({
 const THEIRS = {
   id: "p-chaos",
   name: "chaos",
-  path: "/home/caveman/chaos",
+  path: "/home/ferryman/chaos",
   repository: link("acme/chaos"),
 } as Project;
 
@@ -126,7 +126,7 @@ async function webNewChat({
   window?: Places;
   home?: boolean;
   text?: string | null;
-  /** The plan Caveman Cloud says the person holds ("free", or a plan bought); null: Cloud does not say (unread). */
+  /** The plan Ferryman Cloud says the person holds ("free", or a plan bought); null: Cloud does not say (unread). */
   account?: { plan: string } | null;
 } = {}) {
   const asked: Array<{ method: string; url: string; body?: Record<string, unknown> }> = [];
@@ -185,8 +185,8 @@ async function webNewChat({
       calls.push(method);
       if (method === "project.branches")
         return Promise.resolve({
-          checkout: "caveman/their-branch",
-          branches: [{ name: "caveman/their-branch", current: true }],
+          checkout: "ferryman/their-branch",
+          branches: [{ name: "ferryman/their-branch", current: true }],
         });
       return Promise.resolve({});
     },
@@ -309,8 +309,8 @@ test("a first visit: New chat on a repository Cloud sees, running in Cloud on an
   expect(named(chat.shown.host, "Runs in Cloud")).toHaveLength(1);
   expect(chat.bar().computerName).toBeNull();
   expect(chat.shown.host.querySelector("input[name='builders']")).toBeNull();
-  // The model picker is the app's own, on Caveman's own pick: the window lists what Cloud does, with no computer to ask.
-  expect(named(chat.shown.host, "Model: Auto, Caveman")).toHaveLength(1);
+  // The model picker is the app's own, on Ferryman's own pick: the window lists what Cloud does, with no computer to ask.
+  expect(named(chat.shown.host, "Model: Auto, Ferryman")).toHaveLength(1);
   expect(chat.said()).not.toContain("Choose a model");
   expect(chat.said()).not.toContain("Add a project");
   expect(chat.said()).not.toMatch(/\bengine\b|workspace|Cloud computer/i);
@@ -330,7 +330,7 @@ test("Send asks Cloud for the chat's place and holds the start for the window's 
         title: "Rename the billing route",
         repo: "acme/api",
         base_branch: "",
-        engine: "caveman",
+        engine: "ferryman",
         computer: { kind: "cloud" },
       },
     },
@@ -340,7 +340,7 @@ test("Send asks Cloud for the chat's place and holds the start for the window's 
     computer_id: "cmp-1",
     workspace_id: "ws-1",
     repo: "acme/api",
-    engine: "caveman",
+    engine: "ferryman",
     task: "Rename the billing route",
   });
   expect("builders" in start).toBe(false);
@@ -411,8 +411,8 @@ test("the repository is picked in the question and the agent in the box, and the
   await chat.act(async () => chat.repo()!.onChange("acme/web"));
   expect(chat.repo()?.name).toBe("acme/web");
   await chat.send();
-  expect(chat.posts()[0]?.body).toMatchObject({ repo: "acme/web", engine: "caveman" });
-  expect(localStorage.getItem("caveman.new-chat.repo")).toBe("acme/web");
+  expect(chat.posts()[0]?.body).toMatchObject({ repo: "acme/web", engine: "ferryman" });
+  expect(localStorage.getItem("ferryman.new-chat.repo")).toBe("acme/web");
   await chat.shown.unmount();
 });
 
@@ -433,17 +433,17 @@ test("the runtime the window quietly uses lends New chat no project and no branc
   const chat = await webNewChat({ home: true });
   expect(chat.repo()?.name).toBe("acme/api");
   expect(chat.said()).not.toContain("chaos");
-  expect(chat.said()).not.toContain("caveman/their-branch");
+  expect(chat.said()).not.toContain("ferryman/their-branch");
   expect(chat.calls).not.toContain("project.branches");
   // Its agent is signed out there: that is not this chat's business, and nothing asks to set one up.
   expect(chat.said()).not.toMatch(/Set up an (agent|engine)/);
-  expect(named(chat.shown.host, "Model: Auto, Caveman")).toHaveLength(1);
+  expect(named(chat.shown.host, "Model: Auto, Ferryman")).toHaveLength(1);
 });
 
 test("a model picked in the picker is the chat's: Cloud's start names it by the id its agent runs it by, and it is kept", async () => {
   const chat = await webNewChat();
-  // The picker lists the plan's models under Caveman's Auto; each row picks its agent and model at once.
-  await click(named(chat.shown.host, "Model: Auto, Caveman")[0]!);
+  // The picker lists the plan's models under Ferryman's Auto; each row picks its agent and model at once.
+  await click(named(chat.shown.host, "Model: Auto, Ferryman")[0]!);
   await settle(4);
   const row = [...document.querySelectorAll("[role='option']")].find(
     (o) => o.querySelector(".truncate")?.textContent === "Kimi K3",
@@ -451,21 +451,21 @@ test("a model picked in the picker is the chat's: Cloud's start names it by the 
   expect(row).toBeDefined();
   await click(row);
   await settle(2);
-  expect(named(chat.shown.host, "Model: Kimi K3, Caveman")).toHaveLength(1);
+  expect(named(chat.shown.host, "Model: Kimi K3, Ferryman")).toHaveLength(1);
   await chat.send();
   // The start holds the pick for the chat's first turn; Auto would have named none.
-  expect(JSON.parse(sessionStorage.getItem("caveman.cloud.start") ?? "{}")).toMatchObject({
-    engine: "caveman",
-    options: { model: "caveman/moonshotai/kimi-k3" },
+  expect(JSON.parse(sessionStorage.getItem("ferryman.cloud.start") ?? "{}")).toMatchObject({
+    engine: "ferryman",
+    options: { model: "ferryman/moonshotai/kimi-k3" },
   });
-  expect(localStorage.getItem("caveman.new-chat.model")).toBe("caveman/moonshotai/kimi-k3");
+  expect(localStorage.getItem("ferryman.new-chat.model")).toBe("ferryman/moonshotai/kimi-k3");
   await chat.shown.unmount();
 });
 
 test("a window on a Cloud computer names no model the person did not pick: the box shows the one the chat starts on", async () => {
-  localStorage.setItem("caveman.new-chat.agent", "claude-agent");
+  localStorage.setItem("ferryman.new-chat.agent", "claude-agent");
   // Kept from a window with no computer: the stand-in for Claude Agent's own model, which this computer's list replaces.
-  localStorage.setItem("caveman.new-chat.model", "default");
+  localStorage.setItem("ferryman.new-chat.model", "default");
   const chat = await webNewChat({ home: true });
   expect(named(chat.shown.host, "Model: Model One, Claude Agent")).toHaveLength(1);
   await chat.send();
@@ -484,7 +484,7 @@ test("a Mac on line is a place by its name; picking it puts the window on that M
   expect(named(chat.shown.host, "Runs on Studio")).toHaveLength(1);
   // On a Mac the chat is that Mac's runtime's to make: no repository of Cloud's, no picker of Cloud's models.
   expect(chat.repo()).toBeNull();
-  expect(named(chat.shown.host, "Model: Auto, Caveman")).toEqual([]);
+  expect(named(chat.shown.host, "Model: Auto, Ferryman")).toEqual([]);
   // The window is not on that Mac yet: a send says so and makes nothing anywhere.
   await chat.send();
   expect(chat.posts()).toEqual([]);
@@ -506,7 +506,7 @@ test("Cloud off and a Mac on line: New chat opens on the Mac; with no place at a
       cloud: "off",
       lines: [
         CLOUD_OFF,
-        "To use your Mac here, turn on Settings > Remote control in Relay on it.",
+        "To use your Mac here, turn on Settings > Remote control in Ferryman on it.",
       ],
     }),
   });

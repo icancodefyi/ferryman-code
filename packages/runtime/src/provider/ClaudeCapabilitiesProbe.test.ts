@@ -448,8 +448,8 @@ it.effect("reports a deleted worktree's scan as finished, not pending", () =>
     const snapshot = yield* probeClaudeWorkspaceSnapshot(
       yield* Schema.decodeEffect(ClaudeSettings)({}),
       { skills: [], slashCommands: [] } as unknown as ServerProvider,
-      "/nonexistent/caveman-deleted-worktree",
-      { HOME: "/nonexistent/caveman-home" },
+      "/nonexistent/ferryman-deleted-worktree",
+      { HOME: "/nonexistent/ferryman-home" },
     );
     assert.strictEqual(snapshot.slashCommandsPending, false);
   }).pipe(Effect.provide(NodeServices.layer)),
@@ -464,7 +464,7 @@ it.effect("keeps the probe subprocess alive while gateway model discovery can fi
         initializationResult: async () => ({
           account: { email: "dev@example.com", subscriptionType: "pro", tokenSource: "oauth" },
           commands: [{ name: "review", description: "Review changes", argumentHint: "[path]" }],
-          models: [{ value: "gateway/claude-relay", displayName: "Relay", description: "" }],
+          models: [{ value: "gateway/claude-relay", displayName: "Ferryman", description: "" }],
         }),
         usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: () =>
           new Promise((_, reject) => reject(new Error("usage unavailable"))),

@@ -17,14 +17,14 @@
 //   else AGENTS.md, in CODEX_HOME (codex-home instructions; the fallback is not
 // read there, checked on codex 0.161.0). CODEX_HOME is the person's own only on their compact login;
 //   an API-key Codex runs in a home the runtime manages (as setup.scan says).
-// - The Caveman engine reads nothing itself (@caveman-ai/agent takes text);
+// - The Ferryman engine reads nothing itself (@caveman-ai/agent takes text);
 //   the runtime gives it AGENTS.md, else CLAUDE.md (with its `@path` imports
 //   inside the checkout, four hops deep, as Claude Code reads them), per
 //   directory from the checkout root down (instructions/EngineInstructions.ts
 //   repositorySections).
 //
 // ponytail: a project's files are those at its root; nested and ancestor
-// directories' files, which Codex, Claude and the Caveman engine also read, are not listed.
+// directories' files, which Codex, Claude and the Ferryman engine also read, are not listed.
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -103,11 +103,11 @@ export async function listRules(input: {
               name: "CLAUDE.md",
               engines: exists("AGENTS.md")
                 ? ["claude-agent"]
-                : ["claude-agent", ...(codexReadsAgents ? [] : (["codex"] as const)), "caveman"],
+                : ["claude-agent", ...(codexReadsAgents ? [] : (["codex"] as const)), "ferryman"],
             },
             {
               name: "AGENTS.md",
-              engines: [...(claudeMd ? [] : (["claude-agent"] as const)), ...(exists("AGENTS.override.md") ? [] : (["codex"] as const)), "caveman"],
+              engines: [...(claudeMd ? [] : (["claude-agent"] as const)), ...(exists("AGENTS.override.md") ? [] : (["codex"] as const)), "ferryman"],
             },
             { name: ".claude/CLAUDE.md", engines: ["claude-agent"], optional: true },
             { name: "CLAUDE.local.md", engines: ["claude-agent"], optional: true },

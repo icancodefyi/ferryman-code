@@ -58,10 +58,10 @@ function scratchRepo(): string {
 
 describe("what a step is sent (§6.5-6.6)", () => {
   it("names the run branch after the automation and the subject", () => {
-    expect(runBranch({ automation: "issue-to-pr", subject: "github:acme/api#812" })).toBe("caveman/issue-to-pr/acme-api-812");
+    expect(runBranch({ automation: "issue-to-pr", subject: "github:acme/api#812" })).toBe("ferryman/issue-to-pr/acme-api-812");
     // A14: a Me automation never shares a Project automation's branch; B6: an agent run's branch carries its run.
-    expect(runBranch({ automation: "issue-to-pr", subject: "github:acme/api#812", scope: "me" })).toBe("caveman/local/issue-to-pr/acme-api-812");
-    expect(runBranch({ automation: "agent-builder", subject: "manual:01JZZZ", scope: "agent", runId: "r_01jzx5k7m9q2abcdefghjkmnpq" })).toBe("caveman/agent-builder/01jzx5k7m9q2");
+    expect(runBranch({ automation: "issue-to-pr", subject: "github:acme/api#812", scope: "me" })).toBe("ferryman/local/issue-to-pr/acme-api-812");
+    expect(runBranch({ automation: "agent-builder", subject: "manual:01JZZZ", scope: "agent", runId: "r_01jzx5k7m9q2abcdefghjkmnpq" })).toBe("ferryman/agent-builder/01jzx5k7m9q2");
     expect(slugOf("github:acme/api#812/comment/99")).toBe("acme-api-812-comment-99");
     expect(slugOf("manual:01JA2BCD")).toBe("01ja2bcd");
     expect(slugOf("schedule:")).toBe("run");
@@ -150,11 +150,11 @@ describe("the result envelope (§6.4)", () => {
 describe("checks never see credentials (§3.7)", () => {
   it("strips keys, tokens and push helpers, and turns git's credential helpers off", () => {
     const env = checkEnv(
-      { PATH: "/bin", HOME: "/h", OPENAI_API_KEY: "sk", ANTHROPIC_AUTH_TOKEN: "t", GH_TOKEN: "g", SSH_AUTH_SOCK: "/s", CAVEMAN_GATEWAY_KEY: "k", GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.autocrlf", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "http.extraheader", GIT_CONFIG_VALUE_1: "Authorization: bearer x" },
+      { PATH: "/bin", HOME: "/h", OPENAI_API_KEY: "sk", ANTHROPIC_AUTH_TOKEN: "t", GH_TOKEN: "g", SSH_AUTH_SOCK: "/s", FERRYMAN_GATEWAY_KEY: "k", GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_0: "core.autocrlf", GIT_CONFIG_VALUE_0: "false", GIT_CONFIG_KEY_1: "http.extraheader", GIT_CONFIG_VALUE_1: "Authorization: bearer x" },
       "/tmp/scratch",
     );
     expect(env).toMatchObject({ PATH: "/bin", HOME: "/h", GH_CONFIG_DIR: "/tmp/scratch", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "credential.helper", GIT_CONFIG_VALUE_0: "" });
-    for (const name of ["OPENAI_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GH_TOKEN", "SSH_AUTH_SOCK", "CAVEMAN_GATEWAY_KEY", "GIT_CONFIG_KEY_1", "GIT_CONFIG_VALUE_1"]) expect(env[name]).toBeUndefined();
+    for (const name of ["OPENAI_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GH_TOKEN", "SSH_AUTH_SOCK", "FERRYMAN_GATEWAY_KEY", "GIT_CONFIG_KEY_1", "GIT_CONFIG_VALUE_1"]) expect(env[name]).toBeUndefined();
   });
 
   it("A14: strips cloud, container, registry and URL-embedded credentials; points login files at empty ones; ssh has no agent or keys", () => {
@@ -205,7 +205,7 @@ describe("checks never see credentials (§3.7)", () => {
         GIT_CONFIG_GLOBAL: "/h/.gitconfig",
         OPENAI_API_KEY: "sk",
         ANTHROPIC_AUTH_TOKEN: "t",
-        CAVEMAN_GATEWAY_KEY: "k",
+        FERRYMAN_GATEWAY_KEY: "k",
         AWS_PROFILE: "prod",
         DATABASE_URL: "postgres://app:hunter2@db:5432/app",
       },
@@ -213,7 +213,7 @@ describe("checks never see credentials (§3.7)", () => {
     );
     expect(env).toMatchObject({ PATH: "/bin", HOME: "/h", SSH_AUTH_SOCK: "/s", GH_TOKEN: "g", GITHUB_TOKEN: "g", GIT_SSH_COMMAND: "ssh -i ~/.ssh/deploy", GIT_CONFIG_GLOBAL: "/h/.gitconfig", GIT_TERMINAL_PROMPT: "0" });
     expect(env).toMatchObject({ AWS_SHARED_CREDENTIALS_FILE: path.join("/tmp/scratch", "aws-credentials"), KUBECONFIG: path.join("/tmp/scratch", "kubeconfig") });
-    for (const name of ["OPENAI_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CAVEMAN_GATEWAY_KEY", "AWS_PROFILE", "DATABASE_URL", "GH_CONFIG_DIR", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_COUNT"]) expect(env[name]).toBeUndefined();
+    for (const name of ["OPENAI_API_KEY", "ANTHROPIC_AUTH_TOKEN", "FERRYMAN_GATEWAY_KEY", "AWS_PROFILE", "DATABASE_URL", "GH_CONFIG_DIR", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_COUNT"]) expect(env[name]).toBeUndefined();
   });
 });
 
@@ -265,24 +265,24 @@ describe("the run wallet (§9)", () => {
 });
 
 describe("outputs (§7)", () => {
-  it("refuses any branch but caveman/* and any diff touching workflows, .caveman or computer.toml", () => {
-    expect(branchAllowed("caveman/issue-to-pr/acme-api-1")).toBe(true);
+  it("refuses any branch but ferryman/* and any diff touching workflows, .ferryman or computer.toml", () => {
+    expect(branchAllowed("ferryman/issue-to-pr/acme-api-1")).toBe(true);
     expect(branchAllowed("main")).toBe(false);
-    expect(branchAllowed("caveman/../main")).toBe(false);
-    expect(forbiddenPaths(["src/a.ts", ".github/workflows/ci.yml", ".caveman/automations/x.yaml", "computer.toml", "infra/computer.toml", ".github/CODEOWNERS"])).toEqual([
+    expect(branchAllowed("ferryman/../main")).toBe(false);
+    expect(forbiddenPaths(["src/a.ts", ".github/workflows/ci.yml", ".ferryman/automations/x.yaml", "computer.toml", "infra/computer.toml", ".github/CODEOWNERS"])).toEqual([
       ".github/workflows/ci.yml",
-      ".caveman/automations/x.yaml",
+      ".ferryman/automations/x.yaml",
       "computer.toml",
       "infra/computer.toml",
     ]);
     // A4: compared without case, as a case-insensitive disk or host would.
-    expect(forbiddenPaths([".GitHub/Workflows/x.yml", ".Caveman/agents/a.md", "Infra/Computer.TOML"])).toHaveLength(3);
+    expect(forbiddenPaths([".GitHub/Workflows/x.yml", ".Ferryman/agents/a.md", "Infra/Computer.TOML"])).toHaveLength(3);
   });
 
   it("A4: refuses a diff list it could not read whole (fails closed), and lists with -z --no-renames from the project's checkout", async () => {
     const seen: string[][] = [];
     const truncating: Git = (_cwd, args) => Effect.sync(() => (seen.push([...args]), args[0] === "diff" ? { code: 0, stdout: "aaa\0bbb\0", stderr: "", truncated: true } : { code: 0, stdout: "git@github.com:acme/api.git", stderr: "" }));
-    const plan = planPullRequest(truncating, { root: "/r", subject: "github:acme/api#1", branch: "caveman/x/acme-api-1", base: "b0", baseBranch: "main", sha: "c1", title: "t", body: () => "b", draft: false });
+    const plan = planPullRequest(truncating, { root: "/r", subject: "github:acme/api#1", branch: "ferryman/x/acme-api-1", base: "b0", baseBranch: "main", sha: "c1", title: "t", body: () => "b", draft: false });
     const failed = await Effect.runPromise(Effect.flip(plan));
     expect(failed.message).toBe("The change lists more files than the runtime can check, so it was not pushed.");
     expect(seen[0]).toEqual(["diff", "-z", "--no-renames", "--name-only", "b0", "c1"]);
@@ -292,9 +292,9 @@ describe("outputs (§7)", () => {
     const seen: string[] = [];
     const recording: Git = (cwd, args) => Effect.sync(() => (seen.push(`${cwd} ${args.join(" ")}`), { code: 0, stdout: "", stderr: "" }));
     const gh: GitHubRest = { request: (method) => Effect.succeed(method === "GET" ? [] : { number: 5, html_url: "pr5" }) };
-    const plan = { owner: "acme", repo: "api", branch: "caveman/x/acme-api-1", base: "main", sha: "c0ffee", title: "t", body: "b", draft: false, files: ["a"], diff: "" };
+    const plan = { owner: "acme", repo: "api", branch: "ferryman/x/acme-api-1", base: "main", sha: "c0ffee", title: "t", body: "b", draft: false, files: ["a"], diff: "" };
     await Effect.runPromise(applyPullRequest(gh, recording, "/root", plan));
-    expect(seen).toEqual(["/root push --force-with-lease origin c0ffee:refs/heads/caveman/x/acme-api-1"]);
+    expect(seen).toEqual(["/root push --force-with-lease origin c0ffee:refs/heads/ferryman/x/acme-api-1"]);
   });
 
   it("names test files, entry points and the files a command runs (rule 5)", () => {
@@ -341,7 +341,7 @@ describe("outputs (§7)", () => {
       request: (method, route) =>
         Effect.sync(() => {
           calls.push(`${method} ${route}`);
-          if (route === "/user") return { login: "caveman-bot" };
+          if (route === "/user") return { login: "ferryman-bot" };
           if (method === "GET") return [{ id: 999, user: { login: "outsider" }, body: "lol <!-- caveman:automation=triage subject=github:acme/api#7 -->", html_url: "u" }];
           return { id: 1000, html_url: "mine" };
         }),
@@ -464,13 +464,13 @@ describe("the model an attempt starts on", () => {
   const engineWith = (slugs: string[], fallback = "auto", autoRefused?: string) =>
     makeThreadEngine({
       launcher: Effect.succeed({
-        defaultEngine: Effect.succeed("caveman"),
+        defaultEngine: Effect.succeed("ferryman"),
         launch: (_engine, model) =>
           autoRefused !== undefined && model === "auto"
             ? Effect.fail({ message: autoRefused })
-            : Effect.succeed({ modelSelection: { instanceId: "caveman", model: model ?? fallback } as never, runtimeMode: "full-access" as const }),
+            : Effect.succeed({ modelSelection: { instanceId: "ferryman", model: model ?? fallback } as never, runtimeMode: "full-access" as const }),
       }),
-      providers: Effect.succeed([{ instanceId: "caveman", models: slugs.map((slug) => ({ slug })) }] as never),
+      providers: Effect.succeed([{ instanceId: "ferryman", models: slugs.map((slug) => ({ slug })) }] as never),
       threadLaunch: undefined as never,
       threads: undefined as never,
       sql: undefined as never,
@@ -481,22 +481,22 @@ describe("the model an attempt starts on", () => {
 
   it("resolves a class on the engine's models, anchored on its own family even when the default is Auto", async () => {
     const engine = engineWith(["auto", "anthropic/claude-opus-5-5", "anthropic/claude-sonnet-5-5", "anthropic/claude-haiku-5-5"]);
-    expect(await select(engine, "fast")).toEqual(["caveman", { asked: "fast", resolved: "anthropic/claude-haiku-5-5", via: "class" }]);
-    expect(await select(engine, "frontier", true)).toEqual(["caveman", { asked: "frontier", resolved: "anthropic/claude-opus-5-5", via: "escalate" }]);
-    expect(await select(engine, "openai/gpt-6-luna")).toEqual(["caveman", { asked: "openai/gpt-6-luna", resolved: "openai/gpt-6-luna", via: "pin" }]);
+    expect(await select(engine, "fast")).toEqual(["ferryman", { asked: "fast", resolved: "anthropic/claude-haiku-5-5", via: "class" }]);
+    expect(await select(engine, "frontier", true)).toEqual(["ferryman", { asked: "frontier", resolved: "anthropic/claude-opus-5-5", via: "escalate" }]);
+    expect(await select(engine, "openai/gpt-6-luna")).toEqual(["ferryman", { asked: "openai/gpt-6-luna", resolved: "openai/gpt-6-luna", via: "pin" }]);
   });
 
-  it("B14: `auto` asks for Caveman Auto (the engine's Auto); no model is the new-chat default; the record says which", async () => {
+  it("B14: `auto` asks for Ferryman Auto (the engine's Auto); no model is the new-chat default; the record says which", async () => {
     const engine = engineWith(["anthropic/claude-sonnet-5-5"], "anthropic/claude-sonnet-5-5");
-    expect(await select(engine, "auto")).toEqual(["caveman", { asked: "auto", resolved: "auto", via: "auto" }]);
-    expect(await select(engine, "default")).toEqual(["caveman", { asked: "default", resolved: "anthropic/claude-sonnet-5-5", via: "default" }]);
-    const noAuto = engineWith(["anthropic/claude-sonnet-5-5"], "anthropic/claude-sonnet-5-5", "Auto needs Caveman credits.");
-    expect(await select(noAuto, "auto")).toEqual(["caveman", { asked: "auto", resolved: "anthropic/claude-sonnet-5-5", via: "Auto can't run here (Auto needs Caveman credits.); the new-chat default" }]);
+    expect(await select(engine, "auto")).toEqual(["ferryman", { asked: "auto", resolved: "auto", via: "auto" }]);
+    expect(await select(engine, "default")).toEqual(["ferryman", { asked: "default", resolved: "anthropic/claude-sonnet-5-5", via: "default" }]);
+    const noAuto = engineWith(["anthropic/claude-sonnet-5-5"], "anthropic/claude-sonnet-5-5", "Auto needs Ferryman credits.");
+    expect(await select(noAuto, "auto")).toEqual(["ferryman", { asked: "auto", resolved: "anthropic/claude-sonnet-5-5", via: "Auto can't run here (Auto needs Ferryman credits.); the new-chat default" }]);
   });
 
   it("falls back to the engine's model when no class matches, and says so", async () => {
     const engine = engineWith(["deepseek/deepseek-v4.1-flash"], "deepseek/deepseek-v4.1-flash");
-    expect(await select(engine, "fast")).toEqual(["caveman", { asked: "fast", resolved: "deepseek/deepseek-v4.1-flash", via: "no fast model on caveman; the engine's model" }]);
+    expect(await select(engine, "fast")).toEqual(["ferryman", { asked: "fast", resolved: "deepseek/deepseek-v4.1-flash", via: "no fast model on ferryman; the engine's model" }]);
   });
 });
 
@@ -506,7 +506,7 @@ describe("an attempt that ends leaves nothing behind (A5)", () => {
     const released: string[] = [];
     const engine = makeThreadEngine({
       launcher: Effect.succeed({
-        defaultEngine: Effect.succeed("caveman"),
+        defaultEngine: Effect.succeed("ferryman"),
         launch: () => Effect.die("unused"),
         release: (threadId: string) => Effect.sync(() => void released.push(threadId)),
       }),

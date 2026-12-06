@@ -21,7 +21,7 @@ import * as Schema from "effect/Schema";
 import { satisfiesSemverRange } from "@ferryman/shared/semver";
 import {
   applyProviderCompatibility,
-  CAVEMAN_CODE_VERSION,
+  FERRYMAN_CODE_VERSION,
   ProviderCompatibilityPolicy,
   resolveProviderCompatibility,
 } from "./providerCompatibility.ts";
@@ -34,7 +34,7 @@ const decodeCompatibilityPolicies = Schema.decodeUnknownSync(
 const driver = ProviderDriverKind.make("codex");
 const policy: ProviderCompatibilityPolicy = {
   driver,
-  cavemanCodeRange: ">=0.0.0 <0.1.0",
+  ferrymanCodeRange: ">=0.0.0 <0.1.0",
   recommendedVersion: "2.0.0",
   recommendedRange: ">=2.0.0 <3.0.0",
   ranges: [
@@ -119,9 +119,9 @@ describe("provider compatibility", () => {
     for (const builtIn of BUILT_IN_DRIVERS) {
       // Registry entries are arbitrary external ACP agents, not one versioned harness.
       if (builtIn.driverKind === "acpRegistry") continue;
-      // The Caveman engine runs in process from a vendored build that ships with
+      // The Ferryman engine runs in process from a vendored build that ships with
       // the app, so there is no installed harness version to check.
-      if (builtIn.driverKind === "caveman") continue;
+      if (builtIn.driverKind === "ferryman") continue;
       assert.isDefined(
         resolveProviderCompatibility(
           ModelManifest.BUNDLED_MODEL_MANIFEST.compatibility,
@@ -133,7 +133,7 @@ describe("provider compatibility", () => {
     }
   });
 
-  it("ships Caveman Code's own policies, for the engines it runs, keyed on this build", () => {
+  it("ships Ferryman Code's own policies, for the engines it runs, keyed on this build", () => {
     const bundled = ModelManifest.BUNDLED_MODEL_MANIFEST;
     assert.deepStrictEqual(
       bundled.compatibility?.map((entry) => entry.driver),
@@ -142,7 +142,7 @@ describe("provider compatibility", () => {
     assert.deepStrictEqual(Object.keys(bundled.currentModels), ["codex", "claudeAgent"]);
     assert.deepStrictEqual(Object.keys(bundled.providers ?? {}), ["codex", "claudeAgent"]);
     for (const entry of bundled.compatibility ?? []) {
-      assert.isTrue(satisfiesSemverRange(CAVEMAN_CODE_VERSION, entry.cavemanCodeRange));
+      assert.isTrue(satisfiesSemverRange(FERRYMAN_CODE_VERSION, entry.ferrymanCodeRange));
     }
     const status = (kind: string, version: string) =>
       resolveProviderCompatibility(bundled.compatibility, ProviderDriverKind.make(kind), version)
@@ -166,7 +166,7 @@ describe("provider compatibility", () => {
     assert.strictEqual(status("antigravity", "agy_acp_server_1.1.1"), "supported");
     // A policy for a later release does not apply to this build.
     assert.isUndefined(
-      resolveProviderCompatibility([{ ...policy, cavemanCodeRange: ">=99.0.0" }], driver, "2.0.0"),
+      resolveProviderCompatibility([{ ...policy, ferrymanCodeRange: ">=99.0.0" }], driver, "2.0.0"),
     );
   });
 
@@ -220,7 +220,7 @@ describe("provider compatibility", () => {
     assert.strictEqual(supported.status, "error");
     assert.strictEqual(supported.message, "Authentication failed");
     assert.strictEqual(
-      applyProviderCompatibility(supported, [{ ...policy, cavemanCodeRange: ">=9.0.0" }], [policy])
+      applyProviderCompatibility(supported, [{ ...policy, ferrymanCodeRange: ">=9.0.0" }], [policy])
         .compatibilityAdvisory?.status,
       "broken",
     );
@@ -242,7 +242,7 @@ describe("provider compatibility", () => {
     assert.doesNotThrow(() => decode(policy));
     const prefixed = decode({
       ...policy,
-      cavemanCodeRange: ">=v0.0.0 <v0.1",
+      ferrymanCodeRange: ">=v0.0.0 <v0.1",
       recommendedRange: "^v2",
       ranges: [{ range: ">=v2.0 <v3", status: "supported" }],
     });
@@ -255,7 +255,7 @@ describe("provider compatibility", () => {
       "unknown",
     );
     for (const invalid of [
-      { ...policy, cavemanCodeRange: "*" },
+      { ...policy, ferrymanCodeRange: "*" },
       { ...policy, recommendedVersion: "3.0.0" },
       { ...policy, ranges: [{ range: ">=2.0.0 garbage", status: "supported" }] },
       { ...policy, recommendedVersion: "2.0.0; echo unsafe" },

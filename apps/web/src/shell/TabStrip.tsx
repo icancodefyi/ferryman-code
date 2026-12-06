@@ -113,7 +113,7 @@ export function TabStrip() {
   route.current = location.pathname;
   useEffect(
     () =>
-      window.cavemanDesktop?.onCloseRequest?.(() => {
+      window.ferrymanDesktop?.onCloseRequest?.(() => {
         if (/^\/settings(\/|$)/.test(route.current)) {
           goRef.current(windowTabs.frontPath());
           return true;
@@ -461,6 +461,6 @@ function usePage(path: string | null): { label: string; icon: PixelIconName } {
     case "cloud":
       return { label: "Starting on Cloud", icon: "computer-cloud" };
     default:
-      return { label: "Caveman", icon: "new" };
+      return { label: "Ferryman Code", icon: "new" };
   }
 }

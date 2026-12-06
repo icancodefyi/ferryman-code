@@ -87,7 +87,7 @@ test("no Mac signed in: the page says where the Chief is and offers the Mac app,
   const page = await chiefOnCloud({ kind: "none" });
   expect(page.said()).toContain("Your Chief is on your Mac");
   expect(page.said()).toContain(
-    "Get Relay for Mac, then sign in with this account and turn on sync.",
+    "Get Ferryman for Mac, then sign in with this account and turn on sync.",
   );
   expect(page.button("Download for Mac")?.getAttribute("href")).toBe(DOWNLOAD_URL);
   expect(page.said()).not.toContain("Talk to it on");
@@ -111,7 +111,7 @@ test("a Mac that is asking, asleep or refusing says what to do there, with nothi
   expect(waiting.button("Connect to Studio")).toBeUndefined();
   const asleep = await chiefOnCloud({ kind: "asleep", name: "Studio" });
   expect(asleep.said()).toContain(
-    "Studio isn't on line. Open Relay there and keep sync on.",
+    "Studio isn't on line. Open Ferryman there and keep sync on.",
   );
   expect(asleep.said()).not.toContain("Talk to it on");
 });

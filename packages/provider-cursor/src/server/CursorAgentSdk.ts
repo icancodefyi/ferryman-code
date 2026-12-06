@@ -352,7 +352,7 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
   protocolLoggerFor: (input: CursorAgentSdkOpenInput) => CursorAgentSdkProtocolLogger | undefined,
 ) {
   // Reached through the service at each use: its getters load the SDK (sdk.ts), and destructuring them here loaded it
-  // whenever the runtime built this runner at start, about 1.4 s of a Cloud computer's wake under gVisor (Caveman Cloud the spec
+  // whenever the runtime built this runner at start, about 1.4 s of a Cloud computer's wake under gVisor (Ferryman Cloud the spec
   // addendum 2026-10-24) for a runtime that may run no Cursor chat at all.
   const sdk = yield* CursorSdk.CursorSdk;
 

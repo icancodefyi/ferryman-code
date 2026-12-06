@@ -19,7 +19,7 @@ const cases = [
 ];
 let comparisons = 0;
 for (const [name, text] of cases) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-codex-config-oracle-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-codex-config-oracle-"));
   try {
     fs.writeFileSync(path.join(home, "config.toml"), text);
     const env = { ...process.env, HOME: home, CODEX_HOME: home };
@@ -52,7 +52,7 @@ for (const [name, text] of cases) {
 }
 // Codex accepts cwd; the importer must refuse that unsupported path contract
 // rather than silently importing a different executable invocation.
-const home = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-codex-config-oracle-"));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-codex-config-oracle-"));
 try {
   const env = { ...process.env, HOME: home, CODEX_HOME: home };
   delete env.OPENAI_API_KEY;

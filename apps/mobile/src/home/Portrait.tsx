@@ -19,7 +19,7 @@ const CROPS = {
 // The plate takes a little of each character's own colour, dark on the deck and pale on light, so faces in a row
 // stay told apart without a chip of colour that could read as a state.
 const PLATES: Partial<Record<CastCharacter, readonly [string, string]>> = {
-  caveman: ["#33281f", "#efe4d6"],
+  ferryman: ["#33281f", "#efe4d6"],
   cavewoman: ["#35231d", "#f1e2da"],
   elder: ["#252a34", "#e2e7ee"],
   kid: ["#2f2a1e", "#efe9d5"],

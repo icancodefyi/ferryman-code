@@ -1,4 +1,4 @@
-// Recommended: the head of the Caveman marketplace as a row of large cards above its tiles (GitHub Copilot's
+// Recommended: the head of the Ferryman marketplace as a row of large cards above its tiles (GitHub Copilot's
 // Editor's picks). Each card is a raised tile (styles.css `.pick-card`): an ASCII dither in the plugin's brand colour
 // around its logo (dither.ts), its name over two lines on what it does, and the Install key with its category beside it.
 // Three across, scrolled a page at a time by the arrows; the picks keep their place when one is installed.

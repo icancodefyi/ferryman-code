@@ -10,8 +10,8 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { CAVEMAN_PROVIDER, CavemanAdapterV2Driver, makeCavemanAdapterV2 } from "@ferryman/provider-caveman/server";
-import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@ferryman/provider-caveman/testing";
+import { FERRYMAN_PROVIDER, FerrymanAdapterV2Driver, makeFerrymanAdapterV2 } from "@ferryman/provider-ferryman/server";
+import { createAssistantMessageEventStream, fauxModel, type AssistantMessage, type ModelContext as PiContext } from "@ferryman/provider-ferryman/testing";
 import { connect } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -27,7 +27,7 @@ const WEB = path.resolve(import.meta.dirname, "../../../../apps/web");
 interface Turn { text?: string; tools?: ReadonlyArray<{ name: string; args: unknown }>; wait?: Promise<void> }
 const chiefTurns: Array<Turn | ((c: PiContext) => Turn)> = [];
 let chatTurn: (c: PiContext) => Turn = () => ({ text: "Done." });
-const isChief = (c: PiContext) => JSON.stringify(c).includes("You are a Chief in Caveman Code");
+const isChief = (c: PiContext) => JSON.stringify(c).includes("You are a Chief in Ferryman Code");
 let serial = 0;
 const streamFn = ((model: { api: string; provider: string; id: string }, context: PiContext, options?: { signal?: AbortSignal }) => {
   const s = isChief(context) ? (chiefTurns.shift() ?? { text: "Noted." }) : chatTurn(context);
@@ -56,8 +56,8 @@ test.skipIf(!CHROME)("a note queued while the Chief and a chat work shows in the
   const root = tempRoot("chief-live-");
   const config = await makeConfig();
   const host = Layer.succeedContext(await Effect.runPromise(Effect.scoped(Layer.build(TestProviderHost.layer({ attachmentsDir: config.attachmentsDir, resolveAttachmentPath: (a) => resolveAttachmentPath({ attachmentsDir: config.attachmentsDir, attachment: a }) }).pipe(Layer.provide(NodeServices.layer))))));
-  const scripted: typeof CavemanAdapterV2Driver = { ...CavemanAdapterV2Driver, create: (input) => makeCavemanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie) };
-  const registry = ProviderAdapterRegistry.layerFromDrivers({ drivers: [scripted], configMap: { [ProviderInstanceId.make("caveman")]: { driver: CAVEMAN_PROVIDER, config: { optimization: "off" } } } }).pipe(Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)), Layer.orDie);
+  const scripted: typeof FerrymanAdapterV2Driver = { ...FerrymanAdapterV2Driver, create: (input) => makeFerrymanAdapterV2({ instanceId: input.instanceId, settings: { ...input.config, enabled: input.enabled }, engine: { streamFn, model: fauxModel({ priced: true }) } }).pipe(Effect.orDie) };
+  const registry = ProviderAdapterRegistry.layerFromDrivers({ drivers: [scripted], configMap: { [ProviderInstanceId.make("ferryman")]: { driver: FERRYMAN_PROVIDER, config: { optimization: "off" } } } }).pipe(Layer.provide(Layer.mergeAll(host, IdAllocator.layer, NodeServices.layer)), Layer.orDie);
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide: host, registry, recoverOnStartup: true });
   const client = connect(runtime.url, runtime.token());
   // Everything started from here is stopped however the test ends (a setup call refused, Chrome failing to launch).
@@ -66,8 +66,8 @@ test.skipIf(!CHROME)("a note queued while the Chief and a chat work shows in the
   try {
     let n = 0;
     const rid = () => `live-${++n}`;
-    await client.call("engine.account.add", { request_id: rid(), engine: "caveman", provider: "anthropic", key: ("sk-" + "ant-live-test-0123456789abcdef") });
-    await client.call("settings.set", { request_id: rid(), settings: { default_engine: "caveman", engines: { caveman: { model: "anthropic/claude-haiku-4-5" } } } });
+    await client.call("engine.account.add", { request_id: rid(), engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-live-test-0123456789abcdef") });
+    await client.call("settings.set", { request_id: rid(), settings: { default_engine: "ferryman", engines: { ferryman: { model: "anthropic/claude-haiku-4-5" } } } });
     const app = await client.call("project.create", { request_id: rid(), path: makeRepo(root, { "README.md": "app\n" }), name: "app" });
     await client.call("chief.get", {});
     const items = async () => (await client.call("chief.items.list", {})).items;

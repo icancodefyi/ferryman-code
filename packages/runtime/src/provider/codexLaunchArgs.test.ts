@@ -10,22 +10,22 @@ import {
 } from "./codexLaunchArgs.ts";
 
 describe("resolveCodexLaunchArgs", () => {
-  it("uses CAVEMAN_CODE_CODEX_LAUNCH_ARGS before configured settings", () => {
+  it("uses FERRYMAN_CODE_CODEX_LAUNCH_ARGS before configured settings", () => {
     NodeAssert.equal(
-      resolveCodexLaunchArgs(" --strict-config ", { CAVEMAN_CODE_CODEX_LAUNCH_ARGS: "--enable foo" }),
+      resolveCodexLaunchArgs(" --strict-config ", { FERRYMAN_CODE_CODEX_LAUNCH_ARGS: "--enable foo" }),
       "--enable foo",
     );
   });
 
-  it("uses configured settings when CAVEMAN_CODE_CODEX_LAUNCH_ARGS is empty", () => {
+  it("uses configured settings when FERRYMAN_CODE_CODEX_LAUNCH_ARGS is empty", () => {
     NodeAssert.equal(
-      resolveCodexLaunchArgs(" --strict-config ", { CAVEMAN_CODE_CODEX_LAUNCH_ARGS: "   " }),
+      resolveCodexLaunchArgs(" --strict-config ", { FERRYMAN_CODE_CODEX_LAUNCH_ARGS: "   " }),
       "--strict-config",
     );
   });
 
   it("ignores whitespace-only environment values", () => {
-    NodeAssert.equal(resolveCodexLaunchArgs("", { CAVEMAN_CODE_CODEX_LAUNCH_ARGS: "   " }), "");
+    NodeAssert.equal(resolveCodexLaunchArgs("", { FERRYMAN_CODE_CODEX_LAUNCH_ARGS: "   " }), "");
   });
 });
 

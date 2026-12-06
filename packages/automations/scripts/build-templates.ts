@@ -14,7 +14,7 @@ export const buildTemplatesModule = (): string => {
     .map((id) => {
       const dir = new URL(`${id}/`, root);
       const meta = JSON.parse(readFileSync(new URL("template.json", dir), "utf8")) as { title: string; category: string; summary: string; scope: "me" | "project" };
-      const automationDir = meta.scope === "me" ? ".caveman/local/automations" : ".caveman/automations";
+      const automationDir = meta.scope === "me" ? ".ferryman/local/automations" : ".ferryman/automations";
       let agents: string[] = [];
       try {
         agents = readdirSync(new URL("agents/", dir)).filter((name) => name.endsWith(".md")).sort();
@@ -23,7 +23,7 @@ export const buildTemplatesModule = (): string => {
       }
       const files = [
         { path: `${automationDir}/${id}.yaml`, text: readFileSync(new URL("automation.yaml", dir), "utf8") },
-        ...agents.map((name) => ({ path: `.caveman/agents/${name}`, text: readFileSync(new URL(`agents/${name}`, dir), "utf8") })),
+        ...agents.map((name) => ({ path: `.ferryman/agents/${name}`, text: readFileSync(new URL(`agents/${name}`, dir), "utf8") })),
       ];
       return { id, title: meta.title, category: meta.category, summary: meta.summary, scope: meta.scope, files };
     });

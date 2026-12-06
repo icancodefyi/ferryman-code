@@ -153,22 +153,22 @@ test("effort steps one level from the keyboard and wraps at either end", () => {
   expect(stepEffort(levels, "medium", -1)).toBe("low");
 });
 
-test("each Caveman model names the key it runs on; a harness's models stay as they are", () => {
-  const caveman = {
-    id: "caveman",
+test("each Ferryman model names the key it runs on; a harness's models stay as they are", () => {
+  const ferryman = {
+    id: "ferryman",
     models: [{ id: "openai/gpt-6-luna" }, { id: "openai~2/gpt-6-luna" }, { id: "anthropic/claude-sonnet-5-5" }, { id: "auto" }],
     auth: { accounts: [{ id: "caveman:openai", label: "OpenAI personal" }, { id: "caveman:openai~2", label: "OpenAI work" }] },
   };
   const claude = { id: "claude-agent", models: [{ id: "claude-opus-5-5" }], auth: { accounts: [{ id: "a1", label: "Work" }] } };
-  const [own, harness] = withModelSources([caveman, claude]);
+  const [own, harness] = withModelSources([ferryman, claude]);
   // A key with no account of its own is named for its provider; Auto runs on none.
   expect(own!.models.map((m) => (m as { source?: { label: string } }).source?.label)).toEqual(["OpenAI personal", "OpenAI work", "Anthropic", undefined]);
   expect(harness).toBe(claude);
 });
 
-test("Caveman stays first; its models sit under their keys, and a search names the harness too", () => {
-  const caveman = {
-    id: "caveman", label: "Caveman",
+test("Ferryman stays first; its models sit under their keys, and a search names the harness too", () => {
+  const ferryman = {
+    id: "ferryman", label: "Ferryman",
     models: ["openai/gpt-6-luna", "openai~2/gpt-6-luna", "anthropic/claude-sonnet-5-5"].map((id) => ({ id, label: id.split("/")[1]!, efforts: [] })),
     auth: { state: "api_key", accounts: [
       { id: "caveman:openai", provider: "openai", label: "OpenAI personal", tag: "PER" },
@@ -177,8 +177,8 @@ test("Caveman stays first; its models sit under their keys, and a search names t
     ] },
   } as unknown as EngineDescriptor;
   const codex = { id: "codex", label: "Codex", models: [{ id: "gpt-6-luna", label: "GPT-6 Luna", efforts: [] }], auth: { accounts: [] } } as unknown as EngineDescriptor;
-  const [own] = chatPickerEngines([codex, caveman]);
-  expect(own!.id).toBe("caveman");
+  const [own] = chatPickerEngines([codex, ferryman]);
+  expect(own!.id).toBe("ferryman");
   const all = () => true;
   expect(pickerGroups([own!], all).map((g) => [g.title, g.entries.map((e) => e.model.id)])).toEqual([
     ["OpenAI personal", ["openai/gpt-6-luna"]],
@@ -187,23 +187,23 @@ test("Caveman stays first; its models sit under their keys, and a search names t
   ]);
   const luna = (e: Parameters<typeof matchesQuery>[0]) => matchesQuery(e, "luna work");
   expect(pickerGroups([own!], luna, true).map((g) => [g.title, g.entries.map((e) => modelKey({ engine: e.engine.id, model: e.model.id }))])).toEqual([
-    ["Caveman · OpenAI work", ["caveman/openai~2/gpt-6-luna"]],
+    ["Ferryman · OpenAI work", ["ferryman/openai~2/gpt-6-luna"]],
   ]);
   // A harness's own models sit under its name.
   expect(pickerGroups([codex as unknown as PickerEngine], all, true).map((g) => g.title)).toEqual(["Codex"]);
 });
 
-test("Home lists Caveman's own models, favorites and each other harness's first two, in the person's order behind the default", () => {
+test("Home lists Ferryman's own models, favorites and each other harness's first two, in the person's order behind the default", () => {
   const m = (id: string, legacy?: boolean) => ({ id, label: id, efforts: [], ...(legacy ? { legacy } : {}) });
-  const caveman = { id: "caveman", label: "Caveman", models: [m("auto"), m("caveman/anthropic/claude-opus-5-5"), m("caveman/deepseek/deepseek-v4", true), m("anthropic/claude-sonnet-5-5")] };
+  const ferryman = { id: "ferryman", label: "Ferryman", models: [m("auto"), m("ferryman/anthropic/claude-opus-5-5"), m("ferryman/deepseek/deepseek-v4", true), m("anthropic/claude-sonnet-5-5")] };
   const claude = { id: "claude-agent", label: "Claude Agent", models: [m("claude-fable-5-1"), m("claude-opus-5-5"), m("claude-sonnet-5-5")] };
   const codex = { id: "codex", label: "Codex", models: [m("gpt-6.1-sol")] };
-  const engines: PickerEngine[] = [caveman, claude, codex];
+  const engines: PickerEngine[] = [ferryman, claude, codex];
   const key = (e: { engine: PickerEngine; model: { id: string } }) => modelKey({ engine: e.engine.id, model: e.model.id });
-  // Caveman's own first (Auto and what credits serve; never a person's own key, never an older model), then the rest.
+  // Ferryman's own first (Auto and what credits serve; never a person's own key, never an older model), then the rest.
   expect(homeModels(engines, []).map(key)).toEqual([
-    "caveman/auto",
-    "caveman/caveman/anthropic/claude-opus-5-5",
+    "ferryman/auto",
+    "ferryman/ferryman/anthropic/claude-opus-5-5",
     "claude-agent/claude-fable-5-1",
     "claude-agent/claude-opus-5-5",
     "codex/gpt-6.1-sol",
@@ -216,16 +216,16 @@ test("Home lists Caveman's own models, favorites and each other harness's first 
   expect(homeModels(engines, [], order).map(key)).toEqual([
     "claude-agent/claude-opus-5-5",
     "codex/gpt-6.1-sol",
-    "caveman/auto",
-    "caveman/caveman/anthropic/claude-opus-5-5",
+    "ferryman/auto",
+    "ferryman/ferryman/anthropic/claude-opus-5-5",
     "claude-agent/claude-fable-5-1",
   ]);
   expect(homeModels(engines, [], order, { engine: "claude-agent", model: "claude-fable-5-1" }).map(key)).toEqual([
     "claude-agent/claude-fable-5-1",
     "claude-agent/claude-opus-5-5",
     "codex/gpt-6.1-sol",
-    "caveman/auto",
-    "caveman/caveman/anthropic/claude-opus-5-5",
+    "ferryman/auto",
+    "ferryman/ferryman/anthropic/claude-opus-5-5",
   ]);
   // A default Home would not list still leads it.
   expect(homeModels(engines, [], [], { engine: "claude-agent", model: "claude-sonnet-5-5" }).map(key)[0]).toBe("claude-agent/claude-sonnet-5-5");
@@ -322,14 +322,14 @@ test("two Claude logins and two ChatGPT logins are four picker sections, each un
   expect(chatPickerEngines([both]).map((e) => e.id)).toEqual(["claude-agent#claudeAgent:default", "claude-agent#claudeAgent-account-9"]);
   expect(chatPickerSection([both], both, "connection:c1")).toBe("claude-agent#claudeAgent:default");
   expect(chatPickerSection([both], both, "claudeAgent-account-9")).toBe("claude-agent#claudeAgent-account-9");
-  // The Caveman engine with two keys is one section in the picker, so a chat on it shows its model, not "Choose a model".
-  const caveman = { id: "caveman", label: "Caveman", models: [{ id: "custom-a/m", label: "m", efforts: [] }], auth: { state: "signed_in", accounts: [{ id: "caveman:custom-a", label: "A", kind: "key", active: true }, { id: "caveman:caveman", label: "Credits", kind: "key", active: false }] } } as unknown as (typeof list)[number];
-  expect(chatPickerEngines([caveman]).map((e) => e.id)).toEqual(["caveman"]);
-  expect(chatPickerSection([caveman], caveman, undefined)).toBe("caveman");
+  // The Ferryman engine with two keys is one section in the picker, so a chat on it shows its model, not "Choose a model".
+  const ferryman = { id: "ferryman", label: "Ferryman", models: [{ id: "custom-a/m", label: "m", efforts: [] }], auth: { state: "signed_in", accounts: [{ id: "caveman:custom-a", label: "A", kind: "key", active: true }, { id: "caveman:ferryman", label: "Credits", kind: "key", active: false }] } } as unknown as (typeof list)[number];
+  expect(chatPickerEngines([ferryman]).map((e) => e.id)).toEqual(["ferryman"]);
+  expect(chatPickerSection([ferryman], ferryman, undefined)).toBe("ferryman");
   // Every harness and login is an in-place choice: none of the rows sends the person to New chat.
-  const inClaude = chatPickerEngines([caveman, ...list]);
+  const inClaude = chatPickerEngines([ferryman, ...list]);
   expect(inClaude.map((e) => [e.id, e.models[0]!.description ?? null, e.hint !== undefined])).toEqual([
-    ["caveman", null, false],
+    ["ferryman", null, false],
     ["claude-agent#claudeAgent:default", null, false],
     ["claude-agent#claudeAgent-account-1a2b3c4d", null, false],
     ["codex#codex-account-chatgpt", null, false],

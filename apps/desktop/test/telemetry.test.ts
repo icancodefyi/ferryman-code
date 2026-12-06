@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cloudTelemetryUrl, crashReason, envOff, runtimeConfigApi, Telemetry, TELEMETRY_URL, token, type AskTurns } from "../src/telemetry.ts";
 
 const setup = (env = {}) => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
   const sent: Array<Record<string, unknown>> = [];
   const posts: number[] = [];
   const make = () =>
@@ -127,7 +127,7 @@ describe("desktop telemetry", () => {
     expect(sent).toHaveLength(20);
   });
 
-  it("sends nothing when off, forgets the id on off, and honours DO_NOT_TRACK and CAVEMAN_TELEMETRY", () => {
+  it("sends nothing when off, forgets the id on off, and honours DO_NOT_TRACK and FERRYMAN_TELEMETRY", () => {
     const { file, sent, make } = setup();
     const t = disclosed(make(), sent);
     t.setEnabled(false);
@@ -143,13 +143,13 @@ describe("desktop telemetry", () => {
     disclosed(dnt.make(), dnt.sent).crash("main_exception", "Error");
     expect(dnt.sent).toHaveLength(0);
     expect(dnt.make().choice).toEqual({ enabled: true, envOff: true, dryRun: false, turnsDisclosed: false, reportsDisclosed: false });
-    const devFile = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+    const devFile = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
     const dry: unknown[] = [];
     const dev = new Telemetry({ file: devFile, version: "0.0.0", env: {}, dryRun: true, send: async (_u, body) => void dry.push(body) });
     dev.step("welcome_shown");
     dev.step("first_launch");
     expect([dry.length, dev.choice.dryRun]).toEqual([0, true]);
-    expect([envOff({ CAVEMAN_TELEMETRY: "0" }), envOff({ CAVEMAN_TELEMETRY: "on" }), envOff({ DO_NOT_TRACK: "0" }), envOff({})]).toEqual([true, false, false, false]);
+    expect([envOff({ FERRYMAN_TELEMETRY: "0" }), envOff({ FERRYMAN_TELEMETRY: "on" }), envOff({ DO_NOT_TRACK: "0" }), envOff({})]).toEqual([true, false, false, false]);
     expect([token("0.1.0"), token(""), token(42)]).toEqual(["0.1.0", "other", "other"]);
     expect(["SIGSEGV", "crashed", "exit_0", "exit_255", "exit_256", "exit_01", "MyAppError", "TypeError"].map(crashReason)).toEqual([
       "SIGSEGV", "crashed", "exit_0", "exit_255", "other", "other", "other", "TypeError",
@@ -176,7 +176,7 @@ const companyCloud = (api: string | undefined, status = 202) => {
 };
 
 const onCloud = (cloud: string | undefined, fetchImpl: typeof fetch, env: Record<string, string> = {}) => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
   const sent: Array<{ url: string; events: Array<Record<string, unknown>> }> = [];
   let reads = 0;
   let current = cloud;
@@ -186,7 +186,7 @@ const onCloud = (cloud: string | undefined, fetchImpl: typeof fetch, env: Record
 };
 
 describe("desktop telemetry follows the Cloud the app uses", () => {
-  it("sends to Caveman's receiver on the hosted Cloud, as before", async () => {
+  it("sends to Ferryman's receiver on the hosted Cloud, as before", async () => {
     for (const cloud of [undefined, "https://app.caveman.so"]) {
       const { fetchImpl, requests } = companyCloud(undefined);
       const t = onCloud(cloud, fetchImpl);
@@ -226,7 +226,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
     expect(t.sent.at(-1)).toMatchObject({ url: "https://api.customer.example/telemetry/cli", events: [{ subcommand: "runtime_exit" }] });
   });
 
-  it("sends nothing on a company Cloud that serves no receiver, names none, or names Caveman's", async () => {
+  it("sends nothing on a company Cloud that serves no receiver, names none, or names Ferryman's", async () => {
     for (const [api, status] of [
       ["https://app.customer.example", 404],
       ["https://api.customer.example", 405],
@@ -256,7 +256,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
     expect([down.sent, bogus.sent]).toEqual([[], []]);
   });
 
-  it("follows a change of Cloud, and CAVEMAN_CLOUD_URL wins over what Settings says", async () => {
+  it("follows a change of Cloud, and FERRYMAN_CLOUD_URL wins over what Settings says", async () => {
     const cloud = companyCloud("https://api.customer.example");
     const t = onCloud(undefined, cloud.fetchImpl);
     const telemetry = t.make();
@@ -267,14 +267,14 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
     await telemetry.idle();
     expect(t.sent.map((p) => p.url)).toEqual([TELEMETRY_URL, "https://api.customer.example/telemetry/cli"]);
 
-    const pinned = onCloud("https://app.caveman.so", cloud.fetchImpl, { CAVEMAN_CLOUD_URL: "https://app.customer.example" });
+    const pinned = onCloud("https://app.caveman.so", cloud.fetchImpl, { FERRYMAN_CLOUD_URL: "https://app.customer.example" });
     const managed = pinned.make();
     managed.step("welcome_shown");
     await managed.idle();
     expect(pinned.sent.map((p) => p.url)).toEqual(["https://api.customer.example/telemetry/cli"]);
     expect(pinned.reads()).toBe(0);
     // Pinned to a value that is not a Cloud URL: nothing goes anywhere.
-    const broken = onCloud(undefined, cloud.fetchImpl, { CAVEMAN_CLOUD_URL: "app.customer.example" });
+    const broken = onCloud(undefined, cloud.fetchImpl, { FERRYMAN_CLOUD_URL: "app.customer.example" });
     const none = broken.make();
     none.step("welcome_shown");
     await none.idle();
@@ -376,7 +376,7 @@ describe("desktop turn stats", () => {
     const envOffInstall = setup({ DO_NOT_TRACK: "1" }).make();
     envOffInstall.step("welcome_shown");
     await envOffInstall.turns(runtime.ask);
-    const dev = new Telemetry({ file: join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json"), version: "0.1.0", env: {}, dryRun: true, send: async () => undefined });
+    const dev = new Telemetry({ file: join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json"), version: "0.1.0", env: {}, dryRun: true, send: async () => undefined });
     dev.step("welcome_shown");
     await dev.turns(runtime.ask);
     expect(runtime.asks).toEqual([]);
@@ -411,7 +411,7 @@ describe("desktop turn stats", () => {
 
   it("a failed post is sent again: only what went is acknowledged", async () => {
     const runtime = fakeRuntime(30);
-    const file = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+    const file = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
     let fail = 1; // the second post fails once
     const bodies: number[] = [];
     const t = new Telemetry({
@@ -490,7 +490,7 @@ describe("desktop turn stats", () => {
 
   it("turned off while a round is posting: nothing more goes", async () => {
     const runtime = fakeRuntime(45);
-    const file = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+    const file = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
     const posted: number[] = [];
     let t!: Telemetry;
     t = new Telemetry({
@@ -520,7 +520,7 @@ describe("the receiver's answer", () => {
       bodies.push(String(init.body));
       return new Response(null, { status: answers.shift() ?? 202 });
     });
-    const t = new Telemetry({ file: join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json"), version: "0.1.0", env: {}, url: "https://receiver.test/telemetry/cli" });
+    const t = new Telemetry({ file: join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json"), version: "0.1.0", env: {}, url: "https://receiver.test/telemetry/cli" });
     t.step("welcome_shown");
     await t.idle();
     bodies.splice(0);
@@ -539,11 +539,11 @@ describe("the receiver's answer", () => {
 describe("the crash report gate (src/crashReports.ts)", () => {
   const COMPANY = "https://cloud.example.com";
   const gated = (env = {}, cloud?: () => Promise<string | undefined>) => {
-    const file = join(mkdtempSync(join(tmpdir(), "caveman-telemetry-")), "telemetry.json");
+    const file = join(mkdtempSync(join(tmpdir(), "ferryman-telemetry-")), "telemetry.json");
     return { file, make: () => new Telemetry({ file, version: "0.1.0", env, send: async () => undefined, ...(cloud ? { cloud } : {}) }) };
   };
 
-  it("holds reports until a line naming them has shown, then sends them on Caveman's Cloud", async () => {
+  it("holds reports until a line naming them has shown, then sends them on Ferryman's Cloud", async () => {
     const { make } = gated();
     const t = make();
     const changes = vi.fn();
@@ -570,8 +570,8 @@ describe("the crash report gate (src/crashReports.ts)", () => {
     expect(await t.crashGate()).toBe("send");
   });
 
-  it("drops them when off, under DO_NOT_TRACK or CAVEMAN_TELEMETRY=0, and says they cannot go at all", async () => {
-    for (const env of [{ DO_NOT_TRACK: "1" }, { CAVEMAN_TELEMETRY: "0" }]) {
+  it("drops them when off, under DO_NOT_TRACK or FERRYMAN_TELEMETRY=0, and says they cannot go at all", async () => {
+    for (const env of [{ DO_NOT_TRACK: "1" }, { FERRYMAN_TELEMETRY: "0" }]) {
       const t = gated(env).make();
       t.step("welcome_shown");
       expect([await t.crashGate(), t.crashReportsPossible]).toEqual(["drop", false]);
@@ -586,7 +586,7 @@ describe("the crash report gate (src/crashReports.ts)", () => {
   });
 
   it("never sends one while the app uses a company's own Cloud, pinned or chosen", async () => {
-    const pinned = gated({ CAVEMAN_CLOUD_URL: COMPANY }).make();
+    const pinned = gated({ FERRYMAN_CLOUD_URL: COMPANY }).make();
     pinned.step("welcome_shown");
     expect([await pinned.crashGate(), pinned.crashReportsPossible]).toEqual(["drop", false]);
 

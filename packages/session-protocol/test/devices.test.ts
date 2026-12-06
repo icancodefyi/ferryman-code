@@ -157,8 +157,8 @@ test("device names lose control characters and length", () => {
   expect([...cleanDeviceName("x".repeat(500))]).toHaveLength(80);
   // Cut where its 80th character is a space: no space at the end, and cleaning it again changes nothing (a statement
   // signs the cleaned name, which must be the name the device asked with).
-  const cut = cleanDeviceName(`Caveman Code on ${"x".repeat(63)} Studio`);
-  expect(cut).toBe(`Caveman Code on ${"x".repeat(63)}`);
+  const cut = cleanDeviceName(`Ferryman Code on ${"x".repeat(63)} Studio`);
+  expect(cut).toBe(`Ferryman Code on ${"x".repeat(63)}`);
   expect(cleanDeviceName(cut)).toBe(cut);
 });
 
@@ -195,11 +195,11 @@ test("a queued call's signature holds for exactly that call, within its window",
 const macKey = async (name: string) => webCryptoDeviceKey({ ...(await newDeviceKeyPair()), name, kind: "mac" });
 
 test("a v2 hello signs kind and name: the relay can change neither, and v1 signs neither (T11)", async () => {
-  const studio = await macKey("Caveman Code on Studio");
+  const studio = await macKey("Ferryman Code on Studio");
   const fields = { runtime_id: "rt-1", nonce: toBase64url(new Uint8Array(32)), runtime_key: "rk", device_key: "dk" };
   const v2 = helloPayload({ ...fields, v2: { kind: "mac", name: studio.name } });
   const signature = toBase64url(await studio.sign(v2));
-  expect(new TextDecoder().decode(v2).split("\n")).toEqual(["caveman-device-v2", "rt-1", fields.nonce, "rk", "dk", "mac", "Caveman Code on Studio"]);
+  expect(new TextDecoder().decode(v2).split("\n")).toEqual(["ferryman-device-v2", "rt-1", fields.nonce, "rk", "dk", "mac", "Ferryman Code on Studio"]);
   expect(await verifyDeviceSignature(studio.public_key, v2, signature)).toBe(true);
   // The kind flipped, the name changed, or the hello read as v1: none verifies.
   expect(await verifyDeviceSignature(studio.public_key, helloPayload({ ...fields, v2: { kind: "device", name: studio.name } }), signature)).toBe(false);
@@ -302,8 +302,8 @@ test("joining another Mac proves the typed code in the first v2 hello only, once
   await handshake(link(2));
   expect(said[1]).not.toHaveProperty("pair");
   // A phone never pairs, nor does anything to a Mac that offers no v2 hello (its signature would not cover the kind).
-  await expect(deviceHandshake({ device: phone, kind: () => "laptop", pairing: code })(link(2))).rejects.toThrow(/Mac's own Caveman Code app/);
-  await expect(deviceHandshake({ device: studio, kind: () => "laptop", pairing: code })(link(undefined))).rejects.toThrow(/older Caveman Code/);
+  await expect(deviceHandshake({ device: phone, kind: () => "laptop", pairing: code })(link(2))).rejects.toThrow(/Mac's own Ferryman Code app/);
+  await expect(deviceHandshake({ device: studio, kind: () => "laptop", pairing: code })(link(undefined))).rejects.toThrow(/older Ferryman Code/);
   await expect(deviceHandshake({ device: studio, kind: () => "laptop", pairing: "ABCD" })(link(2))).rejects.toThrow(/12 letters and digits/);
   expect(said).toHaveLength(2);
 });
@@ -334,7 +334,7 @@ test("an agents statement vouches for a Mac's agents key: it verifies only as si
   // The same line layout as an allow's, with no role.
   const { signature: _signature, ...unsigned } = signed;
   expect(new TextDecoder().decode(statementPayload(unsigned)).split("\n").slice(0, 9)).toEqual([
-    "caveman-device-statement-v1",
+    "ferryman-device-statement-v1",
     "agents",
     "org-1",
     "user-1",
@@ -364,7 +364,7 @@ test("a statement's bytes and id are stable, and it verifies only as signed (T2,
   // The bytes: one field per line, in a fixed order, so every Mac makes the same id from the fields it reads.
   const { signature: _signature, ...unsigned } = signed;
   expect(new TextDecoder().decode(statementPayload(unsigned)).split("\n")).toEqual([
-    "caveman-device-statement-v1",
+    "ferryman-device-statement-v1",
     "allow",
     "org-1",
     "user-1",

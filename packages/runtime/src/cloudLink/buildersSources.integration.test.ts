@@ -31,12 +31,12 @@ test.skipIf(process.platform === "win32")(
     cleanups.push(cloud.close);
     await startTools();
     // Room for the lead and three builders beside it.
-    process.env.CAVEMAN_COMPUTER_CPUS = "8";
-    process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "32";
+    process.env.FERRYMAN_COMPUTER_CPUS = "8";
+    process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "32";
     cleanups.push(
       () => (
-        delete process.env.CAVEMAN_COMPUTER_CPUS,
-        delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+        delete process.env.FERRYMAN_COMPUTER_CPUS,
+        delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
       ),
     );
 
@@ -166,7 +166,7 @@ test.skipIf(process.platform === "win32")(
 
     const summary = () =>
       userTexts(leadEvents).find((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     await until(() => summary() !== undefined, 300_000);
 
@@ -204,7 +204,7 @@ test.skipIf(process.platform === "win32")(
     const secondEvents: Array<SessionEvent> = [];
     await client.attach(second.session_id, 0, (event) => secondEvents.push(event));
     const conflict = () =>
-      userTexts(secondEvents).find((text) => text.startsWith("[Caveman Code] Your branch "));
+      userTexts(secondEvents).find((text) => text.startsWith("[Ferryman Code] Your branch "));
     await until(() => conflict() !== undefined, 30_000);
     const told = conflict()!;
     expect(told).toContain(`both changed widgets/shared.txt.`);
@@ -236,7 +236,7 @@ test.skipIf(process.platform === "win32")(
     for (const pr of opened)
       for (let n = 0; n < 3; n++)
         expect(pr.body).toMatch(
-          new RegExp(`- \\*\\*Builder 0${n}\\*\\* \\(\`caveman/builder-0${n}-[0-9a-f]{6}\`\\): `),
+          new RegExp(`- \\*\\*Builder 0${n}\\*\\* \\(\`ferryman/builder-0${n}-[0-9a-f]{6}\`\\): `),
         );
     expect(widgetsPr!.body).toContain(
       `- acme/site: https://github.com/acme/site/pull/${sitePr!.number}`,
@@ -248,7 +248,7 @@ test.skipIf(process.platform === "win32")(
     // The lead heard once, with both pull requests.
     expect(
       userTexts(leadEvents).filter((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       ),
     ).toHaveLength(1);
     expect(summary()!).toContain(`3 of 3 branches are merged into ${lead.branch}`);
@@ -258,7 +258,7 @@ test.skipIf(process.platform === "win32")(
     expect(summary()!).toContain(`https://github.com/acme/widgets/pull/${widgetsPr!.number}`);
     expect(summary()!).toContain(`https://github.com/acme/site/pull/${sitePr!.number}`);
 
-    // Nothing left the caveman/ namespace, nothing was asked of a repository outside Cloud's rows, and nothing the
+    // Nothing left the ferryman/ namespace, nothing was asked of a repository outside Cloud's rows, and nothing the
     // runtime sent was a body Cloud refuses.
     expect(cloud.state.gitRefused).toEqual([]);
     expect(cloud.state.chats.gitOutOfScope).toEqual([]);

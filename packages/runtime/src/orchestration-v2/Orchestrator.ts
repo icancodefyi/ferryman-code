@@ -645,7 +645,7 @@ interface CancelUnsettledEffects {
 
 const WORKSPACE_PREPARATION_INPUT = "Preparing workspace";
 const RUNTIME_REQUEST_DELIVERY_FAILED_MESSAGE =
-  "Caveman Code could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
+  "Ferryman Code could not confirm that your answer reached the agent. If the run stays stuck, stop it and try again.";
 
 /** A reopened preparation item drops the output and exit code of the attempt it replaces. */
 function withoutPreparationResult(

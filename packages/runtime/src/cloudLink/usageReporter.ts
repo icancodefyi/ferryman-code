@@ -1,4 +1,4 @@
-// This Mac's usage to Caveman Cloud: while the runtime is enrolled (signed in), each
+// This Mac's usage to Ferryman Cloud: while the runtime is enrolled (signed in), each
 // model call's tokens and cost go to Cloud's POST /api/v1/code/runtime/local-usage with the runtime's own
 // token. Cloud takes the organization and the person from that token. Only numbers, the model and the
 // engine leave, keyed by the session's opaque id and the event's own id: no prompt, path or repository.
@@ -98,7 +98,7 @@ export const run = Effect.gen(function* () {
   const dir = linkDirOf(config.stateDir);
   yield* Effect.forever(
     flushUsage({ dir, state }).pipe(
-      Effect.catchCause((cause) => Effect.logWarning("Could not report usage to Caveman Cloud; trying again in a minute", cause)),
+      Effect.catchCause((cause) => Effect.logWarning("Could not report usage to Ferryman Cloud; trying again in a minute", cause)),
       Effect.andThen(Effect.sleep("1 minute")),
     ),
   );

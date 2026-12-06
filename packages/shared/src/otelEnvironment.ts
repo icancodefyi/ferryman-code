@@ -4,8 +4,8 @@
  * shared by the server and the desktop main process so both agree on what
  * turns export off and where it goes.
  *
- * `CAVEMAN_CODE_OTEL_SDK_DISABLED` is read first, so a machine that sets
- * `OTEL_SDK_DISABLED` for everything else can still opt Caveman Code back in.
+ * `FERRYMAN_CODE_OTEL_SDK_DISABLED` is read first, so a machine that sets
+ * `OTEL_SDK_DISABLED` for everything else can still opt Ferryman Code back in.
  *
  * @module otelEnvironment
  */
@@ -19,7 +19,7 @@ import * as SchemaTransformation from "effect/SchemaTransformation";
 
 import { OtlpHeadersFromString, OtlpProtocol, type SignalExport } from "./observability.ts";
 
-/** The signals Caveman Code exports, spelled as the variable names spell them. */
+/** The signals Ferryman Code exports, spelled as the variable names spell them. */
 type OtlpSignalName = "TRACES" | "METRICS" | "LOGS";
 
 /**
@@ -101,8 +101,8 @@ const flag = (
   );
 
 // `Config.Boolean`'s literals, which effect does not export on their own.
-const CAVEMAN_CODE_TRUE = ["true", "yes", "on", "1", "y"];
-const CAVEMAN_CODE_FALSE = ["false", "no", "off", "0", "n"];
+const FERRYMAN_CODE_TRUE = ["true", "yes", "on", "1", "y"];
+const FERRYMAN_CODE_FALSE = ["false", "no", "off", "0", "n"];
 
 const RESOURCE_ATTRIBUTES = "OTEL_RESOURCE_ATTRIBUTES";
 
@@ -191,7 +191,7 @@ const isExporter = (entry: string): entry is Exporter => EXPORTERS.has(entry);
 
 /**
  * `OTEL_<SIGNAL>_EXPORTER`, a case-insensitive list whose default is `otlp`.
- * Entries Caveman Code has no exporter for are named in a warning and dropped, and
+ * Entries Ferryman Code has no exporter for are named in a warning and dropped, and
  * a list left with nothing to honor reads as unset, as the specification asks
  * of any enum value an implementation does not recognize.
  */
@@ -210,7 +210,7 @@ const exporter = (name: string): Config.Config<Setting<Exporter>> =>
         ? { value }
         : {
             value,
-            warning: `${name} names ${ignored.join(", ")}, which Caveman Code does not export to, so ${ignored.length === 1 ? "it was" : "they were"} ignored`,
+            warning: `${name} names ${ignored.join(", ")}, which Ferryman Code does not export to, so ${ignored.length === 1 ? "it was" : "they were"} ignored`,
           };
     }),
   );
@@ -293,10 +293,10 @@ const endpointSignal = (name: OtlpSignalName, own: Settings, generic: Settings):
 
 export const load: Effect.Effect<OtelEnvironment> = Config.all({
   t3: flag(
-    "CAVEMAN_CODE_OTEL_SDK_DISABLED",
-    CAVEMAN_CODE_TRUE,
-    CAVEMAN_CODE_FALSE,
-    (value) => `CAVEMAN_CODE_OTEL_SDK_DISABLED=${value} is not a yes or a no and was ignored`,
+    "FERRYMAN_CODE_OTEL_SDK_DISABLED",
+    FERRYMAN_CODE_TRUE,
+    FERRYMAN_CODE_FALSE,
+    (value) => `FERRYMAN_CODE_OTEL_SDK_DISABLED=${value} is not a yes or a no and was ignored`,
   ),
   // The specification: a boolean it defines is true "only by the
   // case-insensitive string `true`", implementations "MUST NOT" accept other
@@ -306,7 +306,7 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
     ["true"],
     ["false"],
     (value) =>
-      `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or CAVEMAN_CODE_OTEL_SDK_DISABLED to say it any other way`,
+      `OTEL_SDK_DISABLED=${value} was read as false; the OpenTelemetry specification recognizes only the string true, so use OTEL_SDK_DISABLED=true or FERRYMAN_CODE_OTEL_SDK_DISABLED to say it any other way`,
   ),
   resource: resourceAttributes,
   generic: settings("OTEL_EXPORTER_OTLP_"),
@@ -342,8 +342,8 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
     if (disabled) {
       warnings.push(
         t3.value
-          ? "CAVEMAN_CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
-          : "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set CAVEMAN_CODE_OTEL_SDK_DISABLED=false to export anyway",
+          ? "FERRYMAN_CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
+          : "OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it; set FERRYMAN_CODE_OTEL_SDK_DISABLED=false to export anyway",
       );
     }
     return {
@@ -367,10 +367,10 @@ export interface SignalEndpoint {
 }
 
 /**
- * Where one signal exports and how. `CAVEMAN_CODE_OTLP_*_URL` wins outright with
- * Caveman Code's own export, then an OTEL endpoint with its own headers and
- * protocol, since `CAVEMAN_CODE_OTLP_HEADERS` was written for a different
- * collector, then the first of `fallbackUrls` with Caveman Code's own export.
+ * Where one signal exports and how. `FERRYMAN_CODE_OTLP_*_URL` wins outright with
+ * Ferryman Code's own export, then an OTEL endpoint with its own headers and
+ * protocol, since `FERRYMAN_CODE_OTLP_HEADERS` was written for a different
+ * collector, then the first of `fallbackUrls` with Ferryman Code's own export.
  */
 export const resolveSignalEndpoint = (
   otel: OtelEnvironment,

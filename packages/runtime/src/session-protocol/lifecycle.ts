@@ -1,5 +1,5 @@
 // What happens on a workspace's disk on This Mac: the worktree on branch
-// caveman/<slug>, its ports, copy-on-write caches and [setup].run, the
+// ferryman/<slug>, its ports, copy-on-write caches and [setup].run, the
 // [archive].run before removal, and the work-in-progress ref a park pushes.
 // Git goes through T3's GitVcsDriver (the ported process runner). On a Cloud
 // computer scripts and temporary indexes live in the tools container too
@@ -62,7 +62,7 @@ export const slugify = (text: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 40) || "workspace";
 
-/** What a Cloud build leaves at each clone's root (.caveman/snapshot.json, git-excluded): its commit, when, and the setup it built. */
+/** What a Cloud build leaves at each clone's root (.ferryman/snapshot.json, git-excluded): its commit, when, and the setup it built. */
 export interface SnapshotMarker {
   readonly commit?: unknown;
   /** The branch the build cloned ("HEAD" when it had none). */
@@ -105,7 +105,7 @@ export function cloneRootOf(worktree: string): string | undefined {
 }
 
 /**
- * Reads the setup at a worktree: .caveman/computer.toml, else the setup the snapshot it booted from was built
+ * Reads the setup at a worktree: .ferryman/computer.toml, else the setup the snapshot it booted from was built
  * with (the Cloud copy, for a repo without the file); null when there is neither. The build's marker is at the
  * clone's root and git-excluded, so a worktree of that clone reads the root's. Throws with the line on bad keys.
  */
@@ -197,7 +197,7 @@ if [ ! -d "$from" ]; then
 fi
 # One file before the tree: a disk that cannot clone or link says so once, not once per file.
 first=$(find "$from" -type f | head -n 1)
-probe() { [ -z "$first" ] || { "$@" "$first" "$to/.caveman-probe" && rm -f -- "$to/.caveman-probe"; }; }
+probe() { [ -z "$first" ] || { "$@" "$first" "$to/.ferryman-probe" && rm -f -- "$to/.ferryman-probe"; }; }
 clone() { probe $cow -- && $cow -R -P -p -- "$from"/. "$to"/; }
 link() {
   probe ln -- && cd -- "$from" &&
@@ -370,7 +370,7 @@ export function startScript(command: string, cwd: string, env: Record<string, st
  * lockfile). Git glob pathspecs: `*` never crosses a `/`. One absent at both commits is no change; one added or
  * removed since the build is. An explicit `inputs = []` watches nothing.
  *
- * Cloud's copy lives in Caveman Cloud Sandboxes (Caveman Cloud): a snapshot's identity uses the same list when
+ * Cloud's copy lives in Ferryman Cloud Sandboxes (Ferryman Cloud): a snapshot's identity uses the same list when
  * [setup].inputs is absent. The two must change together.
  */
 export const DEFAULT_SETUP_INPUTS: ReadonlyArray<string> = [
@@ -802,7 +802,7 @@ export const wipTree = (driver: Git, worktree: string, options: { readonly leave
           ? yield* toolsIndex(tools, seed).pipe(Effect.mapError((error) => new LifecycleError(error.message)))
           : yield* Effect.acquireRelease(
               Effect.sync(() => {
-                const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-wip-"));
+                const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-wip-"));
                 const index = path.join(dir, "index");
                 if (seed === undefined) return { dir, path: index, seeded: false };
                 // Its times too (cp -p): git's racy-entry check reads the index file's own mtime.
@@ -845,7 +845,7 @@ export const snapshotWorkInProgress = (driver: Git, worktree: string, ref: strin
     const held = (yield* git(driver, worktree, ["for-each-ref", "--format=%(refname) %(objectname) %(tree) %(parent)", ref])).stdout.split("\n").find((line) => line.startsWith(`${ref} `));
     const [, heldCommit, heldTree, ...heldParents] = held?.trim().split(" ") ?? [];
     // The checkpoints' identity: a Cloud computer's git has none of its own.
-    const identity = { GIT_AUTHOR_NAME: "Caveman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Caveman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
+    const identity = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com" };
     const commit =
       heldCommit && heldTree === tree && heldParents.length === 1 && heldParents[0] === head
         ? heldCommit

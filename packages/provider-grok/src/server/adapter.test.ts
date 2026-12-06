@@ -115,11 +115,11 @@ const agentEnvironments = (input: {
 it.effect("keeps the runtime's own variables off the Grok agent and the commands it runs", () =>
   Effect.gen(function* () {
     const runtimeOnly = {
-      CAVEMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
-      CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
-      CAVEMAN_RUNTIME_STATE_DIR: "/runtime/state",
-      CAVEMAN_CLOUD_LINK_DIR: "/cloud/link",
-      CAVEMAN_WORKSPACE_ROOT: "/cloud/workspace",
+      FERRYMAN_CODE_DEV_AUTH_TOKEN: "runtime-dev-token",
+      FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer runtime-otlp",
+      FERRYMAN_RUNTIME_STATE_DIR: "/runtime/state",
+      FERRYMAN_CLOUD_LINK_DIR: "/cloud/link",
+      FERRYMAN_WORKSPACE_ROOT: "/cloud/workspace",
     };
     const launches = yield* agentEnvironments({
       host: { PATH: "/host/bin", XAI_API_KEY: "host-xai-key", ...runtimeOnly },
@@ -147,8 +147,8 @@ it.effect("gives a Grok session's agent the workspace's ports and [env] under wh
     };
     const instance = { HTTPS_PROXY: "http://settings-proxy.test:3128" };
     const workspace = {
-      CAVEMAN_PORT_WEB: "42100",
-      CAVEMAN_PORT: "42100",
+      FERRYMAN_PORT_WEB: "42100",
+      FERRYMAN_PORT: "42100",
       DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/postgres",
       // The repo tries to take back the instance's proxy, the agent's PATH and TERM, and Grok's
       // own login and home.
@@ -163,29 +163,29 @@ it.effect("gives a Grok session's agent the workspace's ports and [env] under wh
     const environment = launches[0]!;
     // Grok runs its own commands, so its environment is what `pnpm dev` sees. Like a registry
     // agent's commands, they also get the session's MCP credential, so the ACP terminal
-    // fallback (acp-mcp-call) can reach the Caveman Code tools.
+    // fallback (acp-mcp-call) can reach the Ferryman Code tools.
     expect({
-      CAVEMAN_PORT_WEB: environment.CAVEMAN_PORT_WEB,
-      CAVEMAN_PORT: environment.CAVEMAN_PORT,
+      FERRYMAN_PORT_WEB: environment.FERRYMAN_PORT_WEB,
+      FERRYMAN_PORT: environment.FERRYMAN_PORT,
       DATABASE_URL: environment.DATABASE_URL,
       HTTPS_PROXY: environment.HTTPS_PROXY,
       PATH: environment.PATH,
       TERM: environment.TERM,
       XAI_API_KEY: environment.XAI_API_KEY,
       GROK_HOME: environment.GROK_HOME,
-      CAVEMAN_CODE_ACP_MCP_ENDPOINT: environment.CAVEMAN_CODE_ACP_MCP_ENDPOINT,
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: environment.CAVEMAN_CODE_ACP_MCP_AUTHORIZATION,
+      FERRYMAN_CODE_ACP_MCP_ENDPOINT: environment.FERRYMAN_CODE_ACP_MCP_ENDPOINT,
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: environment.FERRYMAN_CODE_ACP_MCP_AUTHORIZATION,
     }).toEqual({
-      CAVEMAN_PORT_WEB: workspace.CAVEMAN_PORT_WEB,
-      CAVEMAN_PORT: workspace.CAVEMAN_PORT,
+      FERRYMAN_PORT_WEB: workspace.FERRYMAN_PORT_WEB,
+      FERRYMAN_PORT: workspace.FERRYMAN_PORT,
       DATABASE_URL: workspace.DATABASE_URL,
       HTTPS_PROXY: instance.HTTPS_PROXY,
       PATH: host.PATH,
       TERM: host.TERM,
       XAI_API_KEY: host.XAI_API_KEY,
       GROK_HOME: undefined,
-      CAVEMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:43123/mcp",
-      CAVEMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer grok-session-token",
+      FERRYMAN_CODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:43123/mcp",
+      FERRYMAN_CODE_ACP_MCP_AUTHORIZATION: "Bearer grok-session-token",
     });
   }),
 );

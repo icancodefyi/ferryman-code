@@ -9,7 +9,7 @@
  * sees one. The loopback callback works only where the browser and the
  * runtime share a computer.
  *
- * Signed in to Caveman Cloud (This Mac enrolled, and every Cloud computer):
+ * Signed in to Ferryman Cloud (This Mac enrolled, and every Cloud computer):
  * Cloud holds the connection instead (cloudLink/connections.ts). Connect
  * starts Cloud's sign-in and answers its page, which the client opens in the
  * person's browser wherever it runs; status reads Cloud's list; the hub
@@ -27,7 +27,7 @@
  * On a Cloud computer whose person's credentials stay outside it
  * (cloudLink/credentialRule.ts) no token is leased at all, a connector's or
  * GitHub's: Cloud refuses the lease there. A server that signs in through
- * Caveman runs through Cloud's connector proxy instead
+ * Ferryman runs through Cloud's connector proxy instead
  * (cloudLink/connectorProxy.ts, cloud-computers CONTRACT §3.2): the hub sends
  * to `{cloud}/relay/v1/mcp/{connection}` with the runtime's own token, naming
  * the connection by the id Cloud listed (the person's own, else the shared
@@ -109,7 +109,7 @@ export const connectWhere = (pluginId: string | undefined): string =>
 export const CONNECTORS_REPOSITORY = "caveman:connectors";
 const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
 const CLIENT_METADATA = {
-  client_name: "Caveman Code",
+  client_name: "Ferryman Code",
   client_uri: "https://caveman.so",
   grant_types: ["authorization_code", "refresh_token"],
   response_types: ["code"],
@@ -124,9 +124,9 @@ export interface Connection {
   readonly problem?: string;
   /** While signing in: the page to open in the system browser. */
   readonly authorizationUrl?: string;
-  /** Connected: who holds the sign-in, Caveman Cloud or only this computer. */
+  /** Connected: who holds the sign-in, Ferryman Cloud or only this computer. */
   readonly heldBy?: "cloud" | "this_computer";
-  /** Held by this computer only because Caveman Cloud cannot sign in to the server: why, in a sentence. */
+  /** Held by this computer only because Ferryman Cloud cannot sign in to the server: why, in a sentence. */
   readonly heldReason?: string;
   /** The sign-in in use is the team's shared account (a shared install), not the person's own. */
   readonly shared?: boolean;
@@ -163,28 +163,28 @@ export class Connectors extends Context.Service<
      */
     readonly connect: (
       server: { readonly name: string; readonly url: string; readonly auth: "oauth" | "github" },
-      /** `shared`: an org admin connects one account Caveman Cloud leases to every member for that plugin (signed in only). */
+      /** `shared`: an org admin connects one account Ferryman Cloud leases to every member for that plugin (signed in only). */
       options?: { readonly moveToCloud?: boolean; readonly shared?: SharedInstall },
     ) => Effect.Effect<Connection>;
     /** Forgets an OAuth server's sign-in (tokens and client registration), and the person's own connection in Cloud when linked; never the team's. */
     readonly disconnect: (url: string) => Effect.Effect<void, Error>;
-    /** Removes the team's account for a shared install's server from Caveman Cloud (an org admin's; Cloud revokes its tokens). */
+    /** Removes the team's account for a shared install's server from Ferryman Cloud (an org admin's; Cloud revokes its tokens). */
     readonly disconnectShared: (server: { readonly url: string; readonly auth: "oauth" | "github" }, shared: SharedInstall) => Effect.Effect<void, Error>;
     /**
      * The GitHub login the runtime's own GitHub reads use (github.status, github.issues): the person's Cloud GitHub
-     * login, leased, while signed in to Caveman Cloud and connected there, else this computer's gh or GH_TOKEN (This
+     * login, leased, while signed in to Ferryman Cloud and connected there, else this computer's gh or GH_TOKEN (This
      * Mac only, as the hub does). Fails with what the person can do about it. The token stays in the runtime.
      */
     readonly github: Effect.Effect<GitHubLogin, string>;
     /**
-     * Starts connecting the person's GitHub to Caveman Cloud (github.connect): Cloud's page to open in the browser,
-     * or undefined while this runtime is not signed in to Caveman Cloud. Forgets the Cloud list and GitHub lease kept
+     * Starts connecting the person's GitHub to Ferryman Cloud (github.connect): Cloud's page to open in the browser,
+     * or undefined while this runtime is not signed in to Ferryman Cloud. Forgets the Cloud list and GitHub lease kept
      * here, so `github` asks Cloud afresh and sees the connection on its next read once the person is done there.
      * Fails with Cloud's refusal.
      */
     readonly connectGitHub: Effect.Effect<string | undefined, unknown>;
   }
->()("caveman/plugins/Connectors") {}
+>()("ferryman/plugins/Connectors") {}
 
 /**
  * A GitHub login and where it came from: a token (Cloud's lease, `gh`, or GH_TOKEN; a token saved in Settings counts
@@ -204,7 +204,7 @@ export interface GitHubReads {
 }
 
 /** No GitHub login on This Mac. */
-export const NO_GITHUB_TEXT = "Run `gh auth login` in a terminal, or connect GitHub through Caveman.";
+export const NO_GITHUB_TEXT = "Run `gh auth login` in a terminal, or connect GitHub through Ferryman.";
 /**
  * A server that asks for the GitHub login on a Cloud computer the login may not enter (credentialRule.ts), at an
  * address that is not GitHub's MCP server: Cloud's proxy sends the login there and to GitHub's API reads only.
@@ -218,7 +218,7 @@ export const OUTSIDE_CONNECT_TEXT = `Connect it ${onYourMac(PLUGINS_WHERE)}. It 
 /** Disconnecting or removing one from inside such a computer: Cloud is asked nothing, and this is the answer. */
 export const OUTSIDE_REMOVE_TEXT = `Remove it ${onYourMac(PLUGINS_WHERE)}.`;
 /**
- * GitHub on such a computer while the person has not connected it to Caveman, and what connecting it from inside one
+ * GitHub on such a computer while the person has not connected it to Ferryman, and what connecting it from inside one
  * says (github.connect): git itself and pull requests do not need the login.
  */
 export const OUTSIDE_GITHUB_TEXT = `Connect GitHub ${onYourMac()} to read issues here. Pushing and pull requests already work.`;
@@ -227,13 +227,13 @@ class LeaseOutside extends Error {}
 const leaseOutside = (cause: unknown) => cause instanceof LeaseOutside || (cause instanceof CloudError && cause.code === OUTSIDE_COMPUTER);
 
 /** No GitHub login on a Cloud computer, which never uses a login of its own. */
-export const NO_CLOUD_GITHUB_TEXT = "Connect GitHub to Caveman to use it on this computer.";
+export const NO_CLOUD_GITHUB_TEXT = "Connect GitHub to Ferryman to use it on this computer.";
 
 /** What is kept per server: pi-mcp's OAuth state and the redirect its client was registered with. */
 interface Saved {
   readonly state: McpOAuthState;
   readonly redirectUrl: string;
-  /** Signed in here because Caveman Cloud refused the server: what to tell the person. */
+  /** Signed in here because Ferryman Cloud refused the server: what to tell the person. */
   readonly heldReason?: string;
   /** It had a sign-in that stopped working (its server refused the refresh): a reconnect, not a first sign-in. */
   readonly lost?: true;
@@ -259,7 +259,7 @@ const CLOUD_SIGN_IN_MS = SIGN_IN_TIMEOUT_MS;
  * than the app's github.status poll (3 s), so a connection finished in Cloud shows on the next poll.
  */
 const LIST_REUSE_MS = 2_000;
-const RECONNECT_TEXT = "Caveman's sign-in for it stopped working: reconnect it.";
+const RECONNECT_TEXT = "Ferryman's sign-in for it stopped working: reconnect it.";
 const targetKey = (target: ConnectionTarget) =>
   `${"provider" in target ? `provider:${target.provider}` : target.resource}${target.plugin_id === undefined ? "" : `\0${target.plugin_id}\0${target.repository ?? ""}`}`;
 /** A server that asks for the GitHub login at an address that is not GitHub's (github.com, api.github.com, api.githubcopilot.com): the login goes only there. */
@@ -267,7 +267,7 @@ const NOT_GITHUB = "This server can't use your GitHub sign-in. Give it its own k
 /** Cloud's start refused the server itself (its URL, its address, its sign-in), not a passing failure. */
 const cloudCannot = (cause: unknown) => cause instanceof CloudError && (cause.status === 400 || cause.status === 422);
 /** Why This Mac holds a sign-in itself, in one sentence: Cloud's own refusal. */
-const cannotText = (cause: unknown) => `Signed in on this Mac only, because Caveman refused it: ${errorText(cause)}`;
+const cannotText = (cause: unknown) => `Signed in on this Mac only, because Ferryman refused it: ${errorText(cause)}`;
 
 export const make = Effect.gen(function* () {
   const secrets = yield* ProjectSecrets;
@@ -278,7 +278,7 @@ export const make = Effect.gen(function* () {
   const rule = yield* credentialRule;
   const signingIn = new Map<string, string>();
   const failures = new Map<string, string>();
-  /** The Cloud identity while this runtime is signed in to Caveman Cloud (always, on a Cloud computer). */
+  /** The Cloud identity while this runtime is signed in to Ferryman Cloud (always, on a Cloud computer). */
   const linked = () => readIdentity(computer?.linkDir ?? linkDirOf(config.stateDir));
   /**
    * Whether this is a Cloud computer whose person's sign-ins stay outside it (credentialRule.ts; never a Mac). There
@@ -415,7 +415,7 @@ export const make = Effect.gen(function* () {
           authorizationUrl = page;
         },
       });
-      const client = new McpClient({ name: "caveman-code", version: RUNTIME_VERSION });
+      const client = new McpClient({ name: "ferryman-code", version: RUNTIME_VERSION });
       try {
         await client.connect(new StreamableHttpTransport({ url, authProvider: adaptOAuthProvider(provider), openGetStream: false }));
         await client.close();
@@ -495,7 +495,7 @@ export const make = Effect.gen(function* () {
         return { status: "error", problem: row.problem || "The sign-in failed: connect again." };
     }
   };
-  const cloudTrouble = (cause: unknown): Connection => ({ status: "error", problem: `Caveman did not answer: ${errorText(cause)}` });
+  const cloudTrouble = (cause: unknown): Connection => ({ status: "error", problem: `Ferryman did not answer: ${errorText(cause)}` });
 
   /** A leased access token, from memory until a minute before it expires; `stale` is one a server just refused. */
   const lease = (identity: Identity, target: ConnectionTarget, stale?: string): Promise<string> => {
@@ -631,7 +631,7 @@ export const make = Effect.gen(function* () {
     if (github && below === undefined) return fail(`${target.key}: ${OUTSIDE_GITHUB_SERVER_TEXT}`);
     const cloudTarget: ConnectionTarget = github ? { provider: "github" } : { resource: target.auth.url };
     return Effect.tryPromise(() => rowsFor(identity, target.auth.repository)).pipe(
-      Effect.mapError(({ cause }) => new McpHubError({ message: `${target.key}: Caveman did not answer: ${errorText(cause)}`, reason: "failed" })),
+      Effect.mapError(({ cause }) => new McpHubError({ message: `${target.key}: Ferryman did not answer: ${errorText(cause)}`, reason: "failed" })),
       Effect.flatMap((rows) => {
         if (github) return rowFor(rows, cloudTarget)?.status === "connected" ? Effect.succeed(through(githubMcpUrl(identity, below))) : fail(`${target.key}: ${OUTSIDE_GITHUB_TEXT}`);
         const chosen = proxiedRow(rows, cloudTarget, target.auth.plugin);
@@ -672,7 +672,7 @@ export const make = Effect.gen(function* () {
         ? Effect.succeed<Connection>({ status: "connected", heldBy: "cloud" })
         : computer === undefined
           ? githubStatus
-          : Effect.succeed({ status: "needs_sign_in", problem: "Connect GitHub to Caveman to use it on this computer." });
+          : Effect.succeed({ status: "needs_sign_in", problem: "Connect GitHub to Ferryman to use it on this computer." });
     return Effect.tryPromise(() => cloudRows(identity)).pipe(
       Effect.flatMap((rows): Effect.Effect<Connection> => {
         const row = rowFor(rows, target);
@@ -733,7 +733,7 @@ export const make = Effect.gen(function* () {
         forgetLeases((resource) => canonicalResource(resource) === canonicalResource(url));
         cloudPages.delete(url);
       },
-      catch: (cause) => new Error(`Caveman did not forget the sign-in: ${errorText(cause)}`),
+      catch: (cause) => new Error(`Ferryman did not forget the sign-in: ${errorText(cause)}`),
     });
 
   const sharedDisconnect = (identity: Identity, server: { readonly url: string; readonly auth: "oauth" | "github" }, shared: SharedInstall) =>
@@ -748,7 +748,7 @@ export const make = Effect.gen(function* () {
         // Leases of the team's account (any repository) end with it.
         for (const held of leases.keys()) if (held.includes(`\0${shared.pluginId}\0`)) leases.delete(held);
       },
-      catch: (cause) => new Error(`Caveman did not remove the team's account: ${errorText(cause)}`),
+      catch: (cause) => new Error(`Ferryman did not remove the team's account: ${errorText(cause)}`),
     });
 
   /** A GitHub login asked for by a server that is not GitHub's: refused before anything is sent. */
@@ -772,12 +772,12 @@ export const make = Effect.gen(function* () {
     if (identity === undefined) return otherwise(NO_CLOUD_GITHUB_TEXT);
     const target: ConnectionTarget = { provider: "github" };
     const leased = Effect.tryPromise(() => cloudRows(identity)).pipe(
-      Effect.mapError(({ cause }) => `Caveman did not answer: ${errorText(cause)}`),
+      Effect.mapError(({ cause }) => `Ferryman did not answer: ${errorText(cause)}`),
       Effect.flatMap((rows) =>
         rowFor(rows, target)?.status !== "connected"
           ? Effect.fail(NO_CLOUD_GITHUB_TEXT)
           : Effect.tryPromise(() => lease(identity, target)).pipe(
-              Effect.mapError(({ cause }) => (leaseOutside(cause) ? OUTSIDE_GITHUB_TEXT : `Caveman did not lease its GitHub login: ${errorText(cause)}`)),
+              Effect.mapError(({ cause }) => (leaseOutside(cause) ? OUTSIDE_GITHUB_TEXT : `Ferryman did not lease its GitHub login: ${errorText(cause)}`)),
               Effect.map((token): GitHubLogin => ({ token: Redacted.make(token), source: "cloud" })),
             ),
       ),
@@ -786,7 +786,7 @@ export const make = Effect.gen(function* () {
     // Under the rule no token is leased: Cloud's list says whether GitHub is connected, and the reads go through
     // Cloud's connector proxy, which attaches the login outside this computer.
     const proxied = Effect.tryPromise(() => cloudRows(identity)).pipe(
-      Effect.mapError(({ cause }) => `Caveman did not answer: ${errorText(cause)}`),
+      Effect.mapError(({ cause }) => `Ferryman did not answer: ${errorText(cause)}`),
       Effect.flatMap((rows) =>
         rowFor(rows, target)?.status === "connected"
           ? Effect.succeed<GitHubLogin>({ source: "cloud", proxy: { key: `cloud-proxy:${identity.runtimeId}`, get: (path) => githubApiGet(identity, link, path) } })
@@ -794,7 +794,7 @@ export const make = Effect.gen(function* () {
       ),
     );
     return outsideHere.pipe(
-      Effect.mapError((cause) => `Caveman did not answer: ${errorText(cause)}`),
+      Effect.mapError((cause) => `Ferryman did not answer: ${errorText(cause)}`),
       Effect.flatMap((outside) => (outside ? proxied : leased)),
     );
   });
@@ -820,7 +820,7 @@ export const make = Effect.gen(function* () {
 
   /** Passes where a connector may be removed; inside a computer its sign-in stays outside of, nothing is forgotten and Cloud is not asked. */
   const managedHere = outsideHere.pipe(
-    Effect.mapError((cause) => new Error(`Caveman did not answer: ${errorText(cause)}`)),
+    Effect.mapError((cause) => new Error(`Ferryman did not answer: ${errorText(cause)}`)),
     Effect.flatMap((outside) => (outside ? Effect.fail(new Error(OUTSIDE_REMOVE_TEXT)) : Effect.void)),
   );
 
@@ -847,7 +847,7 @@ export const make = Effect.gen(function* () {
           ),
           Effect.catch((cause) => Effect.succeed(cloudTrouble(cause))),
         );
-      if (options?.shared !== undefined) return Effect.succeed<Connection>({ status: "error", problem: "A shared account is kept by Caveman: sign in first." });
+      if (options?.shared !== undefined) return Effect.succeed<Connection>({ status: "error", problem: "A shared account is kept by Ferryman: sign in first." });
       return server.auth === "github"
         ? connectors.status(server)
         : signingIn.has(server.url)
@@ -870,7 +870,7 @@ export const make = Effect.gen(function* () {
     },
     disconnectShared: (server, shared) => {
       const identity = linked();
-      return identity === undefined ? Effect.fail(new Error("A shared account is kept by Caveman: sign in first.")) : managedHere.pipe(Effect.andThen(sharedDisconnect(identity, server, shared)));
+      return identity === undefined ? Effect.fail(new Error("A shared account is kept by Ferryman: sign in first.")) : managedHere.pipe(Effect.andThen(sharedDisconnect(identity, server, shared)));
     },
   });
 
@@ -883,10 +883,10 @@ export const make = Effect.gen(function* () {
         if (leaseOutside(cause)) return Effect.fail(new McpHubError({ message: `${key}: ${UNREACHABLE_TEXT}`, reason: "sign_in" }));
         const closed = cause instanceof CloudError && (cause.code === "cave_code_service_account_inactive" || cause.code === "cave_code_computer_shared");
         const message = closed
-          ? `${key}: Caveman leases no sign-in on this computer now (${errorText(cause)}).`
+          ? `${key}: Ferryman leases no sign-in on this computer now (${errorText(cause)}).`
           : reconnects(cause)
             ? `${key} needs a new sign-in: reconnect it in ${connectWhere(target.plugin_id)}.`
-            : `${key}: Caveman did not lease its sign-in: ${errorText(cause)}`;
+            : `${key}: Ferryman did not lease its sign-in: ${errorText(cause)}`;
         if (computer !== undefined) return Effect.fail(new McpHubError({ message, reason: "sign_in" }));
         // This Mac falls back to its own sign-in (one made before linking, mid-move, or one Cloud cannot make);
         // without one, a Cloud sign-in that needs reconnecting says so.
@@ -942,7 +942,7 @@ export const make = Effect.gen(function* () {
         ...(target.auth.plugin === undefined ? {} : { plugin_id: target.auth.plugin, ...(target.auth.repository === undefined ? {} : { repository: target.auth.repository }) }),
       };
       return outsideHere.pipe(
-        Effect.mapError((cause) => new McpHubError({ message: `${target.key}: Caveman did not answer: ${errorText(cause)}`, reason: "failed" })),
+        Effect.mapError((cause) => new McpHubError({ message: `${target.key}: Ferryman did not answer: ${errorText(cause)}`, reason: "failed" })),
         Effect.flatMap((outside) => (outside ? proxiedAuth(identity, target) : cloudAuth(identity, target.key, cloudTarget, () => localTransportAuth(target)))),
       );
     },

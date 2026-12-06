@@ -1,7 +1,7 @@
 // Measures the direct path against the relay on this computer (DESIGN S14): the same calls and the same chat's events,
 // one device client on each path at once, against a runtime on This Mac linked to the test Cloud (its relay on
-// loopback, the device allowed, device frames sealed on both paths). Run by hand: CAVEMAN_DIRECT_BENCH=1 vitest run
-// src/cloudLink/direct.latency.test.ts. It prints p50/p95; the real relay adds the round trips to Caveman Cloud.
+// loopback, the device allowed, device frames sealed on both paths). Run by hand: FERRYMAN_DIRECT_BENCH=1 vitest run
+// src/cloudLink/direct.latency.test.ts. It prints p50/p95; the real relay adds the round trips to Ferryman Cloud.
 import { connect, deviceHandshake, type SessionEvent } from "@ferryman/session-protocol";
 import { connectDirect } from "@ferryman/session-protocol/direct";
 import { RTCPeerConnection } from "node-datachannel/polyfill";
@@ -22,7 +22,7 @@ const quantile = (values: ReadonlyArray<number>, q: number) => {
 };
 const summary = (values: ReadonlyArray<number>) => ({ n: values.length, p50: +quantile(values, 0.5).toFixed(2), p95: +quantile(values, 0.95).toFixed(2) });
 
-test.skipIf(process.env.CAVEMAN_DIRECT_BENCH !== "1")("relay against direct on this computer: calls, sends and events", async () => {
+test.skipIf(process.env.FERRYMAN_DIRECT_BENCH !== "1")("relay against direct on this computer: calls, sends and events", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const runtime = await startRuntime(await makeConfig(), "fake-claude");

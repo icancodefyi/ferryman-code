@@ -2,7 +2,7 @@
 // phone's engine has no crypto.subtle): two phones on the phone's modules through the stand-in Cloud's relay to one
 // runtime on This Mac, one on that adapter and one on the platform's WebCrypto, taking turns at the same work. Modelled
 // on direct.latency.test.ts. Run by hand:
-//   CAVEMAN_PHONE_BENCH=1 vitest run --silent=false src/cloudLink/phone.latency.test.ts
+//   FERRYMAN_PHONE_BENCH=1 vitest run --silent=false src/cloudLink/phone.latency.test.ts
 // It prints p50/p95 for connecting (the socket and the hello: a signature and a key agreement), a call, and a send
 // until the runtime took it, then the bare operations with no wire. This is V8 with its compiler, on a Mac, over
 // loopback: a phone's engine interprets, so the adapter's operations cost more there, and a real relay adds its round
@@ -56,7 +56,7 @@ const summary = (values: ReadonlyArray<number>) => ({
 type As = <T>(run: () => T) => T;
 const onPlatform: As = (run) => run();
 
-test.skipIf(process.env.CAVEMAN_PHONE_BENCH !== "1")(
+test.skipIf(process.env.FERRYMAN_PHONE_BENCH !== "1")(
   "a phone through the relay: the adapter's crypto against the platform's",
   async () => {
     cleanups.push(splitCrypto());

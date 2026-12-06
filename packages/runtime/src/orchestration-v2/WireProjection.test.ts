@@ -315,7 +315,7 @@ describe("orchestration V2 wire projection", () => {
     const item = {
       ...base,
       type: "dynamic_tool" as const,
-      toolName: "mcp__caveman-code__device_screenshot",
+      toolName: "mcp__ferryman-code__device_screenshot",
       input: { deviceId: "phone" },
       output: {
         content: [{ type: "image", source: { type: "base64", media_type: "image/png", data } }],
@@ -361,10 +361,10 @@ describe("orchestration V2 wire projection", () => {
   });
 
   it("keeps a failed tool's error, bounded, and nothing of a successful one", () => {
-    const failed = projectTurnItemForWire({ ...base, status: "failed", output: "mcp_tool_error:caveman-code/delegate_task: target.model must not be empty" });
+    const failed = projectTurnItemForWire({ ...base, status: "failed", output: "mcp_tool_error:ferryman-code/delegate_task: target.model must not be empty" });
     expect(failed.type === "dynamic_tool" ? failed.output : null).toEqual({
       isError: true,
-      error: "mcp_tool_error:caveman-code/delegate_task: target.model must not be empty",
+      error: "mcp_tool_error:ferryman-code/delegate_task: target.model must not be empty",
     });
     const mcp = projectTurnItemForWire({ ...base, status: "failed", output: { content: [{ type: "text", text: "x".repeat(10_000) }], isError: true } });
     const error = mcp.type === "dynamic_tool" ? (mcp.output as { error?: string }).error : undefined;
@@ -372,7 +372,7 @@ describe("orchestration V2 wire projection", () => {
     expect(error!.length).toBeLessThan(2_100);
     const ok = projectTurnItemForWire({ ...base, output: "fine" });
     expect(ok.type === "dynamic_tool" ? ok.output : null).toBeUndefined();
-    // The Caveman engine's declared tool hands back the CallToolResult as JSON text: the runtime's refusal reads as its message.
+    // The Ferryman engine's declared tool hands back the CallToolResult as JSON text: the runtime's refusal reads as its message.
     const refusal = "Not delegated: 1 delegated agents are already working in this task.";
     const refused = projectTurnItemForWire({
       ...base,
@@ -397,9 +397,9 @@ describe("orchestration V2 wire projection", () => {
       type: "command_execution" as const,
       status: "failed",
       input: "sleep 900",
-      output: "caveman-code: all 8 command sessions are still live; kill one first",
+      output: "ferryman-code: all 8 command sessions are still live; kill one first",
     });
-    expect(failed).toMatchObject({ output: "caveman-code: all 8 command sessions are still live; kill one first" });
+    expect(failed).toMatchObject({ output: "ferryman-code: all 8 command sessions are still live; kill one first" });
     expect(failed).not.toHaveProperty("outputOmitted");
     // Codex marks a non-zero exit failed: that output is the command's own and stays withheld.
     const exited = projectTurnItemForWire({
@@ -531,7 +531,7 @@ describe("orchestration V2 wire projection", () => {
       parentCheckpointId: null,
       ordinalWithinScope: 1,
       appRunOrdinal: null,
-      ref: CheckpointRef.make("refs/caveman/checkpoints/large"),
+      ref: CheckpointRef.make("refs/ferryman/checkpoints/large"),
       status: "ready" as const,
       files,
       capturedAt: base.updatedAt,

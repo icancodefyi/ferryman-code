@@ -1,6 +1,6 @@
 // Ported from T3 Code (MIT), apps/server/src/cli/browser.ts @ ab3a3cd1.
 /**
- * `t3 browser setup` - prepares a Linux host for Caveman Code's headless browser, which
+ * `t3 browser setup` - prepares a Linux host for Ferryman Code's headless browser, which
  * server browser tabs and HTML render previews share. It is the fix every
  * browser host error names, so it does the whole job in one run:
  *
@@ -59,7 +59,7 @@ const runStep = Effect.fn("browserSetup.runStep")(function* (
  */
 const setupBaseDir = Effect.fn("browserSetup.baseDir")(function* (explicit: Option.Option<string>) {
   const env = yield* HostProcess.Environment;
-  const raw = Option.getOrUndefined(explicit) ?? env.CAVEMAN_CODE_HOME;
+  const raw = Option.getOrUndefined(explicit) ?? env.FERRYMAN_CODE_HOME;
   if (raw !== undefined || env.SUDO_USER === undefined) return yield* resolveBaseDir(raw);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const entry = yield* spawner
@@ -69,7 +69,7 @@ const setupBaseDir = Effect.fn("browserSetup.baseDir")(function* (explicit: Opti
     .pipe(Effect.orElseSucceed(() => ""));
   const home = entry.trim().split(":")[5];
   const path = yield* Path.Path;
-  return home ? path.join(home, ".relay-code") : yield* resolveBaseDir(undefined);
+  return home ? path.join(home, ".ferryman-code") : yield* resolveBaseDir(undefined);
 });
 
 /** Whether apt has an installable candidate for `name`. */
@@ -124,13 +124,13 @@ const FONT_PACKAGES = ["fontconfig", "fonts-liberation"];
 
 const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe(
   Command.withDescription(
-    "Set up this Linux host for Caveman Code's browser: allow Chrome's sandbox and install its libraries and fonts.",
+    "Set up this Linux host for Ferryman Code's browser: allow Chrome's sandbox and install its libraries and fonts.",
   ),
   Command.withHandler(({ baseDir }) =>
     Effect.gen(function* () {
       if ((yield* HostProcess.Platform) !== "linux") {
         return yield* Console.log(
-          "Nothing to set up: Caveman Code's browser runs as is on this system.",
+          "Nothing to set up: Ferryman Code's browser runs as is on this system.",
         );
       }
       const fs = yield* FileSystem.FileSystem;
@@ -140,7 +140,7 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
       // sudo resets the environment, so a chosen home has to be on the command line.
       const setupCommand = yield* resolveRootCliCommand(
         PreviewBrowserHost.SETUP_SUBCOMMAND,
-        Option.isSome(baseDir) || env.CAVEMAN_CODE_HOME !== undefined
+        Option.isSome(baseDir) || env.FERRYMAN_CODE_HOME !== undefined
           ? ["--base-dir", baseDirPath]
           : [],
       );
@@ -162,25 +162,25 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
         return yield* Console.log(
           rootWarning ??
             (Option.isSome(browser)
-              ? "This host is ready for Caveman Code's browser."
-              : "Chrome's sandbox is allowed here. Caveman Code's browser installs on first use; if it then reports missing libraries, run this again."),
+              ? "This host is ready for Ferryman Code's browser."
+              : "Chrome's sandbox is allowed here. Ferryman Code's browser installs on first use; if it then reports missing libraries, run this again."),
         );
       }
 
       if (!isRoot) {
         if (needsProfile) {
           yield* Console.log(
-            `This host blocks the sandbox Caveman Code's browser runs in. Setup installs an AppArmor profile at ${PreviewBrowserHost.APPARMOR_PROFILE_PATH} that allows it.`,
+            `This host blocks the sandbox Ferryman Code's browser runs in. Setup installs an AppArmor profile at ${PreviewBrowserHost.APPARMOR_PROFILE_PATH} that allows it.`,
           );
         }
         if (missing.length > 0) {
           yield* Console.log(
-            `Caveman Code's browser is missing ${missing.join(", ")}; setup installs them.`,
+            `Ferryman Code's browser is missing ${missing.join(", ")}; setup installs them.`,
           );
         }
         if (needsFonts) {
           yield* Console.log(
-            "Caveman Code's browser needs fontconfig and system fonts; setup installs them.",
+            "Ferryman Code's browser needs fontconfig and system fonts; setup installs them.",
           );
         }
         return yield* Console.log(`\nThis needs root. Run:\n\n  ${setupCommand}\n`);
@@ -205,18 +205,18 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
           "-r",
           PreviewBrowserHost.APPARMOR_PROFILE_PATH,
         ]);
-        yield* Console.log("Allowed Chrome's sandbox for Caveman Code's browser.");
+        yield* Console.log("Allowed Chrome's sandbox for Ferryman Code's browser.");
       }
 
       if ((missing.length > 0 || needsFonts) && !hasApt) {
         if (missing.length > 0) {
           yield* Console.log(
-            `Caveman Code's browser is missing ${missing.join(", ")}. Install them with your package manager, then run this again.`,
+            `Ferryman Code's browser is missing ${missing.join(", ")}. Install them with your package manager, then run this again.`,
           );
         }
         if (needsFonts) {
           yield* Console.log(
-            "Caveman Code's browser needs fontconfig and system fonts. Install them with your package manager, then run this again.",
+            "Ferryman Code's browser needs fontconfig and system fonts. Install them with your package manager, then run this again.",
           );
         }
         return;
@@ -251,16 +251,16 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
           );
         }
         yield* Console.log(
-          "Installed the browser's fonts. Restart the Caveman Code runtime if browser tabs were already open.",
+          "Installed the browser's fonts. Restart the Ferryman Code runtime if browser tabs were already open.",
         );
       }
 
-      yield* Console.log(rootWarning ?? "This host is ready for Caveman Code's browser.");
+      yield* Console.log(rootWarning ?? "This host is ready for Ferryman Code's browser.");
     }),
   ),
 );
 
 export const browserCommand = Command.make("browser").pipe(
-  Command.withDescription("Manage Caveman Code's headless browser on this host."),
+  Command.withDescription("Manage Ferryman Code's headless browser on this host."),
   Command.withSubcommands([browserSetupCommand]),
 );

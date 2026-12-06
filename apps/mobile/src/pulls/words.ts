@@ -56,7 +56,7 @@ export const BUTTON: Record<Change | "ask", string> = {
   merge: "Merge",
   ask: "Ask an agent",
 };
-/** Ask an agent on a phone too narrow for the words beside the other buttons: the web's own short form, led by the caveman's mark. */
+/** Ask an agent on a phone too narrow for the words beside the other buttons: the web's own short form, led by the ferryman's mark. */
 export const ASK_SHORT = "Ask";
 export const DOING: Record<Change, string> = {
   approve: "Approving",
@@ -239,8 +239,8 @@ export function askText(
 
 // ---------------------------------------------------------------- what could not be read or done
 
-const SIGN_IN = "Sign in to Caveman again (Settings > Account).";
-/** A Caveman that keeps Review from a phone's sign-in: the Mac's Review page reads GitHub itself. */
+const SIGN_IN = "Sign in to Ferryman again (Settings > Account).";
+/** A Ferryman that keeps Review from a phone's sign-in: the Mac's Review page reads GitHub itself. */
 const ON_YOUR_MAC = "Review it on your Mac (Review).";
 const NOT_FOUND = "Can't find this pull request in your projects.";
 
@@ -253,11 +253,11 @@ interface Failure {
 const failureOf = (error: unknown): Failure =>
   error !== null && typeof error === "object" ? (error as Failure) : {};
 
-/** Nothing was reached: the request itself failed, so the phone is offline or Caveman is out of reach. */
+/** Nothing was reached: the request itself failed, so the phone is offline or Ferryman is out of reach. */
 export const unreached = (error: unknown): boolean =>
   ["TypeError", "AbortError"].includes(failureOf(error).name ?? "");
 
-/** Whether a read that failed passes by itself (no network, Caveman busy for a moment), so it is read again before anything is said. */
+/** Whether a read that failed passes by itself (no network, Ferryman busy for a moment), so it is read again before anything is said. */
 export function passes(error: unknown): boolean {
   const e = failureOf(error);
   if (e.name === "CloudError")
@@ -305,7 +305,7 @@ export function unreadWords(
 export function refusedWords(error: unknown, change: Change): string {
   const e = failureOf(error);
   if (e.code === "cave_code_github_refused")
-    return e.message && !/^Caveman answered \d+\.$/.test(e.message) && !/^cave_/.test(e.message)
+    return e.message && !/^Ferryman answered \d+\.$/.test(e.message) && !/^cave_/.test(e.message)
       ? e.message
       : "GitHub refused it.";
   const said = common(error);

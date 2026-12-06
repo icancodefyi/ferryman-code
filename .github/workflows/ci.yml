@@ -1,6 +1,6 @@
 # Every push to main and every pull request, laid out as T3 Code's ci.yml: each check on a runner of its own, side by
 # side, each held to 10 minutes, and `Check` at the end passing only when every other job did. Linux and Windows run on
-# Blacksmith (installed for the organization; Caveman Cloud's CI runs there too), the macOS smoke on GitHub's macos-15.
+# Blacksmith (installed for the organization; Ferryman Cloud's CI runs there too), the macOS smoke on GitHub's macos-15.
 # A pull request runs the runtime's 24 shards only when it can affect them (`changes`), and never the macOS smoke, which
 # an Actions budget can stop: main pushes, workflow_dispatch and desktop-nightly.yml run both whatever changed.
 # Actions are pinned by commit to their Node 24 majors.
@@ -89,14 +89,14 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm typecheck
 
-  # The web build and the runtime bundle (it carries the web client in dist/client), then the caveman-code npm package
+  # The web build and the runtime bundle (it carries the web client in dist/client), then the ferryman-code npm package
   # (published by hand from npm-release.yml) packed, installed into a temp prefix and started: it serves the web client
-  # and starts its own caveman-proxy.
+  # and starts its own ferryman-proxy.
   build:
     name: Build, npm package, proxy wires
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 10
-    # Read-only: the pinned Caveman binaries' download may ask GitHub's API for an asset a CDN edge keeps failing.
+    # Read-only: the pinned Ferryman binaries' download may ask GitHub's API for an asset a CDN edge keeps failing.
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -112,11 +112,11 @@ jobs:
       # explicitly so OAuth refresh, compression and original retrieval are mandatory on every push/PR.
       - name: Packaged proxy auth and compression wires
         run: |
-          node packages/runtime/scripts/cavemanBinaries.ts "$RUNNER_TEMP/caveman-wire"
-          export CAVEMAN_PROXY_BIN="$RUNNER_TEMP/caveman-wire/bin/caveman-proxy"
-          export CAVEMAN_MCP_BIN="$RUNNER_TEMP/caveman-wire/bin/caveman-mcp"
-          test -x "$CAVEMAN_PROXY_BIN" && test -x "$CAVEMAN_MCP_BIN"
-          CAVEMAN_REQUIRE_PROXY=1 pnpm --filter @ferryman/runtime exec vitest run src/router/claudeRefresh.wire.test.ts src/router/appProxy.wire.test.ts
+          node packages/runtime/scripts/ferrymanBinaries.ts "$RUNNER_TEMP/ferryman-wire"
+          export FERRYMAN_PROXY_BIN="$RUNNER_TEMP/ferryman-wire/bin/ferryman-proxy"
+          export FERRYMAN_MCP_BIN="$RUNNER_TEMP/ferryman-wire/bin/ferryman-mcp"
+          test -x "$FERRYMAN_PROXY_BIN" && test -x "$FERRYMAN_MCP_BIN"
+          FERRYMAN_REQUIRE_PROXY=1 pnpm --filter @ferryman/runtime exec vitest run src/router/claudeRefresh.wire.test.ts src/router/appProxy.wire.test.ts
 
   # Every package's suite but the runtime's and the web app's, which have jobs of their own below. --no-sort drops the
   # dependency order pnpm -r keeps by default: the test scripts resolve workspace packages from source, so the order
@@ -273,7 +273,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm -r --no-sort --workspace-concurrency 4 --no-bail --if-present --filter '!@ferryman/runtime' test
-      # The runtime's lifecycle on Windows, which no other job here covers: `caveman code` and the desktop's runtime
+      # The runtime's lifecycle on Windows, which no other job here covers: `ferryman code` and the desktop's runtime
       # stopping on the end of their stdin with nothing left running (interface 1), the npm launcher, and the state
       # dir's ACL. Steady files only; the rest of the runtime's suite stays nightly in windows.yml.
       - name: Runtime lifecycle on Windows
@@ -322,10 +322,10 @@ jobs:
           done
           exit 1
       # The .app as a user gets it, ad-hoc signed: fuses, codesign --verify, node-pty on the bundled Node.
-      # Packaging downloads from GitHub's release CDN (Electron's builder tools and the pinned Caveman binaries), which
+      # Packaging downloads from GitHub's release CDN (Electron's builder tools and the pinned Ferryman binaries), which
       # answers a 504 now and then: a failed packaging is run again, three tries in all, and a real failure still fails.
       - name: Package (ad-hoc)
-        # Read-only: the pinned Caveman binaries' download may ask GitHub's API for an asset a CDN edge keeps failing.
+        # Read-only: the pinned Ferryman binaries' download may ask GitHub's API for an asset a CDN edge keeps failing.
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -339,7 +339,7 @@ jobs:
       - name: Smoke the packaged app
         run: node apps/desktop/scripts/smoke-test.mjs --packaged
         env:
-          CAVEMAN_SMOKE_ROUTE: /settings/general
+          FERRYMAN_SMOKE_ROUTE: /settings/general
       # A first run from empty folders through that .app's window (scripts/first-run-e2e.mjs): onboarding from the
       # first paint, the device sign-in, a Claude Code from before Opus 5.5 listed and then updated, a Chief turn's
       # answer outside the Worked fold, and no half line left by a steer.

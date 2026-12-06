@@ -22,7 +22,7 @@ import { useAccount, useConnectGithub, useGithubStatus } from "./data.ts";
 import { GitTools } from "./GitTools.tsx";
 import { ghFirst } from "./github-way.ts";
 import { bringingLine, readDraft, type Bringing, type FirstRunEnd, type Setup } from "./model.ts";
-import { Card, Caveman, Head, Nav, Page, Ready, Row, Working } from "./parts.tsx";
+import { Card, Ferryman, Head, Nav, Page, Ready, Row, Working } from "./parts.tsx";
 import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /**
@@ -52,7 +52,7 @@ function Pick({ onBack, onPicked, onSkip, status }: { onBack: () => void; onPick
   const input = useRef<HTMLInputElement>(null);
   // Projects added before (an earlier run, the CLI) come first; a new person sees only what to add.
   const hasProjects = useRuntimeSelector((v) => v.projects.length > 0);
-  // Connecting through Caveman needs an owner or admin; signed-out people and members get the gh CLI way instead.
+  // Connecting through Ferryman needs an owner or admin; signed-out people and members get the gh CLI way instead.
   const { account } = useAccount(true);
   const viaGh = ghFirst(account);
   return (
@@ -70,7 +70,7 @@ function Pick({ onBack, onPicked, onSkip, status }: { onBack: () => void; onPick
             <span className="text-muted-foreground">Connected as</span>
             <span>@{github.login}</span>
             {github.source === "cloud" ? (
-              <span className="ml-auto text-[12px] text-[hsl(var(--subtle-foreground))]">Through Caveman</span>
+              <span className="ml-auto text-[12px] text-[hsl(var(--subtle-foreground))]">Through Ferryman</span>
             ) : (
               <AlsoInCloud source={github.source} canConnect={!viaGh} />
             )}
@@ -100,7 +100,7 @@ function AlsoInCloud({ source, canConnect }: { source: "gh" | "env" | null; canC
       {canConnect ? (
         <button
           type="button"
-          title={connect.error ?? "Connect it to Caveman, so Cloud computers can use it"}
+          title={connect.error ?? "Connect it to Ferryman, so Cloud computers can use it"}
           className="text-muted-foreground outline-none transition-colors duration-75 hover:text-foreground focus-visible:underline"
           disabled={connect.busy}
           onClick={connect.start}
@@ -116,11 +116,11 @@ function AlsoInCloud({ source, canConnect }: { source: "gh" | "env" | null; canC
 export const GITHUB_ELSEWHERE = "Connect GitHub on your own device.";
 
 /**
- * No GitHub login anywhere: connect it through Caveman Cloud (it then works on Cloud computers too), or with gh on this
+ * No GitHub login anywhere: connect it through Ferryman Cloud (it then works on Cloud computers too), or with gh on this
  * computer. The row turns Connected by itself (github.status is polled). A Cloud computer that keeps nothing of its
  * person's takes neither (github.connect is refused there, and a gh login would be one kept inside it): the row
  * says where it is connected, and offers no button.
- * `viaGh`: for signed-out people and members below admin (github-way.ts), the gh way is the only one offered: Caveman's
+ * `viaGh`: for signed-out people and members below admin (github-way.ts), the gh way is the only one offered: Ferryman's
  * GitHub App needs an admin, so its Connect button would only fail for them.
  */
 export function ConnectGithub({ problem, viaGh = false }: { problem?: string | undefined; viaGh?: boolean }) {
@@ -142,7 +142,7 @@ export function ConnectGithub({ problem, viaGh = false }: { problem?: string | u
         ) : connect.opened && !viaGh ? (
           "Finish in your browser; this updates by itself"
         ) : (
-          (problem ?? (outside ? GITHUB_ELSEWHERE : viaGh ? "Run gh auth login in a terminal; this updates by itself" : "Through Caveman, or run gh auth login in a terminal"))
+          (problem ?? (outside ? GITHUB_ELSEWHERE : viaGh ? "Run gh auth login in a terminal; this updates by itself" : "Through Ferryman, or run gh auth login in a terminal"))
         )
       }
       right={
@@ -288,9 +288,9 @@ function SettingUp({ project, onBack, onDone, onUnlock, plans, status }: { proje
       width={540}
       head={
         <Head
-          figure={<Caveman pose={ready ? "done" : "working"} />}
+          figure={<Ferryman pose={ready ? "done" : "working"} />}
           title={ready ? `${project.name} is ready` : `Setting up ${project.name}`}
-          desc={ready ? "Here's what Caveman found in it." : "Reading the repo: its instructions, how it installs and how it checks itself."}
+          desc={ready ? "Here's what Ferryman found in it." : "Reading the repo: its instructions, how it installs and how it checks itself."}
         />
       }
       foot={<Nav onBack={onBack} {...footer} aside={ready && paid && onGithub && cloud === "building" ? "The Cloud computer keeps building in the background" : status} />}
@@ -349,7 +349,7 @@ function SettingUp({ project, onBack, onDone, onUnlock, plans, status }: { proje
                   onStart={() => void start(`#${i.number}`, `Fix issue #${i.number}: ${i.title}\n${i.url}`)}
                 />
               ))}
-              <Suggestion primary={!found.issues?.length} icon={<Glyph name="engine-caveman" />} label="Explain how this repo fits together" desc="A good first chat" busy={starting !== null && !starting.error} error={starting?.key === "explain" ? starting.error : undefined} onStart={() => void start("explain", "Explain how this repository fits together: its parts, how they talk, and where to start reading.")} />
+              <Suggestion primary={!found.issues?.length} icon={<Glyph name="engine-ferryman" />} label="Explain how this repo fits together" desc="A good first chat" busy={starting !== null && !starting.error} error={starting?.key === "explain" ? starting.error : undefined} onStart={() => void start("explain", "Explain how this repository fits together: its parts, how they talk, and where to start reading.")} />
             </Card>
             <p className="mt-2 px-[15px] text-[12px] text-[hsl(var(--subtle-foreground))]">
               New chats run on {mode.label}: {mode.line.charAt(0).toLowerCase() + mode.line.slice(1)}. Change it in Settings.

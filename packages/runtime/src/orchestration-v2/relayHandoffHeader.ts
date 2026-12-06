@@ -1,4 +1,4 @@
-// Relay: a short "where we are" note at the top of every context handoff, so an agent that takes a chat over (when
+// Ferryman: a short "where we are" note at the top of every context handoff, so an agent that takes a chat over (when
 // another one's limit runs out, or any switch) is oriented before it reads the history: what the person asked for
 // first, what they asked last, and what the previous agent said last. Built from the history alone: no model call,
 // so it works even when the previous agent has no quota left. The full history still follows within the budget.

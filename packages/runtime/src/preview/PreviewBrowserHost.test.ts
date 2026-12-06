@@ -101,9 +101,9 @@ describe("diagnoseLaunchFailure", () => {
       expect(error?.message).toContain("`User=`");
       expect(error?.message).toContain("in the runtime's environment and restart it");
       expect(error?.message).toContain(
-        "CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0 caveman-runtime serve",
+        "FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0 ferryman-runtime serve",
       );
-      expect(error?.message).toContain("Environment=CAVEMAN_CODE_SERVER_BROWSER_SANDBOX=0");
+      expect(error?.message).toContain("Environment=FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0");
       expect(error?.message).toContain("this disables Chrome's sandbox");
       expect(error?.message).not.toMatch(/AppArmor|sudo/);
       expect(commands).toEqual([]);

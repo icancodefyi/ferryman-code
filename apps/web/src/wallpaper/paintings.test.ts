@@ -3,7 +3,7 @@ import { DEFAULT_SOURCE } from "./look.ts";
 import { PAINTINGS, findPainting } from "./paintings.ts";
 
 describe("the paintings that ship", () => {
-  // Relay: a new install wears the plain panel ("none"), which is no painting; the paintings stay pickable.
+  // Ferryman: a new install wears the plain panel ("none"), which is no painting; the paintings stay pickable.
   it("leave a new install on the plain panel, with the paintings still offered", () => {
     expect(DEFAULT_SOURCE).toBe("none");
     expect(findPainting(DEFAULT_SOURCE)).toBeUndefined();

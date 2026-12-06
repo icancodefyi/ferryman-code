@@ -2,7 +2,7 @@
 
 // .cjs at ab3a3cd162 (MIT, THIRD_PARTY_NOTICES).
 // The share sheet lists the extension by its target's name, which expo-sharing fixes to "expo-sharing-extension";
-// this names it "Caveman Code" instead.
+// this names it "Ferryman Code" instead.
 
 // expo-sharing intentionally uses a fixed target name and also uses that
 // internal target name as CFBundleDisplayName. Brand the extension while

@@ -244,8 +244,8 @@ class Turn {
       if (here) return here;
       return refuse(
         projects.length
-          ? `Your working folder (${this.bridge.cwd}) is in no Caveman Code project. Pass project, one of:\n${list()}\nOr add it: ${call("project_add", { path: this.bridge.cwd })} (Full access).`
-          : `Caveman Code has no projects yet. Add one: ${call("project_add", { path: this.bridge.cwd })} (Full access), or ask your user to add it in Caveman Code.`,
+          ? `Your working folder (${this.bridge.cwd}) is in no Ferryman Code project. Pass project, one of:\n${list()}\nOr add it: ${call("project_add", { path: this.bridge.cwd })} (Full access).`
+          : `Ferryman Code has no projects yet. Add one: ${call("project_add", { path: this.bridge.cwd })} (Full access), or ask your user to add it in Ferryman Code.`,
       );
     }
     const key = ref.trim();
@@ -276,7 +276,7 @@ class Turn {
       if (dataUrl) bytes = fromBase64(dataUrl[1]!, n);
       else if (/^(\/|~[\\/]|[a-z]:[\\/]|\.{1,2}[\\/]|file:)/i.test(value)) {
         if (this.level !== "full")
-          return refuse(`Image ${n} is a file path. Below Full access Caveman Code never reads your user's files for you: send it as base64 (data:image/png;base64,...).`);
+          return refuse(`Image ${n} is a file path. Below Full access Ferryman Code never reads your user's files for you: send it as base64 (data:image/png;base64,...).`);
         const file = realpath(path.resolve(this.bridge.cwd, expandHome(value.replace(/^file:\/\//i, ""))));
         const stat = fs.statSync(file, { throwIfNoEntry: false });
         if (!stat?.isFile()) return refuse(`Image ${n}: no file at ${file}.`);
@@ -385,15 +385,15 @@ export class Bridge {
 /** What went wrong, said as what to do next. */
 function errorText(error: unknown, tool: ToolName, turn: Turn): string {
   if (error instanceof Refusal || error instanceof LinkRefused || error instanceof LinkTimeout) return error.message;
-  if (error instanceof CallTimeout) return `Caveman Code didn't answer in time; call ${tool} again in a few seconds.`;
-  if (error instanceof CallNotSent) return `Couldn't reach Caveman Code; call ${tool} again in a few seconds.`;
+  if (error instanceof CallTimeout) return `Ferryman Code didn't answer in time; call ${tool} again in a few seconds.`;
+  if (error instanceof CallNotSent) return `Couldn't reach Ferryman Code; call ${tool} again in a few seconds.`;
   if (error instanceof SessionProtocolError) {
     const message = error.message.replace(/\.$/, "");
     switch (error.error.data?.reason) {
       case "forbidden":
         return [
-          `Caveman Code refused this: ${message}.`,
-          `Your level is ${LEVEL_LABEL[turn.level]} (${LEVEL_MEANS[turn.level]}). Your user can change it in Caveman Code > Settings > Caveman MCP.`,
+          `Ferryman Code refused this: ${message}.`,
+          `Your level is ${LEVEL_LABEL[turn.level]} (${LEVEL_MEANS[turn.level]}). Your user can change it in Ferryman Code > Settings > Ferryman MCP.`,
         ].join("\n");
       case "not_found":
         return `${message}. chats {} lists what exists.`;
@@ -402,18 +402,18 @@ function errorText(error: unknown, tool: ToolName, turn: Turn): string {
         return `${message}. Try again${wait ? ` in ${Math.ceil(wait / 1000)} s` : " shortly"}.`;
       }
       case "parked":
-        return `${message}. The chat is parked (moved to another computer or asleep); your user sees where in Caveman Code.`;
+        return `${message}. The chat is parked (moved to another computer or asleep); your user sees where in Ferryman Code.`;
       case "engine_unavailable":
         return `${message}. engines {} shows which engines are connected.`;
       case "unauthorized":
-        return `Lost the connection to Caveman Code (it may have stopped or restarted); call ${tool} again in a few seconds.`;
+        return `Lost the connection to Ferryman Code (it may have stopped or restarted); call ${tool} again in a few seconds.`;
       case "secret_in_input":
-        return `${message}. Never put a credential in a message; the person stores secrets in Caveman Code.`;
+        return `${message}. Never put a credential in a message; the person stores secrets in Ferryman Code.`;
       default:
         return `${message}.`;
     }
   }
-  if (error instanceof Error && error.message === "client closed") return `Lost the connection to Caveman Code; call ${tool} again.`;
+  if (error instanceof Error && error.message === "client closed") return `Lost the connection to Ferryman Code; call ${tool} again.`;
   return `${tool} failed: ${error instanceof Error ? error.message : String(error)}`;
 }
 
@@ -494,14 +494,14 @@ const HANDLERS: { readonly [N in ToolName]: Handler<N> } = {
     let engine: EngineDescriptor | undefined;
     if (p.engine !== undefined) {
       engine = findEngine(engines, p.engine) ?? refuse(`No engine "${p.engine}". You can start chats on: ${usable()}. engines {} has the details.`);
-      if (!isConnected(engine)) return refuse(`${engine.label} isn't connected; your user connects it in Caveman Code > Settings. You can start chats on: ${usable()}.`);
+      if (!isConnected(engine)) return refuse(`${engine.label} isn't connected; your user connects it in Ferryman Code > Settings. You can start chats on: ${usable()}.`);
       if (turn.level !== "full" && !engineHonours(engine, ceiling))
         return refuse(`${engine.label} doesn't honour "${ceiling}" (it runs without approvals), so at your level (${LEVEL_LABEL[turn.level]}) you can't start chats on it. You can on: ${usable()}.`);
     } else {
       const preferred = await turn.defaultEngine();
       engine = turn.level === "full" && preferred === undefined ? undefined : defaultEngineFor(engines, turn.level, preferred);
       if (engine === undefined && turn.level !== "full")
-        return refuse(`No connected engine honours "${ceiling}", so at your level you can't start a chat. engines {} shows them; your user connects engines in Caveman Code > Settings.`);
+        return refuse(`No connected engine honours "${ceiling}", so at your level you can't start a chat. engines {} shows them; your user connects engines in Ferryman Code > Settings.`);
     }
     if (access.access !== undefined && engine !== undefined && !engineHonours(engine, access.access))
       return refuse(`${engine.label} doesn't honour access "${access.access}"; it honours ${(engine.access_modes ?? []).join(", ")}. Leave access out or pick another engine.`);
@@ -613,7 +613,7 @@ const HANDLERS: { readonly [N in ToolName]: Handler<N> } = {
     if (view === "digest") return { text: digestText(await turn.digest(w.id), { labels, now: turn.now }) };
     if (view === "transcript") {
       const d = await turn.digest(w.id, { ...(p.before !== undefined ? { before: p.before } : {}), max_bytes: PAGE_BYTES });
-      if (!d.transcript) return refuse("This Caveman Code can't page transcripts for outside agents yet; tell your user to update it.");
+      if (!d.transcript) return refuse("This Ferryman Code can't page transcripts for outside agents yet; tell your user to update it.");
       const page = transcriptPage(d.transcript.events, d.transcript.from, d.transcript.more, { chatId: w.id, limit: p.limit });
       const head = d.workspace.head;
       const range = page.from !== undefined ? `from cursor ${page.from}${p.before !== undefined ? ` to before ${p.before}` : head !== undefined ? ` to ${head}` : ""}` : "";
@@ -635,7 +635,7 @@ const HANDLERS: { readonly [N in ToolName]: Handler<N> } = {
     let more = true;
     while (refs.length < want && more && pages < 6) {
       const d = await turn.digest(w.id, { ...(before !== undefined ? { before } : {}), max_bytes: PAGE_BYTES });
-      if (!d.transcript) return refuse("This Caveman Code can't page transcripts for outside agents yet; tell your user to update it.");
+      if (!d.transcript) return refuse("This Ferryman Code can't page transcripts for outside agents yet; tell your user to update it.");
       pages++;
       refs.push(...imageRefs(d.transcript.events));
       more = d.transcript.more && d.transcript.events.length > 0;
@@ -901,7 +901,7 @@ const HANDLERS: { readonly [N in ToolName]: Handler<N> } = {
       }
       case "archive":
         await turn.client.call("workspace.archive", { request_id: turn.requestId(), workspace_id: w.id });
-        return { text: `Archived ${title}. Your user can restore it in Caveman Code.` };
+        return { text: `Archived ${title}. Your user can restore it in Ferryman Code.` };
       case "mark_done":
         await turn.client.call("workspace.inbox", { request_id: turn.requestId(), workspace_id: w.id, action: { do: "done" } });
         return { text: `Marked ${title} done in the person's inbox. Its next message reopens it.` };
@@ -953,7 +953,7 @@ const HANDLERS: { readonly [N in ToolName]: Handler<N> } = {
   },
 };
 
-const tellYourUserShort = (w: Workspace) => `Tell your user: "${oneLine(w.title) || "A chat"} waits for you in Caveman Code".`;
+const tellYourUserShort = (w: Workspace) => `Tell your user: "${oneLine(w.title) || "A chat"} waits for you in Ferryman Code".`;
 
 /** One reported change, with what the agent needs to act on it. */
 async function changeLines(turn: Turn, change: Change, labels: Labels): Promise<Array<string>> {
@@ -981,7 +981,7 @@ async function changeLines(turn: Turn, change: Change, labels: Labels): Promise<
         const card = d.ask.ask as QuestionCard;
         return [`${title} · asks a question you can answer:`, ...askCard(d.ask.ask_id, card).map((line) => `  ${line}`), `  Next: ${answerExample(w.id, d.ask.ask_id, card)}`];
       }
-      if (d?.ask) return [`${title} · waits for the person in Caveman Code: ${personAsk(d.ask.ask)}.`, `  ${tellYourUser(w)}`];
+      if (d?.ask) return [`${title} · waits for the person in Ferryman Code: ${personAsk(d.ask.ask)}.`, `  ${tellYourUser(w)}`];
       const prompt = now.activity?.ask?.prompt;
       return [`${title} · asks something${prompt ? `: "${clip(oneLine(prompt), 200)}"` : ""}.`, `  Next: ${call("chat_read", { chat: w.id })}`];
     }

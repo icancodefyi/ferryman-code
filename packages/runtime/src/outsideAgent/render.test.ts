@@ -34,7 +34,7 @@ describe("names and levels", () => {
     expect(accessFor("full", "Grok", "review")).toEqual({ ok: true, access: "review" });
     const read = accessFor("read", "Grok", undefined);
     expect(read.ok).toBe(false);
-    expect(!read.ok && read.text).toContain("raise Grok in Caveman Code > Settings > Caveman MCP");
+    expect(!read.ok && read.text).toContain("raise Grok in Ferryman Code > Settings > Ferryman MCP");
   });
 
   it("starts on the default engine when it honours the level, else the first that does", () => {
@@ -82,15 +82,15 @@ describe("text", () => {
     );
     expect(text).toContain("started by Grok");
     expect(text).toContain("1 message queued");
-    expect(text).toContain("Waits on: the person in Caveman Code: approve `pnpm i`");
+    expect(text).toContain("Waits on: the person in Ferryman Code: approve `pnpm i`");
     expect(text).toContain('(cut at 2,000 characters; the rest: chat_read {"chat":"d","view":"transcript"})');
     expect(text).toContain("Worktree: /wt/d");
     expect(text).toContain("Head cursor: 41");
-    expect(text).toMatch(/Next: Tell your user: "Deploy waits for you in Caveman Code"/);
+    expect(text).toMatch(/Next: Tell your user: "Deploy waits for you in Ferryman Code"/);
   });
 
-  it("says a Caveman chat that ended on a question asked in its answer", () => {
-    const w = workspace({ id: "c", engine: "caveman", status: "idle" });
+  it("says a Ferryman chat that ended on a question asked in its answer", () => {
+    const w = workspace({ id: "c", engine: "ferryman", status: "idle" });
     const text = digestText({ workspace: w, messages: 2, queued: 0, latest: "Should I also migrate the old rows?" }, { labels: { projects: [], engines: [] }, now: NOW });
     expect(text).toContain("Waits on: it asked in its answer; reply with chat_send");
     expect(text).toContain('Next: chat_send {"chat":"c","text":"…"}');

@@ -45,7 +45,7 @@ function chat(...events: SessionEvent[]) {
 
 const turn = (...tail: SessionEvent[]) => [
   ev("message.done", { role: "user", text: "Fix the build" }, { item_id: "u1" }),
-  ev("turn.started", { engine: "caveman" }),
+  ev("turn.started", { engine: "ferryman" }),
   ev(
     "tool.started",
     { name: "Read", title: "Read main.ts", kind: "read", input: {} },
@@ -93,7 +93,7 @@ test("an ordinary stop, a finished turn and a note from an earlier turn are not 
       ev("notification", { level: "info", title: LID_NOTE_TITLE }),
       ev("turn.done", { status: "completed" }),
     ),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("turn.done", { status: "interrupted" }),
   );
   expect(later.findLast((i) => i.kind === "turn_end")).not.toHaveProperty("stoppedBy");
@@ -141,7 +141,7 @@ test("the note says what the runtime's restartNote says for a chat that stopped 
   // Pinned to packages/runtime/src/cloudLink/moveEngines.ts restartNote(turn, { cause: "stopped" }): same lines, same order.
   expect(continueNote(items, end.id)).toBe(
     [
-      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Ferryman] Your last turn stopped when this computer went to sleep, and continues now.",
       "These tools already ran before it stopped; their effects on files are here:\n- Read main.ts (completed)\n- npm test (stopped before it finished)",
       "The person asked:\nFix the build",
       "Carry on from where it stopped. Don't run a command again unless you need its result again.",
@@ -151,12 +151,12 @@ test("the note says what the runtime's restartNote says for a chat that stopped 
 
 test("the note with no tool and no message, and for a turn that isn't there", () => {
   const items = chat(
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev("turn.done", { status: "interrupted" }),
   );
   expect(continueNote(items, items.at(-1)!.id)).toBe(
     [
-      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Ferryman] Your last turn stopped when this computer went to sleep, and continues now.",
       "No tool had run yet.",
       "Carry on from where it stopped. Don't run a command again unless you need its result again.",
     ].join("\n\n"),
@@ -179,7 +179,7 @@ test("the note lists at most 20 tools, only the last turn's, and a failed or dec
   ]).flat();
   const items = chat(
     ev("message.done", { role: "user", text: "first" }, { item_id: "u0" }),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev(
       "tool.started",
       { name: "Read", title: "Read old.ts", kind: "read", input: {} },
@@ -188,7 +188,7 @@ test("the note lists at most 20 tools, only the last turn's, and a failed or dec
     ev("tool.done", { status: "completed" }, { item_id: "old" }),
     ev("turn.done", { status: "completed" }),
     ev("message.done", { role: "user", text: "second" }, { item_id: "u1" }),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ...many,
     ev("turn.done", { status: "interrupted" }),
   );
@@ -229,7 +229,7 @@ test("lidStoppedEnds: a lid stops one turn; the person's own stop after Continue
       { role: "user", text: "Fix the build" },
       { item_id: "u1" },
     ),
-    timed("2026-11-21T09:58:00Z", "turn.started", { engine: "caveman" }),
+    timed("2026-11-21T09:58:00Z", "turn.started", { engine: "ferryman" }),
     timed("2026-11-21T10:00:01Z", "turn.done", { status: "interrupted" }),
     // Continue, then Stop, within a minute of the Mac waking.
     timed(
@@ -238,7 +238,7 @@ test("lidStoppedEnds: a lid stops one turn; the person's own stop after Continue
       { role: "user", text: "Carry on" },
       { item_id: "u2" },
     ),
-    timed("2026-11-21T10:30:10Z", "turn.started", { engine: "caveman" }),
+    timed("2026-11-21T10:30:10Z", "turn.started", { engine: "ferryman" }),
     timed("2026-11-21T10:30:20Z", "turn.done", { status: "interrupted" }),
   );
   const ends = items.filter((i) => i.kind === "turn_end").map((i) => i.id);
@@ -253,7 +253,7 @@ test("lidStoppedEnds: a lid stops one turn; the person's own stop after Continue
 test("the note lists the tools a subagent ran, in order, as restartNote does", () => {
   const items = chat(
     ev("message.done", { role: "user", text: "Look around" }, { item_id: "u1" }),
-    ev("turn.started", { engine: "caveman" }),
+    ev("turn.started", { engine: "ferryman" }),
     ev(
       "tool.started",
       { name: "Read", title: "Read a.ts", kind: "read", input: {} },

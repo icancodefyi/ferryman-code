@@ -263,7 +263,7 @@ export function useImportFolder(onAdded: (line: string, added: { readonly kind: 
   const start = async () => {
     setError(null);
     setPath("");
-    const pick = window.cavemanDesktop?.pickFolder;
+    const pick = window.ferrymanDesktop?.pickFolder;
     if (!pick) return setTyping(true);
     const p = await pick();
     if (p) await look(p);

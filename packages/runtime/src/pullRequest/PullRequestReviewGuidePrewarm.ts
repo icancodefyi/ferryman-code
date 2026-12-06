@@ -14,7 +14,7 @@
  *
  * A pull request a chat opens or links gets its guide at once, without waiting for a pass: the
  * moment the link lands, on the cheapest writer here (DeepSeek Flash, Luna or Haiku, a
- * subscription or Caveman credits before the person's own key; `automaticReviewGuideWriters`),
+ * subscription or Ferryman credits before the person's own key; `automaticReviewGuideWriters`),
  * whatever harness the chat runs on. When the chat wrote the pull request's TL;DR as it linked it,
  * a short change needs nothing more, and a long one's tour starts from it. One the chat opened (not
  * one a person linked) then gets its guide as a comment on the host, for its reviewers
@@ -108,7 +108,7 @@ export function engineActivity() {
 
 /**
  * The writer a prewarm may run a model on, or null for template guides only: the first writer, on
- * a login or Caveman credits (never an API key), its engine idle, its fullest plan window under
+ * a login or Ferryman credits (never an API key), its engine idle, its fullest plan window under
  * `reviewGuidePrewarmPlanPercent`, and today's model runs under `reviewGuidePrewarmDaily`.
  * Model runs are counted in memory: a restart only resets the count, never a head already written.
  */
@@ -141,7 +141,7 @@ export class PullRequestReviewGuidePrewarm extends Context.Service<
     /** The guide for a pull request a chat just linked, on the cheapest writer here; resolves when it is written. */
     readonly linked: (link: NonNullable<ReturnType<typeof newlyLinkedPullRequest>>) => Effect.Effect<void>;
   }
->()("caveman/pullRequest/PullRequestReviewGuidePrewarm") {}
+>()("ferryman/pullRequest/PullRequestReviewGuidePrewarm") {}
 
 const make = Effect.gen(function* () {
   const pullRequests = yield* PullRequestService.PullRequestService;

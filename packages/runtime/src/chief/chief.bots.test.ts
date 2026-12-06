@@ -130,7 +130,7 @@ describe("Chiefs stand apart from projects", () => {
     expect((await client.call("chief.get", { project_id: gamma })).workspace.id).toBe(a.id);
     expect((await client.call("chief.get", {})).workspace.id).toBe(a.id);
     await expect(
-      client.call("chief.get", { project_id: "caveman-repo:0000000000000000" }),
+      client.call("chief.get", { project_id: "ferryman-repo:0000000000000000" }),
     ).rejects.toMatchObject({ error: { data: { reason: "not_found" } } });
     // A goes: its note about no project goes to the other Chief, the one with the latest activity.
     await client.call("chief.remove", { request_id: rid(), chief_id: a.id });
@@ -184,7 +184,7 @@ describe("Chiefs stand apart from projects", () => {
     const prefix = await prefixOf(carl.id);
     expect(
       prefix.instructions.startsWith(
-        "You are Carl. Your job: Keep CI green in every project.\n\nYou are a Chief in Caveman Code",
+        "You are Carl. Your job: Keep CI green in every project.\n\nYou are a Chief in Ferryman Code",
       ),
     ).toBe(true);
     const section = (title: string) => prefix.sections.find((s) => s.title === title)?.text ?? "";
@@ -196,11 +196,11 @@ describe("Chiefs stand apart from projects", () => {
     const full = projects.slice(1, cut).filter((l) => l.startsWith("- "));
     const rest = projects.slice(cut + 1).filter((l) => l.startsWith("- "));
     expect(full).toHaveLength(PROJECTS_IN_FULL);
-    for (const line of full) expect(line).toMatch(/^- \S+ \(caveman-repo:[0-9a-f]+\): path \S+\./);
+    for (const line of full) expect(line).toMatch(/^- \S+ \(ferryman-repo:[0-9a-f]+\): path \S+\./);
     expect(rest).toHaveLength(1);
-    expect(rest[0]).toMatch(/^- \S+ \(caveman-repo:[0-9a-f]+\): path \S+$/);
+    expect(rest[0]).toMatch(/^- \S+ \(ferryman-repo:[0-9a-f]+\): path \S+$/);
     // Every project is named once, in the order they were added.
-    const named = [...section("Projects").matchAll(/\((caveman-repo:[0-9a-f]+)\)/g)].map(
+    const named = [...section("Projects").matchAll(/\((ferryman-repo:[0-9a-f]+)\)/g)].map(
       (m) => m[1],
     );
     expect(new Set(named)).toEqual(new Set(all.map((p) => p.id)));
@@ -213,11 +213,11 @@ describe("Chiefs stand apart from projects", () => {
       })
     ).chief;
     const narrow = await prefixOf(pair.id);
-    expect(narrow.instructions.startsWith("You are a Chief in Caveman Code")).toBe(true);
+    expect(narrow.instructions.startsWith("You are a Chief in Ferryman Code")).toBe(true);
     const lines = (narrow.sections.find((s) => s.title === "Projects")?.text ?? "")
       .split("\n")
       .filter((l) => l.startsWith("- "));
-    expect(lines.map((l) => /\((caveman-repo:[0-9a-f]+)\)/.exec(l)?.[1])).toEqual([
+    expect(lines.map((l) => /\((ferryman-repo:[0-9a-f]+)\)/.exec(l)?.[1])).toEqual([
       made[0],
       made[1],
     ]);

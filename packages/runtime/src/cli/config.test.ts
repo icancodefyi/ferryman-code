@@ -202,7 +202,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           ),
           Effect.flip,
         );
-        expect(String(error)).toContain("A Caveman Code server is already running");
+        expect(String(error)).toContain("A Ferryman Code server is already running");
         expect(String(error)).toContain(`pid ${child.pid}`);
         expect(yield* fs.exists(cwd)).toBe(false);
       }),
@@ -228,7 +228,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
       const layerConfig = ConfigProvider.layer(
         ConfigProvider.fromEnv({
           env: {
-            CAVEMAN_CODE_DEV_AUTH_TOKEN: "  reusable-dev-auth-token-that-is-long-enough  ",
+            FERRYMAN_CODE_DEV_AUTH_TOKEN: "  reusable-dev-auth-token-that-is-long-enough  ",
           },
         }),
       );
@@ -268,7 +268,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         logWebSocketEvents: Option.none<boolean>(),
       };
       const layerConfig = ConfigProvider.layer(
-        ConfigProvider.fromEnv({ env: { CAVEMAN_CODE_DEV_AUTH_TOKEN: secret } }),
+        ConfigProvider.fromEnv({ env: { FERRYMAN_CODE_DEV_AUTH_TOKEN: secret } }),
       );
       const error = yield* resolveServerConfig(flags, Option.none()).pipe(
         Effect.provide(Layer.mergeAll(layerConfig, NetService.layer)),
@@ -319,17 +319,17 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_LOG_LEVEL: "Warn",
-                  CAVEMAN_CODE_MODE: "desktop",
-                  CAVEMAN_CODE_PORT: "4001",
-                  CAVEMAN_CODE_HOST: "0.0.0.0",
-                  CAVEMAN_CODE_HOME: baseDir,
+                  FERRYMAN_CODE_LOG_LEVEL: "Warn",
+                  FERRYMAN_CODE_MODE: "desktop",
+                  FERRYMAN_CODE_PORT: "4001",
+                  FERRYMAN_CODE_HOST: "0.0.0.0",
+                  FERRYMAN_CODE_HOME: baseDir,
                   VITE_DEV_SERVER_URL: "http://127.0.0.1:5173",
-                  CAVEMAN_CODE_DEV_ALLOWED_ORIGINS:
+                  FERRYMAN_CODE_DEV_ALLOWED_ORIGINS:
                     "https://host.example.ts.net, https://phone.example.ts.net ",
-                  CAVEMAN_CODE_NO_BROWSER: "true",
-                  CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "false",
-                  CAVEMAN_CODE_LOG_WS_EVENTS: "true",
+                  FERRYMAN_CODE_NO_BROWSER: "true",
+                  FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "false",
+                  FERRYMAN_CODE_LOG_WS_EVENTS: "true",
                 },
               }),
             ),
@@ -388,15 +388,15 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_LOG_LEVEL: "Warn",
-                  CAVEMAN_CODE_MODE: "desktop",
-                  CAVEMAN_CODE_PORT: "4001",
-                  CAVEMAN_CODE_HOST: "0.0.0.0",
-                  CAVEMAN_CODE_HOME: join(NodeOS.tmpdir(), "ignored-base"),
+                  FERRYMAN_CODE_LOG_LEVEL: "Warn",
+                  FERRYMAN_CODE_MODE: "desktop",
+                  FERRYMAN_CODE_PORT: "4001",
+                  FERRYMAN_CODE_HOST: "0.0.0.0",
+                  FERRYMAN_CODE_HOME: join(NodeOS.tmpdir(), "ignored-base"),
                   VITE_DEV_SERVER_URL: "http://127.0.0.1:5173",
-                  CAVEMAN_CODE_NO_BROWSER: "false",
-                  CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "false",
-                  CAVEMAN_CODE_LOG_WS_EVENTS: "false",
+                  FERRYMAN_CODE_NO_BROWSER: "false",
+                  FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "false",
+                  FERRYMAN_CODE_LOG_WS_EVENTS: "false",
                 },
               }),
             ),
@@ -460,10 +460,10 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_BOOTSTRAP_FD: String(fd),
-                  CAVEMAN_CODE_NO_BROWSER: "true",
-                  CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
-                  CAVEMAN_CODE_LOG_WS_EVENTS: "true",
+                  FERRYMAN_CODE_BOOTSTRAP_FD: String(fd),
+                  FERRYMAN_CODE_NO_BROWSER: "true",
+                  FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
+                  FERRYMAN_CODE_LOG_WS_EVENTS: "true",
                 },
               }),
             ),
@@ -536,7 +536,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_BOOTSTRAP_FD: String(fd),
+                  FERRYMAN_CODE_BOOTSTRAP_FD: String(fd),
                 },
               }),
             ),
@@ -688,12 +688,12 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_MODE: "web",
-                  CAVEMAN_CODE_BOOTSTRAP_FD: String(fd),
-                  CAVEMAN_CODE_HOME: baseDir,
-                  CAVEMAN_CODE_NO_BROWSER: "true",
-                  CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
-                  CAVEMAN_CODE_LOG_WS_EVENTS: "true",
+                  FERRYMAN_CODE_MODE: "web",
+                  FERRYMAN_CODE_BOOTSTRAP_FD: String(fd),
+                  FERRYMAN_CODE_HOME: baseDir,
+                  FERRYMAN_CODE_NO_BROWSER: "true",
+                  FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
+                  FERRYMAN_CODE_LOG_WS_EVENTS: "true",
                 },
               }),
             ),
@@ -838,7 +838,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
     }),
   );
 
-  it.effect("lets CAVEMAN_CODE_OTEL_SDK_DISABLED=false override an ambient OTEL_SDK_DISABLED=true", () =>
+  it.effect("lets FERRYMAN_CODE_OTEL_SDK_DISABLED=false override an ambient OTEL_SDK_DISABLED=true", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -873,7 +873,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           Layer.mergeAll(
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
-                env: { CAVEMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
+                env: { FERRYMAN_CODE_OTEL_SDK_DISABLED: "false", OTEL_SDK_DISABLED: "true" },
               }),
             ),
             NetService.layer,
@@ -915,8 +915,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_NO_BROWSER: "false",
-                  CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
+                  FERRYMAN_CODE_NO_BROWSER: "false",
+                  FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD: "true",
                 },
               }),
             ),
@@ -970,7 +970,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_OTLP_HEADERS: "authorization=Basic%20abc%3D%3D,x-tenant=t3",
+                  FERRYMAN_CODE_OTLP_HEADERS: "authorization=Basic%20abc%3D%3D,x-tenant=t3",
                 },
               }),
             ),
@@ -1011,8 +1011,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
                 env: {
-                  CAVEMAN_CODE_OTLP_HEADERS: "authorization=Bearer abc==, x-tenant=t3",
-                  CAVEMAN_CODE_OTLP_TRACES_URL: "http://collector.internal:4318",
+                  FERRYMAN_CODE_OTLP_HEADERS: "authorization=Bearer abc==, x-tenant=t3",
+                  FERRYMAN_CODE_OTLP_TRACES_URL: "http://collector.internal:4318",
                 },
               }),
             ),
@@ -1052,7 +1052,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         Effect.provide(
           Layer.mergeAll(
             ConfigProvider.layer(
-              ConfigProvider.fromEnv({ env: { CAVEMAN_CODE_OTLP_PROTOCOL: "http/protobuf" } }),
+              ConfigProvider.fromEnv({ env: { FERRYMAN_CODE_OTLP_PROTOCOL: "http/protobuf" } }),
             ),
             NetService.layer,
           ),
@@ -1091,7 +1091,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           Layer.mergeAll(
             ConfigProvider.layer(
               ConfigProvider.fromEnv({
-                env: { CAVEMAN_CODE_OTLP_LOGS_URL: "http://collector.internal:4318/v1/logs" },
+                env: { FERRYMAN_CODE_OTLP_LOGS_URL: "http://collector.internal:4318/v1/logs" },
               }),
             ),
             NetService.layer,
@@ -1117,7 +1117,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
   });
 
   it.effect(
-    "resolves each signal's endpoint through CAVEMAN_CODE_OTLP_*_URL, an OTEL endpoint, the bootstrap envelope, and persisted Settings, in that order",
+    "resolves each signal's endpoint through FERRYMAN_CODE_OTLP_*_URL, an OTEL endpoint, the bootstrap envelope, and persisted Settings, in that order",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -1154,8 +1154,8 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
               ConfigProvider.layer(
                 ConfigProvider.fromEnv({
                   env: {
-                    CAVEMAN_CODE_OTLP_TRACES_URL: "http://t3:4318/v1/traces",
-                    CAVEMAN_CODE_OTLP_HEADERS: "x-key=secret",
+                    FERRYMAN_CODE_OTLP_TRACES_URL: "http://t3:4318/v1/traces",
+                    FERRYMAN_CODE_OTLP_HEADERS: "x-key=secret",
                     OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://otel-traces:4318/custom",
                     OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: "http://otel-metrics:4318/custom",
                     OTEL_EXPORTER_OTLP_HEADERS: "x-key=otel",
@@ -1167,11 +1167,11 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           ),
         );
 
-        // CAVEMAN_CODE_OTLP_TRACES_URL wins over the OTEL variable for the same
-        // signal, and keeps Caveman Code's own headers since Caveman Code still owns it.
+        // FERRYMAN_CODE_OTLP_TRACES_URL wins over the OTEL variable for the same
+        // signal, and keeps Ferryman Code's own headers since Ferryman Code still owns it.
         expect(resolved.otlpTracesUrl).toBe("http://t3:4318/v1/traces");
         expect(resolved.otlpTracesExport.headers).toEqual({ "x-key": "secret" });
-        // Metrics named no CAVEMAN_CODE_OTLP_METRICS_URL, so the OTEL endpoint wins
+        // Metrics named no FERRYMAN_CODE_OTLP_METRICS_URL, so the OTEL endpoint wins
         // over the bootstrap envelope and brings the OTEL headers and protocol.
         expect(resolved.otlpMetricsUrl).toBe("http://otel-metrics:4318/custom");
         expect(resolved.otlpMetricsExport).toEqual({
@@ -1221,7 +1221,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
               ConfigProvider.layer(
                 ConfigProvider.fromEnv({
                   env: {
-                    CAVEMAN_CODE_OTLP_TRACES_URL: "http://t3:4318/v1/traces",
+                    FERRYMAN_CODE_OTLP_TRACES_URL: "http://t3:4318/v1/traces",
                     OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel:4318",
                     OTEL_EXPORTER_OTLP_HEADERS: "x-key=%zz",
                   },
@@ -1232,10 +1232,10 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
           ),
         );
 
-        // CAVEMAN_CODE_OTLP_TRACES_URL still wins outright.
+        // FERRYMAN_CODE_OTLP_TRACES_URL still wins outright.
         expect(resolved.otlpTracesUrl).toBe("http://t3:4318/v1/traces");
         // The OTEL endpoint claimed metrics and logs, so neither the bootstrap
-        // envelope nor Settings receives them with Caveman Code's headers.
+        // envelope nor Settings receives them with Ferryman Code's headers.
         expect(resolved.otlpMetricsUrl).toBeUndefined();
         expect(resolved.otlpLogsUrl).toBeUndefined();
       }),

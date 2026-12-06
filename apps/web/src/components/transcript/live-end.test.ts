@@ -30,7 +30,7 @@ const render = (events: ReadonlyArray<SessionEvent>) => {
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(TooltipProvider, null, createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsCaveman: false, running: v.running, onAnswer: () => undefined, cavemanVersion: null })),
+        createElement(TooltipProvider, null, createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsFerryman: false, running: v.running, onAnswer: () => undefined, ferrymanVersion: null })),
       ),
     ),
   );
@@ -93,7 +93,7 @@ test("with its steps hidden, a running turn is its line: the steps stay behind i
   expect(render(editing())).toContain("docs/webhooks.md");
 });
 
-test("sent and nothing back yet: the turn's line at once, never the caveman", () => {
+test("sent and nothing back yet: the turn's line at once, never the ferryman", () => {
   setLiveSteps(false);
   cursor = 0;
   const html = render([ev("message.done", { role: "user", text: "update the docs" }, { item_id: "u1" }), ev("turn.started", { engine: "claude-agent" })]);

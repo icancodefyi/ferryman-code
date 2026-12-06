@@ -330,7 +330,7 @@ export const AntigravityDriver: ProviderDriver<
         );
         const runtime = yield* makeRuntime({
           cwd,
-          clientInfo: { name: "caveman-code-provider-setup", version: "0.0.0" },
+          clientInfo: { name: "ferryman-code-provider-setup", version: "0.0.0" },
           mcpServers: [],
           ...(input.onAuthorizationUrl ? { onAuthorizationUrl: input.onAuthorizationUrl } : {}),
         });
@@ -389,7 +389,7 @@ export const AntigravityDriver: ProviderDriver<
         usesBrowser: antigravityAuthUsesBrowser(auth.authMethod),
       });
 
-      /** Relay: the models of the user's own agy were asked for once in this driver's life. */
+      /** Ferryman: the models of the user's own agy were asked for once in this driver's life. */
       let agyModelsRequested = false;
       /** Set below, once Refresh models exists (a slot breaks the probe -> provider -> probe type cycle). */
       let loadAgyModels: Effect.Effect<void> = Effect.void;
@@ -418,7 +418,7 @@ export const AntigravityDriver: ProviderDriver<
                 }),
             ),
           );
-        // Relay: the user's own `agy` is light to start, so ask it whether its login works (agyLoginCheck.ts, kept
+        // Ferryman: the user's own `agy` is light to start, so ask it whether its login works (agyLoginCheck.ts, kept
         // for minutes). The managed runtime keeps the upstream rule: never spawned by the health check.
         const agyLogin =
           executable.source === "agy-cli"
@@ -509,7 +509,7 @@ export const AntigravityDriver: ProviderDriver<
         makeRuntime: (cwd) =>
           makeRuntime({
             cwd,
-            clientInfo: { name: "caveman-code-text", version: "0.0.0" },
+            clientInfo: { name: "ferryman-code-text", version: "0.0.0" },
             mcpServers: [],
           }),
       });

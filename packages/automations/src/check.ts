@@ -45,7 +45,7 @@ import {
 } from "./format.ts";
 import { parseAgentSource, parseAutomationSource, type AgentInfo, type YamlSource } from "./parse.ts";
 
-/** Where the automation will run: Caveman Code on This Mac, a CI runner, or Caveman Cloud. */
+/** Where the automation will run: Ferryman Code on This Mac, a CI runner, or Ferryman Cloud. */
 export type Target = "code" | "ci" | "cloud";
 export type Scope = "me" | "project";
 
@@ -68,14 +68,14 @@ export interface ProjectCheck {
 }
 
 export const AUTOMATION_DIRS: Readonly<Record<string, Scope>> = {
-  ".caveman/automations/": "project",
-  ".caveman/local/automations/": "me",
+  ".ferryman/automations/": "project",
+  ".ferryman/local/automations/": "me",
 };
-export const AGENTS_DIR = ".caveman/agents/";
+export const AGENTS_DIR = ".ferryman/agents/";
 
 /** The repo-relative path an automation of this name and scope lives at. */
 export const automationPath = (name: string, scope: Scope): string =>
-  `${scope === "me" ? ".caveman/local/automations/" : ".caveman/automations/"}${name}.yaml`;
+  `${scope === "me" ? ".ferryman/local/automations/" : ".ferryman/automations/"}${name}.yaml`;
 
 const AT_START = { line: 1, column: 1 };
 /** The most names a message lists: a file can hold thousands of steps or decisions. */
@@ -541,9 +541,9 @@ function checkAutomation(ctx: Context): Diagnostic[] {
   };
   const stepNames = Object.keys(file.steps);
   const host = hostOf(file);
-  /** Runs in Caveman Code: a This Mac file checked for Code, and Me files always. A cloud file runs in Caveman Cloud. */
+  /** Runs in Ferryman Code: a This Mac file checked for Code, and Me files always. A cloud file runs in Ferryman Cloud. */
   const onCode = ctx.scope === "me" || (host === "this-mac" && ctx.target === "code");
-  /** Fires in Caveman Cloud: host cloud, or a check for the cloud target. */
+  /** Fires in Ferryman Cloud: host cloud, or a check for the cloud target. */
   const onCloud = ctx.scope !== "me" && (host === "cloud" || ctx.target === "cloud");
   const graph = isGraph(file);
   const stepIndex = new Map(stepNames.map((name, i) => [name, i]));
@@ -551,7 +551,7 @@ function checkAutomation(ctx: Context): Diagnostic[] {
   const needsInfo = graph ? needsGraph(file, (name) => lost("steps", name, "if")) : undefined;
   const cycle = needsInfo?.cycle ?? [];
   if (host === "cloud" && ctx.scope === "me" && !lost("host")) {
-    report(["host"], "host-me-cloud", "A Me file lives only on this Mac, so Cloud never sees it; move it to .caveman/automations/ to run it on Cloud, or remove host.");
+    report(["host"], "host-me-cloud", "A Me file lives only on this Mac, so Cloud never sees it; move it to .ferryman/automations/ to run it on Cloud, or remove host.");
   }
   if (cycle.length > 0) {
     report(["steps", cycle[0]!, "needs"], "needs-cycle", `needs go round in a circle (${[...cycle, cycle[0]!].join(", then ")}), so none of them could start; remove one of those needs.`, "key");
@@ -645,7 +645,7 @@ function checkAutomation(ctx: Context): Diagnostic[] {
     rungsOf(step.escalate).forEach((rung, i) => {
       if (rung.engine !== undefined && !isEngine(rung.engine)) {
         report([...at, "escalate", i, "engine"], "engine-unknown",
-          `engine "${rung.engine}" is not an engine.${rung.engine === "claude-code" ? ' Use "claude-agent".' : didYouMean(rung.engine, ["caveman", "claude-agent", "codex"]) || " Use caveman, claude-agent, codex or acp:<id>."}`);
+          `engine "${rung.engine}" is not an engine.${rung.engine === "claude-code" ? ' Use "claude-agent".' : didYouMean(rung.engine, ["ferryman", "claude-agent", "codex"]) || " Use ferryman, claude-agent, codex or acp:<id>."}`);
       }
     });
     if (step.agent !== undefined && !agents.has(step.agent)) {
@@ -835,12 +835,12 @@ function checkAutomation(ctx: Context): Diagnostic[] {
       const cloudOnly = events.filter((e) => (CLOUD_GITHUB_EVENTS as ReadonlyArray<string>).includes(e));
       if (cloudOnly.length > 0) {
         report(["on", "github", "event"], "trigger-needs-cloud",
-          `${quoteList(cloudOnly, "and")} ${cloudOnly.length === 1 ? "is" : "are"} heard only by Caveman's GitHub app; This Mac polls and cannot see ${cloudOnly.length === 1 ? "it" : "them"}. Set host: cloud at the top.`);
+          `${quoteList(cloudOnly, "and")} ${cloudOnly.length === 1 ? "is" : "are"} heard only by Ferryman's GitHub app; This Mac polls and cannot see ${cloudOnly.length === 1 ? "it" : "them"}. Set host: cloud at the top.`);
       }
     }
     if (github.actors === "any" && onCode) {
       report(["on", "github", "actors"], "github-actors-any",
-        "actors: any would let outsiders fire this on This Mac, and Caveman Code only runs GitHub text from owners, members and collaborators. Remove actors to use those three.");
+        "actors: any would let outsiders fire this on This Mac, and Ferryman Code only runs GitHub text from owners, members and collaborators. Remove actors to use those three.");
     }
   }
   const schedule = file.on?.schedule;
@@ -851,7 +851,7 @@ function checkAutomation(ctx: Context): Diagnostic[] {
     report(["on", trigger], "trigger-needs-cloud", `${name} can only reach Cloud, never this Mac, so on.${trigger} needs host: cloud at the top of the file.`, "key");
   }
   if (file.on?.webhook !== undefined && onCode) {
-    report(["on", "webhook"], "webhook-not-served", "Caveman Code does not serve webhook triggers for files yet, so this would never fire; use github or schedule, or remove webhook.", "key");
+    report(["on", "webhook"], "webhook-not-served", "Ferryman Code does not serve webhook triggers for files yet, so this would never fire; use github or schedule, or remove webhook.", "key");
   }
   if (ctx.env !== undefined) {
     for (const kind of ["github", "schedule", "webhook", ...CLOUD_TRIGGERS] as const) {
@@ -881,14 +881,14 @@ function unknownAgentMessage(name: string, agents: ReadonlyMap<string, AgentInfo
   const match = closestAgent();
   const known: string[] = [];
   for (const agent of agents.keys()) if (known.push(agent) > 8) break;
-  return `No agent "${name}". ${match ? `Did you mean "${match}"?` : `Add .caveman/agents/${name}.md, or use one of ${quoteList(known.slice(0, 8))}${known.length > 8 ? " (and more)" : ""}.`}`;
+  return `No agent "${name}". ${match ? `Did you mean "${match}"?` : `Add .ferryman/agents/${name}.md, or use one of ${quoteList(known.slice(0, 8))}${known.length > 8 ? " (and more)" : ""}.`}`;
 }
 
 const dirOf = (path: string) => path.slice(0, path.lastIndexOf("/") + 1);
 const normalize = (path: string) => path.replace(/^\.\//, "").replace(/\/\.\//g, "/");
 
 /**
- * Check a project's `.caveman/` files. `files` are repo-relative (unsaved
+ * Check a project's `.ferryman/` files. `files` are repo-relative (unsaved
  * editor text included); `agents` is the registry the runtime resolves
  * (project, user, plugin, built-in), which the files' own agents shadow.
  */
@@ -933,7 +933,7 @@ export function checkProject(input: {
         diagnostics.push(diagnostic(file.path, AT_START, "file-unrecognized",
           rest.includes("/") ? `Subfolders of ${AGENTS_DIR} are not read; move this file up to ${AGENTS_DIR}.` : `Only <name>.md agents, and the JSON Schema files they name in returns, load from ${AGENTS_DIR}.`));
       }
-    } else if (file.path.startsWith(".caveman/")) {
+    } else if (file.path.startsWith(".ferryman/")) {
       add(hiddenCharacters(file.path, file.text));
     }
   }

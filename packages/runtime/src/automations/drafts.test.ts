@@ -22,7 +22,7 @@ const write = (root: string, rel: string, text: string) => {
   fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
   fs.writeFileSync(path.join(root, rel), text);
 };
-const MERGED = ".caveman/automations/merged.yaml";
+const MERGED = ".ferryman/automations/merged.yaml";
 
 let dir: string;
 let root: string;
@@ -61,15 +61,15 @@ describe("draftsOf", () => {
   it("finds a new file, uncommitted or committed on the branch, and a Me file", async () => {
     const wt = path.join(dir, "wt1");
     run(root, "worktree", "add", "-q", "-b", "chat-1", wt);
-    write(wt, ".caveman/automations/fresh.yaml", "steps: { a: { prompt: new } }\n");
-    write(wt, ".caveman/local/automations/mine.yaml", "steps: { a: { prompt: mine } }\n");
+    write(wt, ".ferryman/automations/fresh.yaml", "steps: { a: { prompt: new } }\n");
+    write(wt, ".ferryman/local/automations/mine.yaml", "steps: { a: { prompt: mine } }\n");
     expect((await drafts()).map((d) => [d.path, d.scope, d.worktree.branch])).toEqual([
-      [".caveman/automations/fresh.yaml", "project", "chat-1"],
-      [".caveman/local/automations/mine.yaml", "me", "chat-1"],
+      [".ferryman/automations/fresh.yaml", "project", "chat-1"],
+      [".ferryman/local/automations/mine.yaml", "me", "chat-1"],
     ]);
-    run(wt, "add", ".caveman/automations/fresh.yaml");
+    run(wt, "add", ".ferryman/automations/fresh.yaml");
     run(wt, "commit", "-qm", "add");
-    expect((await drafts()).map((d) => d.path)).toContain(".caveman/automations/fresh.yaml");
+    expect((await drafts()).map((d) => d.path)).toContain(".ferryman/automations/fresh.yaml");
   });
 
   it("finds a branch's edit of a merged file, but never a stale copy the branch did not touch", async () => {
@@ -95,17 +95,17 @@ describe("draftSignature", () => {
     const wt = path.join(dir, "wt1");
     run(root, "worktree", "add", "-q", "-b", "chat-1", wt);
     const before = draftSignature(root);
-    write(wt, ".caveman/automations/fresh.yaml", "x\n");
+    write(wt, ".ferryman/automations/fresh.yaml", "x\n");
     expect(draftSignature(root)).not.toBe(before);
   });
 });
 
 describe("splitProjectRef", () => {
   it("reads a draft's branch after the first @, project ids keep their colons", () => {
-    expect(splitProjectRef("caveman-repo:abc")).toEqual({ projectId: "caveman-repo:abc" });
-    expect(splitProjectRef("caveman-repo:abc@caveman/chat-1")).toEqual({
-      projectId: "caveman-repo:abc",
-      branch: "caveman/chat-1",
+    expect(splitProjectRef("ferryman-repo:abc")).toEqual({ projectId: "ferryman-repo:abc" });
+    expect(splitProjectRef("ferryman-repo:abc@ferryman/chat-1")).toEqual({
+      projectId: "ferryman-repo:abc",
+      branch: "ferryman/chat-1",
     });
   });
 });

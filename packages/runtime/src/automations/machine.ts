@@ -87,7 +87,7 @@ export interface PlanStep {
   readonly decides?: ReadonlyArray<string>;
   readonly if?: Readonly<Record<string, string>>;
   /**
-   * What attempt 1 asks for: a class, `auto` (Caveman Auto), a pin or an alias (the step's, else its agent's), else
+   * What attempt 1 asks for: a class, `auto` (Ferryman Auto), a pin or an alias (the step's, else its agent's), else
    * `default`: the new-chat default.
    */
   readonly model: string;
@@ -141,7 +141,7 @@ export interface RunPlan {
   readonly limit?: number;
 }
 
-/** A step that names no model starts on the new-chat default (B14); `auto` asks for Caveman Auto. */
+/** A step that names no model starts on the new-chat default (B14); `auto` asks for Ferryman Auto. */
 export const DEFAULT_MODEL = "default";
 /** What a run step records as its model: it has none. */
 export const NO_MODEL = "none";

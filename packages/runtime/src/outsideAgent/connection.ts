@@ -1,4 +1,4 @@
-// How `caveman-code mcp` reaches Caveman Code (docs/ §2): the runtime that owns
+// How `ferryman-code mcp` reaches Ferryman Code (docs/ §2): the runtime that owns
 // the home (liveRuntime), or the desktop app opened hidden when none runs; a Session Protocol client whose handshake
 // is `outside_agent.become`, so every socket it opens (the first, every reconnect) is this agent's before anything
 // else goes out on it; and a new client, same agent_id, when the runtime restarted on another port. The owner token
@@ -9,13 +9,13 @@ import type { MethodName, OutsideAgentLevel, Params, Result, RpcError, Workspace
 import { connect, HandshakeRefused, SessionProtocolError, type Client, type ConnectOptions, type ConnectionState } from "@ferryman/session-protocol/client";
 import { discoverRuntime, runtimeTokenPath, type PublishedRuntime } from "@ferryman/shared/runtimeDiscovery";
 
-export const NOT_RUNNING = "Caveman Code isn't running. Tell your user to open it (or run `caveman-code` in a terminal), then call again.";
-export const STARTING = "Caveman Code is starting; call again in a few seconds.";
-export const NOT_ANSWERING = "Caveman Code isn't answering right now; call again in a few seconds.";
+export const NOT_RUNNING = "Ferryman Code isn't running. Tell your user to open it (or run `ferryman-code` in a terminal), then call again.";
+export const STARTING = "Ferryman Code is starting; call again in a few seconds.";
+export const NOT_ANSWERING = "Ferryman Code isn't answering right now; call again in a few seconds.";
 export const TOO_OLD =
-  "This Caveman Code is too old for outside agents. Tell your user to update it (Caveman Code > Check for Updates), then call again.";
+  "This Ferryman Code is too old for outside agents. Tell your user to update it (Ferryman Code > Check for Updates), then call again.";
 export const disconnected = (name: string) =>
-  `Disconnected in Caveman Code > Settings > Caveman MCP. Tell your user; they can allow ${name} there.`;
+  `Disconnected in Ferryman Code > Settings > Ferryman MCP. Tell your user; they can allow ${name} there.`;
 
 export interface Agent {
   /** As the runtime keeps it (stripped, capped, " (agent)" when it would pass for the person). */
@@ -57,8 +57,8 @@ export class LinkTimeout extends Error {
   constructor(method: MethodName, mayHaveRun = false) {
     super(
       mayHaveRun
-        ? `Caveman Code didn't answer ${method} in time, and it may still have gone through. Check before you call again.`
-        : `Caveman Code didn't answer ${method} in time; call again in a few seconds.`,
+        ? `Ferryman Code didn't answer ${method} in time, and it may still have gone through. Check before you call again.`
+        : `Ferryman Code didn't answer ${method} in time; call again in a few seconds.`,
     );
     this.name = "LinkTimeout";
     this.method = method;
@@ -79,7 +79,7 @@ const permanent = (error: RpcError) =>
   error.code === -32601 || ["forbidden", "invalid_params", "unsupported", "not_found"].includes(error.data?.reason ?? "");
 
 export const refusalText = (error: RpcError, name: string) =>
-  error.code === -32601 ? TOO_OLD : error.data?.reason === "forbidden" ? disconnected(name) : `Caveman Code refused this connection: ${error.message}`;
+  error.code === -32601 ? TOO_OLD : error.data?.reason === "forbidden" ? disconnected(name) : `Ferryman Code refused this connection: ${error.message}`;
 
 export interface RuntimeLinkOptions {
   readonly home: string;
@@ -216,7 +216,7 @@ export class RuntimeLink implements AgentLink {
     if (runtime === undefined) {
       const app = this.options.app;
       if (app === undefined) return { ok: false, text: NOT_RUNNING };
-      // Hidden and without focus; the app owns the runtime, as it does for `caveman-code`. Once per start.
+      // Hidden and without focus; the app owns the runtime, as it does for `ferryman-code`. Once per start.
       if (this.openedAppAt === undefined || Date.now() - this.openedAppAt > 3 * this.options.startMs) {
         this.openedAppAt = Date.now();
         this.options.openApp(app);

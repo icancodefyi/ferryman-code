@@ -16,7 +16,7 @@ const render = (element: ReactElement) =>
   renderToStaticMarkup(
     createElement(MemoryRouter, null, createElement(RuntimeContext.Provider, { value: { client: null, engines: [], workspaces: [], refresh: async () => undefined } as unknown as RuntimeContextValue }, element)),
   );
-const parked = { id: "w", session_id: "s", engine: "caveman", status: "parked", title: "Chat", computer: { id: "cc-1", kind: "caveman_cloud", label: "Fix login", status: "online" } } as Workspace;
+const parked = { id: "w", session_id: "s", engine: "ferryman", status: "parked", title: "Chat", computer: { id: "cc-1", kind: "caveman_cloud", label: "Fix login", status: "online" } } as Workspace;
 
 test("the moved card's line is a polite live region, and Bring it back is focusable while it works", () => {
   const html = render(createElement(MovedCard, { client: { call: async () => ({}) } as never, workspace: parked, to: "cloud" }));

@@ -1,6 +1,6 @@
 // The Computer tab's setup sections for the chat's repo: Status (state, what it boots
 // from, services, checks, what broke, CI on that commit, the setup chat's fix to review, changes agents
-// proposed), Setup (the computer.toml, its size, Ask Caveman to change it), Versions (earlier Cloud copies,
+// proposed), Setup (the computer.toml, its size, Ask Ferryman to change it), Versions (earlier Cloud copies,
 // Restore), Values (shared build secrets for setup; this person's values, Add from this Mac) and Builds (each
 // build, its log, Rebuild). The setup chat opens over it, its own transcript. Opens only when the person opens
 // the tab; never a cost.
@@ -35,7 +35,7 @@ import { CloudIcon, SourceCodeIcon } from "@ferryman/ui/icons/huge";
 
 const BY: Record<NonNullable<EnvironmentBuild["by"]>, string> = {
   person: "you",
-  background: "Caveman, in the background",
+  background: "Ferryman, in the background",
   setup_chat: "the setup chat",
 };
 
@@ -168,7 +168,7 @@ export function EnvironmentSections({
   };
   const source =
     env.source === "repo"
-      ? `From .caveman/computer.toml${env.snapshot ? ` at ${env.snapshot.commit.slice(0, 7)}` : ""}`
+      ? `From .ferryman/computer.toml${env.snapshot ? ` at ${env.snapshot.commit.slice(0, 7)}` : ""}`
       : env.source === "cloud"
         ? `Saved in Cloud${env.updated_by ? ` by ${env.updated_by}` : ""}${env.updated_at ? ` · ${ago(env.updated_at)}` : ""}`
         : "Nothing saved yet";
@@ -392,7 +392,7 @@ function SetupSection({
           <QuietButton
             onClick={() =>
               openSurface(workspaceId, "file", {
-                path: ".caveman/computer.toml",
+                path: ".ferryman/computer.toml",
               })
             }
           >
@@ -405,7 +405,7 @@ function SetupSection({
     >
       {owned ? <p className="mb-2 text-[12.5px] text-muted-foreground">The repository's own file. Changes to it go in a commit.</p> : null}
       {text === "" && !owned ? (
-        <p className="text-[13px] text-muted-foreground">No setup yet. Caveman drafts one from the repo, its CI and {thisComputer}.</p>
+        <p className="text-[13px] text-muted-foreground">No setup yet. Ferryman drafts one from the repo, its CI and {thisComputer}.</p>
       ) : (
         <textarea
           aria-label="computer.toml"
@@ -482,7 +482,7 @@ function SetupSection({
           <input
             value={ask}
             onChange={(e) => setAsk(e.target.value)}
-            placeholder="Ask Caveman to change it, e.g. add Redis 7"
+            placeholder="Ask Ferryman to change it, e.g. add Redis 7"
             disabled={answer.fix?.ok === false}
             className="h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           />
@@ -599,7 +599,7 @@ export function SetupChatView({ chat, onBack, backLabel = "Computer" }: { chat: 
   const { client } = useRuntimeClient();
   const engines = useRuntimeSelector((v) => v.engines);
   const { view } = useSession(chat.session_id);
-  const engine = engines.find((e) => e.id === "caveman");
+  const engine = engines.find((e) => e.id === "ferryman");
   return (
     <AgentView
       row={{
@@ -609,7 +609,7 @@ export function SetupChatView({ chat, onBack, backLabel = "Computer" }: { chat: 
           label: chat.state === "working" ? "Working" : chat.state === "review" ? "Fix ready for review" : chat.state === "succeeded" ? "Fixed the setup" : chat.state === "stopped" ? "Stopped" : "Stopped without a fix",
           mark: chat.state === "working" ? "working" : chat.state === "succeeded" || chat.state === "review" ? "done" : "failed",
         },
-        runner: runnerFor(engines, { engine: "caveman" }),
+        runner: runnerFor(engines, { engine: "ferryman" }),
         line: null,
         startedAt: chat.started_at,
         finishedAt: null,
@@ -618,7 +618,7 @@ export function SetupChatView({ chat, onBack, backLabel = "Computer" }: { chat: 
       items={view?.items ?? []}
       running={view?.running ?? chat.state === "working"}
       summary={null}
-      engineLabel={engine?.label ?? "Caveman"}
+      engineLabel={engine?.label ?? "Ferryman"}
       index={0}
       count={1}
       closing={false}

@@ -16,7 +16,7 @@ export function useIsolatedDocumentUrl(document: string): {
   const [failed, setFailed] = useState<{ document: string; message: string } | null>(null);
   useEffect(() => {
     if (!document) return;
-    const desktop = window.cavemanDesktop?.htmlPreview;
+    const desktop = window.ferrymanDesktop?.htmlPreview;
     let live = true;
     let url: string | null = null;
     const release = (url: string) => (desktop ? desktop.release(url) : URL.revokeObjectURL(url));

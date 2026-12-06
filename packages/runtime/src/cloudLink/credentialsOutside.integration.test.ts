@@ -122,7 +122,7 @@ const CONNECTIONS: Array<EngineConnection> = [
     label: "Anthropic",
     position: 2,
     status: "ready",
-    serves: ["claude-agent", "caveman"],
+    serves: ["claude-agent", "ferryman"],
   },
   {
     id: "conn-openai-key",
@@ -131,7 +131,7 @@ const CONNECTIONS: Array<EngineConnection> = [
     label: "OpenAI",
     position: 3,
     status: "ready",
-    serves: ["codex", "caveman"],
+    serves: ["codex", "ferryman"],
   },
   {
     id: "conn-gateway",
@@ -140,7 +140,7 @@ const CONNECTIONS: Array<EngineConnection> = [
     label: "OpenRouter",
     position: 4,
     status: "ready",
-    serves: ["caveman"],
+    serves: ["ferryman"],
   },
 ];
 
@@ -531,7 +531,7 @@ async function story(outside: boolean) {
   expect(launch).toHaveProperty("env");
   const standIn = parseCodexAuth(fs.readFileSync(path.join(codexHome, "auth.json"), "utf8"))!
     .credential.access_token;
-  expect(standIn).toContain("caveman-stand-in");
+  expect(standIn).toContain("ferryman-stand-in");
   const route = Context.get(
     runtime.context as unknown as Context.Context<EgressRoute>,
     EgressRoute,

@@ -55,9 +55,9 @@ export interface Merged {
 
 /** The merges are the app's, not a person's: a Cloud computer's git has no identity of its own. */
 const IDENTITY = {
-  GIT_AUTHOR_NAME: "Caveman Code",
+  GIT_AUTHOR_NAME: "Ferryman Code",
   GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com",
-  GIT_COMMITTER_NAME: "Caveman Code",
+  GIT_COMMITTER_NAME: "Ferryman Code",
   GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com",
 };
 
@@ -231,7 +231,7 @@ export const conflictText = (input: {
   readonly round: number;
   /** The lead works in several repositories: the folders of each in the builder's own. */ readonly sources?: ReadonlyArray<string>;
 }) =>
-  `[Caveman Code] Your branch ${input.branch} does not merge into the lead's branch ${input.leadBranch}: both changed ${fileList(input.files)}. The other builders' work is in ${input.leadBranch} now. Bring yours up to date: run \`git merge ${input.leadBranch}\` in ${input.sources === undefined ? "your worktree" : `each repository's folder (${input.sources.join(", ")})`}, resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed. ${input.round >= MAX_CONFLICT_ROUNDS ? `This is the last try: if it still conflicts, your work is left out of the pull request${input.sources === undefined ? "" : "s"}.` : ""}`.trim();
+  `[Ferryman Code] Your branch ${input.branch} does not merge into the lead's branch ${input.leadBranch}: both changed ${fileList(input.files)}. The other builders' work is in ${input.leadBranch} now. Bring yours up to date: run \`git merge ${input.leadBranch}\` in ${input.sources === undefined ? "your worktree" : `each repository's folder (${input.sources.join(", ")})`}, resolve the conflicts keeping both sides' intent, commit, and say what you did. Merge, do not rebase: your branch is shared and nothing is force-pushed. ${input.round >= MAX_CONFLICT_ROUNDS ? `This is the last try: if it still conflicts, your work is left out of the pull request${input.sources === undefined ? "" : "s"}.` : ""}`.trim();
 
 export interface BuilderResult {
   readonly title: string;
@@ -293,7 +293,7 @@ export function leadSummary(input: {
   const inside = input.results.filter((r) => r.state === "merged");
   const out = input.results.filter((r) => r.state === "left_out");
   const parts = [
-    `[Caveman Code] Your builders have finished. ${inside.length} of ${input.results.length} ${input.results.length === 1 ? "branch is" : "branches are"} merged into ${input.branch}${inside.length === 0 ? "" : `: ${inside.map((r) => r.title).join(", ")}`}.`,
+    `[Ferryman Code] Your builders have finished. ${inside.length} of ${input.results.length} ${input.results.length === 1 ? "branch is" : "branches are"} merged into ${input.branch}${inside.length === 0 ? "" : `: ${inside.map((r) => r.title).join(", ")}`}.`,
   ];
   if (out.length > 0)
     parts.push(`Not in: ${out.map((r) => `${r.title} (${r.why ?? "left out"})`).join("; ")}.`);

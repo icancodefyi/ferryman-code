@@ -12,10 +12,10 @@ import { ServerBrowserContexts } from "./ServerBrowserContexts.ts";
 
 // The headless shell is about 100 MB: without it (fresh CI, offline) this is BLOCKED, never a hang.
 const haveBrowser =
-  process.env.CAVEMAN_TEST_BROWSER === "1" || NodeFS.existsSync(TEST_BROWSER_HOME);
+  process.env.FERRYMAN_TEST_BROWSER === "1" || NodeFS.existsSync(TEST_BROWSER_HOME);
 if (!haveBrowser) {
   console.warn(
-    `BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set CAVEMAN_TEST_BROWSER=1 to install it there, or CAVEMAN_TEST_BROWSER_HOME to an installed one`,
+    `BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set FERRYMAN_TEST_BROWSER=1 to install it there, or FERRYMAN_TEST_BROWSER_HOME to an installed one`,
   );
 }
 
@@ -110,10 +110,10 @@ describe.skipIf(!haveBrowser)("ServerBrowserContexts on Chromium", () => {
 });
 
 /** Chrome for Testing, which a Cloud computer's image carries; the headless shell has no popup blocker to turn on. */
-const chrome = process.env.CAVEMAN_TEST_CHROME;
+const chrome = process.env.FERRYMAN_TEST_CHROME;
 if (!chrome) {
   console.warn(
-    "BLOCKED: no Chrome for Testing; set CAVEMAN_TEST_CHROME to its executable, the browser a Cloud computer runs",
+    "BLOCKED: no Chrome for Testing; set FERRYMAN_TEST_CHROME to its executable, the browser a Cloud computer runs",
   );
 }
 

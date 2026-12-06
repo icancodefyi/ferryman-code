@@ -24,7 +24,7 @@ import type { Git, StepEngine } from "./steps.ts";
 import { projectStoreFor, testRepo } from "./testing.ts";
 import { AutomationTriggers, fileAutomationId, makeTriggers } from "./triggers.ts";
 
-const PROJECT = "caveman-repo:abc123";
+const PROJECT = "ferryman-repo:abc123";
 const SIX_HOURS = 6 * 3_600_000;
 /** Parks on an approval gate once its first step is done. */
 const GATED = `on: { schedule: { every: 6h } }
@@ -56,8 +56,8 @@ const git: Git = (cwd, args) =>
 const engine = (hang: boolean): StepEngine => ({
   select: (input) =>
     Effect.succeed({
-      engine: "caveman",
-      modelSelection: { instanceId: "caveman", model: "fake" } as never,
+      engine: "ferryman",
+      modelSelection: { instanceId: "ferryman", model: "fake" } as never,
       runtimeMode: "auto-accept-edits",
       model: { asked: input.asked, resolved: "fake", via: "default" },
     }),
@@ -88,16 +88,16 @@ interface World {
   readonly until: (runId: string, ok: (s: Status) => boolean, ms: number) => Effect.Effect<Status>;
 }
 
-/** A temp repo with `.caveman/automations/<name>.yaml`, the app's handlers, and the real triggers and runner over it. */
+/** A temp repo with `.ferryman/automations/<name>.yaml`, the app's handlers, and the real triggers and runner over it. */
 function world<A>(
   name: string,
   yaml: string,
   hang: boolean,
   body: (w: World) => Effect.Effect<A, unknown>,
 ): Promise<A> {
-  const r = testRepo({ [`.caveman/automations/${name}.yaml`]: yaml });
+  const r = testRepo({ [`.ferryman/automations/${name}.yaml`]: yaml });
   cleanup.push(r.remove);
-  const stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-disable-")));
+  const stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-disable-")));
   cleanup.push(() => fs.rmSync(stateDir, { recursive: true, force: true }));
   const kv = new Map<string, string>();
   const store = {

@@ -172,7 +172,7 @@ function Box({ startOnTemplates, onClose }: { startOnTemplates: boolean; onClose
           />
         )}
         <Button variant="secondary" size="sm" onClick={buildWithAgent} title="A chat in the project writes the file with you and checks it">
-          <Glyph name="engine-caveman" className="size-3.5" />
+          <Glyph name="engine-ferryman" className="size-3.5" />
           Build with agent
         </Button>
         <TemplateMenu
@@ -365,7 +365,7 @@ function ModelMenu({ value, onChange }: { value: string; onChange: (v: string) =
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Chip aria-label={`Model: ${modelWord(value)}`}>
-          <Glyph name="engine-caveman" />
+          <Glyph name="engine-ferryman" />
           {modelWord(value)}
         </Chip>
       </DropdownMenuTrigger>
@@ -474,9 +474,9 @@ function TemplateMenu({ open, onOpenChange, onPick, onPicked, onFind }: {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={onFind}>
-          <Glyph name="engine-caveman" />
+          <Glyph name="engine-ferryman" />
           <span className="shrink-0">Find chores in my chats</span>
-          <span className={menuDescription}>Caveman drafts some for you</span>
+          <span className={menuDescription}>Ferryman drafts some for you</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -486,7 +486,7 @@ function TemplateMenu({ open, onOpenChange, onPick, onPicked, onFind }: {
 /** A template in the box: what it does, then the few facts that decide whether it's the one. */
 function TemplateView({ template: t, scope }: { template: AutomationTemplateSummary; scope: Scope }) {
   const chips = t.chips.length > 0 ? t.chips : ["By hand"];
-  const paths = t.paths.map((p) => (scope === "me" ? p.replace(".caveman/automations/", ".caveman/local/automations/") : p));
+  const paths = t.paths.map((p) => (scope === "me" ? p.replace(".ferryman/automations/", ".ferryman/local/automations/") : p));
   return (
     <div className="min-h-[176px] px-5 pb-2 pt-2">
       <p className="text-[14px] leading-[22px] text-foreground">{t.summary}</p>

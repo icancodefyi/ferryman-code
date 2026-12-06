@@ -253,8 +253,8 @@ describe("backends and plumbing", () => {
     expect(statusLine({ state: "sent", server_status: "received", duplicate_of: "x" })).toBe(
       "Sent: others reported this too",
     );
-    expect(statusLine({ state: "queued", last_error: "Couldn't reach Caveman." })).toBe(
-      "Couldn't reach Caveman.",
+    expect(statusLine({ state: "queued", last_error: "Couldn't reach Ferryman." })).toBe(
+      "Couldn't reach Ferryman.",
     );
     expect(statusLine({ state: "failed" })).toBe("Not sent");
   });

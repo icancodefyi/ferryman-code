@@ -304,7 +304,7 @@ export async function imageBlob(client: Client | null, src: string, workspaceId:
   if (response?.ok) return response.blob();
   // An <img> shows what fetch() may not read: most hosts send no CORS answer to the app's origin, and the desktop's
   // CSP keeps plain http: to localhost.
-  const read = typeof window === "undefined" ? undefined : window.cavemanDesktop?.media?.read;
+  const read = typeof window === "undefined" ? undefined : window.ferrymanDesktop?.media?.read;
   const native = read ? await read(ref.url).catch(() => null) : null;
   if (native && native.status >= 200 && native.status < 300) return new Blob([new Uint8Array(native.data)], { type: native.mimeType });
   const status = native?.status ?? response?.status;

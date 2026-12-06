@@ -37,7 +37,7 @@ const prompts = new Map<string, string>();
 const stopped: string[] = [];
 const engine: StepEngine = {
   select: (input) =>
-    Effect.succeed({ engine: "caveman", modelSelection: { instanceId: "caveman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
+    Effect.succeed({ engine: "ferryman", modelSelection: { instanceId: "ferryman", model: "fake" } as never, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: "fake", via: "default" } }),
   start: (input) => Effect.sync(() => (prompts.set(input.threadId, input.text), { runId: input.threadId })),
   send: (input) => Effect.succeed({ runId: `${input.threadId}:${input.key}` }),
   wait: (input) => (prompts.get(input.threadId)?.includes("hang, please") ? Effect.never : Effect.succeed({ status: "completed" as const, text: "It lives in src/answer.ts:3." })),
@@ -198,13 +198,13 @@ test("agent.run is a one-step manual run of a named agent; the run methods list,
   expect(agentRunName("Reviewer_2")).toBe("agent-reviewer-2");
 });
 
-test("agent.run of an implementation agent writes by default, on caveman/agent-<name>/<run>", async () => {
+test("agent.run of an implementation agent writes by default, on ferryman/agent-<name>/<run>", async () => {
   const projectId = projectIdFor(repo);
   const { run_id } = await client.call("agent.run", { request_id: "agent-run-builder", project_id: projectId, agent: "builder", task: "Make the answer 42." });
   await until(async () => (await client.call("automation.run_get", { run_id })).run.status === "succeeded");
   const { run } = await client.call("automation.run_get", { run_id });
   expect(run.steps[0]!.attempts[0]).toMatchObject({ computer: "full" });
-  expect(run.workspace.branch).toBe(`caveman/agent-builder/${run_id.slice(2, 14)}`);
+  expect(run.workspace.branch).toBe(`ferryman/agent-builder/${run_id.slice(2, 14)}`);
   const prompt = prompts.get(`automation:${run_id}.agent-builder.1`)!;
   expect(prompt.indexOf("You are the builder agent.")).toBe(0);
   expect(prompt).toContain("\n\n---\n\nMake the answer 42.");

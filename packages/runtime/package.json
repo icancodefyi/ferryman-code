@@ -5,7 +5,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "bin": {
-    "caveman-runtime": "./src/bin.ts"
+    "ferryman-runtime": "./src/bin.ts"
   },
   "exports": {
     ".": {
@@ -33,7 +33,7 @@
     "@ferryman/protocol": "workspace:*",
     "@ferryman/provider-acp": "workspace:*",
     "@ferryman/provider-acp-registry": "workspace:*",
-    "@ferryman/provider-caveman": "workspace:*",
+    "@ferryman/provider-ferryman": "workspace:*",
     "@ferryman/provider-cursor": "workspace:*",
     "@ferryman/provider-grok": "workspace:*",
     "@ferryman/provider-muse": "workspace:*",

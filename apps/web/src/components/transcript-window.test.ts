@@ -31,14 +31,14 @@ const render = (items: ReadonlyArray<TranscriptItem>, props: Partial<TranscriptP
         createElement(
           RuntimeContext.Provider,
           { value: { client: null, engines, workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-          createElement(Transcript, { items, engineLabel: "Claude Agent", engineIsCaveman: false, running: false, onAnswer: () => undefined, cavemanVersion: null, ...props }),
+          createElement(Transcript, { items, engineLabel: "Claude Agent", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, ...props }),
         ),
       ),
     ),
   );
 
 // A turn's speaker: the mark's name on its "worked for" line, or the speaker mark of a turn with no line yet.
-const speakerLabels = (html: string) => [...html.matchAll(/<span>(Claude Agent|Codex|Caveman|Muse)<\/span>|role="img" aria-label="(Claude Agent|Codex|Caveman|Muse)"/g)].map((m) => m[1] ?? m[2]);
+const speakerLabels = (html: string) => [...html.matchAll(/<span>(Claude Agent|Codex|Ferryman|Muse)<\/span>|role="img" aria-label="(Claude Agent|Codex|Ferryman|Muse)"/g)].map((m) => m[1] ?? m[2]);
 
 // The same public reducer the client uses for session.attach replay and live events.
 const harnessLog = () => {
@@ -80,7 +80,7 @@ test.each(["streamed", "done-only"])("turn harness attribution: replayed %s repl
   }
 });
 
-test.each(["claude-agent", "codex", "caveman"])("turn harness attribution: running activity and questions use %s, not the selected harness", (engine) => {
+test.each(["claude-agent", "codex", "ferryman"])("turn harness attribution: running activity and questions use %s, not the selected harness", (engine) => {
   // With its steps shown (live-steps.ts): the running step names its file.
   setLiveSteps(true);
   const { events, emit } = harnessLog();
@@ -94,7 +94,7 @@ test.each(["claude-agent", "codex", "caveman"])("turn harness attribution: runni
   for (const event of events) model.apply(event);
   const selected = engine === "claude-agent" ? "Codex" : "Claude Agent";
   const html = render(model.snapshot().items, { running: model.snapshot().running, engine: selected === "Codex" ? "codex" : "claude-agent", engineLabel: selected });
-  const label = engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : "Caveman";
+  const label = engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : "Ferryman";
   expect(html).toContain(`>${label}</span> asks`);
   expect(html).not.toContain(`>${selected}</span>`);
   expect(html).toContain("Working");
@@ -127,12 +127,12 @@ test("a long transcript's first paint is its last 20 rows, older rows out of vie
   expect(html.match(/content-visibility:auto/g)).toHaveLength(14);
 });
 
-test("long completed replies keep the full answer without a Caveman version button, even with a rewriter available", () => {
+test("long completed replies keep the full answer without a Ferryman version button, even with a rewriter available", () => {
   const rewrite = vi.fn(async () => "Short rewrite");
   const text = "The original answer stays visible. ".repeat(40);
-  const html = render([{ kind: "assistant", id: "answer", text, at: "2026-10-16T00:00:00.000Z", streaming: false }], { cavemanVersion: rewrite });
+  const html = render([{ kind: "assistant", id: "answer", text, at: "2026-10-16T00:00:00.000Z", streaming: false }], { ferrymanVersion: rewrite });
   expect(html).toContain(text.trim());
-  expect(html).not.toContain("Caveman version");
+  expect(html).not.toContain("Ferryman version");
   expect(html).not.toContain("Full version");
   expect(rewrite).not.toHaveBeenCalled();
 });
@@ -195,7 +195,7 @@ test("an ask that starts waiting is read out once: who asks, what for, and the k
   const ask = { askKind: "approval" as const, prompt: "Run the webhook tests\ngo test ./webhook/...", options: [{ id: "a", label: "Allow", description: null }, { id: "d", label: "Deny", description: null }] };
   expect(askAnnouncement(ask, "Claude Agent")).toBe("Claude Agent wants approval: Run the webhook tests. Press 1 to 2 in the card to answer.");
   expect(askAnnouncement({ ...ask, askKind: "question", options: [] }, "Codex")).toBe("Codex asks: Run the webhook tests.");
-  expect(askAnnouncement({ askKind: "secret", prompt: "to deploy", options: [], secret: { name: "FLY_TOKEN", repo: { path: "/r" } } }, "Caveman")).toBe("Caveman needs a secret: FLY_TOKEN.");
+  expect(askAnnouncement({ askKind: "secret", prompt: "to deploy", options: [], secret: { name: "FLY_TOKEN", repo: { path: "/r" } } }, "Ferryman")).toBe("Ferryman needs a secret: FLY_TOKEN.");
 });
 
 test("each finished turn's checkpoint copies that turn's last answer", () => {
@@ -235,7 +235,7 @@ test("the latest settled turn that changed files ends with its Changes card; any
         createElement(
           RuntimeContext.Provider,
           { value: { client: o.session ? {} : null, engines: [], workspaces: [], refresh: async () => undefined } as unknown as RuntimeContextValue },
-          createElement(TooltipProvider, null, createElement(Transcript, { items: list, engineLabel: "Claude Agent", engineIsCaveman: false, running: o.running ?? false, onAnswer: () => undefined, cavemanVersion: null, workspaceId: "w1", restoreAfter: o.restoreAfter ?? 0, ...(o.session ? { sessionId: "s1" } : {}) })),
+          createElement(TooltipProvider, null, createElement(Transcript, { items: list, engineLabel: "Claude Agent", engineIsFerryman: false, running: o.running ?? false, onAnswer: () => undefined, ferrymanVersion: null, workspaceId: "w1", restoreAfter: o.restoreAfter ?? 0, ...(o.session ? { sessionId: "s1" } : {}) })),
         ),
       ),
     );
@@ -315,7 +315,7 @@ test("Edit takes a message back to the finished turn before it; never the first,
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(Transcript, { items: [user("u1"), end(4), user("u2")], engineLabel: "Claude Agent", engineIsCaveman: false, running: false, onAnswer: () => undefined, cavemanVersion: null, onEditFrom: () => undefined }),
+        createElement(Transcript, { items: [user("u1"), end(4), user("u2")], engineLabel: "Claude Agent", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, onEditFrom: () => undefined }),
       ),
     ),
   );
@@ -397,7 +397,7 @@ test("the live end keeps one footer-sized line while the turn runs, empty while 
   setLiveSteps(true);
   const { events, emit } = harnessLog();
   emit("message.done", { role: "user", text: "draft it" }, { item_id: "u1" });
-  emit("turn.started", { engine: "caveman" });
+  emit("turn.started", { engine: "ferryman" });
   emit("tool.started", { name: "read", title: "deck.md", kind: "read", input: {} }, { item_id: "t1" });
   const model = new SessionModel();
   for (const event of events) model.apply(event);

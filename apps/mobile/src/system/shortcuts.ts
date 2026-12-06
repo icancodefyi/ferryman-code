@@ -24,10 +24,10 @@ function quickActions(): QuickActions | null {
 /** Where a shortcut goes, by the `href` it carries (also the static ones in app.json). Anything else goes nowhere. */
 export function follow(href: unknown) {
   if (typeof href !== "string") return;
-  const chief = href.match(/^caveman:\/\/chief\/([^/?#]+)\?call=1$/);
-  const chat = href.match(/^caveman:\/\/chat\/([^/?#]+)$/);
-  if (href === "caveman://new") showNewChat();
-  else if (href === "caveman://new?voice=1") {
+  const chief = href.match(/^ferryman:\/\/chief\/([^/?#]+)\?call=1$/);
+  const chat = href.match(/^ferryman:\/\/chat\/([^/?#]+)$/);
+  if (href === "ferryman://new") showNewChat();
+  else if (href === "ferryman://new?voice=1") {
     showNewChat();
     startVoice();
   } else if (chief) openChief(decodeURIComponent(chief[1]!), { call: Date.now() });
@@ -42,10 +42,10 @@ function whenReady(run: () => void, tries = 50) {
 
 export function itemsFor(last: { id: string; title: string } | null): Action[] {
   const chief = CHIEFS[0];
-  const items: Action[] = [{ id: "new", title: "New chat", icon: "symbol:square.and.pencil", params: { href: "caveman://new" } }];
-  if (chief) items.push({ id: "call", title: chief.name === "Chief" ? "Call the Chief" : `Call ${chief.name}`, icon: "symbol:phone.fill", params: { href: `caveman://chief/${encodeURIComponent(chief.id)}?call=1` } });
-  items.push({ id: "voice", title: "Voice chat", icon: "symbol:waveform", params: { href: "caveman://new?voice=1" } });
-  if (last) items.push({ id: "last", title: last.title, subtitle: "Last chat", icon: "symbol:bubble.left", params: { href: `caveman://chat/${encodeURIComponent(last.id)}` } });
+  const items: Action[] = [{ id: "new", title: "New chat", icon: "symbol:square.and.pencil", params: { href: "ferryman://new" } }];
+  if (chief) items.push({ id: "call", title: chief.name === "Chief" ? "Call the Chief" : `Call ${chief.name}`, icon: "symbol:phone.fill", params: { href: `ferryman://chief/${encodeURIComponent(chief.id)}?call=1` } });
+  items.push({ id: "voice", title: "Voice chat", icon: "symbol:waveform", params: { href: "ferryman://new?voice=1" } });
+  if (last) items.push({ id: "last", title: last.title, subtitle: "Last chat", icon: "symbol:bubble.left", params: { href: `ferryman://chat/${encodeURIComponent(last.id)}` } });
   return items;
 }
 

@@ -1,6 +1,6 @@
 # Signed, notarized macOS builds and signed Windows builds for the updater's
 # public feeds, https://download.caveman.so/code/mac and /code/win (the R2
-# bucket caveman-downloads; apps/desktop/src/updates.ts reads them). By hand
+# bucket ferryman-downloads; apps/desktop/src/updates.ts reads them). By hand
 # only. It stages the builds in the bucket and stops at a DRAFT release here:
 # a person publishes the draft, and desktop-publish.yml then makes it the
 # version installed apps update to and the Download buttons serve. Nothing
@@ -16,7 +16,7 @@
 #                              that may sign with the Azure Artifact Signing account
 #   AZURE_TRUSTED_SIGNING_ENDPOINT, AZURE_TRUSTED_SIGNING_ACCOUNT_NAME,
 #   AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME, AZURE_TRUSTED_SIGNING_PUBLISHER_NAME
-#   R2_ACCOUNT_ID              the Cloudflare account holding caveman-downloads
+#   R2_ACCOUNT_ID              the Cloudflare account holding ferryman-downloads
 #   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY   an R2 token, Object Read & Write on that bucket
 # Without the Apple ones `package.mjs --release` fails before building; so does
 # the Windows one with only some of the Azure ones. With none of the Azure ones
@@ -116,10 +116,10 @@ jobs:
           printf '%s' "$APPLE_API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/notary.p8"
       - name: Package, sign, notarize
         env:
-          CAVEMAN_APP_VERSION: ${{ inputs.version }}
+          FERRYMAN_APP_VERSION: ${{ inputs.version }}
           # Crash reports (docs/): the DSN, public, is baked into the app; the token uploads its
           # source maps to that Sentry project. Unset, the build reports nothing.
-          CAVEMAN_CRASH_DSN: ${{ vars.CAVEMAN_CRASH_DSN }}
+          FERRYMAN_CRASH_DSN: ${{ vars.FERRYMAN_CRASH_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
@@ -166,10 +166,10 @@ jobs:
       # electron-builder installs the TrustedSigning PowerShell module and signs every .exe, .dll and .node.
       - name: Package and sign
         env:
-          CAVEMAN_APP_VERSION: ${{ inputs.version }}
+          FERRYMAN_APP_VERSION: ${{ inputs.version }}
           # Crash reports (docs/): the DSN, public, is baked into the app; the token uploads its
           # source maps to that Sentry project. Unset, the build reports nothing.
-          CAVEMAN_CRASH_DSN: ${{ vars.CAVEMAN_CRASH_DSN }}
+          FERRYMAN_CRASH_DSN: ${{ vars.FERRYMAN_CRASH_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
@@ -187,10 +187,10 @@ jobs:
       - name: Install silently and smoke the installed app
         shell: pwsh
         run: |
-          $installer = Get-Item apps/desktop/release/Caveman-Code-Setup-*-x64.exe
+          $installer = Get-Item apps/desktop/release/Ferryman-Code-Setup-*-x64.exe
           $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "the installer exited $($install.ExitCode)" }
-          node apps/desktop/scripts/smoke-test.mjs --app "$env:LOCALAPPDATA\Programs\caveman-code\Caveman Code.exe"
+          node apps/desktop/scripts/smoke-test.mjs --app "$env:LOCALAPPDATA\Programs\ferryman-code\Ferryman Code.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -244,18 +244,18 @@ jobs:
           # Versioned names: nothing reads them until desktop-publish.yml points latest-mac.yml (and latest.yml) at them.
           mac=(artifacts/desktop-{arm64,x64}/*.dmg artifacts/desktop-{arm64,x64}/*.zip artifacts/desktop-{arm64,x64}/*.blockmap)
           for file in "${mac[@]}"; do
-            s3 cp "$file" "s3://caveman-downloads/code/mac/${file##*/}" --cache-control "public, max-age=31536000, immutable"
+            s3 cp "$file" "s3://ferryman-downloads/code/mac/${file##*/}" --cache-control "public, max-age=31536000, immutable"
           done
-          s3 cp latest-mac.yml "s3://caveman-downloads/code/mac/$VERSION/latest-mac.yml" --cache-control "no-cache"
+          s3 cp latest-mac.yml "s3://ferryman-downloads/code/mac/$VERSION/latest-mac.yml" --cache-control "no-cache"
           # Windows: the installer, its blockmap, and latest.yml, the feed desktop-publish.yml points code/win at.
           win=()
           if [ -d artifacts/desktop-win-x64 ]; then
             for file in artifacts/desktop-win-x64/*.exe artifacts/desktop-win-x64/*.blockmap; do
-              s3 cp "$file" "s3://caveman-downloads/code/win/${file##*/}" --cache-control "public, max-age=31536000, immutable"
+              s3 cp "$file" "s3://ferryman-downloads/code/win/${file##*/}" --cache-control "public, max-age=31536000, immutable"
             done
-            s3 cp artifacts/desktop-win-x64/latest.yml "s3://caveman-downloads/code/win/$VERSION/latest.yml" --cache-control "no-cache"
+            s3 cp artifacts/desktop-win-x64/latest.yml "s3://ferryman-downloads/code/win/$VERSION/latest.yml" --cache-control "no-cache"
             win=(artifacts/desktop-win-x64/*.exe artifacts/desktop-win-x64/*.blockmap artifacts/desktop-win-x64/latest.yml)
           fi
           gh release create "desktop-v$VERSION" --draft --target "$GITHUB_SHA" \
-            --title "Caveman Code $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            --title "Ferryman Code $VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
             "${mac[@]}" latest-mac.yml "${win[@]}"

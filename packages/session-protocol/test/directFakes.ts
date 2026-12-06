@@ -50,7 +50,7 @@ export async function fakeRuntime() {
     holdDirectSubmits: false,
     /** Answer nothing on direct connections, pings included (a stranded channel). */
     silentDirect: false,
-    /** Turn every relay connection away (Caveman Cloud's relay is down). */
+    /** Turn every relay connection away (Ferryman Cloud's relay is down). */
     relayDown: false,
   };
   const held: Array<() => void> = [];
@@ -97,7 +97,7 @@ export async function fakeRuntime() {
         conn.attached.add(params.session_id);
         // Another epoch, or a cursor past the head: a rewritten journal, replayed from the start.
         const reset = (params.epoch !== undefined && params.epoch !== epoch) || params.cursor > journal.length;
-        reply({ result: { session: { id: "s1", workspace_id: "w1", engine: "caveman", state: "live", head: journal.length, created_at: at, updated_at: at }, epoch, reset } });
+        reply({ result: { session: { id: "s1", workspace_id: "w1", engine: "ferryman", state: "live", head: journal.length, created_at: at, updated_at: at }, epoch, reset } });
         // From two before the cursor: the client dedupes.
         for (const event of journal.slice(reset ? 0 : Math.max(0, params.cursor - 2))) conn.send(JSON.stringify({ jsonrpc: "2.0", method: "session.event", params: event }));
         return;

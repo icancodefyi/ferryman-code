@@ -22,9 +22,9 @@ describe("profileOf", () => {
         ".github/workflows/ci.yml",
         "README.md",
       ],
-      "# Caveman Code app\n\n[![ci](https://x/badge.svg)](https://x)\n\nPrivate. Desktop, web and the [runtime](docs/runtime.md) for Caveman Code.\n\n- more\n",
+      "# Ferryman Code app\n\n[![ci](https://x/badge.svg)](https://x)\n\nPrivate. Desktop, web and the [runtime](docs/runtime.md) for Ferryman Code.\n\n- more\n",
     );
-    expect(profile.summary).toBe("Private. Desktop, web and the runtime for Caveman Code.");
+    expect(profile.summary).toBe("Private. Desktop, web and the runtime for Ferryman Code.");
     expect(profile.languages).toEqual(["TypeScript 75%", "Markdown 25%"]);
     expect(profile.areas).toEqual(["packages/runtime (chief, voice)", "apps/web (shell, routes)", "docs"]);
     // "chief" from folders and file names, each file once; where most of them live.
@@ -51,9 +51,9 @@ describe("profileOf", () => {
 
 describe("which repository a note means, from real checkouts", () => {
   const root = tempRoot("chief-repos-");
-  // Like caveman-code: the Chief's runtime, the board UI and the sidebar.
+  // Like ferryman-code: the Chief's runtime, the board UI and the sidebar.
   const appFiles = {
-    "README.md": "# Caveman Code app\n\nPrivate. Desktop, web and the runtime for Caveman Code.\n",
+    "README.md": "# Ferryman Code app\n\nPrivate. Desktop, web and the runtime for Ferryman Code.\n",
     "packages/runtime/src/chief/Chief.ts": "",
     "packages/runtime/src/chief/Board.ts": "",
     "packages/runtime/src/chief/tools.ts": "",
@@ -68,16 +68,16 @@ describe("which repository a note means, from real checkouts", () => {
   const app = makeRepo(root, appFiles);
   git(app, "remote", "add", "origin", "git@github.com:caveman-ai/caveman-code.git");
   // A second clone of the same repository, somewhere else on disk.
-  const clone = path.join(root, "Desktop-caveman-code");
+  const clone = path.join(root, "Desktop-ferryman-code");
   git(root, "clone", "-q", app, clone);
   git(clone, "remote", "set-url", "origin", "https://github.com/caveman-ai/caveman-code");
-  // Like caveman-code: the engine, with its own merge bench but no Chief.
+  // Like ferryman-code: the engine, with its own merge bench but no Chief.
   const engine = makeRepo(root, {
-    "README.md": "# Caveman Code\n\nCaveman Code is a coding agent with a terminal interface, persistent command sessions, and programmatic tools.\n",
-    "packages/caveman-code/src/agent/loop.ts": "",
-    "packages/caveman-code/src/tools/edit.ts": "",
-    "packages/caveman-code/src/auth/login.ts": "",
-    "packages/caveman-code-tui/src/render.ts": "",
+    "README.md": "# Ferryman Code\n\nFerryman Code is a coding agent with a terminal interface, persistent command sessions, and programmatic tools.\n",
+    "packages/ferryman-code/src/agent/loop.ts": "",
+    "packages/ferryman-code/src/tools/edit.ts": "",
+    "packages/ferryman-code/src/auth/login.ts": "",
+    "packages/ferryman-code-tui/src/render.ts": "",
     "conformance/bench/merge-feature-bench.mjs": "",
   });
   git(engine, "remote", "add", "origin", "git@github.com:caveman-ai/caveman-code.git");
@@ -87,9 +87,9 @@ describe("which repository a note means, from real checkouts", () => {
 
   const lines = async (extra: Partial<Record<string, Partial<ProjectLine>>> = {}) => {
     const base: ReadonlyArray<ProjectLine> = [
-      { id: "repo:clone", name: "caveman-code", path: clone, lastChatAt: "2026-11-08T10:00:00Z" },
-      { id: "repo:app", name: "caveman-code", path: app, lastChatAt: "2026-11-09T09:00:00Z" },
-      { id: "repo:engine", name: "caveman-code", path: engine, lastChatAt: "2026-11-09T08:00:00Z" },
+      { id: "repo:clone", name: "ferryman-code", path: clone, lastChatAt: "2026-11-08T10:00:00Z" },
+      { id: "repo:app", name: "ferryman-code", path: app, lastChatAt: "2026-11-09T09:00:00Z" },
+      { id: "repo:engine", name: "ferryman-code", path: engine, lastChatAt: "2026-11-09T08:00:00Z" },
       { id: "repo:site", name: "docs-site", path: site },
     ];
     return Promise.all(base.map(async (p) => ({ ...p, ...repoFacts(p.path), profile: (await profiles(p.path))!, ...extra[p.id] })));
@@ -127,7 +127,7 @@ describe("which repository a note means, from real checkouts", () => {
     const said = clearProject(projectEvidence(await lines(), `fix the chief board in ${clone}`, exists));
     expect(said).toMatchObject({ id: "repo:clone", clones: ["repo:app"] });
     // The name both clones share names one repository.
-    expect(clearProject(projectEvidence(await lines(), "a chief fix in caveman-code", exists))?.id).toBe("repo:app");
+    expect(clearProject(projectEvidence(await lines(), "a chief fix in ferryman-code", exists))?.id).toBe("repo:app");
   });
 
   test("engine work points at the engine; recent chats count; vague notes settle nothing", async () => {
@@ -162,7 +162,7 @@ describe("which repository a note means, from real checkouts", () => {
     expect(await profiles(engine)).toBe(before);
     expect(await profiles(engine)).toBe(before);
     fs.writeFileSync(index, saved);
-    fs.writeFileSync(path.join(engine, "packages/caveman-code-tui/src/billing.ts"), "");
+    fs.writeFileSync(path.join(engine, "packages/ferryman-code-tui/src/billing.ts"), "");
     git(engine, "add", ".");
     expect((await profiles(engine))?.terms.has("billing")).toBe(true);
   });

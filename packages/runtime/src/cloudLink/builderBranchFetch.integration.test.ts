@@ -22,12 +22,12 @@ test.skipIf(process.platform === "win32")(
     cleanups.push(cloud.close);
     await startTools();
     // 2 vCPU x 4 GiB: one chat a computer, so the lead's builders go to other computers.
-    process.env.CAVEMAN_COMPUTER_CPUS = "2";
-    process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "4";
+    process.env.FERRYMAN_COMPUTER_CPUS = "2";
+    process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "4";
     cleanups.push(
       () => (
-        delete process.env.CAVEMAN_COMPUTER_CPUS,
-        delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+        delete process.env.FERRYMAN_COMPUTER_CPUS,
+        delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
       ),
     );
     cloud.state.gitBackend = githubWith(
@@ -59,7 +59,7 @@ test.skipIf(process.platform === "win32")(
     await leadComputer.client.attach(lead.session_id, 0, (event) => events.push(event));
     const summaries = () =>
       userTexts(events).filter((text) =>
-        text.startsWith("[Caveman Code] Your builders have finished."),
+        text.startsWith("[Ferryman Code] Your builders have finished."),
       );
     const task = (file: string) =>
       `sh: echo ${file} > ${file}.txt && git add -A && git commit -qm "${file}"\nslow 3000: say: wrote ${file}.txt`;

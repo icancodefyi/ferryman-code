@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { budgetOf, checkProject, durationMs, parseAgentFile, parseAutomation, renderDiagnostics, sha256Hex, type Diagnostic } from "../src/index.ts";
 
-const parse = (text: string) => parseAutomation({ path: ".caveman/automations/a.yaml", text });
+const parse = (text: string) => parseAutomation({ path: ".ferryman/automations/a.yaml", text });
 
 describe("automation files", () => {
   test("the smallest automation is five lines, and YAML 1.2 keeps on and 09:00 as strings", () => {
@@ -41,10 +41,10 @@ describe("automation files", () => {
     expect(file).toBeUndefined();
     expect(renderDiagnostics(diagnostics)).toBe(
       [
-        '.caveman/automations/a.yaml:2:20  "issues.labled" is not a GitHub event Caveman watches. Did you mean "issues.labeled"? Watched events: issues.opened, issues.labeled, pull_request.opened, pull_request.synchronize, issue_comment.created, push, workflow_run.completed, pull_request.labeled, pull_request.closed, check_suite.completed.',
-        '.caveman/automations/a.yaml:6:15  computer is "ful"; use none, code, readonly or full. Did you mean "full"?',
-        ".caveman/automations/a.yaml:7:14  retries is 5; use a whole number from 0 to 3.",
-        '.caveman/automations/a.yaml:8:5   Unknown key "timout" in step "implement". Did you mean "timeout"?',
+        '.ferryman/automations/a.yaml:2:20  "issues.labled" is not a GitHub event Ferryman watches. Did you mean "issues.labeled"? Watched events: issues.opened, issues.labeled, pull_request.opened, pull_request.synchronize, issue_comment.created, push, workflow_run.completed, pull_request.labeled, pull_request.closed, check_suite.completed.',
+        '.ferryman/automations/a.yaml:6:15  computer is "ful"; use none, code, readonly or full. Did you mean "full"?',
+        ".ferryman/automations/a.yaml:7:14  retries is 5; use a whole number from 0 to 3.",
+        '.ferryman/automations/a.yaml:8:5   Unknown key "timout" in step "implement". Did you mean "timeout"?',
         "",
         "4 errors",
       ].join("\n"),
@@ -80,7 +80,7 @@ describe("agent files", () => {
     expect(agent("no frontmatter", "x.md").agent).toMatchObject({ name: "x", instructions: "no frontmatter" });
   });
 
-  test("Caveman's keys: engine, decides, returns, effort, isolation, role", () => {
+  test("Ferryman's keys: engine, decides, returns, effort, isolation, role", () => {
     const { agent: parsed, diagnostics } = agent(
       "---\nname: auditor\nengine: acp:gemini\ndecides: approve, request_changes\nreturns: auditor.schema.json\neffort: High\nisolation: worktree\nrole: review\n---\nAudit.\n",
     );
@@ -92,7 +92,7 @@ describe("agent files", () => {
     const { agent: parsed, diagnostics } = agent("---\nname: x\nhooks: {}\nmcpServers: {}\npermissionMode: plan\ncolor: blue\nskills: [a]\n---\nBody\n");
     expect(parsed?.ignoredKeys).toEqual(["hooks", "mcpServers", "permissionMode", "color"]);
     expect(diagnostics.map((d) => [d.code, d.severity, d.line])).toEqual([["agent-key-not-applied", "warning", 7]]);
-    const broken = agent("---\nname: [x\n---\nStill here.\n", ".caveman/agents/fallback.md");
+    const broken = agent("---\nname: [x\n---\nStill here.\n", ".ferryman/agents/fallback.md");
     expect(broken.agent).toMatchObject({ name: "fallback", instructions: "Still here." });
     expect(broken.diagnostics.map((d) => d.code)).toEqual(["yaml-syntax"]);
   });
@@ -124,10 +124,10 @@ describe("agent files", () => {
 
   test("inline mcpServers are surfaced for hosts that start them, and still listed as read past by chats", () => {
     const { agent: parsed, diagnostics } = agent(
-      '---\n{"name": "engineer", "mcpServers": {"cave": {"command": "node", "args": ["/opt/caveman/mcp/mcp.mjs"], "env": {"CAVE_TOKEN": "${CAVE_TOKEN}"}}, "docs": {"type": "http", "url": "https://mcp.example.com/mcp"}, "bad name!": {"command": "x"}, "broken": {"type": "http"}}}\n---\nWork.\n',
+      '---\n{"name": "engineer", "mcpServers": {"cave": {"command": "node", "args": ["/opt/ferryman/mcp/mcp.mjs"], "env": {"CAVE_TOKEN": "${CAVE_TOKEN}"}}, "docs": {"type": "http", "url": "https://mcp.example.com/mcp"}, "bad name!": {"command": "x"}, "broken": {"type": "http"}}}\n---\nWork.\n',
     );
     expect(parsed?.mcpServers).toEqual({
-      cave: { type: "stdio", command: "node", args: ["/opt/caveman/mcp/mcp.mjs"], env: { CAVE_TOKEN: "${CAVE_TOKEN}" } },
+      cave: { type: "stdio", command: "node", args: ["/opt/ferryman/mcp/mcp.mjs"], env: { CAVE_TOKEN: "${CAVE_TOKEN}" } },
       docs: { type: "http", url: "https://mcp.example.com/mcp" },
     });
     expect(parsed?.ignoredKeys).toEqual(["mcpServers"]);
@@ -155,7 +155,7 @@ describe("YAML aliases: a problem with one is reported at its line, never thrown
       ["yaml-syntax", 2, 31, "*a sits inside the value marked &a, so it would repeat itself forever; write the value out instead."],
     ]);
     expect(found(parse(`steps:\n  a: { prompt: hi }\n${BOMB}\n`).diagnostics)).toEqual([
-      ["yaml-syntax", 4, 8, "These aliases expand to more than 100 copies of a value, more than Caveman reads; write the values out instead."],
+      ["yaml-syntax", 4, 8, "These aliases expand to more than 100 copies of a value, more than Ferryman reads; write the values out instead."],
     ]);
     // Within bounds an alias repeats its value.
     expect(parse("steps:\n  a: { prompt: &p hi }\n  b: { prompt: *p }\n")).toEqual({ file: { steps: { a: { prompt: "hi" }, b: { prompt: "hi" } } }, diagnostics: [] });
@@ -164,7 +164,7 @@ describe("YAML aliases: a problem with one is reported at its line, never thrown
   test("in an agent's frontmatter: reported, and the agent still loads", () => {
     const { agent, diagnostics } = parseAgentFile({ path: ".claude/agents/helper.md", text: BOMB_AGENT }, "project");
     expect(found(diagnostics)).toEqual([
-      ["yaml-syntax", 5, 8, "These aliases expand to more than 100 copies of a value, more than Caveman reads; write the values out instead."],
+      ["yaml-syntax", 5, 8, "These aliases expand to more than 100 copies of a value, more than Ferryman reads; write the values out instead."],
     ]);
     expect(agent).toMatchObject({ name: "helper", instructions: "Help." });
     expect(found(parseAgentFile({ path: ".claude/agents/helper.md", text: "---\ntools: &t [Read, *t]\n---\n" }, "project").diagnostics)).toEqual([
@@ -187,7 +187,7 @@ describe("YAML aliases: a problem with one is reported at its line, never thrown
     const steps = Array.from({ length: 20_000 }, (_, i) => `s${i}`);
     const text = `steps:\n${steps.map((s) => `  ${s}: { prompt: p }\n`).join("")}  all: { prompt: p, needs: &all [${steps.join(", ")}] }\n${Array.from({ length: 99 }, (_, i) => `  w${i}: { prompt: p, needs: *all }\n`).join("")}`;
     expect(text.length).toBeLessThan(1024 * 1024);
-    const result = checkProject({ files: [{ path: ".caveman/automations/many.yaml", text }], agents: [] });
+    const result = checkProject({ files: [{ path: ".ferryman/automations/many.yaml", text }], agents: [] });
     expect(result.automations).toEqual([]);
     expect(result.diagnostics.map((d) => [d.code, d.line, d.message.slice(0, 50)])).toEqual([["yaml-syntax", 20_005, "*all takes this file past the 1 MiB check reads, c"]]);
     // Within the cap, an alias still repeats its value.
@@ -203,16 +203,16 @@ describe("YAML aliases: a problem with one is reported at its line, never thrown
   test("one file's alias problem does not stop the check of the others", () => {
     const result = checkProject({
       files: [
-        { path: ".caveman/agents/helper.md", text: BOMB_AGENT },
-        { path: ".caveman/automations/bad.yaml", text: "steps:\n  a: { prompt: *nope }\n" },
-        { path: ".caveman/automations/good.yaml", text: "steps:\n  a: { prompt: hi }\n" },
+        { path: ".ferryman/agents/helper.md", text: BOMB_AGENT },
+        { path: ".ferryman/automations/bad.yaml", text: "steps:\n  a: { prompt: *nope }\n" },
+        { path: ".ferryman/automations/good.yaml", text: "steps:\n  a: { prompt: hi }\n" },
       ],
       agents: [],
     });
     expect(result.automations.map((a) => a.name)).toEqual(["good"]);
     expect(result.diagnostics.map((d) => [d.path, d.code])).toEqual([
-      [".caveman/agents/helper.md", "yaml-syntax"],
-      [".caveman/automations/bad.yaml", "yaml-syntax"],
+      [".ferryman/agents/helper.md", "yaml-syntax"],
+      [".ferryman/automations/bad.yaml", "yaml-syntax"],
     ]);
   });
 });

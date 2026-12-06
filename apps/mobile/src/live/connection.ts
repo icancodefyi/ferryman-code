@@ -1,6 +1,6 @@
 // The phone's connection to one of the person's computers: Session Protocol's own client (connect, its reconnect with
 // backoff, its outbox) and its own device handshake (deviceHandshake: the hello this phone's key signs, the wait while
-// the Mac asks its person, then every frame sealed both ways), through Caveman Cloud's relay. Nothing of the protocol
+// the Mac asks its person, then every frame sealed both ways), through Ferryman Cloud's relay. Nothing of the protocol
 // is written again here; this file only says where the relay is, which key answers, and what the connection is doing
 // now, in the states a screen shows.
 //
@@ -59,9 +59,9 @@ export type Link =
   | { readonly phase: "held"; readonly reason: string; readonly resetsAt?: string }
   /** Cloud cannot be reached (no network, the relay down). Tried again by itself. */
   | { readonly phase: "unreachable" }
-  /** The computer is no longer one of the person's (signed out of Caveman, or deleted). Ended. */
+  /** The computer is no longer one of the person's (signed out of Ferryman, or deleted). Ended. */
   | { readonly phase: "gone" }
-  /** The phone's Caveman sign-in ended. Ended. */
+  /** The phone's Ferryman sign-in ended. Ended. */
   | { readonly phase: "signed-out" };
 
 export interface Connection {

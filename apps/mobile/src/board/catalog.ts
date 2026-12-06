@@ -14,7 +14,7 @@ export type Level = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "
 export const STANDARD = "standard";
 
 export interface CatalogModel {
-  /** The engine's id: `claude-opus-5-5`; a Caveman engine model is `provider/model`. */
+  /** The engine's id: `claude-opus-5-5`; a Ferryman engine model is `provider/model`. */
   readonly id: string;
   /** Its name as the engine gives it, and as a chat's bar shows it: "Opus 5.5", "Claude Opus 5.5". */
   readonly label: string;
@@ -25,12 +25,12 @@ export interface CatalogModel {
   /** Older models wait under "More models". */
   readonly legacy?: boolean;
   readonly description?: string;
- /** A Caveman engine model's connection: the quiet heading over its models ("Anthropic", "compact"). */
+ /** A Ferryman engine model's connection: the quiet heading over its models ("Anthropic", "compact"). */
   readonly source?: string;
 }
 
 export interface CatalogEngine {
-  /** The harness, as the desktop names it: `caveman`, `claude-agent`, `codex`, `cursor`… */
+  /** The harness, as the desktop names it: `ferryman`, `claude-agent`, `codex`, `cursor`… */
   readonly id: string;
   readonly label: string;
   readonly models: readonly CatalogModel[];
@@ -40,14 +40,14 @@ export interface CatalogEngine {
 
 const CLAUDE_LEVELS: readonly Level[] = ["low", "medium", "high", "xhigh", "max"];
 
-/** The harnesses on your Mac, in the rail's order: Caveman, the two first-class connectors, then the registry's. */
+/** The harnesses on your Mac, in the rail's order: Ferryman, the two first-class connectors, then the registry's. */
 export const CATALOG: readonly CatalogEngine[] = [
   {
-    id: "caveman",
-    label: "Caveman",
+    id: "ferryman",
+    label: "Ferryman",
     models: [
       { id: "auto", label: "Auto", efforts: ["low", "medium", "high"], defaultEffort: "medium", description: "Routes each turn to the cheapest model that can do it" },
-      { id: "caveman/moonshot/kimi-k3", label: "Kimi K3", efforts: ["low", "max"], defaultEffort: "low", source: "Caveman credits" },
+      { id: "ferryman/moonshot/kimi-k3", label: "Kimi K3", efforts: ["low", "max"], defaultEffort: "low", source: "Ferryman credits" },
       { id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5", efforts: CLAUDE_LEVELS, defaultEffort: "high", source: "Anthropic" },
       { id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: CLAUDE_LEVELS, defaultEffort: "high", source: "Anthropic" },
       { id: "chatgpt/openai/gpt-5-5", label: "GPT-5.5", efforts: ["minimal", "low", "medium", "high", "xhigh"], defaultEffort: "medium", source: "ChatGPT" },
@@ -195,20 +195,20 @@ export function modelName(id: string, engine?: string): string {
   return /\s/.test(given) ? given : nameFromId(bare);
 }
 
-/** Caveman's own models: its Auto and what Caveman credits serve, never a person's own key (homeModels). */
-const isCavemanOwn = (e: Entry) => e.engine.id === "caveman" && !e.model.legacy && (e.model.id === "auto" || e.model.id.startsWith("caveman/"));
+/** Ferryman's own models: its Auto and what Ferryman credits serve, never a person's own key (homeModels). */
+const isFerrymanOwn = (e: Entry) => e.engine.id === "ferryman" && !e.model.legacy && (e.model.id === "auto" || e.model.id.startsWith("ferryman/"));
 
 /**
  * Home, one list in the person's order with the default first (model-picker.tsx homeModels): the
- * default, the rows they arranged, Caveman's own models, their favorites, then each other harness's first two
+ * default, the rows they arranged, Ferryman's own models, their favorites, then each other harness's first two
  * current models. The ones the order doesn't name yet follow it, in that order.
  */
 export function homeModels(engines: readonly CatalogEngine[], favorites: readonly string[], order: readonly string[], lead: ModelRef | null): Entry[] {
   const all = engines.flatMap((engine) => engine.models.map((model) => ({ engine, model })));
   const byKey = (key: string) => all.find((e) => entryKey(e) === key);
   const first = lead ? byKey(modelKey(lead)) : undefined;
-  const picks = engines.filter((e) => e.id !== "caveman").flatMap((engine) => engine.models.filter((m) => !m.legacy && m.id !== "auto").slice(0, 2).map((model) => ({ engine, model })));
-  const listed = [...(first ? [first] : []), ...order.flatMap((k) => byKey(k) ?? []), ...all.filter(isCavemanOwn), ...favorites.flatMap((k) => byKey(k) ?? []), ...picks];
+  const picks = engines.filter((e) => e.id !== "ferryman").flatMap((engine) => engine.models.filter((m) => !m.legacy && m.id !== "auto").slice(0, 2).map((model) => ({ engine, model })));
+  const listed = [...(first ? [first] : []), ...order.flatMap((k) => byKey(k) ?? []), ...all.filter(isFerrymanOwn), ...favorites.flatMap((k) => byKey(k) ?? []), ...picks];
   const unique = listed.filter((e, i) => listed.findIndex((o) => entryKey(o) === entryKey(e)) === i);
   const rank = (e: Entry) => (order.includes(entryKey(e)) ? order.indexOf(entryKey(e)) : order.length);
   const rest = unique.slice(first ? 1 : 0).sort((a, b) => rank(a) - rank(b));
@@ -297,7 +297,7 @@ const SCRIPTED_FAVORITES: readonly string[] = ["claude-agent/claude-sonnet-5-5"]
 let choices: Choices = {
   favorites: SCRIPTED_FAVORITES,
   homeOrder: [],
-  defaultModel: { engine: "caveman", model: "auto" },
+  defaultModel: { engine: "ferryman", model: "auto" },
   starts: {},
 };
 const listeners = new Set<() => void>();

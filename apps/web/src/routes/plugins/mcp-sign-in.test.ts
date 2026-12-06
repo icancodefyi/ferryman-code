@@ -11,7 +11,7 @@ import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.ts
 import { SignInButton } from "./ServerSetup.tsx";
 import type { Server } from "./installed.ts";
 
-const PAGE = "https://mcp.linear.app/authorize?client_id=caveman&state=st_1";
+const PAGE = "https://mcp.linear.app/authorize?client_id=ferryman&state=st_1";
 
 let page: Awaited<ReturnType<typeof mount>> | undefined;
 afterEach(async () => {

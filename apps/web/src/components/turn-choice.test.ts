@@ -9,11 +9,11 @@ import { RuntimeContext, type RuntimeContextValue } from "../state/runtime.tsx";
 vi.mock("../panes/drag.ts", () => ({}));
 const { turnModel, useTurnChoice } = await import("./Composer.tsx");
 
-const auto = { id: "caveman-auto", label: "Auto", efforts: [] };
+const auto = { id: "ferryman-auto", label: "Auto", efforts: [] };
 const opus = { id: "opus", label: "Opus 5.5", efforts: ["low", "high"], default_effort: "high" };
 const sonnet = { id: "sonnet", label: "Sonnet 5", efforts: [] };
 const old = { id: "haiku-3", label: "Haiku 3", efforts: [], legacy: true };
-const claude = (models = [auto, opus, sonnet], default_model: string | undefined = "caveman-auto") =>
+const claude = (models = [auto, opus, sonnet], default_model: string | undefined = "ferryman-auto") =>
   ({
     id: "claude-agent",
     label: "Claude Agent",
@@ -25,7 +25,7 @@ const claude = (models = [auto, opus, sonnet], default_model: string | undefined
 
 test("a turn's model: the pick, the chat's own, the project's, the setting, then the runtime's default_model", () => {
   const engine = claude();
-  expect(turnModel(engine, {})?.id).toBe("caveman-auto");
+  expect(turnModel(engine, {})?.id).toBe("ferryman-auto");
   expect(turnModel(engine, { setting: "sonnet" })?.id).toBe("sonnet");
   expect(turnModel(engine, { project: "opus", setting: "sonnet" })?.id).toBe("opus");
   expect(turnModel(engine, { chat: "sonnet", project: "opus" })?.id).toBe("sonnet");
@@ -34,8 +34,8 @@ test("a turn's model: the pick, the chat's own, the project's, the setting, then
 
 test("a saved Auto while Auto is not offered gives way to the engine's default, never to the setting under it", () => {
   const signedOut = claude([opus, sonnet], "sonnet");
-  expect(turnModel(signedOut, { setting: "caveman-auto" })?.id).toBe("sonnet");
-  expect(turnModel(signedOut, { project: "caveman-auto", setting: "opus" })?.id).toBe("sonnet");
+  expect(turnModel(signedOut, { setting: "ferryman-auto" })?.id).toBe("sonnet");
+  expect(turnModel(signedOut, { project: "ferryman-auto", setting: "opus" })?.id).toBe("sonnet");
   // An older runtime names no default: the first model that is not legacy.
   expect(turnModel(claude([old, opus], undefined), {})?.id).toBe("opus");
 });
@@ -59,7 +59,7 @@ function choiceFor(scope: Parameters<typeof useTurnChoice>[1], runtime: { settin
 }
 
 test("a new chat starts on Auto, or on what Settings or its project says, never on the chat on screen", () => {
-  expect(choiceFor({}, {}).model?.id).toBe("caveman-auto");
+  expect(choiceFor({}, {}).model?.id).toBe("ferryman-auto");
   expect(choiceFor({}, { settings: { engines: { "claude-agent": { model: "sonnet" } } } }).model?.id).toBe("sonnet");
   const project = { id: "p1", default_models: { "claude-agent": "opus" } } as unknown as Project;
   const inProject = choiceFor({ projectId: "p1" }, { settings: { engines: { "claude-agent": { model: "sonnet" } } }, projects: [project] });
@@ -84,10 +84,10 @@ test("only what the person picked is sent: a default shown is the runtime's to d
 test("a project where Auto can't run shows the default it starts on there, over a configured Auto", () => {
   const bedrock = { id: "p1", engine_default_models: { "claude-agent": "sonnet" } } as unknown as Project;
   expect(choiceFor({ projectId: "p1" }, { projects: [bedrock] }).model?.id).toBe("sonnet");
-  expect(choiceFor({ projectId: "p1" }, { projects: [bedrock], settings: { engines: { "claude-agent": { model: "caveman-auto" } } } }).model?.id).toBe("sonnet");
+  expect(choiceFor({ projectId: "p1" }, { projects: [bedrock], settings: { engines: { "claude-agent": { model: "ferryman-auto" } } } }).model?.id).toBe("sonnet");
   // A model the person set is theirs.
   expect(choiceFor({ projectId: "p1" }, { projects: [bedrock], settings: { engines: { "claude-agent": { model: "opus" } } } }).model?.id).toBe("opus");
-  expect(turnModel(claude(), { here: "sonnet", picked: "caveman-auto" })?.id).toBe("caveman-auto");
+  expect(turnModel(claude(), { here: "sonnet", picked: "ferryman-auto" })?.id).toBe("ferryman-auto");
 });
 
 test("a saved effort shows only on the model it was saved with", () => {

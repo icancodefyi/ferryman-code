@@ -64,7 +64,7 @@ export function resultLine(
 }
 
 const BUILDER_LINE = /^\[Builder "([^"\n]+)" (finished its turn|was stopped|failed)\b/;
-const SUMMARY_LINE = /^\[Caveman Code\] Your builders have finished\./;
+const SUMMARY_LINE = /^\[Ferryman Code\] Your builders have finished\./;
 const VERB = {
   "finished its turn": "finished",
   "was stopped": "stopped",

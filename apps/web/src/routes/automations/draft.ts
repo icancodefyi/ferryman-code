@@ -549,7 +549,7 @@ export type GitHubChoice = "pull_request" | "issue" | "mention" | "ci";
 export const GITHUB: Record<GitHubChoice, { event: string; mention: boolean; label: string; chip: string }> = {
   pull_request: { event: "pull_request.opened", mention: false, label: "A pull request opens", chip: "On new pull requests" },
   issue: { event: "issues.opened", mention: false, label: "An issue opens", chip: "On new issues" },
-  mention: { event: "issue_comment.created", mention: true, label: "Someone mentions @caveman", chip: "On @caveman mentions" },
+  mention: { event: "issue_comment.created", mention: true, label: "Someone mentions @ferryman", chip: "On @ferryman mentions" },
   ci: { event: "workflow_run.completed", mention: false, label: "A CI run finishes", chip: "When CI finishes" },
 };
 
@@ -613,13 +613,13 @@ export function daysWord(days: ReadonlyArray<Weekday> | undefined): string {
   return sorted.map((d) => DAY_WORD[d]).join(", ");
 }
 
-/** A GitHub trigger in a few words: "An issue is labelled caveman", "Someone comments @caveman". */
+/** A GitHub trigger in a few words: "An issue is labelled ferryman", "Someone comments @ferryman". */
 export function githubWord(g: GitHub): string {
   const first = g.events[0];
   const lead = first ? (EVENT_WORD[first] ?? first) : "A GitHub event";
   const more = g.events.length > 1 ? ` (+${g.events.length - 1})` : "";
   const label = g.labels.length > 0 && /label/.test(first ?? "") ? ` ${g.labels.join(" or ")}` : "";
-  const mention = g.mention ? " mentioning @caveman" : "";
+  const mention = g.mention ? " mentioning @ferryman" : "";
   return `${lead}${label}${mention}${more}`;
 }
 

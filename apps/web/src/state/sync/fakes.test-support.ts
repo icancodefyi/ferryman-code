@@ -1,4 +1,4 @@
-// In-memory stand-ins for the sync tests: Caveman Cloud's chat routes (list, device stream, copy, calls) and a
+// In-memory stand-ins for the sync tests: Ferryman Cloud's chat routes (list, device stream, copy, calls) and a
 // runtime's Session Protocol client. They play the contract (CONTRACT §1, §3), not any implementation.
 import type { Client, AttachOptions, Subscription } from "@ferryman/session-protocol/client";
 import { SessionProtocolError } from "@ferryman/session-protocol/client";
@@ -20,7 +20,7 @@ export const summary = (session_id: string, over: Partial<ChatSummary> = {}): Ch
   computer_id: "c-1",
   where: { kind: "cloud", name: "Cloud computer 1" },
   title: `Chat ${session_id}`,
-  engine: "caveman",
+  engine: "ferryman",
   repo: "acme/app",
   branch: "main",
   kind: "chat",
@@ -274,7 +274,7 @@ export function fakeRuntimeClient() {
         for (const e of j.events) if (e.cursor > sub.cursor && sub.active) (sub.cursor = e.cursor), onEvent(e);
       });
       const result: Subscription = {
-        session: { id: session, workspace_id: `w-${session}`, engine: "caveman", state: "live", head: j.events.length, created_at: at, updated_at: at } as unknown as Session,
+        session: { id: session, workspace_id: `w-${session}`, engine: "ferryman", state: "live", head: j.events.length, created_at: at, updated_at: at } as unknown as Session,
         cursor: () => sub.cursor,
         epoch: () => j.epoch,
         detach: async () => {

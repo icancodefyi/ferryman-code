@@ -210,7 +210,7 @@ describe("request log", () => {
   const secret = "SECRETPAYLOAD.SECRETSIG";
 
   // Serves the routes as server.ts serves the runtime's with request logging on
-  // (--log-websocket-events, CAVEMAN_CODE_LOG_WS_EVENTS, or any dev URL), and
+  // (--log-websocket-events, FERRYMAN_CODE_LOG_WS_EVENTS, or any dev URL), and
   // returns the log lines the requests wrote.
   const requestLog = (send: (client: HttpClient.HttpClient) => Effect.Effect<unknown, unknown>) => {
     const lines: Array<string> = [];
@@ -336,7 +336,7 @@ describe("browser API CORS", () => {
 
 const layerFileResponse = Layer.mergeAll(NodeHttpPlatform.layer, NodeServices.layer);
 
-// Caveman: the Node server as server.ts builds it, with denyFraming on every response.
+// Ferryman: the Node server as server.ts builds it, with denyFraming on every response.
 const layerFramedTestServer = HttpServer.layerTestClient.pipe(
   Layer.provide(
     Layer.fresh(FetchHttpClient.layer).pipe(Layer.provide(Layer.succeed(FetchHttpClient.RequestInit)({ keepalive: false }))),

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, test } from "vitest";
 
 import { makeConfig, makeRepo, MODEL, startRuntime, tempRoot } from "./testHarness.ts";
 import { appProxyHome, setAppProxyHome } from "../router/proxyLauncher.ts";
-import { proxySession } from "../router/cavemanRouter.ts";
+import { proxySession } from "../router/ferrymanRouter.ts";
 
 let runtime: Awaited<ReturnType<typeof startRuntime>>;
 let client: ReturnType<typeof connect>;
@@ -111,7 +111,7 @@ test("by project, with plan, unpriced and list-price rows apart, median latencie
     const rows: Array<Record<string, unknown>> = [
       { engine: "claude-agent", model: "plan-model", billing: "plan", cost: null, ttft_ms: 900, duration_ms: 4000 },
       { engine: "codex", model: "codex-model", billing: "api_key", cost: { usd: 0.5, basis: "list_price" }, ttft_ms: 300, duration_ms: 2000 },
-      { engine: "caveman", model: "custom-local/qwen", billing: "api_key", cost: null, ttft_ms: 100, duration_ms: 1000 },
+      { engine: "ferryman", model: "custom-local/qwen", billing: "api_key", cost: null, ttft_ms: 100, duration_ms: 1000 },
     ];
     rows.forEach((extra, i) => {
       const at = new Date(Date.UTC(2026, 9, 17, 0, 0, i)).toISOString();
@@ -121,7 +121,7 @@ test("by project, with plan, unpriced and list-price rows apart, median latencie
     db.prepare("INSERT INTO caveman_sp_spend (at, workspace_id, usage) VALUES (?, ?, ?)").run(
       "2026-10-17T00:00:09.000Z",
       "memory",
-      JSON.stringify({ engine: "caveman", bucket: "memory", model: "openai/gpt-6-luna", input_tokens: 5, output_tokens: 5, cache_read_tokens: 0, cache_write_tokens: 0, cost: { usd: 0.01, basis: "list_price" } }),
+      JSON.stringify({ engine: "ferryman", bucket: "memory", model: "openai/gpt-6-luna", input_tokens: 5, output_tokens: 5, cache_read_tokens: 0, cache_write_tokens: 0, cost: { usd: 0.01, basis: "list_price" } }),
     );
   } finally {
     db.close();
@@ -174,11 +174,11 @@ test("web searches: their own row by engine and project, in their chat's row by 
   try {
     const at = (i: number) => new Date(Date.UTC(2026, 9, 18, 0, 0, i)).toISOString();
     const search = (model: string, cost: { usd: number; basis: string }) =>
-      JSON.stringify({ engine: "caveman", bucket: "web", model, input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cost, ...(cost.basis === "list_price" ? { billing: "api_key" } : {}), searches: 1 });
+      JSON.stringify({ engine: "ferryman", bucket: "web", model, input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cost, ...(cost.basis === "list_price" ? { billing: "api_key" } : {}), searches: 1 });
     const insert = db.prepare("INSERT INTO caveman_sp_spend (at, workspace_id, usage) VALUES (?, ?, ?)");
     insert.run(at(1), w.id, search("Brave Search", { usd: 0.005, basis: "list_price" }));
     insert.run(at(2), w.id, search("Brave Search", { usd: 0.005, basis: "list_price" }));
-    insert.run(at(3), w.id, search("Perplexity on Caveman credits", { usd: 0.006, basis: "billed" }));
+    insert.run(at(3), w.id, search("Perplexity on Ferryman credits", { usd: 0.006, basis: "billed" }));
   } finally {
     db.close();
   }
@@ -186,13 +186,13 @@ test("web searches: their own row by engine and project, in their chat's row by 
   const byEngine = (await client.call("spend.summary", { group_by: "engine", from })).rows;
   expect(byEngine.find((r) => r.key === "web")).toMatchObject({ label: "Web search", bucket: "web", web_searches: 3, input_tokens: 0, basis: "mixed" });
   expect(byEngine.find((r) => r.key === "web")!.measured_usd).toBeCloseTo(0.016);
-  expect(byEngine.find((r) => r.key === "caveman")).toBeUndefined();
+  expect(byEngine.find((r) => r.key === "ferryman")).toBeUndefined();
   const byWorkspace = (await client.call("spend.summary", { group_by: "workspace", from })).rows;
   expect(byWorkspace.find((r) => r.key === w.id)).toMatchObject({ web_searches: 3 });
   expect(byWorkspace.find((r) => r.key === "web")).toBeUndefined();
   const byModel = (await client.call("spend.summary", { group_by: "model", from })).rows;
   expect(byModel.find((r) => r.key === "Brave Search")).toMatchObject({ basis: "list_price", measured_usd: 0.01, web_searches: 2 });
-  expect(byModel.find((r) => r.key === "Perplexity on Caveman credits")).toMatchObject({ basis: "billed", measured_usd: 0.006, web_searches: 1 });
+  expect(byModel.find((r) => r.key === "Perplexity on Ferryman credits")).toMatchObject({ basis: "billed", measured_usd: 0.006, web_searches: 1 });
 });
 
 test("compression evidence follows chat, engine, project, model and day, with plan dollars kept inferred", async () => {
@@ -206,14 +206,14 @@ test("compression evidence follows chat, engine, project, model and day, with pl
     const insert = store.prepare("INSERT INTO caveman_sp_events (session_id, cursor, type, at, event) VALUES (?, ?, 'usage', ?, ?)");
     for (const [chat, cost, billing] of [[keyChat, { usd: 1, basis: "list_price" }, "api_key"], [planChat, null, "plan"]] as const) {
       threads.set(chat.id, String(store.prepare("SELECT thread_id FROM caveman_sp_workspaces WHERE id = ?").get(chat.id)!.thread_id));
-      const payload = { engine: "claude-agent", model: "caveman-auto", input_tokens: 100, output_tokens: 10, cache_read_tokens: 0, cache_write_tokens: 0, cost, billing };
+      const payload = { engine: "claude-agent", model: "ferryman-auto", input_tokens: 100, output_tokens: 10, cache_read_tokens: 0, cache_write_tokens: 0, cost, billing };
       insert.run(chat.session_id, 4_000_000, at, JSON.stringify({ session_id: chat.session_id, cursor: 4_000_000, type: "usage", at, payload }));
     }
   } finally {
     store.close();
   }
   const home = tempRoot("sp-savings-proxy-");
-  const db = new DatabaseSync(path.join(home, "caveman.db"));
+  const db = new DatabaseSync(path.join(home, "ferryman.db"));
   db.exec(`CREATE TABLE requests (
     id INTEGER PRIMARY KEY, session_id TEXT, model TEXT, provider TEXT, ts TEXT, input_tokens INTEGER, cached_input_tokens INTEGER,
     cache_creation_input_tokens INTEGER, cache_creation_1h_tokens INTEGER, request_tokens_before INTEGER,
@@ -237,13 +237,13 @@ test("compression evidence follows chat, engine, project, model and day, with pl
         expect(result.rows.find((r) => r.key === planChat.id)).toMatchObject({ measured_usd: null, saved_usd: 0.3, saved_tokens: 100, basis: "plan" });
       }
       if (group_by === "model") {
-        expect(result.rows).toMatchObject([{ key: "caveman-auto", measured_usd: 1, saved_usd: 0.5, saved_tokens: 200 }]);
+        expect(result.rows).toMatchObject([{ key: "ferryman-auto", measured_usd: 1, saved_usd: 0.5, saved_tokens: 200 }]);
         expect(result.rows).toHaveLength(1);
       }
     }
     // A second read must not count the same requests twice.
     expect(await client.call("spend.summary", { group_by: "engine", from: "2026-10-21T00:00:00.000Z" })).toMatchObject({ saved_tokens: 200, saved_usd: 0.5 });
-    const proxy = new DatabaseSync(path.join(home, "caveman.db"));
+    const proxy = new DatabaseSync(path.join(home, "ferryman.db"));
     proxy.prepare("INSERT INTO requests VALUES (NULL, ?, 'unpriced-model', 'custom', ?, 1000, 0, 0, 0, 1000, 900, NULL, 'measured')")
       .run(proxySession(threads.get(keyChat.id)!), at);
     proxy.close();
@@ -259,7 +259,7 @@ test("compression evidence follows chat, engine, project, model and day, with pl
     const multiple = await client.call("spend.summary", { group_by: "model", from: "2026-10-21T00:00:00.000Z" });
     expect(multiple.rows.find((r) => r.key === "claude-opus-5-5")).toMatchObject({ saved_tokens: 100, saved_usd: 0.2 });
     expect(multiple.rows.find((r) => r.key === "unpriced-model")).toMatchObject({ saved_tokens: 100, saved_usd: null, saved_usd_partial: true });
-    expect(multiple.rows.find((r) => r.key === "caveman-auto")).toMatchObject({ saved_tokens: 100, saved_usd: 0.3 });
+    expect(multiple.rows.find((r) => r.key === "ferryman-auto")).toMatchObject({ saved_tokens: 100, saved_usd: 0.3 });
   } finally {
     setAppProxyHome(previous);
   }

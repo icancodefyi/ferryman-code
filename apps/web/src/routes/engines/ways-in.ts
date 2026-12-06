@@ -1,5 +1,5 @@
 // The ways in, as data: which rows the first run's "nothing found" screen (and New chat's "Set up an agent") lists,
-// from the engines, what engine.scan found and what the Caveman engine can sign in to. WaysIn.tsx draws them.
+// from the engines, what engine.scan found and what the Ferryman engine can sign in to. WaysIn.tsx draws them.
 
 import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
 import { cliMissing, engineReady, isHarness, type ScanFound } from "../../state/engines.ts";
@@ -14,7 +14,7 @@ export type Way =
       readonly desc: string;
       readonly action: "Sign in";
     }
-  /** A Caveman engine sign-in (provider-caveman signIn.ts): one click opens the provider's page. `installCodex`: Codex is missing, so its install line sits under the sign-in. */
+  /** A Ferryman engine sign-in (provider-ferryman signIn.ts): one click opens the provider's page. `installCodex`: Codex is missing, so its install line sits under the sign-in. */
   | {
       readonly kind: "sign_in";
       readonly key: string;
@@ -23,7 +23,7 @@ export type Way =
       readonly desc: string;
       readonly installCodex?: true;
     }
-  /** Any provider's key, a gateway, a coding plan, Ollama or LM Studio: the Caveman engine's source picker opens in place. */
+  /** Any provider's key, a gateway, a coding plan, Ollama or LM Studio: the Ferryman engine's source picker opens in place. */
   | {
       readonly kind: "key";
       readonly key: string;
@@ -33,7 +33,7 @@ export type Way =
       readonly action: "Add key";
     };
 
-/** The subscriptions the Caveman engine signs in to on this computer, after compact, in the order they are offered. */
+/** The subscriptions the Ferryman engine signs in to on this computer, after compact, in the order they are offered. */
 const SIGN_INS = ["github-copilot", "xai", "openrouter"] as const;
 
 export function waysIn(
@@ -42,10 +42,10 @@ export function waysIn(
   providers: ReadonlyArray<EngineProvider> | null,
 ): ReadonlyArray<Way> {
   const byId = (id: string) => engines.find((e) => e.id === id);
-  const caveman = byId("caveman");
-  /** A sign-in the Caveman engine offers (engine.providers), or none where it does not. */
+  const ferryman = byId("ferryman");
+  /** A sign-in the Ferryman engine offers (engine.providers), or none where it does not. */
   const signInOf = (id: string) =>
-    caveman ? providers?.find((p) => p.id === id && p.sign_in === true) : undefined;
+    ferryman ? providers?.find((p) => p.id === id && p.sign_in === true) : undefined;
   const ways: Way[] = [];
 
   const claude = byId("claude-agent");
@@ -62,22 +62,22 @@ export function waysIn(
     });
   }
 
- // compact runs two ways: Codex on its own login (the codex command), or the Caveman engine's own sign-in. With no
-  // codex on this computer the Caveman engine's leads, and the codex install line sits under it. Until the Caveman
+ // compact runs two ways: Codex on its own login (the codex command), or the Ferryman engine's own sign-in. With no
+  // codex on this computer the Ferryman engine's leads, and the codex install line sits under it. Until the Ferryman
   // engine says what it signs in to (`providers` null), that row waits: shown as Codex first, it would change kind and
   // key when the answer came, closing an open panel.
   const codex = byId("codex");
   const chatgpt = signInOf("openai");
   const codexMissing = codex !== undefined && cliMissing(codex, found?.get("codex"));
-  if (codexMissing && caveman && providers === null) {
-    // Still asking the Caveman engine.
+  if (codexMissing && ferryman && providers === null) {
+    // Still asking the Ferryman engine.
   } else if (codexMissing && chatgpt) {
     ways.push({
       kind: "sign_in",
       key: "openai",
       provider: "openai",
       label: "ChatGPT Plus or Pro",
-      desc: "Runs the Caveman engine on your plan",
+      desc: "Runs the Ferryman engine on your plan",
       installCodex: true,
     });
   } else if (codex) {
@@ -95,7 +95,7 @@ export function waysIn(
       key: "openai",
       provider: "openai",
       label: "ChatGPT Plus or Pro",
-      desc: "Runs the Caveman engine on your plan",
+      desc: "Runs the Ferryman engine on your plan",
     });
   }
 
@@ -109,7 +109,7 @@ export function waysIn(
       label: p.sign_in_plan ?? p.label,
  // external tools's sign-in hands back a key (no plan): it is a way to skip pasting one.
       desc: p.sign_in_plan
-        ? `Runs the Caveman engine on your ${p.sign_in_plan} plan`
+        ? `Runs the Ferryman engine on your ${p.sign_in_plan} plan`
         : "Sign in instead of pasting a key",
     });
   }
@@ -128,11 +128,11 @@ export function waysIn(
     });
   }
 
-  if (caveman)
+  if (ferryman)
     ways.push({
       kind: "key",
-      key: "caveman",
-      engine: "caveman",
+      key: "ferryman",
+      engine: "ferryman",
       label: "An API key",
       desc: "Anthropic, OpenAI, OpenRouter and more",
       action: "Add key",

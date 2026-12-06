@@ -1,4 +1,4 @@
-# Contributing to Caveman Code
+# Contributing to Ferryman Code
 
 Thank you for contributing to `caveman-ai/caveman-code`. Read
 [`AGENTS.md`](AGENTS.md) for layout and architecture rules before opening a

@@ -1,14 +1,14 @@
 // One runtime-owned credential for paid Auto. Only lifecycle refreshes mint;
 // route calls read it. The account store seals the paid-plan key like its sign-in.
 //
-// A Cloud computer keeps no Caveman sign-in (session-protocol/account.ts), so nothing above mints there. Its routing
+// A Cloud computer keeps no Ferryman sign-in (session-protocol/account.ts), so nothing above mints there. Its routing
 // credential is the credits key Cloud mints its runtime (cloudLink/computerCredits.ts): the person's own, short-lived,
-// in memory only, and scoped to ask the router (Caveman Cloud's broker keys carry `router:write`). It is the one key
+// in memory only, and scoped to ask the router (Ferryman Cloud's broker keys carry `router:write`). It is the one key
 // of the person's the credential rule leaves on such a computer (cloud-computers CONTRACT §2), so Auto asks with it
 // there and nothing else is brought in. The policy stays in Cloud either way: an ask names what is connected and gets
 // back one model and an effort.
 import type { CreditsCredentialSource, RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
-import { gatewayOf } from "@ferryman/provider-caveman/server";
+import { gatewayOf } from "@ferryman/provider-ferryman/server";
 import { accountCall, freshSession, type AccountStore } from "../cloudLink/account.ts";
 import { cloudGateway } from "../cloudLink/hosted.ts";
 import { appProxyTokens } from "./proxyLauncher.ts";
@@ -39,7 +39,7 @@ export function makeRouterKey(input: {
   const tell = () => void input.changed?.().catch(() => undefined);
   const get: RoutingCredentialSource["get"] = async () => {
     if (computer !== undefined) {
-      // Asked only for a request that sends it (a route ask): this may mint, as a Caveman turn's own request does.
+      // Asked only for a request that sends it (a route ask): this may mint, as a Ferryman turn's own request does.
       const credit = computer.available() ? await computer.get().catch(() => undefined) : undefined;
       const key = credit !== undefined && credit.key !== "" && !refused.has(credit.key) ? remember(credit.key) : undefined;
       return key ? { key, url: gatewayOf(credit) } : undefined;

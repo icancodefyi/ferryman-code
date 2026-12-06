@@ -1,4 +1,4 @@
-// Caveman Cloud from this client, two ways:
+// Ferryman Cloud from this client, two ways:
 // - Remote control on This Mac: the runtime signs itself in (Cloud's device
 //   flow) and holds the link; this client shows the code and opens Cloud's
 //   page. The person's Cloud credential never reaches this client.
@@ -17,7 +17,7 @@ import type { CallState } from "./sync/wire.ts";
 
 export const HOSTED_CLOUD = "https://app.caveman.so";
 
-/** Whether `cloudUrl` (Settings' cloud_url; absent: the default) is Caveman's hosted Cloud. */
+/** Whether `cloudUrl` (Settings' cloud_url; absent: the default) is Ferryman's hosted Cloud. */
 export const isHostedCloud = (cloudUrl: string | undefined): boolean => {
   try {
     return new URL(cloudUrl ?? HOSTED_CLOUD).origin === HOSTED_CLOUD;
@@ -27,7 +27,7 @@ export const isHostedCloud = (cloudUrl: string | undefined): boolean => {
 };
 
 /**
- * Whether Settings offers Caveman credits: Caveman's hosted Cloud sells them; a
+ * Whether Settings offers Ferryman credits: Ferryman's hosted Cloud sells them; a
  * company's own Cloud only shows them once they are on, which Account offers
  * when that Cloud sells them.
  */
@@ -49,7 +49,7 @@ export interface RemoteView {
 export const accountLabel = (account: CloudAccount) => (account.organization_name ? `${account.email} (${account.organization_name})` : account.email);
 
 /**
- * Signed in, but Caveman did not register this computer (a role without Remote control, Caveman unreachable): the
+ * Signed in, but Ferryman did not register this computer (a role without Remote control, Ferryman unreachable): the
  * runtime kept the account with no runtime identity and Remote control off. Not signed out: Try again registers it.
  */
 export const notRegistered = (status: CloudStatus | null): boolean => status?.account !== undefined && status.runtime_id === undefined && !status.signin;
@@ -62,18 +62,18 @@ export function remoteView(status: CloudStatus | null, wanted: boolean): RemoteV
   switch (status.state) {
     case "off":
       // Moves: the link runs for moving chats to Cloud even with Remote control off, and says so.
-      if (status.moves === "on") return { on: false, step: "off", detail: "Off. Signed in to Caveman only to move chats to Cloud when the lid closes" };
+      if (status.moves === "on") return { on: false, step: "off", detail: "Off. Signed in to Ferryman only to move chats to Cloud when the lid closes" };
       return { on: false, step: "off", detail: status.account ? `Off. Signed in as ${accountLabel(status.account)}` : "Off" };
     case "not_enrolled":
-      return { on: true, step: "sign_in", detail: status.signin_error ?? "Sign in to Caveman" };
+      return { on: true, step: "sign_in", detail: status.signin_error ?? "Sign in to Ferryman" };
     case "connecting":
-      return { on: true, step: "connecting", detail: "Connecting to Caveman" };
+      return { on: true, step: "connecting", detail: "Connecting to Ferryman" };
     case "connected":
       return { on: true, step: "connected", detail: status.account ? `As ${accountLabel(status.account)}` : "From your other devices" };
     case "unauthorized":
-      return { on: true, step: "sign_in_again", detail: `Caveman refused ${thisComputer}. Sign in again.` };
+      return { on: true, step: "sign_in_again", detail: `Ferryman refused ${thisComputer}. Sign in again.` };
     case "replaced":
-      return { on: true, step: "replaced", detail: `Another copy of Relay on ${thisComputer} holds the link` };
+      return { on: true, step: "replaced", detail: `Another copy of Ferryman on ${thisComputer} holds the link` };
   }
 }
 
@@ -83,7 +83,7 @@ export const needsSignIn = (status: CloudStatus | null): boolean =>
 
 // ------------------------------------------------------------ Cloud-hosted
 
-const CHOICE_KEY = "caveman.cloud.runtime";
+const CHOICE_KEY = "ferryman.cloud.runtime";
 
 export interface CloudRuntime {
   readonly id: string;
@@ -94,7 +94,7 @@ export interface CloudRuntime {
   readonly last_seen_at: string | null;
 }
 
-/** This build is being served by Caveman Cloud (the relay, at /code/), not by a runtime or the desktop shell. */
+/** This build is being served by Ferryman Cloud (the relay, at /code/), not by a runtime or the desktop shell. */
 export function cloudHosted(loc: Pick<Location, "pathname" | "protocol">, desktop: unknown): boolean {
   return !desktop && (loc.protocol === "https:" || loc.protocol === "http:") && loc.pathname.startsWith("/code/");
 }
@@ -154,8 +154,8 @@ export function seenLabel(lastSeen: string | null, now = Date.now()): string {
   return hours < 48 ? `Last seen ${hours} h ago` : `Last seen ${Math.round(hours / 24)} days ago`;
 }
 
-/** What a failed call to Caveman says when Caveman gave no sentence of its own: never a status code. */
-export const CAVEMAN_PROBLEM = "Caveman had a problem. Try again.";
+/** What a failed call to Ferryman says when Ferryman gave no sentence of its own: never a status code. */
+export const FERRYMAN_PROBLEM = "Ferryman had a problem. Try again.";
 
 export type RuntimesAnswer = { readonly signedIn: false } | { readonly signedIn: true; readonly runtimes: ReadonlyArray<CloudRuntime> };
 
@@ -166,7 +166,7 @@ export async function listRuntimes(fetchImpl: typeof fetch = fetch): Promise<Run
   if (response.status === 401 && (await renewSession(fetchImpl))) response = await get();
   if (response.status === 401) return { signedIn: false };
   if (response.status === 403) throw new Error("Your role can't use Cloud. Ask your admin.");
-  if (!response.ok) throw new Error(CAVEMAN_PROBLEM);
+  if (!response.ok) throw new Error(FERRYMAN_PROBLEM);
   const body = (await response.json()) as { runtimes?: CloudRuntime[] };
   return { signedIn: true, runtimes: body.runtimes ?? [] };
 }
@@ -289,7 +289,7 @@ export function cloudRepo(input: string, projects: ReadonlyArray<Pick<Project, "
 export interface PendingStart {
   readonly computer_id: string;
   /**
-   * The workspace Caveman Cloud placed on that computer for this start's chat (what its `POST workspaces` answered):
+   * The workspace Ferryman Cloud placed on that computer for this start's chat (what its `POST workspaces` answered):
    * the chat's registration takes up that placement and no other, so two chats started at once never swap theirs.
    * Absent on a start from before it.
    */
@@ -325,9 +325,9 @@ export interface PendingStart {
    */
   readonly session_id?: string;
 }
-const START_KEY = "caveman.cloud.start";
+const START_KEY = "ferryman.cloud.start";
 /** The runtime this tab was on when a link named another computer: Discard goes back to it. */
-const PREVIOUS_KEY = "caveman.cloud.start.previous";
+const PREVIOUS_KEY = "ferryman.cloud.start.previous";
 
 /** What a Cloud start may pick for its chat (TurnOptions): never its permissions, nor a login. */
 export interface StartOptions {
@@ -468,7 +468,7 @@ export const repoUrl = (repo: string) => (repo.startsWith("https://") ? repo : `
 export async function cloudError(response: Response): Promise<CloudError> {
   const body = (await response.json().catch(() => null)) as { error?: { code?: unknown; message?: unknown; details?: unknown } } | null;
   const e = body?.error;
-  const message = typeof e?.message === "string" && e.message.trim() ? e.message : CAVEMAN_PROBLEM;
+  const message = typeof e?.message === "string" && e.message.trim() ? e.message : FERRYMAN_PROBLEM;
   const details = e?.details && typeof e.details === "object" && !Array.isArray(e.details) ? (e.details as Record<string, unknown>) : undefined;
   return new CloudError(response.status, typeof e?.code === "string" ? e.code : undefined, message, details);
 }
@@ -679,13 +679,13 @@ export async function sendCloudStart(
 /** Where the person sees their plan and buys credits, on Cloud's own pages (same origin as this client, outside /code,
  * which the relay serves). */
 export const BILLING_PATH = "/billing";
-/** Where a repository is connected to Caveman Cloud's GitHub App (Cloud's own connect page for the signed-in person,
+/** Where a repository is connected to Ferryman Cloud's GitHub App (Cloud's own connect page for the signed-in person,
  * code GithubConnectPath). The one constant for it: Review (routes/review/source.ts) and the new chat's repo menu
  * both read it, and the mobile app's pulls/model.ts names the same path. */
 export const GITHUB_CONNECT_PATH = "/cave-agent/code";
 
 /**
- * The person's Caveman account read from Caveman Cloud on this origin, for a browser window with no runtime to ask
+ * The person's Ferryman account read from Ferryman Cloud on this origin, for a browser window with no runtime to ask
  * (the Unlock sheet, Settings > Account and Plan): who they are (GET /api/v1/auth/me), the plan and credits
  * (/code/credits) and the offer (/code/plans), the answers the runtime's account.get reads; checkout is POST
  * /code/plan/checkout, as the runtime's.
@@ -716,7 +716,7 @@ export const hostedAccount: AccountSource = {
     });
     if (!r.ok) throw await cloudError(r);
     const { url } = (await r.json()) as { url?: unknown };
-    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("Caveman sent no checkout page.");
+    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("Ferryman sent no checkout page.");
     return { url };
   },
 };
@@ -764,7 +764,7 @@ export function githubRepo(value: string): string | null {
 }
 
 /**
- * The GitHub repositories Caveman Cloud sees for this person, most recently worked on first: the repos of the
+ * The GitHub repositories Ferryman Cloud sees for this person, most recently worked on first: the repos of the
  * organization's Code workspaces, the repos connected to its Cloud projects through the GitHub App (what a Cloud
  * computer may clone and push to), and the repos with a Cloud setup (Settings, Environments). Each source that
  * fails or is off is skipped: an empty list means Cloud sees none, and New chat says where to connect GitHub.
@@ -802,8 +802,8 @@ export async function listCloudRepos(fetchImpl: typeof fetch = fetch): Promise<s
   return [...out.values()];
 }
 
-/** The agent a chat started in Cloud with none named runs on: the one New workspace picks on Caveman Cloud. */
-export const CLOUD_START_ENGINE = "caveman";
+/** The agent a chat started in Cloud with none named runs on: the one New workspace picks on Ferryman Cloud. */
+export const CLOUD_START_ENGINE = "ferryman";
 
 /**
  * A chat in Cloud on a repository, from a browser window with no runtime to ask: the same path New workspace takes
@@ -824,7 +824,7 @@ export interface PendingFollow {
   readonly computer_id: string;
   readonly workspace_id: string;
 }
-const FOLLOW_KEY = "caveman.cloud.follow";
+const FOLLOW_KEY = "ferryman.cloud.follow";
 
 /** Open in Cloud from This Mac: the Cloud-hosted client, at the chat on its Cloud computer. */
 export const followLink = (openUrl: string, follow: PendingFollow) => `${openUrl}#follow=${follow.computer_id}/${follow.workspace_id}`;

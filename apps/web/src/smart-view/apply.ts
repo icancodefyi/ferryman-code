@@ -7,7 +7,7 @@ import { reconcile, type Shown, type ShownRecord } from "./reconcile.ts";
 import { closeUnseen, hasTab, lastTouched, showTarget, sidebarNow } from "./sidebar.ts";
 import { targetOf } from "./targets.ts";
 
-const STORAGE_KEY = "caveman.smartView.v1";
+const STORAGE_KEY = "ferryman.smartView.v1";
 const memory = new Map<string, Shown>();
 
 function loadShown(chiefId: string): Shown {

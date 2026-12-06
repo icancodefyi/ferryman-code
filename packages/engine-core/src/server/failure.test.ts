@@ -122,7 +122,7 @@ it("preserves actionable handoff errors wrapped by turn startup", () => {
 
 it("shows a plugin hook's reason for refusing a prompt, wrapped by turn startup", () => {
   const cause = new ProviderAdapter.ProviderAdapterTurnStartError({
-    driver: ProviderDriverKind.make("caveman"),
+    driver: ProviderDriverKind.make("ferryman"),
     threadId: ThreadId.make("thread:hook-blocked"),
     providerThreadId: ProviderThreadId.make("provider-thread:hook-blocked"),
     runId: RunId.make("run:hook-blocked"),

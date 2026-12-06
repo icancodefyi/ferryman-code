@@ -192,7 +192,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
         auth: { status: "unknown", ...(options.auth ? { type: options.auth.type } : {}) },
         message: settings.enabled
           ? "Checking Antigravity availability."
-          : "Antigravity is disabled in Caveman Code settings.",
+          : "Antigravity is disabled in Ferryman Code settings.",
       },
     }),
     setup: { canAuthenticate: true, canInstall: true },
@@ -254,7 +254,7 @@ export const makeAntigravityProvider = Effect.fn("makeAntigravityProvider")(func
     const next = yield* SubscriptionRef.updateAndGet(metadata, (state) => {
       if (state.authRevision !== before.authRevision) return state;
       const { message: _previousMessage, ...probedDraft } = state.draft;
-      // Relay: the user's own agy said whether its login works (agyLoginCheck.ts); it settles the sign-in state.
+      // Ferryman: the user's own agy said whether its login works (agyLoginCheck.ts); it settles the sign-in state.
       const draft = agyLogin === undefined || agyLogin === "unknown" ? probedDraft : {
         ...probedDraft,
         auth: agyLogin === "signed_in"

@@ -1,6 +1,6 @@
-# Caveman Code on a phone
+# Ferryman Code on a phone
 
-native shape with Caveman Code inside. Home is a new chat that greets you
+native shape with Ferryman Code inside. Home is a new chat that greets you
 and says what waits. The sidebar sits behind the main panel: pull requests,
 automations, the Chiefs, then pinned chats, each project and recent ones. A
 Chief's screen is a plain chat with its agents as a thread and its pixel
@@ -12,12 +12,12 @@ Chief"), its sizes and copy in `DECISIONS.md` beside it.
 
 This is a prototype. The morning is scripted (`src/board/script.ts`, its world
 in `src/board/world.ts`) and the mic "hears" canned words, until you sign in to
-Caveman (Settings > Account). Then the board is your own: every chat of yours
+Ferryman (Settings > Account). Then the board is your own: every chat of yours
 on every computer, their transcripts as they happen, a chat started from the
-phone, your messages, Stop and answers to what it asks, through Caveman
+phone, your messages, Stop and answers to what it asks, through Ferryman
 Cloud's relay on the same device protocol the desktop and web use ("Your own
 chats" below). Nothing scripted is shown to someone who is signed in, and
-signing out leaves an empty list beside "Sign in to Caveman". `start`, `send`,
+signing out leaves an empty list beside "Sign in to Ferryman". `start`, `send`,
 `tellChief`, `allow`, `deny` and `stop` in `script.ts` are the seams; `start`,
 `send`, the answers and `stop` reach the runtime for a real chat.
 
@@ -26,7 +26,7 @@ repositories, and what it can find and add depends on whether that Mac
 answers (`src/board/places.ts`): asleep or offline, only GitHub is searched,
 and a folder that is on no GitHub starts its chats on the Mac alone. On a real
 computer's board the projects are your own: the Mac's while it answers, what
-Caveman keeps of your projects, and the repositories your chats are in, each
+Ferryman keeps of your projects, and the repositories your chats are in, each
 repository by its own name on every computer.
 
 Everything is kept on the phone and read back before the first frame, so the
@@ -35,7 +35,7 @@ Start again, plays the morning from the top.
 
 ## Your own chats
 
-Settings > Account: sign in to Caveman (a code to confirm on Caveman's page).
+Settings > Account: sign in to Ferryman (a code to confirm on Ferryman's page).
 The sidebar is then one list of every chat on every computer of yours, by
 project, each row with a small mark for where it runs, in the web's words
 ("In Cloud", "On Studio"), and that place's one state word when it does not
@@ -54,37 +54,37 @@ two can put another device in its place. The words a person reads are all in
   (`@noble/curves`, `@noble/hashes`, `@noble/ciphers`): JavaScript only, so Expo
   Go still runs it. `index.ts` installs it before anything asks.
 - The phone's device key is made on the phone and never leaves it. It and the
-  Caveman sign-in are kept in the Keychain or Keystore (`expo-secure-store`,
+  Ferryman sign-in are kept in the Keychain or Keystore (`expo-secure-store`,
   this device only, while unlocked; `src/live/native.ts`), never in the app's
   store. The web build is a preview: it keeps them in `localStorage`.
 - `src/live/cloud.ts` signs in, lists your computers and chats and mints the
   relay's bearer. `link.ts` holds one `source.ts` per computer and reads
-  Caveman's list again every few seconds (faster while something waits), so
+  Ferryman's list again every few seconds (faster while something waits), so
   every list refreshes while it is open and a chat that runs somewhere else
   now is followed there by itself. `transcript.ts` turns a chat's events into
   the board's items; `seams.ts` says whether the board is the person's own.
 - Nothing wakes a place except a send. A computer is reached only while
   something needs it (the chat on screen, a send, a start), and Cloud that
-  sleeps is never woken for a look: the chat reads from what Caveman saved of
+  sleeps is never woken for a look: the chat reads from what Ferryman saved of
   it (`GET /code/chats/{id}/events`), its line says "Asleep", and there is no
   Wake, Connect or Disconnect anywhere.
 - Sending is enough (`source.ts`, `away.ts`). To a place that does not answer,
   a message is queued in Cloud signed by this phone, and one line under it
   says what it waits for, a wait always as "<Doing>… 8s": "Waking Cloud… 4s";
-  "Studio is asleep. Running in Cloud." where Caveman runs a sleeping Mac's
+  "Studio is asleep. Running in Cloud." where Ferryman runs a sleeping Mac's
   chat itself; "Sends when Studio wakes" where it stays, with why by Cloud's
   code where that is news ("Folder project. Sends when Studio wakes.");
   "Paused until Saturday · plan used up", the reset from Cloud's own
   `resets_at`, so it reads with no Mac on line; after ten seconds with no
   network, "No network. Sends when you're back online.", and it goes by
   itself. A message that goes with its chat to another computer stays in the
-  thread. What Caveman refuses stays too, marked "Not sent · Send again".
+  thread. What Ferryman refuses stays too, marked "Not sent · Send again".
 - An approval answered while its place sleeps reads "Allow queued · waking
   Cloud" from the tap on, never "Allowed", until the computer has it. A
   runtime that went to sleep with the ask open drops the answer today: the
   phone says "Your answer didn't arrive. It asks again when it carries on."
 - The chat's menu has the two verbs, "Run in Cloud" and "Run on <Mac's
-  name>" (`link.ts` `runChoices`): Caveman's own move, as the same chat. One
+  name>" (`link.ts` `runChoices`): Ferryman's own move, as the same chat. One
   that cannot work is not pressable and says why beside it, before anyone
   asks: Cloud lists each chat's `movable` and, when it is false, `stays:
   {code}` (CONTRACT §11). No sentence travels, so `words.ts` words every code
@@ -111,12 +111,12 @@ two can put another device in its place. The words a person reads are all in
   Request changes, Comment, Merge when it can be merged, and Ask an agent,
   which starts a chat in Cloud about it.
 - A new chat (`start.ts`) picks a project and where it runs: two rows, the
-  Mac's name and "Cloud" (which Cloud computer is Caveman's choice). On a Mac
+  Mac's name and "Cloud" (which Cloud computer is Ferryman's choice). On a Mac
   it is `workspace.create` through the device connection; in Cloud it is
   `POST /code/workspaces` first, as the web does, then `workspace.create` on
-  the computer Caveman named, once it is up. The chat is on the board from the
+  the computer Ferryman named, once it is up. The chat is on the board from the
   tap, saying what it waits for; what is typed under it meanwhile is sent once
-  it exists. A start Caveman cannot be reached for, or that Cloud has no room
+  it exists. A start Ferryman cannot be reached for, or that Cloud has no room
   for ("Cloud is busy. Trying again."), is tried again by itself a few times.
   Cloud makes room by itself at its limits on what runs at once, so a refusal
   there means every computer is working: "Cloud is full on Pro.", the plan's
@@ -143,7 +143,7 @@ two can put another device in its place. The words a person reads are all in
   only once it has let this phone in.
 - Settings lists only what is real on a board that is yours: Account,
   Appearance, Models & keys, Computers, About (`settings/sections.ts`). General,
-  Notifications, Chiefs and Caveman MCP set nothing a computer hears yet, so
+  Notifications, Chiefs and Ferryman MCP set nothing a computer hears yet, so
   they are the scripted world's alone.
 - Settings > Computers says the desktop's words: a row per Mac ("Studio · 1
   chat · Asleep") and Cloud as one row ("4 chats · 2 running · 12% of this
@@ -171,7 +171,7 @@ two can put another device in its place. The words a person reads are all in
   sleeps (nothing queues one; it starts in Cloud), the choice of what a Mac's
   chats do when it sleeps (only its owner sets it, on the Mac), and a
   computer's own Settings for new chats (its default model and permissions).
-- Against a test Cloud: `EXPO_PUBLIC_CAVEMAN_CLOUD_URL=http://127.0.0.1:<port>`.
+- Against a test Cloud: `EXPO_PUBLIC_FERRYMAN_CLOUD_URL=http://127.0.0.1:<port>`.
   On the web, `?jscrypto` runs the phone's WebCrypto in place of the browser's.
   `packages/runtime/src/cloudLink/phoneStage.test.ts` holds a stage to look at
   the app on: the stand-in Cloud, a real Mac runtime and two real Cloud
@@ -200,7 +200,7 @@ screen; at 466 by 678 its outer one.
 Expo Go runs the app itself: the photo library, the picker and the camera, and
 voice and calls (with the app in front). What iOS shows outside the app needs a
 development build, which needs Xcode or EAS: the Live Activity and the widget
-(`expo-widgets`), Share to Caveman (`expo-sharing`'s share extension), the quick
+(`expo-widgets`), Share to Ferryman (`expo-sharing`'s share extension), the quick
 actions on the icon (`expo-quick-actions`), and a call that carries on with the
 phone locked (background audio). In Expo Go and on the web those parts are off.
 
@@ -210,13 +210,13 @@ npx expo prebuild --platform ios       # the app, the widget extension, the shar
 npx expo run:ios --device              # or: eas build --profile development --platform ios
 ```
 
-All three targets share the App Group `group.so.caveman.code`; signing needs a
+All three targets share the App Group `group.so.ferryman.code`; signing needs a
 team that can sign App Groups (a Personal Team can't).
 
 `/?system` on the web build shows every iOS surface at its real size: the Lock
 Screen's Live Activity in each mood, the Dynamic Island, the widgets and the quick
 actions, drawn from the very layouts the phone runs. In development, `/?share=link`,
-`/?share=text` and `/?share=photos` open Share to Caveman with a sample.
+`/?share=text` and `/?share=photos` open Share to Ferryman with a sample.
 
 ## What is where
 
@@ -288,7 +288,7 @@ actions, drawn from the very layouts the phone runs. In development, `/?share=li
 - `src/components/MomentSheet.tsx`: the card that springs up when a chat has
   something to look at, and opens into a sheet.
 - `src/components/Pixel.tsx`: the kit's pixel glyphs, engine marks and the
-  caveman himself, drawn from `@ferryman/ui`.
+  ferryman himself, drawn from `@ferryman/ui`.
 - `src/native/Toggle.ios.tsx`: the system switch through Expo UI (SwiftUI) on
   iOS, tinted the desktop's primary; `Toggle.tsx` draws it for Android and the
   web. The other controls (the segmented control, Allow and Deny, every "…"
@@ -309,7 +309,7 @@ actions, drawn from the very layouts the phone runs. In development, `/?share=li
   (`Picture.tsx`), the pictures over your words in a message (`Pictures.tsx`)
   and the full-screen viewer (`Viewer.tsx`). The web build has no library, so
   its strip draws the prototype's screenshots (`ShotThumb.tsx`).
-- `src/shell/ShareSheet.tsx`: Share to Caveman.
+- `src/shell/ShareSheet.tsx`: Share to Ferryman.
 - `src/theme.ts` and `src/motion.ts`: the deck's light and dark tokens, the
   system type scale, and the app's springs and curves.
 

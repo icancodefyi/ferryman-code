@@ -1,12 +1,12 @@
-// The first run on a computer that has never seen Relay, through the real window, end to end: the packaged or
+// The first run on a computer that has never seen Ferryman, through the real window, end to end: the packaged or
 // installed app starts from empty profile, state and home folders; this script drives its page over the DevTools
 // protocol (playwright-core's CDP client, never the app's own code) and fails on the first step that does not hold.
 //
 //   1. The window's first screen is the first run (sign-in), never the empty shell, while the runtime starts; it says
 //      it is starting, and its ways in turn on when the runtime answers. (A Windows laptop showed the empty shell for
 //      the runtime's whole cold start.)
-//   2. Sign in through Caveman Cloud's device flow, approved as the activate page approves it: a real Cloud
-//      (CAVEMAN_E2E_CLOUD_URL, CAVEMAN_E2E_EMAIL, CAVEMAN_E2E_PASSWORD) or test/e2e-cloud.mjs where none is reachable.
+//   2. Sign in through Ferryman Cloud's device flow, approved as the activate page approves it: a real Cloud
+//      (FERRYMAN_E2E_CLOUD_URL, FERRYMAN_E2E_EMAIL, FERRYMAN_E2E_PASSWORD) or test/e2e-cloud.mjs where none is reachable.
 //      Signed in, the page reads Cloud's list of the person's chats and computers, and the window still draws: the
 //      stand-in lists another Mac of theirs Cloud has never heard from, as two such Macs once left it blank (0.1.5).
 //   3. Your setup finds Claude Code on this computer (the stand-in CLI, scripts/smoke-claude.mjs, reporting
@@ -17,10 +17,10 @@
 //   6. A Chief turn that answers, runs three tool calls and signs off shows its answer as messages with its steps out
 //      of view (the Chief's conversation is a messenger: no Worked fold), and a reply a steer cuts off leaves no half
 //      line.
-//   7. Relay updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
+//   7. Ferryman updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
 //
 //   node apps/desktop/scripts/first-run-e2e.mjs --packaged          the app scripts/package.mjs built
-//   node apps/desktop/scripts/first-run-e2e.mjs --app <executable>  another copy, e.g. the installed Relay.exe
+//   node apps/desktop/scripts/first-run-e2e.mjs --app <executable>  another copy, e.g. the installed Ferryman.exe
 //   --out <dir>                                                     where the pictures and report.json go
 //   --without-git                                                   a Mac without Apple's Command Line Tools: Your setup
 //                                                                   and the project step say git is missing (steps 1-3)
@@ -41,7 +41,7 @@ const arg = (name) => {
   const i = process.argv.indexOf(name);
   return i < 0 ? undefined : process.argv[i + 1];
 };
-const built = win ? "release/win-unpacked/Relay.exe" : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Relay.app/Contents/MacOS/Relay`;
+const built = win ? "release/win-unpacked/Ferryman.exe" : `release/${process.arch === "x64" ? "mac" : `mac-${process.arch}`}/Ferryman.app/Contents/MacOS/Ferryman`;
 const app = arg("--app") ? resolve(arg("--app")) : join(desktopDir, built);
 if (!existsSync(app)) throw new Error(`${app} does not exist: run scripts/package.mjs first, or pass --app`);
 const out = resolve(arg("--out") ?? join(desktopDir, "dist-electron", "first-run-e2e"));
@@ -59,8 +59,8 @@ const fail = (why) => {
   throw new Error(why);
 };
 
-// --- A computer that has never seen Relay: every folder the app, its runtime and the CLIs read is new.
-const temp = mkdtempSync(join(tmpdir(), "caveman-first-run-"));
+// --- A computer that has never seen Ferryman: every folder the app, its runtime and the CLIs read is new.
+const temp = mkdtempSync(join(tmpdir(), "ferryman-first-run-"));
 const home = join(temp, "home");
 const userData = join(temp, "user-data");
 mkdirSync(home, { recursive: true });
@@ -95,8 +95,8 @@ if (mac) {
   writeFileSync(join(userData, "move-to-applications.json"), JSON.stringify({ notNow: version }));
 }
 
-const cloudUrl = process.env.CAVEMAN_E2E_CLOUD_URL;
-const cloud = cloudUrl ? await realCloud(cloudUrl, process.env.CAVEMAN_E2E_EMAIL, process.env.CAVEMAN_E2E_PASSWORD) : await startE2eCloud();
+const cloudUrl = process.env.FERRYMAN_E2E_CLOUD_URL;
+const cloud = cloudUrl ? await realCloud(cloudUrl, process.env.FERRYMAN_E2E_EMAIL, process.env.FERRYMAN_E2E_PASSWORD) : await startE2eCloud();
 step("cloud", { origin: cloud.origin, real: Boolean(cloudUrl) });
 
 // --without-git: a Mac that never installed Apple's Command Line Tools. Its /usr/bin/git is Apple's stub; no developer
@@ -130,19 +130,19 @@ const env = {
   // What `claude update` brings it to, as the real updater would: a Claude Code that runs every bundled model itself.
   SMOKE_CLAUDE_UPDATE_TO: "2.1.321",
   // The bundled model list only: a model models.dev lists tomorrow would need a newer Claude Code than the stand-in's.
-  CAVEMAN_MODELS_DEV_URL: "off",
+  FERRYMAN_MODELS_DEV_URL: "off",
   SMOKE_CLAUDE_VERSION_FILE: join(temp, "claude-version"),
   // The update holds until step 5 has seen the picker on the old Claude Code.
   SMOKE_CLAUDE_UPDATE_GATE: join(temp, "claude-update-may-finish"),
-  CAVEMAN_CLOUD_URL: cloud.origin,
+  FERRYMAN_CLOUD_URL: cloud.origin,
   // Test builds only (scripts/package.mjs without --release): no update download, no telemetry leaving this computer.
-  CAVEMAN_UPDATE_FEED_URL: `${cloud.origin}/e2e-no-updates`,
-  CAVEMAN_TELEMETRY_URL: `${cloud.origin}/e2e-telemetry`,
+  FERRYMAN_UPDATE_FEED_URL: `${cloud.origin}/e2e-no-updates`,
+  FERRYMAN_TELEMETRY_URL: `${cloud.origin}/e2e-telemetry`,
 };
 delete env.ELECTRON_RUN_AS_NODE;
 
 // --use-mock-keychain: a test build is ad-hoc signed, so on a Mac that has the release app, Chromium's safe storage
-// key ("Relay Safe Storage" in the login keychain) belongs to another signature and macOS asks for the login
+// key ("Ferryman Safe Storage" in the login keychain) belongs to another signature and macOS asks for the login
 // password before the window opens. The test keeps off the person's keychain.
 const child = spawn(app, [`--user-data-dir=${userData}`, "--remote-debugging-port=0", ...(mac ? ["--use-mock-keychain"] : [])], { env, stdio: ["ignore", "pipe", "pipe"] });
 let output = "";
@@ -179,14 +179,14 @@ const steps = async () => {
   // --- 1. The first screen.
   const port = await until("the window's DevTools endpoint", async () => devtoolsPort(), 60_000);
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 30_000 });
-  page = await until("the app's page", async () => browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().startsWith("caveman-code://app/") && !p.url().includes("capture")), 60_000);
+  page = await until("the app's page", async () => browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().startsWith("ferryman-code://app/") && !p.url().includes("capture")), 60_000);
   step("attached", { page: page.url() });
   // What the window shows, every 100 ms, from the first frame the page has until the first run's ways in turn on.
   const seen = () =>
     page.evaluate(() => ({
       firstRun: document.querySelector('ol[aria-label="Setup steps"]') !== null,
       shell: document.querySelector("aside[data-sidebar]") !== null,
-      starting: /Starting Relay/.test(document.body.innerText),
+      starting: /Starting Ferryman/.test(document.body.innerText),
       ready: [...document.querySelectorAll("button")].some((b) => /Continue with GitHub/.test(b.textContent ?? "") && !b.disabled),
     }));
   let firstFrame = null;
@@ -348,12 +348,12 @@ const steps = async () => {
   if (shape.folds > 0) fail("the Chief's conversation drew a Worked fold");
   if (shape.toolRowsVisible > 0) fail("the Chief's tool calls show in its conversation");
 
-  const partial = "I'm the Chief for your Relay setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of";
+  const partial = "I'm the Chief for your Ferryman setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of";
   await box.fill(`steer-cut: ${partial}`);
   await box.press("Enter");
   // The half reply streams onto the screen (the stand-in holds it, unfinished) before the steer: what the Windows
-  // install left behind as "I'm the Chief for your Relay setup. You type notes to".
-  const halfLineCount = () => page.evaluate(() => document.body.innerText.split("\n").filter((line) => line.startsWith("I'm the Chief for your Relay setup. You type notes to")).length);
+  // install left behind as "I'm the Chief for your Ferryman setup. You type notes to".
+  const halfLineCount = () => page.evaluate(() => document.body.innerText.split("\n").filter((line) => line.startsWith("I'm the Chief for your Ferryman setup. You type notes to")).length);
   await until("the half reply on screen", async () => (await halfLineCount()) > 0, 60_000);
   await shot("13-chief-streaming-before-steer");
   await box.fill("s");
@@ -366,7 +366,7 @@ const steps = async () => {
   await shot("14-chief-after-steer");
   if (halfLines > 0) fail("a reply the steer cut off still shows");
 
-  // --- 7. Relay brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
+  // --- 7. Ferryman brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
   await page.evaluate(() => (location.hash = "#/new"));
   await until("the model picker", () => picker.isVisible(), 30_000);
   const updated = await until(

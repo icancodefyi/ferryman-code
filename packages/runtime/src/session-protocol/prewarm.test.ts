@@ -74,10 +74,10 @@ const prewarmed = async (repo: string) => {
   );
   await until(() => worktreesOf(repo).length === before.length + 1);
   const spare = worktreesOf(repo).find((w) => !before.includes(w))!;
-  await until(() => git(repo, "branch", "--list", "caveman/chat-*").trim() !== "");
+  await until(() => git(repo, "branch", "--list", "ferryman/chat-*").trim() !== "");
   return {
     spare,
-    branch: git(repo, "branch", "--list", "caveman/chat-*")
+    branch: git(repo, "branch", "--list", "ferryman/chat-*")
       .replace(/^[*+ ]+/, "")
       .trim(),
   };

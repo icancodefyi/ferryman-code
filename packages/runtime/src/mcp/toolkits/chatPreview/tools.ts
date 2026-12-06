@@ -1,7 +1,7 @@
 // register_preview: a chat that built something a person can open in a browser says how to serve it from its own
 // checkout. The runtime keeps it on the chat (Workspace.preview); the person's Open preview chip, in the chat's Chief's
 // message and on its board, serves it on the chat's port and opens it (session-protocol/previewHandlers.ts). On the
-// shared /mcp, so Claude Agent, Codex and the Caveman engine all see it. Runs nothing itself.
+// shared /mcp, so Claude Agent, Codex and the Ferryman engine all see it. Runs nothing itself.
 import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

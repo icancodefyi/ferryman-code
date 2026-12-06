@@ -193,7 +193,7 @@ describe.each(ENGINES)("%s on a Cloud computer", (engine) => {
     // Lanes known, the sign-in's read fails (503) with nothing held: refused, not the key.
     c.cloud.lanesFail = undefined;
     c.cloud.getFail = new CloudError(503, "unavailable", "cave_unavailable");
-    expect(refusalOf(await c.launch(engine)).message).toBe("Can't reach Caveman, so this didn't start. Try again in a moment.");
+    expect(refusalOf(await c.launch(engine)).message).toBe("Can't reach Ferryman, so this didn't start. Try again in a moment.");
     noVaultKey(c);
     // Reachable again: it runs on the plan, and a blip after that keeps the held sign-in for its minute.
     c.cloud.getFail = undefined;

@@ -76,15 +76,15 @@ describe("findFirecrawlLocal", () => {
       path.join(bundled, "firecrawl-local"),
     );
     expect(
-      findFirecrawlLocal({ PATH: onPath, HOME: home, CAVEMAN_FIRECRAWL_LOCAL_BIN: fake }, bundled),
+      findFirecrawlLocal({ PATH: onPath, HOME: home, FERRYMAN_FIRECRAWL_LOCAL_BIN: fake }, bundled),
     ).toBe(fake);
     // Set to nothing or to a missing file: none, whatever else is installed.
     expect(
-      findFirecrawlLocal({ PATH: onPath, HOME: home, CAVEMAN_FIRECRAWL_LOCAL_BIN: "" }, bundled),
+      findFirecrawlLocal({ PATH: onPath, HOME: home, FERRYMAN_FIRECRAWL_LOCAL_BIN: "" }, bundled),
     ).toBeUndefined();
     expect(
       findFirecrawlLocal(
-        { PATH: onPath, HOME: home, CAVEMAN_FIRECRAWL_LOCAL_BIN: path.join(dir, "missing") },
+        { PATH: onPath, HOME: home, FERRYMAN_FIRECRAWL_LOCAL_BIN: path.join(dir, "missing") },
         bundled,
       ),
     ).toBeUndefined();
@@ -104,7 +104,7 @@ describe("firecrawlLocalEnv", () => {
       PATH: "/bin",
       HOME: "/Users/me",
       ANTHROPIC_API_KEY: "sk-ant-x",
-      CAVEMAN_CODE_TOKEN: "t",
+      FERRYMAN_CODE_TOKEN: "t",
       FIRECRAWL_API_KEY: "fc-ambient",
       AWS_SECRET_ACCESS_KEY: "a",
     };

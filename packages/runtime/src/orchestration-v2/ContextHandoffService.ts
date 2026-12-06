@@ -158,7 +158,7 @@ function makeLegacyImportSummary(items: ReadonlyArray<OrchestrationV2TurnItem>):
     }
   });
   return conversationSummary(
-    "Imported conversation history from the previous Caveman Code orchestrator. Use it as context; do not repeat it unless the user asks.",
+    "Imported conversation history from the previous Ferryman Code orchestrator. Use it as context; do not repeat it unless the user asks.",
     sections,
   );
 }

@@ -36,7 +36,7 @@ describe("isDefinition", () => {
     ["pub fn parse_patch(diff: &str) -> Vec<Line> {", "parse_patch"],
     ["install_hooks() {", "install_hooks"],
     ["  public static String render(Model m) {", "render"],
-    ["CAVEMAN_HOME=/opt/caveman", "CAVEMAN_HOME"],
+    ["FERRYMAN_HOME=/opt/ferryman", "FERRYMAN_HOME"],
   ];
   test.each(yes)("%s defines %s", (line, name) => expect(isDefinition(line, name)).toBe(true));
 

@@ -1,7 +1,7 @@
 packages:
   - apps/*
   - packages/*
-  - oxlint-plugin-caveman
+  - oxlint-plugin-ferryman
 
 # Versions , with Effect and every
 # @effect/* package at T3's 4.1.2 (57cd05904d).
@@ -93,7 +93,7 @@ overrides:
   # fail to decode under a second copy (T3 Code's override, provider-opencode).
   "@opencode/protocol>effect": "catalog:"
   "@opencode/schema>effect": "catalog:"
-  # Every undici 7 (pi-ai's peer through provider-caveman, the engine SDK's own, Electron's
+  # Every undici 7 (pi-ai's peer through provider-ferryman, the engine SDK's own, Electron's
   # downloader) on one patched version: 7.29.0 carries GHSA-w293-vg96-wgc3 and
   # GHSA-rfgv-xxqx-mfg5, 7.30.0 GHSA-xjj6-f33q-929c, and one version keeps pi-ai a single copy.
   "undici@7": 7.30.1

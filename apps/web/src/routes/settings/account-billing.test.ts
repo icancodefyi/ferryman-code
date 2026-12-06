@@ -72,7 +72,7 @@ const card = (html: string, label: string) => html.match(/<article.*?<\/article>
 /** What markup says, as it reads: its words, one space apart. */
 const said = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
-// Relay: Caveman plans draw their pixel cast, which Relay replaces with its mark; the plans page is not shown in Relay.
+// Ferryman: Ferryman plans draw their pixel cast, which Ferryman replaces with its mark; the plans page is not shown in Ferryman.
 test.skip("a Code-only organization on Free sees every plan side by side, the recommended one raised", () => {
   const html = render(free);
   for (const label of ["Free", "Pro", "Pro $60", "Max $100", "Max $200"]) expect(html).toContain(`>${label}<`);
@@ -277,7 +277,7 @@ test("only Owner and Finance act on billing; an older Cloud or one that takes no
 });
 
 /** The Pay as you go part of the page: from its row to the next row (Use credits). */
-const payg = (html: string) => html.slice(html.indexOf("Pay as you go<"), html.indexOf("Use credits in the Caveman engine"));
+const payg = (html: string) => html.slice(html.indexOf("Pay as you go<"), html.indexOf("Use credits in the Ferryman engine"));
 
 test("Pay as you go off: one line, the limit at $1,000 or the ceiling with what unlocks more, and Turn on", () => {
   const html = payg(render(free, { offer: withPayg }));
@@ -287,8 +287,8 @@ test("Pay as you go off: one line, the limit at $1,000 or the ceiling with what 
   expect(html).toContain("a month");
   expect(html).toContain(">Turn on<");
   expect(html).toContain("Up to $500 a month to start. $2,000 after $100 paid for 7 days.");
-  // Ask for more: an email to Caveman naming the organization, a plain link the desktop hands to the mail app.
-  expect(html).toMatch(/<a href="mailto:contact@caveman\.so\?subject=Higher%20Pay%20as%20you%20go%20limit%20for%20Analytical%20Engines[^"]*"[^>]*>Ask for a higher limit<\/a>/);
+  // Ask for more: an email to Ferryman naming the organization, a plain link the desktop hands to the mail app.
+  expect(html).toMatch(/<a href="mailto:contact@ferryman\.so\?subject=Higher%20Pay%20as%20you%20go%20limit%20for%20Analytical%20Engines[^"]*"[^>]*>Ask for a higher limit<\/a>/);
   expect(html).not.toContain('target="_blank"');
   // What one charge adds, Cloud's default from the limit, behind Change.
   expect(html).toContain("Adds $50 when credits fall below $25.");
@@ -327,10 +327,10 @@ test("Pay as you go paused: amber, why in plain words, one fix, and Turn off whi
   expect(held).not.toContain("Change card");
   const disputed = payg(render({ ...free, auto_topup: { ...ON, paused: "disputed" } }, { offer: withPayg }));
   expect(disputed).toContain("A payment was disputed. Contact us to turn it back on.");
-  expect(disputed).toMatch(/<a [^>]*href="mailto:contact@caveman\.so\?subject=Pay%20as%20you%20go%20paused%20for%20a%20dispute%3A%20Analytical%20Engines[^"]*"[^>]*>Contact us<\/a>/);
+  expect(disputed).toMatch(/<a [^>]*href="mailto:contact@ferryman\.so\?subject=Pay%20as%20you%20go%20paused%20for%20a%20dispute%3A%20Analytical%20Engines[^"]*"[^>]*>Contact us<\/a>/);
   expect(disputed.match(/<button/g)).toHaveLength(1);
   expect(disputed).toContain(">Turn off<");
-  // Turned off during a dispute: it stays paused until Caveman clears it, with nothing left to turn off.
+  // Turned off during a dispute: it stays paused until Ferryman clears it, with nothing left to turn off.
   const disputedOff = payg(render({ ...free, auto_topup: { ...ON, paused: "disputed", enabled: false } }, { offer: withPayg }));
   expect(disputedOff).toContain("A payment was disputed.");
   expect(disputedOff).not.toContain("<button");

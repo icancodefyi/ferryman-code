@@ -8,20 +8,20 @@ import { fileURLToPath } from "node:url";
 export const GRILL_PLUGIN_DIR = fileURLToPath(new URL("./grill-plugin", import.meta.url));
 export const GRILL_SKILL_PATH = `${GRILL_PLUGIN_DIR}/skills/grill/SKILL.md`;
 /** Claude names a plugin's skill `<plugin>:<skill>`. */
-export const CLAUDE_GRILL_SKILL = "caveman-grill:grill";
+export const CLAUDE_GRILL_SKILL = "ferryman-grill:grill";
 export const CODEX_GRILL_SKILL = "grill";
 
 /** The runtime's grill MCP server: its own endpoint, so it is attached only while a session is in grill mode. */
-export const GRILL_MCP_SERVER = "caveman-grill";
+export const GRILL_MCP_SERVER = "ferryman-grill";
 export const grillMcpEndpoint = (runtimeEndpoint: string) =>
   `${runtimeEndpoint.replace(/\/+$/, "")}/grill`;
 /** A grill round waits for a person, who may take hours. */
 export const GRILL_TOOL_TIMEOUT_MS = 24 * 60 * 60 * 1_000;
 
 /** Put first in the engine text of the turn that loads the skill; adapters load it natively and drop the mention. */
-export const GRILL_SKILL_MENTION = "$caveman-grill";
+export const GRILL_SKILL_MENTION = "$ferryman-grill";
 // Every one: a context handoff quotes earlier turns, mention included, before the turn's own.
-const MENTION = /(^|\s)\$caveman-grill(?:\s+|$)/gu;
+const MENTION = /(^|\s)\$ferryman-grill(?:\s+|$)/gu;
 
 /** The text without the mention, or undefined when the turn loads no skill. */
 export const takeGrillSkillMention = (text: string): string | undefined => {

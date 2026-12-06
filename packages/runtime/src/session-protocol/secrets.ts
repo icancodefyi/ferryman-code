@@ -271,7 +271,7 @@ export function makeOutputScrub() {
 /**
  * Refuses names a stored secret may never have: what SecretName refuses
  * (`__proto__`...), and the ones that change how a process runs (PATH,
- * shells, git, loaders, proxies, TLS trust). Caveman Cloud refuses the same.
+ * shells, git, loaders, proxies, TLS trust). Ferryman Cloud refuses the same.
  */
 export const refuseReservedNames = (names: ReadonlyArray<string>) => {
   const refused = [...new Set(names)].filter((name) => !SECRET_NAME_PATTERN.test(name) || isReservedEnvName(name, "process"));

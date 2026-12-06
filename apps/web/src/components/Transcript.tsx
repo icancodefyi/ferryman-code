@@ -103,14 +103,14 @@ export interface TranscriptProps {
   /** The feed delivered historical events, including delayed reattach backlog. */
   readonly historyVersion?: number;
   readonly engineLabel: string;
-  readonly engineIsCaveman: boolean;
+  readonly engineIsFerryman: boolean;
   readonly running: boolean;
   /** A stop is on its way (optimistic): the working line says Stopping. */
   readonly stopping?: boolean;
   /** Answers an ask whole (ask.respond): an approval's option, or every question of a round. */
   readonly onAnswer: (askId: string, reply: AskReply) => Promise<void> | void;
-  readonly cavemanVersion: ((itemId: string) => Promise<string>) | null;
-  /** The engine id, for its mark. Defaults from engineIsCaveman / engineLabel. */
+  readonly ferrymanVersion: ((itemId: string) => Promise<string>) | null;
+  /** The engine id, for its mark. Defaults from engineIsFerryman / engineLabel. */
   readonly engine?: string;
   /**
    * The model the open turn's line names before the engine has said anything: a started turn's own (none for Auto,
@@ -226,7 +226,7 @@ interface TranscriptActions {
   /** The turn_end that offers Continue (the latest, once the chat has settled), and what it sends; null when none does. */
   readonly continueTurn: string | null;
   readonly continueFrom: ((endId: string) => Promise<unknown> | void) | null;
-  /** Relay: sends the person's last message again on another agent, after a usage limit stopped it (turn.submit); null without a session. */
+  /** Ferryman: sends the person's last message again on another agent, after a usage limit stopped it (turn.submit); null without a session. */
   readonly resendOn: ((engineId: string, model: string) => Promise<unknown>) | null;
   /** The turn_ends the chat's lids stopped, space-separated (lidStoppedEnds). */
   readonly sleptEnds: string;
@@ -267,11 +267,11 @@ function pendingAsks(items: ReadonlyArray<TranscriptItem>, out: string[] = []): 
 }
 
 /** An item's recorded harness wins; old items without attribution retain the caller's identity. */
-function engineIdentity(recorded: string | undefined, fallback: Pick<TranscriptProps, "engine" | "engineLabel" | "engineIsCaveman">, engines: ReadonlyArray<{ readonly id: string; readonly label: string }>) {
-  const engine = fallback.engine ?? (fallback.engineIsCaveman ? "caveman" : fallback.engineLabel.toLowerCase().replace(/\s+/g, "-"));
-  if (recorded === undefined) return { engine, engineLabel: fallback.engineLabel, engineIsCaveman: fallback.engineIsCaveman };
-  const label = engines.find((e) => e.id === recorded)?.label ?? (recorded === engine ? fallback.engineLabel : recorded === "claude-agent" ? "Claude Agent" : recorded === "codex" ? "Codex" : recorded === "caveman" ? "Caveman" : recorded);
-  return { engine: recorded, engineLabel: label, engineIsCaveman: recorded === "caveman" };
+function engineIdentity(recorded: string | undefined, fallback: Pick<TranscriptProps, "engine" | "engineLabel" | "engineIsFerryman">, engines: ReadonlyArray<{ readonly id: string; readonly label: string }>) {
+  const engine = fallback.engine ?? (fallback.engineIsFerryman ? "ferryman" : fallback.engineLabel.toLowerCase().replace(/\s+/g, "-"));
+  if (recorded === undefined) return { engine, engineLabel: fallback.engineLabel, engineIsFerryman: fallback.engineIsFerryman };
+  const label = engines.find((e) => e.id === recorded)?.label ?? (recorded === engine ? fallback.engineLabel : recorded === "claude-agent" ? "Claude Agent" : recorded === "codex" ? "Codex" : recorded === "ferryman" ? "Ferryman" : recorded);
+  return { engine: recorded, engineLabel: label, engineIsFerryman: recorded === "ferryman" };
 }
 
 export function Transcript(props: TranscriptProps) {
@@ -318,7 +318,7 @@ export function Transcript(props: TranscriptProps) {
     if (end?.kind !== "turn_end" || Math.abs(Date.now() - Date.parse(end.at)) >= 4000) return;
     const error = items.slice(at + 1).find((i) => i.kind === "notice" && i.tone === "error");
     announce(turnAnnouncement(end.outcome, engineIdentity(end.engine, props, engines).engineLabel, error?.kind === "notice" ? error.text : null));
-  }, [ends, items, sessionId, props.engine, props.engineLabel, props.engineIsCaveman, engines]);
+  }, [ends, items, sessionId, props.engine, props.engineLabel, props.engineIsFerryman, engines]);
   // Stable callbacks: a streaming snapshot re-renders the list each frame, but only the items that changed.
   const onAnswer = useStableCallback<Parameters<TranscriptProps["onAnswer"]>, ReturnType<TranscriptProps["onAnswer"]>>((id, a) => props.onAnswer(id, a));
   const { workspaceId } = props;
@@ -336,8 +336,8 @@ export function Transcript(props: TranscriptProps) {
   // Files an answer names: a bare name prefers the files this chat touched.
   const touched = useStableCallback(() => artifacts.flatMap((x) => (x.kind === "file" ? [x.path] : [])));
   const refs = useFileRefActions(workspaceId ?? null, root, touched, props.root ?? null);
-  const askCaveman = useStableCallback((id: string) => props.cavemanVersion!(id));
-  const cavemanVersion = props.cavemanVersion ? askCaveman : null;
+  const askFerryman = useStableCallback((id: string) => props.ferrymanVersion!(id));
+  const ferrymanVersion = props.ferrymanVersion ? askFerryman : null;
   const pendingKey = pendingAsks(items).join(" ");
   const [page, setPage] = useState(0);
   const canRestore = Boolean(props.onRestore);
@@ -365,7 +365,7 @@ export function Transcript(props: TranscriptProps) {
     return note === undefined ? undefined : props.onContinue?.(note);
   });
   const continueTurn = props.onContinue && !props.running ? latestEnd : null;
-  // Relay: the last thing the person typed, sent again on the agent they pick when a limit stopped the first one.
+  // Ferryman: the last thing the person typed, sent again on the agent they pick when a limit stopped the first one.
   const resendOn = useStableCallback((engineId: string, model: string) => {
     const last = items.findLast((i) => i.kind === "user" && i.delivery !== "steer");
     if (!client || !sessionId || last?.kind !== "user") return Promise.resolve();
@@ -463,7 +463,7 @@ export function Transcript(props: TranscriptProps) {
         place={sessionId}
         items={items}
         engineLabel={props.engineLabel}
-        engineIsCaveman={props.engineIsCaveman}
+        engineIsFerryman={props.engineIsFerryman}
         {...(props.engine !== undefined ? { engine: props.engine } : {})}
         {...(props.model !== undefined ? { model: props.model } : {})}
         {...(props.speaker ? { speaker: props.speaker } : {})}
@@ -476,7 +476,7 @@ export function Transcript(props: TranscriptProps) {
         {...(props.restoreAfter !== undefined ? { restoreAfter: props.restoreAfter } : {})}
         artifacts={artifacts}
         onAnswer={onAnswer}
-        cavemanVersion={cavemanVersion}
+        ferrymanVersion={ferrymanVersion}
         openArtifactId={openArtifactId}
         revealRef={revealRef}
         {...(onOpenArtifact ? { onOpenArtifact } : {})}
@@ -499,7 +499,7 @@ export function Transcript(props: TranscriptProps) {
 }
 
 /**
- * The message rail's marks: the person's messages, each with the reply after it. A send still queued in Caveman Cloud
+ * The message rail's marks: the person's messages, each with the reply after it. A send still queued in Ferryman Cloud
  * (dimmed, waiting for its computer) is not a message of the chat yet, so it makes no mark: a chat of one message and
  * a queued one shows no rail.
  */
@@ -575,14 +575,14 @@ function useScrollerBox(root: React.RefObject<HTMLElement | null>): { height: nu
 function Items({
   items,
   engineLabel,
-  engineIsCaveman,
+  engineIsFerryman,
   engine: engineProp,
   model: modelProp,
   speaker,
   running,
   stopping = false,
   onAnswer,
-  cavemanVersion,
+  ferrymanVersion,
   artifacts,
   onOpenArtifact,
   openArtifactId,
@@ -605,7 +605,7 @@ function Items({
   place?: string | undefined;
 }) {
   const engines = useRuntimeSelector((v) => v.engines);
-  const identity = (recorded: string | undefined) => engineIdentity(recorded, { ...(engineProp !== undefined ? { engine: engineProp } : {}), engineLabel, engineIsCaveman }, engines);
+  const identity = (recorded: string | undefined) => engineIdentity(recorded, { ...(engineProp !== undefined ? { engine: engineProp } : {}), engineLabel, engineIsFerryman }, engines);
   // What the chat held when it opened is history; only what arrives while it is open plays in (seen.ts).
   // A subagent's steps share their chat's register.
   const parentSeen = useContext(SeenItems);
@@ -1073,7 +1073,7 @@ function Items({
         live={running && row.item === last}
         {...identity(row.item.engine)}
         onAnswer={onAnswer}
-        cavemanVersion={cavemanVersion}
+        ferrymanVersion={ferrymanVersion}
         artifacts={artifacts}
         onOpenArtifact={onOpenArtifact}
         openArtifactId={openArtifactId}
@@ -1641,9 +1641,9 @@ const Item = memo(function Item({
   live,
   engine,
   engineLabel,
-  engineIsCaveman,
+  engineIsFerryman,
   onAnswer,
-  cavemanVersion,
+  ferrymanVersion,
   artifacts,
   onOpenArtifact,
   openArtifactId,
@@ -1658,9 +1658,9 @@ const Item = memo(function Item({
   live: boolean;
   engine: string;
   engineLabel: string;
-  engineIsCaveman: boolean;
+  engineIsFerryman: boolean;
   onAnswer: TranscriptProps["onAnswer"];
-  cavemanVersion: TranscriptProps["cavemanVersion"];
+  ferrymanVersion: TranscriptProps["ferrymanVersion"];
   artifacts: ReadonlyArray<Artifact>;
   onOpenArtifact: TranscriptProps["onOpenArtifact"];
   openArtifactId: TranscriptProps["openArtifactId"];
@@ -1684,7 +1684,7 @@ const Item = memo(function Item({
       return (
         <AssistantMessage
           item={item}
-          cavemanVersion={cavemanVersion}
+          ferrymanVersion={ferrymanVersion}
           artifacts={artifacts}
           onOpenArtifact={onOpenArtifact}
           extra={
@@ -1705,16 +1705,16 @@ const Item = memo(function Item({
     case "plan":
       return <PlanSteps steps={item.steps} />;
     case "ask":
-      return <PagedAsk ask={item} engine={engine} engineLabel={engineLabel} engineIsCaveman={engineIsCaveman} onAnswer={onAnswer} />;
+      return <PagedAsk ask={item} engine={engine} engineLabel={engineLabel} engineIsFerryman={engineIsFerryman} onAnswer={onAnswer} />;
     case "grill_finished":
       return <GrillFinish item={item} built={built} />;
     case "subagent":
       // rows() files these into groups; a lone one renders the same way.
       return (
-        <SubagentGroup items={[item]} engine={engine} engineLabel={engineLabel} engineIsCaveman={engineIsCaveman} onAnswer={onAnswer} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} />
+        <SubagentGroup items={[item]} engine={engine} engineLabel={engineLabel} engineIsFerryman={engineIsFerryman} onAnswer={onAnswer} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} />
       );
     case "moment":
-      return <Item item={{ kind: "notice", id: item.id, tone: "info", text: item.text }} live={live} engine={engine} engineLabel={engineLabel} engineIsCaveman={engineIsCaveman} onAnswer={onAnswer} cavemanVersion={cavemanVersion} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} built={built} />;
+      return <Item item={{ kind: "notice", id: item.id, tone: "info", text: item.text }} live={live} engine={engine} engineLabel={engineLabel} engineIsFerryman={engineIsFerryman} onAnswer={onAnswer} ferrymanVersion={ferrymanVersion} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} built={built} />;
     case "notice":
       // A warning or an error is a box, something to act on; information (compression off, a model switched) is a quiet
       // line in the trace's place, so it never outranks the turn it sits in.
@@ -1728,7 +1728,7 @@ const Item = memo(function Item({
           role={item.tone === "error" ? "alert" : "status"}
           className={cn(
             "my-1 flex items-start gap-2 rounded-lg border px-3 py-2 text-[13px]",
-            // Relay: a limit notice puts its choices on a line of their own under the text.
+            // Ferryman: a limit notice puts its choices on a line of their own under the text.
             item.action === "limit" && "flex-wrap",
             item.tone === "error" ? "border-destructive/40 text-destructive" : item.tone === "warning" ? "border-warning/40 text-warning" : "border-border text-muted-foreground",
           )}
@@ -1849,7 +1849,7 @@ function UserMessage({ item, images, editAt }: { item: Extract<TranscriptItem, {
               {/* One line: a long title gives way before the preview does. */}
               <span className="min-w-0 max-w-64 shrink truncate whitespace-nowrap">
                 {item.from.agent ? (
-                  // An outside agent (caveman-code mcp) wrote this: its name, and no thread to open.
+                  // An outside agent (ferryman-code mcp) wrote this: its name, and no thread to open.
                   <>
                     <span className="text-secondary-foreground">{item.from.title}</span> · outside agent
                   </>
@@ -1994,7 +1994,7 @@ function UserBubble({ item, editAt }: { item: Extract<TranscriptItem, { kind: "u
   const reaction = messenger ? reactions?.by.get(item.id) : undefined;
   return (
     <>
-      {/* Queued in Caveman Cloud for a computer that sleeps: the person's words as sent, dimmed until they run there. */}
+      {/* Queued in Ferryman Cloud for a computer that sleeps: the person's words as sent, dimmed until they run there. */}
       <Bubble className={cn("relative px-4 py-3 leading-6", !messenger && item.delivery === "steer" && "max-w-[76%] bg-secondary/60 py-2.5", messenger && "max-w-[72%] rounded-[18px] px-3 py-[7px] text-[14px] leading-[19px]", messenger && !item.from && "bg-[var(--bubble-mine)] text-background", item.from && "border border-border bg-transparent", item.queued !== undefined && "opacity-60")}>
         {messenger && !item.from ? <BubbleTail /> : null}
         {/* When it was sent, for screen readers: the turn's footer is where the eye finds the time, so hover pops none. */}
@@ -2365,7 +2365,7 @@ function AssistantMessage({
   extra,
 }: {
   item: Extract<TranscriptItem, { kind: "assistant" }>;
-  cavemanVersion: TranscriptProps["cavemanVersion"];
+  ferrymanVersion: TranscriptProps["ferrymanVersion"];
   artifacts: ReadonlyArray<Artifact>;
   onOpenArtifact: TranscriptProps["onOpenArtifact"];
   extra: ReactNode;
@@ -2604,7 +2604,7 @@ function took(startedAt: string, finishedAt: string | null, now: number, live: b
 type AgentProps = {
   engine: string;
   engineLabel: string;
-  engineIsCaveman: boolean;
+  engineIsFerryman: boolean;
   onAnswer: TranscriptProps["onAnswer"];
   artifacts: ReadonlyArray<Artifact>;
   onOpenArtifact: TranscriptProps["onOpenArtifact"];
@@ -2825,7 +2825,7 @@ function DelegatedLine({ item, state, now, artifacts, workspaceId, engine }: { i
 }
 
 /** An engine's own subagent (Claude's Agent tool): its steps open in place, under its row. */
-function NativeLine({ item, state, now, engine, engineLabel, engineIsCaveman, onAnswer, artifacts, onOpenArtifact, openArtifactId }: { item: SubagentItem; state: AgentState; now: number } & AgentProps) {
+function NativeLine({ item, state, now, engine, engineLabel, engineIsFerryman, onAnswer, artifacts, onOpenArtifact, openArtifactId }: { item: SubagentItem; state: AgentState; now: number } & AgentProps) {
   const engines = useRuntimeSelector((v) => v.engines);
   const [open, setOpen] = useState(false);
   const { pending, index } = useContext(Actions);
@@ -2869,11 +2869,11 @@ function NativeLine({ item, state, now, engine, engineLabel, engineIsCaveman, on
             items={item.items}
             engine={engine}
             engineLabel={engineLabel}
-            engineIsCaveman={engineIsCaveman}
+            engineIsFerryman={engineIsFerryman}
             running={false}
             nested
             onAnswer={onAnswer}
-            cavemanVersion={null}
+            ferrymanVersion={null}
             artifacts={artifacts}
             {...(onOpenArtifact ? { onOpenArtifact } : {})}
             openArtifactId={openArtifactId ?? null}
@@ -2888,14 +2888,14 @@ export function AskCard({
   ask,
   engine,
   engineLabel,
-  engineIsCaveman,
+  engineIsFerryman,
   onAnswer,
   pager,
 }: {
   ask: Extract<TranscriptItem, { kind: "ask" }>;
   engine?: string;
   engineLabel: string;
-  engineIsCaveman: boolean;
+  engineIsFerryman: boolean;
   onAnswer: TranscriptProps["onAnswer"];
   /** ConfirmationPager when several asks wait. */
   pager?: ReactNode;
@@ -2907,7 +2907,7 @@ export function AskCard({
   // The option whose preview shows: the one pointed at or focused last, else the first that has one.
   const [previewed, setPreviewed] = useState<string | null>(null);
   // The card names its agent as the turn line above it does ("Opus 5.5 wants approval"), never as a second actor.
-  const { who } = useTurnWho(engine ?? (engineIsCaveman ? "caveman" : engineLabel.toLowerCase().replace(/\s+/g, "-")), engineLabel, ask.turnModel);
+  const { who } = useTurnWho(engine ?? (engineIsFerryman ? "ferryman" : engineLabel.toLowerCase().replace(/\s+/g, "-")), engineLabel, ask.turnModel);
   // Clicks and keycaps count from ASK_ARM_MS after the card shows or the window comes forward (askTakes).
   const armedAt = useRef(Number.POSITIVE_INFINITY);
   useEffect(() => {
@@ -2933,7 +2933,7 @@ export function AskCard({
   // Several questions (Claude's AskUserQuestion holds up to four): each shows its own options and every one is
   // answered, in one reply. The single-question card below answers only the first.
   if (ask.askKind === "question" && ask.questions.length > 1) {
-    const mark = <EngineMark engine={engine ?? (engineIsCaveman ? "caveman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />;
+    const mark = <EngineMark engine={engine ?? (engineIsFerryman ? "ferryman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />;
     return <RoundCard ask={ask} onAnswer={onAnswer} pager={pager} asker={{ mark, who }} />;
   }
   const resolved = ask.resolution !== null;
@@ -2954,7 +2954,7 @@ export function AskCard({
         }}
         header={
           <div className="mb-2 flex items-center gap-2 text-[13px] text-muted-foreground">
-            <EngineMark engine={engine ?? (engineIsCaveman ? "caveman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
+            <EngineMark engine={engine ?? (engineIsFerryman ? "ferryman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
             <span>
               <span className="text-foreground">{engineLabel}</span> needs a secret
             </span>
@@ -2977,7 +2977,7 @@ export function AskCard({
         engineLabel={engineLabel}
         header={
           <div className="mb-2 flex items-center gap-2 text-[13px] text-muted-foreground">
-            <EngineMark engine={engine ?? (engineIsCaveman ? "caveman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
+            <EngineMark engine={engine ?? (engineIsFerryman ? "ferryman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
             <span>
               <span className="text-foreground">{engineLabel}</span> called <span className="font-mono text-foreground">{ask.tool.name}</span>
             </span>
@@ -3017,7 +3017,7 @@ export function AskCard({
   return (
     <div onKeyDown={onKeyDown} className="my-2 rounded-xl border border-border bg-card p-4">
       <div className="mb-2 flex items-center gap-2 text-[13px] text-muted-foreground">
-        <EngineMark engine={engine ?? (engineIsCaveman ? "caveman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
+        <EngineMark engine={engine ?? (engineIsFerryman ? "ferryman" : engineLabel.toLowerCase().replace(/\s+/g, "-"))} />
         <span>
           <span className="text-foreground">{who}</span> {ask.askKind === "approval" ? "wants approval" : "asks"}
         </span>
@@ -3252,7 +3252,7 @@ export const FULL_ACCESS_QUESTION = "Why am I being asked this?";
 export function fullAccessExplanation(override: "ask_rule" | "engine_check", engineLabel: string): string {
   return override === "ask_rule"
     ? `Full access skips approvals, but an ask rule in ${engineLabel}'s own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.`
-    : `Full access skips approvals, but ${engineLabel} still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Relay can't turn these off, so check the request and approve it if it's what you expect.`;
+    : `Full access skips approvals, but ${engineLabel} still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. Ferryman can't turn these off, so check the request and approve it if it's what you expect.`;
 }
 
 /** How long after an ask card shows, or the window comes forward, before a click or keycap on it counts. */
@@ -3338,7 +3338,7 @@ export function relativeTime(at: string): string {
 
 
 /**
- * Relay: under a "limit reached" notice, the other agents the same message can go to, with how much of each one's own
+ * Ferryman: under a "limit reached" notice, the other agents the same message can go to, with how much of each one's own
  * limit is used. Nothing is chosen for the person and nothing is sent until they press one.
  */
 function LimitChoices({ failed }: { failed: string }) {

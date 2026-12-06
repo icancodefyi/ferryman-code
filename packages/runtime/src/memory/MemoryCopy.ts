@@ -6,7 +6,7 @@
  * The copy is Claude Code's trained auto-memory format: one note per file
  * (front matter `name`, `description`, `metadata.type`), and MEMORY.md as an
  * index of one line per note. Claude Agent loads it as its own memory
- * directory; Codex and the Caveman engine get the same lines as the brief.
+ * directory; Codex and the Ferryman engine get the same lines as the brief.
  *
  * Ingest takes only a tool event's own change, applied to the session's
  * base for that file; the turn-end sweep commits anything else that differs
@@ -56,7 +56,7 @@ export interface RenderContext extends WriterContext {
   /** The copy's path as the brief names it. */
   readonly copyLabel?: string;
   /** Claude gets the index without the save paragraph: its own prompt teaches saving. */
-  readonly engine?: "claude" | "codex" | "caveman";
+  readonly engine?: "claude" | "codex" | "ferryman";
 }
 
 export interface Rendered {
@@ -570,7 +570,7 @@ export function ingest(store: MemoryStore, session: CopySession, event: CopyEven
   return result;
 }
 
-/** The tool runs on disk, then its own change is ingested (tests and the Caveman engine's copy tools). */
+/** The tool runs on disk, then its own change is ingested (tests and the Ferryman engine's copy tools). */
 export function runCopyTool(store: MemoryStore, session: CopySession, event: CopyEvent): CommitResult | { decision: "deny" } {
   if (preToolUse(session.ctx, event) === "deny") return { decision: "deny" };
   const actual = readCopy(session.copyDir, event.file);

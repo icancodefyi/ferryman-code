@@ -183,7 +183,7 @@ describe("selection", () => {
     expect(hereOf({ name: "Thread", id: "other" }, ids)).toEqual({ chat: "other", chief: null });
     expect(hereOf({ name: "Chief", id: "oona" }, ids)).toEqual({ chat: null, chief: "oona" });
     expect(hereOf({ name: "Guide", id: "other" }, ids)).toEqual({ chat: "other", chief: null });
-    expect(hereOf({ name: "Guide", id: "Caveman Cloud-612" }, ids)).toEqual({ chat: null, chief: null });
+    expect(hereOf({ name: "Guide", id: "Ferryman Cloud-612" }, ids)).toEqual({ chat: null, chief: null });
     expect(hereOf({ name: "Home" }, ids)).toEqual({ chat: null, chief: null });
   });
 

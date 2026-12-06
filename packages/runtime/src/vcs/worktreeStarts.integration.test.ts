@@ -124,7 +124,7 @@ describe("worktrees of one repository, asked for at once", () => {
         const { repo, head } = yield* makeRepository(3_000);
         const dir = yield* tmpDir("worktree-starts-");
         const starts = Array.from({ length: 64 }, (_, index) => ({
-          branch: `caveman/start-${index}`,
+          branch: `ferryman/start-${index}`,
           at: NodePath.join(dir, `start-${index}`),
           // Every other chat starts as on a Cloud computer, the rest as on This Mac.
           cloud: index % 2 === 1,
@@ -193,7 +193,7 @@ describe("worktrees of one repository, asked for at once", () => {
                   driver,
                   repo,
                   at(name),
-                  `caveman/${name}`,
+                  `ferryman/${name}`,
                   "main",
                 ),
               ] as const,
@@ -229,7 +229,7 @@ describe("worktrees of one repository, asked for at once", () => {
           listedWorktrees(repo),
           byPath([
             [repo, "main"],
-            ...starting.map((name): Listed => [at(name), `caveman/${name}`]),
+            ...starting.map((name): Listed => [at(name), `ferryman/${name}`]),
             ...copies.map((name): Listed => [at(name), null]),
           ]),
         );
@@ -304,12 +304,12 @@ describe("a worktree another git is still registering", () => {
       yield* driver.createWorktree({
         cwd: repo,
         refName: "main",
-        newRefName: "caveman/chat",
+        newRefName: "ferryman/chat",
         path: at,
       });
 
       assert.equal(yield* Ref.get(failed), 1);
-      assert.equal(sh(at, "symbolic-ref", "--short", "HEAD"), "caveman/chat");
+      assert.equal(sh(at, "symbolic-ref", "--short", "HEAD"), "ferryman/chat");
       assert.equal(sh(at, "rev-parse", "HEAD"), head);
       assert.equal(sh(at, "status", "--porcelain"), "");
     }).pipe(Effect.provide(layerPlatform)),
@@ -328,11 +328,11 @@ describe("a worktree another git is still registering", () => {
         );
 
         // `worktree add -b` makes its branch before it reads the registrations, so a plain rerun would be refused:
-        // "a branch named 'caveman/chat' already exists".
-        yield* cloudWorktree(driver, repo, at, "caveman/chat", "main");
+        // "a branch named 'ferryman/chat' already exists".
+        yield* cloudWorktree(driver, repo, at, "ferryman/chat", "main");
 
         assert.equal(yield* Ref.get(failed), 2);
-        assert.equal(sh(at, "symbolic-ref", "--short", "HEAD"), "caveman/chat");
+        assert.equal(sh(at, "symbolic-ref", "--short", "HEAD"), "ferryman/chat");
         assert.equal(sh(at, "rev-parse", "HEAD"), head);
         assert.equal(sh(at, "status", "--porcelain"), "");
       }).pipe(Effect.provide(layerPlatform)),
@@ -349,21 +349,21 @@ describe("a worktree another git is still registering", () => {
       // Someone else's branch of the same name, elsewhere in history, appears between the tries.
       const { driver, failed } = yield* driverWhereAddsFail(() => {
         other.finish();
-        sh(repo, "update-ref", "refs/heads/caveman/chat", "main~1");
+        sh(repo, "update-ref", "refs/heads/ferryman/chat", "main~1");
       });
 
       const error = yield* cloudWorktree(
         driver,
         repo,
         NodePath.join(dir, "chat"),
-        "caveman/chat",
+        "ferryman/chat",
         "main",
       ).pipe(Effect.flip);
 
       assert.include(error.message, "branch_already_exists");
       assert.equal(yield* Ref.get(failed), 2);
       assert.isFalse(NodeFS.existsSync(NodePath.join(dir, "chat")));
-      assert.equal(sh(repo, "rev-parse", "caveman/chat"), sh(repo, "rev-parse", "main~1"));
+      assert.equal(sh(repo, "rev-parse", "ferryman/chat"), sh(repo, "rev-parse", "main~1"));
     }).pipe(Effect.provide(layerPlatform)),
   );
 
@@ -371,14 +371,14 @@ describe("a worktree another git is still registering", () => {
     Effect.gen(function* () {
       const { repo } = yield* makeRepository(20);
       const dir = yield* tmpDir("worktree-race-");
-      sh(repo, "branch", "caveman/taken", "main");
+      sh(repo, "branch", "ferryman/taken", "main");
       const { driver, failed } = yield* driverWhereAddsFail(() => undefined);
 
       const error = yield* cloudWorktree(
         driver,
         repo,
         NodePath.join(dir, "chat"),
-        "caveman/taken",
+        "ferryman/taken",
         "main",
       ).pipe(Effect.flip);
 

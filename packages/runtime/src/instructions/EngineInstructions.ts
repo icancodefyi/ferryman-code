@@ -7,10 +7,10 @@
  * 1. the repository's instruction files (AGENTS.md, else CLAUDE.md), one per
  *    directory from the checkout root down to the session's cwd, the way
  *    Codex walks project docs, a CLAUDE.md with its `@path` imports as Claude
- *    Code reads them. Only for the Caveman engine: Claude Agent and Codex read
+ *    Code reads them. Only for the Ferryman engine: Claude Agent and Codex read
  *    their own files natively;
  * 2. team rules from the thread's spaces;
- * 3. the runtime's own text (the user's project instructions, Caveman's
+ * 3. the runtime's own text (the user's project instructions, Ferryman's
  *    attribution, hidden paths);
  * 4. extra sources, in the order given (the extension point, e.g. a memory
  *    brief): provide `InstructionSources` to add one.
@@ -29,7 +29,7 @@ import { MAX_ALL_RULES_BYTES } from "../plugins/resolve.ts";
 
 export type { InstructionSection };
 
-export type InstructionEngine = "caveman" | "claude-agent" | "codex";
+export type InstructionEngine = "ferryman" | "claude-agent" | "codex";
 
 /** One extra section, read per session. Return "" to add nothing (for this thread or engine). */
 export interface InstructionSource {
@@ -39,7 +39,7 @@ export interface InstructionSource {
 
 /** Extra sources after the runtime's own sections. None by default. */
 export class InstructionSources extends Context.Reference<ReadonlyArray<InstructionSource>>(
-  "caveman/instructions/InstructionSources",
+  "ferryman/instructions/InstructionSources",
   { defaultValue: () => [] },
 ) {}
 
@@ -100,7 +100,7 @@ export function importsOf(text: string): string[] {
 
 /**
  * Where an import leads, or undefined when it is not a file inside the checkout. Claude Code asks before it
- * loads an import from outside the project ("external imports"); the Caveman engine has no one to ask, so it
+ * loads an import from outside the project ("external imports"); the Ferryman engine has no one to ask, so it
  * never follows one (`~/…`, `/etc/…`, `../../…`), nor into `.git` or an `.env` file. A trailing period or
  * comma after the path is prose.
  */
@@ -193,20 +193,20 @@ export const extraSections = (threadId: ThreadId, engine: InstructionEngine) =>
 export const renderSections = (sections: ReadonlyArray<InstructionSection>): string =>
   sections.map((section) => `# ${section.title}\n\n${section.text.trim()}`).join("\n\n");
 
-/** Everything the Caveman engine is told, in order. Empty sections are left out. */
-export const cavemanSections = (input: {
+/** Everything the Ferryman engine is told, in order. Empty sections are left out. */
+export const ferrymanSections = (input: {
   readonly threadId: ThreadId;
   readonly cwd: string;
   readonly rules: ReadonlyArray<{ readonly plugin: string; readonly name: string; readonly text: string }>;
   /** The runtime's own text (SessionPlugins.instructions). */
   readonly runtime: string;
 }) =>
-  extraSections(input.threadId, "caveman").pipe(
+  extraSections(input.threadId, "ferryman").pipe(
     Effect.map((extra) =>
       [
         ...repositorySections(input.cwd),
         ...(input.rules.length === 0 ? [] : [teamRulesSection(input.rules)]),
-        { title: "Caveman Code", text: input.runtime },
+        { title: "Ferryman Code", text: input.runtime },
         ...extra,
       ].filter((section) => section.text.trim() !== ""),
     ),

@@ -2,7 +2,7 @@
 // rules) sits beneath it; the bar's dropdowns pick which marketplace or agent the tiles come from and which project
 // they are for. A tile opens a page for the one thing.
 //
-//   /plugins                   Caveman's marketplace, and what you have beneath it
+//   /plugins                   Ferryman's marketplace, and what you have beneath it
 //   /plugins/browse/:source    the same page on another marketplace
 //   /plugins/agent/:agent      the same page on one other agent's own setup (Claude Code, Codex, Cursor)
 //   /plugins/p/:id             one plugin
@@ -12,7 +12,7 @@
 // The pages live in ./plugins/. Older links (the tabs this page had, Customize, Spaces) land on their place here.
 import { Navigate, Outlet, useParams, useSearchParams } from "react-router";
 import { isAgent } from "./plugins/agents-model.ts";
-import { CAVEMAN, sourceOf, sourcePath } from "./plugins/browse-model.ts";
+import { FERRYMAN, sourceOf, sourcePath } from "./plugins/browse-model.ts";
 import { PluginsDataProvider, usePluginsData } from "./plugins/data.tsx";
 import { DetailPage } from "./plugins/Detail.tsx";
 import { PluginsDialogs } from "./plugins/Dialogs.tsx";
@@ -35,7 +35,7 @@ export function PluginsLayout() {
 }
 
 export function IndexRoute() {
-  return <PluginsPage key={CAVEMAN} source={{ kind: "market", source: CAVEMAN }} />;
+  return <PluginsPage key={FERRYMAN} source={{ kind: "market", source: FERRYMAN }} />;
 }
 
 export function AgentRoute() {
@@ -72,8 +72,8 @@ export function PluginRoute() {
 }
 
 export function BrowseRoute() {
-  // A marketplace of Caveman's catalog or the team's, named in an old link, is shown as that source.
-  const { source = CAVEMAN } = useParams();
+  // A marketplace of Ferryman's catalog or the team's, named in an old link, is shown as that source.
+  const { source = FERRYMAN } = useParams();
   const shown = sourceOf(source, usePluginsData().market.data?.marketplaces ?? []);
   return <PluginsPage key={shown} source={{ kind: "market", source: shown }} />;
 }

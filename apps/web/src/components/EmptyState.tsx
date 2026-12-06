@@ -6,7 +6,7 @@ import { arriveMotion } from "@ferryman/ui/motion";
 import { useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { RelayMark } from "@ferryman/ui/mascot/RelayMark";
 
-/** Relay: Caveman's pixel mascot is replaced by Relay's mark. */
+/** Ferryman: Ferryman's pixel mascot is replaced by Ferryman's mark. */
 const RELAY_MARK = true;
 
 const BONKS = ["BONK!", "OOF!", "UGH!", "OOGA!", "BOOGA!"];
@@ -17,7 +17,7 @@ const POP_MS = 720;
  * Click him and he gets bonked: a whole-pixel squash and a retro word that pops up and blinks out.
  */
 export function MascotOnFloor({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
-  // Relay: no caveman to bonk or watch; the mark stands in at the same size.
+  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size.
   if (RELAY_MARK) return <div className="flex flex-col items-center"><RelayMark size={24 * scale} /></div>;
   const body = useRef<HTMLSpanElement>(null);
   const next = useRef(0);
@@ -43,7 +43,7 @@ export function MascotOnFloor({ pose, scale, character, tone, floor = true }: { 
     <div className="flex flex-col items-center">
       <button
         type="button"
-        aria-label="Bonk the caveman"
+        aria-label="Bonk the ferryman"
         onClick={bonk}
         className="relative cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

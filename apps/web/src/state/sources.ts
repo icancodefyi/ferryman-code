@@ -93,7 +93,7 @@ export function sourceLine(
 
 // ------------------------------------------------------------------ a new chat's sources
 
-const LEFT_OUT = "caveman.newChat.sourcesLeftOut";
+const LEFT_OUT = "ferryman.newChat.sourcesLeftOut";
 
 function readLeftOut(storage: Pick<Storage, "getItem">): Record<string, ReadonlyArray<string>> {
   try {

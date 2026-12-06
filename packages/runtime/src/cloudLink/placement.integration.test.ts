@@ -33,8 +33,8 @@ async function cloudWithGitHub() {
   await startTools();
   cleanups.push(
     () => (
-      delete process.env.CAVEMAN_COMPUTER_CPUS,
-      delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+      delete process.env.FERRYMAN_COMPUTER_CPUS,
+      delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
     ),
   );
   cloud.state.gitBackend = githubWith(
@@ -45,8 +45,8 @@ async function cloudWithGitHub() {
 
 /** A Cloud computer of `cpus` x `gib`, once Cloud has heard the chats it holds (a runtime reads its size once, when it first measures). */
 async function computerOf(cloud: TestCloud, name: string, cpus: number, gib: number) {
-  process.env.CAVEMAN_COMPUTER_CPUS = String(cpus);
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = String(gib);
+  process.env.FERRYMAN_COMPUTER_CPUS = String(cpus);
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = String(gib);
   const computer = await computerRuntime(
     cloud,
     checkoutOf(cloud.state.gitBackend!, `placement-${name}-`),

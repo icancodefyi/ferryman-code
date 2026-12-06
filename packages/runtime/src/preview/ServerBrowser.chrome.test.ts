@@ -29,10 +29,10 @@ import * as ServerBrowser from "./ServerBrowser.ts";
 
 // The headless shell is about 100 MB: without it (fresh CI, offline) this is BLOCKED, never a hang.
 const haveBrowser =
-  process.env.CAVEMAN_TEST_BROWSER === "1" || NodeFS.existsSync(TEST_BROWSER_HOME);
+  process.env.FERRYMAN_TEST_BROWSER === "1" || NodeFS.existsSync(TEST_BROWSER_HOME);
 if (!haveBrowser) {
   console.warn(
-    `BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set CAVEMAN_TEST_BROWSER=1 to install it there, or CAVEMAN_TEST_BROWSER_HOME to an installed one`,
+    `BLOCKED: no headless shell in ${TEST_BROWSER_HOME}; set FERRYMAN_TEST_BROWSER=1 to install it there, or FERRYMAN_TEST_BROWSER_HOME to an installed one`,
   );
 }
 

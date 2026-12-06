@@ -25,7 +25,7 @@ test("a mail between Macs verifies only as signed: every field, the body, and th
   // The bytes: one field per line, in a fixed order.
   const { signature: _signature, ...unsigned } = mail;
   expect(new TextDecoder().decode(agentMailPayload(unsigned)).split("\n")).toEqual([
-    "caveman-agent-mail-v1",
+    "ferryman-agent-mail-v1",
     "org-1",
     "user-1",
     fields.message_id,

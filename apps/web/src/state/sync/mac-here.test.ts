@@ -39,16 +39,16 @@ test("no Mac signed in, on a computer that is not a Mac: it says the app is Mac 
   });
   // The Mac's own steps (open it, allow this browser) do not depend on what this browser runs on.
   expect(macNext({ kind: "asleep", name: "Studio" }, false)?.title).toBe(
-    "Open Relay on Studio",
+    "Open Ferryman on Studio",
   );
 });
 
 test("a Mac that is not on line is named, with nothing for this browser to press", () => {
   const here = macHere(list(mac("Studio", { online: false })), nobody, () => true);
   expect(here).toEqual({ kind: "asleep", name: "Studio" });
-  expect(macNext(here)).toMatchObject({ title: "Open Relay on Studio", action: null });
+  expect(macNext(here)).toMatchObject({ title: "Open Ferryman on Studio", action: null });
   expect(macSteps(here)).toEqual([
-    { id: "get", label: "Get Relay for Mac", done: true },
+    { id: "get", label: "Get Ferryman for Mac", done: true },
     { id: "open", label: "Open it on Studio", done: false },
     { id: "allow", label: "Allow this browser", done: false },
   ]);

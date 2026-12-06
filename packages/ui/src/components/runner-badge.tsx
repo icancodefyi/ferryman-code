@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
  * Who runs an agent (orchestrator v2, identity bar): the harness's real logo, the login's 2-3 letter
  * tag, the model and an effort pip, with the harness accent as a thin rule. One component for every
  * place a delegated agent shows: the transcript card, the agents rail, sidebar rows, the thread
- * header, the Agents surface, the pickers and Settings > Subagents. Caveman's own engine keeps its
+ * header, the Agents surface, the pickers and Settings > Subagents. Ferryman's own engine keeps its
  * pixel bust; any other ACP agent its pixel tile. Text stays in chrome tiers; only the rule and a
  * faint running tint take the accent (STYLE.md section 3, "Runner accents").
  *
@@ -53,19 +53,19 @@ const BRAND: Partial<Record<string, BrandName>> = {
   antigravity: "antigravity",
 };
 
-/** The harness's vendor mark; undefined for Caveman (its bust) and other ACP agents (their tile). */
+/** The harness's vendor mark; undefined for Ferryman (its bust) and other ACP agents (their tile). */
 export function engineBrand(engine: string): BrandName | undefined {
   return BRAND[engine];
 }
 
-const ACCENTS = new Set(["caveman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"]);
+const ACCENTS = new Set(["ferryman", "claude-agent", "codex", "cursor", "opencode", "muse", "grok", "pi", "antigravity"]);
 
 /** The harness accent (pixel.css `--runner-*`), lifted to 3:1 on the light panel. */
 export function runnerAccent(engine: string): string {
   return `hsl(var(--runner-${ACCENTS.has(engine) ? engine : "acp"}))`;
 }
 
-/** The harness logo at `size` px; Caveman's bust and the ACP tile are pixel art, crisp at 16 and 32, scaled to fit otherwise. */
+/** The harness logo at `size` px; Ferryman's bust and the ACP tile are pixel art, crisp at 16 and 32, scaled to fit otherwise. */
 export function EngineLogo({ engine, size = 16, label, className }: { engine: string; size?: number; label?: string | undefined; className?: string | undefined }) {
   const brand = engineBrand(engine);
   if (brand) return <BrandMark name={brand} size={size} {...(label ? { label } : {})} className={cn("text-foreground", className)} />;
@@ -143,10 +143,10 @@ export const TASK_KINDS: ReadonlyArray<{ readonly kind: string; readonly label: 
 ];
 
 const FALLBACK_COPY: Record<NonNullable<RunnerPick["fallback"]>, { label: string; tip: string }> = {
-  not_paying: { label: "Auto off · paid plan or credits needed", tip: "Auto needs a paid Caveman plan or Caveman credits. Using the lead's selection." },
-  cloud_unlinked: { label: "Auto off · not signed in", tip: "Not signed in to Caveman. Using the lead's selection." },
-  cloud_error: { label: "Auto off · Caveman unreachable", tip: "Caveman couldn't answer. Using the lead's selection." },
-  quota: { label: "Auto off · routing paused", tip: "Caveman's routing quota is used up. Using the lead's selection." },
+  not_paying: { label: "Auto off · paid plan or credits needed", tip: "Auto needs a paid Ferryman plan or Ferryman credits. Using the lead's selection." },
+  cloud_unlinked: { label: "Auto off · not signed in", tip: "Not signed in to Ferryman. Using the lead's selection." },
+  cloud_error: { label: "Auto off · Ferryman unreachable", tip: "Ferryman couldn't answer. Using the lead's selection." },
+  quota: { label: "Auto off · routing paused", tip: "Ferryman's routing quota is used up. Using the lead's selection." },
 };
 
 /**
@@ -162,7 +162,7 @@ export function pickCopy(runner: Runner): { label: string; tip: string } | null 
   if (pick.by === "auto") {
     const kind = pick.kind ? KIND[pick.kind] : undefined;
     const from = pick.options && pick.options > 1 ? `from ${pick.options} connected options` : "from what you have connected";
-    return { label: kind ? `Auto · picked for ${kind}` : "Auto", tip: `Caveman picked ${who} ${from}.` };
+    return { label: kind ? `Auto · picked for ${kind}` : "Auto", tip: `Ferryman picked ${who} ${from}.` };
   }
   if (pick.by === "lead") return { label: "Pinned", tip: "The lead chose this agent's harness and model." };
   if (pick.by === "user") {

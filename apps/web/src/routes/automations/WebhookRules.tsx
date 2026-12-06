@@ -104,7 +104,7 @@ function RulesForm({ automation: a, hook, onDone }: { automation: Automation; ho
     const sendFilters = filtersChanged(savedRows, rows);
     const sendDedupe = dedupeChanged(savedDedupe, d);
     if (!sendFilters && !sendDedupe) return onDone();
-    if (!client) return setError("Not connected to Relay's runtime.");
+    if (!client) return setError("Not connected to Ferryman's runtime.");
     setSaving(true);
     setError(null);
     try {

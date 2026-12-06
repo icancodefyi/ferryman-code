@@ -10,7 +10,7 @@ test("the generated module matches templates/ (run `pnpm build:templates` to upd
   expect(readFileSync(generatedPath, "utf8")).toBe(buildTemplatesModule());
 });
 
-test("the v1 templates, each checking clean in Caveman Code", () => {
+test("the v1 templates, each checking clean in Ferryman Code", () => {
   expect(templates.map((t) => t.id).sort()).toEqual(
     ["answer-mentions", "catch-bugs-merged", "dependency-update", "fix-failing-ci", "issue-to-pr", "month-end-review", "morning-digest", "nightly-digest", "pr-review", "security-review", "slack-triage", "stale-prs", "weekly-changelog"],
   );
@@ -42,11 +42,11 @@ test("chips come from the triggers, and the summary lists what Create writes", (
     id: "issue-to-pr",
     title: "Issue to PR",
     category: "Issues and PRs",
-    summary: "Label an issue caveman to get a reviewed draft PR or a question back. Runs on Cloud.",
+    summary: "Label an issue ferryman to get a reviewed draft PR or a question back. Runs on Cloud.",
     chips: ["GitHub"],
     scope: "project",
     host: "cloud",
-    paths: [".caveman/automations/issue-to-pr.yaml", ".caveman/agents/clarifier.md", ".caveman/agents/issue-triage.md"],
+    paths: [".ferryman/automations/issue-to-pr.yaml", ".ferryman/agents/clarifier.md", ".ferryman/agents/issue-triage.md"],
     steps: [
       { name: "triage", agent: "issue-triage", model: "fast", computer: "readonly" },
       { name: "implement", agent: "builder", model: "base", computer: "full" },
@@ -54,7 +54,7 @@ test("chips come from the triggers, and the summary lists what Create writes", (
     ],
     budget: 6,
   });
-  expect(templateSummary(byId["morning-digest"]!).paths).toEqual([".caveman/local/automations/morning-digest.yaml"]);
+  expect(templateSummary(byId["morning-digest"]!).paths).toEqual([".ferryman/local/automations/morning-digest.yaml"]);
   expect(byId["morning-digest"]!.host).toBe("this-mac");
   expect([byId["slack-triage"]!.chips, byId["slack-triage"]!.host]).toEqual([["Slack"], "cloud"]);
   expect([byId["nightly-digest"]!.chips, byId["nightly-digest"]!.host]).toEqual([["Schedule", "Slack"], "cloud"]);
@@ -63,7 +63,7 @@ test("chips come from the triggers, and the summary lists what Create writes", (
 test("no template shadows a built-in agent, and every summary fits two short lines", () => {
   const builtins = new Set(BUILTINS.map((a) => a.name));
   for (const template of templates) {
-    for (const file of template.files.slice(1)) expect(builtins.has(file.path.slice(".caveman/agents/".length, -3)), file.path).toBe(false);
+    for (const file of template.files.slice(1)) expect(builtins.has(file.path.slice(".ferryman/agents/".length, -3)), file.path).toBe(false);
     expect(template.summary.length, template.id).toBeLessThanOrEqual(110);
   }
 });

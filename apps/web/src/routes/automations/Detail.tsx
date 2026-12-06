@@ -67,7 +67,7 @@ const HOME = { label: "Automations", to: "/automations" };
 export function DetailPage({ id, runId }: { id: string; runId?: string | undefined }) {
   const { automation: a, loading, error } = useAutomation(id);
   if (a) return <AutomationView automation={a} runId={runId} />;
-  // A run whose automation has no page: an agent run (`caveman-runtime agent run`), or one deleted since.
+  // A run whose automation has no page: an agent run (`ferryman-runtime agent run`), or one deleted since.
   if (runId && !loading) {
     return (
       <Page bar={<Bar crumbs={[HOME, { label: "Run" }]} />}>
@@ -377,7 +377,7 @@ function RunNow({ automation: a, actions, beforeRun }: { automation: Automation;
             </label>
           ))}
           <p className="text-[12px] leading-[17px] text-muted-foreground">
-            {takes ? `Caveman reads the ${takes} as it would from a trigger. ` : ""}A run by hand posts nothing yet: its comment or pull request waits on the run for you to apply.
+            {takes ? `Ferryman reads the ${takes} as it would from a trigger. ` : ""}A run by hand posts nothing yet: its comment or pull request waits on the run for you to apply.
           </p>
           <div className="flex items-center justify-end gap-2">
             <Keycap>{keysText("⌘↩", "mod+enter")}</Keycap>
@@ -827,7 +827,7 @@ function Deliveries({ automation: a }: { automation: Automation }) {
     <div>
       <p className="mb-3 text-[13px] text-muted-foreground">
         {list === undefined ? " " : list.length === 0 ? "Nothing has arrived yet." : `${list.length} ${list.length === 1 ? "event" : "events"} arrived; ${started} started a run.`}{" "}
-        {triggerKinds(a).includes("github") ? "Relay polls GitHub about once a minute, so an event shows here within a minute of happening." : ""}
+        {triggerKinds(a).includes("github") ? "Ferryman polls GitHub about once a minute, so an event shows here within a minute of happening." : ""}
       </p>
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {list === undefined ? (
@@ -926,7 +926,7 @@ function LegacyBody({ automation: a }: { automation: Automation }) {
           <span className="block text-muted-foreground">
             {legacyCanBeFile(a)
               ? "As a file it gets steps, checks, a budget and runs of its own. The app's copy turns off, and nothing is deleted."
-              : "Webhook files don't run in Relay yet, so this one stays in the app for now."}
+              : "Webhook files don't run in Ferryman yet, so this one stays in the app for now."}
           </span>
         </span>
         {legacyCanBeFile(a) ? (

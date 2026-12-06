@@ -129,7 +129,7 @@ beforeEach(() => {
   launches.toolsExec.mockClear();
   launches.toolsRun.mockReset().mockImplementation(async (_socket, _cwd, argv) => ({
     code: 0,
-    stdout: argv.join(" ").includes("caveman-browser-downloads") ? "/tmp/caveman-browser-downloads" : "",
+    stdout: argv.join(" ").includes("ferryman-browser-downloads") ? "/tmp/ferryman-browser-downloads" : "",
     stderr: "",
   }));
   // A file read in tools: its path, then " in tools".
@@ -288,7 +288,7 @@ describe("ServerBrowserContexts", () => {
     launches.launch.mockResolvedValue(browser as unknown as Browser);
     const pool = new ServerBrowserContexts({
       ...options(),
-      env: { CAVEMAN_CODE_SERVER_BROWSER_SANDBOX: "0" },
+      env: { FERRYMAN_CODE_SERVER_BROWSER_SANDBOX: "0" },
     });
     await pool.contextFor(INCOGNITO_BROWSER_PROFILE_ID);
     expect(launches.launch).toHaveBeenCalledWith(
@@ -331,7 +331,7 @@ describe("ServerBrowserContexts", () => {
   it("removes the directory each failed setup on a Cloud computer made, so retries leave none behind", async () => {
     let made = 0;
     launches.mkdtemp.mockImplementation(async (prefix) => `${prefix}${++made}`);
-    const home = (attempt: number) => `${NodePath.join(NodeOS.tmpdir(), "caveman-tools-chrome-")}${attempt}`;
+    const home = (attempt: number) => `${NodePath.join(NodeOS.tmpdir(), "ferryman-tools-chrome-")}${attempt}`;
     // The first setup cannot write the wrapper; the second gets no downloads directory in tools.
     launches.writeFile.mockRejectedValueOnce(
       Object.assign(new Error("ENOSPC: no space left on device, open"), { code: "ENOSPC" }),
@@ -357,8 +357,8 @@ describe("ServerBrowserContexts", () => {
     await pool.contextFor("default", "agent");
     await pool.contextFor("default");
     // Playwright's own downloads directory is in the runtime's temp directory, which Chrome in tools cannot reach.
-    expect(launches.launch.mock.calls[0]?.[0]).toMatchObject({ downloadsPath: "/tmp/caveman-browser-downloads" });
-    expect(launches.persistent.mock.calls[0]?.[1]).toMatchObject({ downloadsPath: "/tmp/caveman-browser-downloads" });
+    expect(launches.launch.mock.calls[0]?.[0]).toMatchObject({ downloadsPath: "/tmp/ferryman-browser-downloads" });
+    expect(launches.persistent.mock.calls[0]?.[1]).toMatchObject({ downloadsPath: "/tmp/ferryman-browser-downloads" });
     // Set up once, emptying what an earlier runtime left there.
     expect(launches.toolsRun).toHaveBeenCalledExactlyOnceWith("127.0.0.1:7777", "/", ["sh", "-c", expect.stringContaining("rm -rf")]);
   });

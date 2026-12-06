@@ -1,5 +1,5 @@
-"""Builds resources/icon.{svg,png,icns,ico}: the Caveman flame, the brand's
-8x8 pixel mark (FLAME in Caveman Cloud cloud/web/components/loaders/pixel.tsx),
+"""Builds resources/icon.{svg,png,icns,ico}: the Ferryman flame, the brand's
+8x8 pixel mark (FLAME in Ferryman Cloud cloud/web/components/loaders/pixel.tsx),
 white on a near-black plate.
 
 The plate follows Apple's macOS grid: a 1024 canvas, an 824 square with

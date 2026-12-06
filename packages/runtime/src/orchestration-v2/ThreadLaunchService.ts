@@ -80,7 +80,7 @@ export interface AutomationStepMarker {
 export interface ThreadLaunchInitialMessage {
   readonly messageId?: MessageId;
   readonly scheduledTaskId?: ScheduledTaskId;
-  /** Marks an automation step's first message; like a scheduled task's, it may start a thread in a Caveman Code project. */
+  /** Marks an automation step's first message; like a scheduled task's, it may start a thread in a Ferryman Code project. */
   readonly automationStep?: AutomationStepMarker;
   readonly senderThreadId?: ThreadId;
   readonly text: string;
@@ -876,7 +876,7 @@ const make = Effect.gen(function* () {
         (yield* managedFolders.isScratchProject(request.projectId))
           ? { ...request, workspaceStrategy: { type: "root" } }
           : request;
-      // Ours: a thread started here would be invisible to Caveman Code, which owns these projects. An
+      // Ours: a thread started here would be invisible to Ferryman Code, which owns these projects. An
       // automation's run and an automation file's step are the exceptions: the projector adopts each as a
       // workspace (session-protocol/daemon.ts).
       if (
@@ -887,7 +887,7 @@ const make = Effect.gen(function* () {
         return yield* mapError(
           input,
           "resolve-project",
-        )("Caveman Code sessions own this project; start chats in it from Caveman Code.");
+        )("Ferryman Code sessions own this project; start chats in it from Ferryman Code.");
       }
       yield* ProjectCloneTracker.rejectCommandsDuringClone(cloneTracker, {
         type: "thread.create",

@@ -3039,8 +3039,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
     // `git lfs install` configures a long-running filter process; git stops in its handshake when the program is
     // missing. A plain smudge filter fails per file instead.
     it.effect.each([
-      { form: "filter process", key: "process", command: "caveman-test-missing-filter filter-process" },
-      { form: "smudge filter", key: "smudge", command: "caveman-test-missing-filter smudge -- %f" },
+      { form: "filter process", key: "process", command: "ferryman-test-missing-filter filter-process" },
+      { form: "smudge filter", key: "smudge", command: "ferryman-test-missing-filter smudge -- %f" },
     ])("tells the person a required $form that cannot run is why a worktree cannot be made", ({ key, command }) =>
       Effect.gen(function* () {
         const cwd = yield* makeTmpDir();
@@ -3068,10 +3068,10 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           _tag: "GitCommandError",
           reason: "filter_failed",
           detail:
-            "Git could not run a filter this repository needs, such as Git LFS. Install it where Caveman Code runs " +
+            "Git could not run a filter this repository needs, such as Git LFS. Install it where Ferryman Code runs " +
             "git, then try again.",
         });
-        assert.notInclude(error.message, "caveman-test-missing-filter");
+        assert.notInclude(error.message, "ferryman-test-missing-filter");
         assert.notInclude(error.message, "asset.bin");
       }),
     );
@@ -3086,7 +3086,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* git(cwd, ["add", "."]);
         yield* git(cwd, ["commit", "-m", "track assets"]);
         yield* writeTextFile(cwd, "asset.bin", "large\n");
-        yield* git(cwd, ["config", "filter.missing.clean", "caveman-test-missing-filter clean -- %f"]);
+        yield* git(cwd, ["config", "filter.missing.clean", "ferryman-test-missing-filter clean -- %f"]);
         yield* git(cwd, ["config", "filter.missing.required", "true"]);
 
         const error = yield* driver.prepareCommitContext(cwd).pipe(Effect.flip);
@@ -3095,10 +3095,10 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           _tag: "GitCommandError",
           reason: "filter_failed",
           detail:
-            "Git could not run a filter this repository needs, such as Git LFS. Install it where Caveman Code runs " +
+            "Git could not run a filter this repository needs, such as Git LFS. Install it where Ferryman Code runs " +
             "git, then try again.",
         });
-        assert.notInclude(error.message, "caveman-test-missing-filter");
+        assert.notInclude(error.message, "ferryman-test-missing-filter");
       }),
     );
 
@@ -5910,7 +5910,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         // Any other writer of the shared config: a branch, a worktree, an upstream.
         const written = yield* TestClock.withLive(
           driver
-            .writeConfigValue({ cwd, key: "caveman.probe", value: "written" })
+            .writeConfigValue({ cwd, key: "ferryman.probe", value: "written" })
             .pipe(Effect.timeoutOption("5 seconds")),
         );
         yield* openGate;
@@ -7008,8 +7008,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         yield* emptyWorktreeTrash(commonDir);
 
         assert.deepEqual(NodeFS.readdirSync(pathService.dirname(worktreePath)), []);
-        assert.deepEqual(NodeFS.readdirSync(pathService.join(commonDir, "caveman-trash")), ["pending"]);
-        assert.deepEqual(NodeFS.readdirSync(pathService.join(commonDir, "caveman-trash", "pending")), []);
+        assert.deepEqual(NodeFS.readdirSync(pathService.join(commonDir, "ferryman-trash")), ["pending"]);
+        assert.deepEqual(NodeFS.readdirSync(pathService.join(commonDir, "ferryman-trash", "pending")), []);
         assert.equal(
           yield* fileSystem.readFileString(pathService.join(outside, "keep.txt")),
           "keep\n",
@@ -7032,7 +7032,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         // Gone from its path and from git at once; its files wait in the trash.
         assert.equal(NodeFS.existsSync(worktreePath), false);
         assert.notInclude(yield* git(cwd, ["worktree", "list", "--porcelain"]), "heavy");
-        const trash = pathService.join(cwd, ".git", "caveman-trash");
+        const trash = pathService.join(cwd, ".git", "ferryman-trash");
         yield* emptyWorktreeTrash(pathService.join(cwd, ".git"));
         assert.deepEqual(NodeFS.readdirSync(trash), ["pending"]);
         assert.deepEqual(NodeFS.readdirSync(pathService.join(trash, "pending")), []);
@@ -7084,7 +7084,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         // Plain git, so the driver first meets this repository after the stop.
         yield* git(cwd, ["worktree", "add", "-b", "feature/crashed", worktreePath]);
         // Stopped between the rename and git dropping the metadata.
-        const pending = pathService.join(cwd, ".git", "caveman-trash", "pending");
+        const pending = pathService.join(cwd, ".git", "ferryman-trash", "pending");
         NodeFS.mkdirSync(pending, { recursive: true });
         NodeFS.renameSync(worktreePath, pathService.join(pending, "crashed-0000"));
         const driver = yield* GitVcsDriver.GitVcsDriver;

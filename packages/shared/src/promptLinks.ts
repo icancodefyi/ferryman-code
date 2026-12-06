@@ -1,17 +1,17 @@
 // Ported from T3 Code (MIT), packages/shared/src/promptLinks.ts @ ab3a3cd1.
 /**
- * Prompt links open Caveman Code from outside it with a prompt ready to send. They never send it:
+ * Prompt links open Ferryman Code from outside it with a prompt ready to send. They never send it:
  * a link from a stranger fills a draft, and the user reads it and presses Send. A link also
  * cannot pick a runtime mode, branch, or worktree. Those stay the user's own defaults.
  *
  * Shared links are https on a hosted web app, because that is what Twitter and GitHub make
- * clickable. Caveman Code has no hosted web app yet, so callers pass its origin; there is no
- * default. The `caveman-code://` scheme carries the same paths into the desktop app:
+ * clickable. Ferryman Code has no hosted web app yet, so callers pass its origin; there is no
+ * default. The `ferryman-code://` scheme carries the same paths into the desktop app:
  *
  *   <hosted app>/new?prompt=…&repo=owner/name&provider=codex&model=gpt-5
  *   <hosted app>/new?pr=owner/name/123&prompt=…
  *   <hosted app>/<environmentId>/<threadId>?prompt=…
- *   caveman-code://new?…   caveman-code://threads/<environmentId>/<threadId>?…
+ *   ferryman-code://new?…   ferryman-code://threads/<environmentId>/<threadId>?…
  */
 
 /** URLs stay well under the limits browsers and link shorteners apply. */
@@ -134,7 +134,7 @@ function readPrompt(params: URLSearchParams): PromptLinkResult<LinkedPrompt | nu
   if (raw.length > PROMPT_LINK_MAX_PROMPT_LENGTH) {
     return {
       ok: false,
-      error: `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so Caveman Code did not open it.`,
+      error: `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so Ferryman Code did not open it.`,
     };
   }
   const prompt = sanitizeLinkedPrompt(raw);
@@ -142,7 +142,7 @@ function readPrompt(params: URLSearchParams): PromptLinkResult<LinkedPrompt | nu
     return {
       ok: false,
       error:
-        "This prompt had only hidden characters, so it may be malicious. Caveman Code did not open it.",
+        "This prompt had only hidden characters, so it may be malicious. Ferryman Code did not open it.",
     };
   }
   return { ok: true, value: prompt.text.length > 0 ? prompt : null };
@@ -159,7 +159,7 @@ export function parseNewThreadLink(search: string): PromptLinkResult<NewThreadLi
   if (pr !== null) {
     const pullRequest = parsePromptLinkPullRequest(pr);
     if (pullRequest === null) {
-      return { ok: false, error: "This link names a pull request Caveman Code cannot read." };
+      return { ok: false, error: "This link names a pull request Ferryman Code cannot read." };
     }
     return { ok: true, value: { kind: "pull-request", pullRequest, prompt: prompt.value } };
   }
@@ -167,7 +167,7 @@ export function parseNewThreadLink(search: string): PromptLinkResult<NewThreadLi
   const repo = params.get("repo");
   const repository = repo === null ? null : parsePromptLinkRepository(repo);
   if (repo !== null && repository === null) {
-    return { ok: false, error: "This link names a repository Caveman Code cannot read." };
+    return { ok: false, error: "This link names a repository Ferryman Code cannot read." };
   }
   return {
     ok: true,
@@ -212,12 +212,12 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = /^caveman-code(?:-[a-z]+)?:$/;
+const APP_SCHEME = /^ferryman-code(?:-[a-z]+)?:$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
 
 /**
  * The in-app path a prompt link or thread deep link opens, or null for any other URL.
- * Desktop uses it for links the OS hands over, both `caveman-code://` ones and, as the default
+ * Desktop uses it for links the OS hands over, both `ferryman-code://` ones and, as the default
  * browser on macOS, hosted-app ones (only when `hostedAppUrl` is given).
  */
 export function promptLinkAppPath(value: string, hostedAppUrl?: string): string | null {
@@ -244,8 +244,8 @@ export function promptLinkAppPath(value: string, hostedAppUrl?: string): string 
   return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
 }
 
-/** The `caveman-code://` link that hands an in-app path to the installed desktop app. */
-export function promptLinkDeepLink(appPath: string, scheme = "caveman-code"): string {
+/** The `ferryman-code://` link that hands an in-app path to the installed desktop app. */
+export function promptLinkDeepLink(appPath: string, scheme = "ferryman-code"): string {
   const url = new URL(appPath, "https://app.invalid");
   const host = url.pathname === "/new" ? "new" : `threads${url.pathname}`;
   return `${scheme}://${host}${url.search}`;

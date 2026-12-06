@@ -1,4 +1,4 @@
-// `bin.ts code` (caveman code): the open-the-app decision, the client link,
+// `bin.ts code` (ferryman code): the open-the-app decision, the client link,
 // the terminal renderer, attach on a runtime with the fake claude (and its
 // exit when that runtime stops), the exit-78 race, the report when the runtime
 // does not start or dies after it served (no credential it printed shows; its
@@ -30,18 +30,18 @@ const collect = (tty = false) => {
 const noApp: DesktopFacts = { platform: "darwin", userHome: "/Users/u", installed: [] };
 
 it("opens the desktop app only when it would show this home, and knows the app it was bundled in", () => {
-  const facts: DesktopFacts = { platform: "darwin", userHome: "/Users/u", installed: ["/Applications/Caveman Code.app"] };
+  const facts: DesktopFacts = { platform: "darwin", userHome: "/Users/u", installed: ["/Applications/Ferryman Code.app"] };
   // The home as codeHome makes it (with this host's separator, so the darwin facts hold on any host).
-  const userCodeHome = path.join("/Users/u", ".relay-code");
-  expect(desktopApp(userCodeHome, facts)).toBe("/Applications/Caveman Code.app");
-  expect(desktopApp(path.join("/tmp/h", ".relay-code"), facts)).toBeUndefined(); // a HOME or CAVEMAN_CODE_HOME override
+  const userCodeHome = path.join("/Users/u", ".ferryman-code");
+  expect(desktopApp(userCodeHome, facts)).toBe("/Applications/Ferryman Code.app");
+  expect(desktopApp(path.join("/tmp/h", ".ferryman-code"), facts)).toBeUndefined(); // a HOME or FERRYMAN_CODE_HOME override
   expect(desktopApp(userCodeHome, { ...facts, platform: "linux" })).toBeUndefined();
   expect(desktopApp(userCodeHome, { ...facts, platform: "win32" })).toBeUndefined();
   expect(desktopApp(userCodeHome, noApp)).toBeUndefined();
-  expect(bundledIn("/Applications/Caveman Code.app/Contents/Resources/runtime/bin.mjs")).toBe("/Applications/Caveman Code.app");
+  expect(bundledIn("/Applications/Ferryman Code.app/Contents/Resources/runtime/bin.mjs")).toBe("/Applications/Ferryman Code.app");
   expect(bundledIn("/x/packages/runtime/dist/bin.mjs")).toBeUndefined();
-  expect(codeHome({ CAVEMAN_CODE_HOME: "~/cc" })).toBe(path.join(os.homedir(), "cc"));
-  expect(codeHome({})).toBe(path.join(os.homedir(), ".relay-code"));
+  expect(codeHome({ FERRYMAN_CODE_HOME: "~/cc" })).toBe(path.join(os.homedir(), "cc"));
+  expect(codeHome({})).toBe(path.join(os.homedir(), ".ferryman-code"));
 });
 
 it("stops the runtime with Ctrl-C, SIGTERM and SIGHUP; on Windows with Ctrl-C, Ctrl-Break and the console closing", () => {
@@ -137,7 +137,7 @@ describe("on a runtime with the fake claude", () => {
     publish();
     expect(await pending).toBe(0);
     expect(err.text).toBe("");
-    expect(out.text).toContain(`attached to the Caveman Code runtime pid ${process.pid} at ${runtime.url}\n`);
+    expect(out.text).toContain(`attached to the Ferryman Code runtime pid ${process.pid} at ${runtime.url}\n`);
     expect(out.text).toContain("client link not printed: stdout is not a terminal");
   }, 30_000);
 
@@ -171,7 +171,7 @@ describe("on a runtime with the fake claude", () => {
       fs.writeFileSync(trigger, "");
       expect(await pending).toBe(134);
       // How it ended, then its last output (abort() adds Node's native stack after the reason).
-      expect(err.text).toMatch(/^caveman code: the runtime stopped unexpectedly \(signal SIGABRT\):\n/);
+      expect(err.text).toMatch(/^ferryman code: the runtime stopped unexpectedly \(signal SIGABRT\):\n/);
       expect(err.text).toContain("\nFATAL ERROR: stand-in crash, heap limit reached\n");
       // A token in a link it printed is blanked, the pairing URL's one-time credential included: stderr need not be
       // a terminal.
@@ -229,7 +229,7 @@ describe("on a runtime with the fake claude", () => {
       expect(err.text).toBe("");
       fs.writeFileSync(trigger, "");
       expect(await pending).toBe(1);
-      expect(err.text).toBe("caveman code: the runtime stopped unexpectedly (exit 1):\nserving\nFATAL ERROR: stand-in crash, its last line\n");
+      expect(err.text).toBe("ferryman code: the runtime stopped unexpectedly (exit 1):\nserving\nFATAL ERROR: stand-in crash, its last line\n");
     } finally {
       fs.writeFileSync(trigger, "");
       await pending;
@@ -263,7 +263,7 @@ describe("on a runtime with the fake claude", () => {
       expect(err.text).toBe("");
       fs.writeFileSync(trigger, "");
       expect(await pending).toBe(1);
-      expect(err.text).toBe("caveman code: the runtime stopped unexpectedly (exit 1):\nserving\nFATAL ERROR: stand-in crash, its last line\n");
+      expect(err.text).toBe("ferryman code: the runtime stopped unexpectedly (exit 1):\nserving\nFATAL ERROR: stand-in crash, its last line\n");
     } finally {
       fs.writeFileSync(trigger, "");
       fs.writeFileSync(gate, "");
@@ -282,7 +282,7 @@ describe("on a runtime with the fake claude", () => {
     const fake = `console.log("  pairingUrl: http://localhost:4100/pair#token=PAIRSECRET"); setTimeout(() => process.exit(1), 200);`;
     try {
       expect(await start({ home, entry: "/nowhere/bin.mjs", server: [process.execPath, "-e", fake], out, err, facts: noApp, input: new PassThrough() })).toBe(1);
-      expect(err.text).toBe("caveman code: the runtime did not start (exit 1):\n  pairingUrl: http://localhost:4100/pair#token=<redacted>\n");
+      expect(err.text).toBe("ferryman code: the runtime did not start (exit 1):\n  pairingUrl: http://localhost:4100/pair#token=<redacted>\n");
     } finally {
       publish();
     }
@@ -297,7 +297,7 @@ describe("on a runtime with the fake claude", () => {
     fs.rmSync(record());
     await runtime.close();
     expect(await pending).toBe(1);
-    expect(err.text).toBe("caveman code attach: the Caveman Code runtime stopped\n");
+    expect(err.text).toBe("ferryman code attach: the Ferryman Code runtime stopped\n");
   }, 30_000);
 });
 
@@ -312,11 +312,11 @@ it.skipIf(process.platform === "win32")("runs a real runtime in the foreground u
     XDG_CONFIG_HOME: path.join(root, "config"),
     // Node only: no real claude or codex can be probed.
     PATH: `${path.join(root, "bin")}:/usr/bin:/bin`,
-    CAVEMAN_CODE_TRACE_BATCH_WINDOW_MS: "100",
+    FERRYMAN_CODE_TRACE_BATCH_WINDOW_MS: "100",
   };
   fs.mkdirSync(path.join(root, "bin"));
   fs.symlinkSync(process.execPath, path.join(root, "bin", "node"));
-  const home = path.join(env.HOME!, ".relay-code");
+  const home = path.join(env.HOME!, ".ferryman-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),
@@ -333,7 +333,7 @@ it.skipIf(process.platform === "win32")("runs a real runtime in the foreground u
   const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
   try {
     await until(() => output.includes("Ctrl-C stops the runtime") || child.exitCode !== null, 60_000);
-    expect(output).toMatch(/^started the Caveman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1$/m);
+    expect(output).toMatch(/^started the Ferryman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1$/m);
     expect(output).toContain("client link not printed: stdout is not a terminal");
     const live = discoverRuntime(home);
     expect(live).toBeDefined();
@@ -350,7 +350,7 @@ it.skipIf(process.platform === "win32")("runs a real runtime in the foreground u
     expect(await exited).toBe(130);
     // A stop it asked for is no crash to report: nothing on its stderr once that has closed.
     await closed;
-    expect(output).not.toContain("caveman code: the runtime");
+    expect(output).not.toContain("ferryman code: the runtime");
     expect(fs.existsSync(path.join(home, "userdata", "server-runtime.json"))).toBe(false);
     const trace = fs.readFileSync(path.join(home, "userdata", "logs", "server.trace.ndjson"), "utf8");
     expect(trace.length).toBeGreaterThan(0);
@@ -385,7 +385,7 @@ it.skipIf(process.platform === "win32")("reports a real runtime that dies after 
   };
   fs.mkdirSync(path.join(root, "bin"));
   fs.symlinkSync(process.execPath, path.join(root, "bin", "node"));
-  const home = path.join(env.HOME!, ".relay-code");
+  const home = path.join(env.HOME!, ".ferryman-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),
@@ -393,7 +393,7 @@ it.skipIf(process.platform === "win32")("reports a real runtime that dies after 
   );
   const repo = makeRepo(root, { "README.md": "hi\n" });
   const bin = path.resolve(import.meta.dirname, "../bin.ts");
-  // stderr is no terminal, as with `caveman code 2>log`; no core file from the SIGABRT.
+  // stderr is no terminal, as with `ferryman code 2>log`; no core file from the SIGABRT.
   const child = spawn("/bin/sh", ["-c", 'ulimit -c 0; exec "$0" "$@"', process.execPath, bin, "code"], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   let out = "";
   let err = "";
@@ -404,11 +404,11 @@ it.skipIf(process.platform === "win32")("reports a real runtime that dies after 
   try {
     // A real runtime under the crash hook starts in 70 s on a busy CI runner (its sibling above in under 10): room for it.
     await until(() => out.includes("Ctrl-C stops the runtime") || child.exitCode !== null, 120_000);
-    expect(out, err).toMatch(/^started the Caveman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1$/m);
+    expect(out, err).toMatch(/^started the Ferryman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1$/m);
     fs.writeFileSync(trigger, "");
     expect(await exited).toBe(134);
     await closed;
-    expect(err).toMatch(/^caveman code: the runtime stopped unexpectedly \(signal SIGABRT\):\n/);
+    expect(err).toMatch(/^ferryman code: the runtime stopped unexpectedly \(signal SIGABRT\):\n/);
     expect(err).toContain("\nFATAL ERROR: stand-in crash, heap limit reached\n");
     // What it printed at startup, without the one-time credential: no token of any link it printed shows.
     expect(err).toMatch(/\n {2}pairingUrl: http:\/\/localhost:\d+\/pair#token=<redacted>\n/);
@@ -450,18 +450,18 @@ it("watches its stdin for an end only when it is a pipe: never a terminal, NUL, 
 function startCode(prefix: string, stdin: "pipe" | "ignore") {
   const root = tempRoot(prefix);
   const userHome = path.join(root, "home");
-  const home = path.join(userHome, ".relay-code");
+  const home = path.join(userHome, ".ferryman-code");
   fs.mkdirSync(path.join(home, "userdata"), { recursive: true });
   fs.writeFileSync(
     path.join(home, "userdata", "settings.json"),
     JSON.stringify({ providerInstances: { claudeAgent: { driver: "claudeAgent", config: { binaryPath: FAKE_CLAUDE } } } }),
   );
-  // os.homedir() reads USERPROFILE on Windows: both point at the temp home, and CAVEMAN_CODE_HOME at its runtime home.
+  // os.homedir() reads USERPROFILE on Windows: both point at the temp home, and FERRYMAN_CODE_HOME at its runtime home.
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: userHome,
     USERPROFILE: userHome,
-    CAVEMAN_CODE_HOME: home,
+    FERRYMAN_CODE_HOME: home,
     CLAUDE_CONFIG_DIR: path.join(root, "claude"),
     CODEX_HOME: path.join(root, "codex"),
     XDG_CONFIG_HOME: path.join(root, "config"),
@@ -475,14 +475,14 @@ function startCode(prefix: string, stdin: "pipe" | "ignore") {
   return run;
 }
 
-// Windows only: there `caveman code` has no signal for the runtime it started, so the end of its input (a smoke's
+// Windows only: there `ferryman code` has no signal for the runtime it started, so the end of its input (a smoke's
 // pipe, or the pipe breaking when it is killed) stops it through its stdin. Elsewhere the Ctrl-C test covers it.
 it.runIf(process.platform === "win32")("on Windows the end of its input stops the runtime it started: exit 0, nothing left running", async () => {
   const run = startCode("code-win-eof-", "pipe");
   const { root, home, child, exited } = run;
   try {
     await until(() => run.output.includes("Ctrl-C stops the runtime") || child.exitCode !== null, 120_000);
-    expect(run.output).toMatch(/^started the Caveman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1\r?$/m);
+    expect(run.output).toMatch(/^started the Ferryman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1\r?$/m);
     const live = discoverRuntime(home);
     expect(live).toBeDefined();
     // The runtime and whatever it started (Windows gives each console process a conhost, which proves nothing).
@@ -496,7 +496,7 @@ it.runIf(process.platform === "win32")("on Windows the end of its input stops th
     const trace = path.join(home, "userdata", "logs", "server.trace.ndjson");
     const last = fs.existsSync(trace) ? fs.readFileSync(trace, "utf8").trim().split("\n").slice(-3).map((l) => l.slice(0, 300)) : [];
     expect(outcome, `${run.output}\nafter ${Date.now() - ended} ms; trace ends:\n${last.join("\n")}`).toBe(0);
-    expect(run.output).not.toContain("caveman code: the runtime");
+    expect(run.output).not.toContain("ferryman code: the runtime");
     let left = before;
     for (let i = 0; i < 25 && left.length > 0; i++) {
       await new Promise((resolve) => setTimeout(resolve, 200));
@@ -516,7 +516,7 @@ it.runIf(process.platform === "win32")("on Windows keeps the runtime running whe
   const { root, home, child } = run;
   try {
     await until(() => run.output.includes("Ctrl-C stops the runtime") || child.exitCode !== null, 120_000);
-    expect(run.output).toMatch(/^started the Caveman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1\r?$/m);
+    expect(run.output).toMatch(/^started the Ferryman Code runtime pid \d+ at ws:\/\/127\.0\.0\.1:\d+\/session\/v1\r?$/m);
     await new Promise((resolve) => setTimeout(resolve, 5_000));
     expect(child.exitCode, run.output).toBeNull();
     expect(discoverRuntime(home)).toBeDefined();

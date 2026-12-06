@@ -15,7 +15,7 @@ import type { TranscriptItem } from "../../state/transcript-model.ts";
 import "../../styles.css";
 
 const runtime = { client: null, engines: [], workspaces: [], raw: new Map(), editors: [], refresh: async () => undefined } as unknown as RuntimeContextValue;
-const KEY = "caveman.scroll-lab.tuning";
+const KEY = "ferryman.scroll-lab.tuning";
 const DAY = 24 * 60 * 60 * 1000;
 
 type Mode = "chat" | "chief";
@@ -201,10 +201,10 @@ function Lab() {
                     sessionId={`lab-${mode}`}
                     running={running}
                     onAnswer={() => undefined}
-                    cavemanVersion={null}
+                    ferrymanVersion={null}
                     {...(chief
-                      ? { engine: "caveman", engineLabel: "Chief", engineIsCaveman: true, speaker: { name: "Chief", avatar: null }, workedLines: true, divider: dayDivider }
-                      : { engine: "codex", engineLabel: "Codex", engineIsCaveman: false })}
+                      ? { engine: "ferryman", engineLabel: "Chief", engineIsFerryman: true, speaker: { name: "Chief", avatar: null }, workedLines: true, divider: dayDivider }
+                      : { engine: "codex", engineLabel: "Codex", engineIsFerryman: false })}
                   />
                 </div>
               </Conversation>

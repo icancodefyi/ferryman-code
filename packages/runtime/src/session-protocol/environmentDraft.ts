@@ -1,4 +1,4 @@
-// environment.draft: the first `.caveman/computer.toml` for a repo's Cloud setup, made here with no
+// environment.draft: the first `.ferryman/computer.toml` for a repo's Cloud setup, made here with no
 // network and no model (design E1). It reads the repo (lockfiles, version pins, its own checks), its
 // CI, a devcontainer and compose files, and what this Mac actually runs: the tool
 // versions the login shell resolves in the repo, the services listening here, and the env var names
@@ -888,7 +888,7 @@ const toml = (s: string) => JSON.stringify(s);
 const tomlArray = (items: ReadonlyArray<string>) => (items.length <= 1 || items.join(", ").length < 60 ? `[${items.map(toml).join(", ")}]` : `[\n${items.map((i) => `  ${toml(i)},`).join("\n")}\n]`);
 
 function renderToml(c: { run: string[]; check: string[]; inputs: string[]; system: string[]; services: Array<[string, string]>; env: Array<[string, string]> }): string {
-  const lines = ["# Drafted by Caveman; edit freely.", "[setup]"];
+  const lines = ["# Drafted by Ferryman; edit freely.", "[setup]"];
   if (c.run.length > 0) lines.push(`run = ${tomlArray(c.run)}`);
   if (c.check.length > 0) lines.push(`check = ${tomlArray(c.check)}`);
   if (c.inputs.length > 0) lines.push(`inputs = ${tomlArray(c.inputs)}`);
@@ -926,7 +926,7 @@ const VERSION_COMMANDS: Record<Tool, string> = {
   java: "java -version 2>&1",
 };
 
-const MARK = "@@caveman-version@@";
+const MARK = "@@ferryman-version@@";
 
 type Exec = (file: string, args: string[], options: { cwd?: string; timeout: number }) => Promise<string>;
 const exec: Exec = (file, args, options) =>

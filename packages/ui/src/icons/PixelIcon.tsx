@@ -9,7 +9,7 @@ import { SPARK, toyFor, type Flipbook } from "./toys";
 
 export { STATE_STRIPS };
 
-type Drawn = Exclude<PixelIconName, "engine-caveman">;
+type Drawn = Exclude<PixelIconName, "engine-ferryman">;
 
 function memo<K, V>(make: (key: K) => V) {
   const cache = new Map<K, V>();
@@ -54,8 +54,8 @@ function a11y(label: string | undefined) {
  * line, a card) it is only its drawing.
  */
 export function PixelIcon({ name, scale = 1, label, className, play }: PixelIconProps) {
-  // The Caveman engine is the mascot's bust itself (lane ui-mascot), still; it sinks a pixel while pressed.
-  if (name === "engine-caveman") {
+  // The Ferryman engine is the mascot's bust itself (lane ui-mascot), still; it sinks a pixel while pressed.
+  if (name === "engine-ferryman") {
     return <Mascot cut="bust" scale={scale} animate={false} {...(label ? { label } : {})} className={cn("px-rise shrink-0", className)} />;
   }
   if (name === "state-done" || name === "state-connected") return <Check name={name} scale={scale} label={label} className={className} />;
@@ -188,7 +188,7 @@ export function StateMark({ name, animate }: { name: keyof typeof STATE_STRIPS; 
  * as the icon. Reduced motion shows the icon at once.
  */
 export function PixelAppear({ name, className }: { name: PixelIconName; className?: string }) {
-  if (name === "engine-caveman") return <PixelIcon name={name} {...(className ? { className } : {})} />;
+  if (name === "engine-ferryman") return <PixelIcon name={name} {...(className ? { className } : {})} />;
   if (name === "state-done" || name === "state-connected") return <Check name={name} land className={className} />;
   return <PixelStrip frames={iconAppear(name)} fps={16} play="once" className={className} />;
 }

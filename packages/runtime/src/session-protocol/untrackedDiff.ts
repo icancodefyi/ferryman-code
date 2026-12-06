@@ -58,7 +58,7 @@ export const untrackedPatches = (
       ? Effect.acquireRelease(
           Effect.sync(() =>
             path.join(
-              fs.mkdtempSync(path.join(os.tmpdir(), "caveman-untracked-")),
+              fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-untracked-")),
               "index",
             ),
           ),

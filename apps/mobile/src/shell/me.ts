@@ -1,4 +1,4 @@
-// Who the app says you are. Signed in to Caveman, that is the account's email and nothing else: the scripted world's
+// Who the app says you are. Signed in to Ferryman, that is the account's email and nothing else: the scripted world's
 // own person (board/world.ts YOU) stands in only on the scripted board, for someone who never signed in. A board that
 // is the person's own never shows the script's name, email or organization, signed in or out.
 import { YOU } from "../board/world";
@@ -14,7 +14,7 @@ export interface Me {
   email: string;
   /** The scripted world's organization; null for a real account (the phone is not told one). */
   organization: string | null;
-  /** Signed in to Caveman on this phone. */
+  /** Signed in to Ferryman on this phone. */
   signedIn: boolean;
   /** The scripted world's person: nobody ever signed in here. */
   scripted: boolean;

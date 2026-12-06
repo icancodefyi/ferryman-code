@@ -111,7 +111,7 @@ const ON_CLOUD: Readonly<Record<string, string>> = {
 
 /**
  * The address of a declared service on this computer, the one every workspace on it shares: what the runtime's own
- * environment names (CAVEMAN_SERVICE_<NAME>_URL: how a VPC pool, or a test, says where its services are), else a
+ * environment names (FERRYMAN_SERVICE_<NAME>_URL: how a VPC pool, or a test, says where its services are), else a
  * Cloud computer's fixed one. Undefined where the computer runs none: This Mac, where you run your own.
  */
 export const serviceHere = (
@@ -120,7 +120,7 @@ export const serviceHere = (
 ): string | undefined => {
   if (!Object.hasOwn(ON_CLOUD, name)) return undefined;
   const shared =
-    env[`CAVEMAN_SERVICE_${name.toUpperCase()}_URL`]?.trim() ||
+    env[`FERRYMAN_SERVICE_${name.toUpperCase()}_URL`]?.trim() ||
     (toolsSocket(env) !== undefined ? ON_CLOUD[name] : undefined);
   return shared !== undefined && serviceAt(shared) !== undefined ? shared : undefined;
 };
@@ -501,13 +501,13 @@ const servicesFor = (
 
 // ------------------------------------------------------------------ folders
 
-/** In the tools container: its temp folder's `caveman-ws`, where each workspace's two folders go. */
-const TOOLS_ROOT = 'd="${TMPDIR:-/tmp}/caveman-ws"';
+/** In the tools container: its temp folder's `ferryman-ws`, where each workspace's two folders go. */
+const TOOLS_ROOT = 'd="${TMPDIR:-/tmp}/ferryman-ws"';
 
 /** Where this computer's own temp folder and browser profile for a workspace go (not on a Cloud computer's tools). */
 const folderPaths = (tag: string) => ({
-  tmpDir: path.join(os.tmpdir(), "caveman-ws", tag),
-  browserProfile: path.join(os.tmpdir(), "caveman-ws", `${tag}.browser`),
+  tmpDir: path.join(os.tmpdir(), "ferryman-ws", tag),
+  browserProfile: path.join(os.tmpdir(), "ferryman-ws", `${tag}.browser`),
 });
 
 /**
@@ -553,7 +553,7 @@ const removeFolders = async (tag: string) => {
     ]).catch(() => undefined);
   else
     for (const dir of [tag, `${tag}.browser`])
-      fs.rmSync(path.join(os.tmpdir(), "caveman-ws", dir), { recursive: true, force: true });
+      fs.rmSync(path.join(os.tmpdir(), "ferryman-ws", dir), { recursive: true, force: true });
 };
 
 // ------------------------------------------------------------------ whose variables
@@ -857,7 +857,7 @@ export const releaseIsolation = (store: Store, id: string) =>
  * still get every name.
  */
 const ENGINE_RESERVED_ENV =
-  /^(?:(?:ANTHROPIC|CLAUDE|OPENAI|CODEX|CAVEMAN_CODE|XDG|DYLD)_\w*|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|NODE_TLS_REJECT_UNAUTHORIZED|SSL_CERT_FILE|SSL_CERT_DIR|LD_PRELOAD)$/i;
+  /^(?:(?:ANTHROPIC|CLAUDE|OPENAI|CODEX|FERRYMAN_CODE|XDG|DYLD)_\w*|HOME|USERPROFILE|APPDATA|LOCALAPPDATA|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|NODE_TLS_REJECT_UNAUTHORIZED|SSL_CERT_FILE|SSL_CERT_DIR|LD_PRELOAD)$/i;
 
 /** How long an engine's start waits for the projector to adopt its thread as a workspace. */
 const ADOPTION_WAIT_MS = 5_000;

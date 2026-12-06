@@ -30,15 +30,15 @@ describe("makeStateDirPrivate", () => {
     const run: Run = () => {
       throw new Error("ran");
     };
-    expect(makeStateDirPrivate("/home/me/.relay-code/userdata", { platform: "linux", env, run })).toBe("not-windows");
-    expect(makeStateDirPrivate("c:\\users\\ME\\.caveman-code\\userdata", { platform: "win32", env, run })).toBe("in-profile");
+    expect(makeStateDirPrivate("/home/me/.ferryman-code/userdata", { platform: "linux", env, run })).toBe("not-windows");
+    expect(makeStateDirPrivate("c:\\users\\ME\\.ferryman-code\\userdata", { platform: "win32", env, run })).toBe("in-profile");
   });
 
   it("outside it, sets the DACL whole by System32's icacls, with this user's SID, once", () => {
     const calls: Array<string> = [];
     let sddl = `D:AI(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;OICIID;FA;;;${ME})`;
     const run: Run = (file, args) => {
-      calls.push([file, ...args.filter((arg) => !arg.includes("caveman-acl-"))].join(" "));
+      calls.push([file, ...args.filter((arg) => !arg.includes("ferryman-acl-"))].join(" "));
       if (file.endsWith("whoami.exe")) return { status: 0, stdout: `"pc\\me","${ME}"\r\n` };
       if (args[1] === "/save") fs.writeFileSync(args[2]!, `userdata\r\n${sddl}\r\n`, "utf16le");
       if (args[1] === "/restore") sddl = fs.readFileSync(args[2]!, "utf16le").split("\r\n")[1]!;
@@ -57,7 +57,7 @@ describe("makeStateDirPrivate", () => {
 
   // Windows only: the ACL as Windows reads it back, by SID.
   it.runIf(process.platform === "win32")("on Windows leaves a state dir outside the profile to this user and SYSTEM", () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-acl-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-acl-"));
     const systemRoot = process.env.SystemRoot ?? "C:\\Windows";
     try {
       fs.writeFileSync(path.join(dir, "session-protocol.token"), "t0ken");
@@ -85,7 +85,7 @@ describe("makeStateDirPrivate", () => {
         [`${me} Allow FullControl inherited=True`, "S-1-5-18 Allow FullControl inherited=True"].sort(),
       );
       // Read back as icacls lists it, the way the next start checks it.
-      const saved = path.join(os.tmpdir(), `caveman-acl-${process.pid}.txt`);
+      const saved = path.join(os.tmpdir(), `ferryman-acl-${process.pid}.txt`);
       execFileSync(path.join(systemRoot, "System32", "icacls.exe"), [dir, "/save", saved, "/q"]);
       const sddl = fs.readFileSync(saved, "utf16le").split(/\r?\n/)[1]!;
       fs.rmSync(saved, { force: true });

@@ -1,8 +1,8 @@
 // The ways in: one row per way to get an engine running, each set up in place, with no trip to Settings. Your setup
 // lists them when nothing is found; New chat's "Set up an agent" can list the same ones (docs/).
-// Claude Agent and Codex open their own panel (with an install command where the command is missing), the Caveman
+// Claude Agent and Codex open their own panel (with an install command where the command is missing), the Ferryman
 // engine signs in to compact, GitHub Copilot, SuperGrok and external tools in one click, every harness engine.scan found
-// (Cursor and the rest) opens its connect form, "An API key" opens the Caveman engine's source picker, and a plan is
+// (Cursor and the rest) opens its connect form, "An API key" opens the Ferryman engine's source picker, and a plan is
 // last, where this person may buy one.
 
 import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protocol";
@@ -19,9 +19,9 @@ import {
   SourceMark,
   SourcePanel,
   startSignIn,
-  useCavemanProviders,
+  useFerrymanProviders,
   type SignInNote,
-} from "../settings/CavemanProviders.tsx";
+} from "../settings/FerrymanProviders.tsx";
 import { waysIn, type Way } from "./ways-in.ts";
 
 /** What opens under a row: a hairline, then the panel, in line with the row's words. */
@@ -42,7 +42,7 @@ export function WaysIn({
   unlock?: PlanColumn | undefined;
   onUnlock?: (() => void) | undefined;
 }) {
-  const providers = useCavemanProviders(engines.some((e) => e.id === "caveman"));
+  const providers = useFerrymanProviders(engines.some((e) => e.id === "ferryman"));
   const [open, setOpen] = useState<string | null>(null);
   const ways = waysIn(engines, scan.found, providers);
   return (
@@ -82,7 +82,7 @@ export function WaysIn({
       {unlock && onUnlock ? (
         <Row
           icon={<FlameMark />}
-          label={`Caveman ${unlock.family}`}
+          label={`Ferryman ${unlock.family}`}
           desc={`From $${unlock.usdMonth} a month, with up to $${unlock.upTo} of usage`}
           right={<UnlockButton onClick={onUnlock} />}
         />
@@ -92,7 +92,7 @@ export function WaysIn({
 }
 
 /**
- * One engine set up in place: the Caveman engine's source picker (its keys, gateways, coding plans and servers),
+ * One engine set up in place: the Ferryman engine's source picker (its keys, gateways, coding plans and servers),
  * else the engine's own panel; a harness's connect form is open already.
  */
 export function EnginePanel({
@@ -104,7 +104,7 @@ export function EnginePanel({
   scan: EngineScan;
   providers?: ReadonlyArray<EngineProvider> | null | undefined;
 }) {
-  if (engine.id === "caveman")
+  if (engine.id === "ferryman")
     return <SourcePanel engine={engine} {...(providers !== undefined ? { providers } : {})} />;
   const harness = engine.id !== "claude-agent" && engine.id !== "codex";
   return (
@@ -117,7 +117,7 @@ export function EnginePanel({
   );
 }
 
-/** A Caveman engine sign-in: one click opens the provider's page and the row says what to do there. */
+/** A Ferryman engine sign-in: one click opens the provider's page and the row says what to do there. */
 function SignInWay({ way, scan }: { way: Extract<Way, { kind: "sign_in" }>; scan: EngineScan }) {
   const { client } = useRuntimeClient();
   const [busy, setBusy] = useState(false);

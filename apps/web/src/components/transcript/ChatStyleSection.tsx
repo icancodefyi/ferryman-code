@@ -50,7 +50,7 @@ function threadTools(): ReadonlyArray<TranscriptItem> {
   const event = (id: string, when: string, type: "tool.started" | "tool.done", payload: unknown) => ({ session_id: "style", cursor: ++cursor, at: when, item_id: id, type, payload }) as SessionEvent;
   const metrics = { workspace_id: "ws-style-metrics", title: "Wire breaker metrics" };
   const call = (id: string, name: string, input: unknown, threads: unknown, done: unknown) => {
-    model.apply(event(id, at, "tool.started", { name: `mcp__caveman-code__${name}`, title: `mcp__caveman-code__${name}`, kind: "mcp", input, ...(threads ? { threads } : {}) }));
+    model.apply(event(id, at, "tool.started", { name: `mcp__ferryman-code__${name}`, title: `mcp__ferryman-code__${name}`, kind: "mcp", input, ...(threads ? { threads } : {}) }));
     if (done) model.apply(event(id, later, "tool.done", done));
   };
   call("th1", "thread_send", { threadId: "b", message: "The breaker opens per endpoint now. Rebase on `main` and add a **metric** for each open." }, [metrics], { status: "completed" });
@@ -377,7 +377,7 @@ export function AgentStatesSection() {
         {STATES.map((s) => (
           <div key={`${s.label}:${run}`} className="rounded-xl border border-border px-4 py-3">
             <div className="mb-1 text-[12px] text-[hsl(var(--subtle-foreground))]">{s.label}</div>
-            <Transcript items={s.items()} engine="caveman" engineLabel="Caveman" engineIsCaveman running={s.running} onAnswer={() => {}} cavemanVersion={null} />
+            <Transcript items={s.items()} engine="ferryman" engineLabel="Ferryman" engineIsFerryman running={s.running} onAnswer={() => {}} ferrymanVersion={null} />
           </div>
         ))}
       </div>
@@ -398,7 +398,7 @@ export function ChatStyleSection() {
       <div className="mt-5 flex h-[640px] overflow-hidden rounded-xl border border-border">
         <Conversation className="min-w-0" contentClassName="pb-6 pl-14 pr-6 pt-4">
           {/* A workspace id, so paths in answers draw as file chips and doc cards can open (into a panel this page doesn't show). */}
-          <Transcript items={ITEMS} engine="caveman" engineLabel="Caveman" engineIsCaveman running onAnswer={() => {}} cavemanVersion={null} sessionId="style-demo" workspaceId="style-demo" onOpenArtifact={setOpen} openArtifactId={open} />
+          <Transcript items={ITEMS} engine="ferryman" engineLabel="Ferryman" engineIsFerryman running onAnswer={() => {}} ferrymanVersion={null} sessionId="style-demo" workspaceId="style-demo" onOpenArtifact={setOpen} openArtifactId={open} />
         </Conversation>
         <div className="flex w-[400px] shrink-0 flex-col border-l border-border">
           <ArtifactPanel sessionId="style-demo" workspaceId="style-demo" selected={open} onSelect={setOpen} />

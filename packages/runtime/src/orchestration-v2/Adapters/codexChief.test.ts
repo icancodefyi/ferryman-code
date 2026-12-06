@@ -84,21 +84,21 @@ test("a Chief thread takes none of a chat's servers, plugins, instructions or se
       developerInstructions: "Use the space.",
       toolEnv: { TOKEN: "x" },
     } as never,
-    modelSelection: { model: "caveman-auto" },
+    modelSelection: { model: "ferryman-auto" },
     runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: "/state/chief" },
     router: { proxy: "http://127.0.0.1:9", session: "thread-chief", chatgpt: true },
     chief: codexChiefThreadParams(profile, []),
   });
   expect(params.developerInstructions).toBeUndefined();
   expect(params.cwd).toBe("/state/chief");
-  expect(params.modelProvider).toBe("caveman");
+  expect(params.modelProvider).toBe("ferryman");
   expect(params.baseInstructions).toContain("You are the Chief.");
   expect(params.dynamicTools?.map((t) => t.name)).toEqual(["queue_add", "chat_stop"]);
   const keys = Object.keys(params.config);
   expect(
     keys.filter((k) => k.startsWith("mcp_servers.") || k.startsWith("shell_environment_policy.")),
   ).toEqual([]);
-  expect(keys.filter((k) => k.startsWith("model_providers."))).toEqual(["model_providers.caveman"]);
+  expect(keys.filter((k) => k.startsWith("model_providers."))).toEqual(["model_providers.ferryman"]);
   expect(params.config.web_search).toBe("disabled");
 });
 

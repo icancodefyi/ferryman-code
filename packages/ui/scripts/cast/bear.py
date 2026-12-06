@@ -9,7 +9,7 @@ and an ear twitch. It raises a paw and slams the rock, thinks paw at chin,
 cheers both paws up with a hop for done, sleeps on its front behind its
 paws and waves a paw by its cheek."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'U': 'fur', 'u': 'hair-hi', 'Y': 'fur-hi', 'A': 'sand', 'a': 'sand-shade', 'P': 'pink'}
 LID = 'U'

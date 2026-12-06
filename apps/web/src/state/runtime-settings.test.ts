@@ -22,12 +22,12 @@ const dom = vi.hoisted(() => {
   const events = new EventTarget();
   Object.assign(globalThis, {
     localStorage,
-    location: new URL("file:///Applications/Caveman%20Code.app/index.html"),
+    location: new URL("file:///Applications/Ferryman%20Code.app/index.html"),
     history: { replaceState: () => undefined },
     addEventListener: events.addEventListener.bind(events),
     removeEventListener: events.removeEventListener.bind(events),
     dispatchEvent: events.dispatchEvent.bind(events),
-    cavemanDesktop: { runtime: { url: "ws://127.0.0.1:1/runtime", token: "t" } },
+    ferrymanDesktop: { runtime: { url: "ws://127.0.0.1:1/runtime", token: "t" } },
     IS_REACT_ACT_ENVIRONMENT: true,
   });
   Object.assign(globalThis, { window: globalThis });
@@ -40,7 +40,7 @@ type Saved = Settings & {
 };
 const SAVED = {
   theme: "system",
-  default_engine: "caveman",
+  default_engine: "ferryman",
   inbox_done_on_merge: true,
   notifications: { needs_input: true, turn_done: true },
 } as unknown as Saved;
@@ -173,7 +173,7 @@ test("a save confirmed while a poll is out is not undone by that poll's older se
 test("a desktop launched from an up-to-date snapshot shows a save over the saved Settings, and goes back to them when it is refused", async () => {
   // The snapshot the last launch wrote: the Settings the runtime still holds.
   dom.localStorage.setItem(
-    "caveman.runtime.snapshot",
+    "ferryman.runtime.snapshot",
     JSON.stringify({ workspaces: [], engines: [], settings: SAVED, projects: [] }),
   );
   const app = await mount();

@@ -27,7 +27,7 @@ import {
   teamReach,
   tokenLabel,
 } from "./model.ts";
-import { browseSources, CAVEMAN, sourceOf, sourcePath, sourcePlugins, TEAM } from "./browse-model.ts";
+import { browseSources, FERRYMAN, sourceOf, sourcePath, sourcePlugins, TEAM } from "./browse-model.ts";
 
 const plugin = (over: Partial<PluginInfo>): PluginInfo => ({
   id: "ops@kit-1",
@@ -90,16 +90,16 @@ describe("Manage model", () => {
   });
 
   it("names the engines each part reaches, hooks only once trusted", () => {
-    expect(pluginEngines(plugin({ mcp_servers: ["dd"] }))).toEqual(["caveman", "claude-agent", "codex", "acp"]);
-    // Codex and the Caveman engine have no SSE client.
+    expect(pluginEngines(plugin({ mcp_servers: ["dd"] }))).toEqual(["ferryman", "claude-agent", "codex", "acp"]);
+    // Codex and the Ferryman engine have no SSE client.
     expect(pluginEngines(plugin({ mcp_servers: ["dd"], sse_servers: ["dd"] }))).toEqual(["claude-agent", "acp"]);
-    expect(pluginEngines(plugin({ mcp_servers: ["dd", "logs"], sse_servers: ["dd"] }))).toEqual(["caveman", "claude-agent", "codex", "acp"]);
-    expect(serverEngines(plugin({ mcp_servers: ["dd", "logs"], sse_servers: ["dd"] }), "logs")).toEqual(["caveman", "claude-agent", "codex", "acp"]);
-    expect(pluginEngines(plugin({ skills: ["triage"] }))).toEqual(["caveman", "claude-agent", "codex"]);
-    expect(pluginEngines(plugin({ commands: ["ship"] }))).toEqual(["caveman", "claude-agent", "codex"]);
+    expect(pluginEngines(plugin({ mcp_servers: ["dd", "logs"], sse_servers: ["dd"] }))).toEqual(["ferryman", "claude-agent", "codex", "acp"]);
+    expect(serverEngines(plugin({ mcp_servers: ["dd", "logs"], sse_servers: ["dd"] }), "logs")).toEqual(["ferryman", "claude-agent", "codex", "acp"]);
+    expect(pluginEngines(plugin({ skills: ["triage"] }))).toEqual(["ferryman", "claude-agent", "codex"]);
+    expect(pluginEngines(plugin({ commands: ["ship"] }))).toEqual(["ferryman", "claude-agent", "codex"]);
     expect(pluginEngines(plugin({ agents: ["planner"] }))).toEqual(["claude-agent"]);
     expect(pluginEngines(plugin({ hooks: ["PreToolUse"] }))).toEqual([]);
-    expect(pluginEngines(plugin({ hooks: ["PreToolUse"], trusted: true }))).toEqual(["caveman", "claude-agent", "codex"]);
+    expect(pluginEngines(plugin({ hooks: ["PreToolUse"], trusted: true }))).toEqual(["ferryman", "claude-agent", "codex"]);
     expect(skillEngines(["codex", "claude-agent", "acp:gemini"])).toEqual(["claude-agent", "codex", "acp"]);
   });
 
@@ -122,36 +122,36 @@ const listed = (id: string, over: Partial<PluginSummary> = {}): PluginSummary =>
 const market = (name: string, kind: MarketplaceInfo["kind"]): MarketplaceInfo => ({ name, display_name: name, kind, source: name, plugin_count: 0, problems: [] });
 
 describe("marketplace browse", () => {
-  const markets = [market("caveman-curated", "caveman"), market("acme", "team"), market("personal", "personal"), market("anthropic", "added"), market("caveman", "added")];
+  const markets = [market("ferryman-curated", "ferryman"), market("acme", "team"), market("personal", "personal"), market("anthropic", "added"), market("ferryman", "added")];
   const all = [
-    listed("slack@caveman-curated"),
+    listed("slack@ferryman-curated"),
     listed("deploy@acme"),
     listed("mine@personal", { installed: true }),
     listed("review@anthropic"),
-    listed("linear@caveman-curated", { installed: true, scope: "team" }),
-    listed("cave@caveman"),
+    listed("linear@ferryman-curated", { installed: true, scope: "team" }),
+    listed("cave@ferryman"),
   ];
 
-  it("Browse lists Caveman, the team (signed in), then each other marketplace with plugins; each shows its own", () => {
+  it("Browse lists Ferryman, the team (signed in), then each other marketplace with plugins; each shows its own", () => {
     expect(browseSources(all, markets, true).map((r) => [r.source, r.title, r.line])).toEqual([
-      [CAVEMAN, "Caveman", "2 plugins"],
+      [FERRYMAN, "Ferryman", "2 plugins"],
       [TEAM, "Your team", "1 plugin"],
       ["anthropic", "anthropic", "1 plugin"],
-      ["caveman", "caveman", "1 plugin"],
+      ["ferryman", "ferryman", "1 plugin"],
       ["personal", "Made by you", "1 plugin"],
     ]);
     expect(browseSources(all, markets, false).map((r) => r.source)).not.toContain(TEAM);
-    expect(sourcePlugins(CAVEMAN, all, markets).map((p) => p.id)).toEqual(["slack@caveman-curated", "linear@caveman-curated"]);
+    expect(sourcePlugins(FERRYMAN, all, markets).map((p) => p.id)).toEqual(["slack@ferryman-curated", "linear@ferryman-curated"]);
     expect(sourcePlugins(TEAM, all, markets).map((p) => p.id)).toEqual(["deploy@acme"]);
     expect(sourcePlugins("anthropic", all, markets).map((p) => p.id)).toEqual(["review@anthropic"]);
     expect(sourceOf("acme", markets)).toBe(TEAM);
   });
 
-  it("a marketplace you added named like Caveman's catalog is its own source, never Caveman's", () => {
-    expect(sourcePlugins("caveman", all, markets).map((p) => p.id)).toEqual(["cave@caveman"]);
-    expect([sourcePath(CAVEMAN), sourcePath(TEAM), sourcePath("caveman")]).toEqual(["/plugins/browse/%40caveman", "/plugins/browse/%40team", "/plugins/browse/caveman"]);
+  it("a marketplace you added named like Ferryman's catalog is its own source, never Ferryman's", () => {
+    expect(sourcePlugins("ferryman", all, markets).map((p) => p.id)).toEqual(["cave@ferryman"]);
+    expect([sourcePath(FERRYMAN), sourcePath(TEAM), sourcePath("ferryman")]).toEqual(["/plugins/browse/%40ferryman", "/plugins/browse/%40team", "/plugins/browse/ferryman"]);
     // An old link naming a marketplace of the catalog opens the catalog.
-    expect(sourceOf("caveman-curated", markets)).toBe(CAVEMAN);
+    expect(sourceOf("ferryman-curated", markets)).toBe(FERRYMAN);
   });
 
   // `n` plugins of one category: "<prefix>1@c" and on.
@@ -214,7 +214,7 @@ describe("marketplace browse", () => {
 
 describe("old links", () => {
   it("the tabs this page had, Customize and Spaces land on their place in Installed or Browse", () => {
-    expect([undefined, "connectors", "skills", "mcp", "hooks", "rules", "installed", "plugins", "caveman", "team", "yours", "sources", "marketplace", "memory", "automations"].map(oldTabTarget)).toEqual([
+    expect([undefined, "connectors", "skills", "mcp", "hooks", "rules", "installed", "plugins", "ferryman", "team", "yours", "sources", "marketplace", "memory", "automations"].map(oldTabTarget)).toEqual([
       "/plugins",
       "/plugins",
       "/plugins",
@@ -250,7 +250,7 @@ describe("adding a server", () => {
       ["npx @playwright/mcp@latest", "playwright"],
       ["/Users/me/.paper/bin/paper mcp", "paper"],
       ["/opt/homebrew/bin/agent-browser mcp", "agent-browser"],
-      ["node /Users/me/caveman-delegate-mcp.mjs", "caveman-delegate"],
+      ["node /Users/me/ferryman-delegate-mcp.mjs", "ferryman-delegate"],
       ["npx -y @modelcontextprotocol/server-github", "github"],
       ["uvx mcp-server-fetch", "fetch"],
       ["", ""],
@@ -275,7 +275,7 @@ describe("install", () => {
   });
 
   it("sends policy, sign-in and add_to_team only beyond Me, and the project's path as cwd", () => {
-    const base = { id: "linear@caveman-curated", projectId: "p1", policy: "required" as const, shared: true, signsIn: true, addToTeam: true, cwd: "/src/api" };
+    const base = { id: "linear@ferryman-curated", projectId: "p1", policy: "required" as const, shared: true, signsIn: true, addToTeam: true, cwd: "/src/api" };
     expect(installParams({ ...base, scope: "me" })).toEqual({ id: base.id, scope: "me", cwd: "/src/api" });
     expect(installParams({ ...base, scope: "project" })).toEqual({ id: base.id, scope: "project", cwd: "/src/api", project_id: "p1", policy: "required", connection: "shared", add_to_team: true });
     expect(installParams({ ...base, scope: "team", policy: "available", shared: false, signsIn: false, addToTeam: false, cwd: undefined })).toEqual({ id: base.id, scope: "team", policy: "available" });
@@ -308,10 +308,10 @@ describe("notConnected", () => {
 });
 
 describe("hookEngines", () => {
-  it("says the Caveman engine runs the runtime's six events, Codex SessionStart only, Claude Agent all", () => {
-    expect(hookEngines("UserPromptSubmit")).toEqual(["caveman", "claude-agent"]);
-    expect(hookEngines("PostToolUseFailure")).toEqual(["caveman", "claude-agent"]);
-    expect(hookEngines("SessionStart")).toEqual(["caveman", "claude-agent", "codex"]);
+  it("says the Ferryman engine runs the runtime's six events, Codex SessionStart only, Claude Agent all", () => {
+    expect(hookEngines("UserPromptSubmit")).toEqual(["ferryman", "claude-agent"]);
+    expect(hookEngines("PostToolUseFailure")).toEqual(["ferryman", "claude-agent"]);
+    expect(hookEngines("SessionStart")).toEqual(["ferryman", "claude-agent", "codex"]);
     expect(hookEngines("PreCompact")).toEqual(["claude-agent"]);
   });
 });

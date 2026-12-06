@@ -9,13 +9,13 @@
 //   workspace.create                          a chat started from the phone, its first message as its first turn
 //
 // While the computer does not answer (a Mac asleep, a Cloud computer that sleeps or is waking) the same seams go
-// through Caveman Cloud, as the web's do (away.ts): its chats are Cloud's list of them, a message, a Stop or an answer
+// through Ferryman Cloud, as the web's do (away.ts): its chats are Cloud's list of them, a message, a Stop or an answer
 // is queued there for the computer (Cloud wakes a Cloud computer for it, and moves a sleeping Mac's chat to one), and
 // Run in Cloud is Cloud's own move. With no runtime at all to connect to (`client` absent) only that is left. The
 // runtime is bound when there is one to reach and let go when it sleeps (`bind`), so one source holds a computer's
 // chats, and what the person sent to them, across every wake.
 //
-// Nothing the person typed is ever dropped: a message that waits says what for in one line (`wait`), one that Caveman
+// Nothing the person typed is ever dropped: a message that waits says what for in one line (`wait`), one that Ferryman
 // cannot be reached for is sent again by itself, and one that was refused stays in the thread, marked as not sent,
 // until it is sent again (`resend`).
 //
@@ -47,7 +47,7 @@ export interface LiveChat {
   parent?: string;
   /** Null: one of the person's own, not a Chief's. */
   chief: null;
-  engine: "caveman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
+  engine: "ferryman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
   model: string;
   phase: "needs" | "working" | "done";
   line: string;
@@ -178,7 +178,7 @@ export interface LiveSource {
 const ENGINES: Record<string, LiveChat["engine"]> = {
   "claude-agent": "claude",
   codex: "codex",
-  caveman: "caveman",
+  ferryman: "ferryman",
   cursor: "cursor",
   opencode: "opencode",
   grok: "grok",
@@ -249,9 +249,9 @@ interface Held {
   queued?: QueuedCall | undefined;
   /** The message that call sends, by its id in the transcript. */
   queuedMessage?: string | undefined;
-  /** Since when a message of this phone's has waited (in Cloud's queue, or for a way to Caveman); 0: none does. */
+  /** Since when a message of this phone's has waited (in Cloud's queue, or for a way to Ferryman); 0: none does. */
   waitSince: number;
-  /** Since when Caveman could not be reached for a message of this phone's, which is sent again by itself; 0: it can. */
+  /** Since when Ferryman could not be reached for a message of this phone's, which is sent again by itself; 0: it can. */
   unreached: number;
   /** How many messages of this phone's nobody has taken yet (neither the chat's computer nor Cloud's queue). */
   handing: number;
@@ -289,7 +289,7 @@ interface Held {
 const UNHEARD = "Your answer didn't arrive. It asks again when it carries on.";
 /** How often Cloud is asked what became of a call that waits, and of a move its computer must first let go of. */
 const WATCH_EVERY_MS = 2_000;
-/** How soon a message Caveman could not be reached for is sent again. */
+/** How soon a message Ferryman could not be reached for is sent again. */
 const RESEND_EVERY_MS = 3_000;
 /** How long a call waits for a link that is on its way up before it goes through Cloud's queue instead. */
 const SETTLE_MS = 4_000;
@@ -342,7 +342,7 @@ export interface SourceWords {
   ): string | null;
   /** What an answer that waits in Cloud says in the ask's place. */
   answer(said: Said, where: { readonly name: string; readonly cloud: boolean }): string;
-  /** What a message says while Caveman cannot be reached for it. */
+  /** What a message says while Ferryman cannot be reached for it. */
   readonly unreached: string;
 }
 
@@ -505,7 +505,7 @@ export function liveSource(options: {
       ...(parent ? { parent } : {}),
       chief: null,
       // A pick made here shows as the chat's own until its computer runs on it: then the computer's word says it.
-      engine: ENGINES[h.chosen?.engine ?? w.engine] ?? "caveman",
+      engine: ENGINES[h.chosen?.engine ?? w.engine] ?? "ferryman",
       model:
         h.chosen?.model ??
         (h.chosen?.engine !== undefined && h.chosen.engine !== w.engine
@@ -655,7 +655,7 @@ export function liveSource(options: {
       }
       touch(h, true);
     } catch {
-      // No way to Caveman right now: what the phone holds of the chat stays.
+      // No way to Ferryman right now: what the phone holds of the chat stays.
     } finally {
       h.reading = false;
     }
@@ -873,7 +873,7 @@ export function liveSource(options: {
   };
 
   /**
-   * Hands a message over until someone has it. While Caveman cannot be reached at all it is tried again by itself,
+   * Hands a message over until someone has it. While Ferryman cannot be reached at all it is tried again by itself,
    * the message saying so once that has lasted; a refusal leaves it in the thread, marked as not sent.
    */
   const deliver = async (

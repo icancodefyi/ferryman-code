@@ -11,7 +11,7 @@ test("a live chat says nothing; every other state says why and that it comes bac
   expect(sourceLine({ kind: "ended", reason: "lease_lost", message: "This chat moved to another computer." }, where({}))).toBe("This chat moved to another computer. Reconnecting");
   expect(sourceLine({ kind: "copy", through: 4 }, where({ online: false, asleep: true }))).toBe("Asleep. Sending wakes it.");
   expect(sourceLine({ kind: "copy", through: 4 }, where({ kind: "laptop", name: "Julius's MacBook", online: false }))).toBe("Julius's MacBook is asleep. Sending continues this chat on a Cloud computer.");
-  expect(sourceLine({ kind: "copy", through: 4 }, where({ online: true }))).toBe("Can't reach api-box right now. Showing Caveman's copy. Reconnecting");
+  expect(sourceLine({ kind: "copy", through: 4 }, where({ online: true }))).toBe("Can't reach api-box right now. Showing Ferryman's copy. Reconnecting");
 });
 
 test("once a send waits for an asleep Cloud computer, the line says it is waking, not that sending would wake it", () => {

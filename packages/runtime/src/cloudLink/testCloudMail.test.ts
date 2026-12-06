@@ -6,9 +6,9 @@ import { spawnPayloadOf, type TreeMail } from "./mail.ts";
 import { strictRefusal, treeRoutes, treeState } from "./testCloudMail.ts";
 
 test("mail routes refuse what Cloud's decoder refuses: an unknown field or a value of the wrong type", () => {
-  const spawn = { request_id: "r", from_workspace_id: "w", title: "t", brief: "b", engine: "codex", branch: "caveman/x", where: "cloud" };
+  const spawn = { request_id: "r", from_workspace_id: "w", title: "t", brief: "b", engine: "codex", branch: "ferryman/x", where: "cloud" };
   expect(strictRefusal("mail/spawn", spawn)).toBeUndefined();
-  // Cloud's SpawnInput takes the builder's model and the lead's session (Caveman Cloud 741dca93e), nothing else.
+  // Cloud's SpawnInput takes the builder's model and the lead's session (Ferryman Cloud 741dca93e), nothing else.
   expect(strictRefusal("mail/spawn", { ...spawn, model: "gpt-5", lead_session_id: "s" })).toBeUndefined();
   expect(strictRefusal("mail/spawn", { ...spawn, effort: "high" })).toBe('json: unknown field "effort"');
   expect(strictRefusal("mail/spawn", { ...spawn, model: 5 })).toMatch(/^json: cannot unmarshal/);
@@ -24,7 +24,7 @@ test("mail routes refuse what Cloud's decoder refuses: an unknown field or a val
 
 test("the builder's side reads the spawn payload, the model and the lead's session included when Cloud names them", () => {
   const mail = (payload: unknown): TreeMail => ({ id: "m", verb: "spawn", authority: "agent", channel: "tree", from_workspace_id: "lead", to_workspace_id: "b", body: "brief", wakes: true, reply_to: null, created_at: "2026-10-21T00:00:00Z", payload });
-  const today = { kind: "spawn", workspace_id: "b", session_id: "s", title: "Part", repo: "acme/widgets", base_branch: "caveman/lead", branch: "caveman/part-1", engine: "codex", lead_workspace_id: "lead" };
+  const today = { kind: "spawn", workspace_id: "b", session_id: "s", title: "Part", repo: "acme/widgets", base_branch: "ferryman/lead", branch: "ferryman/part-1", engine: "codex", lead_workspace_id: "lead" };
   expect(spawnPayloadOf(mail(today))).toEqual(today);
   expect(spawnPayloadOf(mail({ ...today, model: "gpt-5.4", lead_session_id: "lead-session" }))).toEqual({ ...today, model: "gpt-5.4", lead_session_id: "lead-session" });
   // Empty or wrong-typed extras are as absent; a payload without the builder's own rows places nothing.
@@ -35,7 +35,7 @@ test("the builder's side reads the spawn payload, the model and the lead's sessi
 
 test("a spawn naming a computer lands there when it is the lead's own or a Cloud computer of the tree's person: never a laptop, someone else's, or with where", async () => {
   const st = treeState();
-  st.workspaces.set("lead", { id: "lead", root: "lead", parent: null, computer: "mac", status: "active", title: "Lead", repo: "acme/widgets", base_branch: "main", branch: "caveman/lead", engine: "claude-agent", session_id: "lead-session" });
+  st.workspaces.set("lead", { id: "lead", root: "lead", parent: null, computer: "mac", status: "active", title: "Lead", repo: "acme/widgets", base_branch: "main", branch: "ferryman/lead", engine: "claude-agent", session_id: "lead-session" });
   st.laptops.add("mac");
   const computers: Record<string, { laptop: boolean; person: string; deleted: boolean }> = {
     mac: { laptop: true, person: "ada", deleted: false },
@@ -48,7 +48,7 @@ test("a spawn naming a computer lands there when it is the lead's own or a Cloud
   st.personOf = () => "ada";
   const spawn = async (key: string, extra: Record<string, unknown>) => {
     let out: { status: number; body: unknown } | undefined;
-    const body = { request_id: key, from_workspace_id: "lead", title: "Part", brief: "Build it.", branch: `caveman/${key}`, engine: "codex", ...extra };
+    const body = { request_id: key, from_workspace_id: "lead", title: "Part", brief: "Build it.", branch: `ferryman/${key}`, engine: "codex", ...extra };
     await treeRoutes(st, { method: "POST", url: new URL("http://cloud/api/v1/code/mail/spawn"), body, computer: "mac", now: Date.now() }, (status, answer) => void (out = { status, body: answer }));
     return out!;
   };

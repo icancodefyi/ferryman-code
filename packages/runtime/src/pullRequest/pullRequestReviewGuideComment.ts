@@ -1,8 +1,8 @@
 /**
  * A review guide as one comment on its pull request (docs/).
- * The comment is Markdown a reviewer without Caveman Code reads on the host: the TL;DR, the calls the maintainer has
+ * The comment is Markdown a reviewer without Ferryman Code reads on the host: the TL;DR, the calls the maintainer has
  * to make, the behaviour before and after, then the stops in reading order, each folded, with the lines that carry it
- * as a diff. The guide itself rides along in a hidden marker, so a teammate's Caveman Code reads it instead of
+ * as a diff. The guide itself rides along in a hidden marker, so a teammate's Ferryman Code reads it instead of
  * writing its own, and the runtime that posted it finds the comment again to keep it current.
  *
  * Everything a model wrote is made inert before it lands: no HTML, no links or images of its own, and no mentions,
@@ -303,7 +303,7 @@ function footer(guide: PullRequestReviewGuide, context: GuideCommentContext): st
     ? `[${codeSpan(sha)}](${repositoryOf(context.url)}/commit/${guide.headSha})`
     : codeSpan(sha);
   const by = context.label ? ` by ${inert(context.label)}` : "";
-  return `<sub>Written for ${commit}${by} · Made with [Caveman Code](https://caveman.so)</sub>`;
+  return `<sub>Written for ${commit}${by} · Made with [Ferryman Code](https://caveman.so)</sub>`;
 }
 
 function renderTitles(guide: PullRequestReviewGuide, context: GuideCommentContext): string {

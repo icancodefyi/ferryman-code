@@ -1,7 +1,7 @@
 {
   "name": "@ferryman/bug-report",
   "version": "1.0.0",
-  "description": "Problem reports for Caveman clients: versioned redaction, error signatures, log bundles and the outbox. Node built-ins only, no dependencies.",
+  "description": "Problem reports for Ferryman clients: versioned redaction, error signatures, log bundles and the outbox. Node built-ins only, no dependencies.",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",

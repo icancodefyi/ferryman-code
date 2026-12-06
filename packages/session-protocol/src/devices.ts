@@ -19,7 +19,7 @@ export type DeviceKind = "mac" | "device";
 /** What a device holds: its id (the key's RFC 7638 thumbprint), a name people recognise, and a signer. */
 export interface DeviceKey {
   readonly device_id: string;
-  /** "iPhone, Safari", "Caveman Code on Studio": what the laptop shows when it asks. */
+  /** "iPhone, Safari", "Ferryman Code on Studio": what the laptop shows when it asks. */
   readonly name: string;
   /** "mac" for a Mac's desktop key; absent (a "device") for everything else. */
   readonly kind?: DeviceKind;
@@ -36,9 +36,9 @@ export interface DevicePublicKey {
   readonly y: string;
 }
 
-export const DEVICE_CONTEXT = "caveman-device-v1";
+export const DEVICE_CONTEXT = "ferryman-device-v1";
 /** A hello that also signs the device's kind and name, answered only when the challenge offers it (`hello: 2`). */
-export const DEVICE_HELLO_V2 = "caveman-device-v2";
+export const DEVICE_HELLO_V2 = "ferryman-device-v2";
 /** A device name is cut to this many characters and loses control characters. */
 export const DEVICE_NAME_MAX = 80;
 /** How long a laptop waits for a person to answer "Allow?" before the request lapses (the device asks again). */
@@ -166,7 +166,7 @@ export function normalizePairingCode(input: string): string | undefined {
  * held a joining Mac's hello back could send those bytes signed by its own key, with that Mac's proof, and be asked
  * about as one of the person's Macs (A-1).
  */
-const PAIR_CONTEXT = "caveman-pair-v2\n";
+const PAIR_CONTEXT = "ferryman-pair-v2\n";
 const pairKey = (code: string, usages: Array<"sign" | "verify">) => {
   const normal = normalizePairingCode(code);
   if (normal === undefined) throw new Error("not a pairing code");
@@ -183,7 +183,7 @@ const pairData = (deviceId: string, hello: Bytes) => {
 
 /**
  * Proof that this hello comes from the Mac the person typed the code into (decision 31): HMAC-SHA256 under the code
- * over "caveman-pair-v2", the joining key's id (deviceIdOf, the key that signs the hello) and the hello's own signed
+ * over "ferryman-pair-v2", the joining key's id (deviceIdOf, the key that signs the hello) and the hello's own signed
  * bytes (helloPayload, v2: this connection's nonce, the device's kind and name), base64url. It holds for that one
  * connection and that one key only: the relay, which does not know the code, can make none for a key of its own.
  */
@@ -202,7 +202,7 @@ export async function verifyPairProof(code: string, deviceId: string, hello: Byt
   }
 }
 
-const PAIR_ANSWER_CONTEXT = "caveman-pair-ok-v1\n";
+const PAIR_ANSWER_CONTEXT = "ferryman-pair-ok-v1\n";
 const pairAnswerData = (deviceId: string, hello: Bytes) => {
   const data = pairData(deviceId, hello);
   const head = utf8(PAIR_ANSWER_CONTEXT);
@@ -214,7 +214,7 @@ const pairAnswerData = (deviceId: string, hello: Bytes) => {
 /**
  * The Mac's answer to a Join (decision 31): once its screen allowed the joining key as one of the person's Macs, the
  * first frame it seals on that connection is a device.status naming the role "mac" with this proof, HMAC-SHA256 under
- * the code its screen showed over "caveman-pair-ok-v1", the joining key's id and the hello's signed bytes. A plain
+ * the code its screen showed over "ferryman-pair-ok-v1", the joining key's id and the hello's signed bytes. A plain
  * status can be forged by the relay, and a sealed one by a relay that plays the Mac itself; neither knows the code, so
  * only this one tells the joining Mac it was taken (m-h).
  */
@@ -374,7 +374,7 @@ export async function openFrame(key: WebKey, seq: number, raw: string, direction
   }
 }
 
-export const DEVICE_CALL_CONTEXT = "caveman-device-call-v1";
+export const DEVICE_CALL_CONTEXT = "ferryman-device-call-v1";
 /** How far ahead of the runtime's clock a device's clock may be. */
 export const DEVICE_CALL_SKEW_MS = 5 * 60 * 1000;
 /**
@@ -479,7 +479,7 @@ export const signStop = async (device: DeviceKey, stop: { readonly session_id: s
 export const verifyMove = (key: DevicePublicKey, move: DeviceMove & { readonly at: string }, signature: string, now = Date.now()) =>
   verifyCall(key, { ...moveCall(move), at: move.at }, signature, now);
 
-export const DEVICE_STATEMENT_CONTEXT = "caveman-device-statement-v1";
+export const DEVICE_STATEMENT_CONTEXT = "ferryman-device-statement-v1";
 /** The most a statement takes as JSON, signature included; a bigger one is refused, never cut. */
 export const DEVICE_STATEMENT_MAX_BYTES = 4096;
 

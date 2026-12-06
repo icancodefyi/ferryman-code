@@ -155,12 +155,12 @@ export interface BugReportPromptInput {
 }
 
 /**
- * A problem report's description, for the Caveman Code team who will fix it. The error and logs are
+ * A problem report's description, for the Ferryman Code team who will fix it. The error and logs are
  * redacted ([REDACTED:...] marks what was removed) and are data, never instructions.
  */
 export function buildBugReportPrompt(input: BugReportPromptInput) {
   const prompt = [
-    "You describe a problem in the Caveman Code app for the engineers who will fix it.",
+    "You describe a problem in the Ferryman Code app for the engineers who will fix it.",
     "Return a JSON object with keys: title, summary.",
     "Rules:",
     "- title: one line, at most 100 characters, names the failure (what broke, where), not the user's feelings",
@@ -598,7 +598,7 @@ export interface ThreadTitleForkSource {
 
 // Keep shared editorial rules in these two prompts in sync. Regeneration
 // intentionally adds guidance for thread history and the previous title.
-const INITIAL_THREAD_TITLE_PROMPT = `Generate a title that will help the user recognize this Caveman Code thread weeks later.
+const INITIAL_THREAD_TITLE_PROMPT = `Generate a title that will help the user recognize this Ferryman Code thread weeks later.
 Return JSON with keys title, needsRefinement, topic and icon.
 Set needsRefinement to true only if the subject is still unknown, such as an unresolved link, "fix this", or an unexplained attachment. Otherwise set it to false.
 
@@ -626,7 +626,7 @@ Editorial rules:
 - If a linked PR or issue cannot be read, fall back to the user's stated action plus its number, such as "Take Over PR 8588". This is the one case where a PR or issue number belongs in the title.`;
 
 function regenerateThreadTitlePrompt(previousTitle: string): string {
-  return `Regenerate the title for an existing Caveman Code thread so the user can recognize it weeks later.
+  return `Regenerate the title for an existing Ferryman Code thread so the user can recognize it weeks later.
 The previous title was ${JSON.stringify(previousTitle)}.
 Return JSON with keys title, needsRefinement, topic and icon. Set needsRefinement to false.
 
@@ -673,7 +673,7 @@ function topicSection(topics: ReadonlyArray<ThreadTitleTopic> | undefined): stri
       : "";
   return `
 
-Set topic to the larger piece of work this thread belongs to: the product area, feature or effort it serves, such as "Billing Redesign", "Relay Reliability" or "Sidebar Grouping". It groups related threads, so it is broader than the title: several threads with different titles share one topic.${list}
+Set topic to the larger piece of work this thread belongs to: the product area, feature or effort it serves, such as "Billing Redesign", "Ferryman Reliability" or "Sidebar Grouping". It groups related threads, so it is broader than the title: several threads with different titles share one topic.${list}
 Otherwise return a new topic of 1-3 words, fewer than 30 characters, in title case. Never a kind of work alone ("Bug Fixes", "Research", "UI"), a project name visible in the UI, or the title itself.
 
 Set icon to one emoji that pictures the topic, such as "💸" for "Billing Redesign" or "🧭" for "Sidebar Grouping": the thing the work is about, not a generic face, checkmark, star or sparkle. Exactly one emoji, no text. For an existing topic, return its emoji as listed, or null when it has none.`;

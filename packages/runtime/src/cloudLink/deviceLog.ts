@@ -1,4 +1,4 @@
-// The person's device log in Caveman Cloud (docs/): signed approvals and removals their Macs
+// The person's device log in Ferryman Cloud (docs/): signed approvals and removals their Macs
 // share. Cloud stores and carries them, numbered, and holds no key a Mac accepts; each Mac verifies every statement
 // itself (session-protocol devices.ts verifyStatement, deviceTrust.ts). The routes act for the runtime's enroller.
 import type { DeviceStatement } from "@ferryman/session-protocol";

@@ -27,7 +27,7 @@ export interface MacRow {
   /** "This Mac" on that Mac; the Mac's own name anywhere else. */
   readonly name: string;
   readonly chats: number;
-  /** Online or Asleep; absent when Caveman has not said (signed out of Caveman). */
+  /** Online or Asleep; absent when Ferryman has not said (signed out of Ferryman). */
   readonly state?: PlaceState;
 }
 
@@ -189,7 +189,7 @@ export function cloudRow(input: {
 }
 
 /** Cloud's list could not be read; it is read again every few seconds by itself. */
-export const UNREACHABLE = "Can't reach Caveman. Trying again.";
+export const UNREACHABLE = "Can't reach Ferryman. Trying again.";
 
 /**
  * What changed in Cloud between two polls, in one line for a screen reader ("acme: Asleep."), so asleep, waking and

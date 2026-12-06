@@ -1,5 +1,5 @@
 // Actions smoke (docs/computer-config.md "Actions") against a real `node packages/runtime/src/bin.ts`
-// in a scratch home, with real terminals: a repo with [run], .caveman/actions.toml and package.json
+// in a scratch home, with real terminals: a repo with [run], .ferryman/actions.toml and package.json
 // scripts, one chat in it on Claude Agent's stand-in CLI (scripts/smoke-claude.mjs, no login read),
 // then actions.list, a personal action saved and read back, and commands run in terminals whose
 // term.exit carries the command's own exit code. Nothing leaves the machine.
@@ -31,7 +31,7 @@ const freePort = () =>
     });
   });
 const port = portArg < 0 ? await freePort() : Number(process.argv[portArg + 1]);
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-actions-smoke-"));
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-actions-smoke-"));
 const home = path.join(scratch, "home");
 const stateDir = path.join(scratch, "runtime", "userdata");
 fs.mkdirSync(home, { recursive: true });
@@ -55,10 +55,10 @@ const until = async (what: string, ok: () => boolean, ms = 30_000) => {
 
 // The repo: the team's actions, a dev server's [run], and a script no action runs yet.
 const repo = path.join(scratch, "shop");
-fs.mkdirSync(path.join(repo, ".caveman"), { recursive: true });
+fs.mkdirSync(path.join(repo, ".ferryman"), { recursive: true });
 const files: Record<string, string> = {
-  ".caveman/computer.toml": `[run]\ncommand = "node -e \\"require('http').createServer((q, s) => s.end('shop')).listen(process.env.CAVEMAN_PORT_WEB, () => console.log('ready on ' + process.env.CAVEMAN_PORT_WEB))\\""\nports = ["web"]\n`,
-  ".caveman/actions.toml": [
+  ".ferryman/computer.toml": `[run]\ncommand = "node -e \\"require('http').createServer((q, s) => s.end('shop')).listen(process.env.FERRYMAN_PORT_WEB, () => console.log('ready on ' + process.env.FERRYMAN_PORT_WEB))\\""\nports = ["web"]\n`,
+  ".ferryman/actions.toml": [
     `[test]\ncommand = "node -e \\"console.log('12 passed'); process.exit(0)\\""\nicon = "test"\n`,
     `[typecheck]\ncommand = "node -e \\"console.error('src/cart.ts:41 TS2322'); process.exit(2)\\""\nicon = "lint"\n`,
     `[build]\ncommand = "sleep 600"\n`,
@@ -76,8 +76,8 @@ git("commit", "-qm", "init");
 let runtime: ChildProcess | undefined;
 let output = "";
 try {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, CAVEMAN_CODE_HOME: path.join(scratch, "runtime"), CAVEMAN_CODE_NO_BROWSER: "1", SHELL: "/bin/zsh" };
-  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "CAVEMAN_PROXY_BIN", "CAVEMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete env[name];
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, FERRYMAN_CODE_HOME: path.join(scratch, "runtime"), FERRYMAN_CODE_NO_BROWSER: "1", SHELL: "/bin/zsh" };
+  for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "FERRYMAN_PROXY_BIN", "FERRYMAN_MCP_BIN", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"]) delete env[name];
   runtime = spawn(process.execPath, [bin, "--port", String(port)], { env, stdio: ["pipe", "pipe", "pipe"] });
   fs.writeFileSync(path.join(scratch, "runtime.pid"), String(runtime.pid));
   runtime.stdout!.on("data", (chunk) => (output += chunk));

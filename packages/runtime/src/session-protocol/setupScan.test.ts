@@ -69,14 +69,14 @@ describe("setup.scan", () => {
     expect(by("skill", "release-notes")?.loaded_by).toEqual(["claude-agent"]);
     expect(by("skill", "no-skill-file")).toBeUndefined();
     expect(by("skill", "triage")?.source).toBe("codex");
-    expect(by("instructions", "AGENTS.md")?.loaded_by).toEqual(["caveman", "codex"]);
+    expect(by("instructions", "AGENTS.md")?.loaded_by).toEqual(["ferryman", "codex"]);
     expect(by("instructions", "CLAUDE.md")).toBeUndefined();
-    // Without AGENTS.md the Caveman engine and Codex fall back to CLAUDE.md.
+    // Without AGENTS.md the Ferryman engine and Codex fall back to CLAUDE.md.
     const claudeOnly = join(home, "claude-only");
     mkdirSync(claudeOnly);
     writeFileSync(join(claudeOnly, "CLAUDE.md"), "# rules");
     const fallback = await scanSetup(setupHomes({}, home), { repoPath: claudeOnly, codexOwnHome: false });
-    expect(fallback.find((i) => i.name === "CLAUDE.md")?.loaded_by).toEqual(["caveman", "claude-agent", "codex"]);
+    expect(fallback.find((i) => i.name === "CLAUDE.md")?.loaded_by).toEqual(["ferryman", "claude-agent", "codex"]);
     // github appears in user and project scope; shown once.
     expect(items.filter((i) => i.name === "github")).toHaveLength(1);
     expect(items.some((i) => i.name === "not-a-server")).toBe(false);
@@ -203,7 +203,7 @@ describe("Codex config.toml", () => {
     const problem = (body: string) => readCodexConfig(`[mcp_servers.s]\ncommand = "node"\n${body}\n`).servers[0]?.problem;
     expect(problem('args = "server.js"')).toBe("its args is not a list of strings");
     expect(problem("args = [1, 2]")).toBe("its args is not a list of strings");
-    expect(problem('cwd = "/srv/app"')).toBe("it starts in a folder of its own (cwd), which Caveman Code can't set yet");
+    expect(problem('cwd = "/srv/app"')).toBe("it starts in a folder of its own (cwd), which Ferryman Code can't set yet");
     expect(problem('enabled_tools = ["read"]')).toContain("(enabled_tools)");
     expect(problem('disabled_tools = ["delete"]')).toContain("(disabled_tools)");
     expect(problem('[mcp_servers.s.tools.delete]\napproval_mode = "approve"')).toContain("tools.<tool>.approval_mode");

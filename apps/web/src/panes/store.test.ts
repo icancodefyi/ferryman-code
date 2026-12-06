@@ -4,10 +4,10 @@ import { EMPTY, findPane, insert, leaves, newPane, newTabPane, paneOf, show as s
 type Store = typeof import("./store.ts");
 
 /** A fresh store over a window whose localStorage holds `stored`, opened on `hash`; `desktop`: the desktop app's window. */
-async function load(stored: Record<string, unknown> = {}, hash = "", name = "caveman-test", desktop = false): Promise<Store> {
+async function load(stored: Record<string, unknown> = {}, hash = "", name = "ferryman-test", desktop = false): Promise<Store> {
   vi.resetModules();
   mem = new Map(Object.entries(stored).map(([k, v]) => [k, JSON.stringify(v)]));
-  vi.stubGlobal("window", { name, addEventListener: (type: string, fn: () => void) => void (type === "pagehide" && (leave = fn)), ...(desktop ? { cavemanDesktop: {} } : {}) });
+  vi.stubGlobal("window", { name, addEventListener: (type: string, fn: () => void) => void (type === "pagehide" && (leave = fn)), ...(desktop ? { ferrymanDesktop: {} } : {}) });
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => mem.get(k) ?? null,
     setItem: (k: string, v: string) => void mem.set(k, v),
@@ -143,7 +143,7 @@ test("the route on screen is the tab in front's; Settings never becomes one", as
 test("stored tabs come back; damaged ones drop out and a chat stored in two tabs keeps the first", async () => {
   const pane = (id: string, workspaceId: string) => ({ kind: "pane", id, workspaceId });
   const s = await load({
-    "caveman.tabs.test": {
+    "ferryman.tabs.test": {
       tabs: [
         { id: "t1", path: "/w/a", layout: { root: pane("p1", "a"), focused: "p1" } },
         { id: "bad", path: "/w/x", layout: null },
@@ -161,31 +161,31 @@ test("stored tabs come back; damaged ones drop out and a chat stored in two tabs
 
 test("a window from before tabs keeps its split as its first tab; a launch on no route comes back on the tab in front", async () => {
   const legacy = { root: { kind: "pane", id: "p1", workspaceId: "a" }, focused: "p1" };
-  const s = await load({ "caveman.panes.test": legacy });
+  const s = await load({ "ferryman.panes.test": legacy });
   expect(paths(s)).toEqual(["/w/a"]);
   expect(s.windowTabs.launchPath()).toBe("/w/a");
-  const linked = await load({ "caveman.panes.test": legacy }, "#/automations");
+  const linked = await load({ "ferryman.panes.test": legacy }, "#/automations");
   expect(linked.windowTabs.launchPath()).toBeNull();
 });
 
 test("a new window takes over the tabs of the window closed last, and a month-old one is let go", async () => {
-  const first = await load({}, "", "caveman-one");
+  const first = await load({}, "", "ferryman-one");
   show(first, "a");
   first.windowTabs.openChat("b");
   await Promise.resolve();
   leave();
   const stored = Object.fromEntries([...mem].map(([k, v]) => [k, JSON.parse(v)]));
   const old = { tabs: [{ id: "t1", path: "/w/z", layout: null }], active: "t1", closedAt: Date.now() - 40 * 24 * 60 * 60 * 1000 };
-  const next = await load({ ...stored, "caveman.tabs.old": old }, "", "");
+  const next = await load({ ...stored, "ferryman.tabs.old": old }, "", "");
   expect(paths(next)).toEqual(["/w/a", "/w/b"]);
   await Promise.resolve();
-  expect(mem.has("caveman.tabs.old")).toBe(false);
+  expect(mem.has("ferryman.tabs.old")).toBe(false);
   // Taken over: no longer marked, so another new window starts fresh.
-  expect(JSON.parse(mem.get("caveman.tabs.one")!).closedAt).toBeUndefined();
+  expect(JSON.parse(mem.get("ferryman.tabs.one")!).closedAt).toBeUndefined();
 });
 
 test("the desktop app's next launch takes over the tabs of a window that ended without pagehide (a shutdown, a force quit, a crash)", async () => {
-  const first = await load({}, "", "caveman-one", true);
+  const first = await load({}, "", "ferryman-one", true);
   show(first, "a");
   first.windowTabs.openChat("b");
   await Promise.resolve();
@@ -210,32 +210,32 @@ test("the tabs of windows that ended without pagehide are let go after a month, 
   }
   await load(stored, "", "");
   await Promise.resolve();
-  expect([...mem.keys()].filter((k) => k.startsWith("caveman.tabs."))).toHaveLength(1);
+  expect([...mem.keys()].filter((k) => k.startsWith("ferryman.tabs."))).toHaveLength(1);
 });
 
 test("a browser tab left open for a month without a change keeps its tabs when another tab opens", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setInterval"] });
-  const open = await load({}, "", "caveman-open");
+  const open = await load({}, "", "ferryman-open");
   show(open, "a");
   await Promise.resolve();
   await vi.advanceTimersByTimeAsync(40 * 24 * 60 * 60 * 1000);
   // Another tab opens on the same localStorage: it lets go only of windows that are gone.
   await load(Object.fromEntries([...mem].map(([k, v]) => [k, JSON.parse(v)])), "", "");
   await Promise.resolve();
-  expect(mem.get("caveman.tabs.open"), "the open tab's tabs").toBeDefined();
-  expect(JSON.parse(mem.get("caveman.tabs.open")!).tabs.map((t: { path: string }) => t.path)).toEqual(["/w/a"]);
+  expect(mem.get("ferryman.tabs.open"), "the open tab's tabs").toBeDefined();
+  expect(JSON.parse(mem.get("ferryman.tabs.open")!).tabs.map((t: { path: string }) => t.path)).toEqual(["/w/a"]);
 });
 
 test("tabs saved before windows recorded when they saved stay in a browser, whose tab may be open, and go in the desktop app", async () => {
-  const older = { "caveman.tabs.older": { tabs: [{ id: "t1", path: "/w/z", layout: null }], active: "t1", closed: [] } };
+  const older = { "ferryman.tabs.older": { tabs: [{ id: "t1", path: "/w/z", layout: null }], active: "t1", closed: [] } };
   const tab = await load(older, "", "");
   await Promise.resolve();
   expect(paths(tab)).toEqual(["/chief"]);
-  expect(mem.has("caveman.tabs.older")).toBe(true);
+  expect(mem.has("ferryman.tabs.older")).toBe(true);
   const app = await load(older, "", "", true);
   await Promise.resolve();
   expect(paths(app)).toEqual(["/chief"]);
-  expect(mem.has("caveman.tabs.older")).toBe(false);
+  expect(mem.has("ferryman.tabs.older")).toBe(false);
 });
 
 test("closing a tab's last pane closes the tab as it was: ⌘⇧T brings the chat back, after a reload too", async () => {
@@ -441,7 +441,7 @@ describe("side-panel tabs in the split view", () => {
   test("in the desktop app, Open in split view with no room gives the tab a window tab of its own", async () => {
     const { s, panels } = await loadBoth();
     fill(s);
-    vi.stubGlobal("window", { ...globalThis.window, cavemanDesktop: {} });
+    vi.stubGlobal("window", { ...globalThis.window, ferrymanDesktop: {} });
     const t = panels.openSurface("c1", "terminal", {});
     const ref = { workspaceId: "c1", id: t };
     expect(s.panes.canHostTab(ref)).toBe(true);
@@ -492,7 +492,7 @@ describe("side-panel tabs in the split view", () => {
   test("tabs in panes are stored with the window's tabs; one stored twice stays in the first", async () => {
     const pane = newTabPane({ root: null, focused: null }, { workspaceId: "a", id: "x" });
     const layout = { root: pane, focused: pane.id };
-    const { s, panels } = await loadBoth({ "caveman.tabs.test": { tabs: [{ id: "t1", path: "/panes", layout }, { id: "t2", path: "/panes", layout }], active: "t1" } });
+    const { s, panels } = await loadBoth({ "ferryman.tabs.test": { tabs: [{ id: "t1", path: "/panes", layout }, { id: "t2", path: "/panes", layout }], active: "t1" } });
     expect(paths(s)).toEqual(["/panes", "/new"]);
     expect(panels.isHosted("a", "x")).toBe(true);
   });
@@ -610,7 +610,7 @@ for (const splitViewFirst of [true, false]) {
 }
 
 test("a tab's Back comes back with it: across a relaunch, and with ⌘⇧T", async () => {
-  const first = await load({}, "", "caveman-one");
+  const first = await load({}, "", "ferryman-one");
   first.windowTabs.follow("/automations");
   first.windowTabs.follow("/plugins");
   first.windowTabs.openNewChat();

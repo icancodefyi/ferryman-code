@@ -1,4 +1,4 @@
-// A browser window Caveman Cloud serves, whole: the real RuntimeProvider, SyncHub, chat list and Session Protocol
+// A browser window Ferryman Cloud serves, whole: the real RuntimeProvider, SyncHub, chat list and Session Protocol
 // client. Only the network is a fake: Cloud's person routes (who is signed in, the chat list and its stream, the
 // computers, the runtimes) and the relay's sockets. What it must hold: signed in, the window is the app on Cloud's list
 // with no runtime of its own; it quietly uses one that is on line and lets it go when the relay says it is not there;
@@ -50,7 +50,7 @@ class RelaySocket {
   close: () => void;
 }
 
-/** Caveman Cloud as this person's browser reaches it. */
+/** Ferryman Cloud as this person's browser reaches it. */
 const cloud = vi.hoisted(() => ({
   signedIn: true,
   chats: [] as unknown[],
@@ -174,7 +174,7 @@ const chat = (session_id: string, over: Partial<ChatSummary> = {}): ChatSummary 
   computer_id: "c-rt-web",
   where: { kind: "cloud", name: "acme-web" },
   title: `Chat ${session_id}`,
-  engine: "caveman",
+  engine: "ferryman",
   repo: "acme/web",
   branch: "main",
   kind: "chat",
@@ -401,7 +401,7 @@ test("a window put on a Cloud computer that then sleeps lets it go and wakes not
   holdPendingStart(sessionStorage, {
     computer_id: "c-rt-web",
     repo: "acme/web",
-    engine: "caveman",
+    engine: "ferryman",
     task: "Fix the login page",
   });
   open();
@@ -433,7 +433,7 @@ test("signed out: the window says so and asks for nothing else; Cloud off with n
     cloud: "off",
     lines: [
       "Cloud is off. Ask your admin.",
-      "To use your Mac here, turn on Settings > Remote control in Relay on it.",
+      "To use your Mac here, turn on Settings > Remote control in Ferryman on it.",
     ],
   });
   expect(cloud.writes).toEqual([]);

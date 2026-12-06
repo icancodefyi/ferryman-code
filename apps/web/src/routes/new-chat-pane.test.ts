@@ -41,8 +41,8 @@ async function send() {
     on: () => () => undefined,
   };
   const engine = {
-    id: "caveman",
-    label: "Caveman",
+    id: "ferryman",
+    label: "Ferryman",
     capabilities: {},
     models: [{ id: "opus", label: "Opus 5.5", efforts: [] }],
     auth: { state: "api_key", accounts: [] },
@@ -57,7 +57,7 @@ async function send() {
     raw: new Map(),
     projects: [{ id: "p1", name: "acme", path: "/code/acme" }],
     engines: [engine],
-    settings: { default_engine: "caveman", engines: {}, favorite_models: [] },
+    settings: { default_engine: "ferryman", engines: {}, favorite_models: [] },
     refresh: async () => undefined,
     adopt: () => undefined,
   } as never;

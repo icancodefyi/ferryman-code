@@ -14,7 +14,7 @@ const loadProcessors = (rate: number) => {
 
 describe("the capture worklet", () => {
   test("keeps sending full 20 ms frames after the first one's buffer is transferred", () => {
-    const Capture = loadProcessors(48_000).get("caveman-capture")!;
+    const Capture = loadProcessors(48_000).get("ferryman-capture")!;
     const capture = new Capture({ processorOptions: { rate: 16_000 } });
     const frames: number[] = [];
     // A real port detaches what it transfers, as structuredClone does.

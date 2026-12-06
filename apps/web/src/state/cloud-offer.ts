@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { andList } from "../routes/onboarding/model.ts";
 
-const KEY = "caveman.cloudOffer";
+const KEY = "ferryman.cloudOffer";
 
 /** How many Cloud starts show the offer: the first time only (D2), then it is left to Settings alone. */
 export const MAX_SHOWN = 1;

@@ -1,6 +1,6 @@
-# Caveman Code Web (`apps/web`)
+# Ferryman Code Web (`apps/web`)
 
-Vite React single-page web client for Caveman Code. Talks to `packages/runtime`
+Vite React single-page web client for Ferryman Code. Talks to `packages/runtime`
 over the Session Protocol (`packages/session-protocol`) and is bundled into
 `apps/desktop` for local Electron distribution.
 

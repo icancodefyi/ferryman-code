@@ -1,4 +1,4 @@
-// The Cloud copy's outbox (Caveman Cloud the spec, CONTRACT §2 copy policy). A synced chat owes Cloud a copy once its
+// The Cloud copy's outbox (Ferryman Cloud the spec, CONTRACT §2 copy policy). A synced chat owes Cloud a copy once its
 // journal grows: at once at a turn boundary, at most 15 s behind while a turn runs (2 s once a tool of it changed
 // files, decision 25, and no closer than 5 s to its last copy), at once on suspend, SIGTERM and a
 // move (flush). What is owed is a row in caveman_sp_copy_outbox, written when the chat first owes something, so a
@@ -148,7 +148,7 @@ export const makeCopyOutbox = (input: {
           if (result._tag === "Failure") {
             const attempts = row.attempts + 1;
             const delay = retryDelay(attempts);
-            yield* log(`copy: ${sessionId} did not copy to Caveman Cloud (attempt ${attempts}, again in ${Math.round(delay / 1000)} s): ${result.failure.message}`);
+            yield* log(`copy: ${sessionId} did not copy to Ferryman Cloud (attempt ${attempts}, again in ${Math.round(delay / 1000)} s): ${result.failure.message}`);
             return yield* put({ session_id: sessionId, due_at: now() + delay, attempts, last_error: result.failure.message.slice(0, 500) });
           }
           // It grew while it copied: owed again as the marks since it began asked, counted from now (never at the row's

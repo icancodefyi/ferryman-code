@@ -131,8 +131,8 @@ const TERMINAL_ENV_BLOCKLIST = new Set([
   "PORT",
   "ELECTRON_RENDERER_PORT",
   "ELECTRON_RUN_AS_NODE",
-  "CAVEMAN_CLOUD_LINK_DIR",
-  "CAVEMAN_WORKSPACE_ROOT",
+  "FERRYMAN_CLOUD_LINK_DIR",
+  "FERRYMAN_WORKSPACE_ROOT",
   "TMUX",
   "TMUX_PANE",
   "STY",
@@ -1198,7 +1198,7 @@ function toSessionKey(threadId: string, terminalId: string): string {
 
 function shouldExcludeTerminalEnvKey(key: string): boolean {
   const normalizedKey = key.toUpperCase();
-  if (normalizedKey.startsWith("CAVEMAN_CODE_")) {
+  if (normalizedKey.startsWith("FERRYMAN_CODE_")) {
     return true;
   }
   if (normalizedKey.startsWith("VITE_")) {

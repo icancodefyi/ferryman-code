@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { folderToOpen, terminalCommand } from "../src/folders.ts";
 
 test("only an absolute, existing directory", () => {
-  const dir = mkdtempSync(join(tmpdir(), "caveman-folders-"));
+  const dir = mkdtempSync(join(tmpdir(), "ferryman-folders-"));
   writeFileSync(join(dir, "f.txt"), "x");
   expect(folderToOpen(dir)).toBe(dir);
   expect(folderToOpen(`${dir}/./sub/..`)).toBe(dir);

@@ -23,13 +23,13 @@ const sections = [
 /** The most a line may run: about one line of the 720px column. */
 const LIMIT = 100;
 /**
- * Lines that owe the person a fact and need the room: what is sent off this computer, what Caveman deletes by itself.
+ * Lines that owe the person a fact and need the room: what is sent off this computer, what Ferryman deletes by itself.
  * Each is named here on purpose; a new one needs the same reason.
  */
 const KEPT_LONG: ReadonlyArray<RegExp> = [
   // The usage stats disclosure, shared with first run: turn stats count from the moment it has named them.
   /^Which part of the app crashed/,
-  // Held by Caveman: what syncs, and who can read a secret once it is turned on.
+  // Held by Ferryman: what syncs, and who can read a secret once it is turned on.
   /^Names and settings sync by themselves, so Cloud starts set up like/,
   // A problem report: what it is written from, and what is taken out before anything leaves this computer.
   /^Your model writes it up from the last few hours of logs/,

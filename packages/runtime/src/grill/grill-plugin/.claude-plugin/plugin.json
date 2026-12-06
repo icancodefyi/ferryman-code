@@ -1,5 +1,5 @@
 {
-  "name": "caveman-grill",
+  "name": "ferryman-grill",
   "version": "1.0.0",
-  "description": "Caveman Code grill mode. Loaded only when a session enters grill mode."
+  "description": "Ferryman Code grill mode. Loaded only when a session enters grill mode."
 }

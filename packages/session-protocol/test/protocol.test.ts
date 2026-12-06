@@ -32,7 +32,7 @@ const workspace = {
   title: "Move off pkg/errors",
   repo: { url: "https://github.com/acme/api" },
   base_ref: "main",
-  branch: "caveman/move-off-pkg-errors",
+  branch: "ferryman/move-off-pkg-errors",
   engine: "claude-agent",
   computer,
   session_id: "s1",
@@ -67,7 +67,7 @@ const mail = {
 
 // `satisfies` makes the compiler fail when an event type has no sample.
 const payloads = {
-  "turn.started": { engine: "caveman", model: "sonnet", effort: "high", mode: "grill" },
+  "turn.started": { engine: "ferryman", model: "sonnet", effort: "high", mode: "grill" },
   "message.delta": { text: "Hel" },
   "message.done": {
     role: "user",
@@ -113,7 +113,7 @@ const payloads = {
   },
   "subagent.started": { title: "Explore the repo", agent: "explorer" },
   "subagent.done": { status: "completed", summary: "found 3 call sites" },
-  "checkpoint.created": { checkpoint_id: "cp1", ref: "refs/caveman/checkpoints/s1/3", files: [{ path: "pilot.md", additions: 45, deletions: 0 }] },
+  "checkpoint.created": { checkpoint_id: "cp1", ref: "refs/ferryman/checkpoints/s1/3", files: [{ path: "pilot.md", additions: 45, deletions: 0 }] },
   "checkpoint.resolved": { checkpoint_id: "cp1", resolution: "undone", files: ["pilot.md"] },
   "session.restored": { at: 12, branch_workspace_id: "w2" },
   "goal.updated": { objective: "Ship the parser", native: false },
@@ -131,7 +131,7 @@ const payloads = {
   },
   "turn.done": { status: "interrupted" },
   usage: {
-    engine: "caveman",
+    engine: "ferryman",
     model: "claude-sonnet-4-5",
     input_tokens: 1200,
     output_tokens: 300,
@@ -252,7 +252,7 @@ describe("schemas round-trip", () => {
       }),
     );
     roundTrip(Methods["ask.respond"].params, { request_id: "r1", session_id: "s1", ask_id: "a1", response: { kind: "approval", option_id: "decline", feedback: "Keep build/, clean dist/ instead" } });
-    roundTrip(Methods["project.import_chats"].params, { request_id: "r1", project_id: "caveman-repo:abc" });
+    roundTrip(Methods["project.import_chats"].params, { request_id: "r1", project_id: "ferryman-repo:abc" });
     roundTrip(Methods["project.import_chats"].result, { imported: 3, already: 1, skipped: 0 });
     roundTrip(SessionEvent, ev("ask.resolved", { outcome: "answered", response: { kind: "approval", option_id: "decline", feedback: "Keep build/" } }));
     expect(() => Schema.decodeUnknownSync(Methods["ask.respond"].params)({ request_id: "r1", session_id: "s1", ask_id: "a1", response: { kind: "approval", option_id: "decline", feedback: "" } })).toThrow();
@@ -367,14 +367,14 @@ describe("schemas round-trip", () => {
       upgrade: { version: "2.2.0", hint: "npm i -g @anthropic-ai/claude-code" },
     });
     roundTrip(Settings, {
-      default_engine: "caveman",
+      default_engine: "ferryman",
       default_computer_id: "c1",
       engines: { codex: { model: "gpt-5.5", effort: "xhigh" } },
       theme: "dark",
       notifications: { needs_input: true, turn_done: false },
     });
     const pal = Object.fromEntries(["shell", "panel", "raised", "hover", "border", "text", "dim", "accent", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"].map((k) => [k, "#1e1e2e"]));
-    const base = { default_engine: "caveman", default_computer_id: "c1", engines: {}, theme: "system", notifications: { needs_input: true, turn_done: true } };
+    const base = { default_engine: "ferryman", default_computer_id: "c1", engines: {}, theme: "system", notifications: { needs_input: true, turn_done: true } };
     roundTrip(Settings, { ...base, color_theme: "custom:night", custom_themes: [{ id: "custom:night", name: "Night", source: "acme.night", dark: pal }] });
     // A Chief's replies have their own switch; absent, it is on.
     roundTrip(Settings, { ...base, notifications: { needs_input: true, turn_done: true, chief_messages: false } });
@@ -405,7 +405,7 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["mail.claim"].params, { request_id: "r2", session_id: "s1", paths: ["api/**"] });
     roundTrip(Methods["mail.wait"].params, { session_id: "s1", after: "m1", workspace_ids: ["w2"], timeout_ms: 0 });
     roundTrip(Methods["mail.wait"].result, { messages: [mail], finished: [workspace], timed_out: false });
-    roundTrip(Methods["fs.read"].params, { workspace_id: "w1", path: "src/a..b/main.go", ref: "refs/caveman/checkpoints/s1/3" });
+    roundTrip(Methods["fs.read"].params, { workspace_id: "w1", path: "src/a..b/main.go", ref: "refs/ferryman/checkpoints/s1/3" });
     roundTrip(Methods["fs.diff"].params, { workspace_id: "w1", from: "origin/main", to: "cp1", paths: ["api/x.go"] });
     // The chat's own servers say who started them; an older runtime's list (no attribution, no can_stop) still reads.
     roundTrip(Methods["workspace.servers"].result, {
@@ -423,7 +423,7 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["tool.diff"].params, { workspace_id: "w1", item_id: "item-7" });
     roundTrip(Methods["tool.diff"].result, { path: "src/a.ts", diff: "@@ -1 +1 @@\n-a\n+b\n", changes: [{ operation: "update", path: "src/b.ts", old_path: "src/a.ts" }] });
     roundTrip(Methods["tool.diff"].result, { path: "src/a.ts", before: "a", after: "b" });
-    roundTrip(Methods["engine.account.add"].params, { request_id: "r3", engine: "caveman", provider: "openai", key: "sk-test" });
+    roundTrip(Methods["engine.account.add"].params, { request_id: "r3", engine: "ferryman", provider: "openai", key: "sk-test" });
     roundTrip(Methods["engine.account.add"].params, { request_id: "r4", engine: "claude-agent" });
     roundTrip(Methods["engine.account.activate"].params, { request_id: "r5", engine: "codex", account_id: "codex" });
     // Sign in once: a plan connected for every computer, by the CLI's own sign-in or the line it printed elsewhere.
@@ -463,7 +463,7 @@ describe("schemas round-trip", () => {
       state: "blocked",
       rank: 1.5,
       pinned: false,
-      project_ids: ["caveman-repo:1"],
+      project_ids: ["ferryman-repo:1"],
       blocked_on: { kind: "item", item_id: "ci0" },
       not_before: at,
       source: "capture",
@@ -488,9 +488,9 @@ describe("schemas round-trip", () => {
       id: "w-chief-2",
       name: "Flint",
       avatar: { character: "mammoth", tone: "medium" },
-      model: { engine: "caveman", model: "anthropic/claude-haiku-4-5", effort: "low" },
+      model: { engine: "ferryman", model: "anthropic/claude-haiku-4-5", effort: "low" },
       access: "ask",
-      project_ids: ["caveman-repo:1"],
+      project_ids: ["ferryman-repo:1"],
       soul: "# Soul\n\n## Crew rules\nRun the tests before you report.",
       home: false,
       created_at: at,
@@ -503,10 +503,10 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["chief.get"].params, { chief_id: "w-chief-2" });
     roundTrip(Methods["chief.get"].params, {});
     // One Chief per project: its project, fixed, and the project's default; project_ids kept for older clients.
-    roundTrip(ChiefProfile, { ...profile, project_id: "caveman-repo:1", project_default: true });
-    roundTrip(Methods["chief.get"].params, { project_id: "caveman-repo:1" });
-    roundTrip(Methods["chief.create"].params, { request_id: "r1", project_id: "caveman-repo:1", name: "Flint" });
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", project_id: "caveman-repo:1", text: "for this project", mode: "queue" });
+    roundTrip(ChiefProfile, { ...profile, project_id: "ferryman-repo:1", project_default: true });
+    roundTrip(Methods["chief.get"].params, { project_id: "ferryman-repo:1" });
+    roundTrip(Methods["chief.create"].params, { request_id: "r1", project_id: "ferryman-repo:1", name: "Flint" });
+    roundTrip(Methods["chief.capture"].params, { request_id: "r1", project_id: "ferryman-repo:1", text: "for this project", mode: "queue" });
     roundTrip(Methods["chief.get"].result, { workspace: { ...workspace, kind: "chief" }, chief: profile, availability: "ready", board: { items: [{ ...item, chief_id: "w-chief-2" }], change_sets: [] }, model: profile.model });
     roundTrip(Methods["chief.list"].params, {});
     roundTrip(Methods["chief.list"].result, { chiefs: [{ ...profile, home: true }, profile] });
@@ -534,7 +534,7 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["chief.start"].params, { request_id: "r4", item_ids: ["ci1", "ci2"] });
     roundTrip(Methods["workspace.list"].params, { include_chief: true });
     roundTrip(Settings, {
-      default_engine: "caveman",
+      default_engine: "ferryman",
       default_computer_id: "c1",
       engines: {},
       theme: "dark",
@@ -557,7 +557,7 @@ describe("schemas round-trip", () => {
     roundTrip(ChiefAvatar, { character: "petrock", tone: "medium" });
     bad(ChiefAvatar, { character: "wizard", tone: "medium" });
     bad(ChiefAvatar, { character: "custom:Not Allowed", tone: "medium" });
-    bad(ChiefAvatar, { character: "caveman", tone: "green" });
+    bad(ChiefAvatar, { character: "ferryman", tone: "green" });
     bad(Methods["chief.create"].params, { request_id: "r5", name: "" });
     bad(Methods["chief.update"].params, { request_id: "r6", soul: "no chief named" });
     bad(Methods["chief.update"].params, { request_id: "r6", chief_id: "w-chief-2", access: "everything" });
@@ -568,7 +568,7 @@ describe("schemas round-trip", () => {
     // Starting is chief.start, never an edit.
     bad(Methods["chief.items.update"].params, { request_id: "r2", item_id: "ci1", state: "started" });
     // 0 is no limit (the default); past 20 is refused.
-    const base = { default_engine: "caveman", default_computer_id: "c1", engines: {}, theme: "dark", notifications: { needs_input: true, turn_done: true } };
+    const base = { default_engine: "ferryman", default_computer_id: "c1", engines: {}, theme: "dark", notifications: { needs_input: true, turn_done: true } };
     bad(Settings, { ...base, chief_max_concurrent: 21 });
     expect(Schema.decodeUnknownSync(Settings)({ ...base, chief_max_concurrent: 0 })).toMatchObject({ chief_max_concurrent: 0 });
   });
@@ -586,7 +586,7 @@ describe("schemas round-trip", () => {
     roundTrip(Workspace, { ...workspace, id: "w2", parent_workspace_id: "w1", runner });
     roundTrip(Workspace, { ...workspace, runner: { engine: "claude-agent", instance_id: "claudeAgent", model: "claude-sonnet-5-5", pick: { by: "default", kind: "implementation", fallback: "cloud_unlinked" } } });
     roundTrip(Workspace, { ...workspace, runner: { engine: "acp:gemini", instance_id: "gemini", model: "gemini-3-pro", pick: { by: "lead" } } });
-    const settings = { default_engine: "caveman", default_computer_id: "c1", engines: {}, theme: "dark", notifications: { needs_input: true, turn_done: true } };
+    const settings = { default_engine: "ferryman", default_computer_id: "c1", engines: {}, theme: "dark", notifications: { needs_input: true, turn_done: true } };
     roundTrip(Settings, {
       ...settings,
       subagent_default_model: "auto",
@@ -628,11 +628,11 @@ describe("schemas round-trip", () => {
       input: { text: "x" },
     });
     bad(SessionEvent, { session_id: "s1", cursor: 1, at, type: "message.delta", payload: {} });
-    // Caveman Code has no plan mode.
+    // Ferryman Code has no plan mode.
     bad(Methods["turn.submit"].params, { request_id: "r1", session_id: "s1", kind: "followup", input: { text: "x" }, options: { mode: "plan" } });
     bad(SessionEvent, { session_id: "s1", cursor: 1, at, type: "ask.user", payload: { kind: "question", round: 0, questions: [] } });
-    // Which providers the Caveman engine takes is the runtime's registry (engine.providers), not the schema's.
-    bad(Methods["engine.account.add"].params, { request_id: "r3", engine: "caveman", provider: "mistral", key: "" });
+    // Which providers the Ferryman engine takes is the runtime's registry (engine.providers), not the schema's.
+    bad(Methods["engine.account.add"].params, { request_id: "r3", engine: "ferryman", provider: "mistral", key: "" });
     bad(Methods["engine.account.add"].params, { request_id: "r3", engine: "codex", key: "" });
     bad(Methods["mail.wait"].result, {
       messages: [{ ...mail, authority: "lead" }],
@@ -658,7 +658,7 @@ describe("schemas round-trip", () => {
       bad("workspace.create", { request_id: "r1", repo: { path: "/r" }, branch: ref });
     }
     // A checkpoint id as checkpoint.created carries it reads and diffs; the runtime resolves it, so git never sees its colons.
-    const checkpoint = "checkpoint:scope:checkpoint-scope%3Athread%3Acaveman%253A57aa42c1-05f8-4373-a885-4ae3640394c8%3Aname%3Aroot:name:1";
+    const checkpoint = "checkpoint:scope:checkpoint-scope%3Athread%3Aferryman%253A57aa42c1-05f8-4373-a885-4ae3640394c8%3Aname%3Aroot:name:1";
     roundTrip(Methods["fs.diff"].params, { workspace_id: "w1", from: checkpoint, to: checkpoint });
     roundTrip(Methods["fs.read"].params, { workspace_id: "w1", path: "a.go", ref: checkpoint });
     for (const ref of ["checkpoint:a..b", "checkpoint:a b", "checkpoint:", "HEAD:checkpoint:x"]) {

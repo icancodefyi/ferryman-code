@@ -1,5 +1,5 @@
-// A computer's row as Caveman lists it, read into one state with what the row adds: a Mac online, asleep or offline;
-// a Cloud computer running, asleep, on its way up, held up or failed, that it updates when it next wakes, that Caveman
+// A computer's row as Ferryman lists it, read into one state with what the row adds: a Mac online, asleep or offline;
+// a Cloud computer running, asleep, on its way up, held up or failed, that it updates when it next wakes, that Ferryman
 // lost its disk. This is the reading the runtime's tests of the phone pin (phoneLive.integration.test.ts), computer
 // by computer, with the computers' own names.
 //
@@ -14,7 +14,7 @@ export interface ComputerStatus {
   /** What its row says after its dot: "Online", "Asleep", "Waking", "Asleep: plan usage used up". */
   readonly label: string;
   readonly tone: "ok" | "idle" | "bad";
-  /** What else its row says, each once: that it updates when it next wakes, that Caveman lost its disk. */
+  /** What else its row says, each once: that it updates when it next wakes, that Ferryman lost its disk. */
   readonly notes: readonly string[];
 }
 
@@ -23,7 +23,7 @@ export const UPDATES_ON_WAKE = "This computer updates when it next wakes.";
 /** How long a computer's row goes on saying its disk was lost. The chats that came back say so for good. */
 const DISK_LOST_SHOWN_MS = 30 * 24 * 3_600_000;
 /**
- * A Mac that is not on line sleeps, for all the phone can tell, while Caveman heard from it within a day: its lid is
+ * A Mac that is not on line sleeps, for all the phone can tell, while Ferryman heard from it within a day: its lid is
  * closed. One silent for longer, or never heard, is off, signed out or gone: offline. Cloud says only when it last
  * heard from a Mac, never why it stopped.
  */
@@ -46,7 +46,7 @@ function notesOf(c: Computer, now: number, timeZone?: string): readonly string[]
       ...(timeZone ? { timeZone } : {}),
     });
     notes.push(
-      `Caveman lost this computer's disk on ${day}. Its chats continued from their last copy.`,
+      `Ferryman lost this computer's disk on ${day}. Its chats continued from their last copy.`,
     );
   }
   if (c.row?.runtime_outdated === true) notes.push(UPDATES_ON_WAKE);

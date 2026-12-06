@@ -10,7 +10,7 @@ back with a little toss of the head; working gores the rock with the horn
 (HEAD_RAM, the head pitched down), rears back with a hoof up and charges
 again. No skin letters, so a skin tone never touches him."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'A': 'rock', 'a': 'rock-light', 'x': 'rock-mid', 'F': 'sand-shade', 'f': 'sand', 'n': 'fur', 'p': 'pink'}
 LID = 'A'

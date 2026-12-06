@@ -130,7 +130,7 @@ const disabledCodexSettings: CodexSettings = Schema.decodeSync(CodexSettings)({
   enabled: false,
 });
 
-process.env.CAVEMAN_CODE_CURSOR_ENABLED = "1";
+process.env.FERRYMAN_CODE_CURSOR_ENABLED = "1";
 
 // ── Test helpers ────────────────────────────────────────────────────
 
@@ -352,7 +352,7 @@ function layerHangingScopedSpawner(killCalls: Ref.Ref<number>) {
 const writeFakeCodexCli = Effect.fn("writeFakeCodexCli")(function* (script: string) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const directory = yield* fs.makeTempDirectoryScoped({ prefix: "caveman-fake-codex-" });
+  const directory = yield* fs.makeTempDirectoryScoped({ prefix: "ferryman-fake-codex-" });
   const binaryPath = path.join(directory, "codex");
   yield* fs.writeFileString(binaryPath, `#!/bin/sh\n${script}\n`);
   yield* fs.chmod(binaryPath, 0o755);
@@ -600,7 +600,7 @@ it.layer(
           reason: "probeFailed",
           message: "Codex CLI is not authenticated. Run `codex login` and try again.",
         });
-        // Caveman Code: an API-key account signs in inside the app, not with `codex login`.
+        // Ferryman Code: an API-key account signs in inside the app, not with `codex login`.
         const apiKeyAccount = yield* checkCodexProviderStatus(defaultCodexSettings, signedOut);
         assert.strictEqual(apiKeyAccount.auth.status, "unauthenticated");
         assert.strictEqual(apiKeyAccount.message, "Add an OpenAI API key to use Codex.");
@@ -775,7 +775,7 @@ it.layer(
       Effect.gen(function* () {
         if ((yield* HostProcess.Platform) === "win32") return;
         const codexHome = yield* FileSystem.FileSystem.pipe(
-          Effect.flatMap((fs) => fs.makeTempDirectoryScoped({ prefix: "caveman-codex-home-" })),
+          Effect.flatMap((fs) => fs.makeTempDirectoryScoped({ prefix: "ferryman-codex-home-" })),
         );
         const { binaryPath } = yield* writeFakeCodexCli(
           [
@@ -1317,9 +1317,9 @@ it.layer(
       );
     });
 
-    it("drops Caveman models when their connection or endpoint model is removed, retaining them only on a failed probe", () => {
+    it("drops Ferryman models when their connection or endpoint model is removed, retaining them only on a failed probe", () => {
       const previous = {
-        instanceId: ProviderInstanceId.make("caveman"), driver: ProviderDriverKind.make("caveman"),
+        instanceId: ProviderInstanceId.make("ferryman"), driver: ProviderDriverKind.make("ferryman"),
         status: "ready", enabled: true, installed: true, auth: { status: "authenticated" },
         checkedAt: "2026-10-20T00:00:00.000Z", version: null,
         models: ["custom-local/kept", "custom-local/removed"].map((slug) => ({ slug, name: slug, isCustom: false, capabilities: null })),
@@ -2357,7 +2357,7 @@ it.layer(
         const manifest = {
           version: 1,
           currentModels: {},
-          compatibility: [{ driver, cavemanCodeRange: ">=0.0.42", ranges: [] }],
+          compatibility: [{ driver, ferrymanCodeRange: ">=0.0.42", ranges: [] }],
         } satisfies ModelManifest.ModelManifestData;
         const makeInstance = (
           id: string,
@@ -5175,7 +5175,7 @@ it.layer(
         assert.strictEqual(status.enabled, false);
         assert.strictEqual(status.status, "disabled");
         assert.strictEqual(status.installed, false);
-        assert.strictEqual(status.message, "Codex is disabled in Caveman Code settings.");
+        assert.strictEqual(status.message, "Codex is disabled in Ferryman Code settings.");
       }),
     );
   });
@@ -5418,7 +5418,7 @@ it.layer(
               { value: "gateway/glm-5", displayName: "GLM 5 again", description: "" },
               {
                 value: "gateway/claude-relay",
-                displayName: "Claude Relay",
+                displayName: "Claude Ferryman",
                 description: "",
                 supportsEffort: true,
                 supportedEffortLevels: ["low", "high"],
@@ -5433,7 +5433,7 @@ it.layer(
           added.map((model) => [model.slug, model.name, model.isCustom]),
           [
             ["gateway/glm-5[1m]", "GLM 5", false],
-            ["gateway/claude-relay", "Claude Relay", false],
+            ["gateway/claude-relay", "Claude Ferryman", false],
             ["gateway/kimi-3[1m]", "Kimi (mine)", true],
           ],
         );

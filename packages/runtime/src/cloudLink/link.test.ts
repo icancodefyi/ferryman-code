@@ -78,11 +78,11 @@ test("enroll keeps the key 0600 and never stores the person's token; a refused s
 
 test("a Cloud computer's mount that cannot be used says why; git proxy config follows the entries git already has", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cloud-link-mount-"));
-  expect(() => cloudComputerFromEnv({ CAVEMAN_CLOUD_LINK_DIR: dir })).toThrow(/runtime\.json/);
+  expect(() => cloudComputerFromEnv({ FERRYMAN_CLOUD_LINK_DIR: dir })).toThrow(/runtime\.json/);
   const ids = { runtime_id: crypto.randomUUID(), organization_id: crypto.randomUUID(), computer_id: crypto.randomUUID() };
   fs.writeFileSync(path.join(dir, RECORD_FILE), JSON.stringify({ cloud_url: "http://cloud.internal", ...ids }));
   fs.writeFileSync(path.join(dir, KEY_FILE), crypto.generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }));
-  expect(() => cloudComputerFromEnv({ CAVEMAN_CLOUD_LINK_DIR: dir })).toThrow(/must be https/);
+  expect(() => cloudComputerFromEnv({ FERRYMAN_CLOUD_LINK_DIR: dir })).toThrow(/must be https/);
   const env = gitProxyEnv({ cloudUrl: "https://app.example", token: "ccrt_x" }, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "safe.directory" })!;
   expect(env).toEqual({
     GIT_CONFIG_COUNT: "3",
@@ -95,9 +95,9 @@ test("a Cloud computer's mount that cannot be used says why; git proxy config fo
 
 test("a warm pod's runtime starts with no identity yet and learns its computer at the claim; an unusable one still stops it", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cloud-link-warm-"));
-  const warm = { CAVEMAN_CLOUD_LINK_DIR: dir, CAVEMAN_RUNTIME_LINK_WAIT: "1", CAVEMAN_WORKSPACE_ROOT: "/w" };
+  const warm = { FERRYMAN_CLOUD_LINK_DIR: dir, FERRYMAN_RUNTIME_LINK_WAIT: "1", FERRYMAN_WORKSPACE_ROOT: "/w" };
   // Only the image's entrypoint says the pod is warm: a computer started without its identity still stops.
-  expect(() => cloudComputerFromEnv({ CAVEMAN_CLOUD_LINK_DIR: dir })).toThrow(/runtime\.json/);
+  expect(() => cloudComputerFromEnv({ FERRYMAN_CLOUD_LINK_DIR: dir })).toThrow(/runtime\.json/);
   const computer = cloudComputerFromEnv(warm)!;
   expect(computer).toMatchObject({ linkDir: dir, workspaceRoot: "/w", computerId: "" });
   let done = false;

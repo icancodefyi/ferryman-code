@@ -1,11 +1,11 @@
 // The real `claude`, routed as EngineEgress routes a Claude Agent chat to the app's proxy, never sends
 // mcp__caveman__caveman_retrieve: the app hands no engine a retrieve server since compression left (README.md),
-// and v4's proxy counts a tool of that name as a way back to what it cut. Another server named caveman
+// and v4's proxy counts a tool of that name as a way back to what it cut. Another server named ferryman
 // (a plugin's, a .mcp.json's, the person's v4) still loads on the CLI, so only the routed disallowedTools keeps its
 // retrieve off the wire, on the initial options and on every live replacement of the dynamic set. The stand-in
 // server below is alwaysLoad, so with tool search on its tools are in `tools` unless the CLI drops them. Free: a
 // loopback listener stands in for the proxy and answers 400, the key is a dummy and the config dir a temp one, so
-// nothing reaches a model and no login is read. Skipped without the CLI (CAVEMAN_CLAUDE_BIN, else `claude` on PATH
+// nothing reaches a model and no login is read. Skipped without the CLI (FERRYMAN_CLAUDE_BIN, else `claude` on PATH
 // or ~/.local/bin).
 import * as NodeChildProcess from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -27,20 +27,20 @@ import { CLAUDE_RETRIEVE_TOOL, layerClaudeEgress, RETRIEVE_MCP_SERVER, routeClau
 
 const claudeBin = (() => {
   const candidates = [
-    process.env.CAVEMAN_CLAUDE_BIN,
+    process.env.FERRYMAN_CLAUDE_BIN,
     NodeChildProcess.spawnSync("which", ["claude"], { encoding: "utf8" }).stdout.trim(),
     NodePath.join(NodeOS.userInfo().homedir, ".local", "bin", "claude"),
   ];
   return candidates.find((path) => path !== undefined && path.length > 0 && NodeFS.existsSync(path));
 })();
 
-// A stdio MCP server that lists a retrieve tool and one other, as v4's caveman-mcp does.
+// A stdio MCP server that lists a retrieve tool and one other, as v4's ferryman-mcp does.
 const FOREIGN_SERVER_SCRIPT = String.raw`
 const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
 require("node:readline").createInterface({ input: process.stdin }).on("line", (line) => {
   const { id, method, params } = JSON.parse(line);
   if (id === undefined) return;
-  if (method === "initialize") send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "caveman", version: "0" } } });
+  if (method === "initialize") send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "ferryman", version: "0" } } });
   else if (method === "tools/list") send({ id, result: { tools: ["caveman_retrieve", "caveman_stats"].map((name) => ({ name, description: name, inputSchema: { type: "object", properties: {} } })) } });
   else send({ id, error: { code: -32601, message: "unsupported" } });
 });`;
@@ -107,7 +107,7 @@ it.skipIf(claudeBin === undefined).each(["alone", "beside another server"])(
             env: { PATH: process.env.PATH ?? "/usr/bin", HOME: root, CLAUDE_CONFIG_DIR: configDir, ANTHROPIC_API_KEY: ("sk-" + "ant-wire-probe") },
           },
         });
-        // A plugin's server named caveman arrives in a replacement of the dynamic set, as grill mode or a relaunch sends it.
+        // A plugin's server named ferryman arrives in a replacement of the dynamic set, as grill mode or a relaunch sends it.
         yield* session.setMcpServers!({
           [RETRIEVE_MCP_SERVER]: foreignServer,
           ...(swap === "beside another server" ? { grill: { type: "http" as const, url: listenUrl } } : {}),
@@ -133,7 +133,7 @@ it.skipIf(claudeBin === undefined).each(["alone", "beside another server"])(
 );
 
 it.skipIf(claudeBin === undefined)(
-  "a Claude Agent chat through the app's proxy sends no caveman_retrieve, even from a server named caveman, with tool search on",
+  "a Claude Agent chat through the app's proxy sends no caveman_retrieve, even from a server named ferryman, with tool search on",
   async () => {
     toolLists.length = 0;
     sessionHeaders.length = 0;

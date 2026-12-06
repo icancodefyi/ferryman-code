@@ -111,8 +111,8 @@ describe("chat_wait", () => {
     world.digests.set("q", { ask: { ask_id: "a1", ask: { kind: "approval", title: "pnpm i", options: [] } } });
     world.change("q", { status: "needs_input", activity: { ask: { kind: "approval", prompt: "pnpm i" } } });
     const asking = await run("chat_wait", { chats: ["q"], timeout_s: 1 });
-    expect(asking.text).toContain("waits for the person in Caveman Code: approve `pnpm i`.");
-    expect(asking.text).toContain('Tell your user: "Migrate waits for you in Caveman Code". Then chat_wait {"chats":["q"]}.');
+    expect(asking.text).toContain("waits for the person in Ferryman Code: approve `pnpm i`.");
+    expect(asking.text).toContain('Tell your user: "Migrate waits for you in Ferryman Code". Then chat_wait {"chats":["q"]}.');
     world.digests.delete("q");
     world.change("q", { status: "working", activity: {} });
     const answered = await run("chat_wait", { chats: ["q"], timeout_s: 1 });
@@ -251,7 +251,7 @@ describe("errors", () => {
     const answer = await run("chat_answer", { chat: "x", recommended: true });
     expect(answer.isError).toBe(true);
     expect(answer.text).toContain("Only the person can approve this");
-    expect(answer.text).toContain('Tell your user: "Deploy waits for you in Caveman Code". Then chat_wait {"chats":["x"]}.');
+    expect(answer.text).toContain('Tell your user: "Deploy waits for you in Ferryman Code". Then chat_wait {"chats":["x"]}.');
     expect(world.callsOf("ask.respond")).toHaveLength(0);
   });
 
@@ -281,7 +281,7 @@ describe("errors", () => {
     expect(invalid.isError).toBe(true);
     expect(invalid.text).toContain("Invalid arguments for chat_send");
     expect(invalid.text).toContain('Example: chat_send {"chat":"<id or title>","text":"…"}');
-    world.refusal = "Disconnected in Caveman Code > Settings > Caveman MCP. Tell your user; they can allow Claude Code there.";
+    world.refusal = "Disconnected in Ferryman Code > Settings > Ferryman MCP. Tell your user; they can allow Claude Code there.";
     const blocked = await run("chats");
     expect(blocked).toEqual({ text: world.refusal, isError: true });
   });
@@ -294,7 +294,7 @@ describe("errors", () => {
     });
     const answer = await run("chat_organize", { chat: "m", action: "archive" });
     expect(answer.isError).toBe(true);
-    expect(answer.text).toContain("Caveman Code refused this: Outside agents below Full access");
+    expect(answer.text).toContain("Ferryman Code refused this: Outside agents below Full access");
     expect(answer.text).toContain("Your level is Supervised");
   });
 });

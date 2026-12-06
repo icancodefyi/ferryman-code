@@ -84,7 +84,7 @@ const emptyLogins = (scratch: string, names: ReadonlyArray<keyof typeof LOGINS>)
 
 /** The empty login files and folders checkEnv and stepEnv point at. */
 function makeScratch(): string {
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-check-"));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-check-"));
   for (const rel of Object.values(EMPTY_FILES)) fs.writeFileSync(path.join(scratch, rel), "");
   for (const rel of Object.values(EMPTY_DIRS)) fs.mkdirSync(path.join(scratch, rel));
   return scratch;
@@ -309,7 +309,7 @@ const COMMAND_CAUSES: ReadonlyArray<{ readonly when: RegExp; readonly exit?: num
   {
     when: /([\w./-]+): (?:command )?not found/,
     exit: 127,
-    say: (m) => `\`${m[1]}\` isn't installed, or isn't on the PATH Caveman Code sees. Install it, or write its full path in the command.`,
+    say: (m) => `\`${m[1]}\` isn't installed, or isn't on the PATH Ferryman Code sees. Install it, or write its full path in the command.`,
   },
 ];
 

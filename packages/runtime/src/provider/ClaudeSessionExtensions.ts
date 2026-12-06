@@ -120,7 +120,7 @@ export function claudeEnvSplit(env: Readonly<Record<string, string>>, cloud: boo
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
 /**
- * The workspace's variables (CAVEMAN_PORT_*, computer.toml [env]) as a script
+ * The workspace's variables (FERRYMAN_PORT_*, computer.toml [env]) as a script
  * of `export` lines the CLI runs before each Bash command (CLAUDE_ENV_FILE),
  * so its commands see them and the CLI itself does not: none of them can steer
  * its login, endpoint or launch. One 0600 file per content under `dir` (a new

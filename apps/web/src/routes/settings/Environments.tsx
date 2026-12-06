@@ -274,7 +274,7 @@ function SetUpRepos({
           <div className="px-5 pb-3 pt-5">
             <Dialog.Title className="text-[15px] font-medium text-foreground">Set up repositories for Cloud</Dialog.Title>
             <Dialog.Description className="mt-1 text-[13px] leading-5 text-muted-foreground">
-              Caveman works out what each one installs, builds it once in Cloud and saves it for your organization. Chats in Cloud on it then start in seconds.
+              Ferryman works out what each one installs, builds it once in Cloud and saves it for your organization. Chats in Cloud on it then start in seconds.
             </Dialog.Description>
           </div>
           <label className="mx-5 flex h-8 shrink-0 items-center gap-2 rounded-md border border-border px-2.5 focus-within:ring-2 focus-within:ring-ring">

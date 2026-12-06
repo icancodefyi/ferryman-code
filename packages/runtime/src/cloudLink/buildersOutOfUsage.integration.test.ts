@@ -33,8 +33,8 @@ test("the one note names the plan that is used up and when it resets, never an a
     usedUpNote("2026-11-09T23:08:00Z", now, "Europe/Amsterdam", { engine: "codex" }).title,
   ).toBe("Your ChatGPT plan is used up until Nov 10, 12:08 AM.");
   expect(
-    usedUpNote("2026-11-09T23:08:00Z", now, "Europe/Amsterdam", { engine: "caveman" }).title,
-  ).toBe("Your Caveman plan is used up until Nov 10, 12:08 AM.");
+    usedUpNote("2026-11-09T23:08:00Z", now, "Europe/Amsterdam", { engine: "ferryman" }).title,
+  ).toBe("Your Ferryman plan is used up until Nov 10, 12:08 AM.");
   // A refusal that named no reset, or one already past.
   expect(usedUpNote(undefined, now, undefined, claude)).toEqual({
     title: "Your Claude plan is used up.",
@@ -76,12 +76,12 @@ test.skipIf(process.platform === "win32")(
     const cloud = await startTestCloud();
     cleanups.push(cloud.close);
     await startTools();
-    process.env.CAVEMAN_COMPUTER_CPUS = "16";
-    process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "64";
+    process.env.FERRYMAN_COMPUTER_CPUS = "16";
+    process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "64";
     cleanups.push(
       () => (
-        delete process.env.CAVEMAN_COMPUTER_CPUS,
-        delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB
+        delete process.env.FERRYMAN_COMPUTER_CPUS,
+        delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB
       ),
     );
     cloud.state.gitBackend = githubWith(

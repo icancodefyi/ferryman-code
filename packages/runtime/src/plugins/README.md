@@ -32,11 +32,11 @@ This file says what that buys and, plainly, what it does not. UI text
     `$TMPDIR/cmux-cli-shims`, which the runtime finds on PATH), and so does
     a repo cloned there.
   - Never a worktree's `.git` (hooks, config, the gitdir pointer),
-    `.caveman` (`computer.toml`: the runtime runs `[setup]`, `[run]` and
+    `.ferryman` (`computer.toml`: the runtime runs `[setup]`, `[run]` and
     `[archive]` and hands `[env]` to the engines' commands) or `.claude`
     (project settings, whose hooks Claude Agent runs). Never the
     repository's own git dir (it is outside every root). On Linux the
-    launcher creates a missing `.caveman` or `.claude` in the worktree,
+    launcher creates a missing `.ferryman` or `.claude` in the worktree,
     empty, so it can bind it read-only (git does not show an empty dir).
     In a folder without git (a plain-folder chat) it makes nothing, since
     an empty `.git` would make the folder read as a repository: there the
@@ -75,7 +75,7 @@ This file says what that buys and, plainly, what it does not. UI text
   (it still signals its own descendants, by pid or process group). With
   bubblewrap the pid namespace hides every other process. Belt and braces:
   the launcher, the ACP bridge (`selfInvocationArgs`), the runtime that
-  `caveman code` starts and the desktop app's runtime all run with
+  `ferryman code` starts and the desktop app's runtime all run with
   `--disable-sigusr1`. With the environment filter alone (no sandbox) a
   plugin can signal any of the user's processes.
 - **Copies are re-hashed.** A marketplace checkout is hashed when made and
@@ -118,7 +118,7 @@ This file says what that buys and, plainly, what it does not. UI text
   `node_modules/.bin`, a Makefile, `.envrc`, `.mcp.json`, symlinks. The
   agent, terminals and the Run button run or follow them unsandboxed, as
   they would a teammate's commit. Only what runs without anyone choosing it
-  (`.git`, `.caveman`, `.claude`) is protected.
+  (`.git`, `.ferryman`, `.claude`) is protected.
 - **IPC beyond files (macOS).** sandbox-exec here allows everything it does
   not deny. Apple Events (`osascript`) need the user's Automation consent,
   which macOS prompts for. Not denied and not verified: preference writes

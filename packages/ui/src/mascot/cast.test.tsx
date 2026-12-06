@@ -24,7 +24,7 @@ import wolf from "./cast/wolf";
 import { Mascot } from "./Mascot";
 import { MASCOT_POSES, type CastCharacter } from "./poses";
 
-const generated: Record<Exclude<CastCharacter, "caveman">, MascotBody> = {
+const generated: Record<Exclude<CastCharacter, "ferryman">, MascotBody> = {
   cavewoman,
   elder,
   kid,
@@ -48,7 +48,7 @@ const generated: Record<Exclude<CastCharacter, "caveman">, MascotBody> = {
 };
 
 describe("parseCompanion", () => {
-  it.each([null, "", "{", "[]", "42", '{"character":"robot","tone":"green"}'])("falls back to the caveman for %j", (raw) => {
+  it.each([null, "", "{", "[]", "42", '{"character":"robot","tone":"green"}'])("falls back to the ferryman for %j", (raw) => {
     expect(parseCompanion(raw)).toEqual(DEFAULT_COMPANION);
   });
 
@@ -59,7 +59,7 @@ describe("parseCompanion", () => {
 });
 
 describe("the cast's generated bodies", () => {
-  it.each(CAST.filter((c) => c.id !== "caveman"))("$id: every pose in its frame budget, a blink, skin only if toned", ({ id, skin }) => {
+  it.each(CAST.filter((c) => c.id !== "ferryman"))("$id: every pose in its frame budget, a blink, skin only if toned", ({ id, skin }) => {
     const body = generated[id as keyof typeof generated];
     expect(Object.keys(body).sort()).toEqual(Object.keys(MASCOT_POSES).sort());
     for (const [pose, sheet] of Object.entries(body)) {

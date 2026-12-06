@@ -1,4 +1,4 @@
-// The Unlock sheet's plans, worked out from Caveman Cloud's offer (account.get): every plan a person can buy alone,
+// The Unlock sheet's plans, worked out from Ferryman Cloud's offer (account.get): every plan a person can buy alone,
 // what each buys, and which one the sheet raises. Pure (components/UnlockPlans.tsx draws it).
 
 import type { AccountSummary, CodeOffer, CodeSubscription } from "@ferryman/session-protocol";
@@ -101,7 +101,7 @@ export function paidPlan(account: AccountSummary | null | undefined): CodeSubscr
   return sub && sub.status !== "canceled" && sub.status !== "none" ? sub : null;
 }
 
-/** The organization holds a plan: a subscription that counts (paidPlan), or a plan Caveman set without one. */
+/** The organization holds a plan: a subscription that counts (paidPlan), or a plan Ferryman set without one. */
 export function holdsPlan(account: AccountSummary | null | undefined): boolean {
   const plan = account?.credits?.plan;
   return paidPlan(account) !== null || (plan !== undefined && plan !== "free");
@@ -125,7 +125,7 @@ export function offersUnlock(account: AccountSummary | null | undefined): boolea
 
 /**
  * Where the Unlock sheet reads the account and starts a checkout: this computer's runtime (account.get,
- * account.checkout), or Caveman Cloud itself on the hosted client before any computer is picked (state/cloud.ts
+ * account.checkout), or Ferryman Cloud itself on the hosted client before any computer is picked (state/cloud.ts
  * hostedAccount).
  */
 export interface AccountSource {

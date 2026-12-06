@@ -213,7 +213,7 @@ test("a mail turn the lid hands on mid-way is never answered with its stop's wor
 test("a mail turn the lease stop pauses to carry on here is answered by the turn that carries it on, never '[interrupted]' (F-5)", async () => {
   const h = await harness();
   const asked = await running(h, "Migrate the 7 tables", "t-offline", "Migrated 3 of 7 tables so far");
-  // Caveman out of reach: the turn stops, marked to carry on by itself once it answers (decision 26).
+  // Ferryman out of reach: the turn stops, marked to carry on by itself once it answers (decision 26).
   h.resuming.add("t-offline");
   h.turns.set("t-offline", { started: true, over: true });
   await h.journal("turn.done", "t-offline", { status: "interrupted" });
@@ -269,7 +269,7 @@ test("an ask for a chat this Mac archived, or no longer has, never runs and its 
   vi.setSystemTime(Date.now() + 3 * 60_000);
   await until(() => h.answersTo(gone).length > 0, 15_000);
   expect(h.answersTo(gone)[0]).toMatchObject({
-    body: "[not run] That chat is no longer on the Mac Caveman sent this to, so it did not take this mail.",
+    body: "[not run] That chat is no longer on the Mac Ferryman sent this to, so it did not take this mail.",
     mail: { from_workspace_id: "ws-gone", from_title: "A chat no longer on this Mac" },
   });
   expect(h.answersTo(misrouted)).toEqual([]);

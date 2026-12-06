@@ -90,7 +90,7 @@ function set(s: Store, patch: Partial<CallState>) {
 
 /** What this device calls itself on the other devices' screens ("On a call on iPhone"). */
 export function deviceName(nav: { readonly userAgent: string } = navigator): string {
-  if (typeof window !== "undefined" && window.cavemanDesktop) return THIS_COMPUTER;
+  if (typeof window !== "undefined" && window.ferrymanDesktop) return THIS_COMPUTER;
   const ua = nav.userAgent;
   if (/iPhone/.test(ua)) return "iPhone";
   if (/iPad/.test(ua)) return "iPad";
@@ -111,9 +111,9 @@ export function callStageOn(state: Pick<CallState, "phase" | "ended" | "chiefId"
 /** A refused start as the stage says it. */
 export function startError(error: unknown): CallState["error"] {
   const message = error instanceof Error ? error.message : String(error);
-  // The runtime names what would pay ("no_key: calls need a Caveman plan or credits, or a Deepgram key …"): the line stays right when that changes.
+  // The runtime names what would pay ("no_key: calls need a Ferryman plan or credits, or a Deepgram key …"): the line stays right when that changes.
   if (/^no_key/.test(message)) return { text: `Calls need ${/need (an? .+? key)/.exec(message)?.[1] ?? "a key"}.`, fix: "key" };
-  // Caveman Cloud doesn't offer calls on credits yet: its words, and the way to a key of their own.
+  // Ferryman Cloud doesn't offer calls on credits yet: its words, and the way to a key of their own.
   if (/^not_offered/.test(message)) return { text: message.replace(/^not_offered:\s*/, ""), fix: "key" };
   // Refused by whoever pays (a key revoked): the runtime's words say what to do.
   if (error instanceof SessionProtocolError && error.error.data?.reason === "key_refused") return { text: message, fix: "key" };
@@ -312,7 +312,7 @@ export async function startCall(client: Client, options: { readonly answer?: Rin
     set(s, {
       ...IDLE,
       elsewhere: s.state.elsewhere,
-      error: error instanceof MicBlocked ? { text: "Relay can't hear you: the microphone is off for it.", fix: "mic" } : startError(error),
+      error: error instanceof MicBlocked ? { text: "Ferryman can't hear you: the microphone is off for it.", fix: "mic" } : startError(error),
     });
   }
 }
@@ -377,7 +377,7 @@ function ringBack(client: Client, s: Store, ringing: Ringing) {
   if (document.visibilityState === "hidden" && typeof Notification !== "undefined" && Notification.permission === "granted") {
     const n = new Notification("The Chief is calling", { body: ringing.line, tag: `chief-ring-${ringing.item_id}`, silent: false });
     n.onclick = () => {
-      window.cavemanDesktop?.showWindow?.();
+      window.ferrymanDesktop?.showWindow?.();
       window.focus();
       answerIncoming(client);
       n.close();

@@ -158,15 +158,15 @@ test("the computer's size comes from what the computers service says, else the t
   expect(cpusFromCpuMax("50000 100000")).toBe(1);
   expect(cpusFromCpuMax("max 100000")).toBeUndefined();
   expect(cpusFromCpuMax("")).toBeUndefined();
-  expect(await computerCpus({ CAVEMAN_COMPUTER_CPUS: "8" }, undefined)).toBe(8);
-  expect(await computerCpus({ CAVEMAN_COMPUTER_CPUS: "nonsense" }, undefined)).toBeUndefined();
+  expect(await computerCpus({ FERRYMAN_COMPUTER_CPUS: "8" }, undefined)).toBe(8);
+  expect(await computerCpus({ FERRYMAN_COMPUTER_CPUS: "nonsense" }, undefined)).toBeUndefined();
   expect(await computerCpus({}, undefined)).toBeUndefined();
   expect(await computerCpus({}, undefined, "mac")).toBeGreaterThan(0);
-  expect(await computerMemoryBytes({ CAVEMAN_COMPUTER_MEMORY_GIB: "16" }, undefined)).toBe(
+  expect(await computerMemoryBytes({ FERRYMAN_COMPUTER_MEMORY_GIB: "16" }, undefined)).toBe(
     16 * GiB,
   );
   expect(
-    await computerMemoryBytes({ CAVEMAN_COMPUTER_MEMORY_GIB: "nonsense" }, undefined),
+    await computerMemoryBytes({ FERRYMAN_COMPUTER_MEMORY_GIB: "nonsense" }, undefined),
   ).toBeGreaterThan(GiB);
 });
 

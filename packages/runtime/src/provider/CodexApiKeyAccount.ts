@@ -1,7 +1,7 @@
 /**
  * Codex API-key accounts in a home the app manages.
  *
- * Codex in Caveman Code runs on an OpenAI API key. Each Codex instance is one
+ * Codex in Ferryman Code runs on an OpenAI API key. Each Codex instance is one
  * account with its own CODEX_HOME under the runtime state dir (upstream
  * CodexManagedHome layout, `<stateDir>/providers/codex/<instanceId>/home`).
  * Codex's own `account/login/start` writes the key into that home, so the
@@ -58,7 +58,7 @@ export const AMBIENT_CODEX_VARIABLES = [
   "CODEX_API_KEY",
   "OPENAI_BASE_URL",
   "CODEX_HOME",
-  "CAVEMAN_CODE_CODEX_LAUNCH_ARGS",
+  "FERRYMAN_CODE_CODEX_LAUNCH_ARGS",
 ] as const;
 
 export const CODEX_API_KEY_METHOD_ID = "api-key";
@@ -72,7 +72,7 @@ export interface CodexLaunch {
 
 /**
  * An account's managed home. On a Cloud computer every account's is one home, `providers/codex/active/home`: the
- * tools container, where Codex runs as the agent's uid, mounts only `providers/codex/active` (Caveman Cloud
+ * tools container, where Codex runs as the agent's uid, mounts only `providers/codex/active` (Ferryman Cloud
  * driver.go), so no other account's key is there for code to read, and a sign-in made on the computer is the
  * computer's one Codex login. The runtime makes the home inside the mount, so it owns what it chmods.
  */
@@ -194,7 +194,7 @@ const accountError =
 
 /**
  * The managed home holds a credential: owner-only. On a Cloud computer Codex runs in the tools
- * container, which mounts the homes (Caveman Cloud Sandboxes) and shares the runtime's
+ * container, which mounts the homes (Ferryman Cloud Sandboxes) and shares the runtime's
  * group: the group writes it there, and Codex keeps its credential file to the tools uid.
  */
 export const ensureCodexManagedHome = Effect.fn("ensureCodexManagedHome")(function* (
@@ -351,7 +351,7 @@ export const makeCodexApiKeyAuth = Effect.fn("makeCodexApiKeyAuth")(function* (i
       {
         id: CODEX_API_KEY_METHOD_ID,
         name: "OpenAI API key",
-        description: "Codex runs on this key in a home Caveman Code manages.",
+        description: "Codex runs on this key in a home Ferryman Code manages.",
         type: "credentials" as const,
       },
     ]),

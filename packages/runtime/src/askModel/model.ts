@@ -1,5 +1,5 @@
 // The ask classifier `ask_r4` (model/MODEL_CARD.md): hashed tf-idf logistic text scores feeding LightGBM heads. A port
-// of Caveman Cloud's gateway-managed/internal/askmodel model.go. The artifact: ask_r4.json.gz (feature names, text
+// of Ferryman Cloud's gateway-managed/internal/askmodel model.go. The artifact: ask_r4.json.gz (feature names, text
 // heads, trees as flat arrays), ask_r4.text.bin (idf as float32, logistic weights as float16, read in place) and
 // ask_r4.calib.json (the calibration fitted on its predictions). The tree walk is LightGBM's NumericalDecision.
 // Values pass through float32 where Go's do, so a feature lands on the same side of every threshold.

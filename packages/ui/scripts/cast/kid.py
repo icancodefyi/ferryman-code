@@ -1,8 +1,8 @@
-"""The cave kid: half the caveman's height on the same floor, a big head with
+"""The cave kid: half the ferryman's height on the same floor, a big head with
 a spiky tuft, big eyes (two pixels tall), rosy cheeks, a little leopard
 tunic, the green bead on a cord and a small club of his own."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 # Big eyes: an eye is 'e' over 'O', so a blink (the 'e' turned to skin)
 # leaves the lower pixel as the shut lid.

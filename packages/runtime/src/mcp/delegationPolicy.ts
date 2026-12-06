@@ -104,7 +104,7 @@ export function delegationRefusal(
 }
 
 /**
- * The model a class or alias resolves beside. Auto (the Caveman router, or the Caveman engine's `auto`) has
+ * The model a class or alias resolves beside. Auto (the Ferryman router, or the Ferryman engine's `auto`) has
  * no family of its own, so it anchors on the engine's own models: the first it lists of a family the class
  * table knows. Any other model is its own anchor. Chat delegation and automation steps share this rule.
  */

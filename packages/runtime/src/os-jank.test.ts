@@ -92,7 +92,7 @@ effectIt.effect("reads no login shell on a Cloud computer, whose tools run in th
     })),
     (probes) =>
       Effect.gen(function* () {
-        const env: NodeJS.ProcessEnv = { PATH: "/usr/local/bin:/usr/bin", HOME: "/opt/caveman/home", CAVEMAN_RUNTIME_TOOLS_ADDRESS: "127.0.0.1:47917" };
+        const env: NodeJS.ProcessEnv = { PATH: "/usr/local/bin:/usr/bin", HOME: "/opt/ferryman/home", FERRYMAN_RUNTIME_TOOLS_ADDRESS: "127.0.0.1:47917" };
         prefetchLoginShellEnvironment(env, "linux");
 
         yield* fixPath().pipe(
@@ -114,7 +114,7 @@ effectIt.effect("hydrates PATH when the desktop handoff is absent", () =>
     Effect.sync(() =>
       vi
         .spyOn(NodeChildProcess, "execFileSync")
-        .mockReturnValue("__CAVEMAN_CODE_ENV_PATH_START__\n/opt/tools/bin\n__CAVEMAN_CODE_ENV_PATH_END__\n"),
+        .mockReturnValue("__FERRYMAN_CODE_ENV_PATH_START__\n/opt/tools/bin\n__FERRYMAN_CODE_ENV_PATH_END__\n"),
     ),
     (probe) =>
       Effect.gen(function* () {
@@ -140,7 +140,7 @@ effectIt.effect("takes the login shell read bin.ts started instead of blocking o
       // The prefetch spawns the shell detached (shared/shell.ts readEnvironmentFromLoginShellAsync).
       async: vi.spyOn(NodeChildProcess, "spawn").mockImplementation((() => {
         const child = Object.assign(new NodeEvents.EventEmitter(), {
-          stdout: NodeStream.Readable.from(["__CAVEMAN_CODE_ENV_PATH_START__\n/opt/early/bin\n__CAVEMAN_CODE_ENV_PATH_END__\n"]),
+          stdout: NodeStream.Readable.from(["__FERRYMAN_CODE_ENV_PATH_START__\n/opt/early/bin\n__FERRYMAN_CODE_ENV_PATH_END__\n"]),
           kill: () => true,
         });
         child.stdout.on("end", () => queueMicrotask(() => child.emit("close", 0, null)));
@@ -173,12 +173,12 @@ effectIt.effect("keeps a user-chosen PATH ahead of the login shell's", () =>
         .spyOn(NodeChildProcess, "execFileSync")
         .mockReturnValue(
           [
-            "__CAVEMAN_CODE_ENV_PATH_START__",
+            "__FERRYMAN_CODE_ENV_PATH_START__",
             "/opt/homebrew/bin:/usr/bin:/home/me/.fnm/bin",
-            "__CAVEMAN_CODE_ENV_PATH_END__",
-            "__CAVEMAN_CODE_ENV___MISE_DIFF_START__",
+            "__FERRYMAN_CODE_ENV_PATH_END__",
+            "__FERRYMAN_CODE_ENV___MISE_DIFF_START__",
             "login-shell-diff",
-            "__CAVEMAN_CODE_ENV___MISE_DIFF_END__",
+            "__FERRYMAN_CODE_ENV___MISE_DIFF_END__",
           ].join("\n"),
         ),
     ),
@@ -209,7 +209,7 @@ effectIt.effect("lets the login shell lead a GUI PATH that only adds Homebrew", 
       vi
         .spyOn(NodeChildProcess, "execFileSync")
         .mockReturnValue(
-          ["__CAVEMAN_CODE_ENV_PATH_START__", "/home/me/.fnm/bin:/opt/homebrew/bin", "__CAVEMAN_CODE_ENV_PATH_END__"].join(
+          ["__FERRYMAN_CODE_ENV_PATH_START__", "/home/me/.fnm/bin:/opt/homebrew/bin", "__FERRYMAN_CODE_ENV_PATH_END__"].join(
             "\n",
           ),
         ),
@@ -238,12 +238,12 @@ effectIt.effect("keeps mise's PATH record with the login shell PATH", () =>
         .spyOn(NodeChildProcess, "execFileSync")
         .mockReturnValue(
           [
-            "__CAVEMAN_CODE_ENV_PATH_START__",
+            "__FERRYMAN_CODE_ENV_PATH_START__",
             "/home/me/.local/bin:/mise/installs/claude/latest:/mise/shims",
-            "__CAVEMAN_CODE_ENV_PATH_END__",
-            "__CAVEMAN_CODE_ENV___MISE_DIFF_START__",
+            "__FERRYMAN_CODE_ENV_PATH_END__",
+            "__FERRYMAN_CODE_ENV___MISE_DIFF_START__",
             "mise-diff",
-            "__CAVEMAN_CODE_ENV___MISE_DIFF_END__",
+            "__FERRYMAN_CODE_ENV___MISE_DIFF_END__",
           ].join("\n"),
         ),
     ),

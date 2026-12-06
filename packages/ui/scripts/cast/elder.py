@@ -1,9 +1,9 @@
 """The elder: an old shaman. A bald crown, long white hair and a white beard
 to his belly, bushy white brows, a grey wolf pelt over his shoulders and a
-tall walking staff with the green bead set in its knob. The caveman's build,
+tall walking staff with the green bead set in its knob. The ferryman's build,
 sunk a pixel lower into his shoulders."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ARM_DOWN, B_ARM_TUCK, B_CHEER, B_ROCK, B_SIT_ARM, B_SPARKS, B_WAVE, b_wave_tilt
+from cast.ferryman import B_ARM_DOWN, B_ARM_TUCK, B_CHEER, B_ROCK, B_SIT_ARM, B_SPARKS, B_WAVE, b_wave_tilt
 
 HEAD = part(2, """
 ..........OOOOO.........
@@ -113,7 +113,7 @@ OSdSSSO.
 ..OdSSSO
 ...OSSSS
 """)
-# Swung like the caveman's club: held mid-shaft, the knob strikes the rock.
+# Swung like the ferryman's club: held mid-shaft, the knob strikes the rock.
 STAFF_DIAG = part(4, """
 .OOOO....
 OwwWVO...

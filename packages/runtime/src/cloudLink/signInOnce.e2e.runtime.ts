@@ -1,6 +1,6 @@
 // Test-only: one runtime process for signInOnce.e2e.test.ts, the real runtime (session protocol, engine accounts,
 // egress scrub, a real pty) as This Mac (SIO_ROLE=mac: enrolled with SIO_BEARER when given, else not signed in to
-// Caveman) or as a Cloud computer's runtime under the credential rule (SIO_ROLE=cloud: SIO_LINK_DIR holds the
+// Ferryman) or as a Cloud computer's runtime under the credential rule (SIO_ROLE=cloud: SIO_LINK_DIR holds the
 // identity the test enrolled, SIO_WORKSPACE the checkout). A process of its own because a Mac's link state is one per
 // process, and so that HOME and PATH are the test's: HOME is a scratch folder (this Mac's real ~/.claude and ~/.codex
 // are never there to open) and the only `claude` and `codex` on PATH are the stand-ins (scripts/fake-plan-clis.mjs,
@@ -153,7 +153,7 @@ const codexTurn = async (session: string, words: string) => {
             out: stdout.trim(),
             code: error ? 1 : 0,
             home: env.CODEX_HOME,
-            stoodIn: auth.includes("caveman-stand-in"),
+            stoodIn: auth.includes("ferryman-stand-in"),
           });
         },
       );

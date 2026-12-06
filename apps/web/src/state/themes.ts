@@ -94,7 +94,7 @@ type Core = Pick<ThemePalette, "panel" | "text" | "dim" | "accent" | "red" | "or
 
 /**
  * A palette from a theme's published colours. The surfaces it doesn't name
- * come from its panel and text the way the Caveman deck builds its own: a
+ * come from its panel and text the way the Ferryman deck builds its own: a
  * shell a step darker (dark) or greyer (light), cards a step up, hairlines.
  */
 export function palette(c: Core): ThemePalette {
@@ -115,11 +115,11 @@ const ROSE_DAWN = palette({ shell: "#f2e9e1", panel: "#faf4ed", raised: "#fffaf3
 const AYU_LIGHT = palette({ shell: "#f3f4f5", panel: "#fcfcfc", text: "#5c6166", dim: "#8a9199", accent: "#fa8d3e", red: "#f07171", orange: "#fa8d3e", yellow: "#f2ae49", green: "#86b300", cyan: "#4cbf99", blue: "#399ee6", purple: "#a37acc", pink: "#ed9366" });
 
 /** The look with no theme: globals.css as written. */
-export const CAVEMAN_THEME_ID = "caveman";
+export const FERRYMAN_THEME_ID = "ferryman";
 
 /** Built-in themes, in gallery order. Colours are each theme's published palette. */
 export const BUILT_IN_THEMES: ReadonlyArray<ColorTheme> = [
-  { id: CAVEMAN_THEME_ID, name: "Caveman", family: "Caveman" },
+  { id: FERRYMAN_THEME_ID, name: "Ferryman", family: "Ferryman" },
   {
     id: "catppuccin-mocha",
     name: "Catppuccin Mocha",
@@ -256,7 +256,7 @@ export const BUILT_IN_THEMES: ReadonlyArray<ColorTheme> = [
   ...WALLPAPERS.map(wallpaperTheme),
 ];
 
-/** A built-in or one of `custom`; unknown and absent ids are the Caveman look. */
+/** A built-in or one of `custom`; unknown and absent ids are the Ferryman look. */
 export function findTheme(id: string | undefined, custom: ReadonlyArray<CustomTheme> = []): ColorTheme {
   return BUILT_IN_THEMES.find((t) => t.id === id) ?? customAsTheme(custom.find((t) => t.id === id)) ?? BUILT_IN_THEMES[0]!;
 }
@@ -382,7 +382,7 @@ export function themeTokens(raw: ThemePalette, appearance: ThemeAppearance): Rec
   return tokens;
 }
 
-/** Every custom property themeTokens sets, so switching back to Caveman can clear them. */
+/** Every custom property themeTokens sets, so switching back to Ferryman can clear them. */
 export const THEME_TOKEN_NAMES: ReadonlyArray<string> = Object.keys(themeTokens(BUILT_IN_THEMES[1]!.dark!, "dark"));
 
 /** Color-matched, readable light and dark chrome for each wallpaper. */

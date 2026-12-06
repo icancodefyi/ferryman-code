@@ -78,7 +78,7 @@ describe("who is offered a plan", () => {
     expect(offersUnlock(account(null, { offer: { ...(offer as unknown as CodeOffer), purchasable: false } }))).toBe(false);
     expect(offersUnlock(account(null, { offer: null }))).toBe(false);
     expect(offersUnlock(account(null, { role: "member" }))).toBe(false);
-    // A plan Caveman set with no Stripe subscription still holds; credits to spend only need turning on.
+    // A plan Ferryman set with no Stripe subscription still holds; credits to spend only need turning on.
     expect(offersUnlock({ ...account(null), credits: { plan: "pro" } } as unknown as AccountSummary)).toBe(false);
     expect(offersUnlock({ ...account(null), credits: { plan: "free", balance_micros: 5_000_000 } } as unknown as AccountSummary)).toBe(false);
   });

@@ -2,7 +2,7 @@ import type { Settings } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { completion, goToActions, newChatLeads, sections, stepFilter } from "./goto-actions.ts";
 
-const settings = (over: Partial<Settings> = {}) => ({ theme: "dark", text_size: "default", color_theme: "caveman", ...over }) as unknown as Settings;
+const settings = (over: Partial<Settings> = {}) => ({ theme: "dark", text_size: "default", color_theme: "ferryman", ...over }) as unknown as Settings;
 const labels = (query: string, s: Settings | null = settings(), hidden = false) => goToActions(query, s, hidden, "⌘B").map((a) => a.label);
 
 test("⌘K switches light and dark, offering only the modes you are not in", () => {

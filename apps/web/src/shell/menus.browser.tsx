@@ -47,7 +47,7 @@ const chat = (
   title,
   repo: projectId === "p-api" ? "acme/api" : "acme/web",
   repoRef: { path: `/Users/ada/code/${projectId.slice(2)}` },
-  branch: `caveman/${id}`,
+  branch: `ferryman/${id}`,
   state: "completed",
   asleep: false,
   detail: null,
@@ -62,15 +62,15 @@ const chat = (
 });
 const CLAUDE = ["claude-agent", "Claude Agent"] as const;
 const CODEX = ["codex", "Codex"] as const;
-const CAVEMAN = ["caveman", "Caveman"] as const;
+const FERRYMAN = ["ferryman", "Ferryman"] as const;
 const WORKSPACES: ReadonlyArray<WorkspaceView> = [
   chat("w1", "Fix the flaky billing webhook test", CLAUDE, "p-api", 0.2),
   chat("w2", "Rename usage to statements in the dashboard", CODEX, "p-web", 1),
-  chat("w3", "Why the deploy preview is blank on Safari", CAVEMAN, "p-web", 3),
+  chat("w3", "Why the deploy preview is blank on Safari", FERRYMAN, "p-web", 3),
   chat("w4", "Fix pagination on the invoices list", CLAUDE, "p-api", 5),
   chat("w5", "Add rate limits to the public API", CODEX, "p-api", 26),
   chat("w6", "Move the settings page to the new layout", CLAUDE, "p-web", 50),
-  chat("w7", "Draft the November release notes", CAVEMAN, "p-web", 80),
+  chat("w7", "Draft the November release notes", FERRYMAN, "p-web", 80),
 ];
 const PROJECTS = [
   {

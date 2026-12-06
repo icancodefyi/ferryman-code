@@ -1,5 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/providerInstallation.ts @ 13aa882c22.
-// Antigravity only: Caveman Code runs the user's installed CLIs and downloads no
+// Antigravity only: Ferryman Code runs the user's installed CLIs and downloads no
 // engine, except Antigravity's ACP server, which Google ships only as a managed
 // release (antigravityRelease.ts pins its URL and SHA-256). It downloads only
 // when the user asks (provider.install.start), never on its own.
@@ -79,7 +79,7 @@ export const makeProviderInstallation = Effect.fn("makeProviderInstallation")(fu
         instanceId,
         operation,
         detail:
-          "This instance uses a custom executable. Clear its binary path to manage installation in Caveman Code.",
+          "This instance uses a custom executable. Clear its binary path to manage installation in Ferryman Code.",
       });
     }
     return { driver: instance.driverKind };

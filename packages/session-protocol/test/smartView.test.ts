@@ -3,7 +3,7 @@ import type { SmartViewEntry, SmartViewItem } from "../src/protocol.ts";
 import { admit, applyAdmission, autoLoads, closeEntry, placement, safeUrl, SMART_VIEW_RULES, smartViewKey, type SidebarNow } from "../src/smartView.ts";
 
 const T0 = Date.parse("2026-11-11T10:00:00.000Z");
-const pr: SmartViewItem = { kind: "pr", project_id: "caveman-repo:abc", number: 12 };
+const pr: SmartViewItem = { kind: "pr", project_id: "ferryman-repo:abc", number: 12 };
 const page: SmartViewItem = { kind: "web", url: "http://localhost:5173/" };
 const on = (entries: ReadonlyArray<SmartViewEntry> = []) => ({ on: true, entries });
 const open = (item: SmartViewItem, at = T0, asked = false) => {
@@ -14,7 +14,7 @@ const open = (item: SmartViewItem, at = T0, asked = false) => {
 
 describe("smartViewKey", () => {
   test("one key per thing, whatever the view", () => {
-    expect(smartViewKey(pr)).toBe("pr:caveman-repo:abc#12");
+    expect(smartViewKey(pr)).toBe("pr:ferryman-repo:abc#12");
     expect(smartViewKey({ ...pr, view: "files" })).toBe(smartViewKey(pr));
     expect(smartViewKey({ kind: "chat", workspace_id: "ws-1" })).toBe("chat:ws-1");
     expect(smartViewKey({ kind: "image", workspace_id: "ws-1", path: "shot.png" })).toBe("image:ws-1:shot.png");
@@ -40,7 +40,7 @@ describe("admit", () => {
 
   test("a new item opens, with the note trimmed", () => {
     const a = admit(on(), [], { item: pr, title: "#12 Dark mode", note: "  Ready for review ", asked: false }, T0);
-    expect(a).toMatchObject({ kind: "opened", entry: { id: "pr:caveman-repo:abc#12", title: "#12 Dark mode", note: "Ready for review", seq: 1, state: "open", asked: false } });
+    expect(a).toMatchObject({ kind: "opened", entry: { id: "pr:ferryman-repo:abc#12", title: "#12 Dark mode", note: "Ready for review", seq: 1, state: "open", asked: false } });
   });
 
   test("dedupe: an open item is not opened or pulsed again unless the person asks", () => {
@@ -50,7 +50,7 @@ describe("admit", () => {
   });
 
   test("what the person closed stays closed for the cooldown, unless they ask", () => {
-    const closed = closeEntry([open(pr)], "pr:caveman-repo:abc#12", "person", T0 + 1000);
+    const closed = closeEntry([open(pr)], "pr:ferryman-repo:abc#12", "person", T0 + 1000);
     const later = T0 + 1000 + SMART_VIEW_RULES.closedCooldownMs - 1;
     expect(admit(on(closed), [], { item: pr, title: "t", asked: false }, later)).toMatchObject({ kind: "closed_recently" });
     expect(admit(on(closed), [], { item: pr, title: "t", asked: true }, later)).toMatchObject({ kind: "opened", entry: { seq: 2 } });
@@ -58,7 +58,7 @@ describe("admit", () => {
   });
 
   test("what the Chief closed itself may open again", () => {
-    const closed = closeEntry([open(pr)], "pr:caveman-repo:abc#12", "chief", T0);
+    const closed = closeEntry([open(pr)], "pr:ferryman-repo:abc#12", "chief", T0);
     expect(admit(on(closed), [], { item: pr, title: "t", asked: false }, T0 + 1)).toMatchObject({ kind: "opened" });
   });
 
@@ -92,8 +92,8 @@ describe("entries", () => {
   });
 
   test("closing twice changes nothing", () => {
-    const once = closeEntry([open(pr)], "pr:caveman-repo:abc#12", "person", T0);
-    expect(closeEntry(once, "pr:caveman-repo:abc#12", "chief", T0 + 5)).toBe(once);
+    const once = closeEntry([open(pr)], "pr:ferryman-repo:abc#12", "person", T0);
+    expect(closeEntry(once, "pr:ferryman-repo:abc#12", "chief", T0 + 5)).toBe(once);
     expect(closeEntry(once, "nope", "chief", T0)).toBe(once);
   });
 });

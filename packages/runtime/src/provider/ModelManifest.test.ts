@@ -328,30 +328,30 @@ const layerService = (input: {
     Layer.provideMerge(layerHttpClient(input.response)),
   );
 
-// Caveman Code fetches a manifest only when one is configured; the service
+// Ferryman Code fetches a manifest only when one is configured; the service
 // tests below exercise that path against a fake HTTP client.
-const previousManifestUrl = process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL;
+const previousManifestUrl = process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL;
 beforeAll(() => {
-  process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL = "https://manifest.test/model-manifest.json";
+  process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL = "https://manifest.test/model-manifest.json";
 });
 afterAll(() => {
-  if (previousManifestUrl === undefined) delete process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL;
-  else process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL = previousManifestUrl;
+  if (previousManifestUrl === undefined) delete process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL;
+  else process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL = previousManifestUrl;
 });
 
 describe("ModelManifest service", () => {
   it.live("fetches nothing when no manifest URL is configured", () => {
     let fetchCount = 0;
     return Effect.gen(function* () {
-      const configured = process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL;
-      delete process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL;
+      const configured = process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL;
+      delete process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL;
       try {
         const service = yield* ModelManifest.make;
         const forced = yield* service.forceRefresh;
         assert.strictEqual(fetchCount, 0);
         assert.deepStrictEqual(forced, ModelManifest.BUNDLED_MODEL_MANIFEST);
       } finally {
-        process.env.CAVEMAN_CODE_MODEL_MANIFEST_URL = configured;
+        process.env.FERRYMAN_CODE_MODEL_MANIFEST_URL = configured;
       }
     }).pipe(
       Effect.scoped,
@@ -605,7 +605,7 @@ it.effect("caches valid compatibility policies and keeps them after a malformed 
     compatibility: [
       {
         driver: "codex",
-        cavemanCodeRange: ">=0.0.0",
+        ferrymanCodeRange: ">=0.0.0",
         recommendedVersion: "2.0.0",
         ranges: [{ range: "=2.0.0", status: "supported" }],
       },

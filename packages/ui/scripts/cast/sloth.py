@@ -8,7 +8,7 @@ then gives a big slow yawn; it rakes the rock with its claws, holds a claw
 to its chin to think and throws both arms up when done. No skin letters,
 so a skin tone never touches it."""
 from pixelgrid import at, dots, fx, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'f': 'sand', 'F': 'sand-shade', 'v': 'fur', 'c': 'bone', 'M': 'fur', 'g': 'teal', 'p': 'pink', 'u': 'hair-hi'}
 LID = 'M'

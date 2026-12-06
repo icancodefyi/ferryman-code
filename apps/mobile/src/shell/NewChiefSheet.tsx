@@ -25,7 +25,7 @@ import { closeSheet } from "./ui";
 
 /** The cast a Chief can be: the people, then the two big animals. */
 const CAST: readonly { id: CastCharacter; name: string }[] = [
-  { id: "caveman", name: "Caveman" },
+  { id: "ferryman", name: "Ferryman" },
   { id: "cavewoman", name: "Cavewoman" },
   { id: "elder", name: "Elder" },
   { id: "kid", name: "Kid" },

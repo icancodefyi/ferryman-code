@@ -4,7 +4,7 @@
 // count: spend lives in Settings -> Spend, never inside a session.
 
 import type { AccessMode, SessionEvent, ToolThread, TurnFile, TurnFilesTotal } from "@ferryman/session-protocol";
-import { resolveCavemanMcpToolDefinition, type CavemanMcpToolDefinition } from "@ferryman/shared/cavemanMcpToolPresentation";
+import { resolveFerrymanMcpToolDefinition, type FerrymanMcpToolDefinition } from "@ferryman/shared/ferrymanMcpToolPresentation";
 import { compactDynamicToolOutput } from "@ferryman/shared/toolOutput";
 import { answerText, type SessionMode } from "./grill.ts";
 import { isImageGeneration } from "./image-generation.ts";
@@ -28,7 +28,7 @@ export interface FileChangeView {
 
 const OUTPUT_CAP = 64 * 1024;
 /** An agent file in the chat's copy of the repo, repo-relative. */
-const AGENT_FILE = /^\.caveman\/agents\/[^/]+\.md$/;
+const AGENT_FILE = /^\.ferryman\/agents\/[^/]+\.md$/;
 
 
 
@@ -51,10 +51,10 @@ export class SessionModel {
    * row without walking the whole transcript. */
   private where = new Map<string, Item[]>();
   /**
-   * The runtime's own tools (delegate_task, thread_send, …) by item: said in words, never as `mcp__caveman-code__…`,
+   * The runtime's own tools (delegate_task, thread_send, …) by item: said in words, never as `mcp__ferryman-code__…`,
    * with the threads their tool.started named.
    */
-  private ownTools = new Map<string, { readonly def: CavemanMcpToolDefinition; readonly threads: ReadonlyArray<ToolThread> | undefined }>();
+  private ownTools = new Map<string, { readonly def: FerrymanMcpToolDefinition; readonly threads: ReadonlyArray<ToolThread> | undefined }>();
   /** A delegated agent's card by the task id its delegate_task call returned (subagent.started `task_id`). */
   private delegated = new Map<string, string>();
   /** A settled delegate_task row by the task id it returned, until its agent's card takes its place. */
@@ -244,7 +244,7 @@ export class SessionModel {
         // in plain words (the subject's code face is for paths and commands). An action tool (preview_act,
         // queue, …) reads as the action its input names; the names before the merge still read the same.
         // The desktop tool reads as what it did in which app ("Clicked in Safari"), never as a runtime tool's label.
-        const def = isDesktopTool(p.name) ? null : resolveCavemanMcpToolDefinition(p.name, p.input);
+        const def = isDesktopTool(p.name) ? null : resolveFerrymanMcpToolDefinition(p.name, p.input);
         if (def) this.ownTools.set(id, { def, threads: p.threads });
         const own = def ? ownRow(def, 1, p.input, p.threads) : null;
         const line = own ? { verb: own.verb, subject: "" } : lineOf(parts, false);
@@ -524,10 +524,10 @@ export class SessionModel {
         const p = event.payload;
         if (p.rate_limit?.limited) {
           const until = resetTime(p.rate_limit.resets_at);
-          // The Caveman engine's limits are the person's Caveman plan and credits: it says which, and leads to them.
+          // The Ferryman engine's limits are the person's Ferryman plan and credits: it says which, and leads to them.
           const words = p.message?.replace(/\s+/g, " ").trim().slice(0, 300);
           const text = words ? `${words}${until ? ` Resets ${until}.` : ""}` : `Rate limited${until ? ` until ${until}` : ""}.`;
-          this.push(this.root, { kind: "notice", id, tone: "warning", text, ...(p.engine === "caveman" ? { action: "account" as const } : {}) });
+          this.push(this.root, { kind: "notice", id, tone: "warning", text, ...(p.engine === "ferryman" ? { action: "account" as const } : {}) });
         } else if (p.message) {
           this.push(this.root, { kind: "notice", id, tone: "info", text: p.message });
         }
@@ -706,7 +706,7 @@ export class SessionModel {
   }
 
   /**
-   * A send queued in Caveman Cloud for a computer this device could not reach (state/sync/hub.ts): shown as the person's
+   * A send queued in Ferryman Cloud for a computer this device could not reach (state/sync/hub.ts): shown as the person's
    * message, dimmed, with `status` under it (null: no longer queued). Its message.done replaces it like any echo, so
    * it never shows twice. Nothing for an id the transcript already holds as the runtime's.
    */
@@ -883,14 +883,14 @@ export class SessionModel {
  * scheduled tasks"). `phase` picks the verb: 0 a call that did not go through, 1 running, 2 done. Its one part is
  * its done line (or what it tried, for one that did not go through), which a run's summary says.
  */
-function ownRow(def: CavemanMcpToolDefinition, phase: 0 | 1 | 2, input: unknown, named: ReadonlyArray<ToolThread> | undefined) {
+function ownRow(def: FerrymanMcpToolDefinition, phase: 0 | 1 | 2, input: unknown, named: ReadonlyArray<ToolThread> | undefined) {
   const threads = def.named ? threadNotes(def, input, named) : [];
   const titles = threads.flatMap((n) => (n.thread ? [n.thread.title] : []));
   const say = (at: 0 | 1 | 2) => (def.named && titles.length > 0 ? `${def.named[at]} ${titleList(titles)}` : `${def.labels[at]} ${def.labels[3]}`);
   const icon: ToolItem["icon"] = def.named ? "agent" : def.icon === "browser" ? "browser" : "mcp";
   // A call that did not go through says so in the summary too: "tried to send to Fix checkout", never "sent".
   const action = say(0);
-  const parts: ToolPart[] = [{ action: "caveman", subject: phase === 0 ? `Tried to ${action.charAt(0).toLowerCase()}${action.slice(1)}` : say(2) }];
+  const parts: ToolPart[] = [{ action: "ferryman", subject: phase === 0 ? `Tried to ${action.charAt(0).toLowerCase()}${action.slice(1)}` : say(2) }];
   return { verb: say(phase), parts, icon, ...(threads.length > 0 ? { threads } : {}) };
 }
 
@@ -902,7 +902,7 @@ const titleList = (titles: ReadonlyArray<string>): string => (titles.length > 2 
  * their own first prompts, in the order it asked for them; else its one thread (the runtime's name for it, or a new
  * thread's or a delegated task's title from its input) with its message or task.
  */
-function threadNotes(def: CavemanMcpToolDefinition, input: unknown, named: ReadonlyArray<ToolThread> | undefined): ThreadNote[] {
+function threadNotes(def: FerrymanMcpToolDefinition, input: unknown, named: ReadonlyArray<ToolThread> | undefined): ThreadNote[] {
   const i = input !== null && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const text = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
   if (Array.isArray(i.threads)) {
@@ -934,7 +934,7 @@ function toolParts(id: string, p: { readonly name: string; readonly title: strin
   if (isDesktopTool(p.name)) return { parts: [readDesktop(p.input)], command: null };
   const subject = toolSubject(p.name, p.title, p.input);
   if (p.name === "view_image") return { parts: [{ action: "image_view", subject }], command: null };
-  // The Caveman engine's bash on a command it left running: its subject is that command.
+  // The Ferryman engine's bash on a command it left running: its subject is that command.
   const bash = p.name === "bash" && typeof input.action === "string" ? `bash:${input.action}` : "";
   if (isAction(bash)) return { parts: [{ action: bash, subject }], command: subject || null };
   if (p.kind === "command") {

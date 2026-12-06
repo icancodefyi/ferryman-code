@@ -8,7 +8,7 @@ describe("forSpeech", () => {
   it("says markdown as plain words", () => {
     expect(forSpeech("Merged **#491**. CI was `green`.")).toBe("Merged number 491. CI was green.");
     expect(forSpeech("See [the runs page](https://example.com/runs) → done")).toBe("See the runs page to done.");
-    expect(forSpeech("Read https://github.com/caveman/app/pull/12 first")).toBe("Read github.com first.");
+    expect(forSpeech("Read https://github.com/ferryman/app/pull/12 first")).toBe("Read github.com first.");
     expect(forSpeech("_quietly_ and __loudly__")).toBe("quietly and loudly.");
   });
 

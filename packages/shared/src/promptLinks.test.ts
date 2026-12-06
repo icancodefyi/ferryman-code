@@ -111,8 +111,8 @@ describe("link round trips", () => {
   });
 
   it("maps app scheme and hosted links to in-app paths, and nothing else", () => {
-    expect(promptLinkAppPath("caveman-code://new?prompt=hi")).toBe("/new?prompt=hi");
-    expect(promptLinkAppPath("caveman-code-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
+    expect(promptLinkAppPath("ferryman-code://new?prompt=hi")).toBe("/new?prompt=hi");
+    expect(promptLinkAppPath("ferryman-code-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
     expect(promptLinkAppPath(`${HOSTED}/env-1/thread-1?prompt=go`, HOSTED)).toBe(
       "/env-1/thread-1?prompt=go",
     );
@@ -120,13 +120,13 @@ describe("link round trips", () => {
     expect(promptLinkAppPath("https://evil.test/new?prompt=hi", HOSTED)).toBeNull();
     // No hosted app is configured by default, so no https link maps.
     expect(promptLinkAppPath(`${HOSTED}/new?prompt=hi`)).toBeNull();
-    expect(promptLinkAppPath("caveman-code://app/index.html")).toBeNull();
+    expect(promptLinkAppPath("ferryman-code://app/index.html")).toBeNull();
   });
 
   it("hands an in-app path to the installed app", () => {
-    expect(promptLinkDeepLink("/new?prompt=hi")).toBe("caveman-code://new?prompt=hi");
+    expect(promptLinkDeepLink("/new?prompt=hi")).toBe("ferryman-code://new?prompt=hi");
     expect(promptLinkDeepLink("/env-1/thread-1?prompt=hi")).toBe(
-      "caveman-code://threads/env-1/thread-1?prompt=hi",
+      "ferryman-code://threads/env-1/thread-1?prompt=hi",
     );
   });
 });

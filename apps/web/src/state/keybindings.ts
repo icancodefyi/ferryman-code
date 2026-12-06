@@ -144,6 +144,6 @@ export function KeybindingsSync(): null {
   }, [client, connection]);
   // A side-panel browser page keeps its keys except these, which come back here (apps/desktop src/guestKeys.ts).
   const keys = useKeybindings();
-  useEffect(() => window.cavemanDesktop?.setGuestShortcuts?.([...guestChords(keys), ...TAB_DIGITS]), [keys]);
+  useEffect(() => window.ferrymanDesktop?.setGuestShortcuts?.([...guestChords(keys), ...TAB_DIGITS]), [keys]);
   return null;
 }

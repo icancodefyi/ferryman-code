@@ -1,7 +1,7 @@
 // Test-only: what the real-stack move tests share (moves.e2e.test.ts, lidCycle.e2e.test.ts, and through macs.e2e.kit.ts
-// the tests of a person's several Macs: the Cloud, its SQL and the person's sign-in). A REAL local Caveman
-// Cloud (control-api on Postgres, SeaweedFS for the journal segments) named by CAVEMAN_E2E_CLOUD_URL, SQL on its
-// database through CAVEMAN_E2E_PSQL, and real runtime processes (moves.e2e.runtime.ts) as This Mac or as a Cloud
+// the tests of a person's several Macs: the Cloud, its SQL and the person's sign-in). A REAL local Ferryman
+// Cloud (control-api on Postgres, SeaweedFS for the journal segments) named by FERRYMAN_E2E_CLOUD_URL, SQL on its
+// database through FERRYMAN_E2E_PSQL, and real runtime processes (moves.e2e.runtime.ts) as This Mac or as a Cloud
 // computer's runtime, enrolled the way the computers service does it. This Mac reaches Cloud through a proxy, so a
 // test can cut its network, and "sleeps" by SIGSTOP. Each test file calls stopAll after its tests.
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
@@ -18,10 +18,10 @@ import { expect } from "vitest";
 
 import { tempRoot, until } from "../session-protocol/testHarness.ts";
 
-export const CLOUD = process.env.CAVEMAN_E2E_CLOUD_URL;
-export const PSQL = process.env.CAVEMAN_E2E_PSQL;
+export const CLOUD = process.env.FERRYMAN_E2E_CLOUD_URL;
+export const PSQL = process.env.FERRYMAN_E2E_PSQL;
 /** The real-stack tests run only against a stack named this way. */
-export const REAL_STACK = Boolean(process.env.CAVEMAN_E2E_MOVES && CLOUD && PSQL);
+export const REAL_STACK = Boolean(process.env.FERRYMAN_E2E_MOVES && CLOUD && PSQL);
 const RUNTIME = fileURLToPath(new URL("./moves.e2e.runtime.ts", import.meta.url));
 export const MODEL = "anthropic/claude-haiku-4-5";
 
@@ -47,7 +47,7 @@ export async function person() {
   const response = await fetch(`${CLOUD}/api/v1/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email: process.env.CAVEMAN_E2E_EMAIL, password: process.env.CAVEMAN_E2E_PASSWORD }),
+    body: JSON.stringify({ email: process.env.FERRYMAN_E2E_EMAIL, password: process.env.FERRYMAN_E2E_PASSWORD }),
   });
   expect(response.status).toBe(200);
   return (await response.json()) as { access_token: string; user: { id: string; organization_id: string } };
@@ -67,7 +67,7 @@ export function retireLabComputers(me: Person) {
 /** Lab SQL runs only against a Cloud on this machine. */
 const LOCAL_CLOUD = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(CLOUD ?? "");
 /**
- * And only where CAVEMAN_E2E_PSQL reaches a database on this machine: over a Unix socket (docker exec), loopback, or
+ * And only where FERRYMAN_E2E_PSQL reaches a database on this machine: over a Unix socket (docker exec), loopback, or
  * Docker's bridge, never a host elsewhere (a port forwarded to a shared Cloud passes the URL check, not this one).
  */
 let labDatabaseSaid: boolean | undefined;
@@ -76,12 +76,12 @@ const labDatabase = () => (labDatabaseSaid ??= /^(socket$|127\.|::1$|172\.(1[6-9
 /**
  * Lab funding before a file's cases: a fresh local stack's organization has no plan and no credits, and Cloud makes no
  * Cloud computer for it. A Max plan (no Stripe subscription) and one promo grant of 100,000,000 micros, made once per
- * organization (its source ref), both lab-only. Only when asked (CAVEMAN_E2E_LAB_FUNDING=1), on a Cloud and a database
+ * organization (its source ref), both lab-only. Only when asked (FERRYMAN_E2E_LAB_FUNDING=1), on a Cloud and a database
  * on this machine.
  */
 export function labFunding(me: Person) {
-  if (process.env.CAVEMAN_E2E_LAB_FUNDING !== "1") return;
-  if (!LOCAL_CLOUD || !labDatabase()) throw new Error("CAVEMAN_E2E_LAB_FUNDING funds only a lab stack: a Cloud and a database on this machine");
+  if (process.env.FERRYMAN_E2E_LAB_FUNDING !== "1") return;
+  if (!LOCAL_CLOUD || !labDatabase()) throw new Error("FERRYMAN_E2E_LAB_FUNDING funds only a lab stack: a Cloud and a database on this machine");
   const org = me.user.organization_id;
   if (!/^[0-9a-f-]{36}$/.test(org)) throw new Error(`not an organization id: ${org}`);
   sql(`INSERT INTO broker_accounts (organization_id, plan, status) VALUES ('${org}', 'max', 'active')
@@ -161,7 +161,7 @@ export async function runtime(role: "mac" | "cloud", env: Record<string, string>
   const notes: Array<{ method: string; params: any }> = [];
   const client = connect(info.url, info.token);
   client.on("session.moved", (params) => notes.push({ method: "session.moved", params }));
-  await client.call("engine.account.add", { request_id: `key-${role}`, engine: "caveman", provider: "anthropic", key: `sk-ant-moves-${role}-0123456789abcdef` });
+  await client.call("engine.account.add", { request_id: `key-${role}`, engine: "ferryman", provider: "anthropic", key: `sk-ant-moves-${role}-0123456789abcdef` });
   return { child, client, notes, log: `${outFile}.log`, ...info };
 }
 export type Runtime = Awaited<ReturnType<typeof runtime>>;
@@ -179,7 +179,7 @@ export async function cloudComputer(me: Person, computer: string, workspaceRoot:
   const linkDir = tempRoot("moves-link-");
   fs.writeFileSync(path.join(linkDir, "runtime.json"), JSON.stringify({ cloud_url: CLOUD, runtime_id: runtimeId, organization_id: me.user.organization_id, computer_id: computer, user_id: me.user.id }));
   fs.writeFileSync(path.join(linkDir, "runtime.key"), privateKey.export({ format: "pem", type: "pkcs8" }), { mode: 0o600 });
-  return { ...(await runtime("cloud", { ...env, CAVEMAN_CLOUD_LINK_DIR: linkDir, CAVEMAN_WORKSPACE_ROOT: workspaceRoot })), linkDir, runtimeId, computerId: computer };
+  return { ...(await runtime("cloud", { ...env, FERRYMAN_CLOUD_LINK_DIR: linkDir, FERRYMAN_WORKSPACE_ROOT: workspaceRoot })), linkDir, runtimeId, computerId: computer };
 }
 
 /** Every event of the session on `rt`, from the start, and the session as `rt` has it. */

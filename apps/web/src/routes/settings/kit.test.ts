@@ -41,7 +41,7 @@ const controls = [
 ];
 // What the list pages draw (sections.ts, `wide`: Plan, Models & keys, Computers, Environments). Their rows are 44px
 // on hairlines, so the small button is theirs; nowhere else in Settings.
-const LIST_PAGES = new Set(["Plan.tsx", "ModelsAndKeys.tsx", "CavemanProviders.tsx", "WebSearchKeys.tsx", "Connections.tsx", "EngineAccounts.tsx", "Computers.tsx", "Environments.tsx"]);
+const LIST_PAGES = new Set(["Plan.tsx", "ModelsAndKeys.tsx", "FerrymanProviders.tsx", "WebSearchKeys.tsx", "Connections.tsx", "EngineAccounts.tsx", "Computers.tsx", "Environments.tsx"]);
 const SMALL_BUTTON = /<Button\b[^>]*\bsize="sm"/;
 
 describe("settings controls are one size", () => {

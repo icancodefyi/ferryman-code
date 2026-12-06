@@ -86,13 +86,13 @@ export class ProjectNotEmptyError extends Schema.TaggedError<ProjectNotEmptyErro
   }
 }
 
-/** Ours: Caveman Code's Session Protocol owns the project; T3 surfaces may not create, change or delete it. */
+/** Ours: Ferryman Code's Session Protocol owns the project; T3 surfaces may not create, change or delete it. */
 export class ProjectOwnedBySessionsError extends Schema.TaggedError<ProjectOwnedBySessionsError>()(
   "ProjectOwnedBySessionsError",
   { projectId: ProjectId },
 ) {
   override get message(): string {
-    return `Project ${this.projectId} belongs to Caveman Code sessions; change it from Caveman Code.`;
+    return `Project ${this.projectId} belongs to Ferryman Code sessions; change it from Ferryman Code.`;
   }
 }
 
@@ -386,7 +386,7 @@ export const make = Effect.gen(function* () {
 
   const update: ProjectService["Service"]["update"] = Effect.fn("ProjectService.update")(
     function* (input) {
-      // Ours: the Session Protocol owns a Caveman Code project's name and folder.
+      // Ours: the Session Protocol owns a Ferryman Code project's name and folder.
       if (isSessionProtocolProject(input.projectId)) {
         return yield* new ProjectOwnedBySessionsError({ projectId: input.projectId });
       }
@@ -539,7 +539,7 @@ export const make = Effect.gen(function* () {
   const deleteProject: ProjectService["Service"]["delete"] = Effect.fn("ProjectService.delete")(
     function* (input) {
       const { projectId } = input;
-      // Ours: its threads are Caveman Code workspaces; a cascade here would delete them.
+      // Ours: its threads are Ferryman Code workspaces; a cascade here would delete them.
       if (isSessionProtocolProject(projectId)) {
         return yield* new ProjectOwnedBySessionsError({ projectId });
       }

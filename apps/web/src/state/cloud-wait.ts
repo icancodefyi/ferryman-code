@@ -74,7 +74,7 @@ export interface CloudWaitDeps {
   readonly everyMs?: number;
 }
 
-const SINCE_KEY = "caveman.cloud.wait";
+const SINCE_KEY = "ferryman.cloud.wait";
 
 export class CloudWait {
   private view: CloudWaitView = IDLE;

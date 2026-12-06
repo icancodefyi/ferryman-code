@@ -37,7 +37,7 @@ export const McpRemoteServer = Schema.Struct({
   type: Schema.Literals(["http", "sse"]),
   url: Schema.String,
   headers: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
-  /** Ours: `oauth` signs in through the runtime's hub (DCR + PKCE, or a Caveman Cloud lease); `github` takes the GitHub login. */
+  /** Ours: `oauth` signs in through the runtime's hub (DCR + PKCE, or a Ferryman Cloud lease); `github` takes the GitHub login. */
   auth: Schema.optionalKey(Schema.Literals(["oauth", "github"])),
   /** Ours: why Connect is off for it (no registered client for the service yet). */
   unavailable: Schema.optionalKey(Schema.String),
@@ -45,11 +45,11 @@ export const McpRemoteServer = Schema.Struct({
 export const McpServerConfig = Schema.Union([McpRemoteServer, McpStdioServer]);
 
 /**
- * `caveman.json` beside a plugin's standard files: what only Caveman reads,
+ * `ferryman.json` beside a plugin's standard files: what only Ferryman reads,
  * kept out of `.mcp.json` so the plugin stays a valid Claude Code and Codex
  * plugin. Per remote MCP server: how it signs in, why Connect is off, a note.
  */
-export const CavemanSidecar = Schema.Struct({
+export const FerrymanSidecar = Schema.Struct({
   mcpServers: Schema.optionalKey(
     Schema.Record(
       Schema.String,

@@ -72,7 +72,7 @@ const keeps = { kind: "keeps-stopping" as const, detail: "PlatformError: BadReso
 const refused = {
   kind: "refused-data" as const,
   detail:
-    "This database was last used by Relay 0.4.3-nightly.20261109.12 (migration 74); this runtime is 0.4.2 (migration 72).",
+    "This database was last used by Ferryman 0.4.3-nightly.20261109.12 (migration 74); this runtime is 0.4.2 (migration 72).",
 };
 
 describe("the startup recovery offer", () => {
@@ -101,16 +101,16 @@ describe("the startup recovery offer", () => {
 
   it("links the channel's newest installer, or one version's", () => {
     expect(downloadUrl("stable", "darwin", "arm64")).toBe(
-      "https://download.caveman.so/code/mac/Caveman-Code-arm64.dmg",
+      "https://download.caveman.so/code/mac/Ferryman-Code-arm64.dmg",
     );
     expect(downloadUrl("nightly", "darwin", "x64")).toBe(
-      "https://download.caveman.so/code/nightly/mac/Caveman-Code-x64.dmg",
+      "https://download.caveman.so/code/nightly/mac/Ferryman-Code-x64.dmg",
     );
     expect(downloadUrl("stable", "darwin", "arm64", "0.4.1")).toBe(
-      "https://download.caveman.so/code/mac/Caveman-Code-0.4.1-arm64.dmg",
+      "https://download.caveman.so/code/mac/Ferryman-Code-0.4.1-arm64.dmg",
     );
     expect(downloadUrl("stable", "win32", "x64", "0.4.1")).toBe(
-      "https://download.caveman.so/code/win/Caveman-Code-Setup-0.4.1-x64.exe",
+      "https://download.caveman.so/code/win/Ferryman-Code-Setup-0.4.1-x64.exe",
     );
   });
 
@@ -162,7 +162,7 @@ describe("the startup recovery offer", () => {
 
 describe("the startup recovery window", () => {
   const make = (lastStarted?: string) => {
-    const dataDir = mkdtempSync(join(tmpdir(), "caveman-recovery-"));
+    const dataDir = mkdtempSync(join(tmpdir(), "ferryman-recovery-"));
     if (lastStarted) writeFileSync(join(dataDir, LAST_STARTED_FILE), `${lastStarted}\n`);
     let state = current;
     const listeners: Array<(s: typeof state) => void> = [];
@@ -228,7 +228,7 @@ describe("the startup recovery window", () => {
     recovery.show(keeps);
     click("download");
     expect(fake.shell.openExternal).toHaveBeenLastCalledWith(
-      "https://download.caveman.so/code/nightly/mac/Caveman-Code-arm64.dmg",
+      "https://download.caveman.so/code/nightly/mac/Ferryman-Code-arm64.dmg",
     );
   });
 
@@ -237,7 +237,7 @@ describe("the startup recovery window", () => {
     recovery.show(keeps);
     click("download");
     expect(fake.shell.openExternal).toHaveBeenLastCalledWith(
-      "https://download.caveman.so/code/mac/Caveman-Code-0.4.3-arm64.dmg",
+      "https://download.caveman.so/code/mac/Ferryman-Code-0.4.3-arm64.dmg",
     );
     click("logs");
     expect(fake.shell.openPath).toHaveBeenCalledWith("/tmp/logs");

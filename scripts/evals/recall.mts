@@ -1,6 +1,6 @@
-// Relay eval: does a far-back fact survive a switch? Plants a fact as the second message, buries it under about 30,000
+// Ferryman eval: does a far-back fact survive a switch? Plants a fact as the second message, buries it under about 30,000
 // characters of filler, switches Claude -> OpenCode -> Claude and asks for it. Runs in a scratch chat that it archives.
-// Needs a running Relay runtime: RT=ws://127.0.0.1:<port>/session/v1 TOK=<session-protocol token>. Spends a little quota.
+// Needs a running Ferryman runtime: RT=ws://127.0.0.1:<port>/session/v1 TOK=<session-protocol token>. Spends a little quota.
 import { connect } from "../../packages/session-protocol/src/client.ts";
 import { execSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";

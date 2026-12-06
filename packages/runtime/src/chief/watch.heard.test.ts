@@ -66,7 +66,7 @@ const harness = Effect.gen(function* () {
         session_id: session,
         turn_id: turn,
         type: "turn.started",
-        payload: { engine: "caveman" },
+        payload: { engine: "ferryman" },
       } as never);
       yield* append({
         session_id: session,
@@ -91,7 +91,7 @@ const harness = Effect.gen(function* () {
         session_id: CHIEF_SESSION,
         turn_id: `ct${cursor}`,
         type: "turn.started",
-        payload: { engine: "caveman" },
+        payload: { engine: "ferryman" },
       } as never),
     );
     yield* PubSub.publish(
@@ -267,7 +267,7 @@ describe("the watcher wakes the Chief once per update", () => {
               session_id: "s1",
               turn_id: "t2",
               type: "turn.started",
-              payload: { engine: "caveman" },
+              payload: { engine: "ferryman" },
             } as never),
           );
           yield* h.finish("s1", "t2", "Status: review\nCheck: second");
@@ -315,7 +315,7 @@ describe("the watcher wakes the Chief once per update", () => {
               session_id: "s1",
               turn_id: "t2",
               type: "turn.started",
-              payload: { engine: "caveman" },
+              payload: { engine: "ferryman" },
             } as never),
           );
           yield* h.finish("s1", "t2", REPORT);

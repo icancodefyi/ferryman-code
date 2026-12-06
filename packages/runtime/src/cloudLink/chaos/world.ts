@@ -172,7 +172,7 @@ export async function relayFront(cloud: TestCloud, trace: Trace) {
   const server = http.createServer();
   const wss = new WebSocketServer({
     server,
-    handleProtocols: (protocols) => (protocols.has("caveman.session.v1") ? "caveman.session.v1" : false),
+    handleProtocols: (protocols) => (protocols.has("ferryman.session.v1") ? "ferryman.session.v1" : false),
     // A runtime Cloud revoked (a Cloud computer's identity from before its last stop, CONTRACT §5.3) is refused before
     // the socket opens, as Cloud's relay refuses it: a client reads that as 1006, and cannot read why.
     verifyClient: (info, done) => {
@@ -345,7 +345,7 @@ export class RuntimeProc {
     await until(() => fs.existsSync(this.out) || child.exitCode !== null || child.signalCode !== null, 240_000);
     if (!fs.existsSync(this.out)) throw new Error(`the ${this.name} runtime exited: ${fs.readFileSync(this.logFile, "utf8").slice(-3000)}`);
     this.info = JSON.parse(fs.readFileSync(this.out, "utf8")) as RuntimeInfo;
-    const identity = readIdentity(this.role === "mac" ? linkDirOf(this.info.stateDir) : this.env.CAVEMAN_CLOUD_LINK_DIR!);
+    const identity = readIdentity(this.role === "mac" ? linkDirOf(this.info.stateDir) : this.env.FERRYMAN_CLOUD_LINK_DIR!);
     if (identity) {
       this.runtimeId = identity.runtimeId;
       this.computerId = identity.computerId;
@@ -403,9 +403,9 @@ export class RuntimeProc {
     this.trace.note(`${this.name}: awake (SIGCONT)`);
   }
 
-  /** A Cloud computer's checkout (CAVEMAN_WORKSPACE_ROOT). */
+  /** A Cloud computer's checkout (FERRYMAN_WORKSPACE_ROOT). */
   get checkout(): string | undefined {
-    return this.env.CAVEMAN_WORKSPACE_ROOT;
+    return this.env.FERRYMAN_WORKSPACE_ROOT;
   }
 
   /** What a Cloud computer's volume holds: the runtime's state and the checkout. Its link identity is Cloud's, written again at every boot. */
@@ -976,7 +976,7 @@ export class World {
     const checkout = path.join(root, name, "workspace");
     this.snapshotCheckout(checkout);
     // A computer of 8 vCPUs and 11 GiB: five chats (capacity.ts), four beside the first.
-    const env = { CAVEMAN_CLOUD_LINK_DIR: linkDir, CAVEMAN_WORKSPACE_ROOT: checkout, CAVEMAN_COMPUTER_CPUS: "8", CAVEMAN_COMPUTER_MEMORY_GIB: "11", ...(this.toolsSocket === undefined ? {} : { CAVEMAN_RUNTIME_TOOLS_ADDRESS: this.toolsSocket }) };
+    const env = { FERRYMAN_CLOUD_LINK_DIR: linkDir, FERRYMAN_WORKSPACE_ROOT: checkout, FERRYMAN_COMPUTER_CPUS: "8", FERRYMAN_COMPUTER_MEMORY_GIB: "11", ...(this.toolsSocket === undefined ? {} : { FERRYMAN_RUNTIME_TOOLS_ADDRESS: this.toolsSocket }) };
     const proc = new RuntimeProc(name, "cloud", path.join(root, name, "state"), env, desktop, admin, this.trace);
     proc.runtimeId = runtimeId;
     proc.computerId = computerId;

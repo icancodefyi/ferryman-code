@@ -1,9 +1,9 @@
 /**
  * Companions people make (Settings > Appearance > Companion > Create): a
  * chat draws a head from an image and saves it to the companions folder
- * (`~/.caveman/companions/<id>.json`); this module reads such a file and
- * plays the head on the caveman's build in every pose, from the plan
- * packages/ui/scripts/caveman-avatar.py writes (companionKit.ts), so a made
+ * (`~/.ferryman/companions/<id>.json`); this module reads such a file and
+ * plays the head on the ferryman's build in every pose, from the plan
+ * packages/ui/scripts/ferryman-avatar.py writes (companionKit.ts), so a made
  * companion moves and is coloured exactly like the cast. The runtime only
  * lists the folder and keeps its README (companionGuide) current; the client
  * reads, checks and draws each file here.
@@ -12,7 +12,7 @@
  * per identity token with frames side by side, plus the shut-eye pixels
  * (`blink`) on idle and look.
  */
-import { KIT_CAVEMAN, KIT_GAZE, KIT_LETTERS, KIT_PLAN, KIT_TOKENS } from "./companionKit.ts";
+import { KIT_FERRYMAN, KIT_GAZE, KIT_LETTERS, KIT_PLAN, KIT_TOKENS } from "./companionKit.ts";
 
 const SIZE = 24;
 
@@ -92,7 +92,7 @@ function frames(c: CompanionFile): Record<string, Grid[]> {
 }
 
 /**
- * Nine stills of the eyes on the pointer (caveman-avatar.py `look`): an eye is
+ * Nine stills of the eyes on the pointer (ferryman-avatar.py `look`): an eye is
  * its `e` pixels plus a dark pixel tucked under one; it moves only onto the
  * face's own colour, as far as it can toward each direction, else stays put.
  */
@@ -213,7 +213,7 @@ export function readCompanion(id: string, text: string): { readonly companion: M
   for (const [pose, strip] of Object.entries(all)) {
     for (const [i, g] of strip.entries()) {
       const beads = g.flat().filter((ch) => ch === "G").length;
-      if (beads !== 1) return problem(`${pose} frame ${i} shows ${beads} green beads (G); a companion wears exactly one, where no arm or club covers it (near the chin's middle, like the caveman's)`);
+      if (beads !== 1) return problem(`${pose} frame ${i} shows ${beads} green beads (G); a companion wears exactly one, where no arm or club covers it (near the chin's middle, like the ferryman's)`);
     }
   }
   if (!all.idle!.every((g) => g.flat().includes("e"))) return problem("the head needs eyes drawn with e, so it can blink and follow the pointer");
@@ -222,12 +222,12 @@ export function readCompanion(id: string, text: string): { readonly companion: M
 
 /** The companions folder's README: what a chat reads to make a companion from an image. */
 export function companionGuide(folder: string): string {
-  const example = { name: "Caveman", line: "The original. Bonks the rock until it works.", head: KIT_CAVEMAN.head, faces: KIT_CAVEMAN.faces };
+  const example = { name: "Ferryman", line: "The original. Bonks the rock until it works.", head: KIT_FERRYMAN.head, faces: KIT_FERRYMAN.faces };
   const tokens = PAINTABLE.map((t) => `${t} ${KIT_TOKENS[t]}`).join(", ");
   return `# Companions
 
-Each \`<id>.json\` here is a companion: a pixel figure the Caveman Code app shows
-in Settings > Appearance > Companion, in every state, next to the caveman, the
+Each \`<id>.json\` here is a companion: a pixel figure the Ferryman Code app shows
+in Settings > Appearance > Companion, in every state, next to the ferryman, the
 cavewoman, the elder, the cave kid and the animals (the mammoth, the dino and
 the rest of the herd). This file is rewritten by the app.
 
@@ -235,11 +235,11 @@ the rest of the herd). This file is rewritten by the app.
 
 Draw the subject of the image as a **head** in the cast's exact style and save
 it as \`${folder}/<id>.json\` (id: lowercase letters, digits and dashes). You
-draw the head and its faces only: the app puts it on the caveman's build (his
+draw the head and its faces only: the app puts it on the ferryman's build (his
 torso, leopard tunic, arms, legs and club) and plays every state from it:
 idle with a blink, working (club on the rock), thinking, done, sleeping, error,
 wave, and eyes that follow the pointer. Whatever the image is (a person, a pet,
-an object, a logo), it becomes a caveman-style companion, not a new style.
+an object, a logo), it becomes a ferryman-style companion, not a new style.
 
 The style:
 - A 24x24 canvas, one letter per pixel, \`.\` transparent. Squat: the head and
@@ -266,7 +266,7 @@ The style:
 
 ## The file
 
-The caveman's own head, as the worked example:
+The ferryman's own head, as the worked example:
 
 \`\`\`json
 ${JSON.stringify(example, null, 1).replace(/\[\n\s+(-?\d+|"[^"]*"),\n\s+(-?\d+),\n\s+("[^"]*")\n\s+\]/g, "[$1, $2, $3]")}

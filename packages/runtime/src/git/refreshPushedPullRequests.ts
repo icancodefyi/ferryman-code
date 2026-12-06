@@ -28,7 +28,7 @@ export const refreshPushedPullRequests = Effect.fn("refreshPushedPullRequests")(
     }
     const projects = yield* (yield* ProjectStore.ProjectStoreV2).listShells();
     yield* Effect.forEach(
- // Ours: Caveman Code's projects are not upstream to refresh.
+ // Ours: Ferryman Code's projects are not upstream to refresh.
       projects.filter(
         (project) => project.workspaceRoot === input.cwd && !isSessionProtocolProject(project.id),
       ),

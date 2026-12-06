@@ -62,7 +62,7 @@ test("web searches, apps and pictures say their own kind, never a command", () =
 });
 
 test("the runtime's own tools say their kind: one on other threads names the first, a preview uses an app", () => {
-  const own = (icon: ToolItem["icon"], threads?: ToolItem["threads"]): ToolItem => ({ ...tool("mcp__caveman-code__x", "Sending to", "", [{ action: "caveman", subject: "Sent to Fix checkout" }]), icon, ...(threads ? { threads } : {}) });
+  const own = (icon: ToolItem["icon"], threads?: ToolItem["threads"]): ToolItem => ({ ...tool("mcp__ferryman-code__x", "Sending to", "", [{ action: "ferryman", subject: "Sent to Fix checkout" }]), icon, ...(threads ? { threads } : {}) });
   expect(stepLine(own("agent", [{ thread: { title: "Fix checkout" }, text: "Go" }]), null, ROOT)).toEqual({ id: "threads", words: "Working with other threads", icon: "agent", detail: "Fix checkout" });
   expect(stepLine(own("browser"), null, ROOT)).toMatchObject({ id: "app", words: "Using an app" });
   expect(stepLine(own("mcp"), null, ROOT)).toMatchObject({ id: "other", words: "Using a tool" });

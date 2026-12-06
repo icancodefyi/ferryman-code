@@ -308,7 +308,7 @@ export function macSide(worktree: string, rel: string): HeldSide {
 
 /** git's unified diff of two texts, labelled this-mac/<rel> and cloud/<rel>; `run` runs git in a folder. */
 async function unified(rel: string, mine: string | undefined, cloud: string | undefined, run: (cwd: string, args: ReadonlyArray<string>) => Promise<{ readonly code: number; readonly stdout: Buffer }>) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-held-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-held-"));
   try {
     const place = (side: string, text: string | undefined) => {
       if (text === undefined) return "/dev/null";

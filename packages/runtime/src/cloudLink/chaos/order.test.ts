@@ -5,7 +5,7 @@ import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 import { judgeOrder, ranIn, reversals, type Holds, type Sent } from "./scenario.ts";
 
-const thread = "run:thread:caveman%3A01242733";
+const thread = "run:thread:ferryman%3A01242733";
 const sent = (id: string): Sent => ({
   id,
   requestId: `web-2-${id}`,

@@ -35,7 +35,7 @@ export type NativeEngine = keyof typeof NATIVE_KIND;
 export const isNativeEngine = (engine: string): engine is NativeEngine => engine === "claude-agent" || engine === "codex";
 /** T3's driver for each (the provider thread an adopted chat resumes on). */
 export const NATIVE_DRIVER: Record<NativeEngine, string> = { "claude-agent": "claudeAgent", codex: "codex" };
-export const ENGINE_LABEL: Record<string, string> = { caveman: "Caveman", "claude-agent": "Claude Agent", codex: "Codex" };
+export const ENGINE_LABEL: Record<string, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex" };
 
 /**
  * Why This Mac cannot take a Claude Agent or Codex chat moved onto it, from the provider snapshot of the engine's
@@ -124,7 +124,7 @@ export function turnToCarry(events: ReadonlyArray<SessionEvent>, interrupted: bo
  * taken at (mergeBundles `wip_at`). Before the turn began, nothing the turn changed is here, so it runs again from the
  * person's message; within it (a running turn's copy, decision 25), the tools that ended by then have their effects
  * here and the rest are named as not having reached this checkout; at its end, or not known, all of it is here.
- * `cause` "offline": the runtime stopped it here, losing Caveman (decision 26), and the files are as the tools left them;
+ * `cause` "offline": the runtime stopped it here, losing Ferryman (decision 26), and the files are as the tools left them;
  * "stopped": it stopped it here at a tool boundary before its Cloud computer went to sleep, the same; "rebuilt": the chat
  * did not move, its Cloud computer came back without it and took it from its copy, files and all.
  * `intents`: the steps the copy says were about to run and holds no result for (toolIntents.ts, R11): a tool of the
@@ -152,8 +152,8 @@ export function restartNote(
   if (options.cause === "offline" || options.cause === "stopped")
     return [
       options.cause === "stopped"
-        ? "[Caveman Code] Your last turn stopped when this computer went to sleep, and continues now."
-        : "[Caveman Code] Your last turn stopped when this computer lost its connection to Caveman, and continues now.",
+        ? "[Ferryman Code] Your last turn stopped when this computer went to sleep, and continues now."
+        : "[Ferryman Code] Your last turn stopped when this computer lost its connection to Ferryman, and continues now.",
       turn.tools.length > 0 ? `These tools already ran before it stopped; their effects on files are here:\n${list(turn.tools)}` : unseen !== undefined ? "No tool had finished." : "No tool had run yet.",
       ...(unseen !== undefined ? [unseen] : []),
       ...(asked !== undefined ? [asked] : []),
@@ -163,8 +163,8 @@ export function restartNote(
   // A computer rebuilt from the chat's copy is the same computer: what ran, ran before it lost its disk.
   const rebuilt = options.cause === "rebuilt";
   const headline = rebuilt
-    ? "[Caveman Code] This computer was rebuilt from this chat's last copy in the middle of your last turn, and the chat continues here."
-    : "[Caveman Code] This chat moved to another computer in the middle of your last turn, and continues here.";
+    ? "[Ferryman Code] This computer was rebuilt from this chat's last copy in the middle of your last turn, and the chat continues here."
+    : "[Ferryman Code] This chat moved to another computer in the middle of your last turn, and continues here.";
   if (filesAt !== undefined && filesAt < turn.started)
     return [
       headline,
@@ -208,8 +208,8 @@ export function rerunNote(pending: string, intents: ReadonlyArray<ToolIntent>, r
   if (unseen === undefined) return pending;
   return [
     rebuilt
-      ? "[Caveman Code] This computer was rebuilt from this chat's last copy in the middle of your last turn, and the chat continues here."
-      : "[Caveman Code] This chat moved to another computer in the middle of your last turn, and continues here.",
+      ? "[Ferryman Code] This computer was rebuilt from this chat's last copy in the middle of your last turn, and the chat continues here."
+      : "[Ferryman Code] This chat moved to another computer in the middle of your last turn, and continues here.",
     unseen,
     `The person asked:\n${pending}`,
     "Do that turn again from the start, checking those steps first.",
@@ -255,7 +255,7 @@ export function elsewhereContext(events: ReadonlyArray<SessionEvent>): string | 
   const messages = transcriptMessages(events);
   if (messages.length === 0) return undefined;
   return conversationSummary(
-    "[Caveman Code] While this chat ran on a Cloud computer, the conversation went on there without this session. Here is what was said there, as context: don't repeat it, and don't do again what it says was done, unless the person asks.",
+    "[Ferryman Code] While this chat ran on a Cloud computer, the conversation went on there without this session. Here is what was said there, as context: don't repeat it, and don't do again what it says was done, unless the person asks.",
     messages.map((m) => ({ label: m.from !== undefined ? agentMessageLabel(m.from) : m.role === "user" ? "User" : "Assistant", body: m.text })),
   );
 }
@@ -263,7 +263,7 @@ export function elsewhereContext(events: ReadonlyArray<SessionEvent>): string | 
 /** The person's message with what its engine session missed in front, as T3 puts a context handoff before one. */
 export const withElsewhereContext = (context: string, text: string) => `${context}\n\nUser message:\n${text}`;
 
-const PREFIX = "caveman-move-handoff:v1";
+const PREFIX = "ferryman-move-handoff:v1";
 
 /**
  * T3 events for a thread that starts from `messages` handed over as context: an imported thread (historyOrigin
@@ -370,11 +370,11 @@ export function handoffThreadEvents(input: {
 
 /**
  * Folders whose files make an agent, an editor or a tool on This Mac run code or change what it may do (S-R1), at any
- * depth: Caveman's own (.caveman: a computer's [setup] and [archive] runs, actions, automations, agents), the
- * repository's skills and plugin marketplaces Codex, the Caveman engine and the plugin registry read (.agents,
+ * depth: Ferryman's own (.ferryman: a computer's [setup] and [archive] runs, actions, automations, agents), the
+ * repository's skills and plugin marketplaces Codex, the Ferryman engine and the plugin registry read (.agents,
  * .claude-plugin, .cursor-plugin), git hook managers' (.husky) and a dev container's.
  */
-const CONFIG_DIRS = new Set([".claude", ".codex", ".cursor", ".vscode", ".idea", ".caveman", ".agents", ".claude-plugin", ".cursor-plugin", ".husky", ".devcontainer"]);
+const CONFIG_DIRS = new Set([".claude", ".codex", ".cursor", ".vscode", ".idea", ".ferryman", ".agents", ".claude-plugin", ".cursor-plugin", ".husky", ".devcontainer"]);
 /**
  * Files that do the same: MCP servers, direnv, a dev container, and git hook managers that run on the next commit
  * (pre-commit; lefthook in each format it reads, dotted or not, `-local` too, and under .config/).
@@ -385,8 +385,8 @@ const INERT_GIT = new Set([".github", ".gitignore", ".gitkeep"]);
 
 /**
  * Whether a path in a chat's work in progress is one that makes an agent or a tool on This Mac run code, or tells it
- * what to do, without asking (Caveman Cloud review S-R1): `.claude/**`, `.codex/**`, `.cursor/**`, `.vscode/**`,
- * `.idea/**`, `.caveman/**`, `.agents/**`, `.claude-plugin/**`, `.cursor-plugin/**`, `.husky/**`, `.devcontainer/**`,
+ * what to do, without asking (Ferryman Cloud review S-R1): `.claude/**`, `.codex/**`, `.cursor/**`, `.vscode/**`,
+ * `.idea/**`, `.ferryman/**`, `.agents/**`, `.claude-plugin/**`, `.cursor-plugin/**`, `.husky/**`, `.devcontainer/**`,
  * `.mcp.json`, `.envrc`, `.devcontainer.json`, `.pre-commit-config.yaml`, `lefthook.yml` (and its other formats),
  * `.git*` config and hooks, and `CLAUDE*.md` / `AGENTS*.md` instructions.
  */

@@ -1,16 +1,16 @@
-// Live Codex on a real OpenAI API key (paid; run only with CAVEMAN_LIVE_CODEX=1).
+// Live Codex on a real OpenAI API key (paid; run only with FERRYMAN_LIVE_CODEX=1).
 //
 // The account home is created through the adapter's own login path (the
 // `credentials` sign-in that runs Codex's `account/login/start`), then one
 // turn runs with a space's MCP server and instructions passed as per-thread
-// overrides. The key is read from CAVEMAN_LIVE_CODEX_KEY_FILE and never printed.
+// overrides. The key is read from FERRYMAN_LIVE_CODEX_KEY_FILE and never printed.
 //
-//   CAVEMAN_LIVE_CODEX=1 CAVEMAN_LIVE_CODEX_KEY_FILE=<file> CAVEMAN_LIVE_CODEX_MODEL=gpt-5-mini \
-//   CAVEMAN_LIVE_CODEX_DIR=<dir to keep the signed-in home in, optional> vitest run src/provider/CodexLive.live.test.ts
+//   FERRYMAN_LIVE_CODEX=1 FERRYMAN_LIVE_CODEX_KEY_FILE=<file> FERRYMAN_LIVE_CODEX_MODEL=gpt-5-mini \
+//   FERRYMAN_LIVE_CODEX_DIR=<dir to keep the signed-in home in, optional> vitest run src/provider/CodexLive.live.test.ts
 //
-// With CAVEMAN_LIVE_CODEX_DIR the signed-in home stays (for the replay recorder,
+// With FERRYMAN_LIVE_CODEX_DIR the signed-in home stays (for the replay recorder,
 // whose caller removes it); without it the test signs out and deletes everything.
-// Vitest hides a passing test's console, so CAVEMAN_LIVE_CODEX_OUT names a file for the summary.
+// Vitest hides a passing test's console, so FERRYMAN_LIVE_CODEX_OUT names a file for the summary.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -35,14 +35,14 @@ import {
 } from "./CodexApiKeyAccount.ts";
 import { checkCodexProviderStatus, withCodexAppServerClient } from "./CodexProvider.ts";
 
-const keyFile = process.env.CAVEMAN_LIVE_CODEX_KEY_FILE;
+const keyFile = process.env.FERRYMAN_LIVE_CODEX_KEY_FILE;
 // Both are required: a live run never falls back to a key somewhere on this machine.
-const live = process.env.CAVEMAN_LIVE_CODEX === "1" && keyFile !== undefined;
-if (process.env.CAVEMAN_LIVE_CODEX === "1" && keyFile === undefined)
-  console.warn("Codex live test skipped: set CAVEMAN_LIVE_CODEX_KEY_FILE to the key's file.");
+const live = process.env.FERRYMAN_LIVE_CODEX === "1" && keyFile !== undefined;
+if (process.env.FERRYMAN_LIVE_CODEX === "1" && keyFile === undefined)
+  console.warn("Codex live test skipped: set FERRYMAN_LIVE_CODEX_KEY_FILE to the key's file.");
 // gpt-5-nano completed the turn but never called the namespaced MCP tool (2026-10-15); gpt-5-mini did.
-const model = process.env.CAVEMAN_LIVE_CODEX_MODEL ?? "gpt-5-mini";
-const keptDir = process.env.CAVEMAN_LIVE_CODEX_DIR;
+const model = process.env.FERRYMAN_LIVE_CODEX_MODEL ?? "gpt-5-mini";
+const keptDir = process.env.FERRYMAN_LIVE_CODEX_DIR;
 const instanceId = ProviderInstanceId.make("codex");
 const SPACE_INSTRUCTIONS = "Always end every reply with the exact word PINEAPPLE.";
 
@@ -179,9 +179,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("Codex live (API 
         }).pipe(Effect.scoped);
 
         console.log("[codex-live] turn", JSON.stringify(result));
-        if (process.env.CAVEMAN_LIVE_CODEX_OUT)
+        if (process.env.FERRYMAN_LIVE_CODEX_OUT)
           NodeFS.writeFileSync(
-            process.env.CAVEMAN_LIVE_CODEX_OUT,
+            process.env.FERRYMAN_LIVE_CODEX_OUT,
             `${JSON.stringify({ model, status: { status: status.status, version: status.version, auth: status.auth }, ...result }, null, 2)}\n`,
           );
         assert.strictEqual(result.turnStatus, "completed");

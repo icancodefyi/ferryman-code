@@ -21,7 +21,7 @@ test("says what quitting stops", () => {
 });
 
 test("asks until the person says not to, and a broken file means ask", () => {
-  const file = join(mkdtempSync(join(tmpdir(), "caveman-quit-")), "quit.json");
+  const file = join(mkdtempSync(join(tmpdir(), "ferryman-quit-")), "quit.json");
   expect(askBeforeQuit(file)).toBe(true);
   writeFileSync(file, "{");
   expect(askBeforeQuit(file)).toBe(true);

@@ -119,7 +119,7 @@ export const makeParking = (input: ParkingInput): Parking => {
     said = want.id;
     input.say(want.id);
     yield* input.log(
-      `parking: every chat here is parked and copied; Caveman Cloud hears parked for its ${want.reason} stop ${want.id}`,
+      `parking: every chat here is parked and copied; Ferryman Cloud hears parked for its ${want.reason} stop ${want.id}`,
     );
   });
 

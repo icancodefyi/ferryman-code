@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { openSealed, takeIdentity } from "./bootstrap.ts";
 
-// Caveman Cloud's Caveman Cloud Sandboxes sealed by the Go side (its TestVector opens the same).
+// Ferryman Cloud's Ferryman Cloud Sandboxes sealed by the Go side (its TestVector opens the same).
 const vector = JSON.parse(fs.readFileSync(new URL("./testdata/bootstrap-v1.json", import.meta.url), "utf8")) as {
   key: string;
   sealed: string;

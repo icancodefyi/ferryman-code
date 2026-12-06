@@ -35,11 +35,11 @@ test.skipIf(process.platform === "win32")("a lead on a Cloud computer starts bui
   cleanups.push(cloud.close);
   await startTools();
   // A 4x8 computer holds three chats (capacity.ts): two worktrees beside its first chat.
-  process.env.CAVEMAN_COMPUTER_CPUS = "4";
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "8";
-  cleanups.push(() => (delete process.env.CAVEMAN_COMPUTER_CPUS, delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB));
+  process.env.FERRYMAN_COMPUTER_CPUS = "4";
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "8";
+  cleanups.push(() => (delete process.env.FERRYMAN_COMPUTER_CPUS, delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB));
   const source = makeRepo(tempRoot("builders-source-"), {
-    ".caveman/computer.toml": '[run]\ncommand = "echo run"\nports = ["web"]\n',
+    ".ferryman/computer.toml": '[run]\ncommand = "echo run"\nports = ["web"]\n',
     "README.md": "widgets\n",
   });
   cloud.state.gitBackend = githubWith(source);
@@ -55,7 +55,7 @@ test.skipIf(process.platform === "win32")("a lead on a Cloud computer starts bui
 
   // The person's chat, which leads three builders.
   const lead = await createReady(client, { request_id: "lead", repo: { url: "https://github.com/acme/widgets" }, title: "Lead the work", engine: "claude-agent", options: { model: MODEL } });
-  expect(lead.branch).toMatch(/^caveman\/lead-the-work-/);
+  expect(lead.branch).toMatch(/^ferryman\/lead-the-work-/);
   // The engine instance the lead's MCP credential names (its thread's model selection, before any builder).
   const instance = (await Effect.runPromise(orchestratorOf(leadComputer.runtime).getThreadShell(ThreadId.make(`caveman:${lead.id}`))))!.modelSelection.instanceId;
   const git = gitIn(leadCheckout);
@@ -106,7 +106,7 @@ test.skipIf(process.platform === "win32")("a lead on a Cloud computer starts bui
   expect(cloud.state.tree.spawns).toHaveLength(1);
   expect(cloud.state.tree.spawns[0]!.body).toMatchObject({ request_id: "builder:k3", from_workspace_id: leadCloud.id, title: "Part three", brief: "slow 0: Part three", engine: "claude-agent", model: MODEL, lead_session_id: lead.session_id });
   expect(cloud.state.tree.mail.find((m) => m.verb === "spawn")?.payload).toMatchObject({ model: MODEL, lead_session_id: lead.session_id });
-  expect(String(cloud.state.tree.spawns[0]!.body.branch)).toMatch(/^caveman\/part-three-[0-9a-f]{6}$/);
+  expect(String(cloud.state.tree.spawns[0]!.body.branch)).toMatch(/^ferryman\/part-three-[0-9a-f]{6}$/);
   // The lead's branch went to GitHub through the proxy, so the builder's computer starts from it.
   expect(gitIn(path.join(cloud.state.gitBackend, "acme", "widgets.git"))("rev-parse", `refs/heads/${lead.branch}`)).toBe(planned);
   // (The lead's own number holds builders at work, not ones that finished: builderLimits.integration.test.ts.)
@@ -145,7 +145,7 @@ test.skipIf(process.platform === "win32")("a lead on a Cloud computer starts bui
   // With it, the tokens its turns have used so far, which the lead's tree counts toward Settings > Agents' ceiling.
   expect(JSON.parse(pushed!)).toEqual({ branch: spawned.branch, sha: gitIn(path.join(cloud.state.gitBackend, "acme", "widgets.git"))("rev-parse", `refs/heads/${spawned.branch}`), tokens: expect.any(Number) });
   expect(woke).toContain(said);
-  expect(woke).not.toContain("[caveman-branch]");
+  expect(woke).not.toContain("[ferryman-branch]");
   // Its row is marked ended once the result is taken (just after the wake), not before it: wait for that write.
   await until(async () => (await Effect.runPromise(leadComputer.builders.status(three!.workspaceId)))?.state === "completed", 10_000);
   expect(await Effect.runPromise(leadComputer.builders.status(three!.workspaceId))).toMatchObject({ where: "cloud", state: "completed" });
@@ -249,11 +249,11 @@ test("a lead on This Mac delegates to Cloud: its builder spawns on a fresh Cloud
   const events: Array<SessionEvent> = [];
   await client.attach(lead.session_id, 0, (event) => events.push(event));
   const spawnMail = cloud.state.tree.mail.find((m) => m.verb === "spawn")!;
-  cloud.state.tree.post({ from: started!.workspaceId, to: leadCloud.id, verb: "task", body: "[completed] The part is done on branch caveman/on-cloud.", reply_to: spawnMail.id, request_id: "result:1" });
+  cloud.state.tree.post({ from: started!.workspaceId, to: leadCloud.id, verb: "task", body: "[completed] The part is done on branch ferryman/on-cloud.", reply_to: spawnMail.id, request_id: "result:1" });
   await until(() => userTexts(events).some((text) => text.includes('Builder "On Cloud" finished its turn')), 30_000);
-  expect(userTexts(events).find((text) => text.includes("On Cloud"))).toContain("The part is done on branch caveman/on-cloud.");
+  expect(userTexts(events).find((text) => text.includes("On Cloud"))).toContain("The part is done on branch ferryman/on-cloud.");
   await until(() => cloud.state.tree.mail.filter((m) => m.to_workspace_id === leadCloud.id).every((m) => m.delivered), 10_000);
-  expect(await Effect.runPromise(builders.status(started!.workspaceId))).toMatchObject({ state: "completed", summary: "The part is done on branch caveman/on-cloud." });
+  expect(await Effect.runPromise(builders.status(started!.workspaceId))).toMatchObject({ state: "completed", summary: "The part is done on branch ferryman/on-cloud." });
   // The lead's mailbox has it too (mail.wait reads it), from the builder's Cloud workspace.
   const waited = await client.call("mail.wait", { session_id: lead.session_id, timeout_ms: 1_000 });
   expect(waited.messages.find((m) => m.body.includes("The part is done"))).toMatchObject({ from_workspace_id: started!.workspaceId, to_workspace_id: lead.id, wakes: true });
@@ -309,8 +309,8 @@ test.skipIf(process.platform === "win32")("a lead on This Mac sends a builder to
   const listed = await Effect.runPromise(builders.computers(`caveman:${lead.id}`));
   expect(listed).toEqual({
     computers: [
-      { id: box.identity.computerId, name: "Box", kind: "cloud", os: "linux", state: "awake", driverKinds: ["caveman", "claudeAgent", "codex"], canRunBuilder: true },
-      { id: sleepy, name: "Sleepy", kind: "cloud", os: "linux", state: "asleep", driverKinds: ["caveman", "claudeAgent", "codex"], canRunBuilder: false },
+      { id: box.identity.computerId, name: "Box", kind: "cloud", os: "linux", state: "awake", driverKinds: ["ferryman", "claudeAgent", "codex"], canRunBuilder: true },
+      { id: sleepy, name: "Sleepy", kind: "cloud", os: "linux", state: "asleep", driverKinds: ["ferryman", "claudeAgent", "codex"], canRunBuilder: false },
     ],
     note: `Sleepy (${sleepy}) is asleep because nothing pays for the time, so no builder runs there until credits are added. Pick another computer.`,
   });
@@ -366,9 +366,9 @@ test.skipIf(process.platform === "win32")("a chat moved onto a Cloud computer th
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   await startTools();
-  process.env.CAVEMAN_COMPUTER_CPUS = "4";
-  process.env.CAVEMAN_COMPUTER_MEMORY_GIB = "8";
-  cleanups.push(() => (delete process.env.CAVEMAN_COMPUTER_CPUS, delete process.env.CAVEMAN_COMPUTER_MEMORY_GIB));
+  process.env.FERRYMAN_COMPUTER_CPUS = "4";
+  process.env.FERRYMAN_COMPUTER_MEMORY_GIB = "8";
+  cleanups.push(() => (delete process.env.FERRYMAN_COMPUTER_CPUS, delete process.env.FERRYMAN_COMPUTER_MEMORY_GIB));
   cloud.state.gitBackend = githubWith(makeRepo(tempRoot("placement-source-"), { "README.md": "widgets\n" }));
   cloud.state.chats.engineLogins.set("user-1", { "claude-agent": { vault_key: true, signed_in_on: [] } });
   const homeCheckout = checkoutOf(cloud.state.gitBackend, "placement-home-");

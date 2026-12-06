@@ -1,4 +1,4 @@
-// The person's settings loop (Caveman Cloud the spec) against a small Cloud that numbers changes, keeps the newer value
+// The person's settings loop (Ferryman Cloud the spec) against a small Cloud that numbers changes, keeps the newer value
 // for a writer that was behind, and holds a read until something changes, as control-api's settings.go does. Two
 // computers of one person converge; a new computer takes the person's choices and never seeds Cloud with its
 // defaults; an offline edit loses to a later one; a refused value is not sent again; an engine keeps its account here.
@@ -217,7 +217,7 @@ test("an edit made while Cloud had a later one loses to it; the next edit here w
 test("a value Cloud refuses is not sent again until it changes, and the others still go", async () => {
   const { cloud, on } = await setup();
   cloud.refuse.add("favorite_models");
-  on("mac", { theme: "dark", favorite_models: [("caveman/sk-" + "ant-api03-xxxxxxxxxxxxxxxxxxxx")] } as Partial<Settings>);
+  on("mac", { theme: "dark", favorite_models: [("ferryman/sk-" + "ant-api03-xxxxxxxxxxxxxxxxxxxx")] } as Partial<Settings>);
   await until(() => cloud.rows.get("theme")?.value === "dark");
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(cloud.writes.filter((w) => w.key === "favorite_models")).toHaveLength(1);
@@ -350,16 +350,16 @@ test("a task kind's pin syncs as a role's does, Always with it", () => {
 });
 
 test("an engine's model syncs; the account it runs on stays with each computer", () => {
-  const here = { ...DEFAULT_SETTINGS, engines: { caveman: { model: "sonnet", account_id: "acct-mac" } }, default_engine_chosen: true, default_engine: "codex" } as Settings;
-  expect(toCloud(here).engines).toEqual({ caveman: { model: "sonnet" } });
+  const here = { ...DEFAULT_SETTINGS, engines: { ferryman: { model: "sonnet", account_id: "acct-mac" } }, default_engine_chosen: true, default_engine: "codex" } as Settings;
+  expect(toCloud(here).engines).toEqual({ ferryman: { model: "sonnet" } });
   expect(toCloud(here).default_engine).toBe("codex");
   expect(toCloud({ ...here, default_engine_chosen: false }).default_engine).toBeUndefined();
-  const box = { ...DEFAULT_SETTINGS, engines: { caveman: { account_id: "acct-box" }, codex: { model: "gpt-6" } } } as Settings;
-  expect((fromCloud("engines", { caveman: { model: "opus" } }, box, DEFAULT_SETTINGS) as Partial<Settings>).engines).toEqual({ caveman: { model: "opus", account_id: "acct-box" }, codex: {} });
+  const box = { ...DEFAULT_SETTINGS, engines: { ferryman: { account_id: "acct-box" }, codex: { model: "gpt-6" } } } as Settings;
+  expect((fromCloud("engines", { ferryman: { model: "opus" } }, box, DEFAULT_SETTINGS) as Partial<Settings>).engines).toEqual({ ferryman: { model: "opus", account_id: "acct-box" }, codex: {} });
   // A null is the app's default; an engine's account stays.
   expect(fromCloud("theme", null, box, DEFAULT_SETTINGS)).toEqual({ theme: "system" });
   // A default that is no value at all (an optional key) is removed rather than replaced.
   expect(fromCloud("density", null, box, DEFAULT_SETTINGS)).toBe("unset");
-  expect((fromCloud("engines", null, box, DEFAULT_SETTINGS) as Partial<Settings>).engines).toEqual({ caveman: { account_id: "acct-box" }, codex: {} });
+  expect((fromCloud("engines", null, box, DEFAULT_SETTINGS) as Partial<Settings>).engines).toEqual({ ferryman: { account_id: "acct-box" }, codex: {} });
   expect(fromCloud("default_engine", null, box, DEFAULT_SETTINGS)).toBeUndefined();
 });

@@ -62,7 +62,7 @@ const chat = {
   session_id: "S-report",
   title: "Chat",
   status: "idle",
-  engine: "caveman",
+  engine: "ferryman",
   repo: { url: "" },
   base_ref: "",
   branch: "",

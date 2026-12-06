@@ -13,7 +13,7 @@ import { previewThemeSelection } from "../../state/theme-selection.ts";
 import { setWallpaperMatchingTheme, useWallpaper } from "../../wallpaper/store.ts";
 import { useRuntimeSelector } from "../../state/runtime.tsx";
 import { installOpenVsx, searchOpenVsx, themesFromFile, type OpenVsxExtension } from "../../state/theme-import.ts";
-import { CAVEMAN_THEME_ID, allThemes, findTheme, onlyAppearance, type ColorTheme, type ThemeAppearance } from "../../state/themes.ts";
+import { FERRYMAN_THEME_ID, allThemes, findTheme, onlyAppearance, type ColorTheme, type ThemeAppearance } from "../../state/themes.ts";
 import { ThemeGallery } from "./ThemeGallery.tsx";
 import { Segmented, SettingRow, SettingsCard, useSaveSettings } from "./rows.tsx";
 
@@ -68,7 +68,7 @@ export function ThemeSettingsCard() {
   const remove = (theme: ColorTheme) =>
     void apply({
       custom_themes: (latest.current?.custom_themes ?? []).filter((t) => t.id !== theme.id),
-      ...(theme.id === selected.id ? { color_theme: CAVEMAN_THEME_ID } : {}),
+      ...(theme.id === selected.id ? { color_theme: FERRYMAN_THEME_ID } : {}),
     });
 
   return (

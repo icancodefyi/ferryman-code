@@ -20,7 +20,7 @@ import { capThreadOf, makeWebTools, webResources, MAX_CONCURRENT_READS, MAX_FETC
 import type { WebKeyId, WebKeys } from "./WebKeys.ts";
 
 const STORED_SECRET = "hunter2-correct-horse-battery";
-/** A key the Caveman engine holds for a model provider. */
+/** A key the Ferryman engine holds for a model provider. */
 const MODEL_KEY = "zq7f3a9c2e5b1d4f6a8c0e2g";
 
 let server: Server;
@@ -141,7 +141,7 @@ describe("web_search", () => {
     const out = refusal(await web.search({ query: "effect schema" }));
     expect(out.code).toBe("provider_unavailable");
     expect(out.message).toBe(
-      "Web search is not set up. The person turns on Caveman credits in Settings > Account, or adds a Brave Search, Perplexity, Exa or Keenable API key in Settings > Models & keys > Web search. web_fetch still reads a link the person writes in this chat.",
+      "Web search is not set up. The person turns on Ferryman credits in Settings > Account, or adds a Brave Search, Perplexity, Exa or Keenable API key in Settings > Models & keys > Web search. web_fetch still reads a link the person writes in this chat.",
     );
   });
 
@@ -198,7 +198,7 @@ describe("web_search", () => {
     expect(web.notes).toEqual([["brave", "brave-key-0123456789", false]]);
   });
 
-  it("runs on Caveman credits when the person has no key of their own, billed by Cloud", async () => {
+  it("runs on Ferryman credits when the person has no key of their own, billed by Cloud", async () => {
     const asked: Array<WebSearchRequest> = [];
     const sessions: Array<string> = [];
     const gateways: Array<string> = [];
@@ -210,9 +210,9 @@ describe("web_search", () => {
     };
     const web = setup({ keys: {}, credits });
     const text = ok<string>(await web.search({ query: "q", count: 2 }));
-    expect(text).toMatch(/^Searched "q" with Perplexity on Caveman credits: 1 result\./);
+    expect(text).toMatch(/^Searched "q" with Perplexity on Ferryman credits: 1 result\./);
     expect(asked).toEqual([{ query: "q", count: 2 }]);
-    // Cloud learns which chat the search is for; the hosted Cloud's key searches at Caveman's gateway.
+    // Cloud learns which chat the search is for; the hosted Cloud's key searches at Ferryman's gateway.
     expect(sessions).toEqual(["t1"]);
     expect(gateways).toEqual(["https://gateway.caveman.so"]);
     // A key a company's own Cloud minted searches at that Cloud's gateway.
@@ -232,10 +232,10 @@ describe("web_search", () => {
     ok(await own.search({ query: "q" }));
     expect(asked).toHaveLength(1);
     const failing = setup({ keys: { brave: "brave-key-0123456789" }, credits, search: async () => Promise.reject(new WebProviderError("brave", "limit", "429: slow")) });
-    expect(ok<string>(await failing.search({ query: "q" }))).toMatch(/on Caveman credits: 1 result \(Brave Search is rate limiting \(429: slow\)\)/);
+    expect(ok<string>(await failing.search({ query: "q" }))).toMatch(/on Ferryman credits: 1 result \(Brave Search is rate limiting \(429: slow\)\)/);
     // Out of credits: says where to top up.
     const empty = setup({ keys: {}, credits: { key: credits.key, search: async () => Promise.reject(new WebProviderError("credits", "limit", "they come back on 1 November", 402)) } });
-    expect(refusal(await empty.search({ query: "q" })).message).toBe("Web search failed: Caveman credits ran out (they come back on 1 November). Credits are topped up in Settings > Account.");
+    expect(refusal(await empty.search({ query: "q" })).message).toBe("Web search failed: Ferryman credits ran out (they come back on 1 November). Credits are topped up in Settings > Account.");
   });
 
   it("on a Cloud computer, asks for its credits key only when a search runs on credits, and searches at the gateway it names", async () => {
@@ -251,7 +251,7 @@ describe("web_search", () => {
     ok(await setup({ creditsLive }).search({ query: "q" }));
     expect(asked).toBe(0);
     // No key of their own: the search asks for the computer's key, and sends it to its gateway.
-    expect(ok<string>(await setup({ keys: {}, creditsLive }).search({ query: "q" }))).toMatch(/on Caveman credits: 1 result/);
+    expect(ok<string>(await setup({ keys: {}, creditsLive }).search({ query: "q" }))).toMatch(/on Ferryman credits: 1 result/);
     expect(asked).toBe(1);
     expect(sent).toEqual([["cave_live_computer_key_1", "https://gateway.customer.example"]]);
     // Cloud gives none: the search on credits fails, saying so, and nothing is sent.
@@ -669,9 +669,9 @@ describe("what a search shows", () => {
 describe("spend and the marker", () => {
   it("records a search as a web-bucket row, never tokens: estimated on an own key, billed on credits", () => {
     expect(searchSpendUsage({ source: "credits", provider: "brave", results: 8, usd: 0.0051 })).toEqual({
-      engine: "caveman",
+      engine: "ferryman",
       bucket: "web",
-      model: "Brave Search on Caveman credits",
+      model: "Brave Search on Ferryman credits",
       input_tokens: 0,
       output_tokens: 0,
       cache_read_tokens: 0,
@@ -680,7 +680,7 @@ describe("spend and the marker", () => {
       searches: 1,
     });
     expect(searchSpendUsage({ source: "perplexity", provider: "perplexity", results: 8, usd: 0.005 })).toEqual({
-      engine: "caveman",
+      engine: "ferryman",
       bucket: "web",
       model: "Perplexity",
       input_tokens: 0,

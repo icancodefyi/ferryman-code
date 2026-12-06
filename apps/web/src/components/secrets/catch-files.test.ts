@@ -31,7 +31,7 @@ async function mountComposer() {
     raw: new Map(),
     projects: [],
     engines: [
-      { id: "caveman", label: "Caveman", auth: { state: "api_key" }, capabilities: {}, models: [] },
+      { id: "ferryman", label: "Ferryman", auth: { state: "api_key" }, capabilities: {}, models: [] },
     ],
     settings: null,
     refresh: async () => undefined,
@@ -40,8 +40,8 @@ async function mountComposer() {
   const root = createRoot(host);
   const box = createElement(Composer, {
     running: false,
-    engineId: "caveman",
-    engineLabel: "Caveman",
+    engineId: "ferryman",
+    engineLabel: "Ferryman",
     canSteer: false,
     repo: REPO,
     draftKey: "test",

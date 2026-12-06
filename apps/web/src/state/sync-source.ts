@@ -1,4 +1,4 @@
-// Relay: keeps a chat up to date with the agent session it continues (workspace.sync_source; docs/chat-system.md).
+// Ferryman: keeps a chat up to date with the agent session it continues (workspace.sync_source; docs/chat-system.md).
 // A turn taken in that agent's own CLI or app reaches the chat when it is opened, when the window regains focus, and once
 // a minute while it is on screen. The runtime reads the agent's session and adds only what the chat does not hold, so
 // asking more often than needed costs a read and changes nothing. A chat with no source session answers at once.

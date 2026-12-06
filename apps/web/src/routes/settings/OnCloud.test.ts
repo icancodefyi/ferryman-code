@@ -14,8 +14,8 @@ describe("access log in plain words", () => {
 
 describe("what Cloud holds, in a line", () => {
   it("tells Cloud's GitHub login from a sign-in made here, and repository secrets from wherever they were set", () => {
-    expect(holdingWhat({ kind: "connection", id: "github" })).toBe("Your GitHub login, connected through Caveman. Removing it deletes the GitHub login Caveman keeps for you.");
-    expect(holdingWhat({ kind: "connection", id: "0190f5c4" })).toBe("Tokens from a sign-in you made with Caveman.");
-    expect(holdingWhat({ kind: "repository_secrets", id: "github.com/acme/widgets" })).toBe(`Encrypted values for this repository, set from ${thisComputer}, another computer or Caveman Platform.`);
+    expect(holdingWhat({ kind: "connection", id: "github" })).toBe("Your GitHub login, connected through Ferryman. Removing it deletes the GitHub login Ferryman keeps for you.");
+    expect(holdingWhat({ kind: "connection", id: "0190f5c4" })).toBe("Tokens from a sign-in you made with Ferryman.");
+    expect(holdingWhat({ kind: "repository_secrets", id: "github.com/acme/widgets" })).toBe(`Encrypted values for this repository, set from ${thisComputer}, another computer or Ferryman Platform.`);
   });
 });

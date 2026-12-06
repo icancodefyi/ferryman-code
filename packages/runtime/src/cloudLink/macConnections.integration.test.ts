@@ -148,7 +148,7 @@ test.each(["claude-agent", "codex"] as const)(
   },
 );
 
-test("not signed in to Caveman: nothing is connected, nothing is asked of Cloud, and every launch is this Mac's own login", async () => {
+test("not signed in to Ferryman: nothing is connected, nothing is asked of Cloud, and every launch is this Mac's own login", async () => {
   const m = await mac(person());
   m.at.signedIn = false;
   m.connections.routed(SCRUB);
@@ -328,7 +328,7 @@ test("a ChatGPT plan: Cloud keeps the sign-in and refreshes it; this Mac holds a
     kind: "chatgpt_plan",
     provider: "openai",
     status: "ready",
-    serves: ["codex", "caveman"],
+    serves: ["codex", "ferryman"],
   });
   expect(made.label).toContain("ChatGPT");
   // Nothing of it is kept here.
@@ -614,7 +614,7 @@ test("a kind Cloud switched off is skipped here and refused when connected", asy
     await expect(m.connections.connectClaude(await signIn("claude"))).rejects.toMatchObject({
       status: 403,
       code: "cave_code_connection_kind_off",
-      message: "Claude plan connections are switched off on this Caveman Cloud.",
+      message: "Claude plan connections are switched off on this Ferryman Cloud.",
     });
   } finally {
     await cloud.configure({ kinds: {} });

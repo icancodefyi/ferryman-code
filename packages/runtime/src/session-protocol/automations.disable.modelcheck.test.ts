@@ -15,7 +15,7 @@ import { AutomationTriggers, fileAutomationId, makeTriggers } from "../automatio
 import { makeAutomationHandlers } from "./automations.ts";
 import { SessionStore } from "./store.ts";
 
-const PROJECT = "caveman-repo:abc123";
+const PROJECT = "ferryman-repo:abc123";
 const ID = fileAutomationId(PROJECT, "project", "digest");
 const LIVE_RUN = "r_live";
 /** Every sequence of these, up to this length, from a state where the automation is on and has one run going. */
@@ -85,7 +85,7 @@ afterEach(() => repos.splice(0).forEach((r) => r.remove()));
 
 /** Runs one sequence against the real handlers and says what each operation did to the live run. */
 async function run(ops: ReadonlyArray<Operation>): Promise<ReadonlyArray<Step>> {
-  const repo = testRepo({ ".caveman/automations/digest.yaml": DIGEST });
+  const repo = testRepo({ ".ferryman/automations/digest.yaml": DIGEST });
   repos.push(repo);
   const kv = new Map<string, string>();
   const store = {

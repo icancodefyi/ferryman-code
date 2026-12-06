@@ -68,7 +68,7 @@ import * as net from "node:net";
 import * as path from "node:path";
 
 const env = process.env;
-const id = env.CAVEMAN_WORKSPACE_ID;
+const id = env.FERRYMAN_WORKSPACE_ID;
 const out = path.join(env.OUT, id);
 fs.mkdirSync(out, { recursive: true });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -83,7 +83,7 @@ psql(env.DATABASE_URL, "CREATE TABLE IF NOT EXISTS seen (workspace text)");
 psql(env.DATABASE_URL, "INSERT INTO seen VALUES ('" + id + "')");
 
 // Redis by hand, as an app's client would: its index is the path of its URL.
-const redisUrl = new URL(env.CAVEMAN_SERVICE_REDIS_URL);
+const redisUrl = new URL(env.FERRYMAN_SERVICE_REDIS_URL);
 const redis = (commands) =>
   new Promise((resolve, reject) => {
     let said = "";
@@ -109,7 +109,7 @@ const answered = await new Promise((resolve, reject) => {
 });
 await new Promise((resolve) => server.close(resolve));
 fs.writeFileSync(path.join(env.TMPDIR, "scratch"), id);
-fs.writeFileSync(path.join(env.CAVEMAN_BROWSER_PROFILE, "Preferences"), id);
+fs.writeFileSync(path.join(env.FERRYMAN_BROWSER_PROFILE, "Preferences"), id);
 
 fs.writeFileSync(
   path.join(out, "saw.json"),
@@ -117,19 +117,19 @@ fs.writeFileSync(
     began,
     ended: Date.now(),
     databaseUrl: env.DATABASE_URL,
-    serviceUrl: env.CAVEMAN_SERVICE_POSTGRES_URL,
-    database: psql(env.CAVEMAN_SERVICE_POSTGRES_URL, "SELECT current_database()"),
+    serviceUrl: env.FERRYMAN_SERVICE_POSTGRES_URL,
+    database: psql(env.FERRYMAN_SERVICE_POSTGRES_URL, "SELECT current_database()"),
     rows: psql(env.DATABASE_URL, "SELECT workspace FROM seen ORDER BY 1").split("\n"),
-    redisUrl: env.CAVEMAN_SERVICE_REDIS_URL,
+    redisUrl: env.FERRYMAN_SERVICE_REDIS_URL,
     redis: await redis(["KEYS *", "GET who"]),
     project: env.COMPOSE_PROJECT_NAME,
     containers: execFileSync("docker", ["compose", "ps", "--format", "{{.Name}}"], { encoding: "utf8" }).trim().split("\n"),
     port: env.PORT,
-    cavemanPort: env.CAVEMAN_PORT,
+    ferrymanPort: env.FERRYMAN_PORT,
     answered,
-    servicePorts: [env.CAVEMAN_PORT_POSTGRES, env.CAVEMAN_PORT_REDIS],
+    servicePorts: [env.FERRYMAN_PORT_POSTGRES, env.FERRYMAN_PORT_REDIS],
     tmpdir: env.TMPDIR,
-    profile: env.CAVEMAN_BROWSER_PROFILE,
+    profile: env.FERRYMAN_BROWSER_PROFILE,
     agentProfile: env.AGENT_BROWSER_PROFILE,
     session: env.AGENT_BROWSER_SESSION,
   }),
@@ -148,7 +148,7 @@ interface Saw {
   readonly project: string;
   readonly containers: ReadonlyArray<string>;
   readonly port: string;
-  readonly cavemanPort: string;
+  readonly ferrymanPort: string;
   readonly answered: string;
   readonly servicePorts: ReadonlyArray<string>;
   readonly tmpdir: string;
@@ -165,8 +165,8 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
   const root = tempRoot("sp-iso-");
   const out = path.join(root, "out");
   const saved = {
-    postgres: process.env.CAVEMAN_SERVICE_POSTGRES_URL,
-    redis: process.env.CAVEMAN_SERVICE_REDIS_URL,
+    postgres: process.env.FERRYMAN_SERVICE_POSTGRES_URL,
+    redis: process.env.FERRYMAN_SERVICE_REDIS_URL,
   };
   let shared: { readonly postgres: string; readonly redis: string };
   let config: Awaited<ReturnType<typeof makeConfig>>;
@@ -315,8 +315,8 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       // A database named like a workspace's that no workspace here made.
       sql('CREATE DATABASE "ws_0000beef"');
       // How a computer says where its services are: the runtime's own environment.
-      process.env.CAVEMAN_SERVICE_POSTGRES_URL = shared.postgres;
-      process.env.CAVEMAN_SERVICE_REDIS_URL = shared.redis;
+      process.env.FERRYMAN_SERVICE_POSTGRES_URL = shared.postgres;
+      process.env.FERRYMAN_SERVICE_REDIS_URL = shared.redis;
       fs.mkdirSync(out, { recursive: true });
       config = await makeConfig();
       runtime = await startRuntime(config, await loadTranscript(), undefined, {
@@ -325,9 +325,9 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       client = connect(runtime.url, runtime.token);
       repo = makeRepo(root, {
         "README.md": "hi\n",
-        ".caveman/computer.toml": [
+        ".ferryman/computer.toml": [
           "[setup]",
-          'run = ["node .caveman/probe.mjs"]',
+          'run = ["node .ferryman/probe.mjs"]',
           "[run]",
           'ports = ["web"]',
           "[archive]",
@@ -341,7 +341,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
           'redis = "7"',
           "",
         ].join("\n"),
-        ".caveman/probe.mjs": PROBE,
+        ".ferryman/probe.mjs": PROBE,
         "compose.yaml":
           'services:\n  box:\n    image: redis:7-alpine\n    command: ["sleep", "900"]\n',
       });
@@ -358,8 +358,8 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
     } finally {
       removeContainers();
       for (const [name, value] of [
-        ["CAVEMAN_SERVICE_POSTGRES_URL", saved.postgres],
-        ["CAVEMAN_SERVICE_REDIS_URL", saved.redis],
+        ["FERRYMAN_SERVICE_POSTGRES_URL", saved.postgres],
+        ["FERRYMAN_SERVICE_REDIS_URL", saved.redis],
       ] as const) {
         if (value === undefined) delete process.env[name];
         else process.env[name] = value;
@@ -402,7 +402,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       // Its port: the first [run] port, which it listened on and answered from.
       expect(Object.keys(ports)).toEqual(["web", "postgres", "redis"]);
       expect(saw.port).toBe(String(ports.web));
-      expect(saw.cavemanPort).toBe(saw.port);
+      expect(saw.ferrymanPort).toBe(saw.port);
       expect(saw.answered).toBe(workspace.id);
       expect(saw.servicePorts).toEqual([String(ports.postgres), String(ports.redis)]);
       // Its temp folder and browser profile.
@@ -458,7 +458,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
     // Another repository on the same services, with no setup: nothing is made for its chat until a child of it starts.
     const other = makeRepo(root, {
       "README.md": "other\n",
-      ".caveman/computer.toml": `[env]\nDATABASE_URL = "${shared.postgres}"\nREDIS_URL = "${shared.redis}"\n[services]\npostgres = "17"\nredis = "7"\n`,
+      ".ferryman/computer.toml": `[env]\nDATABASE_URL = "${shared.postgres}"\nREDIS_URL = "${shared.redis}"\n[services]\npostgres = "17"\nredis = "7"\n`,
     });
     const c = await create(other, "iso-c");
     await client.call("queue.list", { session_id: c.session_id });
@@ -475,16 +475,16 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
     });
     const env = opened.at(-1)!;
     // No URL of its own (empty, so the shared one in the runtime's environment never stands in); [env] stays as the repository wrote it.
-    expect(env.CAVEMAN_SERVICE_POSTGRES_URL).toBe("");
-    expect(env.CAVEMAN_SERVICE_REDIS_URL).toBe("");
+    expect(env.FERRYMAN_SERVICE_POSTGRES_URL).toBe("");
+    expect(env.FERRYMAN_SERVICE_REDIS_URL).toBe("");
     expect(env.DATABASE_URL).toBe(shared.postgres);
     expect(env.REDIS_URL).toBe(shared.redis);
     // What needs no service is still its own.
     expect(env).toMatchObject({
-      CAVEMAN_WORKSPACE_ID: c.id,
+      FERRYMAN_WORKSPACE_ID: c.id,
       COMPOSE_PROJECT_NAME: tag,
-      CAVEMAN_PORT_POSTGRES: expect.stringMatching(/^\d+$/),
-      CAVEMAN_PORT_REDIS: expect.stringMatching(/^\d+$/),
+      FERRYMAN_PORT_POSTGRES: expect.stringMatching(/^\d+$/),
+      FERRYMAN_PORT_REDIS: expect.stringMatching(/^\d+$/),
     });
     await until(() => notes(c.id).filter((n) => n.level === "warning").length >= 2, 30_000);
     const said = notes(c.id).filter((n) => n.level === "warning");
@@ -595,14 +595,14 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
         stdio: "ignore",
       });
       const worktree = path.join(root, "cloud-checkout");
-      fs.mkdirSync(path.join(worktree, ".caveman"), { recursive: true });
+      fs.mkdirSync(path.join(worktree, ".ferryman"), { recursive: true });
       fs.writeFileSync(
-        path.join(worktree, ".caveman", "computer.toml"),
+        path.join(worktree, ".ferryman", "computer.toml"),
         `[run]\nports = ["web"]\n[env]\nDATABASE_URL = "${shared.postgres}"\n[services]\npostgres = "17"\nredis = "7"\n`,
       );
       const scope = runScopeId("r_cloud");
       const tag = workspaceTag(scope);
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
       try {
         await until(() => fs.existsSync(socket), 30_000);
         const saw = await Effect.runPromise(
@@ -611,7 +611,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
             const variables = yield* runEnv(store, "r_cloud", worktree);
             const there = {
               database: databases().includes(tag),
-              folders: fs.readdirSync(path.join(toolsTmp, "caveman-ws")).sort(),
+              folders: fs.readdirSync(path.join(toolsTmp, "ferryman-ws")).sort(),
             };
             const kept = yield* releaseIsolation(store, scope);
             return { variables, there, kept };
@@ -624,7 +624,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
                 Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
                 Layer.provideMerge(
                   Layer.fresh(
-                    ServerConfig.layerTest(process.cwd(), { prefix: "caveman-iso-cloud-" }),
+                    ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-iso-cloud-" }),
                   ),
                 ),
                 Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -635,15 +635,15 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
         const own = `${shared.postgres.replace(/\/postgres$/, "")}/${tag}`;
         // Its database, which [env]'s URL was pointed at; its folders in the tools container's temp folder, not the runtime's.
         expect(saw.variables.own).toMatchObject({
-          CAVEMAN_WORKSPACE_ID: scope,
-          CAVEMAN_SERVICE_POSTGRES_URL: own,
+          FERRYMAN_WORKSPACE_ID: scope,
+          FERRYMAN_SERVICE_POSTGRES_URL: own,
           DATABASE_URL: own,
-          TMPDIR: path.join(toolsTmp, "caveman-ws", tag),
-          CAVEMAN_BROWSER_PROFILE: path.join(toolsTmp, "caveman-ws", `${tag}.browser`),
+          TMPDIR: path.join(toolsTmp, "ferryman-ws", tag),
+          FERRYMAN_BROWSER_PROFILE: path.join(toolsTmp, "ferryman-ws", `${tag}.browser`),
         });
         expect(saw.there).toEqual({ database: true, folders: [tag, `${tag}.browser`] });
         // This runtime never heard of the two chats that hold Redis's indexes, and still takes neither: their keys are in them.
-        expect(saw.variables.own.CAVEMAN_SERVICE_REDIS_URL).toBe("");
+        expect(saw.variables.own.FERRYMAN_SERVICE_REDIS_URL).toBe("");
         expect(redisCli(new URL(sawB.redisUrl).pathname.slice(1), "get", "who")).toBe(b.id);
         // Every statement went through the tools container's psql, the password never in its arguments.
         const statements = fs.readFileSync(asked, "utf8").trim().split("\n");
@@ -659,9 +659,9 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
         // The run ended: its database is dropped and its folders are gone from the tools container.
         expect(saw.kept).toEqual([]);
         expect(databases()).not.toContain(tag);
-        expect(fs.readdirSync(path.join(toolsTmp, "caveman-ws"))).toEqual([]);
+        expect(fs.readdirSync(path.join(toolsTmp, "ferryman-ws"))).toEqual([]);
       } finally {
-        delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+        delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
         server.kill();
       }
     },
@@ -693,13 +693,13 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
     options: { readonly committed?: boolean } = {},
   ) => {
     const toml = `[env]\nDATABASE_URL = "${shared.postgres}"\n[services]\npostgres = "17"\n`;
-    const clone = makeRepo(root, { "README.md": "seeded\n", ".caveman/computer.toml": toml });
+    const clone = makeRepo(root, { "README.md": "seeded\n", ".ferryman/computer.toml": toml });
     const commit = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: clone,
       encoding: "utf8",
     }).trim();
     fs.writeFileSync(
-      path.join(clone, ".caveman/snapshot.json"),
+      path.join(clone, ".ferryman/snapshot.json"),
       JSON.stringify({
         hash: "h",
         commit,
@@ -710,9 +710,9 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       }),
     );
     if (options.committed) {
-      execFileSync("git", ["add", ".caveman/snapshot.json"], { cwd: clone });
+      execFileSync("git", ["add", ".ferryman/snapshot.json"], { cwd: clone });
       execFileSync("git", ["commit", "-qm", "a marker"], { cwd: clone });
-    } else fs.appendFileSync(path.join(clone, ".git/info/exclude"), ".caveman/snapshot.json\n");
+    } else fs.appendFileSync(path.join(clone, ".git/info/exclude"), ".ferryman/snapshot.json\n");
     return clone;
   };
   /** The chat's first child starts (a terminal): its database is made now. Answers what the child was started with. */
@@ -724,7 +724,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       rows: 24,
       command: "env",
     });
-    return opened.findLast((env) => env.CAVEMAN_WORKSPACE_ID === workspace.id)!;
+    return opened.findLast((env) => env.FERRYMAN_WORKSPACE_ID === workspace.id)!;
   };
   const warnings = (id: string) => notes(id).filter((n) => n.level === "warning");
 
@@ -745,7 +745,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
     ] as const) {
       const tag = workspaceTag(workspace.id);
       // Its own database, which [env]'s URL was pointed at, holding what setup put in the seed.
-      expect(env.CAVEMAN_SERVICE_POSTGRES_URL).toBe(at(tag));
+      expect(env.FERRYMAN_SERVICE_POSTGRES_URL).toBe(at(tag));
       expect(env.DATABASE_URL).toBe(at(tag));
       expect(fruit(tag)).toEqual(["apple", "pear"]);
     }
@@ -801,7 +801,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       const env = await firstChild(h);
       const tag = workspaceTag(h.id);
       // It still has a database of its own, recorded as its own: with nothing in it.
-      expect(env.CAVEMAN_SERVICE_POSTGRES_URL).toBe(at(tag));
+      expect(env.FERRYMAN_SERVICE_POSTGRES_URL).toBe(at(tag));
       expect(env.DATABASE_URL).toBe(at(tag));
       expect(tables(tag)).toEqual([]);
       expect(ledger().filter((row) => row.workspace_id === h.id)).toEqual([
@@ -864,7 +864,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       const workspace = await create(clone, `seed-${name}`);
       const env = await firstChild(workspace);
       const tag = workspaceTag(workspace.id);
-      expect(env.CAVEMAN_SERVICE_POSTGRES_URL, name).toBe(at(tag));
+      expect(env.FERRYMAN_SERVICE_POSTGRES_URL, name).toBe(at(tag));
       expect(tables(tag), name).toEqual([]);
       expect(warnings(workspace.id), name).toEqual([]);
       await client.call("workspace.archive", {
@@ -911,7 +911,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
       const scope = runScopeId("r_seeded");
       const tag = workspaceTag(scope);
       const asks: Array<string> = [];
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
       try {
         await until(() => fs.existsSync(socket), 30_000);
         const saw = await Effect.runPromise(
@@ -933,7 +933,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
                 Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
                 Layer.provideMerge(
                   Layer.fresh(
-                    ServerConfig.layerTest(process.cwd(), { prefix: "caveman-iso-seed-" }),
+                    ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-iso-seed-" }),
                   ),
                 ),
                 Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
@@ -942,7 +942,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
           ),
         );
         expect(saw.variables.own).toMatchObject({
-          CAVEMAN_SERVICE_POSTGRES_URL: at(tag),
+          FERRYMAN_SERVICE_POSTGRES_URL: at(tag),
           DATABASE_URL: at(tag),
         });
         expect(saw.rows).toEqual(["apple", "pear"]);
@@ -959,7 +959,7 @@ describe.skipIf(!dockerHere)("two workspaces of one project on real Postgres and
         expect(databases()).not.toContain(tag);
         expect(fruit(seed)).toEqual(["apple", "pear"]);
       } finally {
-        delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+        delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
         server.kill();
         spawnSync(
           "psql",

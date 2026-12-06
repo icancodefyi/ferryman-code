@@ -1,4 +1,4 @@
-// Custom tools that return to whoever drives the session (Caveman Cloud CONTRACT §3.5). An agent file may declare
+// Custom tools that return to whoever drives the session (Ferryman Cloud CONTRACT §3.5). An agent file may declare
 // `tools: [{type: custom, name, description, input_schema}]`; every engine sees them as the `client` MCP server
 // (mcp/clientToolsEndpoint.ts). A call is an ask.user of kind `tool` the runtime journals itself, as a grill round
 // is: the workspace needs input until it is answered with the tool's result (ask.respond, or an `answer` mail on a
@@ -53,7 +53,7 @@ export class ClientTools extends Context.Service<
     /** ask.respond for a custom tool call. */
     readonly respond: (record: WorkspaceRecord, askId: string, response: AskResponse) => Effect.Effect<void, ClientToolRespondError>;
   }
->()("caveman/session-protocol/ClientTools") {}
+>()("ferryman/session-protocol/ClientTools") {}
 
 export const make = Effect.gen(function* () {
   const store = yield* Store.SessionStore;
@@ -70,7 +70,7 @@ export const make = Effect.gen(function* () {
       const tool = (yield* toolsOf(threadId)).find((t) => t.name === name);
       if (tool === undefined) return yield* fail(`${name} is not one of this session's custom tools.`);
       const record = yield* store.getByThread(threadId);
-      if (record === undefined) return yield* fail("Custom tools work only in a Caveman Code session.");
+      if (record === undefined) return yield* fail("Custom tools work only in a Ferryman Code session.");
       const runId = yield* runningTurn(threadId);
       const askId = `${TOOL_ASK_PREFIX}${randomUUID()}`;
       // Subscribe before the ask is journaled, so its answer cannot slip past.

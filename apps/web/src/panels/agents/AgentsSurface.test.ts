@@ -41,7 +41,7 @@ const workspace = (
     session_id: `S-${id}`,
     title: id,
     status: "idle",
-    engine: "caveman",
+    engine: "ferryman",
     repo: { url: "" },
     base_ref: "",
     branch: "",
@@ -66,7 +66,7 @@ const summary = (id: string, more: Partial<ChatSummary> = {}): ChatSummary => ({
   computer_id: "cc-1",
   where: { kind: "cloud", name: "Cloud computer", online: true },
   title: id,
-  engine: "caveman",
+  engine: "ferryman",
   kind: "chat",
   status: "idle",
   last_activity_at: "2026-11-07T10:05:00Z",
@@ -235,7 +235,7 @@ test("Stop on a builder this Mac's lead moved to a Cloud computer stops it there
   // markMovedAway for a move to Cloud (handlers.ts): this Mac keeps a parked record; Cloud's list says it works there.
   const parked = workspace(
     "W-b",
-    { id: "caveman-cloud", kind: "caveman_cloud", label: "Cloud computer", status: "online" },
+    { id: "ferryman-cloud", kind: "caveman_cloud", label: "Cloud computer", status: "online" },
     { parent_workspace_id: "W-lead", status: "parked" },
   );
   const list = cloudList([

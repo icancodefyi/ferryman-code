@@ -10,7 +10,7 @@ twitches and the tail tip swishes over the back. It paws at the rock (the
 paw raised, reached, struck), hops for joy with its tail straight up, curls
 up asleep behind its head, and waves a front paw."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'W': 'wood', 'A': 'slate', 'a': 'slate-shade', 'C': 'slate-light', 'P': 'pink'}
 LID = 'A'

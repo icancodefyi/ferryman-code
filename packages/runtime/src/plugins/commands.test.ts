@@ -14,7 +14,7 @@ const commands: ReadonlyArray<PluginCommand> = [
 ];
 
 describe("plugin commands on engines without them", () => {
-  it("expands a leading /plugin:command with its arguments, framed as the Caveman SDK frames one", async () => {
+  it("expands a leading /plugin:command with its arguments, framed as the Ferryman SDK frames one", async () => {
     const out = await expandPluginCommand("/kit:hello Ada and Bob", commands);
     expect(out).toBe(
       [

@@ -487,7 +487,7 @@ describe("the seams reach the computer's runtime", () => {
       workspace({
         id: "w7",
         session_id: "s7",
-        repo: { path: "/home/caveman/workspace" },
+        repo: { path: "/home/ferryman/workspace" },
         project_id: "p1",
       } as Partial<Workspace>),
     ]);
@@ -501,7 +501,7 @@ describe("the seams reach the computer's runtime", () => {
       workspace({
         id: "w7",
         session_id: "s7",
-        repo: { path: "/home/caveman/workspace" },
+        repo: { path: "/home/ferryman/workspace" },
         project_id: "p1",
       } as Partial<Workspace>),
     );
@@ -560,7 +560,7 @@ describe("the seams reach the computer's runtime", () => {
   });
 
   it("a real chat no computer holds is never played by the script: nothing is made up, and what was typed goes back to its box", async () => {
-    // As after a relaunch before Caveman's list was read: the board holds a chat from last time that nothing holds yet.
+    // As after a relaunch before Ferryman's list was read: the board holds a chat from last time that nothing holds yet.
     dispatch({
       type: "add",
       chat: {
@@ -697,7 +697,7 @@ describe("where a new chat can start on the person's own board", () => {
     adoptProjects([relay]);
     expect(projects.get().map((p) => p.name)).toEqual(["relay", "site"]);
     leave();
-    expect(projects.get().map((p) => p.name)).toContain("caveman-code");
+    expect(projects.get().map((p) => p.name)).toContain("ferryman-code");
     expect(candidates().length).toBeGreaterThan(0);
     expect(startDevices()).toBe(DEVICES);
   });

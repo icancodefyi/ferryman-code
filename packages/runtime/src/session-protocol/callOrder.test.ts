@@ -56,7 +56,7 @@ afterAll(async () => {
 });
 
 async function rawClient() {
-  const ws = new WebSocket(runtime.url, ["caveman.session.v1"], { headers: { authorization: `Bearer ${runtime.token()}` } });
+  const ws = new WebSocket(runtime.url, ["ferryman.session.v1"], { headers: { authorization: `Bearer ${runtime.token()}` } });
   const frames: Array<{ id?: number; method?: string; params?: any; result?: any; error?: any }> = [];
   ws.on("message", (data) => frames.push(JSON.parse(String(data))));
   await new Promise((resolve, reject) => (ws.once("open", resolve), ws.once("error", reject)));

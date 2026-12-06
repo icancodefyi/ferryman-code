@@ -1,4 +1,4 @@
-// This phone's own key for driving a Mac through Caveman Cloud (DESIGN S13; the wire is session-protocol devices.ts):
+// This phone's own key for driving a Mac through Ferryman Cloud (DESIGN S13; the wire is session-protocol devices.ts):
 // a P-256 signing key made here on first use, whose id (its RFC 7638 thumbprint) and comparison code are what each Mac
 // allows once, on its own screen. It is made on the phone and never leaves it: it is not sent to Cloud, a Mac sees
 // only its public half, and it is kept in the phone's Keychain or Keystore (SecretStore, native.ts), bound to this
@@ -15,7 +15,7 @@ import {
 
 import type { SecretStore } from "./cloud.ts";
 
-const KEY = "caveman.device.key";
+const KEY = "ferryman.device.key";
 const ECDSA = { name: "ECDSA", namedCurve: "P-256" } as const;
 
 type Jwk = { kty?: unknown; crv?: unknown; x?: unknown; y?: unknown; d?: unknown };

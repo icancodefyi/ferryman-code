@@ -1,5 +1,5 @@
 // What step 1 (SignInStep.tsx) makes of cloud.status: who is signed in, and why a signed-in person's computer is not
-// registered with Caveman. Pure, so the screen stays thin (docs/ "1. Sign in").
+// registered with Ferryman. Pure, so the screen stays thin (docs/ "1. Sign in").
 
 import type { CloudStatus } from "@ferryman/session-protocol";
 import { needsSignIn, notRegistered } from "../../state/cloud.ts";
@@ -8,7 +8,7 @@ type Account = NonNullable<CloudStatus["account"]>;
 
 /**
  * The account the first run treats as signed in: one with a live enrollment (state/cloud.ts needsSignIn), or one the
- * runtime kept without a runtime identity because Caveman refused or could not register this computer (the account
+ * runtime kept without a runtime identity because Ferryman refused or could not register this computer (the account
  * stays first, DECIDED D1). Null while a sign-in waits for approval and for a Cloud that refused this computer.
  */
 export function signedInAccount(status: CloudStatus | null): Account | null {
@@ -22,6 +22,6 @@ export function signedInAccount(status: CloudStatus | null): Account | null {
 export function registrationProblem(status: CloudStatus | null): string | null {
   if (!notRegistered(status)) return null;
   return (
-    status?.signin_error ?? "Remote control is off because Caveman did not register this computer."
+    status?.signin_error ?? "Remote control is off because Ferryman did not register this computer."
   );
 }

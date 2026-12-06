@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Caveman Session Protocol v1",
+  "title": "Ferryman Session Protocol v1",
   "description": "Generated from @ferryman/session-protocol. Do not edit; run `pnpm schema`.",
   "envelopes": {
     "RpcRequest": {
@@ -21728,7 +21728,7 @@
         {
           "type": "string",
           "enum": [
-            "caveman",
+            "ferryman",
             "claude-agent",
             "codex"
           ]
@@ -23132,7 +23132,7 @@
         "kind": {
           "type": "string",
           "enum": [
-            "caveman",
+            "ferryman",
             "team",
             "personal",
             "repo",

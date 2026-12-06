@@ -28,17 +28,17 @@ const CHAT = {
   engine: "claude-agent",
   repo: { url: "https://github.com/acme/web" },
   base_ref: "main",
-  branch: "caveman/fix-upload",
+  branch: "ferryman/fix-upload",
   created_at: "2026-11-10T09:00:00Z",
   updated_at: "2026-11-10T09:05:00Z",
   computer: { id: "c-web", kind: "caveman_cloud", label: MACHINE, status: "online" },
 } as unknown as Workspace;
 
 const AUTO = {
-  id: "caveman-auto",
+  id: "ferryman-auto",
   label: "Auto",
   efforts: [],
-  description: "Caveman picks the model for each message",
+  description: "Ferryman picks the model for each message",
 };
 const efforts = ["low", "medium", "high"];
 const agent = (
@@ -166,7 +166,7 @@ const SAYS: Record<string, ReadonlyArray<string>> = {
 };
 const NEVER: Record<string, ReadonlyArray<string>> = {
   routed: [],
-  older: ["Auto", "Caveman picks the model"],
+  older: ["Auto", "Ferryman picks the model"],
 };
 
 async function run() {

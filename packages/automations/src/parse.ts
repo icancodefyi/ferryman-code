@@ -80,13 +80,13 @@ export interface AgentInfo {
   readonly computer?: Computer;
   readonly source: AgentSource;
   readonly path?: string;
-  /** Claude Code keys in its file that Caveman reads past (hooks, mcpServers, permissionMode, color, ...); explain lists them. */
+  /** Claude Code keys in its file that Ferryman reads past (hooks, mcpServers, permissionMode, color, ...); explain lists them. */
   readonly ignoredKeys?: ReadonlyArray<string>;
   /** `tools` entries with `type: custom`: tools whose calls go back to whoever drives the session, who answers with the result. */
   readonly customTools?: ReadonlyArray<CustomToolDecl>;
   /**
    * `mcpServers` as Claude Code writes them inline (`name: {command, args, env, cwd}` or `{type: http, url, headers}`).
-   * A host that starts an agent's own servers (`caveman-runtime agent exec`) reads these; the app's chats still read
+   * A host that starts an agent's own servers (`ferryman-runtime agent exec`) reads these; the app's chats still read
    * past the key, so it stays in `ignoredKeys`. A server only named (Claude's list form) has no config here.
    */
   readonly mcpServers?: Readonly<Record<string, AgentMcpServer>>;
@@ -302,7 +302,7 @@ export class YamlSource {
       return { value: this.doc.toJS({ maxAliasCount: MAX_ALIAS_COUNT }) };
     } catch (error) {
       if (firstAlias !== undefined && error instanceof ReferenceError) {
-        return problem(firstAlias, `These aliases expand to more than ${MAX_ALIAS_COUNT} copies of a value, more than Caveman reads; write the values out instead.`);
+        return problem(firstAlias, `These aliases expand to more than ${MAX_ALIAS_COUNT} copies of a value, more than Ferryman reads; write the values out instead.`);
       }
       return { problem: diagnostic(this.path, this.positionOf(0), "yaml-syntax", sentence(error instanceof Error ? error.message : String(error))) };
     }
@@ -392,7 +392,7 @@ function valueAt(line: string, from: number): string | undefined {
 }
 const indentOf = (line: string) => line.length - line.trimStart().length;
 const blank = (line: string | undefined) => line === undefined || /^\s*(#.*)?$/.test(line);
-/** `"@caveman answer"`, short enough to read in a message. */
+/** `"@ferryman answer"`, short enough to read in a message. */
 const quoted = (value: string) => JSON.stringify(value.length > 32 ? `${value.slice(0, 29)}...` : value);
 
 /** The bracket or quote still open at `upto`, reading YAML the way a person writes it ("don't" opens nothing). */
@@ -717,7 +717,7 @@ function durationFix(value: unknown): string | undefined {
 }
 
 /**
- * Real GitHub events and actions that Caveman Code does not watch in v1: these get "not watched yet", never a
+ * Real GitHub events and actions that Ferryman Code does not watch in v1: these get "not watched yet", never a
  * did-you-mean toward a different event (pull_request.closed is not a typo of pull_request.opened).
  */
 const GITHUB_ACTIONS: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -745,9 +745,9 @@ function eventMessage(value: unknown): string {
   }
   if ((actions !== undefined && actions.includes(action!)) || (action === undefined && GITHUB_PLAIN_EVENTS.includes(name))) {
     const merged = value === "pull_request.closed" ? " For merged pull requests, use push (the default branch)." : "";
-    return `"${value}" is not watched in Caveman Code yet.${merged} ${watched}`;
+    return `"${value}" is not watched in Ferryman Code yet.${merged} ${watched}`;
   }
-  return `"${value}" is not a GitHub event Caveman watches.${didYouMean(value, GITHUB_EVENTS)} ${watched}`;
+  return `"${value}" is not a GitHub event Ferryman watches.${didYouMean(value, GITHUB_EVENTS)} ${watched}`;
 }
 
 /** The rule and message for a value the schema rejected, by the key it sits under. */
@@ -765,7 +765,7 @@ function valueDiagnostic(path: ReadonlyArray<PropertyKey>, effectMessage: string
     return { code: "step-agent-or-prompt", message: `Step "${key}" is empty; give it agent: <name> or prompt: <instructions>.` };
   }
   const typo = (candidates: ReadonlyArray<string>) => (typeof value === "string" ? didYouMean(value, candidates) : "");
-  if (key === "version") return { code: "version-unsupported", message: `version is ${got}; this Caveman reads version 1. Write version: 1, or update Caveman.` };
+  if (key === "version") return { code: "version-unsupported", message: `version is ${got}; this Ferryman reads version 1. Write version: 1, or update Ferryman.` };
   if (key === "if" && parent !== "steps") return { code: "invalid-value", message: `if is ${got}; write it as a map of earlier steps and what they decided: if: { ${ifExample(value)} }.` };
   if (parent === "if") return { code: "invalid-value", message: `if: { ${key}: ... } tests one value; write if: { ${key}: <value> }, a value "${key}" decides, or failed.` };
   const item = typeof path[path.length - 1] === "number";
@@ -789,10 +789,10 @@ function valueDiagnostic(path: ReadonlyArray<PropertyKey>, effectMessage: string
   if (parent === "outcome" && key === "rubric") return { code: "invalid-value", message: `rubric is ${got}; write what finished work must meet, in words.` };
   if (key === "outcome") return { code: "invalid-value", message: `outcome is ${got}; write outcome: { rubric: <what done means>, max_iterations: 2 }.` };
   if (key === "channels" || parent === "channels") return { code: "invalid-value", message: `channels is ${got}; write a list of channels, like channels: ["#triage"].` };
-  if (key === "mention" && keys.includes("slack")) return { code: "invalid-value", message: "on.slack fires on messages that mention @caveman; write mention: true, or leave it out." };
+  if (key === "mention" && keys.includes("slack")) return { code: "invalid-value", message: "on.slack fires on messages that mention @ferryman; write mention: true, or leave it out." };
   if ((key === "events" || parent === "events") && keys.includes("linear")) return { code: "invalid-value", message: `on.linear events are ${quoteList([...LINEAR_EVENTS])}; got ${got}.${typo(LINEAR_EVENTS)}` };
   if ((key === "events" || parent === "events") && keys.includes("jira")) return { code: "invalid-value", message: `on.jira events are ${quoteList([...JIRA_EVENTS])}; got ${got}.${typo(JIRA_EVENTS)}` };
-  if ((key === "labels" || parent === "labels") && (keys.includes("linear") || keys.includes("jira"))) return { code: "invalid-value", message: `labels is ${got}; write a list, like labels: [caveman].` };
+  if ((key === "labels" || parent === "labels") && (keys.includes("linear") || keys.includes("jira"))) return { code: "invalid-value", message: `labels is ${got}; write a list, like labels: [ferryman].` };
   if (key === "merged") return { code: "invalid-value", message: `merged is ${got}; write true (merged pull requests) or false (closed without merging).` };
   if (key === "effort") return { code: "effort-invalid", message: `effort is ${got}; use ${quoteList([...EFFORTS])}.${typo(EFFORTS)}` };
   if (key === "computer") return { code: "computer-invalid", message: `computer is ${got}; use ${quoteList([...COMPUTERS])}.${typeof value === "string" ? didYouMean(value, COMPUTERS) : ""}` };
@@ -963,7 +963,7 @@ export function parseAutomation(file: SourceFile): { readonly file?: AutomationF
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 const AGENT_KEYS = ["name", "description", "engine", "model", "effort", "tools", "disallowedTools", "decides", "returns", "isolation", "role", "computer"];
-/** Claude Code reads these; Caveman does not. Listed by explain, never an error. */
+/** Claude Code reads these; Ferryman does not. Listed by explain, never an error. */
 const CLAUDE_ONLY_KEYS = ["hooks", "mcpServers", "permissionMode", "color", "maxTurns", "initialPrompt", "memory", "background"];
 const NOT_APPLIED_KEYS = ["skills", "mcp", "secrets"];
 
@@ -1062,7 +1062,7 @@ function mcpServersOf(value: unknown, report: (message: string) => void): Readon
 }
 
 /**
- * One agent markdown file: Claude-compatible frontmatter plus Caveman's keys
+ * One agent markdown file: Claude-compatible frontmatter plus Ferryman's keys
  * (engine, decides, returns). Lenient like Claude Code: a broken frontmatter
  * or a bad value is reported and read past, so the agent still loads. `agent`
  * is absent only when the file has no usable name.
@@ -1104,7 +1104,7 @@ export function parseAgentSource(
     if (AGENT_KEYS.includes(key)) continue;
     if (CLAUDE_ONLY_KEYS.includes(key)) ignoredKeys.push(key);
     else if (NOT_APPLIED_KEYS.includes(key)) report(key, "agent-key-not-applied", `${key} is reserved and not applied yet; this agent runs without it.`, "key");
-    else report(key, "agent-unknown-key", `Unknown key "${key}"; Caveman and Claude Code both ignore it.${didYouMean(key, [...AGENT_KEYS, ...CLAUDE_ONLY_KEYS])}`, "key");
+    else report(key, "agent-unknown-key", `Unknown key "${key}"; Ferryman and Claude Code both ignore it.${didYouMean(key, [...AGENT_KEYS, ...CLAUDE_ONLY_KEYS])}`, "key");
   }
 
   let engine = str(data.engine);
@@ -1133,7 +1133,7 @@ export function parseAgentSource(
 
   const role = str(data.role);
   if (role !== undefined && !(AGENT_ROLES as ReadonlyArray<string>).includes(role)) {
-    report("role", "agent-role-unknown", `role "${role}" is not one Caveman knows; this agent counts as general. Use ${quoteList([...AGENT_ROLES])}.`);
+    report("role", "agent-role-unknown", `role "${role}" is not one Ferryman knows; this agent counts as general. Use ${quoteList([...AGENT_ROLES])}.`);
   }
 
   // A bad model or effort is reported and dropped, like a bad engine: the agent runs on the engine's default
@@ -1141,13 +1141,13 @@ export function parseAgentSource(
   let model = str(data.model);
   if (data.model !== undefined && (model === undefined || !isAgentModel(model))) {
     report("model", "model-invalid",
-      `model ${JSON.stringify(data.model)} is not a model Caveman knows, so this agent runs on the engine's default.${model ? didYouMean(model, [...STEP_MODELS, "inherit"]) : ""} Use auto, fast, base, frontier, inherit, haiku, sonnet, opus, a model id like claude-sonnet-5-5, or a pin like anthropic/claude-sonnet-5-5.`);
+      `model ${JSON.stringify(data.model)} is not a model Ferryman knows, so this agent runs on the engine's default.${model ? didYouMean(model, [...STEP_MODELS, "inherit"]) : ""} Use auto, fast, base, frontier, inherit, haiku, sonnet, opus, a model id like claude-sonnet-5-5, or a pin like anthropic/claude-sonnet-5-5.`);
     model = undefined;
   }
   let effort = str(data.effort)?.toLowerCase();
   if (data.effort !== undefined && (effort === undefined || !(EFFORTS as ReadonlyArray<string>).includes(effort))) {
     report("effort", "agent-effort-unknown",
-      `effort ${JSON.stringify(data.effort)} is not one Caveman knows, so this agent runs at the engine's default effort.${effort ? didYouMean(effort, EFFORTS) : ""} Use ${quoteList([...EFFORTS])}.`);
+      `effort ${JSON.stringify(data.effort)} is not one Ferryman knows, so this agent runs at the engine's default effort.${effort ? didYouMean(effort, EFFORTS) : ""} Use ${quoteList([...EFFORTS])}.`);
     effort = undefined;
   }
   // The values a step's computer takes; a bad one warns and is dropped (the agent gets the host's default), like a bad

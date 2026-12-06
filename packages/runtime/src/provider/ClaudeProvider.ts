@@ -613,7 +613,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Claude Agent is disabled in Caveman Code settings.",
+        message: "Claude Agent is disabled in Ferryman Code settings.",
       },
     });
   }
@@ -753,7 +753,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
   }
 
   // First-party account fields cannot verify custom endpoint credentials. The app's own
-  // caveman-proxy forwards to Anthropic on the CLI's login, so it is not a custom endpoint.
+  // ferryman-proxy forwards to Anthropic on the CLI's login, so it is not a custom endpoint.
   // Claude Code applies its settings' `env` over the process env.
   const baseUrl =
     (yield* readClaudeSettingsEnv(claudeSettings, cwd, resolvedEnvironment)).ANTHROPIC_BASE_URL ??
@@ -857,7 +857,7 @@ export const makePendingClaudeProvider = (
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Claude Agent is disabled in Caveman Code settings.",
+          message: "Claude Agent is disabled in Ferryman Code settings.",
         },
       });
     }
@@ -876,7 +876,7 @@ export const makePendingClaudeProvider = (
           message: "Claude Agent status has not been checked in this session yet.",
         },
       }),
-      // Caveman Code: a placeholder, not a probe result (engine.list reads "checking").
+      // Ferryman Code: a placeholder, not a probe result (engine.list reads "checking").
       probePending: true,
     };
   });

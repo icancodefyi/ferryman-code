@@ -1,5 +1,5 @@
 // The Guide: the pull request explained before its code. Overview and a before/after of the behaviour at the top,
-// then numbered stops in reading order, each a short caveman-terse "what → why" on the left with only the code that
+// then numbered stops in reading order, each a short ferryman-terse "what → why" on the left with only the code that
 // carries it on the right. The one call a maintainer must make at a stop stands out; mechanical files fold into one
 // skim line at the end. A rail of ticks at the left edge shows where you are and what you have read.
 //
@@ -539,7 +539,7 @@ function Pending({ detail, guide, guideError, onGenerate, files, onOpenFile }: G
     );
   else
     status = (
-      <PendingLine pose="working" title={running ? "Caveman is reading the change…" : "Starting the guide…"} line={`${detail.files.length > 0 ? `${detail.files.length} ${detail.files.length === 1 ? "file" : "files"}. ` : ""}Written once per push; a big change takes a minute or two.`} shimmer />
+      <PendingLine pose="working" title={running ? "Ferryman is reading the change…" : "Starting the guide…"} line={`${detail.files.length > 0 ? `${detail.files.length} ${detail.files.length === 1 ? "file" : "files"}. ` : ""}Written once per push; a big change takes a minute or two.`} shimmer />
     );
   return (
     <div className="space-y-8">
@@ -617,7 +617,7 @@ function WriterLine({ guide, result, onGenerate, onPost }: { guide: PrGuide; res
           onClick={post}
           disabled={posting}
           className={cn(link, "disabled:opacity-50")}
-          title="Reviewers read it on the pull request, no Relay needed"
+          title="Reviewers read it on the pull request, no Ferryman needed"
         >
           {posting ? (behind ? "Updating…" : "Posting…") : behind ? "Update on GitHub" : "Post to GitHub"}
         </button>

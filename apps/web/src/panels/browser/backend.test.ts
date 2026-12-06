@@ -26,7 +26,7 @@ const chat = (id: string, computer: Workspace["computer"]): Workspace =>
     session_id: `S-${id}`,
     title: "Chat",
     status: "idle",
-    engine: "caveman",
+    engine: "ferryman",
     repo: { url: "" },
     base_ref: "",
     branch: "",

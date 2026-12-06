@@ -7,8 +7,8 @@
 //
 //   node scripts/web-eval/readers.ts [--runs 2] [--arms direct,local,chromium] [--chrome <chrome-headless-shell>]
 //
-// Firecrawl Local is found as the runtime finds it (CAVEMAN_FIRECRAWL_LOCAL_BIN, PATH, ~/.cargo/bin). Prints a
-// markdown table and writes every read to ~/.cache/caveman-web-eval/readers-<timestamp>.json.
+// Firecrawl Local is found as the runtime finds it (FERRYMAN_FIRECRAWL_LOCAL_BIN, PATH, ~/.cargo/bin). Prints a
+// markdown table and writes every read to ~/.cache/ferryman-web-eval/readers-<timestamp>.json.
 import * as fs from "node:fs";
 import { createRequire } from "node:module";
 import * as os from "node:os";
@@ -246,7 +246,7 @@ async function main() {
       )} |`,
     );
   }
-  const out = path.join(os.homedir(), ".cache", "caveman-web-eval");
+  const out = path.join(os.homedir(), ".cache", "ferryman-web-eval");
   fs.mkdirSync(out, { recursive: true });
   const file = path.join(out, `readers-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
   fs.writeFileSync(file, JSON.stringify({ runs, pages: PAGES, reads }, null, 2));

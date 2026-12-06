@@ -12,7 +12,7 @@ import { resetCloudOffer } from "../../state/cloud-offer.ts";
 import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.tsx";
 import { CloudOffer } from "./CloudOffer.tsx";
 
-const KEY = "caveman.cloudOffer";
+const KEY = "ferryman.cloudOffer";
 const TITLE = "Use your Claude subscription here too?";
 
 /** An agent on this computer's own plan login, which one approval would carry to Cloud (`everywhere: "available"`). */

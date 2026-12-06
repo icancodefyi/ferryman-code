@@ -406,7 +406,7 @@ function Row({ pr, match, now, group, showRepo, asks = false }: { pr: PrSummary;
       </span>
       {pr.workspace_id ? (
         <span className="hidden shrink-0 items-center gap-1 rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11.5px] text-muted-foreground ring-1 ring-inset ring-foreground/10 sm:inline-flex" title="A chat of yours is on this branch">
-          <Glyph name="engine-caveman" className="size-3" />
+          <Glyph name="engine-ferryman" className="size-3" />
           chat
         </span>
       ) : null}

@@ -12,18 +12,18 @@ test("a role pin tags its model's row in the section its login has", () => {
   const engines = [
     { id: "claude-agent", auth: { accounts: [{ id: "work", active: true }, { id: "home", active: false }] } },
     { id: "codex", auth: { accounts: [{ id: "codex", active: true }] } },
-    { id: "caveman", auth: { accounts: [{ id: "caveman:anthropic", active: true }, { id: "caveman:openai", active: false }] } },
+    { id: "ferryman", auth: { accounts: [{ id: "caveman:anthropic", active: true }, { id: "caveman:openai", active: false }] } },
   ];
   const pins = {
     review: { engine: "claude-agent", instance_id: "home", model: "claude-sonnet-5-5" },
     implementation: { engine: "codex", instance_id: "codex", model: "gpt-5.5-codex", effort: "high" },
-    test: { engine: "caveman", instance_id: "caveman:openai", model: "openai/gpt-5.5" },
+    test: { engine: "ferryman", instance_id: "caveman:openai", model: "openai/gpt-5.5" },
     research: null,
   } as const;
   expect(pinnedRoles(engines as never, pins)).toEqual([
     { model: { engine: "codex", model: "gpt-5.5-codex" }, label: "Implementation" },
     { model: { engine: "claude-agent#home", model: "claude-sonnet-5-5" }, label: "Review" },
-    { model: { engine: "caveman", model: "openai/gpt-5.5" }, label: "Tests" },
+    { model: { engine: "ferryman", model: "openai/gpt-5.5" }, label: "Tests" },
   ]);
   // A role's own picker leaves its own pin out; no pins, no tags.
   expect(pinnedRoles(engines as never, pins, "review").map((r) => r.label)).toEqual(["Implementation", "Tests"]);

@@ -85,7 +85,7 @@ const KEY: EngineConnection = {
   label: "Anthropic",
   position: 1,
   status: "ready",
-  serves: ["claude-agent", "caveman"],
+  serves: ["claude-agent", "ferryman"],
 };
 
 /** A Cloud computer under the rule with one chat open, and what that chat shows. */
@@ -109,11 +109,11 @@ async function computer(config: Partial<EngineCloudConfig>) {
   const link: LinkState = {};
   const info = { linkDir, computerId: identity.computerId, workspaceRoot: checkout };
   const serverConfig = await makeConfig();
-  // The stand-in claude also answers as the Caveman engine, to see what a turn on Caveman credits is sent.
+  // The stand-in claude also answers as the Ferryman engine, to see what a turn on Ferryman credits is sent.
   const runtime = await startRuntime(serverConfig, "fake-claude", undefined, {
     cloudComputer: { computer: info, link },
     egress: true,
-    alsoAs: ["caveman"],
+    alsoAs: ["ferryman"],
   });
   cleanups.push(runtime.close);
   const client = connect(runtime.url, runtime.token);
@@ -197,7 +197,7 @@ const NO_MONEY = /[$€£]\s?\d|\d\s?(?:usd|dollars?|cents?)\b|\bcost\b|\bspent\
 
 /** What words.md keeps out of anything a person reads about a plan, and a zone no sentence names. */
 const NOT_OUR_WORDS =
-  /\b(?:connections?|credentials?|tokens?|logins?|engines?|UTC|GMT)\b|Caveman Cloud|a Cloud computer|Claude Code/i;
+  /\b(?:connections?|credentials?|tokens?|logins?|engines?|UTC|GMT)\b|Ferryman Cloud|a Cloud computer|Claude Code/i;
 
 test("the notes, word for word", () => {
   const plan = PLAN as ModelConnection;
@@ -319,11 +319,11 @@ test("the notes, word for word", () => {
     title: "ChatGPT isn't connected for Cloud.",
     body,
   });
-  expect(says(noConnectionNote("caveman", "openai"))).toEqual({
+  expect(says(noConnectionNote("ferryman", "openai"))).toEqual({
     title: "Your OpenAI key isn't connected for Cloud.",
     body,
   });
-  expect(says(noConnectionNote("caveman"))).toEqual({
+  expect(says(noConnectionNote("ferryman"))).toEqual({
     title: "This model has no key connected for Cloud.",
     body,
   });
@@ -422,8 +422,8 @@ test("the notes, word for word", () => {
   expect(says(UPSTREAM_MESSAGE)).toBe("Can't reach the model provider. Try again in a moment.");
   expect(says(CODEX_NOT_STARTED)).toBe("Codex couldn't start in Cloud. Send your message again.");
   expect(CREDITS_ASK).toMatchObject({
-    title: "Run this chat on Caveman credits?",
-    detail: "It carries on with the Caveman agent and sends your last message again.",
+    title: "Run this chat on Ferryman credits?",
+    detail: "It carries on with the Ferryman agent and sends your last message again.",
   });
   if (CREDITS_ASK.kind === "approval")
     says(
@@ -552,7 +552,7 @@ const journal = (chat: Awaited<ReturnType<typeof computer>>) => ({
 });
 
 test.skipIf(process.platform === "win32")(
-  "nothing connected: the chat says what to connect and where, then asks before spending Caveman credits; yes runs it on credits and it is never sent twice",
+  "nothing connected: the chat says what to connect and where, then asks before spending Ferryman credits; yes runs it on credits and it is never sent twice",
   async () => {
     const chat = await computer({ connections: [PLAN] });
     await chat.turn("model: first");
@@ -595,7 +595,7 @@ test.skipIf(process.platform === "win32")(
     await chat.turn("model: carry on with the parser, please");
     await until(() => chat.asked().length === 2, 20_000);
     expect(chat.notes()).toEqual([NOT_CONNECTED]);
-    // Yes sends the person's last message again on the Caveman engine's credits model.
+    // Yes sends the person's last message again on the Ferryman engine's credits model.
     await chat.cloud.configure({ connections: [PLAN] });
     const turns = chat.events.filter((event) => event.type === "turn.done").length;
     await chat.client.call("ask.respond", {
@@ -609,7 +609,7 @@ test.skipIf(process.platform === "win32")(
       60_000,
     );
     const after = await chat.client.call("workspace.get", { workspace_id: chat.workspace.id });
-    expect(after.engine).toBe("caveman");
+    expect(after.engine).toBe("ferryman");
     const sent = chat.events
       .filter((event) => event.type === "message.done" && event.payload.role === "user")
       .at(-1);
@@ -836,11 +836,11 @@ test("why nothing serves, read from the person's list: a used-up plan first, the
   expect(await connections.nothingServes("claude-agent")).toEqual({ reason: "none" });
   // A key for another provider is not this engine's.
   listed({
-    connections: [{ ...key, provider: "openai", serves: ["codex", "caveman"] }],
+    connections: [{ ...key, provider: "openai", serves: ["codex", "ferryman"] }],
     kinds: {},
   });
   expect(await connections.nothingServes("claude-agent")).toEqual({ reason: "none" });
-  expect(await connections.nothingServes("caveman", "anthropic")).toEqual({ reason: "none" });
+  expect(await connections.nothingServes("ferryman", "anthropic")).toEqual({ reason: "none" });
 
   const expired = { ...plan, status: "expired" as const };
   listed({ connections: [expired], kinds: {} });
@@ -1072,7 +1072,7 @@ test.skipIf(process.platform === "win32")(
       await refusal(
         chat.client.call("engine.account.add", {
           request_id: "s4",
-          engine: "caveman",
+          engine: "ferryman",
           provider: "openai",
           key: "sk-a-key-typed-into-the-computer",
         }),
@@ -1114,7 +1114,7 @@ test("the scrub under the rule: a key request leaves through the key lane, scrub
     label: "OpenAI",
     position: 0,
     status: "ready",
-    serves: ["codex", "caveman"],
+    serves: ["codex", "ferryman"],
   };
   const cloud = await startEngineCloud(inner.url, {
     credentialsOutside: true,
@@ -1141,10 +1141,10 @@ test("the scrub under the rule: a key request leaves through the key lane, scrub
   });
   cleanups.push(proxy.close);
 
-  // The Caveman engine's own-key slot is a stand-in; its request, as pi-ai sends it to the provider's base URL.
+  // The Ferryman engine's own-key slot is a stand-in; its request, as pi-ai sends it to the provider's base URL.
   const keys = await connections.keys();
   expect(keys).toEqual([
-    { provider: "openai", key: expect.stringMatching(/^sk-caveman-stand-in-[0-9a-f]{48}-\d+$/) },
+    { provider: "openai", key: expect.stringMatching(/^sk-ferryman-stand-in-[0-9a-f]{48}-\d+$/) },
   ]);
   const answer = await fetch(
     `${proxy.route("https://api.openai.com/v1")}/chat/completions?beta=1`,
@@ -1189,7 +1189,7 @@ test("the scrub under the rule: a key request leaves through the key lane, scrub
   // Claude's stand-in on an endpoint its lane does not serve: not the data plane's, and worth nothing where it lands.
   const launch = await connections.launch("claude-agent", {});
   const standIn = "env" in launch ? launch.env.CLAUDE_CODE_OAUTH_TOKEN! : "";
-  expect(standIn).toMatch(/^sk-ant-oat01-caveman-stand-in-/);
+  expect(standIn).toMatch(/^sk-ant-oat01-ferryman-stand-in-/);
   await fetch(`${proxy.route(ANTHROPIC_VIA_PROXY)}/v1/files`, {
     method: "POST",
     headers: { authorization: `Bearer ${standIn}`, "content-type": "application/json" },
@@ -1199,7 +1199,7 @@ test("the scrub under the rule: a key request leaves through the key lane, scrub
   expect(report.plane).toHaveLength(1);
   expect(report.upstream[1]).toMatchObject({
     lane: "claude",
-    path: "/w/caveman-code-claude/v1/files",
+    path: "/w/ferryman-code-claude/v1/files",
     credentials: [],
     standIn: true,
   });

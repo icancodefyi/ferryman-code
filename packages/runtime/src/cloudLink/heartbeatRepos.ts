@@ -1,7 +1,7 @@
 // Repos in the heartbeat (RESEARCH-W2 decision 30): a Mac tells Cloud which GitHub repositories it has checked out,
 // each as the SHA-256 of its normalized remote URL (normalizeGitRemoteUrl: host and path, lowercased, without scheme,
 // user, port or ".git"), and the checkout's HEAD, never a path. Cloud then offers a move or pull to a Mac only when it
-// has the chat's repository, whose hash it computes from the chat's GitHub owner/name (Caveman Cloud runtime_repos.go
+// has the chat's repository, whose hash it computes from the chat's GitHub owner/name (Ferryman Cloud runtime_repos.go
 // GitHubRepoHash; the same vectors are in both tests). Only github.com remotes go: a chat moves only in a repository on
 // GitHub, so Cloud matches nothing else, and is told nothing else. A Cloud from before the field refuses it (400): the
 // heartbeat then goes without it for an hour (link.ts).

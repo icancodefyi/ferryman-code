@@ -2,10 +2,10 @@
 // Cloud computer runtimes (the chaos World, the stand-in claude, no model and no network), held up until told to quit.
 // The phone app's web build points at it, and a browser at phone size is driven by hand or by a tool. Run by hand:
 //
-//   CAVEMAN_PHONE_STAGE=<file> vitest run --silent=false src/cloudLink/phoneStage.test.ts
-//   EXPO_PUBLIC_CAVEMAN_CLOUD_URL=<cloud url from the file> pnpm --filter @ferryman/mobile web
+//   FERRYMAN_PHONE_STAGE=<file> vitest run --silent=false src/cloudLink/phoneStage.test.ts
+//   EXPO_PUBLIC_FERRYMAN_CLOUD_URL=<cloud url from the file> pnpm --filter @ferryman/mobile web
 //
-// CAVEMAN_PHONE_STAGE_PORT=<port> keeps Cloud's port across runs, so a web build already made still points at it.
+// FERRYMAN_PHONE_STAGE_PORT=<port> keeps Cloud's port across runs, so a web build already made still points at it.
 //
 // The file gets `{ cloud, control }` once it is up. `control` takes what a person, Cloud's computers service and a
 // Mac's lid would do, each a POST:
@@ -37,7 +37,7 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
-const OUT = process.env.CAVEMAN_PHONE_STAGE;
+const OUT = process.env.FERRYMAN_PHONE_STAGE;
 
 test.skipIf(!OUT)(
   "the phone's stage: a Mac and two Cloud computers behind the stand-in Cloud, until told to quit",
@@ -48,8 +48,8 @@ test.skipIf(!OUT)(
     await world.start();
     const { cloud, mac, boxA, boxB } = world;
     const front = await startPhoneCloud(cloud, {
-      ...(process.env.CAVEMAN_PHONE_STAGE_PORT
-        ? { port: Number(process.env.CAVEMAN_PHONE_STAGE_PORT) }
+      ...(process.env.FERRYMAN_PHONE_STAGE_PORT
+        ? { port: Number(process.env.FERRYMAN_PHONE_STAGE_PORT) }
         : {}),
     });
     cleanups.push(front.close);

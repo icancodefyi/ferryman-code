@@ -51,22 +51,22 @@ export function ReportProblemHost() {
   useEffect(() => {
     let live = true;
     const start = async (request: ReportRequest) => {
-      window.cavemanPendingReport = null;
+      window.ferrymanPendingReport = null;
       // The window as it looks now, before the preview covers it. Sent only if the person turns it on.
-      const png = await window.cavemanDesktop?.bugReport?.screenshot().catch(() => null);
+      const png = await window.ferrymanDesktop?.bugReport?.screenshot().catch(() => null);
       if (live) setOpen({ request, screenshot: png ? base64(png) : undefined, key: Date.now() });
     };
     const onEvent = (event: Event) =>
       void start((event as CustomEvent<ReportRequest>).detail ?? { surface: "other" });
     window.addEventListener(REPORT_EVENT, onEvent);
     // The desktop asked before this page listened (Help menu during start-up, the startup recovery window).
-    if (window.cavemanPendingReport) void start(window.cavemanPendingReport);
+    if (window.ferrymanPendingReport) void start(window.ferrymanPendingReport);
     return () => {
       live = false;
       window.removeEventListener(REPORT_EVENT, onEvent);
     };
   }, []);
-  const bridge = window.cavemanDesktop?.bugReport;
+  const bridge = window.ferrymanDesktop?.bugReport;
   // A runtime still connecting (a reload, the app starting) gets a few seconds before the desktop's own path.
   const [patience, setPatience] = useState(false);
   useEffect(() => {
@@ -160,7 +160,7 @@ export function ReportDialog({
           : {
               kind: "failed",
               message:
-                "Relay's runtime isn't reachable, so its logs can't be gathered. Try again once it's back.",
+                "Ferryman's runtime isn't reachable, so its logs can't be gathered. Try again once it's back.",
             },
       );
       return;
@@ -246,7 +246,7 @@ export function ReportDialog({
           <p role="status" className="py-6 text-[13px] text-muted-foreground">
             {backend
               ? "Gathering the last few hours of logs and checking them for secrets…"
-              : "Waiting for Relay's runtime to gather the logs…"}
+              : "Waiting for Ferryman's runtime to gather the logs…"}
           </p>
         ) : phase.kind === "sent" ? (
           <SentView
@@ -505,9 +505,9 @@ function Preview({
         </div>
         {shown ? shown.body() : null}
         <p className="text-[12px] text-muted-foreground">
-          {removed ? `${removed} ` : ""}Relay {prepared.meta.app_version} (
+          {removed ? `${removed} ` : ""}Ferryman {prepared.meta.app_version} (
           {prepared.meta.build_channel}) on {prepared.meta.platform} {prepared.meta.arch}. Sent over
-          HTTPS; only the Caveman team can read it, and you can delete it any time.
+          HTTPS; only the Ferryman team can read it, and you can delete it any time.
         </p>
       </div>
     </div>
@@ -587,14 +587,14 @@ function SentView({
             ? "Sent. Others reported this too, so it's already on the team's list. Thank you."
             : "Sent. The team reads every report. Thank you."
           : queuedForRuntime
-            ? "Saved. It sends when Relay's runtime runs again."
+            ? "Saved. It sends when Ferryman's runtime runs again."
             : record.last_error === BUG_REPORTS_UNAVAILABLE
               ? `${BUG_REPORTS_UNAVAILABLE} Your report is saved on this computer and sends once they are.`
               : record.state === "failed"
-                ? `Not sent: ${record.last_error ?? "Caveman refused it."}`
+                ? `Not sent: ${record.last_error ?? "Ferryman refused it."}`
                 : record.last_error?.startsWith("Sign in")
-                  ? "Saved on this computer. It sends by itself once you sign in to Caveman."
-                  : "Saved on this computer. It sends by itself once Caveman can be reached."}
+                  ? "Saved on this computer. It sends by itself once you sign in to Ferryman."
+                  : "Saved on this computer. It sends by itself once Ferryman can be reached."}
       </p>
       <p className="text-[12px] text-muted-foreground">
         Status: {statusLine(record).replace(/\.$/, "")}. Settings &gt; Problem reports shows what

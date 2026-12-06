@@ -11,7 +11,7 @@ import { closeSyncAsk, openSyncAsk, resetSyncAsk } from "../state/sync-ask.ts";
 import { resetSyncOffer } from "../state/sync-offer.ts";
 import { SYNC_OFFER_TEXT, SyncOffer } from "./SyncOffer.tsx";
 
-const KEY = "caveman.syncOffer";
+const KEY = "ferryman.syncOffer";
 const ASK = {
   state: "connected",
   sync: { available: true, on: false, ask: true },
@@ -160,7 +160,7 @@ test("never while a chat is running; it is there once the chat is done", async (
   await idle.unmount();
 });
 
-test("never where sync was answered anywhere: the setting, or a Caveman that no longer asks", async () => {
+test("never where sync was answered anywhere: the setting, or a Ferryman that no longer asks", async () => {
   returning();
   const set = await mountOffer({ settings: { sync_chats: false } });
   expect(set.text()).toBe("");

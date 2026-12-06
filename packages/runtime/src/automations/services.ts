@@ -1,5 +1,5 @@
 // The two services automations run on, and what passes between them. AutomationFiles owns the
-// `.caveman/` files of a project (loading, the default branch's copy for triggers, writes, watching).
+// `.ferryman/` files of a project (loading, the default branch's copy for triggers, writes, watching).
 // AutomationRunner owns runs (admission, steps, checks, outputs, the budget, the journal). Triggers and
 // the Session Protocol handlers hold both; the runner never reads files, so a run only ever sees the
 // revision it was admitted with (SEMANTICS 8.4).
@@ -61,16 +61,16 @@ export interface AdmitRequest {
   readonly inputs?: Readonly<Record<string, string>>;
   /** false: outputs are a dry run until applied (manual runs). */
   readonly apply: boolean;
-  /** An agent run (agent.run): the agent's name. Its id is `agent:<project>:<agent>` and its branch caveman/agent-<name>/<run>. */
+  /** An agent run (agent.run): the agent's name. Its id is `agent:<project>:<agent>` and its branch ferryman/agent-<name>/<run>. */
   readonly agent?: string;
-  /** A run Caveman Cloud fired: its id there, so the run record, events and outputs carry the same one. */
+  /** A run Ferryman Cloud fired: its id there, so the run record, events and outputs carry the same one. */
   readonly runId?: string;
   /** A Cloud run's automation id there (otherwise `file:<project>:<scope>:<name>`). */
   readonly automationId?: string;
 }
 
 /** What a host adds to the runner (runner.ts RunHost). */
-/** A pull request a hosted run opens: the checked commit, pushed to its caveman/* branch first. */
+/** A pull request a hosted run opens: the checked commit, pushed to its ferryman/* branch first. */
 export interface CloudPullRequest {
   readonly runId: string;
   /** The project's checkout, where the branch is. */
@@ -112,7 +112,7 @@ export interface RunHostHooks {
     readonly idempotencyKey: string;
   }) => Effect.Effect<{ readonly url?: string; readonly remoteId?: string }, OutputError>;
   readonly observe?: (row: RunRow, event: RunEvent, state: RunState) => Effect.Effect<void>;
-  /** Caveman Cloud's pull requests and comments for a hosted run (CORRECTNESS C1). */
+  /** Ferryman Cloud's pull requests and comments for a hosted run (CORRECTNESS C1). */
   readonly cloudGitHub?: CloudGitHub;
 }
 
@@ -182,7 +182,7 @@ export class AutomationRunner extends Context.Service<
      */
     readonly useChief: (sink: ChiefSink | undefined) => Effect.Effect<void>;
   }
->()("caveman/automations/AutomationRunner") {}
+>()("ferryman/automations/AutomationRunner") {}
 
 export interface ProjectFiles extends ProjectCheck {
   readonly projectId: string;
@@ -208,10 +208,10 @@ export class AutomationFiles extends Context.Service<
     readonly agents: (projectId: string) => Effect.Effect<ReadonlyArray<ParsedAgent>>;
     readonly read: (projectId: string, path: string) => Effect.Effect<string>;
     readonly write: (projectId: string, path: string, text: string) => Effect.Effect<ReadonlyArray<Diagnostic>>;
-    /** A project's `.caveman/` changed on disk. */
+    /** A project's `.ferryman/` changed on disk. */
     readonly changes: Stream.Stream<{ readonly projectId: string }>;
   }
->()("caveman/automations/AutomationFiles") {}
+>()("ferryman/automations/AutomationFiles") {}
 
 export type { AgentInfo };
 

@@ -124,7 +124,7 @@ export function CloudPanelView({ view, unavailable, error, consoleHref }: CloudP
           {unavailable ? (
             <>
               <p className="text-[14px] font-medium text-foreground">Runs on Cloud</p>
-              <p className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">This version of Relay can't deploy to Cloud yet. Update it to deploy from here.</p>
+              <p className="mt-0.5 text-[13px] leading-[19px] text-muted-foreground">This version of Ferryman can't deploy to Cloud yet. Update it to deploy from here.</p>
             </>
           ) : view === null ? (
             <div aria-busy aria-label="Reading Cloud's copy">
@@ -205,7 +205,7 @@ export function CloudPanel({ automation: a }: { automation: Automation }) {
   return <CloudPanelView {...props} />;
 }
 
-/** Deploy to Cloud, in the automation's header: sends the repo's .caveman files and keeps what Cloud answered. */
+/** Deploy to Cloud, in the automation's header: sends the repo's .ferryman files and keeps what Cloud answered. */
 export function DeployButton({ automation: a }: { automation: Automation }) {
   const actions = useActions();
   const state = useCloudState(a);
@@ -217,7 +217,7 @@ export function DeployButton({ automation: a }: { automation: Automation }) {
     <Button
       size="sm"
       disabled={busy || blocked}
-      title={blocked ? "Fix the file's errors first" : "Send this repo's .caveman files to Cloud. Anything that lets it do more waits for its owner's approval."}
+      title={blocked ? "Fix the file's errors first" : "Send this repo's .ferryman files to Cloud. Anything that lets it do more waits for its owner's approval."}
       onClick={() => {
         setBusy(true);
         void actions.deploy(a).finally(() => setBusy(false));
@@ -269,8 +269,8 @@ export function HookSecretsView({ hooks }: { hooks: ReadonlyArray<HookShown> }) 
         </section>
       ))}
       <p className="text-[12.5px] leading-[18px] text-muted-foreground">
-        POST to the URL and sign each body with the secret, as <code className="whitespace-nowrap font-mono text-[12px] text-foreground">X-Caveman-Signature: sha256=</code> and the HMAC-SHA256 in hex. Give
-        each event its own id in <code className="whitespace-nowrap font-mono text-[12px] text-foreground">X-Caveman-Delivery</code>; without one, the same body twice in a minute runs once.
+        POST to the URL and sign each body with the secret, as <code className="whitespace-nowrap font-mono text-[12px] text-foreground">X-Ferryman-Signature: sha256=</code> and the HMAC-SHA256 in hex. Give
+        each event its own id in <code className="whitespace-nowrap font-mono text-[12px] text-foreground">X-Ferryman-Delivery</code>; without one, the same body twice in a minute runs once.
       </p>
     </div>
   );

@@ -1,4 +1,4 @@
-// The owner's gate (ownerGate.ts) on a real runtime: This Mac, signed in to Caveman Cloud, with a device its screen
+// The owner's gate (ownerGate.ts) on a real runtime: This Mac, signed in to Ferryman Cloud, with a device its screen
 // allowed for another person of the org (its calls run as cloud:user-2, through the relay and the device check).
 // That person drives chats here; every method that holds, changes or returns what is the owner's (their keys and
 // sign-ins, what runs with them, their home's skills and memory, their projects, settings and Cloud computers)
@@ -103,7 +103,7 @@ process.stdout.write(JSON.stringify(command === "permissions" ? { version: "2.6"
 
 /**
  * This Mac as server.ts gives the route its stores (and `more`), signed in to the test Cloud with Remote control on.
- * `names`: whether its sign-in names its person (user-1), as Caveman Cloud does today; false is a sign-in from before
+ * `names`: whether its sign-in names its person (user-1), as Ferryman Cloud does today; false is a sign-in from before
  * it did, which names nobody.
  */
 async function thisMac(names: boolean, more?: Layer.Layer<any, never, any>) {
@@ -154,7 +154,7 @@ async function macWithAnotherPersonsDevice(more?: Layer.Layer<any, never, any>) 
 
 /**
  * The methods the third real-runtime test asks as another person: a chat's moves, a project's sources, and the reads
- * made in Caveman Cloud and on GitHub with the owner's sign-in.
+ * made in Ferryman Cloud and on GitHub with the owner's sign-in.
  */
 const MOVES_AND_READS_AS_THE_OWNER: ReadonlyArray<string> = [
   "session.move",
@@ -180,7 +180,7 @@ const MOVES_AND_READS_AS_THE_OWNER: ReadonlyArray<string> = [
 
 /**
  * The methods the second real-runtime test asks as another person: the owner's home (skills, memory), their projects,
- * settings and shortcuts, their spend, and what acts in Caveman Cloud as them. The first test asks the rest of the gate.
+ * settings and shortcuts, their spend, and what acts in Ferryman Cloud as them. The first test asks the rest of the gate.
  */
 const HOME_PROJECTS_SETTINGS_AND_CLOUD: ReadonlyArray<string> = [
   "skill.read",
@@ -275,7 +275,7 @@ describe("the owner's gate", () => {
     expect(Object.values(OWNERS_ALONE).filter((sentence) => !/owner/.test(sentence))).toEqual([]);
   });
 
-  test("names every method the real-runtime tests ask, and none a call queued in Caveman Cloud runs", () => {
+  test("names every method the real-runtime tests ask, and none a call queued in Ferryman Cloud runs", () => {
     expect(
       [...HOME_PROJECTS_SETTINGS_AND_CLOUD, ...MOVES_AND_READS_AS_THE_OWNER].filter(
         (method) => !Object.hasOwn(OWNERS_ALONE, method),
@@ -543,7 +543,7 @@ describe("the owner's keys, sign-ins and what runs with them belong to the runti
         {
           ...req(),
           project_id: "no-such-project",
-          path: ".caveman/local/automations/theirs.yaml",
+          path: ".ferryman/local/automations/theirs.yaml",
           text: "steps: {}\n",
         },
       ],
@@ -557,7 +557,7 @@ describe("the owner's keys, sign-ins and what runs with them belong to the runti
           enabled: true,
           trigger: { type: "webhook", secret: "another-persons-secret" },
           project_id: "no-such-project",
-          engine: "caveman",
+          engine: "ferryman",
         },
       ],
       ["automation.set_enabled", { ...req(), id: "no-such-task", enabled: true }],
@@ -793,7 +793,7 @@ describe("the owner's home, projects, settings and Cloud computers belong to the
     }).toEqual({ projects: [{ id: project.id, name: project.name }], skill: true, notes: [told] });
 
     // Another person's device asks for each of them: the reads first, then what would land in the owner's home, their
-    // list of projects, their shortcuts and settings, then what would act in Caveman Cloud as them.
+    // list of projects, their shortcuts and settings, then what would act in Ferryman Cloud as them.
     const computer = "00000000-0000-4000-8000-000000000000";
     let n = 0;
     const req = () => ({ request_id: `other-${++n}` });
@@ -840,7 +840,7 @@ describe("the owner's home, projects, settings and Cloud computers belong to the
       ["cloud.computer.delete", { ...req(), computer_id: computer }],
       [
         "cloud.workspace.create",
-        { ...req(), repo: "acme/widgets", engine: "caveman", title: "Theirs" },
+        { ...req(), repo: "acme/widgets", engine: "ferryman", title: "Theirs" },
       ],
       ["environment.warm", { ...req(), project_id: project.id }],
       // One setting here; every kind of key below.
@@ -865,8 +865,8 @@ describe("the owner's home, projects, settings and Cloud computers belong to the
       ["sync_chats", true],
       ["move_to_cloud", true],
       ["cloud_url", "http://127.0.0.1:9"],
-      ["favorite_models", ["caveman/their-pick"]],
-      ["model_defaults", { "caveman/their-pick": { effort: "high" } }],
+      ["favorite_models", ["ferryman/their-pick"]],
+      ["model_defaults", { "ferryman/their-pick": { effort: "high" } }],
       ["theme", "light"],
       ["remote_control", false],
     ];
@@ -1016,7 +1016,7 @@ describe("the owner's home, projects, settings and Cloud computers belong to the
   }, 120_000);
 });
 
-describe("a chat's moves, a new project, and what Caveman Cloud and GitHub hold on the owner's sign-in belong to the runtime's owner", () => {
+describe("a chat's moves, a new project, and what Ferryman Cloud and GitHub hold on the owner's sign-in belong to the runtime's owner", () => {
   test("a device This Mac allowed for another person of the org moves no chat, reads none of them, and starts a chat only in a project the owner has", async () => {
     const { local, other } = await macWithAnotherPersonsDevice();
     const root = tempRoot("owner-gate-moves-");
@@ -1038,7 +1038,7 @@ describe("a chat's moves, a new project, and what Caveman Cloud and GitHub hold 
     const before = await projects();
 
     // Another person's device asks: to move the owner's chat (to Cloud, to a computer, here), for what a move held
-    // back, to add to a project, and for what Caveman Cloud and GitHub answer the owner's sign-in.
+    // back, to add to a project, and for what Ferryman Cloud and GitHub answer the owner's sign-in.
     const nowhere = "00000000-0000-4000-8000-000000000000";
     const theirs = makeRepo(path.join(root, "theirs"), { "README.md": "theirs\n" });
     let n = 0;
@@ -1192,7 +1192,7 @@ describe("a Mac that names its owner takes only its owner's devices", () => {
       settings: await reasonOf(
         mine.call("settings.set", {
           request_id: "mine-3",
-          settings: { favorite_models: ["caveman/my-pick"] },
+          settings: { favorite_models: ["ferryman/my-pick"] },
         }),
       ),
       notes: await reasonOf(mine.call("memory.list", {})),
@@ -1212,7 +1212,7 @@ describe("a Mac that names its owner takes only its owner's devices", () => {
           options: { model: MODEL },
         }),
       ),
-      // Moves, and what Caveman Cloud answers their sign-in: each reaches its handler (what it then says is its own).
+      // Moves, and what Ferryman Cloud answers their sign-in: each reaches its handler (what it then says is its own).
       check: await reasonOf(
         mine.call("session.move.check", { session_id: chat.session_id, to: "this_mac" }),
       ),
@@ -1237,11 +1237,11 @@ describe("a Mac that names its owner takes only its owner's devices", () => {
       favorites: (await local.call("settings.get", {})).favorite_models,
       projects: (await local.call("project.list", {})).projects.map((p) => p.path).sort(),
     }).toEqual({
-      favorites: ["caveman/my-pick"],
+      favorites: ["ferryman/my-pick"],
       projects: [project.path, fs.realpathSync(second)].sort(),
     });
 
-    // Another person of the org, as Caveman Cloud verified them: refused at the hello, so nothing behind the door is theirs to ask.
+    // Another person of the org, as Ferryman Cloud verified them: refused at the hello, so nothing behind the door is theirs to ask.
     const theirs = relay.open({ user_id: "user-2", organization_id: cloud.state.organizationId });
     const hello = await sayHello(relay, theirs, await testDevice("A colleague's iPhone"));
     expect(hello.reply.error).toMatchObject({
@@ -1253,7 +1253,7 @@ describe("a Mac that names its owner takes only its owner's devices", () => {
 });
 
 describe("on a Cloud computer the owner is the person its enrollment names", () => {
-  /** A Cloud computer's runtime, its identity as Caveman Cloud writes it (computers/reconciler/link.go): with the person who asked for the computer, or with none. */
+  /** A Cloud computer's runtime, its identity as Ferryman Cloud writes it (computers/reconciler/link.go): with the person who asked for the computer, or with none. */
   async function cloudComputer(person: boolean) {
     const cloud = await startTestCloud();
     cleanups.push(cloud.close);
@@ -1301,7 +1301,7 @@ describe("on a Cloud computer the owner is the person its enrollment names", () 
     "mcp.list": await call("mcp.list", {}),
     "settings.set": await call("settings.set", {
       request_id: `set-${randomBytes(4).toString("hex")}`,
-      settings: { favorite_models: ["caveman/a-pick"] },
+      settings: { favorite_models: ["ferryman/a-pick"] },
     }),
     "memory.list": await call("memory.list", {}),
     "web.keys.status": await call("web.keys.status", {}),

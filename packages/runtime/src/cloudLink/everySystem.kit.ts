@@ -2,7 +2,7 @@
 // as a Cloud computer whose person's credentials stay outside it (credentialRule.ts), so one case runs in both places
 // and the difference can be read off. The Cloud is the stand-in (testCloud.ts) behind the one that plays the rule, the
 // data plane and the connector proxy in a process of its own (testCloudEngine.ts); the engines are the stand-in CLI
-// (scripts/smoke-claude.mjs), which also answers as Codex and as the Caveman engine. No model, GitHub or provider is
+// (scripts/smoke-claude.mjs), which also answers as Codex and as the Ferryman engine. No model, GitHub or provider is
 // ever called. Each helper leaves what it started in `cleanups`, which the test runs in reverse when it ends.
 import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
@@ -39,7 +39,7 @@ import {
 } from "./testCloudEngine.ts";
 
 type Client = ReturnType<typeof connect>;
-type AlsoAs = ReadonlyArray<"caveman" | "codex">;
+type AlsoAs = ReadonlyArray<"ferryman" | "codex">;
 
 /** A person's connections as Cloud lists them: a plan for each of the two CLIs and a key for each provider. */
 export const CLAUDE_PLAN: EngineConnection = {
@@ -67,7 +67,7 @@ export const ANTHROPIC_KEY: EngineConnection = {
   label: "Anthropic",
   position: 2,
   status: "ready",
-  serves: ["claude-agent", "caveman"],
+  serves: ["claude-agent", "ferryman"],
 };
 export const OPENAI_KEY: EngineConnection = {
   id: "conn-openai-key",
@@ -76,7 +76,7 @@ export const OPENAI_KEY: EngineConnection = {
   label: "OpenAI",
   position: 3,
   status: "ready",
-  serves: ["codex", "caveman"],
+  serves: ["codex", "ferryman"],
 };
 
 /** A refused call as `reason: message`, or "ok". */

@@ -132,7 +132,7 @@ const ChatFrame = memo(function ChatFrame({ pane, focused, canSplit }: PaneFrame
     return chatWorkspace(chat, whereOf(chat, list.runtimes, hub?.homeRuntimeId() ?? null), local, lead);
   };
   const workspace = current ? (elsewhere(current, picked[0]) ?? picked[0] ?? found) : undefined;
-  // Relay: an open chat follows the agent session it continues (state/sync-source.ts).
+  // Ferryman: an open chat follows the agent session it continues (state/sync-source.ts).
   useSyncSource(workspace?.id);
   const clientOf = (w: Workspace | undefined) => (hub && w && hub.throughHub(w.session_id) ? chatClientFor(hub, w.session_id) : null);
   const currentClient = clientOf(workspace) ?? client;
@@ -281,7 +281,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
   // What the engine runs on is the chat's own computer's to say (a Cloud chat's is not This Mac's).
   const engineThere = useEngineThere(workspace, engine);
   const engineLabel = engine?.label ?? workspace.engine;
-  const isCaveman = workspace.engine === "caveman";
+  const isFerryman = workspace.engine === "ferryman";
 
   // Queued follow-ups: re-read after our own calls, on queue.updated (another client's edits) and when a turn starts or ends.
   const [queue, setQueue] = useState<Result<"queue.list">["turns"]>([]);
@@ -558,7 +558,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
             decisions={<DecisionsButton workspaceId={workspace.id} />}
             title={workspace.title}
             // The account's tag ("CS") is the composer's to show; the mark still names it to a screen reader.
-            mark={workspace.engine === "caveman" ? <VendorMark engine={workspace.engine} model={turnModel ?? ""} /> : <RunnerMark runner={runner} size={18} tag="none" />}
+            mark={workspace.engine === "ferryman" ? <VendorMark engine={workspace.engine} model={turnModel ?? ""} /> : <RunnerMark runner={runner} size={18} tag="none" />}
             // Beside the title, only the out of the ordinary: the way back for a chat running elsewhere (where it runs
             // is the box's foot), its pull request, and for a chat in several sources their names, each with its own
             // pull request.
@@ -648,7 +648,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
                 historyVersion={historyVersion}
                 engine={workspace.engine}
                 engineLabel={engineLabel}
-                engineIsCaveman={isCaveman}
+                engineIsFerryman={isFerryman}
                 running={view.running}
                 {...(view.stopping ? { stopping: true } : {})}
                 // A started turn names its own model, or none (Auto); before it starts, the one the message went to,
@@ -657,7 +657,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
                 onAnswer={answer}
                 onBuild={build}
                 onContinue={workspace.status === "archived" ? null : continueAfterSleep}
-                cavemanVersion={null}
+                ferrymanVersion={null}
                 sessionId={workspace.session_id}
                 workspaceId={workspace.id}
                 root={workspace.root_path ?? null}
@@ -677,11 +677,11 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
                 items={[handed]}
                 engine={workspace.engine}
                 engineLabel={engineLabel}
-                engineIsCaveman={isCaveman}
+                engineIsFerryman={isFerryman}
                 running
                 model={turnModel}
                 onAnswer={answer}
-                cavemanVersion={null}
+                ferrymanVersion={null}
                 workspaceId={workspace.id}
                 root={workspace.root_path ?? null}
               />

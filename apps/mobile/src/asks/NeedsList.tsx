@@ -48,7 +48,7 @@ export function NeedsList({
   showChief?: boolean;
   empty: string;
   emptyLine?: string;
-  emptyIcon?: Exclude<PixelIconName, "engine-caveman">;
+  emptyIcon?: Exclude<PixelIconName, "engine-ferryman">;
   /** Under the asks, the pull requests of whoever is signed in. Off for a list narrowed to a Chief, a project or a computer. */
   pulls?: boolean;
   /** Room under the last card, for the chat bar. */

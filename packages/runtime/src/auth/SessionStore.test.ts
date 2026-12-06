@@ -93,7 +93,7 @@ const relaySessionInput = {
   method: "dpop-access-token",
   proofKeyThumbprint: "relay-proof-key",
   ttl: Duration.hours(1),
-  client: { label: "Relay desktop", deviceType: "desktop" },
+  client: { label: "Ferryman desktop", deviceType: "desktop" },
 } as const;
 
 const makeDiskSessionStoreLayer = Effect.fn("makeDiskSessionStoreLayer")(function* (

@@ -1,5 +1,5 @@
 // The sign-in page's picture: the app itself (a new chat), a window cut off by the panel's right and bottom edges, in front of the
-// Caveman site's dusk (docs-site-assets public/hero/cave-dusk.png: the volcano, the clouds, the monolith). Embers
+// Ferryman site's dusk (docs-site-assets public/hero/cave-dusk.png: the volcano, the clouds, the monolith). Embers
 // rise behind the window into the sky and the dusk leans a little away from the pointer. Reduced motion: the still
 // picture. docs/ "1. Sign in".
 
@@ -11,10 +11,10 @@ import cave from "./art/cave-dusk.webp";
 
 const RATIO = 2184 / 1224; // the picture's width over its height
 const LEAN = 10; // px the dusk moves at most against the pointer
-// The screenshots are a new chat on a fresh install with three projects (the caveman over "What should we build"),
+// The screenshots are a new chat on a fresh install with three projects (the ferryman over "What should we build"),
 // 960px wide at 2x, its top 600px.
 const SHOT = { w: 960, h: 600 };
-const WIDTH = 760; // the window, in CSS px; the panel shows its left part, the caveman inside it
+const WIDTH = 760; // the window, in CSS px; the panel shows its left part, the ferryman inside it
 
 export function SignInArt({ className }: { className?: string }) {
   const panel = useRef<HTMLDivElement>(null);

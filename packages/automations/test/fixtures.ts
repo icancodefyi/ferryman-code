@@ -9,26 +9,26 @@ export const BUILTINS: ReadonlyArray<AgentInfo> = [
   { name: "scout", description: "Reads this project's memory notes and recent chat titles, and drafts automations for work the person keeps repeating; writes nothing.", role: "research", source: "builtin" },
 ];
 
-/** This Mac with the Caveman engine on a key and Claude Agent on a subscription. */
+/** This Mac with the Ferryman engine on a key and Claude Agent on a subscription. */
 export const ENV: EnvSnapshot = {
   host: "this-mac",
-  defaultEngine: "caveman",
+  defaultEngine: "ferryman",
   engines: [
-    { id: "caveman", available: true },
+    { id: "ferryman", available: true },
     { id: "claude-agent", available: true, subscription: true },
     { id: "codex", available: false, reason: "not signed in" },
   ],
   classes: {
-    caveman: { fast: "deepseek/deepseek-v4.1-flash", base: "anthropic/claude-sonnet-5-5", frontier: "anthropic/claude-opus-5-5", source: "Models & keys" },
+    ferryman: { fast: "deepseek/deepseek-v4.1-flash", base: "anthropic/claude-sonnet-5-5", frontier: "anthropic/claude-opus-5-5", source: "Models & keys" },
     "claude-agent": { fast: "claude-haiku-5-5", base: "claude-sonnet-5-5", frontier: "claude-opus-5-5", source: "built-in table" },
   },
   // As the runtime reports them (runtime/src/automations/env.ts): one summary row with the measured evidence, then each lever.
   levers: [
-    { engine: "caveman", id: "all", label: "Caveman harness", on: true, evidence: "vs the classic engine: Opus 5.5 at 0.47x the cost over three working days, 48/48 steps done against 44/48 (measured in the app's own runner, one run)" },
-    { engine: "caveman", id: "mcpPrograms", label: "MCP tools called from programs, so raw results stay out of the conversation", on: true, evidence: "" },
-    { engine: "caveman", id: "outputCaps", label: "Long tool output capped at 50 KB or 2,000 lines, the whole of it kept in a file to read", on: true, evidence: "" },
-    { engine: "caveman", id: "compaction", label: "The conversation summarized at 80% of the context window", on: true, evidence: "" },
-    { engine: "claude-agent", id: "none", label: "Caveman's harness levers", on: false, evidence: "they run on the caveman engine only" },
+    { engine: "ferryman", id: "all", label: "Ferryman harness", on: true, evidence: "vs the classic engine: Opus 5.5 at 0.47x the cost over three working days, 48/48 steps done against 44/48 (measured in the app's own runner, one run)" },
+    { engine: "ferryman", id: "mcpPrograms", label: "MCP tools called from programs, so raw results stay out of the conversation", on: true, evidence: "" },
+    { engine: "ferryman", id: "outputCaps", label: "Long tool output capped at 50 KB or 2,000 lines, the whole of it kept in a file to read", on: true, evidence: "" },
+    { engine: "ferryman", id: "compaction", label: "The conversation summarized at 80% of the context window", on: true, evidence: "" },
+    { engine: "claude-agent", id: "none", label: "Ferryman's harness levers", on: false, evidence: "they run on the ferryman engine only" },
   ],
   triggerHome: "code",
   budgetCap: { usd: 25, source: "Settings > Spend" },

@@ -55,7 +55,7 @@ const skill = (name: string, over: Partial<Skill> = {}): Skill => ({
   description: `${name} things`,
   scope: "me",
   path: `/home/me/.agents/skills/${name}/SKILL.md`,
-  engines: ["caveman"],
+  engines: ["ferryman"],
   enabled: true,
   idle_tokens_estimate: 5,
   ...over,
@@ -81,22 +81,22 @@ describe("the Plugins list", () => {
       server("ready", { url: "https://r.example/mcp", auth: "oauth", status: "connected" }),
     ],
     plugins: [
-      plugin("hooky@caveman", { hooks: ["PreToolUse"], trusted: false }),
-      plugin("slack@caveman", {
+      plugin("hooky@ferryman", { hooks: ["PreToolUse"], trusted: false }),
+      plugin("slack@ferryman", {
         mcp_servers: ["slack"],
         interface: { display_name: "Slack", short_description: "Messages" },
       }),
-      plugin("browse-only@caveman", { installed: false }),
-      plugin("quiet@caveman", { enabled: false, description: "Says little" }),
+      plugin("browse-only@ferryman", { installed: false }),
+      plugin("quiet@ferryman", { enabled: false, description: "Says little" }),
       plugin("policy@team", { required: true, scope: "team" }),
-      plugin("only-api@caveman", {
+      plugin("only-api@ferryman", {
         scope: "project",
         interface: { short_description: "For the API" },
       }),
       plugin("asked@repo", { installed: false, enabled: false, suggested: true }),
     ],
     skills: [
-      skill("from-plugin", { scope: "plugin", plugin_id: "slack@caveman" }),
+      skill("from-plugin", { scope: "plugin", plugin_id: "slack@ferryman" }),
       skill("project-one", { scope: "project", project_id: "p1" }),
       skill("mine"),
       skill("alpha"),
@@ -115,7 +115,7 @@ describe("the Plugins list", () => {
         name: "AGENTS.md",
         scope: "project" as const,
         project_id: "p1",
-        engines: ["codex" as const, "caveman" as const],
+        engines: ["codex" as const, "ferryman" as const],
         exists: false,
         idle_tokens_estimate: 0,
       },
@@ -170,9 +170,9 @@ describe("the Plugins list", () => {
     const there = {
       ...input,
       plugins: input.plugins.map((p) =>
-        p.id === "quiet@caveman"
+        p.id === "quiet@ferryman"
           ? { ...p, enabled: true, here: "on" as const }
-          : p.id === "hooky@caveman"
+          : p.id === "hooky@ferryman"
             ? { ...p, enabled: false, here: "off" as const }
             : p,
       ),
@@ -205,7 +205,7 @@ describe("the Plugins list", () => {
     ]);
     expect(rows("skills", here)).toEqual([["project-one", "project-one things"]]);
     expect(rows("rules", here)).toEqual([
-      ["AGENTS.md", "Not written yet · Caveman, Codex would read it"],
+      ["AGENTS.md", "Not written yet · Ferryman, Codex would read it"],
     ]);
     // Everywhere, a plugin installed for one project is not listed, and nothing says "Only here".
     expect(

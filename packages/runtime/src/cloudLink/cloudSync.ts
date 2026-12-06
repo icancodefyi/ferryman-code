@@ -1,4 +1,4 @@
-// What This Mac keeps in step with Caveman Cloud while signed in, and what a
+// What This Mac keeps in step with Ferryman Cloud while signed in, and what a
 // Cloud computer takes from it (docs/,
 // TRUST + SECURITY).
 //
@@ -82,7 +82,7 @@ export interface SyncState {
   /** The plugin registry's own removals (they revoke what was granted), set by the registry; settings alone without one. */
   removals?: { readonly marketplace: (name: string) => Effect.Effect<void, unknown>; readonly server: (name: string) => Effect.Effect<void, unknown> };
 }
-export class CloudSyncState extends Context.Reference<SyncState>("caveman/cloudLink/SyncState", {
+export class CloudSyncState extends Context.Reference<SyncState>("ferryman/cloudLink/SyncState", {
   defaultValue: () => ({ status: { state: "off", items: [] } }),
 }) {}
 
@@ -212,7 +212,7 @@ const REASONS: Record<string, string> = {
 };
 export const errorText = (error: unknown) =>
   error instanceof CloudError && error.code !== undefined && REASONS[error.code] !== undefined
-    ? `Caveman refused: ${REASONS[error.code]}`
+    ? `Ferryman refused: ${REASONS[error.code]}`
     : error instanceof Error
       ? error.message
       : String(error);
@@ -526,7 +526,7 @@ const makeMacSync = Effect.gen(function* () {
         return;
       }
       yield* run(() => mirror(id, link, CLOUD_SERVERS_REPOSITORY, entries)).pipe(
-        Effect.tapError((error) => Effect.sync(() => (keysProblem = `Your servers' keys did not reach Caveman: ${errorText(error)}`))),
+        Effect.tapError((error) => Effect.sync(() => (keysProblem = `Your servers' keys did not reach Ferryman: ${errorText(error)}`))),
       );
       writeChoices(config.stateDir, (c) => ({ ...c, serverKeys: entries.length > 0 }));
       keysMirrored = fingerprint;
@@ -547,7 +547,7 @@ const makeMacSync = Effect.gen(function* () {
   const setRepositoryNow = (repository: string, available: boolean, names?: ReadonlyArray<string>) =>
     Effect.gen(function* () {
       const id = identity();
-      if (id === undefined) return yield* Effect.fail(new Error("Sign in to Caveman first"));
+      if (id === undefined) return yield* Effect.fail(new Error("Sign in to Ferryman first"));
       const before = yield* bind(id);
       // A first upload that fails takes the yes back: the switch never shows on while Cloud holds nothing.
       const takeBack = () =>
@@ -575,7 +575,7 @@ const makeMacSync = Effect.gen(function* () {
   const setServerNow = (name: string, available: boolean) =>
     Effect.gen(function* () {
       const id = identity();
-      if (id === undefined) return yield* Effect.fail(new Error("Sign in to Caveman first"));
+      if (id === undefined) return yield* Effect.fail(new Error("Sign in to Ferryman first"));
       yield* bind(id);
       const server = (yield* servers).find((s) => s.name === name);
       if (server === undefined) return yield* Effect.fail(new Error(`no server ${name}`));
@@ -688,7 +688,7 @@ const makeMacSync = Effect.gen(function* () {
         // A 404 here is not "gone": a Cloud that cannot delete it (GitHub before it could) says so the same way.
         if (item.kind === "connection" && wants("connection", item.id)) yield* attempt(item.label, run(() => call(id, link, "DELETE", `connections/${q(item.id)}`)));
       }
-      if (failed.length > 0) return yield* Effect.fail(new Error(`Removed ${removed} from Caveman; still there: ${failed.join("; ")}`));
+      if (failed.length > 0) return yield* Effect.fail(new Error(`Removed ${removed} from Ferryman; still there: ${failed.join("; ")}`));
       return removed;
     });
 
@@ -774,7 +774,7 @@ const makeMacSync = Effect.gen(function* () {
               dirtyAt = was ?? dirtyAt;
               failures++;
               retryAt = now + Math.min(5 * 60_000, 5_000 * 2 ** Math.min(failures - 1, 6));
-              yield* Effect.logWarning("Could not sync settings to Caveman Cloud; trying again", sync.status.error);
+              yield* Effect.logWarning("Could not sync settings to Ferryman Cloud; trying again", sync.status.error);
             }
           }
           for (const repository of [...repos]) {
@@ -788,7 +788,7 @@ const makeMacSync = Effect.gen(function* () {
               const n = (retry?.failures ?? 0) + 1;
               repoRetry.set(repository, { failures: n, at: now + Math.min(5 * 60_000, 5_000 * 2 ** Math.min(n - 1, 6)) });
               repos.add(repository);
-              yield* Effect.logWarning(`Could not update ${repository}'s secrets in Caveman Cloud; trying again`, result.cause);
+              yield* Effect.logWarning(`Could not update ${repository}'s secrets in Ferryman Cloud; trying again`, result.cause);
             }
           }
         }),

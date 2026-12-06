@@ -1,7 +1,7 @@
 // One chat moves between This Mac and Cloud computers against a REAL local
-// Caveman Cloud (control-api on Postgres, SeaweedFS for the journal segments),
+// Ferryman Cloud (control-api on Postgres, SeaweedFS for the journal segments),
 // as the same session, never a fork. Both kinds of runtime are real processes
-// (moves.e2e.runtime.ts) on the real Caveman engine with a scripted model; a
+// (moves.e2e.runtime.ts) on the real Ferryman engine with a scripted model; a
 // Cloud computer's runtime is enrolled the way the computers service does it
 // (SQL), its "snapshot checkout" a clone. This Mac reaches Cloud through a
 // proxy here, so the test can cut its network, and "sleeps" by SIGSTOP.
@@ -16,11 +16,11 @@
 // moves it to a reused, dirty Cloud checkout after the Mac committed again;
 // and no segment repeats the conversation.
 //
-// Skipped unless CAVEMAN_E2E_MOVES=1 with CAVEMAN_E2E_CLOUD_URL (that stack's
+// Skipped unless FERRYMAN_E2E_MOVES=1 with FERRYMAN_E2E_CLOUD_URL (that stack's
 // control-api, CAVE_CODE_CLOUD_COMPUTERS=true and a short CAVE_CODE_MOVE_AFTER),
-// CAVEMAN_E2E_EMAIL / CAVEMAN_E2E_PASSWORD (a member who may write Code) and
-// CAVEMAN_E2E_PSQL (SQL on its database, a shell command reading stdin).
-// CAVEMAN_E2E_RESULTS names a file for the evidence.
+// FERRYMAN_E2E_EMAIL / FERRYMAN_E2E_PASSWORD (a member who may write Code) and
+// FERRYMAN_E2E_PSQL (SQL on its database, a shell command reading stdin).
+// FERRYMAN_E2E_RESULTS names a file for the evidence.
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
@@ -61,7 +61,7 @@ test.skipIf(!REAL_STACK)(
     git(seed, "push", "-q", "origin", "HEAD:main");
     const macRepo = path.join(root, "mac-repo");
     execFileSync("git", ["clone", "-q", `https://github.com/octocat/${name}`, macRepo]);
-    const pushedRefs = () => out(bare, "for-each-ref", "--format=%(refname)", "refs/caveman/");
+    const pushedRefs = () => out(bare, "for-each-ref", "--format=%(refname)", "refs/ferryman/");
 
     // This Mac: signed in through the proxy, Remote control off.
     const net = await proxy();
@@ -72,7 +72,7 @@ test.skipIf(!REAL_STACK)(
 
     // 1. Not asked yet: the chat asks once (cloud.status moves "ask"), and its turns copy nothing to Cloud.
     await until(async () => (await mac.client.call("cloud.status", {})).moves === "ask", 30_000);
-    const w = await mac.client.call("workspace.create", { request_id: "w1", repo: { path: macRepo }, title: "Moves", engine: "caveman", options: { model: MODEL, access: "auto" }, task: { text: "ask one" } });
+    const w = await mac.client.call("workspace.create", { request_id: "w1", repo: { path: macRepo }, title: "Moves", engine: "ferryman", options: { model: MODEL, access: "auto" }, task: { text: "ask one" } });
     const sessionId = w.session_id;
     const worktree = w.root_path!;
     let events = await waitTurns(mac, sessionId, 1);
@@ -267,7 +267,7 @@ test.skipIf(!REAL_STACK)(
     const sessions = (await api(me.access_token, `/api/v1/code/sessions?workspace_id=${cloudSession.workspace_id}`)).body.sessions as Array<{ id: string }>;
     expect(sessions.map((s) => s.id)).toEqual([sessionId]);
     results.transcript = events.map((e) => `${e.cursor} ${e.type}${e.type === "message.done" ? `: ${(e.payload as { text: string }).text.slice(0, 80)}` : ""}`);
-    if (process.env.CAVEMAN_E2E_RESULTS) fs.writeFileSync(process.env.CAVEMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
+    if (process.env.FERRYMAN_E2E_RESULTS) fs.writeFileSync(process.env.FERRYMAN_E2E_RESULTS, JSON.stringify(results, null, 1));
   },
   900_000,
 );

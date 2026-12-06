@@ -1,4 +1,4 @@
-// Settings > Caveman MCP's one-click install (mcpClients.ts): the TOML and JSON rewrites keep everything else in the
+// Settings > Ferryman MCP's one-click install (mcpClients.ts): the TOML and JSON rewrites keep everything else in the
 // person's config, detection reads a temp home, and Claude Code and VS Code get exactly the argv their CLIs take
 // (fake binaries on a fake PATH record it). Nothing here touches the real home. The temp home is a Mac's on any POSIX
 // runner and Windows' on Windows, where the fakes are `.cmd` files as npm's shims are; the Windows cases that need no
@@ -29,29 +29,29 @@ import {
 
 const win = process.platform === "win32";
 
-const COMMAND = ["/Users/Jane Doe/.relay-code/bin/caveman-code", "mcp"];
+const COMMAND = ["/Users/Jane Doe/.ferryman-code/bin/ferryman-code", "mcp"];
 const BLOCK = tomlServer(COMMAND);
-const OURS = `[mcp_servers.caveman-code]\ncommand = "/Users/Jane Doe/.relay-code/bin/caveman-code"\nargs = ["mcp"]\n`;
+const OURS = `[mcp_servers.ferryman-code]\ncommand = "/Users/Jane Doe/.ferryman-code/bin/ferryman-code"\nargs = ["mcp"]\n`;
 
 describe("the TOML rewrite", () => {
   test("a missing or empty config gets the table alone", () => {
-    expect(upsertTomlServer("", "caveman-code", BLOCK)).toBe(OURS);
-    expect(upsertTomlServer("\n\n", "caveman-code", BLOCK)).toBe(OURS);
+    expect(upsertTomlServer("", "ferryman-code", BLOCK)).toBe(OURS);
+    expect(upsertTomlServer("\n\n", "ferryman-code", BLOCK)).toBe(OURS);
   });
 
   test("the server's table is appended after what was there, which stays byte for byte", () => {
     const before = `# my codex\nmodel = "gpt-5.5"\n\n[mcp_servers.github]\ncommand = "gh-mcp" # inline comment\n`;
-    expect(upsertTomlServer(before, "caveman-code", BLOCK)).toBe(`${before}\n${OURS}`);
+    expect(upsertTomlServer(before, "ferryman-code", BLOCK)).toBe(`${before}\n${OURS}`);
     // No line break at the end: one is added before the blank line.
-    expect(upsertTomlServer("model = 1", "caveman-code", BLOCK)).toBe(`model = 1\n\n${OURS}`);
+    expect(upsertTomlServer("model = 1", "ferryman-code", BLOCK)).toBe(`model = 1\n\n${OURS}`);
   });
 
   test("an existing table is replaced, the tables around it untouched, and one blank line stays where it was", () => {
     const before = [
       `model = "o3"`,
       ``,
-      `[mcp_servers.caveman-code]`,
-      `command = "/old/caveman-code"`,
+      `[mcp_servers.ferryman-code]`,
+      `command = "/old/ferryman-code"`,
       `args = ["code", "mcp"]`,
       `startup_timeout_sec = 30`,
       ``,
@@ -60,73 +60,73 @@ describe("the TOML rewrite", () => {
       `command = "gh-mcp"`,
       ``,
     ].join("\n");
-    const after = upsertTomlServer(before, "caveman-code", BLOCK);
+    const after = upsertTomlServer(before, "ferryman-code", BLOCK);
     expect(after).toBe([`model = "o3"`, ``, `# the GitHub server`, `[mcp_servers.github]`, `command = "gh-mcp"`, ``, OURS].join("\n"));
     // Twice is the same as once.
-    expect(upsertTomlServer(after, "caveman-code", BLOCK)).toBe(after);
+    expect(upsertTomlServer(after, "ferryman-code", BLOCK)).toBe(after);
   });
 
   test("its subtables go with it, next to it or further down; a server whose name only starts the same stays", () => {
     const before = [
-      `[mcp_servers.caveman-code]`,
+      `[mcp_servers.ferryman-code]`,
       `command = "/old"`,
-      `[mcp_servers.caveman-code.env]`,
+      `[mcp_servers.ferryman-code.env]`,
       `TOKEN = "x"`,
       ``,
-      `[mcp_servers.caveman-code-old]`,
+      `[mcp_servers.ferryman-code-old]`,
       `command = "/older"`,
       ``,
       `[profiles.fast]`,
       `model = "o4-mini"`,
       ``,
-      `[[mcp_servers.caveman-code.tools]]`,
+      `[[mcp_servers.ferryman-code.tools]]`,
       `name = "chat_start"`,
       ``,
       `[tui]`,
       `theme = "dark"`,
       ``,
     ].join("\n");
-    expect(upsertTomlServer(before, "caveman-code", BLOCK)).toBe(
-      [`[mcp_servers.caveman-code-old]`, `command = "/older"`, ``, `[profiles.fast]`, `model = "o4-mini"`, ``, `[tui]`, `theme = "dark"`, ``, OURS].join("\n"),
+    expect(upsertTomlServer(before, "ferryman-code", BLOCK)).toBe(
+      [`[mcp_servers.ferryman-code-old]`, `command = "/older"`, ``, `[profiles.fast]`, `model = "o4-mini"`, ``, `[tui]`, `theme = "dark"`, ``, OURS].join("\n"),
     );
   });
 
   test("a quoted or spaced header is the same table", () => {
-    for (const header of [`[mcp_servers."caveman-code"]`, `[mcp_servers.'caveman-code']`, `[ mcp_servers . "caveman-code" ]  # ours`]) {
+    for (const header of [`[mcp_servers."ferryman-code"]`, `[mcp_servers.'ferryman-code']`, `[ mcp_servers . "ferryman-code" ]  # ours`]) {
       const before = `[a]\nb = 1\n\n${header}\ncommand = "/old"\n`;
-      expect(tomlHasServer(before, "caveman-code")).toBe(true);
-      expect(upsertTomlServer(before, "caveman-code", BLOCK)).toBe(`[a]\nb = 1\n\n${OURS}`);
+      expect(tomlHasServer(before, "ferryman-code")).toBe(true);
+      expect(upsertTomlServer(before, "ferryman-code", BLOCK)).toBe(`[a]\nb = 1\n\n${OURS}`);
     }
   });
 
   test("a bracket inside a multi-line string or array is no header", () => {
     const before = [
       `instructions = """`,
-      `[mcp_servers.caveman-code]`,
+      `[mcp_servers.ferryman-code]`,
       `not a table"""`,
       `args = [`,
       `  ["mcp_servers"],`,
       `  ["nested"]`,
       `]`,
       `literal = '''`,
-      `[mcp_servers.caveman-code]'''`,
+      `[mcp_servers.ferryman-code]'''`,
       ``,
     ].join("\n");
-    expect(tomlHasServer(before, "caveman-code")).toBe(false);
-    expect(upsertTomlServer(before, "caveman-code", BLOCK)).toBe(`${before}\n${OURS}`);
+    expect(tomlHasServer(before, "ferryman-code")).toBe(false);
+    expect(upsertTomlServer(before, "ferryman-code", BLOCK)).toBe(`${before}\n${OURS}`);
   });
 
   test("Windows line breaks stay Windows line breaks", () => {
-    expect(upsertTomlServer("[a]\r\nb = 1\r\n", "caveman-code", BLOCK)).toBe(`[a]\r\nb = 1\r\n\r\n${OURS.replaceAll("\n", "\r\n")}`);
+    expect(upsertTomlServer("[a]\r\nb = 1\r\n", "ferryman-code", BLOCK)).toBe(`[a]\r\nb = 1\r\n\r\n${OURS.replaceAll("\n", "\r\n")}`);
   });
 
   test("a server defined another way, which a table would clash with, or a broken file is refused", () => {
-    expect(() => upsertTomlServer(`[mcp_servers]\ncaveman-code = { command = "x" }\n`, "caveman-code", BLOCK)).toThrow(/already defines caveman-code another way/);
-    expect(() => upsertTomlServer(`mcp_servers.caveman-code.command = "x"\n`, "caveman-code", BLOCK)).toThrow(/another way/);
-    expect(() => upsertTomlServer(`mcp_servers = { github = { command = "gh" } }\n`, "caveman-code", BLOCK)).toThrow(/another way/);
-    expect(() => upsertTomlServer(`a = """\nnever closed\n`, "caveman-code", BLOCK)).toThrow(/isn't valid TOML/);
+    expect(() => upsertTomlServer(`[mcp_servers]\nferryman-code = { command = "x" }\n`, "ferryman-code", BLOCK)).toThrow(/already defines ferryman-code another way/);
+    expect(() => upsertTomlServer(`mcp_servers.ferryman-code.command = "x"\n`, "ferryman-code", BLOCK)).toThrow(/another way/);
+    expect(() => upsertTomlServer(`mcp_servers = { github = { command = "gh" } }\n`, "ferryman-code", BLOCK)).toThrow(/another way/);
+    expect(() => upsertTomlServer(`a = """\nnever closed\n`, "ferryman-code", BLOCK)).toThrow(/isn't valid TOML/);
     // Another server as dotted keys is no clash.
-    expect(upsertTomlServer(`[mcp_servers]\ngithub.command = "gh"\n`, "caveman-code", BLOCK)).toBe(`[mcp_servers]\ngithub.command = "gh"\n\n${OURS}`);
+    expect(upsertTomlServer(`[mcp_servers]\ngithub.command = "gh"\n`, "ferryman-code", BLOCK)).toBe(`[mcp_servers]\ngithub.command = "gh"\n\n${OURS}`);
   });
 
   test("the block: TOML strings for any path, Codex's approval mode", () => {
@@ -142,35 +142,35 @@ describe("the JSON rewrite", () => {
   const entry = { command: COMMAND[0], args: ["mcp"] };
 
   test("a missing or empty config starts as an object with the server", () => {
-    const expected = `{\n  "mcpServers": {\n    "caveman-code": {\n      "command": "/Users/Jane Doe/.relay-code/bin/caveman-code",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}\n`;
-    expect(upsertJsonServer(undefined, "mcpServers", "caveman-code", entry)).toBe(expected);
-    expect(upsertJsonServer("  \n", "mcpServers", "caveman-code", entry)).toBe(expected);
+    const expected = `{\n  "mcpServers": {\n    "ferryman-code": {\n      "command": "/Users/Jane Doe/.ferryman-code/bin/ferryman-code",\n      "args": [\n        "mcp"\n      ]\n    }\n  }\n}\n`;
+    expect(upsertJsonServer(undefined, "mcpServers", "ferryman-code", entry)).toBe(expected);
+    expect(upsertJsonServer("  \n", "mcpServers", "ferryman-code", entry)).toBe(expected);
   });
 
   test("the entry is replaced in place, every other server and key kept, in the file's own indent", () => {
-    const before = `{\n    "theme": "dark",\n    "mcpServers": {\n        "github": { "command": "gh" },\n        "caveman-code": { "command": "/old", "env": { "A": "1" } },\n        "linear": { "url": "https://mcp.linear.app" }\n    },\n    "zzz": 1\n}\n`;
-    const after = JSON.parse(upsertJsonServer(before, "mcpServers", "caveman-code", entry)) as Record<string, Record<string, unknown>>;
+    const before = `{\n    "theme": "dark",\n    "mcpServers": {\n        "github": { "command": "gh" },\n        "ferryman-code": { "command": "/old", "env": { "A": "1" } },\n        "linear": { "url": "https://mcp.linear.app" }\n    },\n    "zzz": 1\n}\n`;
+    const after = JSON.parse(upsertJsonServer(before, "mcpServers", "ferryman-code", entry)) as Record<string, Record<string, unknown>>;
     expect(Object.keys(after)).toEqual(["theme", "mcpServers", "zzz"]);
-    expect(Object.keys(after.mcpServers!)).toEqual(["github", "caveman-code", "linear"]);
-    expect(after.mcpServers!["caveman-code"]).toEqual(entry);
+    expect(Object.keys(after.mcpServers!)).toEqual(["github", "ferryman-code", "linear"]);
+    expect(after.mcpServers!["ferryman-code"]).toEqual(entry);
     expect(after.mcpServers!.github).toEqual({ command: "gh" });
-    expect(upsertJsonServer(before, "mcpServers", "caveman-code", entry)).toMatch(/^\{\n {4}"theme"/);
-    expect(upsertJsonServer(`{\n\t"mcpServers": {}\n}`, "mcpServers", "caveman-code", entry)).toMatch(/^\{\n\t"mcpServers"/);
+    expect(upsertJsonServer(before, "mcpServers", "ferryman-code", entry)).toMatch(/^\{\n {4}"theme"/);
+    expect(upsertJsonServer(`{\n\t"mcpServers": {}\n}`, "mcpServers", "ferryman-code", entry)).toMatch(/^\{\n\t"mcpServers"/);
   });
 
   test("a config that isn't plain JSON, or holds the servers as something else, is refused", () => {
-    expect(() => upsertJsonServer(`{ // mine\n "mcpServers": {} }`, "mcpServers", "caveman-code", entry)).toThrow(/isn't plain JSON/);
-    expect(() => upsertJsonServer(`[]`, "mcpServers", "caveman-code", entry)).toThrow(/isn't a JSON object/);
-    expect(() => upsertJsonServer(`{"mcpServers": []}`, "mcpServers", "caveman-code", entry)).toThrow(/"mcpServers" that isn't an object/);
+    expect(() => upsertJsonServer(`{ // mine\n "mcpServers": {} }`, "mcpServers", "ferryman-code", entry)).toThrow(/isn't plain JSON/);
+    expect(() => upsertJsonServer(`[]`, "mcpServers", "ferryman-code", entry)).toThrow(/isn't a JSON object/);
+    expect(() => upsertJsonServer(`{"mcpServers": []}`, "mcpServers", "ferryman-code", entry)).toThrow(/"mcpServers" that isn't an object/);
   });
 
   test("detection reads comments and trailing commas (VS Code's mcp.json)", () => {
-    const vscode = `// user servers\n{\n  "servers": {\n    /* ours */ "caveman-code": { "type": "stdio", "command": "x", },\n  },\n}\n`;
-    expect(jsonHasServer(vscode, "servers", "caveman-code")).toBe(true);
-    expect(jsonHasServer(vscode, "mcpServers", "caveman-code")).toBe(false);
+    const vscode = `// user servers\n{\n  "servers": {\n    /* ours */ "ferryman-code": { "type": "stdio", "command": "x", },\n  },\n}\n`;
+    expect(jsonHasServer(vscode, "servers", "ferryman-code")).toBe(true);
+    expect(jsonHasServer(vscode, "mcpServers", "ferryman-code")).toBe(false);
     expect(jsonHasServer(`{"servers": {"a // b": {}}}`, "servers", "a // b")).toBe(true);
-    expect(jsonHasServer("not json", "servers", "caveman-code")).toBe(false);
-    expect(jsonHasServer(undefined, "servers", "caveman-code")).toBe(false);
+    expect(jsonHasServer("not json", "servers", "ferryman-code")).toBe(false);
+    expect(jsonHasServer(undefined, "servers", "ferryman-code")).toBe(false);
     expect(parseJsonc(`{"a": "/* not a comment */"}`)).toEqual({ a: "/* not a comment */" });
   });
 });
@@ -278,7 +278,7 @@ describe("on a temp home", () => {
     const codexHome = path.join(root, "elsewhere", "codex");
     const at = { ...host, env: { ...host.env, CODEX_HOME: codexHome } };
     expect(await install("codex", COMMAND, at)).toEqual({ id: "codex", found: true, installed: true });
-    expect(fs.readFileSync(path.join(codexHome, "config.toml"), "utf8")).toContain("[mcp_servers.caveman-code]");
+    expect(fs.readFileSync(path.join(codexHome, "config.toml"), "utf8")).toContain("[mcp_servers.ferryman-code]");
     expect(fs.existsSync(path.join(home, ".codex"))).toBe(false);
   });
 
@@ -289,10 +289,10 @@ describe("on a temp home", () => {
 
   test("Cursor: ~/.cursor/mcp.json gets the server; one that isn't JSON is refused and left as it was", async () => {
     expect(await install("cursor", COMMAND, host)).toEqual({ id: "cursor", found: true, installed: true });
-    expect(JSON.parse(read(".cursor", "mcp.json"))).toEqual({ mcpServers: { "caveman-code": { command: COMMAND[0], args: ["mcp"] } } });
+    expect(JSON.parse(read(".cursor", "mcp.json"))).toEqual({ mcpServers: { "ferryman-code": { command: COMMAND[0], args: ["mcp"] } } });
     const broken = `{ "mcpServers": { "github": {} }, }`;
     fs.writeFileSync(path.join(home, ".cursor", "mcp.json"), broken);
-    await expect(install("cursor", COMMAND, host)).rejects.toThrow(`${path.join("~", ".cursor", "mcp.json")} isn't plain JSON (a comment, or a typo), so Caveman Code didn't change it.`);
+    await expect(install("cursor", COMMAND, host)).rejects.toThrow(`${path.join("~", ".cursor", "mcp.json")} isn't plain JSON (a comment, or a typo), so Ferryman Code didn't change it.`);
     expect(read(".cursor", "mcp.json")).toBe(broken);
   });
 
@@ -302,7 +302,7 @@ describe("on a temp home", () => {
     fs.writeFileSync(path.join(outside, "config.toml"), "kept = true\n");
     fs.mkdirSync(path.join(home, ".grok"));
     fs.symlinkSync(path.join(outside, "config.toml"), path.join(home, ".grok", "config.toml"));
-    await expect(install("grok", COMMAND, host)).rejects.toThrow(`${path.join("~", ".grok", "config.toml")} is a link to another file, so Caveman Code didn't change it.`);
+    await expect(install("grok", COMMAND, host)).rejects.toThrow(`${path.join("~", ".grok", "config.toml")} is a link to another file, so Ferryman Code didn't change it.`);
     fs.symlinkSync(outside, path.join(home, ".cursor"));
     await expect(install("cursor", COMMAND, host)).rejects.toThrow(`${path.join("~", ".cursor")} leads outside your home folder`);
     expect(fs.readdirSync(outside)).toEqual(["config.toml"]);
@@ -323,15 +323,15 @@ describe("on a temp home", () => {
   });
 
   /** Claude Code's `claude mcp add` writing ~/.claude.json, as the real one does. */
-  const CLAUDE_ADDS = `if (argv[1] === "add") fs.writeFileSync(path.join(process.env.HOME, ".claude.json"), '{"mcpServers":{"caveman-code":{"type":"stdio"}}}');`;
+  const CLAUDE_ADDS = `if (argv[1] === "add") fs.writeFileSync(path.join(process.env.HOME, ".claude.json"), '{"mcpServers":{"ferryman-code":{"type":"stdio"}}}');`;
 
   test("Claude Code: claude mcp remove, then add at user scope, with the command as its own arguments", async () => {
     // On Windows npm's `claude.cmd`, which only cmd.exe can start.
     fake("claude", CLAUDE_ADDS);
     expect(await install("claude-code", COMMAND, host)).toEqual({ id: "claude-code", found: true, installed: true });
     expect(calls()).toEqual([
-      ["mcp", "remove", "--scope", "user", "caveman-code"],
-      ["mcp", "add", "--scope", "user", "caveman-code", "--", "/Users/Jane Doe/.relay-code/bin/caveman-code", "mcp"],
+      ["mcp", "remove", "--scope", "user", "ferryman-code"],
+      ["mcp", "add", "--scope", "user", "ferryman-code", "--", "/Users/Jane Doe/.ferryman-code/bin/ferryman-code", "mcp"],
     ]);
   });
 
@@ -359,7 +359,7 @@ describe("on a temp home", () => {
 
   test("a Windows CLI starts as Windows can: an .exe directly, a .cmd through cmd.exe as one line, every argument escaped", async () => {
     const windows: Host = { ...host, platform: "win32" };
-    const args = ["mcp", "add", "--", "C:\\Users\\Jane Doe\\.caveman-code\\bin\\caveman-code.exe", 'a "b" & c'];
+    const args = ["mcp", "add", "--", "C:\\Users\\Jane Doe\\.ferryman-code\\bin\\ferryman-code.exe", 'a "b" & c'];
     const exe = "C:\\Users\\Jane Doe\\.local\\bin\\claude.exe";
     expect(await spawnCommand(exe, args, windows)).toEqual({ command: exe, args, shell: false });
     expect(await spawnCommand("C:\\Users\\Jane Doe\\AppData\\Roaming\\npm\\claude.cmd", args, windows)).toEqual({
@@ -368,7 +368,7 @@ describe("on a temp home", () => {
         '^"mcp^"',
         '^"add^"',
         '^"--^"',
-        '^"C:\\Users\\Jane^ Doe\\.caveman-code\\bin\\caveman-code.exe^"',
+        '^"C:\\Users\\Jane^ Doe\\.ferryman-code\\bin\\ferryman-code.exe^"',
         '^"a^ \\^"b\\^"^ ^&^ c^"',
       ].join(" "),
       args: [],
@@ -396,11 +396,11 @@ describe("on a temp home", () => {
     fake("code", "", bundled);
     expect(await status("vscode", host)).toEqual({ id: "vscode", found: true, installed: false });
     await install("vscode", COMMAND, host);
-    expect(calls()).toEqual([["--add-mcp", '{"name":"caveman-code","type":"stdio","command":"/Users/Jane Doe/.relay-code/bin/caveman-code","args":["mcp"]}']]);
+    expect(calls()).toEqual([["--add-mcp", '{"name":"ferryman-code","type":"stdio","command":"/Users/Jane Doe/.ferryman-code/bin/ferryman-code","args":["mcp"]}']]);
     // Installed: VS Code's user mcp.json holds it.
     const user = path.join(home, "Library", "Application Support", "Code", "User");
     fs.mkdirSync(user, { recursive: true });
-    fs.writeFileSync(path.join(user, "mcp.json"), `{\n  // mine\n  "servers": { "caveman-code": { "type": "stdio" }, },\n}\n`);
+    fs.writeFileSync(path.join(user, "mcp.json"), `{\n  // mine\n  "servers": { "ferryman-code": { "type": "stdio" }, },\n}\n`);
     expect(await status("vscode", host)).toEqual({ id: "vscode", found: true, installed: true });
   });
 
@@ -413,12 +413,12 @@ describe("on a temp home", () => {
     fs.mkdirSync(path.join(roaming, "Code"), { recursive: true });
     const server = { type: "stdio", command: COMMAND[0], args: ["mcp"] };
     expect(await install("vscode", COMMAND, windows)).toEqual({ id: "vscode", found: true, installed: true });
-    expect(JSON.parse(read("AppData", "Roaming", "Code", "User", "mcp.json"))).toEqual({ servers: { "caveman-code": server } });
-    // Every other server and key kept; a file with a comment refused, as it is everywhere Caveman Code writes.
+    expect(JSON.parse(read("AppData", "Roaming", "Code", "User", "mcp.json"))).toEqual({ servers: { "ferryman-code": server } });
+    // Every other server and key kept; a file with a comment refused, as it is everywhere Ferryman Code writes.
     const mcp = path.join(roaming, "Code", "User", "mcp.json");
     fs.writeFileSync(mcp, `{\r\n  "servers": {\r\n    "github": { "type": "http", "url": "https://api.githubcopilot.com/mcp/" }\r\n  },\r\n  "inputs": []\r\n}\r\n`);
     await install("vscode", COMMAND, windows);
-    expect(JSON.parse(fs.readFileSync(mcp, "utf8"))).toEqual({ servers: { github: { type: "http", url: "https://api.githubcopilot.com/mcp/" }, "caveman-code": server }, inputs: [] });
+    expect(JSON.parse(fs.readFileSync(mcp, "utf8"))).toEqual({ servers: { github: { type: "http", url: "https://api.githubcopilot.com/mcp/" }, "ferryman-code": server }, inputs: [] });
     expect(fs.readFileSync(mcp, "utf8")).toContain("\r\n");
     fs.writeFileSync(mcp, `{\n  // mine\n  "servers": {}\n}\n`);
     await expect(install("vscode", COMMAND, windows)).rejects.toThrow(`${path.join("~", "AppData", "Roaming", "Code", "User", "mcp.json")} isn't plain JSON`);

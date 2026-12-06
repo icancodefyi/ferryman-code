@@ -282,7 +282,7 @@ describe("the checker's steps and the runtime's own SQL work", () => {
 
 // ---------------------------------------------------------------------------------------------------------------
 // once(): N callers of one (principal, method, request_id), each from its own connection (server.runCall, as a call
-// Caveman Cloud queued; handleFrame calls the same once()). The call is turn.interrupt on a chat with no turn: its
+// Ferryman Cloud queued; handleFrame calls the same once()). The call is turn.interrupt on a chat with no turn: its
 // handler reads the chat first (the run's start, where the checker picks success, failure or the runner stopping),
 // and answers {}. Each caller sends when the checker says: before, during or after any run.
 

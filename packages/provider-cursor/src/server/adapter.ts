@@ -56,7 +56,7 @@ import {
   rewriteCursorSkillMentions,
 } from "./skills.ts";
 import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
-import { cavemanOrchestrationPromptForFirstRun } from "@ferryman/engine-core/server/orchestrationInstructions";
+import { ferrymanOrchestrationPromptForFirstRun } from "@ferryman/engine-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@ferryman/engine-core/server/runtimeInstructions";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import { makeProviderFailure } from "@ferryman/engine-core/server/failure";
@@ -217,7 +217,7 @@ export function cursorMcpServers(
     return undefined;
   }
   return {
-    "caveman-code": {
+    "ferryman-code": {
       type: "http",
       url: session.endpoint,
       headers: {
@@ -320,8 +320,8 @@ export function makeCursorAgentOptions(input: {
   const mcpServers = cursorMcpServers(input.mcpSession);
   return {
     model: cursorSdkModelSelection(input.modelSelection),
-    name: `Caveman Code ${input.threadId}`,
-    // Caveman Code has no plan mode (grill mode is Claude Agent, Codex and Caveman only).
+    name: `Ferryman Code ${input.threadId}`,
+    // Ferryman Code has no plan mode (grill mode is Claude Agent, Codex and Ferryman only).
     mode: "agent",
     ...(input.apiKey === undefined ? {} : { apiKey: input.apiKey }),
     local: {
@@ -2385,7 +2385,7 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                 .map((skill) => skill.name),
             );
           }
-          const userText = cavemanOrchestrationPromptForFirstRun({
+          const userText = ferrymanOrchestrationPromptForFirstRun({
             prompt: yield* providerMessageTextWithAttachmentPaths({
               text:
                 cursorSkillNames === undefined
@@ -2396,7 +2396,7 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               resolveExtractedTextPath: host.resolveExtractedTextPath,
             }),
             runOrdinal: turnInput.runOrdinal,
-            hasCavemanMcp: mcpServers !== undefined,
+            hasFerrymanMcp: mcpServers !== undefined,
           });
           const images = yield* Effect.forEach(
             turnInput.message.attachments.filter(isProviderNativeImageAttachment),

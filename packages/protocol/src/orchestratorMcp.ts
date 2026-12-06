@@ -214,13 +214,13 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
   where: Schema.optional(
     Schema.Literals(["cloud"]).annotate({
       description:
-        "cloud: this builder on a Cloud computer of its own (repository on GitHub). Starts on the lead's pushed branch, works on a caveman/ branch, wakes this thread by mail; always async. Omitted: here; on a Cloud computer, builders past its limit go to Cloud. Not with computerId.",
+        "cloud: this builder on a Cloud computer of its own (repository on GitHub). Starts on the lead's pushed branch, works on a ferryman/ branch, wakes this thread by mail; always async. Omitted: here; on a Cloud computer, builders past its limit go to Cloud. Not with computerId.",
     }),
   ),
   computerId: Schema.optional(
     TrimmedNonEmptyString.annotate({
       description:
-        "A Cloud computer from orchestrator_capabilities computers (kind cloud, canRunBuilder): this builder runs there, woken if suspended and paid for. As with where cloud: repository on GitHub, lead's pushed branch, caveman/ branch, wakes this thread by mail, always async. target picks harness and model among its driverKinds. Not with where.",
+        "A Cloud computer from orchestrator_capabilities computers (kind cloud, canRunBuilder): this builder runs there, woken if suspended and paid for. As with where cloud: repository on GitHub, lead's pushed branch, ferryman/ branch, wakes this thread by mail, always async. target picks harness and model among its driverKinds. Not with where.",
     }),
   ),
   timeoutMs: Schema.optional(Schema.Finite).annotate({
@@ -623,7 +623,7 @@ export const OrchestratorMcpProviderCapability = Schema.Struct({
 });
 export type OrchestratorMcpProviderCapability = typeof OrchestratorMcpProviderCapability.Type;
 
-/** A computer a builder may run on: this one, or one of the person's Caveman Cloud computers. */
+/** A computer a builder may run on: this one, or one of the person's Ferryman Cloud computers. */
 export const OrchestratorMcpComputer = Schema.Struct({
   /** For kind cloud, what delegate_task computerId takes. */
   id: Schema.String,
@@ -659,9 +659,9 @@ export const OrchestratorMcpCapabilitiesResult = Schema.Struct({
   }),
   /** Agent types delegate_task's `agent` names: the project's and the user's agent files, Space plugins', and the built-ins. */
   agentTypes: Schema.optional(Schema.Array(Schema.Struct({ name: Schema.String, description: Schema.String }))),
-  /** Where a Caveman Code chat's builders may run (delegate_task computerId): this computer first. Absent for a caller that starts none. */
+  /** Where a Ferryman Code chat's builders may run (delegate_task computerId): this computer first. Absent for a caller that starts none. */
   computers: Schema.optional(Schema.Array(OrchestratorMcpComputer)),
-  /** Why no Cloud computer is listed (signed out of Caveman Cloud, Cloud computers off, Cloud unreachable), or why one listed takes no builder. */
+  /** Why no Cloud computer is listed (signed out of Ferryman Cloud, Cloud computers off, Cloud unreachable), or why one listed takes no builder. */
   computersNote: Schema.optional(Schema.String),
 });
 export type OrchestratorMcpCapabilitiesResult = typeof OrchestratorMcpCapabilitiesResult.Type;

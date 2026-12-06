@@ -1,6 +1,6 @@
 // Cloud's connector gate on loopback, for `agent exec`'s tests: one session endpoint that answers tools/list with a
-// card and tools/call from a script, in the relay's bytes (Caveman Cloud connector relay; the client's
-// own tests hold the exact bytes, provider-caveman connectorGate.test.ts). Every call is kept with its headers and the
+// card and tools/call from a script, in the relay's bytes (Ferryman Cloud connector relay; the client's
+// own tests hold the exact bytes, provider-ferryman connectorGate.test.ts). Every call is kept with its headers and the
 // time it arrived, and `onCall` runs as it arrives, before it is answered.
 import * as http from "node:http";
 
@@ -19,7 +19,7 @@ export interface GateCall {
 }
 
 export interface FakeGate {
-  /** The session's endpoint: what CAVEMAN_CONNECTORS_URL holds. */
+  /** The session's endpoint: what FERRYMAN_CONNECTORS_URL holds. */
   readonly url: string;
   readonly lists: Array<{ readonly headers: http.IncomingHttpHeaders }>;
   readonly calls: Array<GateCall>;
@@ -39,10 +39,10 @@ const cardTool = ({ connector, tool, effect }: GateTool) => ({
   inputSchema: { type: "object", properties: { team: { type: "string" } } },
   annotations: ANNOTATIONS[effect],
   _meta: {
-    "caveman/connector": connector,
-    "caveman/tool": tool,
-    "caveman/effect": effect,
-    "caveman/pinned": {},
+    "ferryman/connector": connector,
+    "ferryman/tool": tool,
+    "ferryman/effect": effect,
+    "ferryman/pinned": {},
   },
 });
 
@@ -77,7 +77,7 @@ export async function startFakeGate(options: {
         if (options.listStatus !== undefined) return send(options.listStatus);
         return send(200, {
           tools: options.card.map(cardTool),
-          _meta: { "caveman/card": "the card", "caveman/revision": 5 },
+          _meta: { "ferryman/card": "the card", "ferryman/revision": 5 },
         });
       }
       const call: GateCall = {

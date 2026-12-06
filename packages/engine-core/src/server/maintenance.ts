@@ -21,7 +21,7 @@ export interface ProviderMaintenanceCapabilities {
   /** Compare native release revisions when the provider does not use plain semver. */
   readonly compareVersions?: (current: string, latest: string) => number;
   /**
-   * The executable Caveman Code runs, symlinks followed, when no update command is
+   * The executable Ferryman Code runs, symlinks followed, when no update command is
    * proven for it. The version advisory names it so the user knows which
    * install to update.
    */

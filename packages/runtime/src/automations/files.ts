@@ -1,4 +1,4 @@
-// AutomationFiles: a project's .caveman/ automation and agent files. Read from the working tree (the
+// AutomationFiles: a project's .ferryman/ automation and agent files. Read from the working tree (the
 // editor, manual runs, Me files) or from the default branch (Project triggers: security rule 1), checked
 // with @ferryman/automations, and watched so an edit made in any editor shows within a second.
 //
@@ -42,10 +42,10 @@ import { listAgentTypes, type AgentType } from "../agents/agentTypes.ts";
 import { AutomationFiles, type ProjectFiles, type Revision } from "./services.ts";
 
 /** The folders automation.file_read and file_write may reach (the protocol's AutomationFilePath, checked again on disk). */
-export const EDITABLE_PATH = /^(?!.*(?:^|\/)\.\.(?:\/|$))\.caveman\/(?:automations|local\/automations|agents)\/[^\0]+$/;
-/** The Caveman workflow: when the default branch has it, Project triggers fire in GitHub Actions (SEMANTICS 8.6). */
-export const CAVEMAN_WORKFLOW = ".github/workflows/caveman.yml";
-/** A file this big in .caveman/ is reported, never read. */
+export const EDITABLE_PATH = /^(?!.*(?:^|\/)\.\.(?:\/|$))\.ferryman\/(?:automations|local\/automations|agents)\/[^\0]+$/;
+/** The Ferryman workflow: when the default branch has it, Project triggers fire in GitHub Actions (SEMANTICS 8.6). */
+export const FERRYMAN_WORKFLOW = ".github/workflows/ferryman.yml";
+/** A file this big in .ferryman/ is reported, never read. */
 const MAX_FILE_BYTES = 1024 * 1024;
 const CLAUDE_AGENTS_DIR = ".claude/agents/";
 
@@ -158,7 +158,7 @@ function catBlobs(root: string, ids: ReadonlyArray<string>): Promise<Map<string,
 // ------------------------------------------------------------------ reading files
 
 export interface ProjectSources {
-  /** Every file check reads under .caveman/ (Me files only from the working tree). */
+  /** Every file check reads under .ferryman/ (Me files only from the working tree). */
   readonly files: ReadonlyArray<SourceFile>;
   /** `.claude/agents/*.md`: Claude Code's agents, which load in place. */
   readonly claude: ReadonlyArray<SourceFile>;
@@ -171,25 +171,25 @@ const problem = (file: string, message: string, code = "file-unrecognized"): Dia
 export const TRACKED_ME_FILE = "This file is tracked by git; Me automations live only on this Mac. Remove it from git (git rm --cached) to use it.";
 const posix = (p: string) => p.split(path.sep).join("/");
 
-/** Which .caveman/ paths check reads: the files right under it, and everything in the automation and agent folders. */
+/** Which .ferryman/ paths check reads: the files right under it, and everything in the automation and agent folders. */
 function scanned(rel: string, isDir: boolean): boolean {
-  const inside = rel.slice(".caveman/".length);
+  const inside = rel.slice(".ferryman/".length);
   if (!isDir && !inside.includes("/")) return true;
   return ["automations", "agents", "local", "local/automations"].some((dir) => inside === dir || (inside.startsWith(`${dir}/`) && dir !== "local"));
 }
 
 /**
- * The working tree's .caveman/ files and .claude/agents, as check and a manual run see them. A Me file git tracks is
- * reported, never read (F-1), and `.caveman/.gitignore` is made whenever a Me file exists, however it got there (B16).
+ * The working tree's .ferryman/ files and .claude/agents, as check and a manual run see them. A Me file git tracks is
+ * reported, never read (F-1), and `.ferryman/.gitignore` is made whenever a Me file exists, however it got there (B16).
  */
 export async function readWorkingTree(root: string): Promise<ProjectSources> {
   const realRoot = await fs.promises.realpath(root);
   const files: SourceFile[] = [];
   const claude: SourceFile[] = [];
   const problems: Diagnostic[] = [];
-  const local = await fs.promises.readdir(path.join(root, ".caveman", "local")).catch(() => [] as string[]);
+  const local = await fs.promises.readdir(path.join(root, ".ferryman", "local")).catch(() => [] as string[]);
   if (local.length > 0) await ensureGitignore(root).catch(() => undefined);
-  const tracked = new Set(local.length === 0 ? [] : (await git(root, ["ls-files", "-z", "--", ".caveman/local"]).catch(() => "")).split("\0").filter(Boolean));
+  const tracked = new Set(local.length === 0 ? [] : (await git(root, ["ls-files", "-z", "--", ".ferryman/local"]).catch(() => "")).split("\0").filter(Boolean));
   const readOne = async (rel: string, into: SourceFile[]) => {
     if (tracked.has(rel)) {
       problems.push(problem(rel, TRACKED_ME_FILE, "me-file-tracked"));
@@ -210,7 +210,7 @@ export async function readWorkingTree(root: string): Promise<ProjectSources> {
     const real = await fs.promises.stat(target).catch(() => undefined);
     if (real === undefined || !real.isFile()) return;
     if (real.size > MAX_FILE_BYTES) {
-      problems.push(problem(rel, `This file is ${Math.round(real.size / 1024)} KiB, over the 1 MiB check reads; move it out of .caveman/.`));
+      problems.push(problem(rel, `This file is ${Math.round(real.size / 1024)} KiB, over the 1 MiB check reads; move it out of .ferryman/.`));
       return;
     }
     into.push({ path: rel, text: await fs.promises.readFile(target, "utf8") });
@@ -224,7 +224,7 @@ export async function readWorkingTree(root: string): Promise<ProjectSources> {
       } else if (scanned(child, false)) await readOne(child, files);
     }
   };
-  await walk(".caveman");
+  await walk(".ferryman");
   const agents = await fs.promises.readdir(path.join(root, CLAUDE_AGENTS_DIR)).catch(() => [] as string[]);
   for (const name of agents.filter((n) => n.endsWith(".md")).sort()) await readOne(`${CLAUDE_AGENTS_DIR}${name}`, claude);
   return { files, claude, problems };
@@ -232,7 +232,7 @@ export async function readWorkingTree(root: string): Promise<ProjectSources> {
 
 /** The same files at a branch: what a Project automation's triggers run (rule 1). Me files never come from git. */
 export async function readBranch(root: string, ref: string): Promise<ProjectSources & { readonly workflow: boolean }> {
-  const listing = await git(root, ["ls-tree", "-r", "-z", ref, "--", ".caveman", ".claude/agents", CAVEMAN_WORKFLOW]);
+  const listing = await git(root, ["ls-tree", "-r", "-z", ref, "--", ".ferryman", ".claude/agents", FERRYMAN_WORKFLOW]);
   const entries = listing
     .split("\0")
     .filter(Boolean)
@@ -242,11 +242,11 @@ export async function readBranch(root: string, ref: string): Promise<ProjectSour
       return { mode, type, id, file };
     })
     .filter((e) => e.type === "blob");
-  const workflow = entries.some((e) => e.file === CAVEMAN_WORKFLOW);
+  const workflow = entries.some((e) => e.file === FERRYMAN_WORKFLOW);
   const problems: Diagnostic[] = [];
   const wanted = entries.filter((e) => {
-    if (e.file.startsWith(".caveman/local/")) return false;
-    if (e.file.startsWith(".caveman/")) return scanned(e.file, false);
+    if (e.file.startsWith(".ferryman/local/")) return false;
+    if (e.file.startsWith(".ferryman/")) return scanned(e.file, false);
     return e.file.startsWith(CLAUDE_AGENTS_DIR) && e.file.endsWith(".md") && !e.file.slice(CLAUDE_AGENTS_DIR.length).includes("/");
   });
   const links = wanted.filter((e) => e.mode === "120000");
@@ -259,10 +259,10 @@ export async function readBranch(root: string, ref: string): Promise<ProjectSour
     const buffer = contents.get(blob.id);
     if (buffer === undefined) continue;
     if (buffer.length > MAX_FILE_BYTES) {
-      problems.push(problem(blob.file, "This file is over the 1 MiB check reads; move it out of .caveman/."));
+      problems.push(problem(blob.file, "This file is over the 1 MiB check reads; move it out of .ferryman/."));
       continue;
     }
-    (blob.file.startsWith(".caveman/") ? files : claude).push({ path: blob.file, text: buffer.toString("utf8") });
+    (blob.file.startsWith(".ferryman/") ? files : claude).push({ path: blob.file, text: buffer.toString("utf8") });
   }
   return { files, claude, problems, workflow };
 }
@@ -286,15 +286,15 @@ const parsedOf = (type: AgentType): ParsedAgent => ({
   ignoredKeys: [],
 });
 
-/** The agents a project's files do not define: ~/.caveman/agents, enabled plugins' agents, then the built-ins (agents/agentTypes.ts). */
+/** The agents a project's files do not define: ~/.ferryman/agents, enabled plugins' agents, then the built-ins (agents/agentTypes.ts). */
 export async function registryAgents(input: { readonly home: string; readonly pluginAgentFiles?: ReadonlyArray<string> }): Promise<ReadonlyArray<ParsedAgent>> {
   return (await listAgentTypes({ home: input.home, pluginAgentFiles: input.pluginAgentFiles ?? [] })).map(parsedOf);
 }
 
-/** A project's own agents, with instructions: .caveman/agents first, then .claude/agents (the registry's order). */
+/** A project's own agents, with instructions: .ferryman/agents first, then .claude/agents (the registry's order). */
 export function projectAgents(sources: Pick<ProjectSources, "files" | "claude">): ReadonlyArray<ParsedAgent> {
   const out: ParsedAgent[] = [];
-  const agentFiles = sources.files.filter((f) => /^\.caveman\/agents\/[^/]+\.md$/.test(f.path));
+  const agentFiles = sources.files.filter((f) => /^\.ferryman\/agents\/[^/]+\.md$/.test(f.path));
   for (const file of [...agentFiles, ...sources.claude]) {
     const { agent } = parseAgentFile(file, "project");
     if (agent !== undefined && !out.some((a) => a.name === agent.name)) out.push(agent);
@@ -310,13 +310,13 @@ export function checkSources(input: {
   readonly registry: ReadonlyArray<ParsedAgent>;
   readonly overrides?: ReadonlyArray<SourceFile> | undefined;
   readonly env?: EnvSnapshot | undefined;
-  /** Where it will run (check --target); Caveman Code by default. */
+  /** Where it will run (check --target); Ferryman Code by default. */
   readonly target?: Target | undefined;
 }): ProjectCheck {
   const overrides = new Map((input.overrides ?? []).map((f) => [f.path.replace(/^\.\//, ""), f.text]));
   const files = [
     ...input.sources.files.map((f) => (overrides.has(f.path) ? { path: f.path, text: overrides.get(f.path)! } : f)),
-    ...[...overrides].filter(([p]) => !input.sources.files.some((f) => f.path === p) && p.startsWith(".caveman/")).map(([p, text]) => ({ path: p, text })),
+    ...[...overrides].filter(([p]) => !input.sources.files.some((f) => f.path === p) && p.startsWith(".ferryman/")).map(([p, text]) => ({ path: p, text })),
   ];
   // Claude's agents load in place; the registry's come after them.
   const claude = projectAgents({ files: [], claude: input.sources.claude }).map(withoutBody);
@@ -386,15 +386,15 @@ export function revisionFrom(input: {
 
 // ------------------------------------------------------------------ writing
 
-/** `.caveman/.gitignore` keeps Me files and generated state out of git: created, or appended to, never rewritten. */
+/** `.ferryman/.gitignore` keeps Me files and generated state out of git: created, or appended to, never rewritten. */
 export async function ensureGitignore(root: string): Promise<void> {
-  const file = path.join(root, ".caveman", ".gitignore");
+  const file = path.join(root, ".ferryman", ".gitignore");
   const text = await fs.promises.readFile(file, "utf8").catch(() => undefined);
   const lines = new Set((text ?? "").split(/\r?\n/).map((l) => l.trim().replace(/^\//, "").replace(/\/?$/, "/")));
   const missing = ["local/", "state/"].filter((entry) => !lines.has(entry));
   if (missing.length === 0) return;
   await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  const head = text === undefined ? "# Caveman Code: your own automations (Me) and generated state stay out of git.\n" : text === "" || text.endsWith("\n") ? "" : "\n";
+  const head = text === undefined ? "# Ferryman Code: your own automations (Me) and generated state stay out of git.\n" : text === "" || text.endsWith("\n") ? "" : "\n";
   await fs.promises.appendFile(file, `${head}${missing.join("\n")}\n`);
 }
 
@@ -404,7 +404,7 @@ export async function ensureGitignore(root: string): Promise<void> {
  */
 export async function editablePath(root: string, rel: string, mode: "read" | "write"): Promise<string> {
   const refuse = (message: string) => Promise.reject(new AutomationFilesError({ reason: "invalid_params", message }));
-  if (!EDITABLE_PATH.test(rel)) return refuse(`${rel} is not an automation or agent file; use a path under .caveman/automations/, .caveman/local/automations/ or .caveman/agents/.`);
+  if (!EDITABLE_PATH.test(rel)) return refuse(`${rel} is not an automation or agent file; use a path under .ferryman/automations/, .ferryman/local/automations/ or .ferryman/agents/.`);
   const realRoot = await fs.promises.realpath(root);
   const abs = path.join(realRoot, rel);
   const insideFolders = (real: string) => real.startsWith(`${realRoot}${path.sep}`) && EDITABLE_PATH.test(posix(path.relative(realRoot, real)));
@@ -418,7 +418,7 @@ export async function editablePath(root: string, rel: string, mode: "read" | "wr
   }
   if (stat?.isSymbolicLink()) return refuse(`${rel} is a link, so it is not written; delete the link and save again.`);
   if (stat !== undefined && !stat.isFile()) return refuse(`${rel} is a folder; name a file in it.`);
-  // The nearest folder that exists must be itself, not a link: a linked .caveman/agents could lead anywhere, even
+  // The nearest folder that exists must be itself, not a link: a linked .ferryman/agents could lead anywhere, even
   // elsewhere inside the repository (A14).
   let at = path.dirname(abs);
   while (!fs.existsSync(at) && at !== realRoot) at = path.dirname(at);
@@ -473,8 +473,8 @@ async function freeName(root: string, name: string, pathOf: (n: string) => strin
 }
 
 /**
- * A template's files into a project: the automation into .caveman/automations/ (Project) or
- * .caveman/local/automations/ (Me), its agents into .caveman/agents/. A file already there with other text
+ * A template's files into a project: the automation into .ferryman/automations/ (Project) or
+ * .ferryman/local/automations/ (Me), its agents into .ferryman/agents/. A file already there with other text
  * is never overwritten: the new one takes the next free name, and the automation is pointed at it. A
  * schedule is written in this machine's time zone; the rest of the file is the template's, byte for byte.
  */
@@ -485,7 +485,7 @@ export async function createFromTemplate(root: string, template: Template, scope
   const renamed: Array<{ from: string; to: string }> = [];
   const pending: Array<{ rel: string; text: string }> = [];
   for (const file of rest) {
-    const match = /^\.caveman\/agents\/([^/]+)\.md$/.exec(file.path);
+    const match = /^\.ferryman\/agents\/([^/]+)\.md$/.exec(file.path);
     if (match === null) {
       const current = await exists(path.join(root, file.path));
       if (current !== undefined && current !== file.text) {
@@ -496,14 +496,14 @@ export async function createFromTemplate(root: string, template: Template, scope
     }
     const name = match[1]!;
     let agentText = file.text;
-    let free = await freeName(root, name, (n) => `.caveman/agents/${n}.md`, agentText);
+    let free = await freeName(root, name, (n) => `.ferryman/agents/${n}.md`, agentText);
     if (free.name !== name) {
       agentText = agentText.replace(/^(---\r?\n(?:[\s\S]*?\r?\n)?name:[ \t]*)["']?[^\s"']+["']?/m, `$1${free.name}`);
-      free = await freeName(root, name, (n) => `.caveman/agents/${n}.md`, agentText);
+      free = await freeName(root, name, (n) => `.ferryman/agents/${n}.md`, agentText);
       renamed.push({ from: name, to: free.name });
       text = text.replace(new RegExp(`(\\bagent:[ \\t]*)${name.replace(/[-]/g, "\\-")}(?![\\w-])`, "g"), `$1${free.name}`);
     }
-    if (!free.same) pending.push({ rel: `.caveman/agents/${free.name}.md`, text: agentText });
+    if (!free.same) pending.push({ rel: `.ferryman/agents/${free.name}.md`, text: agentText });
   }
   const own = await freeName(root, template.id, (n) => automationPath(n, scope), text);
   if (own.name !== template.id) renamed.push({ from: template.id, to: own.name });
@@ -532,7 +532,7 @@ export interface BranchView {
   readonly branch: DefaultBranch | undefined;
   /** Undefined when there is no default branch, or it is `unreadable`. */
   readonly sources: ProjectSources | undefined;
-  /** The default branch has the Caveman workflow, so Project triggers fire in GitHub Actions (SEMANTICS 8.6). */
+  /** The default branch has the Ferryman workflow, so Project triggers fire in GitHub Actions (SEMANTICS 8.6). */
   readonly workflow: boolean;
   /** git failed to read the branch, and no earlier read of it stands in: what is on it is unknown, not absent. */
   readonly unreadable?: true;
@@ -560,7 +560,7 @@ export class AutomationProjects extends Context.Service<
     /** Automation files only in one of the project's other worktrees (drafts.ts), cached until the watch sees a change. */
     readonly drafts: (root: string) => Effect.Effect<ReadonlyArray<Draft>>;
   }
->()("caveman/automations/AutomationProjects") {}
+>()("ferryman/automations/AutomationProjects") {}
 
 const REGISTRY_TTL_MS = 10_000;
 const BRANCH_TTL_MS = 60_000;
@@ -582,8 +582,8 @@ interface WatchTarget {
 /** What a checkout's watch follows: its own automation folders, and every other worktree's and origin's heads (drafts.ts). */
 function watchTargets(root: string): Array<WatchTarget> {
   const targets: Array<WatchTarget> = [
-    { dir: root, recursive: false, only: new Set([".caveman", ".claude"]) },
-    { dir: path.join(root, ".caveman"), recursive: true, top: root },
+    { dir: root, recursive: false, only: new Set([".ferryman", ".claude"]) },
+    { dir: path.join(root, ".ferryman"), recursive: true, top: root },
     { dir: path.join(root, ".claude", "agents"), recursive: false, top: root },
   ];
   const common = commonGitDir(root);
@@ -616,7 +616,7 @@ function signature(root: string): string {
       if (entry.isDirectory() && depth < 3 && entry.name !== "state") visit(child, depth + 1);
     }
   };
-  visit(".caveman", 0);
+  visit(".ferryman", 0);
   visit(".claude/agents", 2);
   return parts.sort().join("|");
 }
@@ -754,12 +754,12 @@ export const make = Effect.gen(function* () {
   // A project's checkout is watched and cached; any other root (a chat's worktree) is read fresh each time.
   const sources = (root: string) =>
     Effect.promise(() => {
-      if (!watched.has(root)) return readWorkingTree(root).catch((error: unknown) => ({ files: [], claude: [], problems: [problem(".caveman", `The files could not be read: ${(error as Error).message}.`)] }));
+      if (!watched.has(root)) return readWorkingTree(root).catch((error: unknown) => ({ files: [], claude: [], problems: [problem(".ferryman", `The files could not be read: ${(error as Error).message}.`)] }));
       let pending = working.get(root);
       if (pending === undefined) {
         pending = readWorkingTree(root).catch((error: unknown) => {
           working.delete(root);
-          return { files: [], claude: [], problems: [problem(".caveman", `The files could not be read: ${(error as Error).message}.`)] };
+          return { files: [], claude: [], problems: [problem(".ferryman", `The files could not be read: ${(error as Error).message}.`)] };
         });
         working.set(root, pending);
       }
@@ -770,7 +770,7 @@ export const make = Effect.gen(function* () {
     Effect.all([sources(root), registryNow]).pipe(Effect.map(([s, agents]) => checkSources({ sources: s, registry: agents, overrides, env })));
 
   // Which branch is the default rarely changes: asked again after BRANCH_TTL_MS. Its head is read every time (one git call),
-  // since a fetch or a merge moves it without touching .caveman/.
+  // since a fetch or a merge moves it without touching .ferryman/.
   const branchName = (root: string): Promise<DefaultBranch | undefined> => {
     const seen = branchSeen.get(root);
     if (seen !== undefined && Date.now() - seen.at < BRANCH_TTL_MS) return seen.name;
@@ -842,9 +842,9 @@ export const make = Effect.gen(function* () {
     });
   const projectRoot = (projectId: string): Effect.Effect<string, AutomationFilesError> =>
     Effect.gen(function* () {
-      if (Option.isNone(projects)) return yield* new AutomationFilesError({ reason: "not_found", message: `No project ${projectId}; add the repository in Caveman Code first.` });
+      if (Option.isNone(projects)) return yield* new AutomationFilesError({ reason: "not_found", message: `No project ${projectId}; add the repository in Ferryman Code first.` });
       const row = yield* projects.value.get(ProjectId.make(projectId)).pipe(Effect.orElseSucceed(() => Option.none()));
-      if (Option.isNone(row) || row.value.deletedAt !== null) return yield* new AutomationFilesError({ reason: "not_found", message: `No project ${projectId}; add the repository in Caveman Code first.` });
+      if (Option.isNone(row) || row.value.deletedAt !== null) return yield* new AutomationFilesError({ reason: "not_found", message: `No project ${projectId}; add the repository in Ferryman Code first.` });
       const root = row.value.workspaceRoot;
       watch(root, projectId);
       return root;

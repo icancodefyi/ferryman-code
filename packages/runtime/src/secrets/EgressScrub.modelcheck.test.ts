@@ -362,7 +362,7 @@ describe("accountVault: a stand-in becomes its real value only toward that value
       );
       const standIn = processes!.value;
       expect(standIn, "processes get a stand-in, never the value").toMatch(
-        /^caveman-secret-[0-9a-f]{48}$/,
+        /^ferryman-secret-[0-9a-f]{48}$/,
       );
       const known = createScrubber(accountVault.values());
       expect(known.scrub(`${REAL} ${TOKEN}`), "every real value joins the scrubber").toBe(

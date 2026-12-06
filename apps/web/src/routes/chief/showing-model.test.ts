@@ -111,7 +111,7 @@ describe("under a Chief message", () => {
       workspace_ids: [a, b],
       proof: [
         { workspace_id: a, at: "2026-11-08T10:00:00.000Z", images: [image("x", "Work list")] },
-        { workspace_id: b, at: "2026-11-08T10:00:00.000Z", images: [image("y", "Relay")] },
+        { workspace_id: b, at: "2026-11-08T10:00:00.000Z", images: [image("y", "Ferryman")] },
       ],
     });
     const views = [chat(a), plain(b)];

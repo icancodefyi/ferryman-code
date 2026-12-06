@@ -1,4 +1,4 @@
-// The test Cloud's mail between a person's Macs (Caveman Cloud Caveman Cloud API, as the app
+// The test Cloud's mail between a person's Macs (Ferryman Cloud Ferryman Cloud API, as the app
 // calls it; cloudLink/macMail.ts). It keeps the rules the app relies on: only a Mac (a laptop computer) sends or looks
 // up, for its own person and organization (the runtime's enroller, never the payload); the sending chat is on the
 // caller's computer; the receiving chat is the same person's, on another of their Macs, not archived; one mail is kept

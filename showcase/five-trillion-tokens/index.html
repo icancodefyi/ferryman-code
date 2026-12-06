@@ -6,7 +6,7 @@
 <title>5,000,000,000,000</title>
 <!--
   Five trillion tokens a week, announced in eleven seconds of pixel art. One file, nothing loaded: the picture,
-  the sound and the caveman (the app's own Chief, built from the parts in packages/ui/scripts/cast/caveman.py)
+  the sound and the ferryman (the app's own Chief, built from the parts in packages/ui/scripts/cast/ferryman.py)
   are all made here.
 
   The take: he bonks his rock, and every bonk puts ",000" on the count. The fourth does nothing. While he
@@ -48,7 +48,7 @@
 <figure>
   <div class="video">
     <canvas id="frame" width="1920" height="1080" role="img"
-      aria-label="Pixel art at dusk. A caveman bonks a rock with his club; with every bonk the count above him grows by three zeros, from 5 to 5 billion. The fourth bonk does nothing. As he scratches his beard, a glowing crack climbs the volcano behind him. It erupts and fires three more zeros into the count: 5,000,000,000,000. 5 trillion tokens a week, processed by Caveman."></canvas>
+      aria-label="Pixel art at dusk. A ferryman bonks a rock with his club; with every bonk the count above him grows by three zeros, from 5 to 5 billion. The fourth bonk does nothing. As he scratches his beard, a glowing crack climbs the volcano behind him. It erupts and fires three more zeros into the count: 5,000,000,000,000. 5 trillion tokens a week, processed by Ferryman."></canvas>
     <button id="play" type="button" aria-label="Play, with sound" hidden>
       <svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="34" fill="#000" fill-opacity=".45"/><path d="M27 20v28l22-14z" fill="#fff"/></svg>
     </button>
@@ -81,7 +81,7 @@ const SHOTS = [1.0, 1.3, 1.6].map((s) => F(BOOM + s));   // the crater fires the
 const FLIGHT = F(0.2);
 const SLAMS = SHOTS.map((s) => F(s + FLIGHT));
 const TITLE = SLAMS[2];                  // the count is whole
-const LOCKUP = F(TITLE + 0.9);           // "processed by Caveman"
+const LOCKUP = F(TITLE + 0.9);           // "processed by Ferryman"
 const LENGTH = F(LOCKUP + 3.4);
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(Math.max(v, lo), hi);
@@ -167,9 +167,9 @@ function stamp(rows, x, y, palette) {
   }
 }
 
-// ───────────────────────────────────────────────────────────── the caveman
+// ───────────────────────────────────────────────────────────── the ferryman
 
-// The app's Chief, built as packages/ui/scripts/cast/caveman.py builds him: a stack of parts on a 24x24 grid, each
+// The app's Chief, built as packages/ui/scripts/cast/ferryman.py builds him: a stack of parts on a 24x24 grid, each
 // a grid of letters where you can see every pixel. Letters are the identity colours of packages/ui's pixel.css.
 const GUY_INK = Object.fromEntries(Object.entries({
   O: '#0d0914', e: '#0d0914', H: '#2c1912', h: '#58341e', S: '#f1b582', s: '#d07c4f', d: '#8b4530', T: '#eb9e3d',
@@ -942,7 +942,7 @@ function paintPlate(t) {
   write(LABEL, x + 5 + (whole ? widthOf(WORD) + 1 : 0), y + 3, flipped ? PLATE_INK.fill : PLATE_INK.label);
 }
 
-// "processed by Caveman", under his feet: the brand's flame (ember, with its hot core) a row at a time, then the name, a
+// "processed by Ferryman", under his feet: the brand's flame (ember, with its hot core) a row at a time, then the name, a
 // letter at a time. The flame is the 8x8 mark, each of its cells two pixels.
 const FLAME = ['...EE...', '..EEEE..', '..EEEE..', '.EECCEE.', '.EECCEE.', 'EECCCCEE', '.EECCEE.', '..EEEE..'];
 const FLAME_INK = { E: ink('#f36716'), C: ink('#ffcf70') };
@@ -960,11 +960,11 @@ function paintLockup(t) {
   const since = frames(t, LOCKUP);
   if (since < 0) return;
   kind = TEXT;
-  // "PROCESSED BY", the flame, "CAVEMAN", centred in the dark under the ledge
+  // "PROCESSED BY", the flame, "FERRYMAN", centred in the dark under the ledge
   const x = CX - (LOCKUP_W >> 1), y = GROUND + 4, flameX = x + LEAD_W + 4, nameX = flameX + 16 + 5;
   if (since >= 4) write(LEAD, x, y + 6, LEAD_INK);
   FLAME.forEach((row, j) => { if (7 - j <= since) for (let i = 0; i < 8; i++) if (row[i] !== '.') box(flameX + i * 2, y + j * 2, 2, 2, FLAME_INK[row[i]]); });
-  [...'CAVEMAN'].forEach((letter, i) => { if (since >= 8 + i * 2) stamp(NAME[letter], nameX + i * 9, y + 4, NAME_INK); });
+  [...'FERRYMAN'].forEach((letter, i) => { if (since >= 8 + i * 2) stamp(NAME[letter], nameX + i * 9, y + 4, NAME_INK); });
 }
 
 // ───────────────────────────────────────────────────────────── the small things
@@ -1202,7 +1202,7 @@ function perform(ctx, start) {
   [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((note, i) => tone(TITLE + 0.07 + i * 0.085, 'triangle', note, note, 0.3, 0.17));
   crack(TITLE, 'highpass', 6500, 6500, 0.7, 1.0, 0.18);
 
-  // "processed by Caveman": the flame climbs, the letters tick in, a bell
+  // "processed by Ferryman": the flame climbs, the letters tick in, a bell
   for (let row = 0; row < 8; row++) tone(LOCKUP + row / FPS, 'triangle', 620 + row * 90, 620 + row * 90, 0.05, 0.06);
   for (let i = 0; i < 7; i++) tone(LOCKUP + (8 + i * 2) / FPS, 'square', 1318.51, 1318.51, 0.025, 0.05);
   for (const [note, level] of [[1046.5, 0.2], [1567.98, 0.11], [2093, 0.05]]) tone(LOCKUP + 22 / FPS, note === 1046.5 ? 'triangle' : 'sine', note, note, 1.1, level);

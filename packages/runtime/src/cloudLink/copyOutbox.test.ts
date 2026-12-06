@@ -33,11 +33,11 @@ describe("copy outbox", () => {
     // First life: Cloud is down; the copy fails and stays owed with its attempt counted.
     await withSql(file, (sql) =>
       Effect.gen(function* () {
-        const outbox = yield* makeCopyOutbox({ sql, now: () => clock, copy: () => Effect.fail({ message: "Caveman Cloud is not reachable" }), log: () => Effect.void });
+        const outbox = yield* makeCopyOutbox({ sql, now: () => clock, copy: () => Effect.fail({ message: "Ferryman Cloud is not reachable" }), log: () => Effect.void });
         yield* outbox.mark("s1", true);
         const left = yield* outbox.flush(5_000);
         expect(left).toEqual(["s1"]);
-        expect((yield* outbox.rows())[0]).toMatchObject({ session_id: "s1", attempts: 1, due_at: clock + 1_000, last_error: "Caveman Cloud is not reachable" });
+        expect((yield* outbox.rows())[0]).toMatchObject({ session_id: "s1", attempts: 1, due_at: clock + 1_000, last_error: "Ferryman Cloud is not reachable" });
       }),
     );
     // Second life (a restart): the row is still there and the loop copies it once due.
@@ -293,7 +293,7 @@ describe("copy outbox", () => {
       Effect.gen(function* () {
         const outbox = yield* makeCopyOutbox({
           sql,
-          copy: (id) => (id === "down" ? Effect.fail({ message: "Caveman Cloud is not reachable" }) : Effect.sync(() => (copied.push(id), "copied" as CopyResult))),
+          copy: (id) => (id === "down" ? Effect.fail({ message: "Ferryman Cloud is not reachable" }) : Effect.sync(() => (copied.push(id), "copied" as CopyResult))),
           log: () => Effect.void,
         });
         for (const id of ["full", "down", "fine"]) yield* outbox.mark(id, true);

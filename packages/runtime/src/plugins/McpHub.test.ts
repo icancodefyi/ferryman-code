@@ -29,7 +29,7 @@ import { headerCredential } from "./personal.ts";
 import * as PluginRegistry from "./PluginRegistry.ts";
 import { makePluginHandlers } from "./protocolHandlers.ts";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-hub-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-hub-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 /** A stdio MCP server: newline-delimited JSON-RPC, one `echo` tool that also reports an env variable. */
@@ -68,7 +68,7 @@ const layer = (extra: Layer.Layer<never> = Layer.empty) =>
     Layer.provideMerge(ServerSettingsModule.layer),
     Layer.provideMerge(ServerSecretStore.layer),
     Layer.provideMerge(Layer.fresh(SqlitePersistence.layerMemory)),
-    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "caveman-hub-" }))),
+    Layer.provideMerge(Layer.fresh(ServerConfig.layerTest(process.cwd(), { prefix: "ferryman-hub-" }))),
     Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
 
@@ -304,7 +304,7 @@ describe("the runtime's MCP hub", () => {
       for await (const chunk of request) body += chunk;
       if (request.method !== "POST") return void response.writeHead(405).end();
       const frame = JSON.parse(body);
-      seen.push({ path: request.url, auth: request.headers.authorization, repository: request.headers["x-caveman-repository"], team: request.headers["x-team"], method: frame.method });
+      seen.push({ path: request.url, auth: request.headers.authorization, repository: request.headers["x-ferryman-repository"], team: request.headers["x-team"], method: frame.method });
       if (frame.id === undefined) return void response.writeHead(202).end();
       const result =
         frame.method === "initialize"
@@ -326,7 +326,7 @@ describe("the runtime's MCP hub", () => {
         return Effect.succeed({
           url: address,
           authProvider: { token: async () => "runtime-token" },
-          headers: { "x-caveman-repository": "github.com/acme/widgets" },
+          headers: { "x-ferryman-repository": "github.com/acme/widgets" },
           fetch: (input, init) => {
             fetched.push(String(input));
             return fetch(input, init);
@@ -512,7 +512,7 @@ describe("the runtime's MCP hub", () => {
         const registry = yield* PluginRegistry.PluginRegistry;
         const sessions = yield* SessionPlugins;
         const hub = yield* McpHub;
-        const engineKeys = (threadId: ThreadId) => sessions.caveman!(threadId, process.cwd()).pipe(Effect.map((o) => Object.keys(o.mcpServers).sort()));
+        const engineKeys = (threadId: ThreadId) => sessions.ferryman!(threadId, process.cwd()).pipe(Effect.map((o) => Object.keys(o.mcpServers).sort()));
         const list = (threadId: ThreadId, key: string) => hub.handle({ threadId, hooks: false }, key, { jsonrpc: "2.0", id: key, method: "tools/list" }).pipe(Effect.map(toolNames));
         yield* registry.saveServer({ name: "acme__api", command: process.execPath, args: [mine, "mine"], source: "manual", enabled: true }, false);
         // The chat starts: its engine is given the person's server as acme__api.
@@ -663,7 +663,7 @@ describe.skipIf(process.platform === "win32")("the hub's stdio servers on a Clou
       while (!fs.existsSync(real) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
       const script = path.join(tmp, "unproven.mjs");
       fs.writeFileSync(script, SERVER);
-      Object.assign(process.env, { CAVEMAN_RUNTIME_TOOLS_ADDRESS: socket, CAVEMAN_RUNTIME_SERVERS_ADDRESS: squatted, CAVEMAN_RUNTIME_SERVERS_TOKEN: "f".repeat(64) });
+      Object.assign(process.env, { FERRYMAN_RUNTIME_TOOLS_ADDRESS: socket, FERRYMAN_RUNTIME_SERVERS_ADDRESS: squatted, FERRYMAN_RUNTIME_SERVERS_TOKEN: "f".repeat(64) });
       const out = await Effect.runPromise(
         Effect.gen(function* () {
           const registry = yield* PluginRegistry.PluginRegistry;
@@ -686,7 +686,7 @@ describe.skipIf(process.platform === "win32")("the hub's stdio servers on a Clou
       expect(heard.join("")).not.toContain("keyed-canary");
       expect(heard.join("")).not.toContain("argv");
     } finally {
-      for (const name of ["CAVEMAN_RUNTIME_TOOLS_ADDRESS", "CAVEMAN_RUNTIME_SERVERS_ADDRESS", "CAVEMAN_RUNTIME_SERVERS_TOKEN"]) {
+      for (const name of ["FERRYMAN_RUNTIME_TOOLS_ADDRESS", "FERRYMAN_RUNTIME_SERVERS_ADDRESS", "FERRYMAN_RUNTIME_SERVERS_TOKEN"]) {
         if (before[name] === undefined) delete process.env[name];
         else process.env[name] = before[name];
       }

@@ -1,7 +1,7 @@
 // How long a new worktree takes from `git worktree add` to setup finished, with and without the first checkout's
 // caches (finding P11 of docs/), on a real package manager's install. The steps are
 // the runtime's own, in the order session-protocol/handlers.ts startSetup runs them: the worktree through
-// GitVcsDriver.createWorktree, the .caveman/computer.toml it holds, cloneCaches, then runScripts on [setup].run.
+// GitVcsDriver.createWorktree, the .ferryman/computer.toml it holds, cloneCaches, then runScripts on [setup].run.
 //
 //   node packages/runtime/scripts/warm-start.ts <scratch dir> [--pm npm|pnpm] [--runs <n>]
 //
@@ -107,13 +107,13 @@ const config = `[setup]\nrun = [${JSON.stringify(manager.setup)}]\ncache = ["nod
 const gitIn = (cwd: string, ...args: Array<string>) =>
   execFileSync("git", args, { cwd, encoding: "utf8" });
 if (!fs.existsSync(path.join(repo, ".git"))) {
-  fs.mkdirSync(path.join(repo, ".caveman"), { recursive: true });
+  fs.mkdirSync(path.join(repo, ".ferryman"), { recursive: true });
   fs.writeFileSync(
     path.join(repo, "package.json"),
     `${JSON.stringify({ name: "warm-start-fixture", version: "0.0.0", private: true, dependencies: DEPENDENCIES }, null, 2)}\n`,
   );
   fs.writeFileSync(path.join(repo, ".gitignore"), "node_modules\n");
-  fs.writeFileSync(path.join(repo, ".caveman", "computer.toml"), config);
+  fs.writeFileSync(path.join(repo, ".ferryman", "computer.toml"), config);
   gitIn(repo, "init", "-q", "-b", "main");
   // The first checkout's own install: online, once. It writes the lockfile and fills the download cache.
   execFileSync("/bin/sh", ["-c", manager.first], {
@@ -121,7 +121,7 @@ if (!fs.existsSync(path.join(repo, ".git"))) {
     env: { ...process.env, ...quiet },
     stdio: ["ignore", "ignore", "inherit"],
   });
-  gitIn(repo, "add", "package.json", manager.lock, ".gitignore", ".caveman/computer.toml");
+  gitIn(repo, "add", "package.json", manager.lock, ".gitignore", ".ferryman/computer.toml");
   gitIn(
     repo,
     "-c",
@@ -132,7 +132,7 @@ if (!fs.existsSync(path.join(repo, ".git"))) {
     "-qm",
     "fixture",
   );
-} else if (fs.readFileSync(path.join(repo, ".caveman", "computer.toml"), "utf8") !== config) {
+} else if (fs.readFileSync(path.join(repo, ".ferryman", "computer.toml"), "utf8") !== config) {
   console.error(
     `${repo} was made by another version of this script. Pass a fresh temporary folder.`,
   );
@@ -180,7 +180,7 @@ const program = Effect.gen(function* () {
   for (let round = 1; round <= runs; round++) {
     for (const [mode, methods] of MODES) {
       const at = path.join(home, `wt-${stamp}-${round}-${mode}`);
-      const branch = `caveman/warm-start-${stamp}-${round}-${mode}`;
+      const branch = `ferryman/warm-start-${stamp}-${round}-${mode}`;
       const started = performance.now();
       yield* driver.createWorktree({ cwd: repo, refName: "HEAD", newRefName: branch, path: at });
       const made = performance.now();

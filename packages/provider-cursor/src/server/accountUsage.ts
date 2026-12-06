@@ -151,7 +151,7 @@ export const readCursorAccountUsage = Effect.fn("readCursorAccountUsage")(functi
           : credentialSource.kind === "apiKey"
             ? "Cursor account usage could not be read."
             : CursorKeychain.isCursorKeychainTimeoutError(cause)
-              ? "Allow Keychain access on the Mac running Caveman Code, then refresh."
+              ? "Allow Keychain access on the Mac running Ferryman Code, then refresh."
               : "Cursor Keychain credentials could not be read.",
     };
   }

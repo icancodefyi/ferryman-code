@@ -58,7 +58,7 @@ const MODEL_PICKER_KEYBINDING_COMMANDS = [
 export type ModelPickerKeybindingCommand = (typeof MODEL_PICKER_KEYBINDING_COMMANDS)[number];
 
 /**
- * Caveman Code's own commands: the ones its web app dispatches (Settings >
+ * Ferryman Code's own commands: the ones its web app dispatches (Settings >
  * Keyboard). Kept apart from T3's so T3's defaults never rebind the app.
  */
 export const APP_KEYBINDING_COMMANDS = [

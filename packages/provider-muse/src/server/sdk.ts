@@ -162,7 +162,7 @@ export function museServeArgs(
 
 export function museInitializeParams(readOnly = false) {
   return {
-    clientInfo: { name: "caveman_code", title: "Caveman Code", version: "1" },
+    clientInfo: { name: "caveman_code", title: "Ferryman Code", version: "1" },
     capabilities: { requestedCapabilities: readOnly ? [] : ["sessionMcp"] },
   };
 }

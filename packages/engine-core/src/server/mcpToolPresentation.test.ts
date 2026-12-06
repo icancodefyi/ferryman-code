@@ -58,7 +58,7 @@ describe("mcpToolPresentation", () => {
       toolSource: { key: "mcp:my_server", name: "my server", kind: "integration" },
     });
     expect(mcpToolPresentation({ toolName: "Read" })).toEqual({});
-    expect(mcpToolPresentation({ serverName: "caveman-code", toolName: "delegate_task" })).toEqual(
+    expect(mcpToolPresentation({ serverName: "ferryman-code", toolName: "delegate_task" })).toEqual(
       {},
     );
   });
@@ -86,7 +86,7 @@ describe("mcpToolPresentation", () => {
     "t3-code",
     "t3_code",
     "t3-code-thread_with_underscores",
-    "caveman-code-thread_with_underscores",
+    "ferryman-code-thread_with_underscores",
   ])("recognizes stored own-server calls from %s", (serverName) => {
     expect(mcpToolPresentation({ serverName, toolName: "t3_thread_send" })).toEqual({});
     expect(mcpToolPresentation({ toolName: `mcp__${serverName}__t3_thread_send` })).toEqual({});

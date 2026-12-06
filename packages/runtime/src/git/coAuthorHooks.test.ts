@@ -6,7 +6,7 @@ import * as path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { TOOLS_EXEC, toolsRun } from "../cloudLink/tools.ts";
-import { CAVEMAN_CO_AUTHOR } from "./coAuthor.ts";
+import { FERRYMAN_CO_AUTHOR } from "./coAuthor.ts";
 import { coAuthorGitEnv, SECRET_NAMES_ENV, setCoAuthorFlag, setToolsCoAuthorFlag, TOOLS_HOOKS_DIR, writeCoAuthorHooks, writeToolsCoAuthorHooks } from "./coAuthorHooks.ts";
 
 const CLAUDE = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
@@ -50,14 +50,14 @@ afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 const shims = () => Object.fromEntries(fs.readdirSync(hooks).map((name) => [name, fs.readFileSync(path.join(hooks, name), "utf8")]));
 
 describe("the runtime's commit-msg hook", () => {
-  it("adds Caveman's trailer to an agent's commit once, keeping its other trailers", () => {
+  it("adds Ferryman's trailer to an agent's commit once, keeping its other trailers", () => {
     expect(commit(repo, `feat: a\n\n${CLAUDE}`).status).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: a\n\n${CLAUDE}\n${CAVEMAN_CO_AUTHOR}`);
+    expect(lastMessage(repo)).toBe(`feat: a\n\n${CLAUDE}\n${FERRYMAN_CO_AUTHOR}`);
     // Already there (any case): not added again.
-    expect(commit(repo, `feat: b\n\n${CAVEMAN_CO_AUTHOR.toLowerCase()}`).status).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: b\n\n${CAVEMAN_CO_AUTHOR.toLowerCase()}`);
+    expect(commit(repo, `feat: b\n\n${FERRYMAN_CO_AUTHOR.toLowerCase()}`).status).toBe(0);
+    expect(lastMessage(repo)).toBe(`feat: b\n\n${FERRYMAN_CO_AUTHOR.toLowerCase()}`);
     expect(git(repo, ["commit", "-q", "--amend", "--no-edit"], agentEnv())).toBe("");
-    expect(lastMessage(repo).match(/co-authored-by: caveman/gi)?.length).toBe(1);
+    expect(lastMessage(repo).match(/co-authored-by: ferryman/gi)?.length).toBe(1);
   });
 
   it("leaves the user's own commits alone, and follows the setting at commit time", () => {
@@ -68,13 +68,13 @@ describe("the runtime's commit-msg hook", () => {
     expect(lastMessage(repo)).toBe("feat: off");
     setCoAuthorFlag(hooks, true);
     expect(commit(repo, "feat: on").status).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: on\n\n${CAVEMAN_CO_AUTHOR}`);
+    expect(lastMessage(repo)).toBe(`feat: on\n\n${FERRYMAN_CO_AUTHOR}`);
   });
 
   it("runs the repository's own hooks with their exit codes, from .git/hooks or its core.hooksPath", () => {
     ownHook(path.join(repo, ".git", "hooks"), "commit-msg", 'echo "Signed-off-by: Hook <h@example.com>" >> "$1"');
     expect(commit(repo, "feat: chained").status).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: chained\n\n${CAVEMAN_CO_AUTHOR}\nSigned-off-by: Hook <h@example.com>`);
+    expect(lastMessage(repo)).toBe(`feat: chained\n\n${FERRYMAN_CO_AUTHOR}\nSigned-off-by: Hook <h@example.com>`);
 
     // A husky-style local core.hooksPath (relative) still runs, and its refusal stops the commit.
     git(repo, ["config", "core.hooksPath", ".husky"]);
@@ -82,7 +82,7 @@ describe("the runtime's commit-msg hook", () => {
     const refused = commit(repo, "feat: refused");
     expect(refused.status).not.toBe(0);
     expect(refused.stderr).toContain("refused");
-    expect(lastMessage(repo)).toBe(`feat: chained\n\n${CAVEMAN_CO_AUTHOR}\nSigned-off-by: Hook <h@example.com>`);
+    expect(lastMessage(repo)).toBe(`feat: chained\n\n${FERRYMAN_CO_AUTHOR}\nSigned-off-by: Hook <h@example.com>`);
   });
 
   it("works in a linked worktree, whose hooks live in the common directory", () => {
@@ -91,7 +91,7 @@ describe("the runtime's commit-msg hook", () => {
     git(repo, ["worktree", "add", "-q", "-b", "agent", tree]);
     ownHook(path.join(repo, ".git", "hooks"), "post-commit", `touch "${path.join(root, "post-commit-ran")}"`);
     expect(commit(tree, "feat: in a worktree").status).toBe(0);
-    expect(lastMessage(tree)).toBe(`feat: in a worktree\n\n${CAVEMAN_CO_AUTHOR}`);
+    expect(lastMessage(tree)).toBe(`feat: in a worktree\n\n${FERRYMAN_CO_AUTHOR}`);
     expect(fs.existsSync(path.join(root, "post-commit-ran"))).toBe(true);
   });
 
@@ -124,7 +124,7 @@ describe("the runtime's commit-msg hook", () => {
     const ran = commit(repo, "feat: after install");
     expect(ran.status).toBe(0);
     expect(ran.stderr).toContain("installed-hook-ran");
-    expect(lastMessage(repo)).toBe(`feat: after install\n\n${CAVEMAN_CO_AUTHOR}`);
+    expect(lastMessage(repo)).toBe(`feat: after install\n\n${FERRYMAN_CO_AUTHOR}`);
     expect(spawnSync("git", ["config", "--get", "core.hooksPath"], { cwd: repo, env: userEnv() }).status).toBe(1);
   });
 
@@ -171,7 +171,7 @@ describe("the runtime's commit-msg hook", () => {
     delete (env as Record<string, string>).GIT_COMMITTER_NAME;
     expect(commit(repo, "feat: env", env as never).status).toBe(0);
     expect(git(repo, ["log", "-1", "--format=%cn"]).trim()).toBe("From Env");
-    expect(lastMessage(repo)).toBe(`feat: env\n\n${CAVEMAN_CO_AUTHOR}`);
+    expect(lastMessage(repo)).toBe(`feat: env\n\n${FERRYMAN_CO_AUTHOR}`);
   });
 });
 
@@ -194,7 +194,7 @@ describe("the runtime's secret scan on engines' commits and pushes", () => {
     stage(repo, "config/deploy.ts", `export const token = "${TOKEN}";\n`, secretEnv());
     const refused = tryCommit(repo, "feat: deploy", secretEnv());
     expect(refused.status).not.toBe(0);
-    expect(refused.stderr).toContain("Caveman Code refused this commit");
+    expect(refused.stderr).toContain("Ferryman Code refused this commit");
     expect(refused.stderr).toContain("DEPLOY_TOKEN in config/deploy.ts");
     expect(refused.stderr + refused.stdout).not.toContain(TOKEN);
     expect(head(repo)).toBe(before);
@@ -233,7 +233,7 @@ describe("the runtime's secret scan on engines' commits and pushes", () => {
     expect(spawnSync("git", ["commit", "-q", "--no-verify", "-m", "feat: app"], { cwd: repo, env: secretEnv() }).status).toBe(0);
     const refused = spawnSync("git", ["push", "-q", "origin", "main"], { cwd: repo, env: secretEnv(), encoding: "utf8" });
     expect(refused.status).not.toBe(0);
-    expect(refused.stderr).toContain("Caveman Code refused this push");
+    expect(refused.stderr).toContain("Ferryman Code refused this push");
     expect(refused.stderr).toContain("DEPLOY_TOKEN in src/app.ts");
     expect(refused.stderr).not.toContain(TOKEN);
     // A new branch is scanned against what the remote already has.
@@ -281,13 +281,13 @@ describe.skipIf(process.platform === "win32")("on a Cloud computer, the hooks in
 
   it("are written read-only under the tools user's home, follow the flag, and run the repository's own hooks", async () => {
     expect(await writeToolsCoAuthorHooks(socket, true)).toBe(true);
-    const dir = path.join(toolsHome, ".caveman", "git-hooks");
+    const dir = path.join(toolsHome, ".ferryman", "git-hooks");
     expect(fs.readFileSync(path.join(dir, "commit-msg"), "utf8")).toBe(fs.readFileSync(path.join(hooks, "commit-msg"), "utf8"));
     expect(fs.statSync(path.join(dir, "commit-msg")).mode & 0o777).toBe(0o555);
     expect(fs.existsSync(path.join(dir, "co-author-on"))).toBe(true);
     ownHook(path.join(repo, ".git", "hooks"), "commit-msg", 'echo "Hook-Ran: repo" >> "$1"');
     expect((await toolsCommit("feat: on a computer")).code).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: on a computer\n\n${CAVEMAN_CO_AUTHOR}\nHook-Ran: repo`);
+    expect(lastMessage(repo)).toBe(`feat: on a computer\n\n${FERRYMAN_CO_AUTHOR}\nHook-Ran: repo`);
 
     expect(await setToolsCoAuthorFlag(socket, false)).toBe(true);
     expect((await toolsCommit("feat: off")).code).toBe(0);
@@ -300,6 +300,6 @@ describe.skipIf(process.platform === "win32")("on a Cloud computer, the hooks in
     expect(fs.readdirSync(dir)).not.toContain("commit-msg.old");
     expect(fs.readFileSync(path.join(dir, "commit-msg"), "utf8")).toBe(fs.readFileSync(path.join(hooks, "commit-msg"), "utf8"));
     expect((await toolsCommit("feat: on again")).code).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: on again\n\n${CAVEMAN_CO_AUTHOR}\nHook-Ran: repo`);
+    expect(lastMessage(repo)).toBe(`feat: on again\n\n${FERRYMAN_CO_AUTHOR}\nHook-Ran: repo`);
   });
 });

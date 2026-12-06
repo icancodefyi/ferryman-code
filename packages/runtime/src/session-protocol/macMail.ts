@@ -84,7 +84,7 @@ export class MacMail extends Context.Service<
     /** The route's implementation; the last bind wins. */
     readonly bind: (impl: MacMailShape) => Effect.Effect<void>;
   }
->()("caveman/session-protocol/MacMail") {}
+>()("ferryman/session-protocol/MacMail") {}
 
 export const layer = Layer.sync(MacMail, () => {
   let bound: MacMailShape | undefined;
@@ -241,7 +241,7 @@ export interface MacMailRouteDeps {
   /** The chat a turn of mail runs in names the chat that asked (asked_by_session_id), or no longer (undefined). */
   readonly askedBy: (record: WorkspaceRecord, sessionId: string | undefined) => Effect.Effect<void>;
   /**
-   * Whether the chat's turn `turnId` stopped only to carry on here by itself (the lease stop when Caveman could not be
+   * Whether the chat's turn `turnId` stopped only to carry on here by itself (the lease stop when Ferryman could not be
    * reached, decision 26): its mail's answer waits for the turn that continues it (continueTurn), never the stop's words.
    */
   readonly resumesHere: (sessionId: string, turnId: string) => Effect.Effect<boolean>;
@@ -249,7 +249,7 @@ export interface MacMailRouteDeps {
 
 /** A UUID made from a request key: a retried send is the same message, which Cloud and the receiver keep once. */
 const messageIdOf = (requestKey: string) => {
-  const h = createHash("sha256").update(`caveman-mac-mail\0${requestKey}`).digest("hex");
+  const h = createHash("sha256").update(`ferryman-mac-mail\0${requestKey}`).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${((parseInt(h.slice(16, 17), 16) & 3) | 8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 };
 
@@ -302,7 +302,7 @@ const CARRIED_LINE =
 /** The status line for an ask Cloud handed to a chat this Mac archived: it never runs (m-m). */
 const ARCHIVED_LINE = "[not run] That chat is archived on its Mac, so it did not take this mail.";
 /** The status line for an ask Cloud handed to a chat this Mac does not have (any more): it never runs (m-m). */
-const GONE_LINE = "[not run] That chat is no longer on the Mac Caveman sent this to, so it did not take this mail.";
+const GONE_LINE = "[not run] That chat is no longer on the Mac Ferryman sent this to, so it did not take this mail.";
 /** The status line for an ask signed further ahead than this Mac's clock allows (m-n): one Mac's clock is off. */
 const AHEAD_LINE = "[not run] This mail's time was more than 5 minutes ahead of the receiving Mac's clock, so it was not run: check the date and time on both Macs.";
 /** How a status line for a chat this Mac does not have names its sender (it has no title here). */
@@ -360,7 +360,7 @@ export const makeMacMailRoute = (deps: MacMailRouteDeps) =>
     const cloudCall = <A>(run: (identity: Identity, state: LinkState) => Promise<A>) =>
       Effect.suspend(() => {
         const link = deps.link();
-        if (link === undefined) return Effect.fail(unavailable("This Mac is not signed in to Caveman, so it cannot reach your other Macs."));
+        if (link === undefined) return Effect.fail(unavailable("This Mac is not signed in to Ferryman, so it cannot reach your other Macs."));
         return Effect.tryPromise({
           try: () => run(link.identity, link.state),
           catch: (error) =>
@@ -393,10 +393,10 @@ export const makeMacMailRoute = (deps: MacMailRouteDeps) =>
       Effect.gen(function* () {
         const key = deps.agentsKey;
         const link = deps.link();
-        if (deps.onComputer || key === undefined) return yield* new MacMailError({ reason: "unavailable", message: "Mail between your Macs goes from the Caveman Code desktop app on a Mac." });
-        if (link === undefined || link.identity.userId === undefined) return yield* unavailable("This Mac is not signed in to Caveman as you, so it cannot reach your other Macs.");
+        if (deps.onComputer || key === undefined) return yield* new MacMailError({ reason: "unavailable", message: "Mail between your Macs goes from the Ferryman Code desktop app on a Mac." });
+        if (link === undefined || link.identity.userId === undefined) return yield* unavailable("This Mac is not signed in to Ferryman as you, so it cannot reach your other Macs.");
         if (!(shared?.() ?? false))
-          return yield* unavailable("This Mac's mail key is not vouched for in your Macs' approvals yet, so your other Macs would not take this mail: open Caveman Code on this Mac and try again in a moment.");
+          return yield* unavailable("This Mac's mail key is not vouched for in your Macs' approvals yet, so your other Macs would not take this mail: open Ferryman Code on this Mac and try again in a moment.");
         const from = input.from;
         const fromWorkspace =
           "workspaceId" in from ? from.workspaceId : yield* deps.cloudWorkspaceOf(from).pipe(Effect.mapError((error) => new MacMailError({ reason: "invalid_request", message: error.message })));
@@ -531,7 +531,7 @@ export const makeMacMailRoute = (deps: MacMailRouteDeps) =>
         const mail = yield* Effect.promise(() => verifyAgentMail(payload?.mail, message.body));
         // Forged, altered, another person's or organization's, or not for this chat: nothing runs, and the chat says so.
         if (mail === undefined || mail.organization_id !== link.identity.organizationId || mail.user_id !== link.identity.userId || (message.to_workspace_id !== null && mail.to_workspace_id !== message.to_workspace_id)) {
-          yield* refused(live ? record : undefined, "A mail that came through Caveman did not carry a valid signature from one of your Macs, so it was not run.");
+          yield* refused(live ? record : undefined, "A mail that came through Ferryman did not carry a valid signature from one of your Macs, so it was not run.");
           return "done" as const;
         }
         // A chat whose adopt has not landed here yet (it came here with mail on its way): it runs once the chat is here.
@@ -554,11 +554,11 @@ export const makeMacMailRoute = (deps: MacMailRouteDeps) =>
         const own = yield* deps.syncedWorkspaceOf(record);
         if (own === undefined) {
           if (Date.now() - held.since < ARRIVE_WAIT_MS) return "wait" as const;
-          yield* refused(record, "A mail that came through Caveman was for a chat this Mac does not share with Caveman, so it was not run.");
+          yield* refused(record, "A mail that came through Ferryman was for a chat this Mac does not share with Ferryman, so it was not run.");
           return "done" as const;
         }
         if (own !== mail.to_workspace_id) {
-          yield* refused(record, "A mail that came through Caveman was signed for another chat, so it was not run here.");
+          yield* refused(record, "A mail that came through Ferryman was signed for another chat, so it was not run here.");
           return "done" as const;
         }
         const seen = yield* sql<{ at: number }>`SELECT at FROM caveman_sp_mac_mail_seen WHERE signer = ${mail.signer.device_id} AND message_id = ${mail.message_id}`.pipe(Effect.orDie);
@@ -811,7 +811,7 @@ export const makeMacMailRoute = (deps: MacMailRouteDeps) =>
                   AND json_extract(event, '$.turn_id') = ${current.turn_id} ORDER BY cursor LIMIT 1`.pipe(Effect.orDie)
               ).map((e) => JSON.parse(e.event) as SessionEvent)[0];
               const stopped = done?.type === "turn.done" && done.payload.status === "interrupted";
-              // Stopped only to carry on here by itself once Caveman answers (decision 26): its answer is the turn that
+              // Stopped only to carry on here by itself once Ferryman answers (decision 26): its answer is the turn that
               // continues it (continueTurn), never the stop's words (F-5).
               if (stopped && current.carried === null && (yield* deps.resumesHere(record.session.id, current.turn_id))) return undefined;
               if (done !== undefined) {

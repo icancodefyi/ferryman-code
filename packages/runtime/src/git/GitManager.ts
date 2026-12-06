@@ -159,7 +159,7 @@ export class GitManager extends Context.Service<
       input: GitPreparePullRequestThreadInput,
     ) => Effect.Effect<GitPreparePullRequestThreadResult, GitManagerServiceError>;
     /**
-     * Caveman Code: a pull request's head as a local branch of `cwd` that tracks the head on the
+     * Ferryman Code: a pull request's head as a local branch of `cwd` that tracks the head on the
      * host (a fork's included, through a remote of its own), for a worktree of the caller's to
      * check out. Refused while that branch is checked out anywhere: two worktrees cannot share it.
      * Refused too while it holds commits the head does not, which moving it would throw away.

@@ -18,7 +18,7 @@ import { connect } from "@ferryman/session-protocol";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const bin = path.join(here, "..", "src", "bin.ts");
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-harness-smoke-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-harness-smoke-"));
 const home = path.join(scratch, "home");
 const runtimeHome = path.join(scratch, "runtime");
 fs.mkdirSync(home, { recursive: true });
@@ -52,7 +52,7 @@ const opencode = (() => {
 
 let runtime: ChildProcess | undefined;
 try {
-  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), CAVEMAN_CODE_HOME: runtimeHome, CAVEMAN_CODE_NO_BROWSER: "1" };
+  const env: NodeJS.ProcessEnv = { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home, ".config"), XDG_DATA_HOME: path.join(home, ".local", "share"), FERRYMAN_CODE_HOME: runtimeHome, FERRYMAN_CODE_NO_BROWSER: "1" };
   for (const name of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "CURSOR_API_KEY", "OPENCODE_CONFIG_CONTENT"]) delete env[name];
   runtime = spawn(process.execPath, [bin, "--port", String(port)], { env, stdio: ["pipe", "pipe", "pipe"] });
   let output = "";

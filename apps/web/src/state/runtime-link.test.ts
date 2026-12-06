@@ -20,7 +20,7 @@ it("stores the endpoint and leaves no token in the address", () => {
     history: { replaceState: (_state: unknown, _title: string, next: string) => (address = next) } as unknown as History,
     localStorage: { setItem: (k: string, v: string) => stored.set(k, v) } as unknown as Storage,
   });
-  expect(JSON.parse(stored.get("caveman.runtime")!)).toEqual({ url: ws, token: "t0ken" });
+  expect(JSON.parse(stored.get("ferryman.runtime")!)).toEqual({ url: ws, token: "t0ken" });
   expect(address).toBe("/?keep=1");
 });
 
@@ -33,7 +33,7 @@ it("says when the runtime is out of reach, never while the link is open", () => 
   expect(linkNotice({ open: false, openedOnce: true })).toBe("Lost the runtime on this computer. Reconnecting…");
   expect(linkNotice({ open: true, openedOnce: true })).toBeNull();
   // The desktop app starts its runtime beside the window: before the first open it is starting, not unreachable.
-  expect(linkNotice({ open: false, openedOnce: false }, true)).toBe("Starting Relay's runtime…");
+  expect(linkNotice({ open: false, openedOnce: false }, true)).toBe("Starting Ferryman's runtime…");
   expect(linkNotice({ open: false, openedOnce: true }, true)).toBe("Lost the runtime on this computer. Reconnecting…");
 });
 

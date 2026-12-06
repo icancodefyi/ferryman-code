@@ -58,11 +58,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm --filter @ferryman/runtime pack:npm --smoke
       # The shell on its own, with the stand-in runtime: the window shown, pictured with its caption buttons, and its
-      # maximize button clicked with the real mouse (CAVEMAN_SMOKE_WINDOW, apps/desktop/src/main.ts).
+      # maximize button clicked with the real mouse (FERRYMAN_SMOKE_WINDOW, apps/desktop/src/main.ts).
       - name: Desktop smoke (fixture runtime, window and caption buttons)
         if: ${{ !cancelled() }}
         env:
-          CAVEMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window-fixture.png
+          FERRYMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window-fixture.png
         run: |
           pnpm --filter @ferryman/web build
           node apps/desktop/scripts/smoke-test.mjs --fixture
@@ -70,8 +70,8 @@ jobs:
       - name: Desktop smoke (development build)
         if: ${{ !cancelled() }}
         env:
-          CAVEMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window.png
-          CAVEMAN_SMOKE_ROUTE: /chief
+          FERRYMAN_SMOKE_WINDOW: ${{ github.workspace }}/apps/desktop/dist-electron/smoke-window.png
+          FERRYMAN_SMOKE_ROUTE: /chief
         run: pnpm --filter @ferryman/desktop smoke-test
       - name: Desktop smoke pictures
         if: ${{ !cancelled() }}
@@ -95,12 +95,12 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $installer = Get-Item apps/desktop/release/Caveman-Code-Setup-*-x64.exe
+          $installer = Get-Item apps/desktop/release/Ferryman-Code-Setup-*-x64.exe
           $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "the installer exited $($install.ExitCode)" }
-          $app = "$env:LOCALAPPDATA\Programs\caveman-code\Caveman Code.exe"
+          $app = "$env:LOCALAPPDATA\Programs\ferryman-code\Ferryman Code.exe"
           if (-not (Test-Path -LiteralPath $app)) { throw "$app is not installed" }
-          Get-ChildItem "$env:LOCALAPPDATA\Programs\caveman-code\resources\runtime" | Select-Object -ExpandProperty Name
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\ferryman-code\resources\runtime" | Select-Object -ExpandProperty Name
           node apps/desktop/scripts/smoke-test.mjs --app $app
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # File search and chat search load natives (fff_c.dll, onnxruntime) that need the Visual C++ runtime, which a
@@ -110,7 +110,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $runtime = "$env:LOCALAPPDATA\Programs\caveman-code\resources\runtime"
+          $runtime = "$env:LOCALAPPDATA\Programs\ferryman-code\resources\runtime"
           $scripts = "${{ github.workspace }}\apps\desktop\scripts"
           $image = "mcr.microsoft.com/windows/servercore:ltsc2025"
           docker pull -q $image
@@ -126,7 +126,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          node apps/desktop/scripts/first-run-e2e.mjs --app "$env:LOCALAPPDATA\Programs\caveman-code\Caveman Code.exe" --out apps/desktop/dist-electron/first-run-e2e
+          node apps/desktop/scripts/first-run-e2e.mjs --app "$env:LOCALAPPDATA\Programs\ferryman-code\Ferryman Code.exe" --out apps/desktop/dist-electron/first-run-e2e
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       # The installer and pictures for a person to try and look at, not a check: an Actions artifact storage quota that
       # refuses the upload must not turn a passing smoke red. The smoke steps above still fail the job.

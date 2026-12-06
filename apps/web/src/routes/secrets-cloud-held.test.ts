@@ -1,5 +1,5 @@
 // Settings > Secrets for a repository added to Cloud one value at a time (Add from this Mac, Add value): its switch
-// stays off and says which values Caveman keeps. Cloud follows what is stored here: a value deleted on the page is
+// stays off and says which values Ferryman keeps. Cloud follows what is stored here: a value deleted on the page is
 // deleted from Cloud, and one stored again goes back up. The caption says what Cloud holds after each change.
 import { button, click, mount, settle, type } from "./settings/browser.fixture.ts";
 
@@ -111,7 +111,7 @@ test("the switch names what Cloud holds after a value sent one by one is deleted
   expect(caption(container)).toEqual({
     on: false,
     text: expect.stringContaining(
-      "Caveman keeps an encrypted copy of STRIPE_KEY, added one by one.",
+      "Ferryman keeps an encrypted copy of STRIPE_KEY, added one by one.",
     ),
   });
   expect(caption(container).text).toContain(`The other values stay on ${thisComputer}.`);
@@ -131,7 +131,7 @@ test("the switch names what Cloud holds after a value sent one by one is deleted
   expect(caption(container)).toEqual({
     on: false,
     text: expect.stringContaining(
-      "Caveman keeps an encrypted copy of STRIPE_KEY, added one by one.",
+      "Ferryman keeps an encrypted copy of STRIPE_KEY, added one by one.",
     ),
   });
 });
@@ -146,7 +146,7 @@ test("a value sent one by one and deleted before the page opened is named once i
   expect(caption(container)).toEqual({
     on: false,
     text: expect.stringContaining(
-      "Caveman keeps an encrypted copy of STRIPE_KEY, added one by one.",
+      "Ferryman keeps an encrypted copy of STRIPE_KEY, added one by one.",
     ),
   });
   expect(caption(container).text).toContain(`The other values stay on ${thisComputer}.`);
@@ -167,7 +167,7 @@ test("turning the switch off shows what the runtime then answers", async () => {
   expect(caption(container)).toEqual({
     on: true,
     text: expect.stringContaining(
-      "Caveman keeps an encrypted copy of AWS_SECRET, STRIPE_KEY. Only your own Cloud computers read it",
+      "Ferryman keeps an encrypted copy of AWS_SECRET, STRIPE_KEY. Only your own Cloud computers read it",
     ),
   });
   await click(container.querySelector('[role="switch"]')!);

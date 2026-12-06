@@ -10,7 +10,7 @@ import { createStore, useSelector } from "../store/core";
 
 export interface AgentsState {
   /**
-   * "signed-out": nobody is signed in to Caveman on this phone. "loading": asked, no answer yet. "away": no computer
+   * "signed-out": nobody is signed in to Ferryman on this phone. "loading": asked, no answer yet. "away": no computer
    * of theirs answers now. "ready": `engines` is what `from` lists.
    */
   status: "signed-out" | "loading" | "away" | "ready";

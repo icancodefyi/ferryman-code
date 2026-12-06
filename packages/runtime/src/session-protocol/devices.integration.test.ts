@@ -139,7 +139,7 @@ test("only This Mac's own screen allows a device; the real client waits, then it
 test("This Mac takes only its owner's devices: another person's is told so at its hello, asks no screen and is never listed; the owner's next device still asks and connects", async () => {
   const mac = await thisMac();
   const listed = async () => (await mac.local.call("device.list", {})).requests.map((r) => r.name);
-  // Another member of the org, as Caveman Cloud verified them. The device is real: it answers the challenge with its own key.
+  // Another member of the org, as Ferryman Cloud verified them. The device is real: it answers the challenge with its own key.
   const theirs = mac.relay.open({ user_id: "user-2", organization_id: mac.cloud.state.organizationId });
   const hello = await sayHello(mac.relay, theirs, await testDevice("A colleague's iPhone"));
   const sentence = `${hello.challenge.runtime_name} takes only its owner's devices.`;
@@ -558,7 +558,7 @@ const signedBy = (mac: Awaited<ReturnType<typeof testDevice>>, cloud: Awaited<Re
 test("a v2 hello signs kind and name: one the relay changed is refused (T11), and a v1 hello asks as a device", async () => {
   const mac = await thisMac();
   const studioPair = await newDeviceKeyPair();
-  const studio = await webCryptoDeviceKey({ ...studioPair, name: "Caveman Code on Studio", kind: "mac" });
+  const studio = await webCryptoDeviceKey({ ...studioPair, name: "Ferryman Code on Studio", kind: "mac" });
   for (const [label, options] of [
     ["kind flipped", { kind: "device" }],
     ["name changed", { name: "Mallory's Mac" }],
@@ -574,7 +574,7 @@ test("a v2 hello signs kind and name: one the relay changed is refused (T11), an
   const { reply: v1 } = await sayHello(mac.relay, mac.relay.open(), studio, { v1: true });
   expect(v1.result).toMatchObject({ status: "pending" });
   const asked = (await mac.local.call("device.list", {})).requests.find((r) => r.device_id === studio.device_id)!;
-  expect(asked).toMatchObject({ name: "Caveman Code on Studio", public_key: studio.public_key });
+  expect(asked).toMatchObject({ name: "Ferryman Code on Studio", public_key: studio.public_key });
   expect(asked).not.toHaveProperty("role");
   // Asking again while it waits, now as a Mac under another name, changes nothing the screen shows (a page Cloud serves
   // could switch just before the click): the stream joins the request as it was, and the screen is not asked again.
@@ -588,9 +588,9 @@ test("a v2 hello signs kind and name: one the relay changed is refused (T11), an
   expect((await mac.local.call("device.list", {})).devices.find((d) => d.device_id === studio.device_id)).not.toHaveProperty("role");
   // A Mac's v2 hello, from a key that asks for the first time, asks as a device: only the code this Mac's screen shows
   // makes it a Mac (decision 31).
-  const mini = await testDevice("Caveman Code on Mac mini", "mac");
+  const mini = await testDevice("Ferryman Code on Mac mini", "mac");
   expect((await sayHello(mac.relay, mac.relay.open(), mini)).reply.result).toMatchObject({ status: "pending" });
-  expect((await mac.local.call("device.list", {})).requests.find((r) => r.device_id === mini.device_id)).toMatchObject({ role: "device", name: "Caveman Code on Mac mini" });
+  expect((await mac.local.call("device.list", {})).requests.find((r) => r.device_id === mini.device_id)).toMatchObject({ role: "device", name: "Ferryman Code on Mac mini" });
   expect((await mac.local.call("device.list", {})).family).toEqual({ organization_id: mac.cloud.state.organizationId, user_id: "user-1" });
 }, 120_000);
 
@@ -772,12 +772,12 @@ test("a Join hears it was taken only in its first sealed frame, proved under the
   expect((await plain.opened()).some((r) => r.method === "device.status")).toBe(false);
 }, 120_000);
 
-test("what this screen signed for the person's other Macs reads as waiting until Caveman takes it: a stolen phone's removal made offline says it has not gone yet (m-j)", async () => {
+test("what this screen signed for the person's other Macs reads as waiting until Ferryman takes it: a stolen phone's removal made offline says it has not gone yet (m-j)", async () => {
   const mac = await thisMac();
   const signer = await testDevice("Test Mac", "mac");
   const phone = await testDevice("iPhone, Safari");
   const list = () => mac.local.call("device.list", {});
-  // Allowed and signed while Caveman answers: sent, and it says so.
+  // Allowed and signed while Ferryman answers: sent, and it says so.
   await allowedStream(mac.relay, mac.local, phone, mac.relay.open(), { signer });
   await until(() => mac.cloud.state.devices.rows.some((r) => (r.statement as { kind?: string; device_id?: string }).kind === "allow" && (r.statement as { device_id?: string }).device_id === phone.device_id), 30_000);
   await until(async () => (await list()).devices.find((d) => d.device_id === phone.device_id)?.waiting === undefined, 15_000);
@@ -789,7 +789,7 @@ test("what this screen signed for the person's other Macs reads as waiting until
   await new Promise((resolve) => setTimeout(resolve, 2_000));
   expect((await list()).blocked.find((b) => b.device_id === phone.device_id)).toMatchObject({ waiting: true });
   expect(mac.cloud.state.devices.rows.some((r) => (r.statement as { kind?: string }).kind === "remove")).toBe(false);
-  // Caveman answers again: the removal goes, and the screen stops saying it waits.
+  // Ferryman answers again: the removal goes, and the screen stops saying it waits.
   mac.cloud.state.unreachable = false;
   await until(() => mac.cloud.state.devices.rows.some((r) => (r.statement as { kind?: string; device_id?: string }).kind === "remove" && (r.statement as { device_id?: string }).device_id === phone.device_id), 90_000);
   await until(async () => (await list()).blocked.find((b) => b.device_id === phone.device_id)?.waiting === undefined, 15_000);

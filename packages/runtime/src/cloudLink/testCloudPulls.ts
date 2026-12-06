@@ -84,7 +84,7 @@ export function pullRoutes(
   const asked = { number, session_id: String(input.body.session_id ?? ""), sha: String(input.body.sha ?? ""), expected_head_sha: String(input.body.expected_head_sha ?? "") };
   const record = (moved: boolean) => st.updateHeads.push({ ...asked, moved });
   if (pr === undefined) return (record(false), refuse(404, "cave_not_found", `No pull request #${number}.`));
-  if (pr.is_fork && !pr.maintainer_can_modify) return (record(false), refuse(403, "cave_code_pull_request_fork", "This pull request comes from a fork Caveman Cloud cannot write to."));
+  if (pr.is_fork && !pr.maintainer_can_modify) return (record(false), refuse(403, "cave_code_pull_request_fork", "This pull request comes from a fork Ferryman Cloud cannot write to."));
   // Already there: a retry after the head moved.
   if (asked.sha === pr.head_sha) return (record(false), reply(200, { number, head_sha: pr.head_sha }), true);
   if (asked.expected_head_sha !== pr.head_sha) return (record(false), refuse(409, "cave_code_pull_request_head_moved", `#${number}'s branch moved on GitHub since this chat fetched it.`));

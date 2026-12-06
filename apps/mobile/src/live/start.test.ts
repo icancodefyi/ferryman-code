@@ -155,17 +155,17 @@ describe("a chat started on a Mac", () => {
   it("starts on what its place runs once the place answers, and says so from then on", async () => {
     const asked: unknown[] = [];
     const w = world({
-      // The Mac has no Caveman engine: the chat starts on the agent it does run, at that agent's own model.
+      // The Mac has no Ferryman engine: the chat starts on the agent it does run, at that agent's own model.
       settle: async (computerId, pick) => {
         asked.push([computerId, pick]);
         return { engine: "claude", model: "claude-opus-5-5" };
       },
     });
-    const id = startChat(ask({ engine: "caveman", model: "auto", effort: "medium" }), w.a);
-    expect(w.shown.chats()[0]).toMatchObject({ engine: "caveman", model: "auto" });
+    const id = startChat(ask({ engine: "ferryman", model: "auto", effort: "medium" }), w.a);
+    expect(w.shown.chats()[0]).toMatchObject({ engine: "ferryman", model: "auto" });
     await settle(20);
     // Asked only once the Mac answers, with what was picked and whether the person picked it themselves.
-    expect(asked).toEqual([["c-mac", { engine: "caveman", model: "auto", picked: undefined }]]);
+    expect(asked).toEqual([["c-mac", { engine: "ferryman", model: "auto", picked: undefined }]]);
     expect(w.started).toMatchObject([
       { engine: "claude-agent", model: "claude-opus-5-5", effort: "medium" },
     ]);
@@ -214,13 +214,13 @@ describe("a chat started in Cloud", () => {
       },
     ]);
     expect(w.done).toEqual([[id, "w-new"]]);
-    // It runs in Cloud, whichever of Cloud's computers Caveman picked: nobody reads which.
+    // It runs in Cloud, whichever of Cloud's computers Ferryman picked: nobody reads which.
     expect(w.shown.chats()[0]!.device).toBe("live:cloud");
   });
 
   it("names every engine as the protocol does", () => {
     expect(ENGINE_ID).toEqual({
-      caveman: "caveman",
+      ferryman: "ferryman",
       claude: "claude-agent",
       codex: "codex",
       cursor: "cursor",
@@ -233,7 +233,7 @@ describe("a chat started in Cloud", () => {
 describe("a chat that cannot start", () => {
   it("keeps your message where it is, marked as not sent, with the one line under it: what did not happen, and why", async () => {
     const why =
-      "You have used this month's Cloud computer time. It comes back on Dec 1, or add credits in Caveman.";
+      "You have used this month's Cloud computer time. It comes back on Dec 1, or add credits in Ferryman.";
     const w = world({
       startInCloud: async () => {
         throw new Error(why);
@@ -378,7 +378,7 @@ describe("a chat that cannot start", () => {
     expect(w.failed).toEqual([]);
   });
 
-  it("tries a start again by itself while Caveman cannot be reached, saying so in the one line, before it gives up", async () => {
+  it("tries a start again by itself while Ferryman cannot be reached, saying so in the one line, before it gives up", async () => {
     let tries = 0;
     const w = world({
       startInCloud: async () => {

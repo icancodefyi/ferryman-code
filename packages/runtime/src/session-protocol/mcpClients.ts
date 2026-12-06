@@ -1,6 +1,6 @@
-// One-click install of `caveman-code mcp` into the MCP clients on this computer (Settings > Caveman MCP,
+// One-click install of `ferryman-code mcp` into the MCP clients on this computer (Settings > Ferryman MCP,
 // outside_agent.install; docs/ §1): whether each client is here, whether its
-// config holds the `caveman-code` server, and adding it there. Claude Code adds it through its own CLI, and VS Code
+// config holds the `ferryman-code` server, and adding it there. Claude Code adds it through its own CLI, and VS Code
 // through its own except on Windows; Codex, Grok Build and Cursor, and VS Code on Windows, get it written into their
 // config file, everything else in the file kept.
 import { execFile } from "node:child_process";
@@ -19,13 +19,13 @@ import { withoutParentClaudeSession } from "../provider/Drivers/ClaudeHome.ts";
 import { ProtocolError } from "./handlers.ts";
 
 /** The server's name in every client's config. */
-export const SERVER = "caveman-code";
+export const SERVER = "ferryman-code";
 /** Every client outside_agent.install knows, in McpClientId's order. */
 export const MCP_CLIENTS: ReadonlyArray<McpClientId> = ["claude-code", "codex", "grok", "cursor", "vscode", "grok-bot"];
 const LABEL: Record<McpClientId, string> = { "claude-code": "Claude Code", codex: "Codex", grok: "Grok Build", cursor: "Cursor", vscode: "VS Code", "grok-bot": "Grok Bot" };
 /**
  * bot (Anysphere's desktop bot app, `com.anysphere.sand`) keeps its MCP servers in the person's account, behind
- * its own sign-in, which Caveman Code never touches. So its one click opens bot where custom MCP servers are added
+ * its own sign-in, which Ferryman Code never touches. So its one click opens bot where custom MCP servers are added
  * (its `grokbot://app/v1/...` links; `plugin/add` takes only a marketplace plugin's id), and the page copies the server
  * to paste there. It runs a local stdio server through its local exec daemon.
  */
@@ -189,7 +189,7 @@ async function found(id: McpClientId, host: Host): Promise<boolean> {
     case "cursor":
       return (await exists(path.join(host.home, ".cursor"))) || (host.platform === "darwin" && (await exists(path.join(host.applications, "Cursor.app"))));
     case "vscode":
-      // On Windows its folder too: Caveman Code writes there, and `code` is on the PATH only if the installer put it.
+      // On Windows its folder too: Ferryman Code writes there, and `code` is on the PATH only if the installer put it.
       return codeBin(host) !== undefined || (host.platform === "win32" && (await exists(vscodeData(host))));
     case "grok-bot":
       return (
@@ -252,7 +252,7 @@ export const detect = (host: Host = thisHost()): Promise<ReadonlyArray<McpClient
  */
 export async function install(id: McpClientId, command: ReadonlyArray<string>, host: Host = thisHost()): Promise<McpClientStatus> {
   const [bin, ...args] = command;
-  if (bin === undefined) throw new InstallRefused("Caveman Code doesn't know the command that starts it yet.");
+  if (bin === undefined) throw new InstallRefused("Ferryman Code doesn't know the command that starts it yet.");
   switch (id) {
     case "claude-code": {
       const claude = claudeBin(host);
@@ -280,7 +280,7 @@ export async function install(id: McpClientId, command: ReadonlyArray<string>, h
     }
     case "codex": {
       // Codex asks before every MCP call otherwise, and `codex exec` can't ask at all: the level the person gives Codex
-      // in Caveman Code is the boundary.
+      // in Ferryman Code is the boundary.
       const dir = codexHome(host);
       await rewrite(path.join(dir, "config.toml"), host.env.CODEX_HOME?.trim() ? dir : host.home, host, (text) =>
         upsertTomlServer(text ?? "", SERVER, tomlServer(command, { default_tools_approval_mode: "approve" })),
@@ -315,7 +315,7 @@ export const installFor = (principal: string, id: McpClientId, command: Readonly
         catch: (error) =>
           new ProtocolError({
             reason: "unavailable",
-            message: error instanceof InstallRefused ? error.message : `Couldn't add Caveman Code to ${LABEL[id]}: ${error instanceof Error ? error.message : String(error)}`,
+            message: error instanceof InstallRefused ? error.message : `Couldn't add Ferryman Code to ${LABEL[id]}: ${error instanceof Error ? error.message : String(error)}`,
           }),
       });
 
@@ -337,7 +337,7 @@ const tilde = (file: string, host: Host) => (inside(file, host.home) ? path.join
  * outside `root` (the home, or the CODEX_HOME the person set), is refused and nothing is written.
  */
 async function rewrite(file: string, root: string, host: Host, change: (text: string | undefined) => string): Promise<void> {
-  const refused = (what: string, reason: string) => new InstallRefused(`${tilde(what, host)} ${reason}, so Caveman Code didn't change it.`);
+  const refused = (what: string, reason: string) => new InstallRefused(`${tilde(what, host)} ${reason}, so Ferryman Code didn't change it.`);
   const previous = writing.get(file) ?? Promise.resolve();
   const next = previous
     .catch(() => undefined)
@@ -455,7 +455,7 @@ export function tomlServer(command: ReadonlyArray<string>, extra: Readonly<Recor
   return [`command = ${tomlString(bin)}`, `args = [${args.map(tomlString).join(", ")}]`, ...Object.entries(extra).map(([k, v]) => `${k} = ${tomlString(v)}`)];
 }
 
-/** A dotted TOML key (`mcp_servers."caveman-code".env`) as its parts; undefined when it isn't one. */
+/** A dotted TOML key (`mcp_servers."ferryman-code".env`) as its parts; undefined when it isn't one. */
 function keyPath(source: string): ReadonlyArray<string> | undefined {
   const parts: Array<string> = [];
   let i = 0;

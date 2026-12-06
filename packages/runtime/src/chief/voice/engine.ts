@@ -65,8 +65,8 @@ export interface VoiceVoice {
 
 /**
  * What pays for one call or dictation. key: the person's own key for the engine, which mints a short-lived token;
- * credits: their Caveman credits key, which Caveman Cloud's gateway turns into a one-time ticket for a socket it
- * relays the engine on with Caveman's own key (Caveman Cloud the spec). Neither key ever reaches the client.
+ * credits: their Ferryman credits key, which Ferryman Cloud's gateway turns into a one-time ticket for a socket it
+ * relays the engine on with Ferryman's own key (Ferryman Cloud the spec). Neither key ever reaches the client.
  * `session` is the chat the minutes are for, on credits.
  */
 export type VoiceCredential =
@@ -79,11 +79,11 @@ export interface VoiceMinted<C> {
   readonly usdPerMinute: number;
 }
 
-/** What a person is told while Caveman Cloud doesn't offer voice on credits (VoiceEngineError `not_offered`). */
-export const CREDITS_NOT_OFFERED = "Calls and dictation on Caveman credits aren't on yet. Add a key of your own to use them now.";
+/** What a person is told while Ferryman Cloud doesn't offer voice on credits (VoiceEngineError `not_offered`). */
+export const CREDITS_NOT_OFFERED = "Calls and dictation on Ferryman credits aren't on yet. Add a key of your own to use them now.";
 
 /**
- * A key the engine refused, or one it could not check: never stored when refused. not_offered: Caveman Cloud's gateway
+ * A key the engine refused, or one it could not check: never stored when refused. not_offered: Ferryman Cloud's gateway
  * answered that it doesn't offer voice on credits (a gateway from before it, or voice not configured there).
  */
 export class VoiceEngineError extends Error {

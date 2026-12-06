@@ -5,7 +5,7 @@
 //  1. The runtime writes a "Paused when the lid closed" note into the chat just before it stops the turn
 //     (handlers.ts pausedByLid). It is in the chat's history, so it survives a reload; transcript.ts reads it.
 //  2. The desktop's lid outcome names the chats whose turn the lid stopped here and when (apps/desktop/src/lid.ts), which
-//     also covers a chat the runtime was never asked about (signed out of Caveman Cloud: the desktop interrupts it). It is
+//     also covers a chat the runtime was never asked about (signed out of Ferryman Cloud: the desktop interrupts it). It is
 //     kept per device in local storage so a reload keeps it; a stop counts when it landed between the lid closing and a
 //     minute after the Mac woke.
 import type { TranscriptItem } from "./transcript-model.ts";
@@ -24,9 +24,9 @@ const BEFORE_MS = 2_000;
 const AFTER_WAKE_MS = 60_000;
 /** A lid record is kept this long, then dropped. */
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;
-const KEY = "caveman.lid-stops.v1";
+const KEY = "ferryman.lid-stops.v1";
 
-/** What the desktop says after the Mac woke (cavemanDesktop.onLidOutcome). `chats` and `at` come from apps/desktop/src/lid.ts. */
+/** What the desktop says after the Mac woke (ferrymanDesktop.onLidOutcome). `chats` and `at` come from apps/desktop/src/lid.ts. */
 export interface LidOutcomeView {
   readonly moving: number;
   readonly paused: number;
@@ -218,7 +218,7 @@ export function continueNote(
     return `- ${title} (${how})`;
   };
   return [
-    "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
+    "[Ferryman] Your last turn stopped when this computer went to sleep, and continues now.",
     tools.length > 0
       ? `These tools already ran before it stopped; their effects on files are here:\n${[...tools.slice(0, LISTED_TOOLS).map(line), ...(tools.length > LISTED_TOOLS ? [`- and ${tools.length - LISTED_TOOLS} more`] : [])].join("\n")}`
       : "No tool had run yet.",
@@ -232,5 +232,5 @@ export const isContinueNote = (text: string) =>
   text
     .trimStart()
     .startsWith(
-      "[Relay] Your last turn stopped when this computer went to sleep, and continues now.",
+      "[Ferryman] Your last turn stopped when this computer went to sleep, and continues now.",
     );

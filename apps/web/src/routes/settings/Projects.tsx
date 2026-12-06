@@ -72,7 +72,7 @@ export function ProjectsSettings() {
           description={
             <>
               File search, @ mentions, the file panel and agents' file tools skip them. One gitignore pattern per line; a committed{" "}
-              <code className="font-mono text-[12px]">.cavemanignore</code> adds its own. Not a security boundary: shell commands can still read them, so keep keys in Secrets.
+              <code className="font-mono text-[12px]">.ferrymanignore</code> adds its own. Not a security boundary: shell commands can still read them, so keep keys in Secrets.
             </>
           }
           placeholder={"fixtures/recordings/\n*.snap\n/vendor/"}
@@ -115,7 +115,7 @@ export function SourcesSettings({ project, picker }: { project: Project; picker?
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const pickFolder = typeof window === "undefined" ? undefined : window.cavemanDesktop?.pickFolder;
+  const pickFolder = typeof window === "undefined" ? undefined : window.ferrymanDesktop?.pickFolder;
   const run = async (key: string, call: () => Promise<unknown>) => {
     if (!client || busy) return false;
     setBusy(key);

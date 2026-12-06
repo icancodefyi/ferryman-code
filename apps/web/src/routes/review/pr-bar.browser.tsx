@@ -39,7 +39,7 @@ let detail: PrDetail = {
 const client = {
   call: (method: string) => (method === "pr.get" ? Promise.resolve(detail) : method === "pr.discussion" ? Promise.resolve({ items: [] }) : new Promise(() => undefined)),
 } as unknown as Client;
-const chat = { id: "w1", title: "Fix the menus", projectId: "p1", branch: "menus", state: "working", engine: { id: "caveman", label: "Caveman" } };
+const chat = { id: "w1", title: "Fix the menus", projectId: "p1", branch: "menus", state: "working", engine: { id: "ferryman", label: "Ferryman" } };
 const runtime = { client, engines: [], workspaces: [chat], projects: [], settings: { review_guides: false }, raw: new Map(), editors: [], refresh: async () => undefined } as unknown as RuntimeContextValue;
 
 const host = document.getElementById("bars")!;

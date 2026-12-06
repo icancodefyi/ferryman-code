@@ -27,11 +27,11 @@ export function showsFirstRun(input: { status: ConnectionStatus; desktop: boolea
 
 // ------------------------------------------------------------------ your setup
 
-/** A login or key Relay can run on, as the setup step lists it. */
+/** A login or key Ferryman can run on, as the setup step lists it. */
 export type Found = { readonly engine: EngineDescriptor["id"]; readonly label: string; readonly detail: string };
 
 const RUNS: Record<string, string> = {
-  caveman: "Runs the Caveman engine",
+  ferryman: "Runs the Ferryman engine",
   "claude-agent": "Runs Claude Agent",
   codex: "Runs Codex",
 };

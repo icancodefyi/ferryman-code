@@ -1,5 +1,5 @@
 // The installed codex reads what a lane-bound launch hands it (engineKeys.ts withEngineKey) as that lane's login, with
-// no model call and no real credential: run only with CAVEMAN_LIVE_CLI_AUTH=1 (CAVEMAN_LIVE_CODEX_BIN, default `codex`).
+// no model call and no real credential: run only with FERRYMAN_LIVE_CLI_AUTH=1 (FERRYMAN_LIVE_CODEX_BIN, default `codex`).
 // codex runs with only PATH from here, a throwaway HOME and CODEX_HOME, and a proxy nothing answers on, so it reads
 // nothing of this machine's own login and reaches no provider. `codex login status` only reads CODEX_HOME's auth.json.
 import { spawnSync } from "node:child_process";
@@ -13,8 +13,8 @@ import { expect, it } from "vitest";
 import { CODEX_VAULT_KEY_STAND_IN, EngineCloudKeys, withEngineKey } from "./engineKeys.ts";
 import { FollowedLogins, toolsLoginFiles, type FollowedCloud } from "./engineLogins.ts";
 
-const live = process.env.CAVEMAN_LIVE_CLI_AUTH === "1";
-const bin = process.env.CAVEMAN_LIVE_CODEX_BIN ?? "codex";
+const live = process.env.FERRYMAN_LIVE_CLI_AUTH === "1";
+const bin = process.env.FERRYMAN_LIVE_CODEX_BIN ?? "codex";
 const unsigned = (claims: Record<string, unknown>) => `${Buffer.from('{"alg":"none"}').toString("base64url")}.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.fixture`;
 
 it.skipIf(!live)("codex reads the plan lane's stand-in as its ChatGPT login, and on the key lane no ChatGPT login is left to outrank the key", { timeout: 60_000 }, async () => {

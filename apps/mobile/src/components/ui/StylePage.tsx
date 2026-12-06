@@ -52,7 +52,7 @@ const CHAT: readonly MenuEntry[] = [
   { label: "Delete", icon: "delete", destructive: true, onPress: () => {} },
 ];
 
-const ENGINES = ["caveman", "claude-agent", "codex", "cursor", "opencode", "grok", "pi", "muse", "antigravity", "acp-other"];
+const ENGINES = ["ferryman", "claude-agent", "codex", "cursor", "opencode", "grok", "pi", "muse", "antigravity", "acp-other"];
 const GLYPHS: readonly IconName[] = ["add", "search", "more", "close", "check", "chevronDown", "chevronRight", "copy", "rename", "pin", "archive", "delete", "share", "open", "fork", "sliders", "speed", "star", "home", "mic", "send", "stop"];
 const PIXELS: readonly PixelIconName[] = ["chief", "review", "spaces", "automations", "settings", "search", "new", "state-needs-you", "state-working", "state-agents", "state-done", "state-failed", "state-queued", "state-sleeping", "computer-this-mac", "computer-cloud", "branch", "tool-run"];
 
@@ -96,7 +96,7 @@ export function StylePage() {
         <Text style={t.small}>A description under a row, 13 grey</Text>
         <Text style={t.section}>Section heading, 13 at 500, tertiary</Text>
         <Text style={t.meta}>2m · meta, 13 tertiary, tabular</Text>
-        <Text style={t.code}>apps/web/src/routes/StyleGuide.tsx · caveman/split-view</Text>
+        <Text style={t.code}>apps/web/src/routes/StyleGuide.tsx · ferryman/split-view</Text>
       </Block>
 
       <Block title="Colour">
@@ -136,14 +136,14 @@ export function StylePage() {
           </Section>
           <Row surface="shell" icon={<PixelIcon name="chief" />} label="Chief" trailing={<Dot label="2 need you" />} onPress={() => {}} />
           <Section label="Projects" count={2} open onToggle={() => {}} />
-          <Row surface="shell" icon={<PixelFolder open />} label="caveman-code" tone="unread" onPress={() => {}} />
+          <Row surface="shell" icon={<PixelFolder open />} label="ferryman-code" tone="unread" onPress={() => {}} />
           <Row surface="shell" indent={22} label="Push for the Chief" tone="unread" trailing={<PixelIcon name="state-working" />} onPress={() => {}} />
           <Row surface="shell" indent={22} label="Dark mode for Runs" tone="unread" selected trailing={<PixelIcon name="state-done" />} onPress={() => {}} />
           <Row surface="shell" indent={22} label="Chief rail redesign" tone="read" onPress={() => {}} />
           <Row surface="shell" indent={22} label="Usage table migration" tone="unread" trailing={<PixelIcon name="state-needs-you" label="Needs you" />} onPress={() => {}} />
-          <Row surface="shell" icon={<PixelFolder open={false} />} label="Caveman Cloud" onPress={() => {}} />
+          <Row surface="shell" icon={<PixelFolder open={false} />} label="Ferryman Cloud" onPress={() => {}} />
           <Section label="Needs you" count={1} />
-          <Row surface="shell" label="Usage table migration" meta="Run a migration on staging? · Caveman Cloud · 4m" trailing={<PixelIcon name="state-needs-you" />} onPress={() => {}} />
+          <Row surface="shell" label="Usage table migration" meta="Run a migration on staging? · Ferryman Cloud · 4m" trailing={<PixelIcon name="state-needs-you" />} onPress={() => {}} />
         </View>
         <Row icon={<Icon name="settings" color={c.muted} />} label="Appearance" description="System" chevron onPress={() => {}} />
       </Block>
@@ -166,15 +166,15 @@ export function StylePage() {
           ))}
         </View>
         <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
-          <VendorMark engine="caveman" model="anthropic/claude-opus-5-5" />
-          <VendorMark engine="caveman" model="google/gemini-3" />
-          <VendorMark engine="caveman" model="deepseek/v4" />
-          <VendorMark engine="caveman" model="Auto" />
+          <VendorMark engine="ferryman" model="anthropic/claude-opus-5-5" />
+          <VendorMark engine="ferryman" model="google/gemini-3" />
+          <VendorMark engine="ferryman" model="deepseek/v4" />
+          <VendorMark engine="ferryman" model="Auto" />
         </View>
         <ModelName engine="claude-agent" model="claude-opus-5-5" label="Claude Opus 5.5" effort="high" />
         <ModelName engine="codex" model="gpt-6.1" label="GPT-6.1 Sol" effort="max" fast="fast" />
         <ModelName engine="claude-agent" model="claude-opus-5-5" label="Claude Opus 5.5" effort="ultracode" fast="fastest" />
-        <ModelName engine="caveman" label="Auto" />
+        <ModelName engine="ferryman" label="Auto" />
         <RunnerBadge runner={{ engine: "claude-agent", modelLabel: "Claude Opus 5.5", tag: "jb", effort: "high" }} />
         <RunnerBadge runner={{ engine: "codex", model: "gpt-6.1-sol", effort: "max" }} size="header" />
         <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>

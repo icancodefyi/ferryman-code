@@ -1,6 +1,6 @@
 // Claude Agent's and Codex's API keys on a Cloud computer (cloud parity R1, environments lane G; fix round R-f;
 // platform 2026-10-21 for Codex). A person who runs Claude Agent on an Anthropic API key, or Codex on an OpenAI
-// one, types it once for their Cloud computers. Caveman Cloud keeps it sealed in the vault under the reserved
+// one, types it once for their Cloud computers. Ferryman Cloud keeps it sealed in the vault under the reserved
 // `caveman:servers` key, as a personal MCP server's keys are. Each computer reads it into the runtime's memory
 // only (every read is in the access log) and joins it to the scrubber. The claude or codex it starts, which runs
 // as the agent in the tools container, gets a stand-in as ANTHROPIC_API_KEY or OPENAI_API_KEY; the runtime's
@@ -29,7 +29,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import { proxySession } from "../router/cavemanRouter.ts";
+import { proxySession } from "../router/ferrymanRouter.ts";
 import { CONNECT_WHERE } from "./credentialRule.ts";
 import { CODEX_LOGIN_REFRESH, followedLogins, NOT_STARTED, withFollowedLogin, type FollowedLogins, type LaunchLane } from "./engineLogins.ts";
 import { CloudLinkState } from "./index.ts";
@@ -54,7 +54,7 @@ export interface EngineCloudKeysShape {
 }
 
 /** None off a Cloud computer (This Mac never hands Claude a key). computerSecrets.ts provides the computer's. */
-export const EngineCloudKeys = Context.Reference<EngineCloudKeysShape>("caveman/cloudLink/EngineCloudKeys", {
+export const EngineCloudKeys = Context.Reference<EngineCloudKeysShape>("ferryman/cloudLink/EngineCloudKeys", {
   defaultValue: () => ({
     get: () => Effect.succeed(undefined),
     set: () => Effect.fail(new Error("API keys for engines are kept only for Cloud computers")),
@@ -62,9 +62,9 @@ export const EngineCloudKeys = Context.Reference<EngineCloudKeysShape>("caveman/
 });
 
 /** What claude holds instead of the vault key: one per runtime run, worth nothing outside this runtime's scrub. */
-export const VAULT_KEY_STAND_IN = `caveman-vault-key-${randomBytes(24).toString("hex")}`;
+export const VAULT_KEY_STAND_IN = `ferryman-vault-key-${randomBytes(24).toString("hex")}`;
 /** What codex holds instead of its vault key, likewise. */
-export const CODEX_VAULT_KEY_STAND_IN = `caveman-vault-openai-${randomBytes(24).toString("hex")}`;
+export const CODEX_VAULT_KEY_STAND_IN = `ferryman-vault-openai-${randomBytes(24).toString("hex")}`;
 const STAND_IN: Record<KeyedEngine, string> = { "claude-agent": VAULT_KEY_STAND_IN, codex: CODEX_VAULT_KEY_STAND_IN };
 const vaultKeys = new Map<KeyedEngine, string>();
 /**
@@ -89,7 +89,7 @@ export class EngineLoginUnavailable extends Schema.TaggedError<EngineLoginUnavai
 }
 export const isEngineLoginUnavailable = Schema.is(EngineLoginUnavailable);
 
-/** The engine runs on the person's API key there and Caveman has none for this computer now: nothing else is used instead. */
+/** The engine runs on the person's API key there and Ferryman has none for this computer now: nothing else is used instead. */
 const KEY_GONE: Record<KeyedEngine, string> = {
   "claude-agent": `Your Anthropic key is missing. Add it again in ${CONNECT_WHERE}.`,
   codex: `Your OpenAI key is missing. Add it again in ${CONNECT_WHERE}.`,
@@ -144,7 +144,7 @@ export const withEngineKey = (
       return launch.env;
     }
     // A Mac whose person connected this engine's plan: the launch stands on their connections (macConnections.ts).
-    // Anything in the way (not signed in to Caveman, nothing connected, Cloud out of reach with nothing kept) leaves
+    // Anything in the way (not signed in to Ferryman, nothing connected, Cloud out of reach with nothing kept) leaves
     // the launch on this Mac's own login.
     const mac = logins.connected || options.probe === true ? undefined : macConnectionsOf(yield* CloudLinkState);
     if (mac !== undefined) {
@@ -156,7 +156,7 @@ export const withEngineKey = (
     if (lane === "followed_login") {
       vaultKeys.delete(engine);
       const launch = yield* withFollowedLogin(engine, env, logins);
-      if (launch === undefined) return yield* new EngineLoginUnavailable({ engine, lane, detail: "Cloud lost its link to Caveman. Try again in a moment." });
+      if (launch === undefined) return yield* new EngineLoginUnavailable({ engine, lane, detail: "Cloud lost its link to Ferryman. Try again in a moment." });
       if ("unavailable" in launch) return yield* new EngineLoginUnavailable({ engine, lane, detail: launch.message });
       return launch.env;
     }

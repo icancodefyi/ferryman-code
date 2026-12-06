@@ -40,7 +40,7 @@ describe("glanceOf", () => {
       null,
     );
     expect(g.mood).toBe("needs");
-    expect(g.link).toBe("caveman://chat/old-ask");
+    expect(g.link).toBe("ferryman://chat/old-ask");
     expect(g.detail).toBe("1 of 2");
     expect(g.count).toBe(2);
     expect(isLive(g)).toBe(true);
@@ -50,7 +50,7 @@ describe("glanceOf", () => {
     const g = glanceOf(state([chat("ask", { phase: "needs", need: { kind: "approval", command: "rm -rf dist", summary: "", at: NOW }, ask: "rm -rf dist" })]), null);
     expect(g.choices).toEqual([
       { label: "Deny", target: "deny:ask", tone: "quiet" },
-      { label: "Allow", open: "caveman://chat/ask?answer=allow", tone: "strong" },
+      { label: "Allow", open: "ferryman://chat/ask?answer=allow", tone: "strong" },
     ]);
   });
 
@@ -58,8 +58,8 @@ describe("glanceOf", () => {
     const need = { kind: "question" as const, question: "Keep the flag?", options: [{ label: "Remove it", recommended: true }, { label: "Keep it" }], summary: "", at: NOW };
     const g = glanceOf(state([chat("q", { phase: "needs", need })]), null);
     expect(g.choices.map((c) => [c.label, c.tone, c.open, c.target])).toEqual([
-      ["Keep it", "quiet", "caveman://chat/q?answer=1", undefined],
-      ["Remove it", "strong", "caveman://chat/q?answer=0", undefined],
+      ["Keep it", "quiet", "ferryman://chat/q?answer=1", undefined],
+      ["Remove it", "strong", "ferryman://chat/q?answer=0", undefined],
     ]);
   });
 
@@ -79,7 +79,7 @@ describe("glanceOf", () => {
     });
     expect(g.mood).toBe("talk");
     expect(g.line).toBe("Muted");
-    expect(g.link).toBe("caveman://chief/oona");
+    expect(g.link).toBe("ferryman://chief/oona");
     expect(g.choices.map((c) => c.target)).toEqual(["mute", "end"]);
     expect(g.choices.every((c) => !c.open)).toBe(true);
   });

@@ -117,9 +117,9 @@ describe("RuntimeLink", () => {
     expect(await link({ home: home() }).acquire("Grok")).toEqual({ ok: false, text: NOT_RUNNING });
     const dir = home();
     const openApp = vi.fn();
-    const made = link({ home: dir, app: "/Applications/Caveman Code.app", openApp, startMs: 300, pollMs: 50 });
+    const made = link({ home: dir, app: "/Applications/Ferryman Code.app", openApp, startMs: 300, pollMs: 50 });
     expect(await made.acquire("Grok")).toEqual({ ok: false, text: STARTING });
-    expect(openApp).toHaveBeenCalledExactlyOnceWith("/Applications/Caveman Code.app");
+    expect(openApp).toHaveBeenCalledExactlyOnceWith("/Applications/Ferryman Code.app");
     const rt = await runtime();
     rt.publish(dir);
     expect((await made.acquire("Grok")).ok).toBe(true);
@@ -198,7 +198,7 @@ describe("a call given up on", () => {
     // "connecting" as the latest state.
     await until(() => states.lastIndexOf("connecting") > states.lastIndexOf("open"));
     const given = session.client.call("turn.submit", { request_id: "given-up", session_id: "s-w1", kind: "followup", input: { text: "add a test" } });
-    await expect(given).rejects.toThrow("Caveman Code didn't answer turn.submit in time; call again in a few seconds.");
+    await expect(given).rejects.toThrow("Ferryman Code didn't answer turn.submit in time; call again in a few seconds.");
     up();
     const retried = await run("chat_send", { chat: "w1", text: "add a test" });
     expect(retried.isError).toBeFalsy();
@@ -212,7 +212,7 @@ describe("a call given up on", () => {
     rt.handlers.set("turn.submit", () => (down(), { disposition: "started" }));
     const first = await run("chat_send", { chat: "w1", text: "add a test" });
     expect(first).toEqual({
-      text: "Caveman Code didn't answer turn.submit in time, and it may still have gone through. Check before you call again.",
+      text: "Ferryman Code didn't answer turn.submit in time, and it may still have gone through. Check before you call again.",
       isError: true,
     });
     rt.handlers.set("turn.submit", () => ({ disposition: "started" }));

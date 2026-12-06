@@ -9,17 +9,17 @@ import { RuntimeFixture } from "../state/runtime.tsx";
 import { ChiefPicker } from "./chief-sheet.tsx";
 
 const engines = [
-  { id: "caveman", label: "Caveman", models: [{ id: "auto", label: "Auto", efforts: [] }] },
+  { id: "ferryman", label: "Ferryman", models: [{ id: "auto", label: "Auto", efforts: [] }] },
   {
     id: "claude-agent",
     label: "Claude Agent",
     models: [{ id: "claude-opus-5-5", label: "Opus 5.5", efforts: [] }],
   },
 ];
-// What chief.get offers: the Caveman engine's Auto and a Claude plan's Opus 5.5. The Chief is on Auto (no pick).
+// What chief.get offers: the Ferryman engine's Auto and a Claude plan's Opus 5.5. The Chief is on Auto (no pick).
 const chief = {
   picker: [
-    { engine: "caveman", models: ["auto"] },
+    { engine: "ferryman", models: ["auto"] },
     { engine: "claude-agent", models: ["claude-opus-5-5"] },
   ],
   model: null,
@@ -90,16 +90,16 @@ async function chiefPicker(favorites: string[]) {
 }
 
 test("a star in the Chief's model picker saves the model among the person's favorites, and unstars it again", async () => {
-  const picker = await chiefPicker(["caveman/auto"]);
+  const picker = await chiefPicker(["ferryman/auto"]);
   try {
     expect(picker.starred()).toEqual({ label: "Add Opus 5.5 to favorites", pressed: "false" });
     await click(picker.star());
-    expect(picker.writes).toEqual([["caveman/auto", "claude-agent/claude-opus-5-5"]]);
+    expect(picker.writes).toEqual([["ferryman/auto", "claude-agent/claude-opus-5-5"]]);
     expect(picker.starred()).toEqual({ label: "Remove Opus 5.5 from favorites", pressed: "true" });
     await click(picker.star());
     expect(picker.writes).toEqual([
-      ["caveman/auto", "claude-agent/claude-opus-5-5"],
-      ["caveman/auto"],
+      ["ferryman/auto", "claude-agent/claude-opus-5-5"],
+      ["ferryman/auto"],
     ]);
     expect(picker.starred()).toEqual({ label: "Add Opus 5.5 to favorites", pressed: "false" });
   } finally {

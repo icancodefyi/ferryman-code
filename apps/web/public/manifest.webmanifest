@@ -1,6 +1,6 @@
 {
-  "name": "Relay",
-  "short_name": "Relay",
+  "name": "Ferryman",
+  "short_name": "Ferryman",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

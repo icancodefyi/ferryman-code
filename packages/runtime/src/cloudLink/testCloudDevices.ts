@@ -1,4 +1,4 @@
-// Test-only: the person's device log as Caveman Cloud keeps it (device_statements.go): POST and GET
+// Test-only: the person's device log as Ferryman Cloud keeps it (device_statements.go): POST and GET
 // /api/v1/code/runtime/devices/statements for a laptop runtime acting for its enroller, statements bound to the
 // token's organization and person, stored once by id and numbered. And Cloud as a malicious carrier, for the threats
 // it must not be able to win (docs/): rows it makes up or replays (`inject`),
@@ -93,7 +93,7 @@ export async function deviceLogRoutes(
   const refuse = (status: number, code: string, message = code) => (reply(status, { error: { code, message } }), true);
   if (input.runtimeId === undefined) return refuse(401, "cave_unauthorized");
   // AsEnroller: a Cloud computer's runtime acts for no one.
-  if (!input.laptop || input.person === undefined) return refuse(403, "cave_forbidden", "This runtime acts for no member who may run Caveman Code.");
+  if (!input.laptop || input.person === undefined) return refuse(403, "cave_forbidden", "This runtime acts for no member who may run Ferryman Code.");
   const person = input.person;
   const runtimeId = input.runtimeId;
   if (st.absent !== undefined) {

@@ -50,11 +50,11 @@ export function builderKit(cleanups: Array<() => unknown>) {
     });
     cleanups.push(() => tools.kill());
     await until(() => fs.existsSync(socket));
-    process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
-    cleanups.push(() => delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS);
+    process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
+    cleanups.push(() => delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS);
   }
 
-  /** GitHub as the git proxy serves it: a bare acme/widgets the computers fetch from and push caveman/ branches to. */
+  /** GitHub as the git proxy serves it: a bare acme/widgets the computers fetch from and push ferryman/ branches to. */
   function githubWith(source: string) {
     const backend = tempRoot("builders-github-");
     fs.mkdirSync(path.join(backend, "acme"), { recursive: true });

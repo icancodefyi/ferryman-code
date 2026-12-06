@@ -36,8 +36,8 @@ const inChildNode = (script: string) =>
     timeout: 60_000,
   });
 
-const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "caveman-runtime-bundle-"));
-/** What CAVEMAN_APP_VERSION would make it (a nightly's). */
+const scratch = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "ferryman-runtime-bundle-"));
+/** What FERRYMAN_APP_VERSION would make it (a nightly's). */
 const VERSION = "9.8.7-nightly.20261110.4";
 const outDir = path.join(scratch, "runtime");
 let manifest: RuntimeManifest;
@@ -58,7 +58,7 @@ afterAll(async () => {
   } catch (error) {
     // Windows keeps a directory a live process works in or holds a file of: name what outlived the runtime.
     if (win) {
-      const filter = `$_.CommandLine -like '*${path.basename(scratch)}*' -or $_.Name -like 'caveman-*'`;
+      const filter = `$_.CommandLine -like '*${path.basename(scratch)}*' -or $_.Name -like 'ferryman-*'`;
       const ps = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `Get-CimInstance Win32_Process | Where-Object { ${filter} } | Format-List ProcessId,ParentProcessId,CommandLine`], { encoding: "utf8" });
       console.error(`still running from ${scratch}:\n${ps.stdout}`);
     }
@@ -77,14 +77,14 @@ it("lists node-pty as native and the Claude Agent CLI as spawned", () => {
   expect(manifest.features).toContain("self-check");
   expect(JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf8"))).toEqual(manifest);
   for (const pkg of manifest.externals) expect(fs.existsSync(path.join(outDir, pkg.path, "package.json"))).toBe(true);
-  // The Caveman engine loads workers beside its own files, so it ships whole.
+  // The Ferryman engine loads workers beside its own files, so it ships whole.
   expect(manifest.externals).toContainEqual(expect.objectContaining({ name: "@caveman-ai/agent", path: "node_modules/@caveman-ai/agent" }));
 });
 
 it("says the version it was bundled with: --version and its manifest", () => {
   expect(manifest.version).toBe(VERSION);
   const result = spawnSync(process.execPath, [path.join(outDir, "bin.mjs"), "--version"], { cwd: scratch, encoding: "utf8", timeout: 60_000 });
-  expect(result.stdout.trim(), result.stderr).toBe(`caveman-runtime v${VERSION}`);
+  expect(result.stdout.trim(), result.stderr).toBe(`ferryman-runtime v${VERSION}`);
 });
 
 it("ships ONNX Runtime for this platform only, with no install script to download CUDA", () => {
@@ -141,13 +141,13 @@ it("names no path in the repo", () => {
   expect(leaks.map((file) => path.relative(outDir, file))).toEqual([]);
 });
 
-// The computer image's release start check (Caveman Cloud caveman-computer check) runs `self-check` when the manifest names
+// The computer image's release start check (Ferryman Cloud ferryman-computer check) runs `self-check` when the manifest names
 // it: the module graph and every native library staged for this platform must load, or the release fails (audit R1).
 it.skipIf(win)("self-check loads every native library the bundle staged for this platform", () => {
   const selfCheck = () => spawnSync(process.execPath, [path.join(outDir, "bin.mjs"), "self-check"], { cwd: scratch, encoding: "utf8", timeout: 60_000, env: { ...process.env, HOME: scratch } });
   const ok = selfCheck();
   expect(ok.status, ok.stderr).toBe(0);
-  expect(ok.stdout).toMatch(new RegExp(`^caveman-runtime: self-check ok: node ${process.version} ${process.platform}-${process.arch}; natives node-pty, @ff-labs/fff-node, @napi-rs/keyring, onnxruntime-node, node-datachannel[^;]*; [1-9][0-9]* staged libraries loaded; [0-9]+ ms\n$`));
+  expect(ok.stdout).toMatch(new RegExp(`^ferryman-runtime: self-check ok: node ${process.version} ${process.platform}-${process.arch}; natives node-pty, @ff-labs/fff-node, @napi-rs/keyring, onnxruntime-node, node-datachannel[^;]*; [1-9][0-9]* staged libraries loaded; [0-9]+ ms\n$`));
   // A package staged with a library for this platform that nothing loads fails it, by name.
   const original = fs.readFileSync(path.join(outDir, "manifest.json"), "utf8");
   const fake = path.join(outDir, "node_modules", "fake-native");
@@ -161,7 +161,7 @@ it.skipIf(win)("self-check loads every native library the bundle staged for this
     fs.writeFileSync(path.join(outDir, "manifest.json"), JSON.stringify(extended));
     const unreached = selfCheck();
     expect(unreached.status).toBe(1);
-    expect(unreached.stderr).toContain(`caveman-runtime: self-check failed: fake-native: unreached.node is staged for ${process.platform}-${process.arch} but was not loaded\n`);
+    expect(unreached.stderr).toContain(`ferryman-runtime: self-check failed: fake-native: unreached.node is staged for ${process.platform}-${process.arch} but was not loaded\n`);
   } finally {
     fs.writeFileSync(path.join(outDir, "manifest.json"), original);
     fs.rmSync(fake, { recursive: true, force: true });
@@ -239,7 +239,7 @@ it("starts from the unpacked copy and answers engine.list", async () => {
   const client = connect(`ws://127.0.0.1:${port}/session/v1`, token);
   const hello = new Promise<void>((resolve) => client.onHello(() => resolve()));
   const engines = await Promise.race([client.call("engine.list", {}).then(async (answer) => (await hello, answer)), exited, timedOut]).finally(() => client.close());
-  expect(engines.engines.map((engine) => engine.id), output).toEqual(expect.arrayContaining(["caveman", "codex", "claude-agent"]));
+  expect(engines.engines.map((engine) => engine.id), output).toEqual(expect.arrayContaining(["ferryman", "codex", "claude-agent"]));
   // Which build answers: runtime.hello (the client's first call), server-runtime.json, and the database's record of
   // the last build to open it at its newest migration (an older build's refusal names it).
   expect(client.hello()).toEqual({ version: VERSION, protocol_revision: PROTOCOL_REVISION, min_client_revision: 0, capabilities: [] });
@@ -251,7 +251,7 @@ it("starts from the unpacked copy and answers engine.list", async () => {
   } finally {
     db.close();
   }
-  // `caveman code` attaches to a desktop-started runtime with the token file.
+  // `ferryman code` attaches to a desktop-started runtime with the token file.
   const fileToken = fs.readFileSync(path.join(scratch, "state", "userdata", "session-protocol.token"), "utf8");
   const local = connect(`ws://127.0.0.1:${port}/session/v1`, fileToken);
   const answered = await Promise.race([local.call("engine.list", {}), exited, timedOut]).finally(() => local.close());

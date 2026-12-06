@@ -47,7 +47,7 @@ export function ProfileSheet({ open, onClose }: { open: boolean; onClose: () => 
     <Sheet open={open} onClose={onClose} detent="large" title="Profile" closeLabel="Close Profile">
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
         {nobody ? (
-          <SheetRow icon={<PixelIcon name="account" />} label="Sign in to Caveman" chevron onPress={() => openSettings("account")} />
+          <SheetRow icon={<PixelIcon name="account" />} label="Sign in to Ferryman" chevron onPress={() => openSettings("account")} />
         ) : (
           <View accessible accessibilityLabel={me.scripted ? `${me.name}, ${me.email}, ${PLAN.name} plan, ${me.organization}` : me.email} style={{ paddingHorizontal: 20, paddingTop: 8 }}>
             <View style={{ alignSelf: "center", width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: c.raised, borderWidth: 1, borderColor: alpha(c.text, 0.06), alignItems: "center", justifyContent: "center" }}>

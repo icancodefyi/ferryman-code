@@ -25,7 +25,7 @@ export function StepDiff({ workspaceId, item }: { workspaceId: string; item: str
   const [record, setRecord] = useState<ToolCallRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [wrap, setWrap] = useState(() => localStorage.getItem("caveman.diff.wrap") !== "0");
+  const [wrap, setWrap] = useState(() => localStorage.getItem("ferryman.diff.wrap") !== "0");
   const [chosen, setChosen] = useState<ReadonlyMap<string, boolean>>(new Map());
   const seq = useRef(0);
 
@@ -66,7 +66,7 @@ export function StepDiff({ workspaceId, item }: { workspaceId: string; item: str
   const setCollapsed = useCallback((p: string, collapsed: boolean) => setChosen((c) => new Map(c).set(p, collapsed)), []);
   const open = useCallback((p: string) => openSurface(workspaceId, "file", { path: p }), [workspaceId]);
   const toggleWrap = () => {
-    localStorage.setItem("caveman.diff.wrap", wrap ? "0" : "1");
+    localStorage.setItem("ferryman.diff.wrap", wrap ? "0" : "1");
     setWrap(!wrap);
   };
 

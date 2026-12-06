@@ -150,7 +150,7 @@ import { ProjectSecrets, secretNameFor } from "../secrets/ProjectSecrets.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 
 const DEFAULT_WAIT_TIMEOUT_MS = 10 * 60 * 1_000;
-/** The branch of a delegated agent's own worktree in a Caveman Code chat: caveman/<words of its title>-<6 hex of its command>. */
+/** The branch of a delegated agent's own worktree in a Ferryman Code chat: ferryman/<words of its title>-<6 hex of its command>. */
 const agentBranch = (title: string, commandId: string) => {
   const slug =
     title
@@ -259,7 +259,7 @@ export interface OrchestratorMcpServiceShape {
 export class OrchestratorMcpService extends Context.Service<
   OrchestratorMcpService,
   OrchestratorMcpServiceShape
->()("caveman-code/mcp/OrchestratorMcpService") {}
+>()("ferryman-code/mcp/OrchestratorMcpService") {}
 
 const isThreadManagementError = Schema.is(ThreadManagementService.ThreadManagementError);
 
@@ -965,7 +965,7 @@ function threadTitle(input: {
 const BUILDER_TASK = "builder:";
 
 /** The Session Protocol engine a provider driver runs a builder on, for the drivers a Cloud computer has too. */
-const BUILDER_DRIVER_ENGINES: Readonly<Record<string, string>> = { claudeAgent: "claude-agent", codex: "codex", caveman: "caveman" };
+const BUILDER_DRIVER_ENGINES: Readonly<Record<string, string>> = { claudeAgent: "claude-agent", codex: "codex", ferryman: "ferryman" };
 
 /**
  * A builder as delegate_task and task_status answer for it: always async, its result wakes the lead by itself.
@@ -1275,7 +1275,7 @@ const make = Effect.gen(function* () {
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const pluginRegistry = yield* Effect.serviceOption(PluginRegistry.PluginRegistry);
   const subagentAuto = yield* Effect.serviceOption(SubagentAuto);
-  // A Caveman Code lead's builders (session-protocol/builders.ts), when the Session Protocol route runs here.
+  // A Ferryman Code lead's builders (session-protocol/builders.ts), when the Session Protocol route runs here.
   const builders = yield* Effect.serviceOption(Builders);
   // Mail to a chat on another of the person's Macs (session-protocol/macMail.ts), when the Session Protocol route runs here.
   const macMail = yield* Effect.serviceOption(MacMail);
@@ -1284,7 +1284,7 @@ const make = Effect.gen(function* () {
   const cloudScheduleFailure = (error: CloudScheduleError) =>
     failure(error.reason === "not_found" ? "task_not_found" : error.reason === "invalid_request" ? "invalid_request" : "orchestration_error", error.message);
   const requireCloudSchedules = Option.isNone(cloudSchedules)
-    ? failure("invalid_request", "Schedules on Cloud need the Caveman Code app's runtime.")
+    ? failure("invalid_request", "Schedules on Cloud need the Ferryman Code app's runtime.")
     : Effect.succeed(cloudSchedules.value);
   const cloudSummary = (schedule: CloudSchedule) =>
     Effect.suspend(() => {
@@ -1313,12 +1313,12 @@ const make = Effect.gen(function* () {
   const requireProject = (projectId: ProjectId) =>
     readProject(projectId).pipe(
       Effect.flatMap((project) =>
-        // Ours: work started here would be invisible to Caveman Code, which owns these projects.
+        // Ours: work started here would be invisible to Ferryman Code, which owns these projects.
         isSessionProtocolProject(project.id)
           ? Effect.fail(
               failure(
                 "invalid_request",
-                `Project ${projectId} belongs to Caveman Code sessions; Use workspace tools to start work in it.`,
+                `Project ${projectId} belongs to Ferryman Code sessions; Use workspace tools to start work in it.`,
               ),
             )
           : Effect.succeed(project),
@@ -1461,7 +1461,7 @@ const make = Effect.gen(function* () {
         : Effect.fail(
             failure(
               "target_required",
-              "Pass projectId: this MCP client is not running inside a Caveman Code thread.",
+              "Pass projectId: this MCP client is not running inside a Ferryman Code thread.",
             ),
           );
 
@@ -1656,7 +1656,7 @@ const make = Effect.gen(function* () {
           queue.push(task.childThreadId);
         }
       }
-      // A Caveman Code lead's builders are chats of their own, not T3 tasks: the same limits count them (P4).
+      // A Ferryman Code lead's builders are chats of their own, not T3 tasks: the same limits count them (P4).
       if (Option.isSome(builders)) {
         const mine = yield* builders.value.tree(thread.lineage.rootThreadId);
         running += mine.running;
@@ -2334,7 +2334,7 @@ const make = Effect.gen(function* () {
         if (input.where === "cloud") {
           // It runs as a builder of this chat's on a Cloud computer, and each run wakes this chat.
           if (parent === undefined)
-            return yield* failure("invalid_request", "A Cloud schedule wakes the chat that set it, so it needs an agent running in a Caveman Code chat.");
+            return yield* failure("invalid_request", "A Cloud schedule wakes the chat that set it, so it needs an agent running in a Ferryman Code chat.");
           if (input.bindToCurrentThread === false)
             return yield* failure("invalid_request", "A Cloud schedule's runs always come back to this chat; leave bindToCurrentThread out.");
           if (input.projectId !== undefined && input.projectId !== parent.thread.projectId)
@@ -2371,7 +2371,7 @@ const make = Effect.gen(function* () {
           return yield* failure(
             "invalid_request",
             parent === undefined
-              ? "bindToCurrentThread needs an agent running inside a Caveman Code thread."
+              ? "bindToCurrentThread needs an agent running inside a Ferryman Code thread."
               : "bindToCurrentThread binds to this thread, which belongs to a different project.",
           );
         }
@@ -2472,7 +2472,7 @@ const make = Effect.gen(function* () {
           return yield* failure(
             "invalid_request",
             parent === undefined
-              ? "bindToCurrentThread needs an agent running inside a Caveman Code thread."
+              ? "bindToCurrentThread needs an agent running inside a Ferryman Code thread."
               : "bindToCurrentThread binds to this thread, which belongs to a different project.",
           );
         }
@@ -2666,7 +2666,7 @@ const make = Effect.gen(function* () {
             "The user saved the secret, but it could not be read. Ask again with a new clientRequestId.",
           );
         }
-        // A Caveman Code client stores the answer as the repository's env var named after the label; say so, never the value.
+        // A Ferryman Code client stores the answer as the repository's env var named after the label; say so, never the value.
         const env = secretNameFor(input.label);
         const project = yield* projects.getById(parent.thread.projectId).pipe(Effect.map(Option.getOrUndefined), Effect.orElseSucceed(() => undefined));
         const stored =
@@ -2698,7 +2698,7 @@ const make = Effect.gen(function* () {
           parent === undefined || resolveProjectProviderInstanceEnabled(settings, parent.thread.projectId, provider.instanceId);
         const constraintsOf = (provider: ServerProvider) =>
           providerConstraints(enabledForCaller(provider) ? provider : { ...provider, enabled: false }, orchestrationCapableInstanceIds.has(provider.instanceId));
-        // A model on Caveman credits that a plan of the person's runs now is listed once, under the plan's engine:
+        // A model on Ferryman credits that a plan of the person's runs now is listed once, under the plan's engine:
         // delegate_task would run it on the plan anyway, and credits pay last.
         const onPlans = planModels({
           providers,
@@ -2852,7 +2852,7 @@ const make = Effect.gen(function* () {
           return (p: ServerProvider) =>
             providerConstraints(p, capable.has(p.instanceId)).length === 0 && enabledHere.get(p.instanceId) === true && modeFits(p.supportedRuntimeModes);
         });
-        // The lead named a model on Caveman credits that one of the person's plans runs now (orchestrator_capabilities
+        // The lead named a model on Ferryman credits that one of the person's plans runs now (orchestrator_capabilities
         // folds such duplicates away, but a lead may still name one): the child runs on the plan, at the effort asked.
         // Who pays is the runtime's call, never the prompt's; credits pay last. A retry keeps what it started on. Only
         // for a child that runs here: a builder on another computer is told an engine and a model, not this Mac's
@@ -2903,7 +2903,7 @@ const make = Effect.gen(function* () {
                 const { pool, targets } = routePool({
                   providers,
                   capable,
-                  cavemanConnected: local.value.caveman,
+                  ferrymanConnected: local.value.ferryman,
                   ...poolSettings(settings),
                   now: Date.now(),
                 });
@@ -2941,7 +2941,7 @@ const make = Effect.gen(function* () {
         const pinModel = pin === undefined ? undefined : providers.find((p) => p.instanceId === pin.instanceId)?.models.find((m) => m.slug === pin.model);
         // A pin marked always outranks the lead's own pick; one that can't run now leaves it.
         const pinAlways = pinModel !== undefined && pin?.always === true;
-        // A Caveman Code lead's builder: on a Cloud computer a workspace of its own in a worktree there, or past the
+        // A Ferryman Code lead's builder: on a Cloud computer a workspace of its own in a worktree there, or past the
         // computer's limit (and anywhere with where "cloud") a Cloud computer of its own, or the Cloud computer named.
  // Undefined: upstream child below.
         if (Option.isSome(builders) && ((input.isolation ?? agentType?.isolation) === "worktree" || elsewhere)) {
@@ -3076,7 +3076,7 @@ const make = Effect.gen(function* () {
         );
         let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
         if ((input.isolation ?? agentType?.isolation) === "worktree" && !isRetryOfAcceptedDelegation) {
-          // Only the parent's checkout is read: a delegated child in a Caveman Code chat's project is that chat's
+          // Only the parent's checkout is read: a delegated child in a Ferryman Code chat's project is that chat's
           // own work (the projector adopts it), not a T3 tool starting work there.
           const project = yield* readProject(parent.thread.projectId);
           const base = yield* gitDriver
@@ -3104,7 +3104,7 @@ const make = Effect.gen(function* () {
                 ),
               );
           }
-          // A Caveman Code chat's agent gets a branch named the way the app names a chat's (caveman/<slug>-<id>),
+          // A Ferryman Code chat's agent gets a branch named the way the app names a chat's (ferryman/<slug>-<id>),
           // never T3's temporary t3/<hash>, which nothing renames here and which a pushed branch would carry.
           workspaceStrategy = {
             type: "worktree",
@@ -3800,7 +3800,7 @@ const make = Effect.gen(function* () {
         // chat's modes as the most it may run with there. It queues there as the next turn: never a steer or restart.
         if (Option.isSome(macMail) && input.threadId.startsWith(MAC_THREAD)) {
           if (scope.thread === undefined) {
-            return yield* failure("invalid_request", "Mail to a chat on another of your Macs goes from a Caveman Code chat on this Mac.");
+            return yield* failure("invalid_request", "Mail to a chat on another of your Macs goes from a Ferryman Code chat on this Mac.");
           }
           const { parent, limits } = yield* loadCaller(scope);
           if (parent !== undefined) yield* assertLiveCaller(scope, parent);

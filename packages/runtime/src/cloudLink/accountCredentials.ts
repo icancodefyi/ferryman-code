@@ -1,4 +1,4 @@
-// A service account's credentials on the Cloud computer running its session (Caveman Cloud C2-5). Cloud's resolve
+// A service account's credentials on the Cloud computer running its session (Ferryman Cloud C2-5). Cloud's resolve
 // answers them beside the repository secrets: `static_bearer {match_url, token}` and `mcp_oauth {match_url}` for the
 // agent's MCP servers, and environment variables bound to `hosts`. Each reaches only its own target:
 // - a bearer token goes on a server's requests only when the server's URL is under match_url (same scheme, host and
@@ -106,7 +106,7 @@ export const accountVault = {
       const key = `${secret.name}\0${secret.value}`;
       let standIn = standIns.get(key);
       if (standIn === undefined) {
-        standIn = `caveman-secret-${randomBytes(24).toString("hex")}`;
+        standIn = `ferryman-secret-${randomBytes(24).toString("hex")}`;
         standIns.set(key, standIn);
       }
       bound.set(standIn, { name: secret.name, value: secret.value, hosts: [...secret.hosts] });

@@ -22,7 +22,7 @@ const chat = (id: string, over: Partial<Workspace> = {}) =>
     session_id: `s_${id}`,
     title: `Chat ${id}`,
     status: "idle",
-    engine: "caveman",
+    engine: "ferryman",
     repo: { path: "/Users/me/acme/app" },
     base_ref: "main",
     branch: "main",
@@ -77,7 +77,7 @@ async function mountPane(
     raw: new Map([[workspace.id, workspace]]),
     projects: [],
     engines: [
-      { id: "caveman", label: "Caveman", auth: { state: "api_key" }, capabilities: {}, models: [] },
+      { id: "ferryman", label: "Ferryman", auth: { state: "api_key" }, capabilities: {}, models: [] },
     ],
     settings: null,
     refresh: async () => undefined,
@@ -116,7 +116,7 @@ async function mountPane(
 const reasons = () => unhandled.map((e) => (e instanceof Error ? e.message : String(e)));
 
 test("Resume on a parked chat that the runtime refuses says why in the pane", async () => {
-  const why = "Sign in to Caveman first (Settings, Remote control)";
+  const why = "Sign in to Ferryman first (Settings, Remote control)";
   const pane = await mountPane(chat("A", { status: "parked" }), "session.resume", why);
   expect(pane.host.textContent).toContain("Asleep");
   await click(buttons(pane.host, "Resume")[0]);

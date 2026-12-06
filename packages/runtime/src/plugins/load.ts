@@ -1,6 +1,6 @@
 /**
  * Reads plugins from disk into engine-neutral data. A marketplace root (a
- * pinned checkout, a folder, the Caveman catalog) holds either a
+ * pinned checkout, a folder, the Ferryman catalog) holds either a
  * `marketplace.json` of plugins, or is itself one plugin. A plugin's manifest
  * is merged from the agent-plugins root `plugin.json`, `.codex-plugin/`,
  * `.claude-plugin/` and `.cursor-plugin/`, first wins per field, as Codex
@@ -18,7 +18,7 @@ import * as Schema from "effect/Schema";
 
 import { GRILL_MCP_SERVER } from "../grill/grill.ts";
 import {
-  CavemanSidecar,
+  FerrymanSidecar,
   CONTAINED_HOOK_TYPES,
   type Contributes,
   decodeMcpFile,
@@ -156,10 +156,10 @@ function decodeManifestLenient(raw: unknown): { readonly manifest: PluginManifes
       }
     });
     const kept = Object.fromEntries(Object.entries(fields).filter(([key]) => !bad.includes(key)));
-    return { manifest: decodeManifest(kept), problems: bad.map((key) => `"${key}" left out: not a shape Caveman Code reads`) };
+    return { manifest: decodeManifest(kept), problems: bad.map((key) => `"${key}" left out: not a shape Ferryman Code reads`) };
   }
 }
-const decodeSidecar = (json: unknown) => (json === undefined ? {} : Schema.decodeUnknownSync(CavemanSidecar)(json));
+const decodeSidecar = (json: unknown) => (json === undefined ? {} : Schema.decodeUnknownSync(FerrymanSidecar)(json));
 /** A plugin's rules (always in context) are at most this many bytes. */
 export const MAX_RULES_BYTES = 16 * 1024;
 const decodeMarketplace = Schema.decodeUnknownSync(Marketplace);
@@ -243,16 +243,16 @@ async function markdownFiles(root: string, dir: string): Promise<string[]> {
 }
 
 /**
- * A name that would pass for one of the runtime's own MCP servers (caveman-code, the grill's, web search's, a setup chat's),
- * as any engine spells it: the Caveman engine writes non-word characters as `_`, and a server key that only starts with
+ * A name that would pass for one of the runtime's own MCP servers (ferryman-code, the grill's, web search's, a setup chat's),
+ * as any engine spells it: the Ferryman engine writes non-word characters as `_`, and a server key that only starts with
  * the name still makes tool names that start like the runtime's (`caveman_code__x` makes `mcp__caveman_code__x__tool`).
  * Memory's taint check exempts the runtime's tools by those names (memory/MemoryService.ts RUNTIME_TOOL_PREFIXES).
  */
 export const reservedServerName = (name: string) =>
   // Keep legacy t3-code reserved too: stored tools still resolve as ours.
-  // caveman_web: web_search and web_fetch (mcp/toolkits/web); caveman-setup: a setup chat's server (SETUP_MCP_SERVER,
-  // mcp/toolkits/setup). The Caveman engine runs both without a card.
-  ["caveman-code", "t3-code", GRILL_MCP_SERVER, "caveman_web", "caveman-setup"].some((reserved) => new RegExp(`^${reserved.replace(/[^a-z0-9]/g, "_")}(?:_|$)`).test(name.toLowerCase().replace(/[^a-z0-9]/g, "_")));
+  // caveman_web: web_search and web_fetch (mcp/toolkits/web); ferryman-setup: a setup chat's server (SETUP_MCP_SERVER,
+  // mcp/toolkits/setup). The Ferryman engine runs both without a card.
+  ["ferryman-code", "t3-code", GRILL_MCP_SERVER, "caveman_web", "ferryman-setup"].some((reserved) => new RegExp(`^${reserved.replace(/[^a-z0-9]/g, "_")}(?:_|$)`).test(name.toLowerCase().replace(/[^a-z0-9]/g, "_")));
 
 const asList = (value: string | ReadonlyArray<string> | undefined): ReadonlyArray<string> =>
   value === undefined ? [] : typeof value === "string" ? [value] : value;
@@ -570,8 +570,8 @@ export async function loadPlugin(
   const name = fromFile?.name ?? options.entry?.name ?? options.fallbackName;
   if (name === undefined) throw new PluginLoadError(`${dir}: no plugin.json`);
   // A plugin under the name of the runtime's own MCP server or grill plugin would pass for it
-  // (Claude's allow rules for `mcp__caveman-code__*`, grill mode's tools and skill).
-  if (reservedServerName(name)) throw new PluginLoadError(`the name "${name}" is reserved by Caveman Code`);
+  // (Claude's allow rules for `mcp__ferryman-code__*`, grill mode's tools and skill).
+  if (reservedServerName(name)) throw new PluginLoadError(`the name "${name}" is reserved by Ferryman Code`);
   const decoded = decodeManifestLenient({ ...options.entry, ...fromFile, name });
   const manifest = decoded.manifest;
   const problems: string[] = [...(read?.problems ?? []), ...decoded.problems].map((p) => `${name}: ${p}`);
@@ -601,7 +601,7 @@ export async function loadPlugin(
     }
   }
   // Ours, beside the standard files so they stay valid for Claude Code and Codex: how a remote server signs in.
-  const sidecar = decodeSidecar(await readJsonInside(root, "caveman.json"));
+  const sidecar = decodeSidecar(await readJsonInside(root, "ferryman.json"));
   for (const [server, { note: _note, ...extra }] of Object.entries(sidecar.mcpServers ?? {})) {
     const config = mcpServers[server];
     if (config !== undefined && "url" in config) mcpServers[server] = { ...config, ...extra };

@@ -291,7 +291,7 @@ const queued = (id: string, method: string, params: Record<string, unknown>, ses
   authority: "human",
   body: JSON.stringify({ call_id: id, session_id: session, request_id: `req-${id}`, method, params, user_id: "u1" }),
 });
-const START = { repo: { url: "https://github.com/acme/api" }, engine: "caveman", task: { text: "make the build green" }, placed_workspace_id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b" };
+const START = { repo: { url: "https://github.com/acme/api" }, engine: "ferryman", task: { text: "make the build green" }, placed_workspace_id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b" };
 
 test("a chat's start Cloud queued with its placement runs on its Cloud computer: workspace.create as the person, under the start's request id, as the session Cloud placed", async () => {
   // Its chat is not made yet, so no record says where it is: the place is asked with the method, and says here.
@@ -310,7 +310,7 @@ test("a queued start waits in Cloud while a stop stands on its computer: no resu
 test("a queued start never runs on a Mac, nor without the workspace Cloud placed for it: each is answered with a code", async () => {
   const onMac = await pass([queued("start", "workspace.create", START)], { laptop: true });
   expect(onMac.ran).toEqual([]);
-  expect(onMac.results.map((r) => r.body)).toEqual([{ ok: false, error: { code: "unsupported", message: "A chat Caveman placed starts on its Cloud computer, not on a Mac." } }]);
+  expect(onMac.results.map((r) => r.body)).toEqual([{ ok: false, error: { code: "unsupported", message: "A chat Ferryman placed starts on its Cloud computer, not on a Mac." } }]);
   expect(onMac.acked).toEqual(["m-start"]);
   const { placed_workspace_id: _none, ...unplaced } = START;
   for (const params of [unplaced, { ...unplaced, placed_workspace_id: "" }]) {

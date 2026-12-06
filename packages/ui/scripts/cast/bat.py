@@ -9,7 +9,7 @@ behind, then an ear flicks twice. Thinking and asleep it wraps itself in its
 wings like a cloak; asleep it hangs upside down from the cave roof. No skin
 letters: a skin tone never touches it."""
 from pixelgrid import at, dots, flip, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'Y': 'slate', 'y': 'slate-shade', 'X': 'slate-light', 'P': 'pink', 'U': 'dino-shade', 'u': 'dino'}
 # An eye is an 'e' over an 'O': the blink turns the 'e' to face and leaves

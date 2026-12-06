@@ -1,4 +1,4 @@
-// `.caveman/actions.toml` (docs/computer-config.md "Actions"): the team's
+// `.ferryman/actions.toml` (docs/computer-config.md "Actions"): the team's
 // actions, one table per action in file order, on the same strict TOML
 // subset as computer.toml. With [run].command and the project's own actions
 // it is what a chat's Actions tab lists (actions.list).
@@ -9,7 +9,7 @@ import type { ActionIcon, ProjectAction } from "@ferryman/session-protocol";
 
 import { ComputerConfigError, parseTomlTables } from "./computerConfig.ts";
 
-export const ACTIONS_PATH = ".caveman/actions.toml";
+export const ACTIONS_PATH = ".ferryman/actions.toml";
 
 const ID = /^[a-z0-9][a-z0-9-]{0,23}$/;
 const ICONS: ReadonlyArray<ActionIcon> = ["play", "test", "lint", "configure", "build", "debug", "diff"];

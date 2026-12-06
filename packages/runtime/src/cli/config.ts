@@ -44,7 +44,7 @@ const hostFlag = Flag.String("host").pipe(
 );
 export const baseDirFlag = Flag.String("base-dir").pipe(
   Flag.withDescription(
-    "Explicit Caveman Code data directory; runtime state is stored under userdata (equivalent to CAVEMAN_CODE_HOME).",
+    "Explicit Ferryman Code data directory; runtime state is stored under userdata (equivalent to FERRYMAN_CODE_HOME).",
   ),
   Flag.optional,
 );
@@ -70,59 +70,59 @@ const autoBootstrapProjectFromCwdFlag = Flag.Boolean("auto-bootstrap-project-fro
 );
 const logWebSocketEventsFlag = Flag.Boolean("log-websocket-events").pipe(
   Flag.withDescription(
-    "Emit server-side logs for outbound WebSocket push traffic (equivalent to CAVEMAN_CODE_LOG_WS_EVENTS).",
+    "Emit server-side logs for outbound WebSocket push traffic (equivalent to FERRYMAN_CODE_LOG_WS_EVENTS).",
   ),
   Flag.withAlias("log-ws-events"),
   Flag.optional,
 );
 // Trace file location, shared by the server and `t3 trace summary`.
-export const traceFileConfig = Config.String("CAVEMAN_CODE_TRACE_FILE").pipe(
+export const traceFileConfig = Config.String("FERRYMAN_CODE_TRACE_FILE").pipe(
   Config.option,
   Config.map(Option.getOrUndefined),
 );
-export const traceMaxFilesConfig = Config.Int("CAVEMAN_CODE_TRACE_MAX_FILES").pipe(
+export const traceMaxFilesConfig = Config.Int("FERRYMAN_CODE_TRACE_MAX_FILES").pipe(
   Config.withDefault(10),
 );
 
 const EnvServerConfig = Config.all({
-  logLevel: Config.LogLevel("CAVEMAN_CODE_LOG_LEVEL").pipe(Config.withDefault("Info")),
-  traceMinLevel: Config.LogLevel("CAVEMAN_CODE_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
-  traceTimingEnabled: Config.Boolean("CAVEMAN_CODE_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
+  logLevel: Config.LogLevel("FERRYMAN_CODE_LOG_LEVEL").pipe(Config.withDefault("Info")),
+  traceMinLevel: Config.LogLevel("FERRYMAN_CODE_TRACE_MIN_LEVEL").pipe(Config.withDefault("Info")),
+  traceTimingEnabled: Config.Boolean("FERRYMAN_CODE_TRACE_TIMING_ENABLED").pipe(Config.withDefault(true)),
   traceFile: traceFileConfig,
-  traceMaxBytes: Config.Int("CAVEMAN_CODE_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
+  traceMaxBytes: Config.Int("FERRYMAN_CODE_TRACE_MAX_BYTES").pipe(Config.withDefault(10 * 1024 * 1024)),
   traceMaxFiles: traceMaxFilesConfig,
-  traceBatchWindowMs: Config.Int("CAVEMAN_CODE_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
-  otlpTracesUrl: Config.String("CAVEMAN_CODE_OTLP_TRACES_URL").pipe(
+  traceBatchWindowMs: Config.Int("FERRYMAN_CODE_TRACE_BATCH_WINDOW_MS").pipe(Config.withDefault(1_000)),
+  otlpTracesUrl: Config.String("FERRYMAN_CODE_OTLP_TRACES_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpMetricsUrl: Config.String("CAVEMAN_CODE_OTLP_METRICS_URL").pipe(
+  otlpMetricsUrl: Config.String("FERRYMAN_CODE_OTLP_METRICS_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpLogsUrl: Config.String("CAVEMAN_CODE_OTLP_LOGS_URL").pipe(
+  otlpLogsUrl: Config.String("FERRYMAN_CODE_OTLP_LOGS_URL").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpExportIntervalMs: Config.Int("CAVEMAN_CODE_OTLP_EXPORT_INTERVAL_MS").pipe(
+  otlpExportIntervalMs: Config.Int("FERRYMAN_CODE_OTLP_EXPORT_INTERVAL_MS").pipe(
     Config.withDefault(10_000),
   ),
-  otlpHeaders: Config.schema(OtlpHeadersFromString, "CAVEMAN_CODE_OTLP_HEADERS").pipe(
+  otlpHeaders: Config.schema(OtlpHeadersFromString, "FERRYMAN_CODE_OTLP_HEADERS").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  otlpProtocol: Config.schema(OtlpProtocol, "CAVEMAN_CODE_OTLP_PROTOCOL").pipe(
+  otlpProtocol: Config.schema(OtlpProtocol, "FERRYMAN_CODE_OTLP_PROTOCOL").pipe(
     Config.withDefault("http/json"),
   ),
-  mode: Config.schema(ServerConfig.RuntimeMode, "CAVEMAN_CODE_MODE").pipe(
+  mode: Config.schema(ServerConfig.RuntimeMode, "FERRYMAN_CODE_MODE").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  port: Config.Port("CAVEMAN_CODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  host: Config.String("CAVEMAN_CODE_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  t3Home: Config.String("CAVEMAN_CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  port: Config.Port("FERRYMAN_CODE_PORT").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  host: Config.String("FERRYMAN_CODE_HOST").pipe(Config.option, Config.map(Option.getOrUndefined)),
+  t3Home: Config.String("FERRYMAN_CODE_HOME").pipe(Config.option, Config.map(Option.getOrUndefined)),
   devUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option, Config.map(Option.getOrUndefined)),
-  devAllowedOrigins: Config.String("CAVEMAN_CODE_DEV_ALLOWED_ORIGINS").pipe(
+  devAllowedOrigins: Config.String("FERRYMAN_CODE_DEV_ALLOWED_ORIGINS").pipe(
     Config.withDefault(""),
     Config.map((value) =>
       value
@@ -131,25 +131,25 @@ const EnvServerConfig = Config.all({
         .filter((entry) => entry.length > 0),
     ),
   ),
-  noBrowser: Config.Boolean("CAVEMAN_CODE_NO_BROWSER").pipe(
+  noBrowser: Config.Boolean("FERRYMAN_CODE_NO_BROWSER").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  bootstrapFd: Config.Int("CAVEMAN_CODE_BOOTSTRAP_FD").pipe(
+  bootstrapFd: Config.Int("FERRYMAN_CODE_BOOTSTRAP_FD").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  autoBootstrapProjectFromCwd: Config.Boolean("CAVEMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD").pipe(
+  autoBootstrapProjectFromCwd: Config.Boolean("FERRYMAN_CODE_AUTO_BOOTSTRAP_PROJECT_FROM_CWD").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
-  logWebSocketEvents: Config.Boolean("CAVEMAN_CODE_LOG_WS_EVENTS").pipe(
+  logWebSocketEvents: Config.Boolean("FERRYMAN_CODE_LOG_WS_EVENTS").pipe(
     Config.option,
     Config.map(Option.getOrUndefined),
   ),
 });
 
-const DevAuthTokenConfig = Config.Redacted("CAVEMAN_CODE_DEV_AUTH_TOKEN").pipe(
+const DevAuthTokenConfig = Config.Redacted("FERRYMAN_CODE_DEV_AUTH_TOKEN").pipe(
   Config.map((token) => Redacted.make(Redacted.value(token).trim())),
   Config.mapEffect((token) =>
     Redacted.value(token).length === 0 || Redacted.value(token).length >= 32
@@ -158,7 +158,7 @@ const DevAuthTokenConfig = Config.Redacted("CAVEMAN_CODE_DEV_AUTH_TOKEN").pipe(
           new Config.ConfigError(
             new Schema.SchemaError(
               new SchemaIssue.InvalidValue({
-                message: "CAVEMAN_CODE_DEV_AUTH_TOKEN must contain at least 32 characters.",
+                message: "FERRYMAN_CODE_DEV_AUTH_TOKEN must contain at least 32 characters.",
               }),
             ),
           ),
@@ -326,15 +326,15 @@ export const resolveServerConfig = (
         isProcessAlive(runtime.value.pid)
       ) {
         return yield* new CliError.UserError({
-          cause: `A Caveman Code server is already running for ${baseDir} (pid ${runtime.value.pid}, ${runtime.value.origin}). Connect to that server, stop it before starting another, or use a different --base-dir.`,
+          cause: `A Ferryman Code server is already running for ${baseDir} (pid ${runtime.value.pid}, ${runtime.value.origin}). Connect to that server, stop it before starting another, or use a different --base-dir.`,
         });
       }
     }
     yield* fs.makeDirectory(cwd, { recursive: true });
     yield* ServerConfig.ensureServerDirectories(derivedPaths);
-    // Windows: a home outside the profile (CAVEMAN_CODE_HOME on D:\, say) gets a state dir only this user can enter.
+    // Windows: a home outside the profile (FERRYMAN_CODE_HOME on D:\, say) gets a state dir only this user can enter.
     if ((yield* Effect.sync(() => makeStateDirPrivate(derivedPaths.stateDir))) === "failed") {
-      yield* Effect.logWarning("Could not make the Caveman Code state directory private.", { dir: derivedPaths.stateDir });
+      yield* Effect.logWarning("Could not make the Ferryman Code state directory private.", { dir: derivedPaths.stateDir });
     }
     const persistedObservabilitySettings = yield* loadPersistedObservabilitySettings(
       derivedPaths.settingsPath,
@@ -367,7 +367,7 @@ export const resolveServerConfig = (
         normalizedFlags.autoBootstrapProjectFromCwd,
         Option.fromUndefinedOr(env.autoBootstrapProjectFromCwd),
       ),
-      // Off unless asked for (T3 turns it on in web mode): Caveman Code's projects
+      // Off unless asked for (T3 turns it on in web mode): Ferryman Code's projects
       // are git repos the user adds or starts chats in, and the folder a runtime
       // starts in is often neither (a home folder, a package inside a repo).
       () => false,
@@ -392,7 +392,7 @@ export const resolveServerConfig = (
 
     const otel = yield* OtelEnvironment.load;
 
-    // Caveman Code's own OTLP variables name no signal, so the one answer they give
+    // Ferryman Code's own OTLP variables name no signal, so the one answer they give
     // is the answer for all three.
     const signalExport: SignalExport = {
       protocol: env.otlpProtocol,

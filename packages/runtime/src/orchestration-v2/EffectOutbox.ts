@@ -111,7 +111,7 @@ export const OrchestrationEffectRequestV2 = Schema.Union([
     type: Schema.Literal("attachment.cleanup"),
     attachmentIds: Schema.Array(Schema.String),
   }),
-  /** Removes engine state (the Caveman journal) that only deleted threads name (ResourceCleanupService). */
+  /** Removes engine state (the Ferryman journal) that only deleted threads name (ResourceCleanupService). */
   Schema.Struct({
     type: Schema.Literal("engine-state.cleanup"),
   }),

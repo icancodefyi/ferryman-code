@@ -1,4 +1,4 @@
-// The Linux desktop on a Cloud computer (Caveman Cloud DESIGN E8-E9, 2026-10-18):
+// The Linux desktop on a Cloud computer (Ferryman Cloud DESIGN E8-E9, 2026-10-18):
 // Xvfb :99 in the tools container, started on first use through the tools exec
 // channel (cloudLink/tools.ts), captured with ImageMagick's `import` and
 // driven with xdotool, all as the tools uid. One shell in tools serves every
@@ -104,7 +104,7 @@ export class Desktop extends Context.Service<
     readonly hold: (connectionId: string | undefined) => Effect.Effect<void>;
     readonly changes: PubSub.PubSub<DesktopChange>;
   }
->()("caveman/session-protocol/Desktop") {}
+>()("ferryman/session-protocol/Desktop") {}
 
 /** One shell argument. */
 export const quote = (value: string | number) => {
@@ -157,11 +157,11 @@ if ! xdotool getdisplaygeometry >/dev/null 2>&1; then
   # in 6 of 7 runs with the smart scheduler, and typed 3,000 whole in 2 of 2 without it (kind, runsc 20261005.0).
   # -r: no autorepeat. A busy node can hold xdotool between a key's press and release past the repeat delay, and
   # Xvfb then typed it again (3,002 characters for 3,000 under load); a person's held key repeats in their browser.
-  setsid Xvfb ${DISPLAY} -screen 0 ${SCREEN.width}x${SCREEN.height}x24 -nolisten tcp -dumbSched -r >/tmp/caveman-xvfb.log 2>&1 &
+  setsid Xvfb ${DISPLAY} -screen 0 ${SCREEN.width}x${SCREEN.height}x24 -nolisten tcp -dumbSched -r >/tmp/ferryman-xvfb.log 2>&1 &
   x=$!
   i=0
   until xdotool getdisplaygeometry >/dev/null 2>&1; do
-    i=$((i+1)); if [ "$i" -gt 200 ]; then echo "failed $(tail -n 3 /tmp/caveman-xvfb.log | tr '\\n' ' ')"; exit 0; fi; sleep 0.1
+    i=$((i+1)); if [ "$i" -gt 200 ]; then echo "failed $(tail -n 3 /tmp/ferryman-xvfb.log | tr '\\n' ' ')"; exit 0; fi; sleep 0.1
   done
   if command -v openbox >/dev/null 2>&1; then setsid openbox >/dev/null 2>&1 & fi
 else

@@ -4,7 +4,7 @@ import { afterEach, expect, test } from "vitest";
 
 import { claudeClientMcp, claudeMcpQueryOverrides } from "../orchestration-v2/Adapters/ClaudeAdapterV2.ts";
 import { codexMcpServersOf, codexThreadRuntimeParams } from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
-import { cavemanRuntimeTools } from "./cavemanRuntimeTools.ts";
+import { ferrymanRuntimeTools } from "./ferrymanRuntimeTools.ts";
 import { clientToolThreads } from "./clientToolThreads.ts";
 
 const tool = { name: "lookup_order", description: "Looks an order up.", input_schema: { type: "object", properties: { id: { type: "string" } } } };
@@ -35,9 +35,9 @@ test("Codex: the client server is in the thread's config only when it has custom
   expect(servers(true).client).toMatchObject({ url: "http://127.0.0.1:43123/mcp/client", http_headers: { Authorization: "Bearer thread-token" }, default_tools_approval_mode: "approve" });
 });
 
-test("the Caveman engine: the client tools declared for that thread (provider-caveman attaches the server)", () => {
+test("the Ferryman engine: the client tools declared for that thread (provider-ferryman attaches the server)", () => {
   clientToolThreads.set("caveman:with", [tool]);
-  const client = cavemanRuntimeTools.client!;
+  const client = ferrymanRuntimeTools.client!;
   expect(client.tools("caveman:without")).toEqual([]);
   expect(client.tools("caveman:with")).toEqual([{ tool: "lookup_order", description: "Looks an order up.", input: tool.input_schema, timeoutMs: 24 * 60 * 60 * 1_000 }]);
   expect(client.endpoint("http://127.0.0.1:43123/mcp")).toBe("http://127.0.0.1:43123/mcp/client");

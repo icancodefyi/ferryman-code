@@ -13,9 +13,9 @@ import { ENGINE_ID } from "./start.ts";
 
 type Agent = Pick<EngineDescriptor, "id" | "label" | "auth">;
 
-/** The agents Cloud runs: its image carries claude and codex beside the Caveman engine (the web's routes/cloud-need.ts). */
+/** The agents Cloud runs: its image carries claude and codex beside the Ferryman engine (the web's routes/cloud-need.ts). */
 export const CLOUD_AGENTS: ReadonlyArray<{ readonly id: string; readonly label: string }> = [
-  { id: "caveman", label: "Caveman" },
+  { id: "ferryman", label: "Ferryman" },
   { id: "claude-agent", label: "Claude Agent" },
   { id: "codex", label: "Codex" },
 ];
@@ -43,9 +43,9 @@ const LEVELS: ReadonlySet<string> = new Set<Level>([
   "ultracode",
 ]);
 
-/** Whose key a Caveman engine model runs on, from its id ("anthropic/claude-opus-5-5"): the quiet heading over it. */
+/** Whose key a Ferryman engine model runs on, from its id ("anthropic/claude-opus-5-5"): the quiet heading over it. */
 const SOURCES: Readonly<Record<string, string>> = {
-  caveman: "Caveman credits",
+  ferryman: "Ferryman credits",
   anthropic: "Anthropic",
   openai: "OpenAI",
   chatgpt: "ChatGPT",
@@ -61,7 +61,7 @@ const SOURCES: Readonly<Record<string, string>> = {
   zai: "Z.ai",
 };
 function sourceOf(engine: string, model: string): string | undefined {
-  if (engine !== "caveman" || !model.includes("/")) return undefined;
+  if (engine !== "ferryman" || !model.includes("/")) return undefined;
   const first = model.slice(0, model.indexOf("/"));
   return SOURCES[first] ?? `${first.charAt(0).toUpperCase()}${first.slice(1)}`;
 }
@@ -127,7 +127,7 @@ const PLAN: Readonly<Record<string, { readonly plan: string; readonly key: strin
 };
 
 type Standing = "off" | "ended" | "works";
-/** Where a plan or key kept by Caveman stands for a chat in Cloud: one used up works again by itself at its reset. */
+/** Where a plan or key kept by Ferryman stands for a chat in Cloud: one used up works again by itself at its reset. */
 function standing(connection: AccountConnection, now: number): Standing {
   if (connection.off) return "off";
   const ends = connection.expires_at === undefined ? Number.NaN : Date.parse(connection.expires_at);
@@ -141,15 +141,15 @@ const isPlan = (connection: AccountConnection) =>
 /**
  * What a chat in Cloud on this agent still needs, read from a Mac's list of it; null when a chat there runs. The
  * web's sentences, in the same cases (routes/cloud-need.ts cloudStartNeed): only Claude Agent and Codex are asked
- * about, and only where plans connect once for every computer (auth.everywhere); the Caveman engine runs in Cloud on
- * the Caveman plan.
+ * about, and only where plans connect once for every computer (auth.everywhere); the Ferryman engine runs in Cloud on
+ * the Ferryman plan.
  */
 export function cloudNeed(agent: Agent | undefined, now: number): CloudNeed | null {
   if (agent === undefined) return null;
   if (!IN_CLOUD.has(agent.id))
     return {
       kind: "unsupported",
-      line: `${nameOf(agent)} doesn't run in Cloud. Pick Claude Agent, Codex or Caveman.`,
+      line: `${nameOf(agent)} doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.`,
     };
   const words = PLAN[agent.id];
   if (words === undefined || agent.auth.everywhere === undefined) return null;
@@ -196,8 +196,8 @@ export function cloudFromMac(mac: ReadonlyArray<EngineDescriptor>, now: number):
   const missing: Missing[] = [];
   for (const { id, label } of CLOUD_AGENTS) {
     const agent = mac.find((e) => e.id === id);
-    if (id === "caveman") {
-      // The Caveman engine runs in Cloud on the Caveman plan, whatever this Mac has set up: with its models where
+    if (id === "ferryman") {
+      // The Ferryman engine runs in Cloud on the Ferryman plan, whatever this Mac has set up: with its models where
       // the Mac runs it, else by name.
       engines.push(
         agent && runsNow(agent) ? shapeOf(agent) : { id, label, models: [byName(label)] },
@@ -347,7 +347,7 @@ export function offerOf(spot: Spot | null, now: number, loading = false): Offer 
 // ---------------------------------------------------------------- a pick, settled on a place
 
 /** The order agents are tried in when the one wanted is not there (the web's firstReadyEngine). */
-const FIRST = ["caveman", "claude-agent", "codex"];
+const FIRST = ["ferryman", "claude-agent", "codex"];
 
 /** The model an agent starts on when none is named: its own default, else its first current model, else its first. */
 const startModel = (engine: CatalogEngine) =>

@@ -29,7 +29,7 @@ export interface TemplateSummary {
   /** From the triggers: GitHub, Schedule, Webhook, Slack, Linear, Jira. */
   readonly chips: ReadonlyArray<string>;
   readonly scope: "me" | "project";
-  /** Where its triggers fire: This Mac, or Caveman Cloud once applied. */
+  /** Where its triggers fire: This Mac, or Ferryman Cloud once applied. */
   readonly host: Host;
   /** The files Create writes, repo-relative. */
   readonly paths: ReadonlyArray<string>;

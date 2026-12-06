@@ -60,7 +60,7 @@ type SecretProviderMethod =
 const CLAUDE_AGENT = "claudeAgent";
 const DRIVER_LABELS: Readonly<Record<string, string>> = {
   codex: "Codex",
-  caveman: "Caveman engine",
+  ferryman: "Ferryman engine",
 };
 /** Source control credentials that take a reference: GitHub's per-host token and Bitbucket's two tokens. */
 const HOST_FIELDS: ReadonlyArray<{

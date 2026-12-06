@@ -385,7 +385,7 @@ export const layer = Layer.mergeAll(
 );
 
 // ---- Automations (docs/ §14) -----------------------------------
-// AutomationFiles reads and watches .caveman/; the triggers (schedules, the GitHub poll) admit runs through
+// AutomationFiles reads and watches .ferryman/; the triggers (schedules, the GitHub poll) admit runs through
 // the AutomationRunner (automations/runner.ts), the one instance the Session Protocol handlers also use.
 const layerAutomationRunner = layerAutomationRunnerProvided;
 const layerAutomations = AutomationTriggers.layer.pipe(

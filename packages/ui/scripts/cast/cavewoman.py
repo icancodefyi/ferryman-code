@@ -1,8 +1,8 @@
 """The cavewoman: auburn hair to the shoulders with a bone stuck through it,
 an open face with a small smile, the green bead on a cord at her throat, and a
-bone for a club. The caveman's build: his torso, arms, rock and every pose."""
+bone for a club. The ferryman's build: his torso, arms, rock and every pose."""
 from pixelgrid import at, dots, fx, layer, part, stack, star, z_big, z_small
-from cast.caveman import (
+from cast.ferryman import (
   B_ARM_DOWN, B_ARM_SCRATCH, B_ARM_TUCK, B_CHEER, B_ROCK, B_SIT_ARM, B_SIT_TORSO, B_SPARKS, B_TORSO, B_WAVE,
   b_wave_tilt,
 )
@@ -45,7 +45,7 @@ def head(*faces):
   return dots(HEAD, [p for f in faces for p in FACE[f]])
 
 
-# The bone, in the places the caveman's club goes.
+# The bone, in the places the ferryman's club goes.
 BONE_UP = part(0, """
 .OO.OO..
 OBBOBBO.

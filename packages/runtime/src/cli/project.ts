@@ -227,7 +227,7 @@ const withProjectCliSessionToken = <A, E, R>(
   Effect.acquireUseRelease(
     environmentAuth.issueSession({
       scopes: AuthAdministrativeScopes,
-      label: "caveman-runtime project cli",
+      label: "ferryman-runtime project cli",
     }),
     (issued) => run(issued.token),
     (issued) => environmentAuth.revokeSession(issued.sessionId).pipe(Effect.ignore({ log: true })),
@@ -294,7 +294,7 @@ const findActiveProjectTarget = Effect.fn("findActiveProjectTarget")(function* (
     normalizedWorkspaceRootResult._tag === "Success" ? normalizedWorkspaceRootResult.success : null;
 
   // A stored workspace path still identifies its project after the directory is gone.
-  // Ours: a root names its T3 project, never a Caveman Code one sharing it.
+  // Ours: a root names its T3 project, never a Ferryman Code one sharing it.
   const exactWorkspaceMatch = activeProjects.find(
     (project) =>
       project.workspaceRoot === (normalizedWorkspaceRoot ?? trimmedIdentifier) &&

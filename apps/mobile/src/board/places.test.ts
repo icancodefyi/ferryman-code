@@ -29,7 +29,7 @@ describe("readTyped", () => {
     });
     expect(readTyped("https://github.com/caveman-ai/caveman-v4.git")).toMatchObject({
       kind: "repo",
-      place: { name: "caveman-v4", github: "caveman-ai/caveman-v4" },
+      place: { name: "ferryman-v4", github: "caveman-ai/caveman-v4" },
     });
     expect(readTyped("acme/docs-site")).toMatchObject({
       kind: "repo",
@@ -63,7 +63,7 @@ describe("which computer can take a project", () => {
 
   it("keeps a folder on no GitHub on the paired Mac, and lets a GitHub repository run anywhere", () => {
     const folder = addProject({ name: "notes", path: "~/Documents/notes" });
-    const repo = placeOf("caveman-code");
+    const repo = placeOf("ferryman-code");
     expect(folder?.github).toBeUndefined();
     expect(blocked(folder, cloud)).toBe("Cloud needs this project on GitHub.");
     expect(blocked(folder, studio)).toMatch(/folder on/);
@@ -73,7 +73,7 @@ describe("which computer can take a project", () => {
 
   it("moves a chat in a folder off a computer that can't take it, and keeps one that can", () => {
     expect(settle(placeOf("notes"), cloud).id).toBe(THIS_MAC);
-    expect(settle(placeOf("caveman-code"), cloud).id).toBe(cloud.id);
+    expect(settle(placeOf("ferryman-code"), cloud).id).toBe(cloud.id);
   });
 });
 

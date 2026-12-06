@@ -7,7 +7,7 @@ import { lastRunes, runeCount } from "./goText.ts";
 import { classifyTask } from "./index.ts";
 import { loadAskModel, type Model, routedLevel } from "./model.ts";
 
-// testdata/ is Caveman Cloud's parity fixture (gateway-managed/internal/askmodel/testdata): asks written for the test
+// testdata/ is Ferryman Cloud's parity fixture (gateway-managed/internal/askmodel/testdata): asks written for the test
 // in the research ask-record schema, and what the research's reference binary answers for them.
 interface FixtureAsk {
   readonly id: string;

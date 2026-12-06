@@ -260,7 +260,7 @@ export function recordOf(row: RunRow, state: RunState | undefined, workspaces: R
     population: "agent",
     registry: REGISTRY,
     budget: { limit_usd: row.wallet.usd ?? null, spent_usd: Math.max(spent, row.spent.usd), label: "measured" },
-    workspace: { computer: environment === "cloud" ? "caveman-cloud" : "this-mac", branch: row.branch ?? "", head: row.head },
+    workspace: { computer: environment === "cloud" ? "ferryman-cloud" : "this-mac", branch: row.branch ?? "", head: row.head },
     steps: steps.map((s) => ({
       name: s.name,
       status: s.status,

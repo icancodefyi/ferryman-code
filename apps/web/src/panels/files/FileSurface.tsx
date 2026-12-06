@@ -103,7 +103,7 @@ function OpenFile({
   const content = useFileContent(workspaceId, path, gitRef, version);
   const write = useFileWriter(workspaceId, path, gitRef, content);
   // Rendered or source is remembered (T3's renderMarkdown preference); opening at a line shows the source, where the line is.
-  const [rendered, setRendered] = usePref("caveman.files.rendered", true);
+  const [rendered, setRendered] = usePref("ferryman.files.rendered", true);
   const [mode, setModeState] = useState<ViewMode>(line && kind === "markdown" ? "source" : rendered ? "preview" : "source");
   const setMode = (next: ViewMode) => {
     setModeState(next);
@@ -113,8 +113,8 @@ function OpenFile({
   const view = useRef<HTMLDivElement>(null);
   // A document reads best wide: the tree starts hidden over a rendered one, and each remembers its own.
   const reading = kind === "markdown" && mode === "preview";
-  const [treeOpen, setTreeOpen] = usePref(reading ? "caveman.files.docTree" : "caveman.files.tree", !reading);
-  const [wrap, setWrap] = usePref("caveman.files.wrap", false);
+  const [treeOpen, setTreeOpen] = usePref(reading ? "ferryman.files.docTree" : "ferryman.files.tree", !reading);
+  const [wrap, setWrap] = usePref("ferryman.files.wrap", false);
   const [floatingTree, setFloatingTree] = useState(false);
   const [revealLine, setRevealLine] = useState(line);
   const host = useRef<HTMLDivElement>(null);

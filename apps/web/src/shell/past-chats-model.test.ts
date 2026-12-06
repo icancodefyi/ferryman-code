@@ -4,7 +4,7 @@ import { notImported } from "./past-chats-model.ts";
 
 const session = (id: string, updated: string, imported = false) => ({ id, title: `chat ${id}`, created_at: updated, updated_at: updated, imported });
 
-test("only chats Relay does not hold are listed, newest first, across agents", () => {
+test("only chats Ferryman does not hold are listed, newest first, across agents", () => {
   const sources: ChatImportSource[] = [
     { source: "claudeAgent", available: true, sessions: [session("a", "2026-12-05T10:00:00Z"), session("b", "2026-12-05T12:00:00Z", true)] },
     { source: "codex", available: true, sessions: [session("c", "2026-12-05T11:00:00Z")] },

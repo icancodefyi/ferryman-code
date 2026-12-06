@@ -137,7 +137,7 @@ const layerTest = CursorAgentSdk.layer.pipe(
 );
 
 describe("CursorAgentSdkRunner", () => {
-  // A runtime builds this runner at its start, Cursor chat or not: the SDK loads when an agent first runs (Caveman Cloud the spec
+  // A runtime builds this runner at its start, Cursor chat or not: the SDK loads when an agent first runs (Ferryman Cloud the spec
   // addendum 2026-10-24: loading it held a Cloud computer's wake about 1.4 s under gVisor).
   it.effect("loads no SDK until an agent opens", () =>
     Effect.gen(function* () {

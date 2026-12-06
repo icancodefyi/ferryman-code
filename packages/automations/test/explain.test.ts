@@ -37,7 +37,7 @@ test("rows are structured for the web: header first, then one block per step", (
     ["codex, frontier", "Attempt 3. No frontier model is set for codex here."],
   ]);
   expect(e.header.find((r) => r.key === "runs on")).toMatchObject({ value: "Cloud", source: "line 3" });
-  expect(implement.engine).toEqual({ key: "engine", value: "caveman", source: "the new-chat default" });
+  expect(implement.engine).toEqual({ key: "engine", value: "ferryman", source: "the new-chat default" });
 });
 
 test("a cap below the file's budget, a subscription engine, a missing class and an engine that is signed out", () => {
@@ -53,7 +53,7 @@ test("a cap below the file's budget, a subscription engine, a missing class and 
   const triage = Object.fromEntries(e.steps[0]!.rows.map((r) => [r.key, r]));
   expect(triage.model).toEqual({ key: "model", value: "fast", detail: "No fast model is set for claude-agent here.", source: "line 14" });
   expect(triage.engine).toMatchObject({ value: "claude-agent", detail: "On your subscription login." });
-  expect(e.header.filter((r) => r.key === "levers" || r.key === "lever")).toEqual([{ key: "levers", value: "Caveman's harness levers: off", source: "they run on the caveman engine only" }]);
+  expect(e.header.filter((r) => r.key === "levers" || r.key === "lever")).toEqual([{ key: "levers", value: "Ferryman's harness levers: off", source: "they run on the ferryman engine only" }]);
   expect(explain({ ...load("issue-to-pr"), env: { ...env, levers: [] } }).header.find((r) => r.key === "levers")).toEqual({ key: "levers", value: "none reported for claude-agent" });
 
   const codex = explain({ ...load("issue-to-pr"), env: { ...ENV, defaultEngine: "codex" } });
@@ -63,9 +63,9 @@ test("a cap below the file's budget, a subscription engine, a missing class and 
 test("triggers in words", () => {
   const words = (id: string) => triggerWords(load(id).automation.file);
   expect(words("pr-review")).toEqual(["Pull request opened or updated touching anything but **/*.md, **/*.mdx, docs/**", "By hand"]);
-  expect(words("issue-to-pr")).toEqual(["Issue labelled caveman", "By hand"]);
+  expect(words("issue-to-pr")).toEqual(["Issue labelled ferryman", "By hand"]);
   expect(words("fix-failing-ci")).toEqual(["CI run failed on the default branch", "By hand"]);
-  expect(words("answer-mentions")).toEqual(["Comment mentioning @caveman", "By hand"]);
+  expect(words("answer-mentions")).toEqual(["Comment mentioning @ferryman", "By hand"]);
   expect(words("catch-bugs-merged")).toEqual(["Push to the default branch", "By hand"]);
   expect(words("morning-digest")).toEqual(["Weekdays at 09:00 (Europe/Amsterdam)", "By hand"]);
   expect(words("stale-prs")).toEqual(["Mon at 09:00 (Europe/Amsterdam)", "By hand"]);
@@ -75,7 +75,7 @@ test("one harness row by default; each lever only with { levers: true }, and the
   const e = explain({ ...load("issue-to-pr"), env: ENV });
   const levers = e.header.filter((r) => r.key === "levers" || r.key === "lever");
   expect(levers.map((r) => [r.key, r.value])).toEqual([
-    ["levers", "Caveman harness: on"],
+    ["levers", "Ferryman harness: on"],
     ["lever", "MCP tools called from programs, so raw results stay out of the conversation: on"],
     ["lever", "Long tool output capped at 50 KB or 2,000 lines, the whole of it kept in a file to read: on"],
     ["lever", "The conversation summarized at 80% of the context window: on"],
@@ -91,35 +91,35 @@ test("offline, classes say when they resolve and the engine reads the new-chat d
   const offline: EnvSnapshot = { host: "this-mac", defaultEngine: "the new-chat default", engines: [], classes: {}, levers: ENV.levers, servedTriggers: ["manual", "schedule", "github"], offline: true };
   const e = explain({ ...load("issue-to-pr"), env: offline });
   const triage = Object.fromEntries(e.steps[0]!.rows.map((r) => [r.key, r]));
-  expect(triage.model).toEqual({ key: "model", value: "fast (resolves when Caveman Code runs)", source: "line 14" });
+  expect(triage.model).toEqual({ key: "model", value: "fast (resolves when Ferryman Code runs)", source: "line 14" });
   expect(triage.engine).toEqual({ key: "engine", value: "the new-chat default" });
-  expect(e.header.find((r) => r.key === "levers")).toMatchObject({ value: "Caveman harness: on", detail: "When it runs on the caveman engine." });
+  expect(e.header.find((r) => r.key === "levers")).toMatchObject({ value: "Ferryman harness: on", detail: "When it runs on the ferryman engine." });
   expect(renderExplain(e)).not.toMatch(/No fast model is set/);
 });
 
 test("the title line names scope and file, an agent check shows its model, and ignored Claude keys are listed", () => {
   const files: SourceFile[] = [
-    { path: ".caveman/local/automations/tidy.yaml", text: "steps:\n  tidy:\n    agent: tidier\n    model: fast\n    computer: full\n    checks: [{ agent: strict }, { agent: reviewer }]\n" },
-    { path: ".caveman/agents/tidier.md", text: "---\ndescription: Tidies\ncolor: blue\nhooks: {}\n---\nTidy.\n" },
-    { path: ".caveman/agents/strict.md", text: "---\ndescription: Strict review\nmodel: frontier\ndecides: [approve, request_changes]\n---\nReview.\n" },
+    { path: ".ferryman/local/automations/tidy.yaml", text: "steps:\n  tidy:\n    agent: tidier\n    model: fast\n    computer: full\n    checks: [{ agent: strict }, { agent: reviewer }]\n" },
+    { path: ".ferryman/agents/tidier.md", text: "---\ndescription: Tidies\ncolor: blue\nhooks: {}\n---\nTidy.\n" },
+    { path: ".ferryman/agents/strict.md", text: "---\ndescription: Strict review\nmodel: frontier\ndecides: [approve, request_changes]\n---\nReview.\n" },
   ];
   const check = checkProject({ files, agents: BUILTINS });
   expect(check.diagnostics).toEqual([]);
   const e = explain({ automation: check.automations[0]!, agents: check.agents, env: ENV });
   const rows = e.steps[0]!.rows;
-  expect(rows.find((r) => r.key === "agent")).toEqual({ key: "agent", value: "tidier", source: "agents/tidier.md", detail: "Caveman reads past its Claude Code keys: color, hooks." });
+  expect(rows.find((r) => r.key === "agent")).toEqual({ key: "agent", value: "tidier", source: "agents/tidier.md", detail: "Ferryman reads past its Claude Code keys: color, hooks." });
   expect(rows.filter((r) => r.key === "checker")).toEqual([
     { key: "checker", value: "strict: frontier · anthropic/claude-opus-5-5", source: "agents/strict.md" },
     { key: "checker", value: "reviewer: fast · deepseek/deepseek-v4.1-flash", source: "the step's model" },
   ]);
   const text = renderExplain(e);
   const [title, untitled] = text.split("\n");
-  expect(title).toMatch(/^tidy · Me {2,}\.caveman\/local\/automations\/tidy\.yaml$/);
+  expect(title).toMatch(/^tidy · Me {2,}\.ferryman\/local\/automations\/tidy\.yaml$/);
   expect(untitled).toBe("  No description: add one line, description: <what it does>, so lists and cards have a title.");
 });
 
 test("a prompt step that decides shows what it decides, from its own line", () => {
-  const check = checkProject({ files: [{ path: ".caveman/automations/gate.yaml", text: "steps:\n  gate:\n    prompt: Decide.\n    decides: [go, stop]\n" }], agents: BUILTINS });
+  const check = checkProject({ files: [{ path: ".ferryman/automations/gate.yaml", text: "steps:\n  gate:\n    prompt: Decide.\n    decides: [go, stop]\n" }], agents: BUILTINS });
   const rows = explain({ automation: check.automations[0]!, agents: check.agents, env: ENV }).steps[0]!.rows;
   expect(rows.find((r) => r.key === "decides")).toEqual({ key: "decides", value: "go or stop", source: "line 4" });
 });
@@ -131,7 +131,7 @@ test("the README's explain sample is this output, so it cannot drift", () => {
 });
 
 test("a file with no budget runs on the runtime's default wallet, and explain says so", () => {
-  const check = checkProject({ files: [{ path: ".caveman/automations/sweep.yaml", text: "steps:\n  sweep:\n    prompt: List stale branches.\n    model: fast\n" }], agents: BUILTINS });
+  const check = checkProject({ files: [{ path: ".ferryman/automations/sweep.yaml", text: "steps:\n  sweep:\n    prompt: List stale branches.\n    model: fast\n" }], agents: BUILTINS });
   const e = explain({ automation: check.automations[0]!, agents: check.agents, env: { ...ENV, defaultBudgetUsd: 10 } });
   expect(e.header.find((r) => r.key === "budget")).toMatchObject({
     value: "$10.00 per run, all attempts",
@@ -142,7 +142,7 @@ test("a file with no budget runs on the runtime's default wallet, and explain sa
 
 describe("a file of many steps", () => {
   const explainText = (text: string) => {
-    const check = checkProject({ files: [{ path: ".caveman/automations/long.yaml", text }], agents: BUILTINS });
+    const check = checkProject({ files: [{ path: ".ferryman/automations/long.yaml", text }], agents: BUILTINS });
     return explain({ automation: check.automations[0]!, agents: check.agents, env: ENV });
   };
   const inOrder = (count: number) => explainText(`steps:\n${Array.from({ length: count }, (_, i) => `  s${i}: { prompt: p }`).join("\n")}\n`);

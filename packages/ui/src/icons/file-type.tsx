@@ -10,7 +10,7 @@ import { Icon, Folder01Icon } from "./huge";
 import * as React from "react";
 import { cn } from "../lib/cn";
 
-const SPRITE_ID = "caveman-file-icon-sprite";
+const SPRITE_ID = "ferryman-file-icon-sprite";
 
 const EXTRA_SPRITE = `
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">

@@ -59,10 +59,10 @@ function TourHost() {
   ) : null;
 }
 
-const DISMISSED_KEY = "caveman.firstRunDone";
+const DISMISSED_KEY = "ferryman.firstRunDone";
 
 /**
- * Shows the connect screen or the first-run welcome until there is something to work on. A browser window Caveman
+ * Shows the connect screen or the first-run welcome until there is something to work on. A browser window Ferryman
  * Cloud serves has neither: signed in, it is the app itself, with every chat the person has and New chat, and nothing
  * asks which computer (state/sync/web-window.ts).
  */
@@ -93,7 +93,7 @@ export function FirstRunGate() {
   useEffect(() => {
     if (status === "connected" && chats > 0) funnelStep("first_workspace");
   }, [status, chats]);
-  // Served by Caveman Cloud: one line and one button while nobody is signed in, then the app. No computer is picked,
+  // Served by Ferryman Cloud: one line and one button while nobody is signed in, then the app. No computer is picked,
   // and none is needed to open it.
   if (web?.window.kind === "signed_out") return <SignedOut />;
   if (web?.window.kind === "loading") return <Loading />;
@@ -101,7 +101,7 @@ export function FirstRunGate() {
   // A desktop with nothing kept from an earlier launch opens on it while its runtime starts, never the empty shell
   // (model.ts). Settings stays reachable from the first run: an engine that needs setup is set up there. The first run
   // is a computer's own (what is signed in there, its folders): a browser window opens on New chat instead.
-  const desktop = window.cavemanDesktop?.runtime !== undefined;
+  const desktop = window.ferrymanDesktop?.runtime !== undefined;
   const firstRun =
     !web &&
     showsFirstRun({ status, desktop, chats, begun, done: dismissed }) &&
@@ -114,7 +114,7 @@ export function FirstRunGate() {
         <Suspense fallback={null}>
           <Onboarding
             // A packaged app requires the account; a development build, the smoke test and E2E may skip it.
-            signIn={window.cavemanDesktop?.packaged === true ? "required" : "optional"}
+            signIn={window.ferrymanDesktop?.packaged === true ? "required" : "optional"}
             onDone={(end) => {
               localStorage.setItem(DISMISSED_KEY, "1");
               // Start on a first task opens its chat and nothing more; the tour runs only for Show me around (a project).
@@ -145,13 +145,13 @@ export function FirstRunGate() {
   );
 }
 
-/** A browser window with nobody signed in to Caveman: one line and one button. */
+/** A browser window with nobody signed in to Ferryman: one line and one button. */
 export function SignedOut() {
   return (
     <div className="dashboard-scope grid h-full place-items-center bg-background px-6 text-foreground">
       <div className={`flex flex-col items-center gap-4 ${frameMotion}`}>
         <p className="text-[13px] font-semibold tracking-[-0.01em]">
-          Relay
+          Ferryman
         </p>
         <p className="text-[13px] text-muted-foreground">{SIGN_IN_LINE}</p>
         <Button asChild size="lg">
@@ -186,7 +186,7 @@ function ConnectScreen() {
     try {
       const endpoint = linkEndpoint(link.trim());
       if (endpoint) {
-        localStorage.setItem("caveman.runtime", JSON.stringify(endpoint));
+        localStorage.setItem("ferryman.runtime", JSON.stringify(endpoint));
         window.location.replace(`${window.location.pathname}${window.location.hash}`);
       }
     } catch {
@@ -196,17 +196,17 @@ function ConnectScreen() {
   return (
     <div className="dashboard-scope grid h-full place-items-center bg-background px-6 text-foreground">
       <div className={`flex w-full max-w-[560px] flex-col items-center gap-6 ${frameMotion}`}>
-        <Greeting line="Caveman need runtime. Start runtime. Paste link." />
+        <Greeting line="Ferryman need runtime. Start runtime. Paste link." />
         <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.012em]">
-          Connect to Relay
+          Connect to Ferryman
         </h1>
         <div className="w-full rounded-xl border border-border bg-card p-4 text-[13px] leading-6 text-muted-foreground">
           In a terminal, run
           <pre className="my-2 rounded-md bg-background px-3 py-2 font-mono text-[12.5px] text-foreground">
-            caveman-code
+            ferryman-code
           </pre>
           It starts the runtime on this computer and prints a link. Open it, or paste it here. The
-          Relay app installs the command from Settings &gt; General.
+          Ferryman app installs the command from Settings &gt; General.
         </div>
         <form
           className="flex w-full gap-2"
@@ -218,7 +218,7 @@ function ConnectScreen() {
           <Input
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            aria-label="The link caveman-code printed"
+            aria-label="The link ferryman-code printed"
             spellCheck={false}
             autoComplete="off"
             placeholder="http://127.0.0.1:…/?runtime=ws://127.0.0.1:…#token=…"

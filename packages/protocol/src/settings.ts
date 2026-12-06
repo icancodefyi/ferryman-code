@@ -701,14 +701,14 @@ export const CodexSettings = makeProviderSettingsSchema(
         description: "Additional CLI arguments passed to codex app-server on session start.",
       }),
     ),
-    // Caveman Code: Codex runs on an API key in a home the app manages. The
+    // Ferryman Code: Codex runs on an API key in a home the app manages. The
  // user's own Codex login (~/.codex, a compact plan) waits for OpenAI's approval.
     chatGptLogin: Schema.Boolean.pipe(
       Schema.withDecodingDefault(Effect.succeed(false)),
       Schema.annotateKey({
         title: "Use my ChatGPT login (waiting for OpenAI's approval)",
         description:
-          "Off: Codex runs on an OpenAI API key in a home Caveman Code manages, and ~/.codex is never used. On: Codex uses your own Codex login and CODEX_HOME.",
+          "Off: Codex runs on an OpenAI API key in a home Ferryman Code manages, and ~/.codex is never used. On: Codex uses your own Codex login and CODEX_HOME.",
         providerSettingsForm: { control: "switch" },
       }),
     ),
@@ -944,7 +944,7 @@ export const SecretProviderLabel = TrimmedNonEmptyString.check(Schema.isMaxLengt
 
 /**
  * How `op` signs in: through the 1Password app on this computer for `account` (upstream only way),
- * or, Caveman's addition, as a service account whose token the runtime keeps sealed in its
+ * or, Ferryman's addition, as a service account whose token the runtime keeps sealed in its
  * secret store, never in settings. Exactly one of the two.
  */
 export const OnePasswordSecretProviderConfig = Schema.Struct({
@@ -1338,7 +1338,7 @@ export const SubagentSettings = Schema.Struct({
   /** Uncached input plus output tokens every delegated agent under one root thread may use together; 0 is no ceiling. */
   treeTokenCeiling: SubagentTreeTokenCeiling.pipe(Schema.withDecodingDefault(Effect.succeed(5_000_000))),
   /**
-   * auto: Caveman Cloud picks from connected harnesses; without an answer, inherit the lead's selection.
+   * auto: Ferryman Cloud picks from connected harnesses; without an answer, inherit the lead's selection.
    * inherit and legacy auto-by-role: use the person's role pin or agent type model, else inherit the lead.
    */
   defaultModel: SubagentDefaultModel.pipe(Schema.withDecodingDefault(Effect.succeed("auto" as const))),
@@ -1424,7 +1424,7 @@ export const PluginServer = Schema.Struct({
   enabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
    * The person said yes to its granted credentials reaching this server on
-   * Caveman Cloud computers (cloud.server.set_available): the values go to
+   * Ferryman Cloud computers (cloud.server.set_available): the values go to
    * Cloud's vault and only this server's process there gets them. Absent: no.
    */
   cloudConsent: Schema.optionalKey(Schema.Boolean),
@@ -1468,7 +1468,7 @@ export const PluginInstall = Schema.Struct({
 });
 export type PluginInstall = typeof PluginInstall.Type;
 
-/** A project kept on this computer (signed out of Caveman Cloud): its repositories share its plugins. */
+/** A project kept on this computer (signed out of Ferryman Cloud): its repositories share its plugins. */
 export const PluginProject = Schema.Struct({
   /** The project.list id. */
   id: TrimmedNonEmptyString,
@@ -1486,7 +1486,7 @@ export type PluginProject = typeof PluginProject.Type;
 /** What one repository says about one thing (a plugin id, a server name): on there, or off there. */
 const RepoSwitch = <S extends Schema.Top>(id: S) => Schema.Struct({ repository: TrimmedNonEmptyString, id, enabled: Schema.Boolean });
 
-/** Marketplaces and installed plugins. Defaults: none added, nothing installed (the Caveman catalog ships with the app). */
+/** Marketplaces and installed plugins. Defaults: none added, nothing installed (the Ferryman catalog ships with the app). */
 export const PluginSettings = Schema.Struct({
   marketplaces: Schema.Array(PluginMarketplace).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   installed: Schema.Array(PluginInstall).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
@@ -1561,7 +1561,7 @@ export const ServerSettings = Schema.Struct({
   ),
   enableProviderUpdateChecks: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
-   * After a completed Caveman engine, Claude Agent or Codex turn, the engine predicts the person's next message; the empty
+   * After a completed Ferryman engine, Claude Agent or Codex turn, the engine predicts the person's next message; the empty
    * composer shows it and Tab takes it (T3 Code's #28047). Codex follows a change at once; an open Claude
    * Agent chat once its engine restarts. Off by default: each guess is one more request carrying the whole chat, after
    * every turn (on ADEMark's read-only prompt, a third of what Claude Agent sent).
@@ -1575,7 +1575,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /**
    * Whether agents may drive the in-app preview browser. Turning this off
-   * withholds the MCP credential, so the `caveman-code` server (and with it every
+   * withholds the MCP credential, so the `ferryman-code` server (and with it every
    * `preview_*` tool) is never attached to a provider session, and the prompt
    * text describing those tools is dropped along with them. The user's own
    * browser panel is unaffected — this gates agent access only.
@@ -1730,7 +1730,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /**
    * Review guides on this server. Off hides the Guide tab in every client and refuses to write
-   * guides, for people and agents alike. On by default: Caveman Code's Review page writes them.
+   * guides, for people and agents alike. On by default: Ferryman Code's Review page writes them.
    */
   reviewGuidesEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
@@ -1763,7 +1763,7 @@ export const ServerSettings = Schema.Struct({
   reviewGuideChatTldr: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
    * Post the guide as one comment on a pull request a chat here opens, kept current as it is rewritten, so its
-   * reviewers read it on the host without Caveman Code. A guide posted by hand stays current too. On by default.
+   * reviewers read it on the host without Ferryman Code. A guide posted by hand stays current too. On by default.
    */
   reviewGuidePost: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
@@ -1859,13 +1859,13 @@ const DEFAULT_DISABLED_PROVIDER_DRIVERS: ReadonlySet<ProviderDriverKind> = new S
 
 /** Built-in drivers whose default instance runs before the user configures it. */
 const DEFAULT_ENABLED_DEFAULT_INSTANCES: ReadonlySet<ProviderInstanceId> = new Set(
-  ["codex", "claudeAgent", "caveman"].map((instanceId) => ProviderInstanceId.make(instanceId)),
+  ["codex", "claudeAgent", "ferryman"].map((instanceId) => ProviderInstanceId.make(instanceId)),
 );
 
 /**
  * Whether the built-in default instance at `instanceId` is enabled while
  * settings have no `providerInstances` entry for it. Codex, Claude Agent and
- * the Caveman engine start on (so delegate_task can target any of them); any
+ * the Ferryman engine start on (so delegate_task can target any of them); any
  * other id without an entry has no running instance.
  */
 export const isUnconfiguredDefaultInstanceEnabled = (instanceId: ProviderInstanceId): boolean =>

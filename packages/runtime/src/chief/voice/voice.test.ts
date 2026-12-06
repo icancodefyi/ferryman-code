@@ -9,14 +9,14 @@ import { CREDITS_NOT_OFFERED } from "./engine.ts";
 import { voicePayment } from "./keys.ts";
 import { alsoLine, boardText, callBlock, greeting, projectSaid, readyText, resultLine, resultStub, shownChat, said, spoken, unfinished, updateLine, VOICE_INSTRUCTIONS, WORKING_LINES, workingLine } from "./prompt.ts";
 
-const setup = { prompt: "You are the voice.", greeting: "Hey.", voice: "flux-cliff-en", keyterms: ["caveman-code"], patience: "normal" as const };
+const setup = { prompt: "You are the voice.", greeting: "Hey.", voice: "flux-cliff-en", keyterms: ["ferryman-code"], patience: "normal" as const };
 
 describe("Deepgram", () => {
   test("settings: Flux listens, the managed model talks with a fallback, both functions wait for the turn to end", () => {
     const s = deepgramSettings(setup);
     expect(s.audio).toEqual({ input: { encoding: "linear16", sample_rate: 16_000 }, output: { encoding: "linear16", sample_rate: 24_000, container: "none" } });
     expect(s.mip_opt_out).toBe(true);
-    expect(s.agent.listen.provider).toMatchObject({ type: "deepgram", version: "v2", model: "flux-general-en", keyterms: ["caveman-code"], eot_threshold: 0.8, eot_timeout_ms: 7_000, eager_eot_threshold: 0.5 });
+    expect(s.agent.listen.provider).toMatchObject({ type: "deepgram", version: "v2", model: "flux-general-en", keyterms: ["ferryman-code"], eot_threshold: 0.8, eot_timeout_ms: 7_000, eager_eot_threshold: 0.5 });
     expect(s.agent.think).toHaveLength(2);
     for (const t of s.agent.think) expect(t).toMatchObject({ prompt: "You are the voice.", functions: FUNCTIONS });
     // A handoff and a goodbye wait for the turn to be confirmed; what is on screen moves with the voice, at once.
@@ -104,7 +104,7 @@ describe("Deepgram", () => {
     expect(usdPerMinute).toBe(USD_PER_MINUTE);
   });
 
-  test("on Caveman credits: Cloud's gateway answers a one-time ticket for its own socket, the settings are the same, and neither key is handed out", async () => {
+  test("on Ferryman credits: Cloud's gateway answers a one-time ticket for its own socket, the settings are the same, and neither key is handed out", async () => {
     const calls: Array<{ url: string; headers: Record<string, string>; body: string }> = [];
     const engine = makeDeepgram({
       fetch: async (url, init) => {
@@ -116,7 +116,7 @@ describe("Deepgram", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ url: "https://gateway.example/v1/code/voice", body: JSON.stringify({ kind: "agent" }) });
     expect(calls[0]!.headers).toMatchObject({ Authorization: "Bearer cave_secret_credits_key", "Content-Type": "application/json" });
-    expect(calls[0]!.headers["x-caveman-client"]).toMatch(/^caveman-code\//);
+    expect(calls[0]!.headers["x-ferryman-client"]).toMatch(/^ferryman-code\//);
     expect(connect).toMatchObject({ transport: "websocket", url: "wss://gateway.example/v1/code/voice/socket", protocols: ["bearer", "cvt_one-call"], input_rate: 16_000, output_rate: 24_000 });
     // Cloud relays Deepgram's wire as it is: the settings a key's call sends.
     expect(connect.settings).toEqual(deepgramSettings(setup));
@@ -128,7 +128,7 @@ describe("Deepgram", () => {
     expect(local.connect.url).toBe("ws://127.0.0.1:8787/v1/code/voice/socket");
   });
 
-  test("on Caveman credits, Cloud's refusals are said in words a person acts on", async () => {
+  test("on Ferryman credits, Cloud's refusals are said in words a person acts on", async () => {
     const answering = (status: number, error: Record<string, unknown>) =>
       makeDeepgram({ fetch: async () => ({ status, json: async () => ({ error }) }) }).connect({ kind: "credits", key: "cave_k", gateway: "https://gateway.example" }, setup);
     const failure = (status: number, error: Record<string, unknown> = {}) => Effect.runPromise(Effect.flip(answering(status, error)));
@@ -139,15 +139,15 @@ describe("Deepgram", () => {
     expect((await failure(402, { code: "cave_code_credits_exhausted" })).kind).toBe("unavailable");
     expect(await said(401, { code: "cave_invalid_api_key" })).toMatch(/Sign in again/);
     // Cloud's own words otherwise: credits used up, a guardrailed project, a rate limit.
-    expect(await said(402, { code: "cave_code_credits_exhausted", message: "Caveman Code credits are used up until 1 December." })).toBe("Caveman Code credits are used up until 1 December.");
-    expect(await said(500)).toBe("Caveman Cloud answered 500.");
+    expect(await said(402, { code: "cave_code_credits_exhausted", message: "Ferryman Code credits are used up until 1 December." })).toBe("Ferryman Code credits are used up until 1 December.");
+    expect(await said(500)).toBe("Ferryman Cloud answered 500.");
     const away = makeDeepgram({ fetch: async () => Promise.reject(new Error("ENOTFOUND")) }).connect({ kind: "credits", key: "cave_k", gateway: "https://gateway.example" }, setup);
-    expect((await Effect.runPromise(Effect.flip(away))).message).toMatch(/Couldn't reach Caveman Cloud/);
+    expect((await Effect.runPromise(Effect.flip(away))).message).toMatch(/Couldn't reach Ferryman Cloud/);
     const ticketless = makeDeepgram({ fetch: async () => ({ status: 200, json: async () => ({}) }) }).connect({ kind: "credits", key: "cave_k", gateway: "https://gateway.example" }, setup);
     expect((await Effect.runPromise(Effect.flip(ticketless))).message).toMatch(/without a ticket/);
   });
 
-  test("what pays: a key of the person's own first, else Caveman credits, else nothing", async () => {
+  test("what pays: a key of the person's own first, else Ferryman credits, else nothing", async () => {
     const credits = async () => ({ key: "cave_k", gateway: "https://gateway.example" });
     expect(await Effect.runPromise(voicePayment("dg-own", credits)!)).toEqual({ kind: "key", key: "dg-own" });
     expect(await Effect.runPromise(voicePayment(undefined, credits)!)).toEqual({ kind: "credits", key: "cave_k", gateway: "https://gateway.example" });
@@ -156,7 +156,7 @@ describe("Deepgram", () => {
     expect(await Effect.runPromise(Effect.flip(voicePayment(undefined, "unavailable")!))).toMatchObject({ kind: "not_offered", message: CREDITS_NOT_OFFERED });
     expect(await Effect.runPromise(voicePayment("dg-own", "unavailable")!)).toEqual({ kind: "key", key: "dg-own" });
     // A Cloud computer Cloud gave no credits key right now.
-    expect((await Effect.runPromise(Effect.flip(voicePayment(undefined, async () => undefined)!))).message).toMatch(/no Caveman credits key right now/);
+    expect((await Effect.runPromise(Effect.flip(voicePayment(undefined, async () => undefined)!))).message).toMatch(/no Ferryman credits key right now/);
   });
 
   test("a refused key is told apart from Deepgram being away", async () => {
@@ -170,7 +170,7 @@ describe("Deepgram", () => {
   });
 });
 
-describe("calls on Caveman credits", () => {
+describe("calls on Ferryman credits", () => {
   const credits = { kind: "credits", key: "cave_live_credits_0123456789", gateway: "https://gateway.test/", session: "ws-chief" } as const;
   const answer = (status: number, body: unknown) => ({ status, json: async () => body, text: async () => JSON.stringify(body) });
 
@@ -186,8 +186,8 @@ describe("calls on Caveman credits", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.url).toBe("https://gateway.test/v1/code/voice");
     // The minutes are the chat's: Cloud bills them to it.
-    expect(calls[0]!.headers).toMatchObject({ Authorization: "Bearer cave_live_credits_0123456789", "x-caveman-session": "ws-chief" });
-    expect(calls[0]!.headers["x-caveman-client"]).toMatch(/^caveman-code\//);
+    expect(calls[0]!.headers).toMatchObject({ Authorization: "Bearer cave_live_credits_0123456789", "x-ferryman-session": "ws-chief" });
+    expect(calls[0]!.headers["x-ferryman-client"]).toMatch(/^ferryman-code\//);
     expect(JSON.parse(calls[0]!.body)).toEqual({ kind: "agent" });
     expect(connect).toMatchObject({ transport: "websocket", url: "wss://gateway.test/v1/code/voice/socket", protocols: ["bearer", "cvt_one-time"], input_rate: 16_000, output_rate: 24_000 });
     // The same settings as on a key: Cloud checks them on the way through.
@@ -220,8 +220,8 @@ describe("what the voice says", () => {
   });
 
   test("they sound like a person: an acknowledgement, contractions, a title and a repo said in plain words", () => {
-    // 2026-10-20, as said on a call: "Started a chat on chief context management + UI, in caveman-code." and
-    // "A chat's on rethink the memory UI now, in caveman-code." Read like a log; the repo id was read out.
+    // 2026-10-20, as said on a call: "Started a chat on chief context management + UI, in ferryman-code." and
+    // "A chat's on rethink the memory UI now, in ferryman-code." Read like a log; the repo id was read out.
     const repo = { chat: () => undefined, project: (id: string) => (id === "p1" ? projectSaid("github.com/caveman-ai/caveman-code") : undefined) };
     const lines = [
       resultLine({ name: "chat_start", input: { title: "chief context management + UI", project_ids: ["p1"] }, result: { state: "started", chats: [{ workspace_id: "ws-a1b2c3d4", project_id: "p1" }] }, failed: false }, repo),
@@ -232,7 +232,7 @@ describe("what the voice says", () => {
       resultLine({ name: "chat_send", input: { workspace_id: "ws-x" }, result: {}, failed: false }, repo),
     ].map((l) => l ?? "");
     expect(lines[0]).toMatch(/chief context management and UI/i);
-    expect(lines[0]).toMatch(/caveman code app/);
+    expect(lines[0]).toMatch(/ferryman code app/);
     expect(lines[1]).toMatch(/rethink the memory ui/i);
     expect(lines[2]).toMatch(/your okay|once you say so/);
     expect(lines[3]).toMatch(/room|slot/);
@@ -241,13 +241,13 @@ describe("what the voice says", () => {
       expect(line).toMatch(/^[A-Z]/);
       expect(line).toMatch(/'/); // a contraction
       // Nothing raw: no ids, no dashed or underscored names, no "+", no path.
-      expect(line).not.toMatch(/\b(?:ci|ws|vc|item)-[0-9a-f]+|caveman-code|\w[-_]\w|\+|\//);
+      expect(line).not.toMatch(/\b(?:ci|ws|vc|item)-[0-9a-f]+|ferryman-code|\w[-_]\w|\+|\//);
     }
     // The same title never says the same line twice in a row, and a different title can say it another way.
     expect(new Set([lines[0], lines[1]]).size).toBe(2);
     expect(said("rethink-the-memory-ui")).toBe("rethink the memory ui");
     expect(said("Chief UI: context + memory.")).toBe("chief UI: context and memory");
-    expect(projectSaid("caveman_code.app")).toBe("caveman code app");
+    expect(projectSaid("caveman_code.app")).toBe("ferryman code app");
     expect(WORKING_LINES).toContain(workingLine("turn-1"));
   });
 

@@ -202,9 +202,9 @@ describe("ModelPicker list height", () => {
   // Home (the default Opus, Auto, the credits Sonnet, Sonnet, GPT-A, GPT-B) is the tallest section: 12 + 6 * 32 = 204px.
   const catalog = (codex = ["gpt-a", "gpt-b", "gpt-c"]): PickerEngine[] => [
     {
-      id: "caveman",
-      label: "Caveman",
-      models: [m("auto", "Auto"), m("caveman/anthropic/claude-sonnet", "Claude Sonnet (credits)")],
+      id: "ferryman",
+      label: "Ferryman",
+      models: [m("auto", "Auto"), m("ferryman/anthropic/claude-sonnet", "Claude Sonnet (credits)")],
     },
     {
       id: "claude",
@@ -273,7 +273,7 @@ describe("ModelPicker with an engine whose models cannot be picked yet", () => {
     action: { label: "Connect Claude", run: connect },
   };
   const catalog = (models = [m("opus", "Opus")]): PickerEngine[] => [
-    { id: "caveman", label: "Caveman", models: [m("auto", "Auto")] },
+    { id: "ferryman", label: "Ferryman", models: [m("auto", "Auto")] },
     { id: "claude", label: "Claude Agent", models, locked: lock },
   ];
   const row = (pass: Pass, model: string) =>
@@ -295,7 +295,7 @@ describe("ModelPicker with an engine whose models cannot be picked yet", () => {
     let open: boolean | undefined;
     composer({
       catalog: () => catalog(),
-      value: { engine: "caveman", model: "auto" },
+      value: { engine: "ferryman", model: "auto" },
       onChange: picked,
       onOpenChange: closed,
       steps: [
@@ -324,7 +324,7 @@ describe("ModelPicker with an engine whose models cannot be picked yet", () => {
       value: null,
       onChange: picked,
       steps: [
-        (pass) => tapTile(pass, "caveman"),
+        (pass) => tapTile(pass, "ferryman"),
         (pass) => {
           lockShown = action(pass) !== undefined;
           row(pass, "auto").onPick();
@@ -332,14 +332,14 @@ describe("ModelPicker with an engine whose models cannot be picked yet", () => {
       ],
     });
     expect(lockShown).toBe(false);
-    expect(picked).toHaveBeenCalledWith({ engine: "caveman", model: "auto" });
+    expect(picked).toHaveBeenCalledWith({ engine: "ferryman", model: "auto" });
   });
 
   it("with no model to list, the words stand alone over the button", () => {
     let title: unknown;
     composer({
       catalog: () => catalog([]),
-      value: { engine: "caveman", model: "auto" },
+      value: { engine: "ferryman", model: "auto" },
       steps: [
         (pass) => tapTile(pass, "claude"),
         (pass) => {

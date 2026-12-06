@@ -1,4 +1,4 @@
-// Caveman Cloud on the Automations pages: what the runtime's Cloud methods answer (CONTRACT §9, served once the
+// Ferryman Cloud on the Automations pages: what the runtime's Cloud methods answer (CONTRACT §9, served once the
 // runtime is signed in to Cloud) and what the pages say about it. Where an automation runs, what deploying it did,
 // Cloud's runs beside This Mac's, a run's approval gate, an agent's published version and the console's pages.
 // Plain functions over the automations v2 wire shapes (automation.apply, cloud_list, cloud_runs, cloud_answer,
@@ -97,7 +97,7 @@ export function deployView(cloud: Applied | CloudAutomation | undefined, now: nu
     return {
       kind: "pending",
       title: "Waiting for approval",
-      detail: `${rev}. It can do more than the version Cloud runs now, so its owner approves it in Caveman Platform first. Until then Cloud keeps the last approved version.`,
+      detail: `${rev}. It can do more than the version Cloud runs now, so its owner approves it in Ferryman Platform first. Until then Cloud keeps the last approved version.`,
       changes,
     };
   }
@@ -161,7 +161,7 @@ export function deployedWords(list: ReadonlyArray<Applied>): string {
   const pending = list.filter((x) => x.state === "pending_approval");
   const names = (xs: ReadonlyArray<Applied>) => xs.map((x) => x.name).join(", ");
   if (pending.length === 0) return list.length === 1 ? `Deployed ${list[0]!.name} to Cloud.` : `Deployed ${list.length} automations to Cloud: ${names(list)}.`;
-  if (pending.length === list.length) return `${names(pending)} ${pending.length === 1 ? "waits" : "wait"} for approval in Caveman Platform.`;
+  if (pending.length === list.length) return `${names(pending)} ${pending.length === 1 ? "waits" : "wait"} for approval in Ferryman Platform.`;
   return `Deployed ${names(list.filter((x) => x.state !== "pending_approval"))}. ${names(pending)} ${pending.length === 1 ? "waits" : "wait"} for approval.`;
 }
 
@@ -360,8 +360,8 @@ export function agentView(localSha: string | null | undefined, published: Publis
   return { label: `${v}, changed here`, tone: "changed", action: `Publish v${published.latest_version + 1}` };
 }
 
-/** The repo's own agent files (`.caveman/agents/*.md`), not a plugin's, a built-in or `.claude/agents`. */
-export const isAgentFile = (t: { source: string; path?: string | undefined }) => t.source === "project" && /^\.caveman\/agents\/[^/]+\.md$/.test(t.path ?? "");
+/** The repo's own agent files (`.ferryman/agents/*.md`), not a plugin's, a built-in or `.claude/agents`. */
+export const isAgentFile = (t: { source: string; path?: string | undefined }) => t.source === "project" && /^\.ferryman\/agents\/[^/]+\.md$/.test(t.path ?? "");
 
 /** Hex sha256 of a file's text, as Cloud stores `file_sha256`. */
 export async function sha256(text: string): Promise<string> {
@@ -371,7 +371,7 @@ export async function sha256(text: string): Promise<string> {
 
 // ------------------------------------------------------------ the console
 
-/** Pages of Caveman Cloud's console these pages link to, on the signed-in Cloud. */
+/** Pages of Ferryman Cloud's console these pages link to, on the signed-in Cloud. */
 export const CONSOLE = {
   session: (id: string) => `/code-sessions/${encodeURIComponent(id)}`,
   agents: "/code-agents",

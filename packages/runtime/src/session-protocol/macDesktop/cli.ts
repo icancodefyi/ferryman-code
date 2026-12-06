@@ -3,7 +3,7 @@
 // a pinned copy and its macOS helper in `bin/` beside the runtime (scripts/agentDesktopBinary.ts); AGENT_DESKTOP_BIN
 // names another (development), else one on PATH. Each call is one process that prints one JSON envelope. It runs with
 // its own state root under the runtime's state directory and none of the runtime's environment (keys, tokens), and
-// macOS grants it what it grants the app that started the runtime: Caveman Code.
+// macOS grants it what it grants the app that started the runtime: Ferryman Code.
 import { execFile, spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";

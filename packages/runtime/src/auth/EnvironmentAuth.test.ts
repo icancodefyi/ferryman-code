@@ -204,7 +204,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("EnvironmentAuth.
       expect(exchanged.scope).toBe("orchestration:read");
       expect(exchanged.token_type).toBe("Bearer");
       // A proof-bound token (T3 issued them to DPoP clients) is refused, never
-      // accepted as a bearer: Caveman Code does not verify DPoP proofs.
+      // accepted as a bearer: Ferryman Code does not verify DPoP proofs.
       const proofBound = yield* sessions.issue({
         subject: "proof-bound-client",
         method: "dpop-access-token",
@@ -491,7 +491,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("EnvironmentAuth.
       const paired = yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
         pairing.credential,
         undefined,
-        { ...requestMetadata, label: "Caveman Code Desktop" },
+        { ...requestMetadata, label: "Ferryman Code Desktop" },
       );
       const first = yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
         "desktop-bootstrap-token",
@@ -669,7 +669,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("EnvironmentAuth.
         origin: "https://box.tail1234.ts.net",
         "x-forwarded-host": "box.tail1234.ts.net",
       });
-      yield* upgrade({ origin: "caveman-code://app" });
+      yield* upgrade({ origin: "ferryman-code://app" });
       yield* upgrade({ origin: "http://localhost:5733" });
       yield* upgrade({});
 

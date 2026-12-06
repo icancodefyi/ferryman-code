@@ -21,7 +21,7 @@ export type Scope = "me" | "project";
 
 export const SCOPE_WORD: Record<Scope, string> = { me: "Me", project: "Project" };
 export const SCOPE_HINT: Record<Scope, string> = {
-  me: "Only you. Saved in .caveman/local, live as soon as you save.",
+  me: "Only you. Saved in .ferryman/local, live as soon as you save.",
   project: "Everyone on the repo. Its triggers start once the file is on the default branch.",
 };
 
@@ -29,7 +29,7 @@ export const SCOPE_HINT: Record<Scope, string> = {
 
 /**
  * A file automation's address, from its id `file:<project_id>:<scope>:<name>`; null for one saved in the app.
- * A project id may hold colons (`caveman-repo:<hash>`); a name never does. Same rule as the runtime's (triggers.ts).
+ * A project id may hold colons (`ferryman-repo:<hash>`); a name never does. Same rule as the runtime's (triggers.ts).
  */
 export function fileRef(id: string): { project_id: string; scope: Scope; name: string } | null {
   const m = /^file:(.+):(me|project):([a-z][a-z0-9_-]{0,39})$/.exec(id);
@@ -45,14 +45,14 @@ export const checkoutOf = (a: Automation): string => fileRef(a.id)?.project_id ?
 export function draftWhy(a: Automation): string {
   const branch = a.worktree?.branch ?? "";
   return a.scope === "me"
-    ? `Only in the ${branch} worktree's .caveman/local. Run it by hand there; to keep it, save it as a Me automation in this project.`
+    ? `Only in the ${branch} worktree's .ferryman/local. Run it by hand there; to keep it, save it as a Me automation in this project.`
     : `Only in the ${branch} worktree so far. Run it by hand now; it turns on once it merges to ${defaultBranch(a)}.`;
 }
 /** Only in another worktree so far: it runs by hand, and turns on once it merges. */
 export const isDraft = (a: Automation): boolean => a.worktree !== undefined;
 
 export const isLegacy = (a: Automation) => a.source === "app";
-/** An app-saved automation that a file can carry. Webhook files are not served in Relay yet. */
+/** An app-saved automation that a file can carry. Webhook files are not served in Ferryman yet. */
 export const legacyCanBeFile = (a: Automation) => isLegacy(a) && a.trigger.type !== "webhook" && !onCloudSchedule(a);
 /** A schedule an agent set to run on a Cloud computer of its own (the runtime's cloud schedules). */
 export const onCloudSchedule = (a: Automation) => isLegacy(a) && (a as { host?: unknown }).host === "cloud";
@@ -184,7 +184,7 @@ function triggerWords(trigger: Automation["trigger"], localZone: string): string
     case "webhook":
       return [trigger.signed ? "Webhook, signed" : "Webhook"];
     case "github_mention":
-      return [`@caveman in ${trigger.repo}`];
+      return [`@ferryman in ${trigger.repo}`];
   }
 }
 
@@ -465,7 +465,7 @@ export function inputsWord(trigger: object): string | null {
 /** A subject and its title on one line: "#1841 · Fix the off-by-one". */
 export const subjectLine = (v: SubjectView) => (v.title ? `${v.label} · ${v.title}` : v.label);
 
-/** One-step runs of an agent (`caveman-runtime agent run`) belong to an `agent-<name>` automation that has no file. */
+/** One-step runs of an agent (`ferryman-runtime agent run`) belong to an `agent-<name>` automation that has no file. */
 export const isAgentRun = (automation: string) => automation.startsWith("agent-");
 export const agentOfRun = (automation: string) => automation.slice("agent-".length);
 
@@ -629,7 +629,7 @@ export function modelView(row: { value: string; detail?: string | undefined } | 
   if (last) return { cls: last[2]!, model: short(last[1]!) };
   const unset = /^(fast|base|frontier)(?: \((.+)\))?$/.exec(row.value);
   if (unset) return { cls: unset[1]!, model: unset[2] ? "set when it runs" : "not set here", ...((row.detail ?? unset[2]) ? { detail: (row.detail ?? unset[2])! } : {}) };
-  if (row.value === "auto") return { cls: "auto", model: "Caveman Auto" };
+  if (row.value === "auto") return { cls: "auto", model: "Ferryman Auto" };
   return { model: row.value.includes("/") ? shortModel(undefined, row.value) || row.value : row.value };
 }
 
@@ -663,7 +663,7 @@ export function stepCards(e: AutomationExplanation): StepCard[] {
         agent?.value === "inline prompt"
           ? { name: "Inline prompt", ...(agent.detail ? { prompt: agent.detail.replace(/^"|"$/g, "") } : {}) }
           : { name: agent?.value ?? "?", ...(agent?.source ? { from: agent.source } : {}) },
-      engine: row("engine")?.value ?? "caveman",
+      engine: row("engine")?.value ?? "ferryman",
       model: modelView(row("model")),
       ...(escalate ? { escalate: { ...modelView(escalate), when: /Attempts [\d-]+/.exec(escalate.detail ?? "")?.[0] ?? escalate.detail ?? "" } } : {}),
       ...(effort && effort !== "engine default" ? { effort } : {}),
@@ -758,8 +758,8 @@ export function agentsUsed(e: AutomationExplanation): Array<{ name: string; from
 
 export const SCHEMA_LINE = "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json";
 export const NAME = /^[a-z][a-z0-9-]{0,39}$/;
-export const agentPath = (name: string) => `.caveman/agents/${name}.md`;
-export const automationPath = (scope: Scope, name: string) => `${scope === "me" ? ".caveman/local/automations" : ".caveman/automations"}/${name}.yaml`;
+export const agentPath = (name: string) => `.ferryman/agents/${name}.md`;
+export const automationPath = (scope: Scope, name: string) => `${scope === "me" ? ".ferryman/local/automations" : ".ferryman/automations"}/${name}.yaml`;
 
 /** An automation file keeps its schema line at the top, so editors check it as it is typed. */
 export function withSchemaLine(path: string, text: string): string {

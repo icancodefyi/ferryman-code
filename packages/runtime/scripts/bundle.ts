@@ -9,12 +9,12 @@
 //   toolsShellEnv.sh     what Claude Agent's shell sources there before each command (the tools PATH)
 //   grill-plugin/        grill mode's skill (src/grill/grill.ts)
 //   automations-plugin/  the automations skill (src/automations/skill.ts)
-//   catalog/             the Caveman plugin catalog, marketplace `caveman` (src/plugins/marketplaces.ts catalogDir)
+//   catalog/             the Ferryman plugin catalog, marketplace `ferryman` (src/plugins/marketplaces.ts catalogDir)
 //   model/               the task classifier's ask model, ask_r4 (src/askModel/model.ts)
 //   node_modules/        only the packages Node must load from disk (natives and their closure)
 //   manifest.json        what dist needs at run time, and the build's version, for the desktop app and the computer image
 //   client/              the web client (apps/web/dist), served at / so a runtime started
-//                        without the desktop (`caveman code`) can hand out a browser link
+//                        without the desktop (`ferryman code`) can hand out a browser link
 //   THIRD_PARTY_LICENSES.txt  the license of every npm package inlined into the chunks
 //   THIRD_PARTY_NOTICES.md    the MIT notices of ported code (the repo root's)
 // dist runs without the monorepo: copy it anywhere and run `node bin.mjs`.
@@ -65,7 +65,7 @@ export const RUNTIME_EXTERNAL_PREFIXES = [
   // ws's optional accelerators; ws falls back to JS when they are absent.
   "bufferutil",
   "utf-8-validate",
-  // The Caveman engine resolves ./tool-worker.js, ./sandbox-probe-worker.js
+  // The Ferryman engine resolves ./tool-worker.js, ./sandbox-probe-worker.js
   // and ../package.json beside its own files.
   "@caveman-ai/agent",
 ] as const;
@@ -301,13 +301,13 @@ const findInlinedExternals = (source: string): Array<string> => {
 };
 
 /**
- * What the runtime does not load to start (Caveman Cloud the spec addendum 2026-10-24): the Caveman engine's graph
- * (external), about a thousand files a woken Cloud computer used to read before it linked, which provider-caveman's
+ * What the runtime does not load to start (Ferryman Cloud the spec addendum 2026-10-24): the Ferryman engine's graph
+ * (external), about a thousand files a woken Cloud computer used to read before it linked, which provider-ferryman's
  * engine.ts imports on first use (its journal, `/durable`, and `/catalog`, a dozen files, stay in the start); and
  * web_fetch's HTML and PDF parsers (bundled), which only its page reader process runs (src/web/pageText.ts).
  */
 const LOADED_ON_FIRST_USE: ReadonlyArray<string> = [
-  // The Caveman harness (bundled, one file with its own Pi packages): imported at a coding thread's first session.
+  // The Ferryman harness (bundled, one file with its own Pi packages): imported at a coding thread's first session.
   "@caveman-ai/harness",
   "@caveman-ai/agent",
   "@caveman-ai/agent/code",
@@ -405,23 +405,23 @@ export interface RuntimeManifest {
   /** dist/client holds the web client (src/config.ts resolveStaticDir serves it at /). */
   readonly client: boolean;
   /**
-   * What a host may start this runtime with (Caveman Cloud cloud/runner/code/caveman-computer reads this). "link-wait":
-   * on a warm Cloud computer, before its identity is in CAVEMAN_CLOUD_LINK_DIR (CAVEMAN_RUNTIME_LINK_WAIT=1).
-   * "link-bootstrap": it takes that identity itself with the pod's bootstrap file (CAVEMAN_RUNTIME_LINK_BOOTSTRAP).
-   * "self-check": `caveman-runtime self-check` loads the module graph and every staged native and exits (src/selfCheck.ts);
+   * What a host may start this runtime with (Ferryman Cloud cloud/runner/code/ferryman-computer reads this). "link-wait":
+   * on a warm Cloud computer, before its identity is in FERRYMAN_CLOUD_LINK_DIR (FERRYMAN_RUNTIME_LINK_WAIT=1).
+   * "link-bootstrap": it takes that identity itself with the pod's bootstrap file (FERRYMAN_RUNTIME_LINK_BOOTSTRAP).
+   * "self-check": `ferryman-runtime self-check` loads the module graph and every staged native and exits (src/selfCheck.ts);
    * the computer image's release check runs it first.
    */
   readonly features: ReadonlyArray<"link-wait" | "link-bootstrap" | "self-check">;
 }
 
 /**
- * The version a bundle reports: CAVEMAN_APP_VERSION, which the release workflows set (the desktop app's, the npm
+ * The version a bundle reports: FERRYMAN_APP_VERSION, which the release workflows set (the desktop app's, the npm
  * package's, the computer image's); else package.json's, 0.0.0, which readers take as unknown.
  */
 export const bundleVersion = (env: NodeJS.ProcessEnv = process.env): string => {
-  const given = env.CAVEMAN_APP_VERSION?.trim().replace(/^v/, "");
+  const given = env.FERRYMAN_APP_VERSION?.trim().replace(/^v/, "");
   if (!given) return (JSON.parse(fs.readFileSync(path.join(runtimeDir, "package.json"), "utf8")) as { version: string }).version;
-  if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(given)) throw new Error(`CAVEMAN_APP_VERSION ${given} is not a version`);
+  if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(given)) throw new Error(`FERRYMAN_APP_VERSION ${given} is not a version`);
   return given;
 };
 
@@ -444,7 +444,7 @@ export async function bundleRuntime(
     },
     platform: "node",
     // src/runtimeVersion.ts.
-    transform: { define: { __CAVEMAN_RUNTIME_VERSION__: JSON.stringify(version) } },
+    transform: { define: { __FERRYMAN_RUNTIME_VERSION__: JSON.stringify(version) } },
     external: (id, importer) => {
       if (id.startsWith("node:") || id.startsWith(".") || path.isAbsolute(id)) return false;
       if (!isExternalRuntimeDependency(id)) return false;
@@ -485,7 +485,7 @@ export async function bundleRuntime(
   fs.cpSync(path.join(runtimeDir, "src/automations/automations-plugin"), path.join(outDir, "automations-plugin"), { recursive: true });
   // The task classifier's ask model, which src/askModel/model.ts reads beside the chunks on first use.
   fs.cpSync(path.join(runtimeDir, "src/askModel/model"), path.join(outDir, "model"), { recursive: true });
-  // The Caveman catalog ships with every runtime (the desktop app's and a Cloud computer's).
+  // The Ferryman catalog ships with every runtime (the desktop app's and a Cloud computer's).
   fs.cpSync(path.join(runtimeDir, "../../catalog"), path.join(outDir, "catalog"), { recursive: true });
   fs.chmodSync(path.join(outDir, "bin.mjs"), 0o755);
   const client = fs.existsSync(path.join(clientDir, "index.html"));
@@ -524,7 +524,7 @@ export async function bundleRuntime(
   // package.json makes dist an ES module scope and a self-contained package.
   fs.writeFileSync(
     path.join(outDir, "package.json"),
-    `${JSON.stringify({ name: "@ferryman/runtime-dist", private: true, type: "module", bin: { "caveman-runtime": "bin.mjs" } }, null, 2)}\n`,
+    `${JSON.stringify({ name: "@ferryman/runtime-dist", private: true, type: "module", bin: { "ferryman-runtime": "bin.mjs" } }, null, 2)}\n`,
   );
   return manifest;
 }

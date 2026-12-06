@@ -4,11 +4,11 @@
 // the list with the version and What's new, which the desktop keeps in General's app card.
 //
 // A board that is the person's own lists only what is real there: Account, Appearance, Models & keys, Computers and
-// About. General, Notifications, Chiefs and Caveman MCP are the scripted world's until the phone can send what they
+// About. General, Notifications, Chiefs and Ferryman MCP are the scripted world's until the phone can send what they
 // set to a computer (`scriptedOnly`): a control that changes nothing is not shown.
 import type { PixelIconName } from "@ferryman/ui/icons/names";
 
-export type SectionId = "account" | "general" | "notifications" | "appearance" | "chief" | "models" | "caveman-mcp" | "computers" | "about";
+export type SectionId = "account" | "general" | "notifications" | "appearance" | "chief" | "models" | "ferryman-mcp" | "computers" | "about";
 
 export interface SettingsSection {
   readonly id: SectionId;
@@ -25,13 +25,13 @@ export interface SettingsSection {
 export const SETTINGS_GROUPS: readonly { label: string | null; sections: readonly SettingsSection[] }[] = [
   {
     label: "You",
-    sections: [{ id: "account", label: "Account", icon: "account", description: "Your Caveman account and plan.", keywords: "sign in sign out email plan used resets limit week month" }],
+    sections: [{ id: "account", label: "Account", icon: "account", description: "Your Ferryman account and plan.", keywords: "sign in sign out email plan used resets limit week month" }],
   },
   {
     label: "App",
     sections: [
-      { id: "general", label: "General", icon: "settings", description: "How Caveman Code behaves on your computer.", keywords: "permissions model new chats inbox done archive git co-author", scriptedOnly: true },
-      { id: "notifications", label: "Notifications", icon: "inbox", description: "What reaches you while Caveman Code is in the background.", keywords: "alerts push live activity lock screen island", scriptedOnly: true },
+      { id: "general", label: "General", icon: "settings", description: "How Ferryman Code behaves on your computer.", keywords: "permissions model new chats inbox done archive git co-author", scriptedOnly: true },
+      { id: "notifications", label: "Notifications", icon: "inbox", description: "What reaches you while Ferryman Code is in the background.", keywords: "alerts push live activity lock screen island", scriptedOnly: true },
       { id: "appearance", label: "Appearance", icon: "customize", description: "Home's briefing, theme and your companion.", keywords: "theme dark light gallery companion skin tone mascot home briefing while you were away minimal tags" },
     ],
   },
@@ -47,8 +47,8 @@ export const SETTINGS_GROUPS: readonly { label: string | null; sections: readonl
         keywords: "agents plans keys chatgpt copilot supergrok claude agent codex cursor api key sign in new chats start on engines subscriptions accounts",
       },
       {
-        id: "caveman-mcp",
-        label: "Caveman MCP",
+        id: "ferryman-mcp",
+        label: "Ferryman MCP",
         icon: "tool-mcp",
         description: "Let any agent on your Mac start chats here, follow them and answer their questions.",
         keywords: "outside agents mcp install connect grok codex cursor vs code disconnect",

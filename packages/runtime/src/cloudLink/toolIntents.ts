@@ -37,10 +37,10 @@ const TITLE_MAX = 300;
 export const intentTitle = (title: string) => title.replace(/\s+/g, " ").trim().slice(0, TITLE_MAX);
 
 /**
- * The switch a test turns off to show the findings (NothingLost.tla's WriteAhead = FALSE): with CAVEMAN_TOOL_GATE=off
+ * The switch a test turns off to show the findings (NothingLost.tla's WriteAhead = FALSE): with FERRYMAN_TOOL_GATE=off
  * the gate answers nothing, so no intent is written ahead and no tool is held, as before it. Read when the runtime starts.
  */
-export const toolGateOn = (env: NodeJS.ProcessEnv = process.env) => env.CAVEMAN_TOOL_GATE !== "off";
+export const toolGateOn = (env: NodeJS.ProcessEnv = process.env) => env.FERRYMAN_TOOL_GATE !== "off";
 
 /**
  * The intents after `event` reached the journal: a tool.done closes its step's; a turn that ended by itself closes all

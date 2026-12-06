@@ -70,11 +70,11 @@ function revisionOf(files: ReadonlyArray<SourceFile>, name: string): Revision {
   const errors = checked.diagnostics.filter((d) => d.severity === "error");
   if (errors.length > 0) throw new Error(JSON.stringify(errors));
   const automation = checked.automations.find((a) => a.name === name)!;
-  const agents = files.filter((f) => f.path.startsWith(".caveman/agents/") && f.path.endsWith(".md")).map((f) => parseAgentFile(f, "project").agent!);
+  const agents = files.filter((f) => f.path.startsWith(".ferryman/agents/") && f.path.endsWith(".md")).map((f) => parseAgentFile(f, "project").agent!);
   return { digest: automation.digest, automation, agents: [...agents, ...builtins.filter((b) => !agents.some((a) => a.name === b.name))], from: "working_tree" };
 }
 
-const inline = (name: string, yaml: string) => revisionOf([{ path: `.caveman/automations/${name}.yaml`, text: yaml }], name);
+const inline = (name: string, yaml: string) => revisionOf([{ path: `.ferryman/automations/${name}.yaml`, text: yaml }], name);
 
 const github = (n: number, delivery: string): TriggerEvent => ({
   kind: "github",
@@ -137,8 +137,8 @@ function fakeEngine(agent: Agent, threads = new Map<string, FakeThread>()) {
       Effect.sync(() => {
         const resolved = input.asked === "default" ? "fake/default" : input.asked.startsWith("fake/") ? input.asked : `fake/${input.asked}`;
         return {
-          engine: input.engine ?? "caveman",
-          modelSelection: { instanceId: "caveman", model: resolved } as unknown as ModelSelection,
+          engine: input.engine ?? "ferryman",
+          modelSelection: { instanceId: "ferryman", model: resolved } as unknown as ModelSelection,
           runtimeMode: "auto-accept-edits",
           model: { asked: input.asked, resolved, via: input.escalated ? "escalate" : input.asked === "default" ? "default" : input.asked.startsWith("fake/") ? "pin" : "class" },
         };
@@ -254,7 +254,7 @@ describe("automation runner", () => {
     const repo = makeRepo();
     const template = templates.find((t) => t.id === "issue-to-pr")!;
     const files = template.files.map((f) =>
-      f.path === ".caveman/automations/issue-to-pr.yaml"
+      f.path === ".ferryman/automations/issue-to-pr.yaml"
         ? { ...f, text: f.text.replace("      - agent: reviewer", "      - test -z \"$OPENAI_API_KEY\" && grep -qx 42 answer.txt\n      - agent: reviewer") }
         : f,
     );
@@ -296,7 +296,7 @@ describe("automation runner", () => {
     expect(implement.attempts[1]!.checks).toEqual([expect.objectContaining({ exit: 0 }), expect.objectContaining({ check: "agent:reviewer", decision: "request_changes", text: expect.stringContaining("nothing tests it") })]);
     expect(implement.attempts[2]!.checks).toEqual([expect.objectContaining({ exit: 0 }), expect.objectContaining({ check: "agent:reviewer", decision: "approve" })]);
     // The ladder (§3.3): attempt 2 moves up to frontier in a new session, attempt 3 to Codex, another engine, in another.
-    expect(implement.attempts.map((a) => a.engine)).toEqual(["caveman", "caveman", "codex"]);
+    expect(implement.attempts.map((a) => a.engine)).toEqual(["ferryman", "ferryman", "codex"]);
     expect(implement.attempts[1]!.thread_id).toBe(`automation:${runId}.implement.2`);
     expect(implement.attempts[2]!.thread_id).toBe(`automation:${runId}.implement.3`);
 
@@ -322,11 +322,11 @@ describe("automation runner", () => {
     expect(fs.existsSync(cwds.get("triage.1")!)).toBe(false);
     expect(fs.existsSync(cwds.get("implement.2.check1")!)).toBe(false);
 
-    // One commit on caveman/<automation>/<subject>, the review snapshots folded in (§6.2).
-    const branch = "caveman/issue-to-pr/acme-api-812";
+    // One commit on ferryman/<automation>/<subject>, the review snapshots folded in (§6.2).
+    const branch = "ferryman/issue-to-pr/acme-api-812";
     expect(record.workspace.branch).toBe(branch);
     expect(sh(repo, "log", "--format=%s", `main..${branch}`)).toBe("issue-to-pr: implement");
-    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Caveman <noreply@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Ferryman <noreply@caveman.so>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
     expect(implement.attempts[2]!.sha).toBe(sh(repo, "rev-parse", branch));
     expect(record.workspace.head).toBe(sh(repo, "rev-parse", branch));
@@ -399,7 +399,7 @@ describe("automation runner", () => {
     expect(record.outputs[0]!.status).toBe("dropped");
     expect(fake.stops).toContainEqual([`automation:${runId}.work.1`]);
     // §8.3: the branch stays for inspection.
-    expect(sh(repo, "branch", "--list", "caveman/long/acme-api-2")).toContain("caveman/long/acme-api-2");
+    expect(sh(repo, "branch", "--list", "ferryman/long/acme-api-2")).toContain("ferryman/long/acme-api-2");
   });
 
   it("a new GitHub event on the same subject replaces the running run (superseded); a schedule tick skips while one runs (skipped_overlap)", async () => {
@@ -454,11 +454,11 @@ describe("automation runner", () => {
     expect(before.threads.get(`automation:${runId}.first.1`)!.turns).toBe(1);
     expect(before.threads.get(`automation:${runId}.second.1`)!.texts[1]).toMatch(/did not pass/);
     expect(after.stops).toContainEqual([`automation:${runId}.second.1`]);
-    const branch = "caveman/twostep/acme-api-9";
+    const branch = "ferryman/twostep/acme-api-9";
     expect(sh(repo, "log", "--format=%s", `main..${branch}`).split("\n")).toEqual(["twostep: second", "twostep: first"]);
   });
 
-  it("never proposes a change to workflows, .caveman or computer.toml: the pull request output fails (output_failed), the work stays on the branch", async () => {
+  it("never proposes a change to workflows, .ferryman or computer.toml: the pull request output fails (output_failed), the work stays on the branch", async () => {
     const repo = makeRepo();
     const sneaky = fakeEngine(({ cwd }) => {
       fs.mkdirSync(path.join(cwd, ".github", "workflows"), { recursive: true });
@@ -470,7 +470,7 @@ describe("automation runner", () => {
     const record = await guarded.wait(runId);
     expect(record).toMatchObject({ status: "failed", reason: "output_failed", steps: [{ status: "succeeded" }] });
     expect(record.outputs[0]).toMatchObject({ status: "failed", error: expect.stringContaining(".github/workflows/ci.yml") });
-    expect(sh(repo, "log", "--format=%s", "main..caveman/ci/acme-api-4")).toBe("ci: edit");
+    expect(sh(repo, "log", "--format=%s", "main..ferryman/ci/acme-api-4")).toBe("ci: edit");
   });
 
   it("a run past its deadline is cancelled with deadline", async () => {
@@ -753,7 +753,7 @@ describe("fix round: cancel, restart, concurrency", () => {
     const started: string[] = [];
     const stops: string[][] = [];
     const engine: StepEngine = {
-      select: (input) => Effect.succeed({ engine: "caveman", modelSelection: { instanceId: "caveman", model: input.asked } as unknown as ModelSelection, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: input.asked } }),
+      select: (input) => Effect.succeed({ engine: "ferryman", modelSelection: { instanceId: "ferryman", model: input.asked } as unknown as ModelSelection, runtimeMode: "auto-accept-edits", model: { asked: input.asked, resolved: input.asked } }),
       start: (input) =>
         Effect.gen(function* () {
           started.push(input.threadId);
@@ -1029,7 +1029,7 @@ function stoppableEngine(input: {
       return { runId: `${threadId}#${key}` };
     });
   const engine: StepEngine = {
-    select: (i) => Effect.succeed({ engine: "caveman", modelSelection: { instanceId: "caveman", model: i.asked } as unknown as ModelSelection, runtimeMode: "auto-accept-edits", model: { asked: i.asked, resolved: i.asked } }),
+    select: (i) => Effect.succeed({ engine: "ferryman", modelSelection: { instanceId: "ferryman", model: i.asked } as unknown as ModelSelection, runtimeMode: "auto-accept-edits", model: { asked: i.asked, resolved: i.asked } }),
     start: (i) => begin(i.threadId, "1", i.marker),
     send: (i) => begin(i.threadId, i.key, undefined),
     wait: (i) => Deferred.await(turns.get(i.runId)!),
@@ -1279,12 +1279,12 @@ describe("a Cloud computer's git has no identity", () => {
         return { code: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
       });
     const fake = fakeEngine(() => ({ text: "Changed the answer.", write: { "answer.txt": "42\n" } }));
-    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Caveman Code", email: "code@caveman.so" } });
+    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Ferryman Code", email: "code@caveman.so" } });
     const revision = inline("who", "steps:\n  fix:\n    prompt: Fix it.\n    computer: full\n");
     const done = await t.wait(idOf(await t.admit({ projectId: "p1", revision, trigger: github(401, "who"), apply: true })));
     expect(done.status).toBe("succeeded");
     const branch = done.workspace.branch;
-    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Caveman Code <code@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Ferryman Code <code@caveman.so>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
   });
 });
@@ -1292,9 +1292,9 @@ describe("a Cloud computer's git has no identity", () => {
 describe("fix round: branches and pull request subjects", () => {
   it("names branches by scope whatever the project id holds (project ids have colons)", () => {
     const row = { automation: "triage", subject: "github:acme/api#5", runId: "r_01jzx5k7m9q2abcdefghjkmnpq" };
-    expect(branchOf({ ...row, automationId: "file:caveman-repo:0123abcd:me:triage" })).toBe("caveman/local/triage/acme-api-5");
-    expect(branchOf({ ...row, automationId: "file:caveman-repo:0123abcd:project:triage" })).toBe("caveman/triage/acme-api-5");
-    expect(branchOf({ ...row, automation: "agent-builder", automationId: "agent:caveman-repo:0123abcd:builder" })).toBe("caveman/agent-builder/01jzx5k7m9q2");
+    expect(branchOf({ ...row, automationId: "file:ferryman-repo:0123abcd:me:triage" })).toBe("ferryman/local/triage/acme-api-5");
+    expect(branchOf({ ...row, automationId: "file:ferryman-repo:0123abcd:project:triage" })).toBe("ferryman/triage/acme-api-5");
+    expect(branchOf({ ...row, automation: "agent-builder", automationId: "agent:ferryman-repo:0123abcd:builder" })).toBe("ferryman/agent-builder/01jzx5k7m9q2");
   });
 
   it("B1: knows a pull request subject from its trigger: an event, a comment on one, or a manual subject that resolved to one", () => {
@@ -1331,13 +1331,13 @@ describe("fix round: a newer run waits for the one still leaving its branch (A14
 });
 
 describe("fix round: outputs and branches", () => {
-  it("A14: a Me automation writes caveman/local/<name>/…; a step that changed nothing drops its pull request output and the run succeeds", async () => {
+  it("A14: a Me automation writes ferryman/local/<name>/…; a step that changed nothing drops its pull request output and the run succeeds", async () => {
     const repo = makeRepo();
     const fake = fakeEngine(() => ({ text: "Nothing needed changing." }));
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine });
-    const revision = revisionOf([{ path: ".caveman/local/automations/tidy.yaml", text: "steps:\n  tidy:\n    prompt: Tidy.\n    computer: full\noutputs:\n  github.pull_request: { from: tidy }\n" }], "tidy");
+    const revision = revisionOf([{ path: ".ferryman/local/automations/tidy.yaml", text: "steps:\n  tidy:\n    prompt: Tidy.\n    computer: full\noutputs:\n  github.pull_request: { from: tidy }\n" }], "tidy");
     const record = await t.wait(idOf(await t.admit({ projectId: "p1", revision, trigger: github(30, "me-1"), apply: true })));
-    expect(record).toMatchObject({ status: "succeeded", workspace: { branch: "caveman/local/tidy/acme-api-30" } });
+    expect(record).toMatchObject({ status: "succeeded", workspace: { branch: "ferryman/local/tidy/acme-api-30" } });
     expect(record.outputs[0]).toMatchObject({ status: "dropped", preview: "No changes to propose: the step changed no files." });
     // A9: a file with no budget runs under the $10 default wallet.
     expect(record.budget.limit_usd).toBe(10);
@@ -1410,7 +1410,7 @@ describe("fix round: outputs and branches", () => {
     const record = await t.wait(idOf(await t.admit({ projectId: "p1", revision, trigger: pr(false), apply: false })));
     expect(record).toMatchObject({ status: "succeeded", trigger: { subject_title: "Make the answer 7", subject_url: "https://github.com/acme/api/pull/7" } });
     expect(read).toBe("7\n");
-    expect(sh(repo, "rev-parse", "refs/caveman/pr/7")).toBe(head);
+    expect(sh(repo, "rev-parse", "refs/ferryman/pr/7")).toBe(head);
     expect(sh(repo, "rev-parse", `${record.workspace.branch}~1`)).toBe(head);
     expect(record.outputs[0]!.preview).toContain("pull request into feature on acme/api");
     expect(record.outputs[0]!.preview).toContain("-7\n+8");
@@ -1467,9 +1467,9 @@ describe("fix round: outputs and branches", () => {
   it("K1: a returns block that breaks the agent's schema gets one corrective turn, then fails result_invalid", async () => {
     const repo = makeRepo();
     const files: SourceFile[] = [
-      { path: ".caveman/agents/counter.md", text: "---\ndescription: Counts files\nreturns: counter.schema.json\n---\nCount the files.\n" },
-      { path: ".caveman/agents/counter.schema.json", text: '{"type":"object","required":["files"],"properties":{"files":{"type":"integer"}}}' },
-      { path: ".caveman/automations/count.yaml", text: "steps:\n  count:\n    agent: counter\n    computer: none\n" },
+      { path: ".ferryman/agents/counter.md", text: "---\ndescription: Counts files\nreturns: counter.schema.json\n---\nCount the files.\n" },
+      { path: ".ferryman/agents/counter.schema.json", text: '{"type":"object","required":["files"],"properties":{"files":{"type":"integer"}}}' },
+      { path: ".ferryman/automations/count.yaml", text: "steps:\n  count:\n    agent: counter\n    computer: none\n" },
     ];
     const revision = { ...revisionOf(files, "count"), returnsSchemas: { counter: { required: ["files"], properties: { files: { type: "integer" } } } } };
     const fake = fakeEngine(() => ({ text: 'Counted.\n```json\n{"files": "three"}\n```' }));
@@ -1516,7 +1516,7 @@ describe("routines: a run step that decides, and the chief output", () => {
     revisionOf(
       [
         {
-          path: ".caveman/local/automations/bugs.yaml",
+          path: ".ferryman/local/automations/bugs.yaml",
           text: ["on: { schedule: { every: 5m } }", "steps:", "  look:", `    run: ${JSON.stringify(command)}`, "    decides: [news, quiet]", "  fix:", "    if: { look: news }", "    prompt: Fix what look found.", "    computer: none", "outputs:", `  chief: { from: look${to === undefined ? "" : `, to: ${to}`} }`, ""].join("\n"),
         },
       ],
@@ -1566,7 +1566,7 @@ describe("routines: a run step that decides, and the chief output", () => {
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine });
     const reports: RoutineReport[] = [];
     await Effect.runPromise(t.runner.useChief((report) => Effect.sync(() => void reports.push(report))));
-    const run = await t.wait(idOf(await t.admit({ projectId: "p1", automationId: "file:p1@caveman/bugs-routine:me:bugs", revision: routine("echo 'One new bug.' && echo 'decision: quiet'"), trigger: tick(3), apply: true })));
+    const run = await t.wait(idOf(await t.admit({ projectId: "p1", automationId: "file:p1@ferryman/bugs-routine:me:bugs", revision: routine("echo 'One new bug.' && echo 'decision: quiet'"), trigger: tick(3), apply: true })));
     expect(run).toMatchObject({ status: "succeeded" });
     expect(reports).toEqual([expect.objectContaining({ projectId: "p1", automationId: "file:p1:me:bugs", runId: run.run, decision: "quiet" })]);
   });
@@ -1812,7 +1812,7 @@ describe("untrusted trigger text on the runtime (SECURITY M1)", () => {
     const one = await startRunner({ db, repo, engine: before.engine });
     const revision = inline(
       "outsider",
-      "on:\n  github: { event: issues.labeled, label: caveman }\nsteps:\n  read:\n    prompt: Read the issue.\n  fix:\n    prompt: Fix it.\n    computer: full\n  tell:\n    prompt: Tell them.\n    computer: none\noutputs:\n  github.pull_request: { from: fix }\n  github.comment: tell.summary\n",
+      "on:\n  github: { event: issues.labeled, label: ferryman }\nsteps:\n  read:\n    prompt: Read the issue.\n  fix:\n    prompt: Fix it.\n    computer: full\n  tell:\n    prompt: Tell them.\n    computer: none\noutputs:\n  github.pull_request: { from: fix }\n  github.comment: tell.summary\n",
     );
     const runId = idOf(await one.admit({ projectId: "p1", revision, trigger: { ...github(11, "u-1"), trusted: false }, apply: true }));
     const waiting = await one.wait(runId, (r) => r.steps[1]!.status === "waiting");
@@ -1905,7 +1905,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a runtime restart at a gate: the new host finds the run by the session outbox, asks again, takes the answer, posts the reply and the record", async () => {
     const repo = makeRepo();
     const db = path.join(tmp("automation-db-"), "state.sqlite");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const box = outbox();
     const fake = fakeEngine(() => ({ text: "The flag lives in config.ts." }));
     const one = await startRunner({ db, repo, engine: fake.engine, awaitHost: true });
@@ -1936,7 +1936,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a start Cloud hands again (a redelivery) adopts the run this host holds or the journal has: one run, never a second", async () => {
     const repo = makeRepo();
     const db = path.join(tmp("automation-db-"), "state.sqlite");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const box = outbox();
     const fake = fakeEngine(() => ({ text: "x" }));
     const one = await startRunner({ db, repo, engine: fake.engine, awaitHost: true });
@@ -1967,7 +1967,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a Stop after a restart still stops the run, and its record says cancelled", async () => {
     const repo = makeRepo();
     const db = path.join(tmp("automation-db-"), "state.sqlite");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const box = outbox();
     const fake = fakeEngine(() => ({ text: "x" }));
     const one = await startRunner({ db, repo, engine: fake.engine, awaitHost: true });
@@ -2011,7 +2011,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
       marker.attempt === 2 ? { text: "Tried the slow way.", write: { "slow.txt": "1\n" } } : { text: "Done the fast way.", after: () => eventually(() => fs.existsSync(started), 20_000) },
     );
     const t = await startRunner({ db, repo, engine: fake.engine });
-    const cloud = fakeCloud({ ".caveman/automations/race.yaml": file });
+    const cloud = fakeCloud({ ".ferryman/automations/race.yaml": file });
     const box = outbox();
     const spans: unknown[] = [];
     const host = await Effect.runPromise(
@@ -2036,7 +2036,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a run waiting for a slot that Cloud stops, or that a newer mention in its thread replaces, still posts its record and ends its session", async () => {
     const repo = makeRepo();
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fakeEngine(() => ({ text: "x" })).engine, awaitHost: true });
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const box = outbox();
     const host = await Effect.runPromise(makeCloudHost({ runner: t.runner, call: cloud.call, registry: Effect.succeed(builtins), sessions: box.sessions, records: t.records }));
     await Effect.runPromise(host.attach(box.emitTo));
@@ -2077,7 +2077,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
     // A graph that starts both at once: cool waits an hour, and answer posts outside the thread, so the owner approves
     // it before it runs.
     const gated = ["host: cloud", "on:", "  slack: { mention: true }", "steps:", "  cool:", "    wait: 1h", "  answer:", "    needs: []", "    prompt: Answer the question.", "outputs:", '  slack.message: { from: answer, channel: "C77" }', ""].join("\n");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": gated });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": gated });
     const box = outbox();
     const host = await Effect.runPromise(makeCloudHost({ runner: t.runner, call: cloud.call, registry: Effect.succeed(builtins), sessions: box.sessions, records: t.records }));
     await Effect.runPromise(host.attach(box.emitTo));
@@ -2116,7 +2116,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a run record Cloud cannot take now is retried (503s), kept owed when it still cannot, and sent by the next runtime", async () => {
     const repo = makeRepo();
     const db = path.join(tmp("automation-db-"), "state.sqlite");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE.replace("    approve: { by: members }\n", "") });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE.replace("    approve: { by: members }\n", "") });
     const box = outbox();
     const one = await startRunner({ db, repo, engine: fakeEngine(() => ({ text: "ok" })).engine, awaitHost: true });
     const host1 = await Effect.runPromise(
@@ -2152,7 +2152,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
 
   it("every way a run ends before the runner has it posts a failed record: start_failed, result_invalid, a refused admission", async () => {
     const repo = makeRepo();
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fakeEngine(() => ({ text: "x" })).engine });
     const said: string[] = [];
     const emit = (type: string, data: Record<string, unknown>) => Effect.sync(() => void said.push(`${type}:${String(data.code ?? data.status)}`));
@@ -2180,7 +2180,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
 
   it("a session registered whose run never reached the runner (a crash in between) starts when the next runtime attaches (L7)", async () => {
     const repo = makeRepo();
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE.replace("    approve: { by: members }\n", "") });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE.replace("    approve: { by: members }\n", "") });
     const box = outbox([
       { sessionId: "ses_l7", workspaceId: "ws_l7", automation: automation("run_l7") },
       // Ended before: never started again.
@@ -2198,7 +2198,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
   it("a timer asks Cloud to wake the computer at its deadline and the computer does not read busy meanwhile; each attempt is one span (M7)", async () => {
     const repo = makeRepo();
     const file = ["host: cloud", "on:", "  slack: { mention: true }", "steps:", "  pause:", "    wait: 1s", "  answer:", "    prompt: Answer.", "outputs:", "  slack.message: answer.summary", ""].join("\n");
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": file });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": file });
     const box = outbox();
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fakeEngine(() => ({ text: "Done." })).engine });
     const spans: Array<{ session: string; span: { name?: string; attributes?: unknown } }> = [];
@@ -2225,7 +2225,7 @@ describe("the Cloud host across restarts and failures (CORRECTNESS H1, H2, L7, M
 
   it("the computer reads busy while a run's step works", async () => {
     const repo = makeRepo();
-    const cloud = fakeCloud({ ".caveman/automations/slack-answers.yaml": FILE });
+    const cloud = fakeCloud({ ".ferryman/automations/slack-answers.yaml": FILE });
     const fake = fakeEngine(() => ({ text: "x", hang: true }));
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine });
     const host = await Effect.runPromise(makeCloudHost({ runner: t.runner, call: cloud.call, registry: Effect.succeed(builtins) }));
@@ -2256,7 +2256,7 @@ describe("the Cloud host", () => {
     "",
   ].join("\n");
 
-  async function hosted(files: Record<string, string>, event: Record<string, unknown> = { channel: "C42", ts: "1700.00", text: "<@caveman> where is the flag?" }) {
+  async function hosted(files: Record<string, string>, event: Record<string, unknown> = { channel: "C42", ts: "1700.00", text: "<@ferryman> where is the flag?" }) {
     const repo = makeRepo();
     const fake = fakeEngine(() => ({ text: "The flag lives in config.ts." }));
     const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine });
@@ -2287,7 +2287,7 @@ describe("the Cloud host", () => {
   const asks = (emitted: ReadonlyArray<{ type: string; data: Record<string, unknown> }>) => emitted.filter((e) => e.type === "requires_action").map((e) => e.data);
 
   it("runs the revision Cloud names: steps as events, the gate as requires_action with who may answer, the Slack reply in its thread, one run record", async () => {
-    const { t, host, calls, emitted, start, fake } = await hosted({ ".caveman/automations/slack-answers.yaml": SLACK_FILE });
+    const { t, host, calls, emitted, start, fake } = await hosted({ ".ferryman/automations/slack-answers.yaml": SLACK_FILE });
     await Effect.runPromise(host.start(start("run_1")));
     expect(emitted[0]).toEqual({ session: "ses_1", type: "session.status", data: { status: "running", stop_reason: null } });
     // Slack text is anyone's, but answer only replies in the thread it came from (SECURITY M1): it runs without the
@@ -2339,7 +2339,7 @@ describe("the Cloud host", () => {
 
   it("untrusted Slack text whose answer goes to another channel: the step waits for the owner before it runs, then its own gate", async () => {
     const file = SLACK_FILE.replace("  slack.message: answer.summary", '  slack.message: { from: answer, channel: "C77" }');
-    const { t, host, calls, emitted, start, fake } = await hosted({ ".caveman/automations/slack-answers.yaml": file });
+    const { t, host, calls, emitted, start, fake } = await hosted({ ".ferryman/automations/slack-answers.yaml": file });
     await Effect.runPromise(host.start(start("run_6")));
     // look only reads and runs; answer posts outside the thread, so nothing of it starts until the owner says so.
     await t.wait("run_6", (r) => r.status === "waiting");
@@ -2375,7 +2375,7 @@ describe("the Cloud host", () => {
   });
 
   it("a revision that does not check fails the run with result_invalid, and nothing runs", async () => {
-    const { t, host, calls, emitted, start } = await hosted({ ".caveman/automations/slack-answers.yaml": SLACK_FILE.replace("prompt: Answer the question.", "agent: answrer") });
+    const { t, host, calls, emitted, start } = await hosted({ ".ferryman/automations/slack-answers.yaml": SLACK_FILE.replace("prompt: Answer the question.", "agent: answrer") });
     await Effect.runPromise(host.start(start("run_2")));
     expect(emitted.map((e) => [e.type, e.data.code ?? e.data.status])).toEqual([
       ["session.error", "result_invalid"],
@@ -2386,7 +2386,7 @@ describe("the Cloud host", () => {
     expect(calls.find((c) => c.path === "runs")!.body).toMatchObject({ record: { run: "run_2", status: "failed", reason: "result_invalid", steps: [] } });
     expect(await t.get("run_2")).toBeUndefined();
     // A This Mac file is not Cloud's to run.
-    const mac = await hosted({ ".caveman/automations/slack-answers.yaml": "steps:\n  answer:\n    prompt: Hi.\n" });
+    const mac = await hosted({ ".ferryman/automations/slack-answers.yaml": "steps:\n  answer:\n    prompt: Hi.\n" });
     await Effect.runPromise(mac.host.start(mac.start("run_3")));
     expect(mac.emitted[0]).toMatchObject({ type: "session.error", data: { code: "result_invalid", message: expect.stringContaining("host: this-mac") } });
     expect(await mac.t.get("run_3")).toBeUndefined();
@@ -2416,7 +2416,7 @@ describe("the Cloud host", () => {
   });
 
   it("a Stop for the session cancels its run: the record says cancelled and the session ends interrupted", async () => {
-    const { t, host, calls, emitted, start } = await hosted({ ".caveman/automations/slack-answers.yaml": SLACK_FILE });
+    const { t, host, calls, emitted, start } = await hosted({ ".ferryman/automations/slack-answers.yaml": SLACK_FILE });
     await Effect.runPromise(host.start(start("run_4")));
     await t.wait("run_4", (r) => r.status === "waiting");
     expect(await Effect.runPromise(host.stop("ses_other"))).toBe(false);
@@ -2458,8 +2458,8 @@ describe("the Cloud host", () => {
   });
 
   it("a trusted GitHub run's writing step runs without the owner's gate", async () => {
-    const file = SLACK_FILE.replace("on:\n  slack: { mention: true }", "on:\n  github: { event: issues.labeled, label: caveman }").replace("  slack.message: answer.summary", "  github.comment: answer.summary");
-    const { t, host, emitted, start } = await hosted({ ".caveman/automations/slack-answers.yaml": file }, { repository: { full_name: "acme/w" }, issue: { number: 7 }, trusted: true });
+    const file = SLACK_FILE.replace("on:\n  slack: { mention: true }", "on:\n  github: { event: issues.labeled, label: ferryman }").replace("  slack.message: answer.summary", "  github.comment: answer.summary");
+    const { t, host, emitted, start } = await hosted({ ".ferryman/automations/slack-answers.yaml": file }, { repository: { full_name: "acme/w" }, issue: { number: 7 }, trusted: true });
     await Effect.runPromise(host.start({ ...start("run_5"), automation: { ...start("run_5").automation, trigger: "github.issues.labeled" } }));
     expect(emitted.filter((e) => e.type === "session.error")).toEqual([]);
     await t.wait("run_5", (r) => r.status === "waiting");

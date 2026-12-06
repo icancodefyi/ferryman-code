@@ -292,11 +292,11 @@ html[data-density="compact"] .folder-rule { --mid: 13px; }
 }
 .overview-fold[data-open] > div > * { opacity: 1; }
 
-/* Caveman night (STYLE.md "Caveman night"): the launch video's indigo night
+/* Ferryman night (STYLE.md "Ferryman night"): the launch video's indigo night
    lit by a tunic-orange fire low right, in the sprite palette, with a little
    grain. The same in both themes.
    Its holder positions it (relative or absolute); the grain sits in ::before. */
-.caveman-night {
+.ferryman-night {
   isolation: isolate;
   background:
     radial-gradient(55% 75% at 100% 100%, hsl(var(--id-tunic)) 0%, hsl(var(--id-tunic-shade) / 0.8) 35%, hsl(var(--id-tunic-shade) / 0) 75%),
@@ -304,7 +304,7 @@ html[data-density="compact"] .folder-rule { --mid: 13px; }
     radial-gradient(60% 60% at 30% 70%, hsl(var(--id-dino) / 0.55) 0%, hsl(var(--id-dino) / 0) 100%),
     linear-gradient(180deg, hsl(var(--id-outline)), hsl(var(--id-dino-shade)));
 }
-.caveman-night::before {
+.ferryman-night::before {
   content: "";
   position: absolute;
   inset: 0;

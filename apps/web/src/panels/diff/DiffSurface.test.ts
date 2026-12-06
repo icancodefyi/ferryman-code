@@ -46,7 +46,7 @@ const chat = {
   session_id: "S-diff",
   title: "Chat",
   status: "idle",
-  engine: "caveman",
+  engine: "ferryman",
   repo: { url: "" },
   base_ref: "",
   branch: "",

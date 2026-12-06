@@ -19,7 +19,7 @@ export interface ImageTarget {
   readonly scope: string;
 }
 
-const desktop = () => (typeof window === "undefined" ? undefined : window.cavemanDesktop?.media);
+const desktop = () => (typeof window === "undefined" ? undefined : window.ferrymanDesktop?.media);
 
 /** Shared through the desktop's share menu (macOS) or the Web Share API; else nothing to offer. */
 export function canShare(): boolean {

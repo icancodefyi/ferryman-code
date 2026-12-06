@@ -61,7 +61,7 @@ beforeAll(async () => {
   tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   for (const deadline = Date.now() + 10_000; !fs.existsSync(socket) && Date.now() < deadline; ) await new Promise((r) => setTimeout(r, 50));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
 
   cloud = await startTestCloud();
   cleanups.push(cloud.close);
@@ -90,7 +90,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+  delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -137,7 +137,7 @@ onComputer("git.pr on a Cloud computer: the branch goes through the git proxy an
   await archiveAll();
 }, 120_000);
 
-onComputer("a chat starts on a pull request: Cloud reads it, its head comes into caveman/pr-N-*, and each push moves the pull request's branch", async () => {
+onComputer("a chat starts on a pull request: Cloud reads it, its head comes into ferryman/pr-N-*, and each push moves the pull request's branch", async () => {
   const head = pullRequestOnGitHub(7, "feature", "feature.txt");
   cloud.state.pulls.byNumber.set(7, { repo: "acme/widgets", title: "Feature", base: "main", head_ref: "feature", head_sha: head, head_repo: "acme/widgets", is_fork: false, maintainer_can_modify: true, state: "open" });
 
@@ -148,7 +148,7 @@ onComputer("a chat starts on a pull request: Cloud reads it, its head comes into
   expect(cloud.state.pulls.infoCalls).toEqual([]);
   const workspace = await createReady(client, { request_id: "w-on-7", repo: { url: "https://github.com/acme/widgets" }, engine: "claude-agent", options: { model: MODEL }, pull_request: { number: 7 } });
   expect(workspace.status).not.toBe("failed");
-  expect(workspace.branch).toMatch(/^caveman\/pr-7-[0-9a-f]{6}$/);
+  expect(workspace.branch).toMatch(/^ferryman\/pr-7-[0-9a-f]{6}$/);
   expect(workspace.base_ref).toBe("main");
   expect(workspace.pull_request).toEqual({ number: 7, url: "https://github.com/acme/widgets/pull/7", state: "open" });
   expect(cloud.state.pulls.infoCalls).toEqual([{ session_id: workspace.session_id, number: 7 }]);
@@ -161,7 +161,7 @@ onComputer("a chat starts on a pull request: Cloud reads it, its head comes into
 
   const first = agentCommits("review-fix.txt", "one\n");
   expect(await client.call("git.push", { request_id: "push-1", workspace_id: workspace.id })).toEqual({ branch: workspace.branch, sha: first });
-  // Only caveman/* was pushed; Cloud moved #7's own branch to it, a fast-forward from the head the chat fetched.
+  // Only ferryman/* was pushed; Cloud moved #7's own branch to it, a fast-forward from the head the chat fetched.
   expect(gitIn(bare, "rev-parse", `refs/heads/${workspace.branch}`)).toBe(first);
   expect(gitIn(bare, "rev-parse", "refs/heads/feature")).toBe(first);
   expect(cloud.state.pulls.updateHeads).toEqual([{ number: 7, session_id: workspace.session_id, sha: first, expected_head_sha: head, moved: true }]);
@@ -191,7 +191,7 @@ onComputer("a chat starts on a pull request: Cloud reads it, its head comes into
   // Someone pushed to #7 meanwhile: the chat's branch still goes up, the pull request is not moved over their work.
   cloud.state.pulls.byNumber.get(7)!.head_sha = "f".repeat(40);
   const third = agentCommits("review-fix.txt", "three\n");
-  expect(await refusalOf(client.call("git.push", { request_id: "push-3", workspace_id: workspace.id }))).toMatch(/^invalid_state: caveman\/pr-7-[0-9a-f]{6} was pushed, but #7 was not moved to it: .*moved on GitHub/);
+  expect(await refusalOf(client.call("git.push", { request_id: "push-3", workspace_id: workspace.id }))).toMatch(/^invalid_state: ferryman\/pr-7-[0-9a-f]{6} was pushed, but #7 was not moved to it: .*moved on GitHub/);
   expect(gitIn(bare, "rev-parse", `refs/heads/${workspace.branch}`)).toBe(third);
   expect(gitIn(bare, "rev-parse", "refs/heads/feature")).toBe(after);
   await archiveAll();

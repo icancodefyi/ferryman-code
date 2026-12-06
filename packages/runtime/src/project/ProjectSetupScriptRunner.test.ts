@@ -120,8 +120,8 @@ it.effect("resolves setup scripts through the standalone project service", () =>
     });
     assert.equal(open.mock.calls[0]?.[0].cwd, "/repo-worktree");
     assert.deepEqual(open.mock.calls[0]?.[0].env, {
-      CAVEMAN_CODE_PROJECT_ROOT: "/repo",
-      CAVEMAN_CODE_WORKTREE_PATH: "/repo-worktree",
+      FERRYMAN_CODE_PROJECT_ROOT: "/repo",
+      FERRYMAN_CODE_WORKTREE_PATH: "/repo-worktree",
       COLORTERM: "",
       NO_COLOR: "1",
       FORCE_COLOR: "0",
@@ -251,7 +251,7 @@ const event = { threadId, terminalId, sequence: 1, createdAt: "2026-01-01T00:00:
 const openSnapshot = (history: string): TerminalSessionSnapshot => ({
   threadId,
   terminalId,
-  cwd: "/repo/.caveman/worktrees/feature",
+  cwd: "/repo/.ferryman/worktrees/feature",
   worktreePath: null,
   status: "running",
   pid: 123,
@@ -300,7 +300,7 @@ const makeHarness = Effect.fn(function* (options: {
   );
   const start = runner.runForThread({
     threadId,
-    worktreePath: "/repo/.caveman/worktrees/feature",
+    worktreePath: "/repo/.ferryman/worktrees/feature",
     observeCompletion: { onOutputLine: (line) => Queue.offer(outputLines, line) },
     project: {
       id: ProjectId.make("project-1"),

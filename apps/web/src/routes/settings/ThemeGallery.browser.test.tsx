@@ -20,7 +20,7 @@ test("arrow keys traverse the whole shelf across completed selection renders", a
     host.remove();
   });
   function Shelf() {
-    const [selected, setSelected] = useState("caveman");
+    const [selected, setSelected] = useState("ferryman");
     return (
       <ThemeGallery
         themes={allThemes()}
@@ -34,7 +34,7 @@ test("arrow keys traverse the whole shelf across completed selection renders", a
   }
   root.render(<Shelf />);
   const group = page.getByRole("radiogroup", { name: "Colour theme" });
-  const start = group.getByRole("radio", { name: "Caveman", exact: true });
+  const start = group.getByRole("radio", { name: "Ferryman", exact: true });
   await expect.element(start).toBeVisible();
   await userEvent.click(start);
   for (const name of [
@@ -43,7 +43,7 @@ test("arrow keys traverse the whole shelf across completed selection renders", a
     "Mint Drift",
     "Painted Twilight",
     "Pixel River Valley",
-    "Caveman",
+    "Ferryman",
   ]) {
     await userEvent.keyboard("{ArrowRight}");
     const next = group.getByRole("radio", { name, exact: true });

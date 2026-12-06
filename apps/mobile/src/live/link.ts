@@ -1,4 +1,4 @@
-// The phone's link to the person's computers, as the app sees it: who is signed in to Caveman on this phone, every
+// The phone's link to the person's computers, as the app sees it: who is signed in to Ferryman on this phone, every
 // chat of theirs on every computer, and what the way to each computer is doing, in a small store the screens read,
 // with the actions their buttons call. The work is in cloud.ts (the sign-in, the lists, the relay bearer), deviceKey.ts
 // (this phone's key), connection.ts (the protocol's client and handshake), source.ts (a computer's chats on the
@@ -6,17 +6,17 @@
 // words.ts (every sentence); the heavy ones load the first time someone is signed in, so a scripted morning never
 // pays for them.
 //
-// Signed in, the board is the person's own: every chat Caveman lists for them, on every Mac and in Cloud, in one
+// Signed in, the board is the person's own: every chat Ferryman lists for them, on every Mac and in Cloud, in one
 // list. Nobody picks a computer, connects to one or wakes one:
 //
-//   - The list is Caveman's (GET /code/chats), read again every few seconds while the app is up, so a chat started or
+//   - The list is Ferryman's (GET /code/chats), read again every few seconds while the app is up, so a chat started or
 //     moved anywhere shows here.
 //   - Opening a chat reaches the computer it lives on by itself: a Mac through the relay (the first time, its person
 //     allows this phone once), Cloud while it runs. A place that sleeps is not woken by being looked at: the chat
 //     says "Asleep", and what the phone last saw of it stays on screen.
-//   - Sending is what wakes: a message for a place that does not answer goes through Caveman's queue, which wakes
+//   - Sending is what wakes: a message for a place that does not answer goes through Ferryman's queue, which wakes
 //     Cloud for it or runs a sleeping Mac's chat in Cloud where that chat can go, and the phone follows the chat to
-//     wherever Caveman lists it next. One place holds a chat at a time; the phone never forks one.
+//     wherever Ferryman lists it next. One place holds a chat at a time; the phone never forks one.
 //
 //   - A chat runs on what its place runs: the pickers list each computer's own agents and models (engines.ts), a new
 //     chat's pick settles on its place, and a pick in a chat's own picker goes with its next message.
@@ -117,7 +117,7 @@ import {
 
 /**
  * What a Mac does with its chats when it sleeps, as its person chose there: `moves`, whether they keep going in Cloud
- * (the desktop's lidMoves: only while chats are saved to Caveman and the lid's own setting is not off; `unset` reads
+ * (the desktop's lidMoves: only while chats are saved to Ferryman and the lid's own setting is not off; `unset` reads
  * as off), and `agentsOff`, Claude Agent and Codex chats set to stay there all the same.
  */
 export interface Lid {
@@ -126,31 +126,31 @@ export interface Lid {
 }
 
 export interface LinkState {
-  /** Who is signed in to Caveman on this phone; null: nobody; undefined: not read yet. */
+  /** Who is signed in to Ferryman on this phone; null: nobody; undefined: not read yet. */
   account: Account | null | undefined;
-  /** A sign-in under way: the code to confirm on Caveman's page, and the page. */
+  /** A sign-in under way: the code to confirm on Ferryman's page, and the page. */
   signingIn: { code: string; url: string } | null;
-  /** The person's computers as Caveman last listed them, whatever state each is in; null: not listed yet. */
+  /** The person's computers as Ferryman last listed them, whatever state each is in; null: not listed yet. */
   computers: readonly Computer[] | null;
-  /** A chat can start in Cloud from here: this Caveman runs Cloud, and lets this sign-in ask. */
+  /** A chat can start in Cloud from here: this Ferryman runs Cloud, and lets this sign-in ask. */
   cloud: boolean;
-  /** This Caveman said it runs no Cloud for this organization: Cloud is listed as that, and cannot be picked. */
+  /** This Ferryman said it runs no Cloud for this organization: Cloud is listed as that, and cannot be picked. */
   cloudOff: boolean;
   /** What each computer last said its agents are (engine.list), by computer id: what a chat there can run on. */
   engines: Readonly<Record<string, ReadonlyArray<EngineDescriptor>>>;
-  /** The person's open chats as Caveman last listed them, on every computer; null: not listed yet. */
+  /** The person's open chats as Ferryman last listed them, on every computer; null: not listed yet. */
   chats: readonly CloudChat[] | null;
   /** What the way to each computer this phone has reached for is doing, by computer id. */
   links: Readonly<Record<string, Link>>;
   /** Since when each Cloud computer on its way up has been, by computer id: a wait's seconds. */
   waking: Readonly<Record<string, number>>;
-  /** The chats this phone asked Caveman to run somewhere else, each since when and where to, until it is there or was refused. */
+  /** The chats this phone asked Ferryman to run somewhere else, each since when and where to, until it is there or was refused. */
   moving: Readonly<Record<string, { readonly since: number; readonly to: string }>>;
-  /** Why Caveman would not run a chat somewhere else when this phone last asked, in its own words. */
+  /** Why Ferryman would not run a chat somewhere else when this phone last asked, in its own words. */
   refused: Readonly<Record<string, string>>;
   /** What each Mac that answered said its person chose for when it sleeps (its own Settings > Computers), by computer id. */
   lids: Readonly<Record<string, Lid>>;
-  /** Since when Caveman could not be reached from this phone (no network); null while it can. */
+  /** Since when Ferryman could not be reached from this phone (no network); null while it can. */
   offlineSince: number | null;
   /** The last thing that could not be done, in plain words. */
   problem: string | null;
@@ -181,8 +181,8 @@ const set = (patch: Partial<LinkState>) => links.dispatch(patch);
 export const useLink = <T>(pick: (state: LinkState) => T, equal?: (a: T, b: T) => boolean) =>
   useSelector(links, pick, equal);
 
-/** Caveman's own Cloud, unless the build names another (a test Cloud in development). */
-const CLOUD_URL = process.env.EXPO_PUBLIC_CAVEMAN_CLOUD_URL;
+/** Ferryman's own Cloud, unless the build names another (a test Cloud in development). */
+const CLOUD_URL = process.env.EXPO_PUBLIC_FERRYMAN_CLOUD_URL;
 
 let cloud: Promise<PhoneCloud> | null = null;
 /** The phone's one Cloud client, made the first time it is asked for. Review's routes are read through it too (pulls/live.ts). */
@@ -217,7 +217,7 @@ const theParts = () => (parts ??= loadParts());
 let direct: DirectAdvert | undefined;
 
 /**
- * One of the person's computers: its chats on the board (`source`, from Caveman's list, and from its runtime while one
+ * One of the person's computers: its chats on the board (`source`, from Ferryman's list, and from its runtime while one
  * is reached), and the connection to its runtime while there is one to reach and something of the person's needs it
  * (`wanted`: a chat of its on screen, a message, a chat being started). `answered`: it has answered a call.
  */
@@ -256,7 +256,7 @@ const ownerOf = (chatId: string): Conn | undefined => {
   return undefined;
 };
 
-/** A computer's place as Caveman lists it: a Mac that answers this phone is there, whatever Caveman last heard. */
+/** A computer's place as Ferryman lists it: a Mac that answers this phone is there, whatever Ferryman last heard. */
 function placeFor(state: LinkState, computerId: string): Place {
   if (state.links[computerId]?.phase === "open") return { is: "running" };
   const usage = agents.get().account;
@@ -372,9 +372,9 @@ function adopt() {
         Date.parse(c.last_seen_at) || undefined,
       ),
     );
-  // Cloud is one place, however many computers are behind it: a new chat's is Caveman's choice.
+  // Cloud is one place, however many computers are behind it: a new chat's is Ferryman's choice.
   const inCloud = state.cloud || computers.some((c) => c.kind === "cloud");
-  // Cloud that this Caveman switched off is still listed where a chat's place is picked, as its reason.
+  // Cloud that this Ferryman switched off is still listed where a chat's place is picked, as its reason.
   const off = !inCloud && state.cloudOff;
   adoptCloudOff(off);
   adoptDevices(
@@ -388,7 +388,7 @@ function adopt() {
 const boardDevice = (c: Pick<Computer, "computer_id" | "kind">) =>
   c.kind === "cloud" ? CLOUD.id : deviceIdOf(c);
 
-/** A computer's chats on the board, made the first time Caveman lists the computer. */
+/** A computer's chats on the board, made the first time Ferryman lists the computer. */
 function ensure(c: Computer, from: PhoneCloud, p: Parts): Conn {
   const had = conns.get(c.computer_id);
   if (had) {
@@ -432,7 +432,7 @@ const settled = (conn: Conn) =>
     });
   });
 
-/** Lets a computer's connection go (it sleeps, or nobody is signed in): its chats stay, as Caveman lists them. */
+/** Lets a computer's connection go (it sleeps, or nobody is signed in): its chats stay, as Ferryman lists them. */
 function letGo(conn: Conn) {
   const made = conn.made;
   if (!made) return;
@@ -499,8 +499,8 @@ function onLink(conn: Conn, made: Connection, state: Link, from: PhoneCloud, p: 
   if (conn.made !== made) return;
   const id = conn.computer.computer_id;
   if (state.phase === "signed-out") return signedOut();
-  // Cloud that no longer answers sleeps, and one Caveman no longer knows is gone: nothing is kept open to it, and
-  // Caveman's list says what became of it.
+  // Cloud that no longer answers sleeps, and one Ferryman no longer knows is gone: nothing is kept open to it, and
+  // Ferryman's list says what became of it.
   if ((state.phase === "asleep" && conn.computer.kind === "cloud") || state.phase === "gone") {
     letGo(conn);
     return void look();
@@ -522,7 +522,7 @@ const folders = new Map<string, Map<string, string>>();
 
 /**
  * The person's projects, as the web lists them: each Mac's own while it answers (project.list, with its folder
- * there), what Caveman keeps of their projects, and the repositories their chats are in.
+ * there), what Ferryman keeps of their projects, and the repositories their chats are in.
  */
 async function readProjects() {
   const from = await theCloud();
@@ -736,13 +736,13 @@ export function wantOffer(chat: string | null, device: string | undefined, asked
   }
 }
 
-// ---------------------------------------------------------------- Caveman's list, read again while the app is up
+// ---------------------------------------------------------------- Ferryman's list, read again while the app is up
 
-/** How often Caveman is asked about the computers and chats: often while something waits, else as the web does. */
+/** How often Ferryman is asked about the computers and chats: often while something waits, else as the web does. */
 const LOOK_EVERY_MS = 4_000;
 const LOOK_BUSY_MS = 1_500;
 let timer: ReturnType<typeof setTimeout> | null = null;
-/** Something waits on Caveman's next word: a chat on its way somewhere, a place on its way up, a chat being started. */
+/** Something waits on Ferryman's next word: a chat on its way somewhere, a place on its way up, a chat being started. */
 const busy = () => {
   const state = links.get();
   return (
@@ -768,7 +768,7 @@ function watch(on: boolean) {
 
 let looking: Promise<void> | null = null;
 /**
- * What Caveman says now of the person's computers and chats: every chat on the board where it runs, a chat that runs
+ * What Ferryman says now of the person's computers and chats: every chat on the board where it runs, a chat that runs
  * somewhere else than before followed there by itself, and each computer something needs reached while it can be.
  */
 const look = (): Promise<void> =>
@@ -794,7 +794,7 @@ const look = (): Promise<void> =>
         offlineSince: null,
       });
       for (const c of listed.computers) ensure(c, from, p);
-      // A computer Caveman no longer lists holds nothing of the person's any more.
+      // A computer Ferryman no longer lists holds nothing of the person's any more.
       for (const [id, conn] of conns) {
         if (listed.computers.some((c) => c.computer_id === id)) continue;
         letGo(conn);
@@ -818,7 +818,7 @@ const look = (): Promise<void> =>
       }
     } catch (error) {
       if (error instanceof Error && error.name === "SignedOut") return signedOut();
-      // No way to Caveman right now: what the phone holds stays, and it is asked again by itself.
+      // No way to Ferryman right now: what the phone holds stays, and it is asked again by itself.
       if (links.get().offlineSince === null) {
         set({ offlineSince: Date.now() });
         // The chat says so once it has lasted (words.ts OFFLINE_AFTER_MS): nothing else may change meanwhile.
@@ -840,7 +840,7 @@ let moved: {
   readonly carried: Carried | undefined;
 }[] = [];
 
-/** A chat Caveman lists on another computer now is let go of where it was: the computer it runs on holds it next. */
+/** A chat Ferryman lists on another computer now is let go of where it was: the computer it runs on holds it next. */
 function follow(chats: ReadonlyArray<CloudChat>) {
   moved = [];
   for (const c of chats) {
@@ -968,12 +968,12 @@ function clear() {
 function signedOut() {
   if (links.get().account === null) return;
   clear();
-  set({ account: null, signingIn: null, problem: "Sign in to Caveman again." });
+  set({ account: null, signingIn: null, problem: "Sign in to Ferryman again." });
 }
 
 let refreshing: Promise<void> | null = null;
 /**
- * Reads who is signed in on this phone and, signed in, what Caveman lists for them. As the app starts on a board that
+ * Reads who is signed in on this phone and, signed in, what Ferryman lists for them. As the app starts on a board that
  * is the person's own (board/useBoard.ts), and when a screen that signs in opens.
  */
 export const refresh = (): Promise<void> =>
@@ -995,7 +995,7 @@ export const refresh = (): Promise<void> =>
   })().finally(() => (refreshing = null)));
 
 let pending: SignIn | null = null;
-/** Signs in to Caveman: a code to confirm on Caveman's page, opened in the browser; then the person's chats. */
+/** Signs in to Ferryman: a code to confirm on Ferryman's page, opened in the browser; then the person's chats. */
 export async function signIn() {
   if (pending) return;
   set({ problem: null });
@@ -1015,14 +1015,14 @@ export async function signIn() {
 
 export const cancelSignIn = () => pending?.cancel();
 
-/** Signs out of Caveman on this phone. Its key stays in the Keychain: a Mac that allowed it need not be asked again. */
+/** Signs out of Ferryman on this phone. Its key stays in the Keychain: a Mac that allowed it need not be asked again. */
 export async function signOut() {
   clear();
   set({ account: null, signingIn: null, problem: null });
   try {
     await (await theCloud()).signOut();
   } catch {
-    // Signed out here either way: Caveman ends the sign-in itself when it is next used.
+    // Signed out here either way: Ferryman ends the sign-in itself when it is next used.
   }
 }
 
@@ -1212,8 +1212,8 @@ export const useRunChoices = (chatId: string) =>
   useLink((state) => runChoices(state, chatId), sameChoices);
 
 /**
- * Runs a chat somewhere else: Caveman's own move, as the same chat (one place holds it at a time), and the phone
- * follows it there. What Caveman refuses is kept in its own words for the chat's one line.
+ * Runs a chat somewhere else: Ferryman's own move, as the same chat (one place holds it at a time), and the phone
+ * follows it there. What Ferryman refuses is kept in its own words for the chat's one line.
  */
 async function move(chatId: string, to: MoveTo, name: string) {
   const conn = ownerOf(chatId);
@@ -1603,7 +1603,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * A computer's chats once it answers this phone. Starting a chat is something that needs the place: a Mac is reached,
- * and Cloud, which Caveman is already bringing up for the chat, is reached as soon as it runs. `said` hears the one
+ * and Cloud, which Ferryman is already bringing up for the chat, is reached as soon as it runs. `said` hears the one
  * line the wait says, as it changes.
  */
 async function reach(computerId: string, said: (line: string) => void): Promise<LiveSource> {
@@ -1611,7 +1611,7 @@ async function reach(computerId: string, said: (line: string) => void): Promise<
   for (const from = Date.now(); ; await sleep(250)) {
     const conn = conns.get(computerId);
     const state = links.get();
-    if (!state.account) throw new Error("Sign in to Caveman again (Settings > Account).");
+    if (!state.account) throw new Error("Sign in to Ferryman again (Settings > Account).");
     if (conn) {
       if (!conn.wanted) want(conn);
       if (conn.made?.state().phase === "open" && conn.answered) return conn.source;
@@ -1694,7 +1694,7 @@ function start(request: LiveStart): string {
   if (!links.get().account) {
     // Nobody is signed in: the words stay in the box, and the box says the one thing to do.
     if (!getDraft(NEW_CHAT).trim()) setDraft(NEW_CHAT, request.text);
-    say("Sign in to Caveman first (Settings > Account)");
+    say("Sign in to Ferryman first (Settings > Account)");
     return "";
   }
   if (!request.repo) {

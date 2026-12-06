@@ -29,7 +29,7 @@ beforeAll(async () => {
   tools = spawn(process.execPath, [TOOLS_EXEC, "serve", socket], { env: { ...process.env, TOOLS_SIDE: "yes" }, stdio: "ignore" });
   cleanups.push(() => tools.kill());
   for (const deadline = Date.now() + 10_000; !fs.existsSync(socket) && Date.now() < deadline; ) await new Promise((r) => setTimeout(r, 50));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
   cloud = await startTestCloud();
   cleanups.push(cloud.close);
   // GitHub behind the git proxy: acme/widgets with main (its HEAD) and dev.
@@ -48,7 +48,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+  delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -79,7 +79,7 @@ onComputer("an empty checkout is cloned through the git proxy before the chat's 
   const workspace = await createReady(client, { request_id: "w-empty", repo: { url: "https://github.com/acme/widgets" }, title: "First chat", engine: "claude-agent", options: { model: MODEL } });
   expect(workspace.status).not.toBe("failed");
   expect(workspace.base_ref).toBe("main");
-  expect(workspace.branch).toMatch(/^caveman\/first-chat-/);
+  expect(workspace.branch).toMatch(/^ferryman\/first-chat-/);
   // The checkout is the repository now, on the chat's branch, cut from GitHub's main.
   expect(gitIn(checkout, "symbolic-ref", "--short", "HEAD")).toBe(workspace.branch);
   expect(gitIn(checkout, "rev-parse", "HEAD")).toBe(gitIn(bare, "rev-parse", "main"));
@@ -113,7 +113,7 @@ onComputer("a repository the git proxy cannot clone fails the chat in one plain 
   const failed = events.find((e) => e.type === "tool.done") as Extract<SessionEvent, { type: "tool.done" }>;
   const reason = String((failed.payload as { error?: string }).error);
   // git's own words, without the proxy URL it quotes.
-  expect(reason).toBe("Could not clone acme/missing into this Cloud computer through Caveman's git proxy: repository not found.");
+  expect(reason).toBe("Could not clone acme/missing into this Cloud computer through Ferryman's git proxy: repository not found.");
   // No repository was made: the next chat for the right repository clones it.
   expect(fs.existsSync(path.join(checkout, ".git"))).toBe(false);
 }, 120_000);
@@ -127,7 +127,7 @@ onComputer("a clone that stops halfway takes its .git with it, so the next chat 
   await client.attach(broken.session_id, 0, (event) => events.push(event));
   await until(() => events.some((e) => e.type === "tool.done"), 10_000);
   const failed = events.find((e) => e.type === "tool.done") as Extract<SessionEvent, { type: "tool.done" }>;
-  expect(String((failed.payload as { error?: string }).error)).toMatch(/^Could not clone acme\/widgets into this Cloud computer through Caveman's git proxy: [^.]*nope[^.]*\.$/);
+  expect(String((failed.payload as { error?: string }).error)).toMatch(/^Could not clone acme\/widgets into this Cloud computer through Ferryman's git proxy: [^.]*nope[^.]*\.$/);
   expect(fs.readdirSync(checkout)).toEqual([]);
   await client.call("workspace.archive", { request_id: "w-nope-archive", workspace_id: broken.id });
   const next = await createReady(client, { request_id: "w-again", repo: { url: "https://github.com/acme/widgets" }, title: "Again", engine: "claude-agent", options: { model: MODEL } });

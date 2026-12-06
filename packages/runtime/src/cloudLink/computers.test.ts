@@ -56,9 +56,9 @@ test("creates a workspace on a new Cloud computer and wakes or sleeps one", asyn
     "POST /api/v1/code/runtime/computers/c1/resume": json(computer),
   });
   const state = { cloudUrl: identity.cloudUrl, token: "ccrt_live" };
-  const made = await createCloudWorkspace(identity, state, { title: "x".repeat(300), repo: "acme/api", engine: "caveman" }, c.fetchImpl);
+  const made = await createCloudWorkspace(identity, state, { title: "x".repeat(300), repo: "acme/api", engine: "ferryman" }, c.fetchImpl);
   expect(made).toEqual({ workspace_id: "w1", computer_id: "c1", open_url: "https://cloud.test/code/" });
-  expect(c.calls[0]!.body).toEqual({ title: "x".repeat(200), repo: "acme/api", base_branch: "", engine: "caveman", computer: { kind: "cloud" } });
+  expect(c.calls[0]!.body).toEqual({ title: "x".repeat(200), repo: "acme/api", base_branch: "", engine: "ferryman", computer: { kind: "cloud" } });
   expect((await setCloudComputer(identity, state, "c1", "suspended", c.fetchImpl)).desired_state).toBe("suspended");
   expect((await setCloudComputer(identity, state, "c1", "running", c.fetchImpl)).desired_state).toBe("running");
 });
@@ -66,27 +66,27 @@ test("creates a workspace on a new Cloud computer and wakes or sleeps one", asyn
 test("a chat in one repository asks Cloud for what it always did; one in several names the others", async () => {
   const c = cloud({ "POST /api/v1/code/runtime/workspaces": json({ id: "w1", computer_id: "c1" }, 201) });
   const state = { cloudUrl: identity.cloudUrl, token: "ccrt_live" };
-  const one = { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "caveman", computer: { kind: "cloud" } };
+  const one = { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "ferryman", computer: { kind: "cloud" } };
   // No checkouts, or an empty list: the body is byte for byte the one from before a chat could have several.
-  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "caveman" }, c.fetchImpl);
-  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "caveman", checkouts: [] }, c.fetchImpl);
+  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "ferryman" }, c.fetchImpl);
+  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "ferryman", checkouts: [] }, c.fetchImpl);
   expect(JSON.stringify(c.calls[0]!.body)).toBe(JSON.stringify(one));
   expect(JSON.stringify(c.calls[1]!.body)).toBe(JSON.stringify(one));
   // Several: each other repository, with its base branch only where one was asked for.
-  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "caveman", checkouts: [{ repo: "acme/web", base_branch: "next" }, { repo: "acme/docs" }] }, c.fetchImpl);
+  await createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", base_branch: "main", engine: "ferryman", checkouts: [{ repo: "acme/web", base_branch: "next" }, { repo: "acme/docs" }] }, c.fetchImpl);
   expect(c.calls[2]!.body).toEqual({ ...one, checkouts: [{ repo: "acme/web", base_branch: "next" }, { repo: "acme/docs" }] });
 });
 
 test("a chat's start goes to Cloud with its placement, and the answer says whether Cloud queued it", async () => {
-  const start = { request_id: "start-1", params: { repo: { url: "https://github.com/acme/api" }, engine: "caveman", task: { text: "make the build green" } } };
+  const start = { request_id: "start-1", params: { repo: { url: "https://github.com/acme/api" }, engine: "ferryman", task: { text: "make the build green" } } };
   const call = { id: "k1", request_id: "start-1", method: "workspace.create", status: "queued", created_at: "2026-11-13T10:00:00Z" };
   const state = { cloudUrl: identity.cloudUrl, token: "ccrt_live" };
-  const ask = (fetchImpl: typeof fetch) => createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", engine: "caveman", start }, fetchImpl);
+  const ask = (fetchImpl: typeof fetch) => createCloudWorkspace(identity, state, { title: "Fix login", repo: "acme/api", engine: "ferryman", start }, fetchImpl);
 
   // Cloud queued it: the chat's session and the call, which the client opens the chat on.
   const queued = cloud({ "POST /api/v1/code/runtime/workspaces": json({ id: "w1", computer_id: "c1", session_id: "s1", start: { ...call, waiting: null, extra: "dropped" }, sessions: [{ id: "s1" }] }, 201) });
   expect(await ask(queued.fetchImpl)).toEqual({ workspace_id: "w1", computer_id: "c1", open_url: "https://cloud.test/code/", session_id: "s1", start: call });
-  expect(queued.calls[0]!.body).toEqual({ title: "Fix login", repo: "acme/api", base_branch: "", engine: "caveman", computer: { kind: "cloud" }, start });
+  expect(queued.calls[0]!.body).toEqual({ title: "Fix login", repo: "acme/api", base_branch: "", engine: "ferryman", computer: { kind: "cloud" }, start });
 
   // A Cloud that placed the chat and said nothing of a start (it took the field and queued none): no start in the answer.
   const ignored = cloud({ "POST /api/v1/code/runtime/workspaces": json({ id: "w1", computer_id: "c1" }, 201) });
@@ -112,9 +112,9 @@ test("a chat's start goes to Cloud with its placement, and the answer says wheth
 
 test("a refusal carries Cloud's status and sentence", async () => {
   const c = cloud({
-    "POST /api/v1/code/runtime/workspaces": json({ error: { code: "cave_code_cloud_computers_off", message: "This Caveman Cloud runs no Cloud computers." } }, 409),
+    "POST /api/v1/code/runtime/workspaces": json({ error: { code: "cave_code_cloud_computers_off", message: "This Ferryman Cloud runs no Cloud computers." } }, 409),
   });
-  await expect(createCloudWorkspace(identity, { cloudUrl: identity.cloudUrl, token: "t" }, { title: "x", repo: "acme/api", engine: "caveman" }, c.fetchImpl)).rejects.toMatchObject({
+  await expect(createCloudWorkspace(identity, { cloudUrl: identity.cloudUrl, token: "t" }, { title: "x", repo: "acme/api", engine: "ferryman" }, c.fetchImpl)).rejects.toMatchObject({
     status: 409,
     message: expect.stringContaining("runs no Cloud computers"),
   });
@@ -176,7 +176,7 @@ test("a link token Cloud refuses is replaced by the link at once and the call go
   expect(c.calls.map((x) => x.auth)).toEqual(["Bearer ccrt_new"]);
 });
 
-test("reads the plugins Caveman Cloud applies to a repository; a Cloud without them is none", async () => {
+test("reads the plugins Ferryman Cloud applies to a repository; a Cloud without them is none", async () => {
   const body = {
     marketplaces: [{ id: "m1", name: "team-kit", repo: "acme/team-kit", commit: "a".repeat(40), ref: "main", status: "active" }],
     installs: [{ id: "i1", scope: "team", plugin_id: "lint@team-kit", marketplace: "team-kit", source: {}, commit: null, version: null, policy: "required", connection: "personal" }],

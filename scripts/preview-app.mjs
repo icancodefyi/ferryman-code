@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Preview this checkout of the app without touching the person's own Caveman Code. A runtime holds one server per
-// home (its lock, database, settings, secrets, worktrees all live under ~/.relay-code/userdata), so a branch is
+// Preview this checkout of the app without touching the person's own Ferryman Code. A runtime holds one server per
+// home (its lock, database, settings, secrets, worktrees all live under ~/.ferryman-code/userdata), so a branch is
 // never pointed at that folder: this starts a throwaway runtime on a scratch home of its own (--base-dir in the temp
 // folder, empty), and the web client from this checkout pointed at it, then prints the address that opens the one
-// on the other (CAVEMAN_PREVIEW_URL=, which the runtime's preview opens).
+// on the other (FERRYMAN_PREVIEW_URL=, which the runtime's preview opens).
 //
 //   A chat's preview:  register_preview command "node scripts/preview-app.mjs"   (serves on $PORT)
 //   By hand:           PORT=5800 node scripts/preview-app.mjs
 //
 // The scratch runtime has no projects, keys or chats of the person's; their own `claude` login still works there,
-// since Claude Agent runs their CLI. CAVEMAN_PREVIEW_HOME keeps a scratch home between runs. Stopping this (the
+// since Claude Agent runs their CLI. FERRYMAN_PREVIEW_HOME keeps a scratch home between runs. Stopping this (the
 // preview's Stop, idle, archive, quit, or Ctrl-C) stops both, and a temp home goes with them.
 import { spawn } from "node:child_process";
 import * as fs from "node:fs";
@@ -26,17 +26,17 @@ if (failure) {
   process.exit(1);
 }
 const port = Number(process.env.PORT ?? 5733);
-const live = path.join(os.homedir(), ".relay-code");
+const live = path.join(os.homedir(), ".ferryman-code");
 
-const kept = process.env.CAVEMAN_PREVIEW_HOME;
-const home = kept ? path.resolve(kept) : fs.mkdtempSync(path.join(os.tmpdir(), "caveman-preview-"));
+const kept = process.env.FERRYMAN_PREVIEW_HOME;
+const home = kept ? path.resolve(kept) : fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-preview-"));
 const inside = (dir, parent) => {
   const rel = path.relative(parent, dir);
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 };
 if (inside(home, live) || inside(live, home)) {
   console.error(
-    `preview-app: refusing ${home}: it is (or holds) the person's own Caveman Code folder, ${live}.`,
+    `preview-app: refusing ${home}: it is (or holds) the person's own Ferryman Code folder, ${live}.`,
   );
   process.exit(2);
 }
@@ -45,7 +45,7 @@ fs.mkdirSync(home, { recursive: true });
 /** The environment for the children: nothing that points a runtime at another home, another runtime or its token. */
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
-    ([key]) => !/^(CAVEMAN_CODE_|VITE_RUNTIME_|VITE_DEV_SERVER_URL$)/.test(key),
+    ([key]) => !/^(FERRYMAN_CODE_|VITE_RUNTIME_|VITE_DEV_SERVER_URL$)/.test(key),
   ),
 );
 
@@ -130,7 +130,7 @@ const token = fs.readFileSync(tokenFile, "utf8").trim();
 // Announced before the web server listens, so the runtime's preview opens this address, token and all.
 const runtimeUrl = `ws://127.0.0.1:${runtimePort}/session/v1`;
 console.log(
-  `CAVEMAN_PREVIEW_URL=http://localhost:${port}/?runtime=${encodeURIComponent(runtimeUrl)}#token=${token}`,
+  `FERRYMAN_PREVIEW_URL=http://localhost:${port}/?runtime=${encodeURIComponent(runtimeUrl)}#token=${token}`,
 );
 run(
   "web client",

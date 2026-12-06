@@ -446,7 +446,7 @@ it.live(
           decide(handler, params, { _tag: "pairing-code", access: "auto", code });
 
         // A code bound to a device key is refused here, and by the token
-        // exchange too: nothing in Caveman Code presents a proof key. Such
+        // exchange too: nothing in Ferryman Code presents a proof key. Such
         // codes only exist in stores T3 wrote, so seed one there directly.
         const bound = yield* pairing.issueOneTimeToken({
           proofKeyThumbprint: "device-key-thumbprint",

@@ -237,12 +237,12 @@ describe("checkCursorProviderStatus", () => {
     {
       authenticationType: "browser" as const,
       message:
-        "Cursor needs a paid plan to run in Caveman Code. Upgrade this account or sign in with a different one.",
+        "Cursor needs a paid plan to run in Ferryman Code. Upgrade this account or sign in with a different one.",
     },
     {
       authenticationType: "api-key" as const,
       message:
-        "Cursor needs a paid plan to run in Caveman Code. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
+        "Cursor needs a paid plan to run in Ferryman Code. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
     },
   ])(
     "explains a rejected plan for $authenticationType authentication",
@@ -315,7 +315,7 @@ describe("checkCursorProviderStatus", () => {
         status: "error",
         auth: { status: "unknown" },
         message:
-          "Cursor needs a paid plan to run in Caveman Code. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
+          "Cursor needs a paid plan to run in Ferryman Code. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
       },
     },
     {

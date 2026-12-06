@@ -2,7 +2,7 @@
 // packages/secret-provider-onepassword/src/server/driver.ts @ 97e35bcf23 (#27115).
 /**
  * 1Password, through its `op` CLI: signed in either by the 1Password app on this computer
- * (`--account`, T3's way; an unlock may prompt with Touch ID) or, Caveman's addition, as a
+ * (`--account`, T3's way; an unlock may prompt with Touch ID) or, Ferryman's addition, as a
  * service account whose token the runtime keeps sealed and hands `op` in its environment only
  * (OP_SERVICE_ACCOUNT_TOKEN), never on its command line.
  *
@@ -150,8 +150,8 @@ export const makeDriver = (options: OnePasswordDriverOptions = {}) => {
     references: ReadonlyArray<string>,
   ) {
     const fileSystem = yield* FileSystem.FileSystem;
-    const separator = `__caveman-secret-${randomUUID()}__`;
-    const templatePath = yield* fileSystem.makeTempFileScoped({ prefix: "caveman-op-inject-" });
+    const separator = `__ferryman-secret-${randomUUID()}__`;
+    const templatePath = yield* fileSystem.makeTempFileScoped({ prefix: "ferryman-op-inject-" });
     yield* fileSystem.writeFileString(
       templatePath,
       references.map((reference) => `{{ ${reference} }}${separator}`).join(""),

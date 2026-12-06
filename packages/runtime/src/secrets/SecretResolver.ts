@@ -13,7 +13,7 @@
  * Every value read joins the egress scrub (`secretProviderValues`), as provider keys do, and
  * stays there until the runtime exits: a process started with it may still hold it.
  *
- * Caveman's additions to T3's resolver: a failed read keeps why (`explain`), so Settings can say
+ * Ferryman's additions to T3's resolver: a failed read keeps why (`explain`), so Settings can say
  * "locked" rather than nothing; `check` asks a provider whether it is signed in without reading
  * a secret; a provider's own credential (a service account token) is attached here, by the
  * broker, never taken from settings or the environment.
@@ -59,7 +59,7 @@ export class SecretResolver extends Context.Service<
     /** Whether `reference` is syntax the provider it names can read; undefined for an unknown provider. */
     readonly accepts: (reference: SecretReference) => Effect.Effect<boolean | undefined>;
   }
->()("caveman/secrets/SecretResolver") {}
+>()("ferryman/secrets/SecretResolver") {}
 
 const cacheKey = (reference: SecretReference) =>
   `${reference.provider}\u0000${reference.reference}`;

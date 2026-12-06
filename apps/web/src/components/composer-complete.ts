@@ -90,11 +90,11 @@ export const COMMANDS: readonly SlashCommand[] = [
   { id: "plugins", names: ["plugins", "marketplace"], icon: PuzzleIcon, description: "Browse and manage plugins" },
   { id: "mcp", names: ["mcp"], icon: McpServerIcon, description: "MCP servers and their tools" },
   { id: "memory", names: ["memory", "memories"], icon: Bookmark01Icon, description: "What engines remember between chats" },
-  { id: "automations", names: ["automations"], icon: FlashIcon, description: "Work Caveman runs on a schedule or a GitHub event" },
+  { id: "automations", names: ["automations"], icon: FlashIcon, description: "Work Ferryman runs on a schedule or a GitHub event" },
   { id: "archive", names: ["archive"], icon: Archive02Icon, description: "Archive this chat" },
   { id: "models", names: ["keys", "login", "accounts"], icon: Key01Icon, description: "Engines, accounts and provider keys" },
   { id: "usage", names: ["usage"], icon: Analytics01Icon, description: "What the engines reported using" },
-  { id: "logout", names: ["logout", "signout"], icon: Logout01Icon, description: "Sign this computer out of Caveman" },
+  { id: "logout", names: ["logout", "signout"], icon: Logout01Icon, description: "Sign this computer out of Ferryman" },
   { id: "theme", names: ["theme", "appearance"], icon: PaintBoardIcon, description: "Theme, text and your companion" },
   { id: "keymap", names: ["keymap", "shortcuts"], icon: KeyboardIcon, description: "The send key and every shortcut" },
   { id: "settings", names: ["settings", "config"], icon: Settings01Icon, description: "Every setting" },
@@ -121,8 +121,8 @@ const span = (from: number, n: number) => Array.from({ length: n }, (_, i) => fr
 
 /**
  * How well `query` names `target`, or null. Best first: the whole name, its
- * start, the start of a word in it ("comm" in caveman-commit), anywhere in
- * it, then its letters in order, word starts first ("cc" in caveman-commit).
+ * start, the start of a word in it ("comm" in ferryman-commit), anywhere in
+ * it, then its letters in order, word starts first ("cc" in ferryman-commit).
  * Matches of one kind tie, so the order a list is given in (commands by use)
  * and what was picked lately decide among them.
  */
@@ -198,7 +198,7 @@ export function rank<T>(items: readonly T[], query: string, names: (t: T) => rea
 // ---------------------------------------------------------------------------
 // Recency: what was picked lately, newest first, on this computer.
 
-const RECENT_KEY = "caveman.composer.recent";
+const RECENT_KEY = "ferryman.composer.recent";
 const RECENT_MAX = 24;
 let recentCache: string[] | null = null;
 
@@ -213,7 +213,7 @@ export function recentOrder(): readonly string[] {
   return recentCache;
 }
 
-/** Remember a pick ("cmd:model", "skill:caveman-commit") so it ranks first next time. */
+/** Remember a pick ("cmd:model", "skill:ferryman-commit") so it ranks first next time. */
 export function noteUse(key: string): void {
   recentCache = [key, ...recentOrder().filter((k) => k !== key)].slice(0, RECENT_MAX);
   try {

@@ -63,7 +63,7 @@ async function desk(engines: ReadonlyArray<EngineDescriptor>) {
         return {
           workspace_id: "0195A1B2-C3D4-7E5F-8A9B-0C1D2E3F4A5B",
           computer_id: "c1",
-          open_url: "https://caveman.example/code/",
+          open_url: "https://ferryman.example/code/",
         };
       return {};
     },

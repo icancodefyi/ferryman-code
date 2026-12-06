@@ -689,25 +689,25 @@ test("a thought's title is its reasoning summary's latest heading", () => {
 test("a finished turn's head carries its whole time and its model; the router's pick names it", () => {
   const items: TranscriptItem[] = [
     { ...user("u", 0) },
-    { ...tool("t1", 2), engine: "caveman", turnModel: "caveman/auto" },
-    { ...tool("t2", 5), engine: "caveman", turnModel: "caveman/auto" },
+    { ...tool("t1", 2), engine: "ferryman", turnModel: "ferryman/auto" },
+    { ...tool("t2", 5), engine: "ferryman", turnModel: "ferryman/auto" },
     {
       kind: "route",
       id: "rt",
       model: "openrouter/x-ai/grok-4.7",
       at: at(6),
-      engine: "caveman",
-      turnModel: "caveman/auto",
+      engine: "ferryman",
+      turnModel: "ferryman/auto",
     } as TranscriptItem,
-    { ...say("a", 40), engine: "caveman", turnModel: "caveman/auto" },
-    { ...end("e", 43), engine: "caveman", turnModel: "caveman/auto" },
+    { ...say("a", 40), engine: "ferryman", turnModel: "ferryman/auto" },
+    { ...end("e", 43), engine: "ferryman", turnModel: "ferryman/auto" },
   ];
   const all = rows(items);
   const heads = turnHeads(all);
   const fold = all.find((r) => r.kind === "fold")!;
   expect(heads.get(fold.id)).toEqual({
     ms: 43_000,
-    engine: "caveman",
+    engine: "ferryman",
     model: "openrouter/x-ai/grok-4.7",
     folds: false,
   });

@@ -1,9 +1,9 @@
 // Which engine the board's seams reach (board/script.ts start, send, respond, stop): the script, or the person's own
-// computers once they have signed in to Caveman on this phone. Small on purpose: the script and the app's first frame
+// computers once they have signed in to Ferryman on this phone. Small on purpose: the script and the app's first frame
 // read it, and nothing here loads the connection (link.ts does, when there is one to make).
 //
 // One thing is kept across launches (cc/v1/link): whether the board is the person's own. It becomes so when they sign
-// in: the script stops, the scripted chats go, and the board holds their chats on every computer, as Caveman lists
+// in: the script stops, the scripted chats go, and the board holds their chats on every computer, as Ferryman lists
 // them and as last seen until it is read again. It stays theirs when they sign out (an empty list beside the sign-in
 // row, never the scripted world's chats); only Settings > About's Start again puts the scripted morning back.
 import { adoptDevices, type Device } from "../board/model";
@@ -11,7 +11,7 @@ import { adoptProjects } from "../board/places";
 import { KEYS, read, remove, write } from "../store/persist";
 import type { LiveReply } from "./transcript";
 
-/** A computer of the person's, as Caveman Cloud lists it. */
+/** A computer of the person's, as Ferryman Cloud lists it. */
 export interface Followed {
   /** The runtime it runs as now; "" for a Cloud computer that has none (it sleeps). */
   runtime_id: string;
@@ -67,7 +67,7 @@ export const computerIdOf = (device: string): string | null =>
 
 /**
  * A computer of the person's as the board's Device. A Mac goes by its own name; a Cloud computer is "Cloud", whichever
- * one it is: which computer a chat gets there is Caveman's to manage, and nobody's to read.
+ * one it is: which computer a chat gets there is Ferryman's to manage, and nobody's to read.
  */
 export function deviceOf(
   computer: Followed,
@@ -147,7 +147,7 @@ export interface LiveStart {
   text: string;
   repo: string;
   device?: string | undefined;
-  engine: "caveman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
+  engine: "ferryman" | "claude" | "codex" | "cursor" | "opencode" | "grok";
   /** The model picked for it, by the id its place lists it under; "" for that place's own default. */
   model: string;
   /** The effort and speed picked with it. */

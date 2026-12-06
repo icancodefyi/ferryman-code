@@ -8,7 +8,7 @@ Idle breathes, then pokes its head out for a look and wags the club; it
 works by bringing the club down on the rock and sleeps drawn in, only its
 snout out. No skin letters, so a skin tone never touches it."""
 from pixelgrid import at, dots, fx, part, stack, star, z_big, z_small
-from cast.caveman import B_ROCK
+from cast.ferryman import B_ROCK
 
 PALETTE = {'a': 'tunic', 'A': 'wood-hi', 'x': 'tunic-shade', 'n': 'wood',
            'C': 'slate-light', 'Y': 'slate', 'y': 'slate-shade', 'p': 'pink'}

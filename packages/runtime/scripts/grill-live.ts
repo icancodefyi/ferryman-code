@@ -25,7 +25,7 @@ const answerDelayMs = Number(process.env.GRILL_LIVE_ANSWER_DELAY_S ?? 0) * 1000;
 const engine = engineArg as EngineId;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const bin = path.join(here, "..", "src", "bin.ts");
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-grill-live-"));
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-grill-live-"));
 const runtimeHome = path.join(scratch, "runtime");
 const stateDir = path.join(runtimeHome, "userdata");
 fs.mkdirSync(stateDir, { recursive: true });
@@ -67,7 +67,7 @@ const port = await new Promise<number>((resolve) => {
 let runtime: ChildProcess | undefined;
 try {
   runtime = spawn(process.execPath, [bin, "--port", String(port)], {
-    env: { ...process.env, CAVEMAN_CODE_HOME: runtimeHome, CAVEMAN_CODE_NO_BROWSER: "1" },
+    env: { ...process.env, FERRYMAN_CODE_HOME: runtimeHome, FERRYMAN_CODE_NO_BROWSER: "1" },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let output = "";
@@ -203,13 +203,13 @@ try {
   for (const line of lines) {
     if (line.includes('"subtype":"init"')) {
       const servers = [...(line.match(/"mcp_servers":\[(.*?)\]/)?.[1] ?? "").matchAll(/"name":"([^"]+)"/g)].map((m) => m[1]);
-      const tools = [...(line.match(/"tools":\[(.*?)\]/)?.[1] ?? "").matchAll(/"(mcp__caveman-grill__\w+)"/g)].map((m) => m[1]);
+      const tools = [...(line.match(/"tools":\[(.*?)\]/)?.[1] ?? "").matchAll(/"(mcp__ferryman-grill__\w+)"/g)].map((m) => m[1]);
       log(`  claude init: mcp_servers ending [${servers.slice(-2).join(",")}]; grill tools [${tools.join(",")}]`);
     } else if (line.includes("query.set_mcp_servers")) log(`  claude setMcpServers ${line.match(/"servers":\[[^\]]*\]/)?.[0]}`);
-    else if (line.includes('"/caveman-grill:grill ')) log("  claude user message: /caveman-grill:grill <text>");
+    else if (line.includes('"/ferryman-grill:grill ')) log("  claude user message: /ferryman-grill:grill <text>");
     if (!line.includes('"direction":"outgoing"')) continue;
     for (const m of line.matchAll(/"method":"(thread\/(?:start|resume|unsubscribe)|turn\/start)"/g)) {
-      const servers = [...new Set([...line.matchAll(/"(caveman-code|caveman-grill)":\{/g)].map((s) => s[1]))];
+      const servers = [...new Set([...line.matchAll(/"(ferryman-code|ferryman-grill)":\{/g)].map((s) => s[1]))];
       const skill = line.includes("<name>grill</name>") ? " with the grill skill" : "";
       log(`  codex ${m[1]}${m[1] === "turn/start" ? skill : ` mcp_servers=[${servers.join(",")}]`}`);
     }

@@ -34,7 +34,7 @@ async function channelTo(options: Partial<DirectPeersOptions> = {}, offer: { ice
 
   const pc = new RTCPeerConnection({ iceServers: [] } as never);
   cleanups.push(() => pc.close());
-  const dc = pc.createDataChannel("caveman.session.v1", { ordered: true });
+  const dc = pc.createDataChannel("ferryman.session.v1", { ordered: true });
   dc.binaryType = "arraybuffer";
   const reader = new DirectReader();
   const device = { frames: [] as string[], answerPings: true };
@@ -203,7 +203,7 @@ test("the runtime's STUN servers: this computer's setting, else the install's li
     const sink = peers.serve({ send: async (d) => void replies.push(d), close: () => undefined }, { message: () => undefined, closed: () => undefined }, () => ({ message: () => undefined, closed: () => undefined }));
     const pc = new RTCPeerConnection({ iceServers: [] } as never);
     cleanups.push(() => pc.close());
-    pc.createDataChannel("caveman.session.v1");
+    pc.createDataChannel("ferryman.session.v1");
     await pc.setLocalDescription(await pc.createOffer());
     sink.message(JSON.stringify({ jsonrpc: "2.0", id: 7, method: "direct.offer", params: { id: "a", sdp: pc.localDescription!.sdp, ...offer } }));
     await until(() => configs.length > 0 && replies.length > 0, 5_000);

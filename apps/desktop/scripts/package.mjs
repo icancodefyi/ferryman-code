@@ -1,7 +1,7 @@
-// Builds Relay with electron-builder (T3's scripts/build-desktop-artifact.ts does the same with far
+// Builds Ferryman with electron-builder (T3's scripts/build-desktop-artifact.ts does the same with far
 // more targets), for the machine it runs on:
 //
-// macOS: Relay.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
+// macOS: Ferryman.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
 // is in the environment: CSC_LINK + CSC_KEY_PASSWORD (a Developer ID .p12) or CSC_NAME (a keychain identity).
 // A signed build signs its .dmg too, and notarizes and staples the app, which the .dmg and the .zip carry, when
 // notarytool credentials are in the environment as well: APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER (an
@@ -9,14 +9,14 @@
 // APPLE_APP_SPECIFIC_PASSWORD + APPLE_TEAM_ID. --release refuses to build without both and checks Gatekeeper
 // accepts the app, and the .dmg's signature.
 //
-// Windows (x64): the app in release/win-unpacked and its NSIS installer, Caveman-Code-Setup-<version>-x64.exe
+// Windows (x64): the app in release/win-unpacked and its NSIS installer, Ferryman-Code-Setup-<version>-x64.exe
 // with its .blockmap and latest.yml, which the updater reads. Unsigned unless Azure Artifact Signing is in
 // the environment (T3's names): AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET (the service
 // principal) and AZURE_TRUSTED_SIGNING_ENDPOINT, _ACCOUNT_NAME, _CERTIFICATE_PROFILE_NAME, _PUBLISHER_NAME.
 // Then electron-builder signs every .exe, .dll and .node with Authenticode, the runtime's included, and
 // --release refuses to build without them and checks Windows accepts every signature.
 //
-// Secrets never live in this repo. CAVEMAN_APP_VERSION sets the version (the release tag's). Nothing is
+// Secrets never live in this repo. FERRYMAN_APP_VERSION sets the version (the release tag's). Nothing is
 // published from here: the feed in app-update.yml (https://download.caveman.so/code/mac, /code/win) is filled
 // by .github/workflows/desktop-release.yml and desktop-publish.yml.
 //   node scripts/package.mjs            the app + .dmg + .zip, or + the installer, in apps/desktop/release;
@@ -34,8 +34,8 @@
 //
 // The runtime ships as <resources>/runtime (Contents/Resources on macOS, <install dir>/resources on Windows):
 // the bundle from `pnpm --filter @ferryman/runtime build` plus Node itself (`runtime/node`, `node.exe` on
-// Windows), which runs it, and the pinned caveman-proxy, caveman-mcp and caveman-engine (`runtime/bin`,
-// packages/runtime/scripts/cavemanBinaries.ts) its chats run through. A separate Node lets the runAsNode fuse
+// Windows), which runs it, and the pinned ferryman-proxy, ferryman-mcp and ferryman-engine (`runtime/bin`,
+// packages/runtime/scripts/ferrymanBinaries.ts) its chats run through. A separate Node lets the runAsNode fuse
 // be off: the Electron binary never acts as Node, and the runtime's own children (plugin launcher, ACP bridge)
 // re-run `process.execPath` as Node, which a utility process could not offer.
 import { spawn, spawnSync } from "node:child_process";
@@ -47,7 +47,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { Arch, build, Platform } from "electron-builder";
 
-import { binaryFile, installCavemanBinaries } from "../../../packages/runtime/scripts/cavemanBinaries.ts";
+import { binaryFile, installFerrymanBinaries } from "../../../packages/runtime/scripts/ferrymanBinaries.ts";
 import { installAgentDesktop } from "../../../packages/runtime/scripts/agentDesktopBinary.ts";
 import { hostCommand } from "../../../packages/runtime/scripts/hostCommand.ts";
 
@@ -118,7 +118,7 @@ function prepareCompileCache(arch, runtimeDir) {
   if (arch !== process.arch && !(arch === "x64" && process.arch === "arm64")) return console.log(`[compile-cache] skipped: cannot run ${arch} here`);
   const preload = join(runtimeDir, "serverCompileCache.mjs");
   cpSync(join(desktopDir, "dist-electron/serverCompileCache.mjs"), preload);
-  const childEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("NODE_") && !name.startsWith("CAVEMAN_")));
+  const childEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("NODE_") && !name.startsWith("FERRYMAN_")));
   const result = spawnSync(join(runtimeDir, "node"), [preload, "--generate", runtimeDir], { env: childEnv, encoding: "utf8", timeout: 120_000 });
   if (result.status !== 0) throw new Error(`compile cache generation failed: ${result.error ?? ""}${result.stderr}`);
   console.log(result.stdout.trim());
@@ -127,7 +127,7 @@ function prepareCompileCache(arch, runtimeDir) {
 run(process.execPath, ["scripts/build.mjs"]);
 // With SENTRY_AUTH_TOKEN (the release workflows') the web client's source maps are made too, for uploadSymbols below.
 const symbols = Boolean(process.env.SENTRY_AUTH_TOKEN);
-if (symbols) process.env.CAVEMAN_SOURCEMAPS = "1";
+if (symbols) process.env.FERRYMAN_SOURCEMAPS = "1";
 // Builds apps/web too: dist/client is the app's only copy of the web client.
 run("pnpm", ["--filter", "@ferryman/runtime", "build"]);
 
@@ -150,8 +150,8 @@ if (release && win && !sign) {
 if (release && !win && !(sign && notary)) {
   throw new Error(`--release needs a Developer ID identity (CSC_LINK or CSC_NAME) and notarytool credentials; found identity=${sign} notary=${notary}`);
 }
-const version = env.CAVEMAN_APP_VERSION?.replace(/^v/, "");
-if (version !== undefined && !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`CAVEMAN_APP_VERSION ${version} is not a version`);
+const version = env.FERRYMAN_APP_VERSION?.replace(/^v/, "");
+if (version !== undefined && !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`FERRYMAN_APP_VERSION ${version} is not a version`);
 // Absolute: codesign runs from wherever this script was started.
 const entitlements = join(desktopDir, "resources/entitlements.mac.plist");
 const local = process.argv.includes("--local");
@@ -314,7 +314,7 @@ const notaryAuth = () =>
  * retried.
  */
 async function notarize(path) {
-  const dir = mkdtempSync(join(tmpdir(), "caveman-notarize-"));
+  const dir = mkdtempSync(join(tmpdir(), "ferryman-notarize-"));
   try {
     const upload = join(dir, "app.zip");
     if (spawnSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", path, upload], { stdio: "inherit" }).status !== 0) {
@@ -362,12 +362,12 @@ function uploadSymbols() {
   const paths = [join(desktopDir, "dist-electron"), runtimeDist];
   const cli = (args) => run(process.execPath, [join(desktopDir, "node_modules/@sentry/cli/bin/sentry-cli"), ...args]);
   cli(["sourcemaps", "inject", "--ignore", "node_modules", ...paths]);
-  cli(["sourcemaps", "upload", ...(version ? ["--release", `caveman-code@${version}`] : []), "--ignore", "node_modules", ...paths]);
+  cli(["sourcemaps", "upload", ...(version ? ["--release", `ferryman-code@${version}`] : []), "--ignore", "node_modules", ...paths]);
   for (const dir of [join(runtimeDist, "client"), join(desktopDir, "../web/dist")])
     for (const file of readdirSync(dir, { recursive: true })) if (String(file).endsWith(".map")) rmSync(join(dir, String(file)));
 }
 if (symbols) uploadSymbols();
-else if (release && process.env.CAVEMAN_CRASH_DSN) console.warn("Crash reports are on in this build, but without SENTRY_AUTH_TOKEN their stacks stay minified in Sentry.");
+else if (release && process.env.FERRYMAN_CRASH_DSN) console.warn("Crash reports are on in this build, but without SENTRY_AUTH_TOKEN their stacks stay minified in Sentry.");
 
 const artifacts = await build({
   projectDir: desktopDir,
@@ -376,24 +376,24 @@ const artifacts = await build({
   publish: "never",
   config: {
     // Windows installs into %LOCALAPPDATA%\Programs\<name>: a plain name, not the workspace's @ferryman/desktop.
-    ...(version || win ? { extraMetadata: { ...(version ? { version } : {}), ...(win ? { name: "caveman-code" } : {}) } } : {}),
+    ...(version || win ? { extraMetadata: { ...(version ? { version } : {}), ...(win ? { name: "ferryman-code" } : {}) } } : {}),
     // Written into app-update.yml for src/updates/DesktopUpdates.ts: public files, read with no login, the Stable
     // feed in every build (Nightly is derived from it). None in a --local build, so its updater stays off, nor in an
     // ad-hoc signed Mac build: Squirrel.Mac installs only an update signed as the running app is, so one would
     // download the release every 6 h and fail each time.
-    // Relay: no update feed yet (never Caveman's download server).
+    // Ferryman: no update feed yet (never Ferryman's download server).
     publish: null,
     // Each channel has its own feed with its own latest-mac.yml / latest.yml (src/updates/updateChannels.ts): a
     // nightly such as 0.4.3-nightly.20261109.12 must not write nightly-mac.yml, which nothing reads.
     detectUpdateChannel: false,
     // The notes the feed carries for Settings > General (src/updates/releaseNotes.ts): a nightly's commit subjects,
     // from desktop-nightly.yml. In latest-mac.yml / latest.yml as `releaseNotes`.
-    ...(env.CAVEMAN_RELEASE_NOTES_FILE ? { releaseInfo: { releaseNotesFile: env.CAVEMAN_RELEASE_NOTES_FILE } } : {}),
-    appId: "in.impiclabs.relay",
-    productName: "Relay",
+    ...(env.FERRYMAN_RELEASE_NOTES_FILE ? { releaseInfo: { releaseNotesFile: env.FERRYMAN_RELEASE_NOTES_FILE } } : {}),
+    appId: "in.impiclabs.ferrymancode",
+    productName: "Ferryman Code",
     // No spaces: latest-mac.yml must name the files exactly as the release stores them.
-    artifactName: "Caveman-Code-${version}-${arch}.${ext}",
-    copyright: "Copyright © 2026 Caveman",
+    artifactName: "Ferryman-Code-${version}-${arch}.${ext}",
+    copyright: "Copyright © 2026 Ferryman Code, based on Caveman Code, Copyright © 2026 Caveman AI, Inc.",
     directories: { output: "release", buildResources: "resources" },
     // Every bundle scripts/build.mjs writes (main and each preload): a preload left out leaves its window dead.
     files: ["package.json", "dist-electron/*.cjs"],
@@ -424,10 +424,10 @@ const artifacts = await build({
         filter: (file) => !/\.(map|pdb)$/.test(file) && !foreign.test(relative(dist, file).split(sep).join("/")),
       });
       await installNode(arch, join(resources, "runtime"), join(resources, "LICENSE.node.txt"));
-      // The app's own caveman-proxy, caveman-mcp and caveman-engine, never the person's install (src/router/proxyLauncher.ts).
-      await installCavemanBinaries({ platform: process.platform, arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
+      // The app's own ferryman-proxy, ferryman-mcp and ferryman-engine, never the person's install (src/router/proxyLauncher.ts).
+      await installFerrymanBinaries({ platform: process.platform, arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
       // Computer use on a Mac: Vercel's agent-desktop and its helper (src/session-protocol/macDesktop). A Developer ID
-      // build re-signs them with the app, so macOS grants them what it grants Relay.
+      // build re-signs them with the app, so macOS grants them what it grants Ferryman.
       if (!win) await installAgentDesktop({ arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
       if (!win) {
         const needs = readdirSync(join(resources, "runtime"), { recursive: true, withFileTypes: true })
@@ -438,18 +438,18 @@ const artifacts = await build({
       }
       // The runtime's start as V8 bytecode, made by the bundled Node (src/serverCompileCache.ts): macOS only.
       prepareCompileCache(arch, join(resources, "runtime"));
-      // src/main.ts honours CAVEMAN_UPDATE_FEED_URL and CAVEMAN_TELEMETRY_URL only in builds that carry this.
+      // src/main.ts honours FERRYMAN_UPDATE_FEED_URL and FERRYMAN_TELEMETRY_URL only in builds that carry this.
       if (!release) writeFileSync(join(resources, "test-build"), "Built without --release: takes the test overrides.\n");
       // A clean Windows has no Visual C++ runtime: fff_c.dll and onnxruntime need it (file search, chat search).
       const vcRuntime = win ? carryVcRuntime(join(resources, "runtime")) : [];
       // electron-builder signs the app's own .exe, .dll and .node files after this, but not the ones copied
-      // here: Node, the caveman binaries and the runtime's natives, which Smart App Control checks one by one.
+      // here: Node, the ferryman binaries and the runtime's natives, which Smart App Control checks one by one.
       // Microsoft's own Visual C++ DLLs keep Microsoft's signature.
       if (win && sign) for (const file of signable(join(resources, "runtime")).filter((file) => !vcRuntime.includes(file))) if (!(await packager.signIf(file))) throw new Error(`${file} was not signed`);
     },
     asar: true,
     npmRebuild: false,
-    protocols: [{ name: "Relay", schemes: ["caveman-code"] }],
+    protocols: [{ name: "Ferryman Code", schemes: ["ferryman-code"] }],
     electronFuses: {
       // The runtime runs on <resources>/runtime/node, so Electron never acts as Node.
       runAsNode: false,
@@ -457,7 +457,7 @@ const artifacts = await build({
       enableNodeCliInspectArguments: false,
       enableEmbeddedAsarIntegrityValidation: true,
       onlyLoadAppFromAsar: true,
-      grantFileProtocolExtraPrivileges: false, // pages load from caveman-code://, never file://
+      grantFileProtocolExtraPrivileges: false, // pages load from ferryman-code://, never file://
       // Flipping fuses breaks the ad-hoc signature; arm64 kills such a binary.
       // A signed build is re-signed by electron-builder instead.
       resetAdHocDarwinSignature: !win && !sign,
@@ -469,10 +469,10 @@ const artifacts = await build({
       // macOS shows these when a call with the Chief first asks for the microphone, and when looking for projects to
       // offer (when someone picks a project, never at start: src/project/ProjectDiscovery.ts) first reads a folder it guards.
       extendInfo: {
-        NSMicrophoneUsageDescription: "Relay uses the microphone when you call the Chief or talk to type.",
-        NSDocumentsFolderUsageDescription: "Relay looks in Documents for code projects to offer you, and works in the ones you open.",
-        NSDesktopFolderUsageDescription: "Relay looks on your Desktop for code projects to offer you, and works in the ones you open.",
-        NSDownloadsFolderUsageDescription: "Relay works in projects you open from Downloads.",
+        NSMicrophoneUsageDescription: "Ferryman uses the microphone when you call the Chief or talk to type.",
+        NSDocumentsFolderUsageDescription: "Ferryman looks in Documents for code projects to offer you, and works in the ones you open.",
+        NSDesktopFolderUsageDescription: "Ferryman looks on your Desktop for code projects to offer you, and works in the ones you open.",
+        NSDownloadsFolderUsageDescription: "Ferryman works in projects you open from Downloads.",
       },
       // A Developer ID build re-signs every Mach-O inside (Node, node-pty,
       // ffi-rs, libfff) with the app's team, so library validation stays on.
@@ -492,10 +492,10 @@ const artifacts = await build({
     // The installer window: scripts/make-dmg-background.py draws its background (1x and 2x) around these spots.
     // The window takes the background's 1x size, 640 x 400 (dmg.window applies only without a background), with
     // no toolbar or sidebar; 128 px icons, the app at (180, 190) and Applications at (460, 190), centres in 1x
-    // points. The volume mounts as "Relay" and shows the flame. A signed build signs the .dmg with the app's
+    // points. The volume mounts as "Ferryman" and shows the flame. A signed build signs the .dmg with the app's
     // identity; the app inside it is the notarized, stapled one (afterSign).
     dmg: {
-      title: "Relay",
+      title: "Ferryman Code",
       background: "resources/dmg-background.tiff",
       icon: "resources/icon.icns",
       iconSize: 128,
@@ -525,12 +525,12 @@ const artifacts = await build({
         : {}),
     },
     nsis: {
-      // One click, for this user, no administrator: %LOCALAPPDATA%\Programs\caveman-code. `/S` installs silently.
+      // One click, for this user, no administrator: %LOCALAPPDATA%\Programs\ferryman-code. `/S` installs silently.
       oneClick: true,
       perMachine: false,
  // An update downloads only the blocks that changed (the .blockmap beside the installer), as upstream.
       differentialPackage: true,
-      artifactName: "Caveman-Code-Setup-${version}-${arch}.${ext}",
+      artifactName: "Ferryman-Code-Setup-${version}-${arch}.${ext}",
       // The flame on the installer, the uninstaller and the one-click installer's header, as on the app.
       installerIcon: "resources/icon.ico",
       uninstallerIcon: "resources/icon.ico",
@@ -551,9 +551,9 @@ if (adHocDmgs.length > 0)
       "",
       `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
       "release (.github/workflows/desktop-release.yml). If they must run this build, after dragging it to Applications:",
-      `  xattr -dr com.apple.quarantine "/Applications/Relay.app"`,
-      "It never updates itself (no update feed), and on a Mac that has another Relay, macOS asks once to let it",
-      "use the \"Relay Safe Storage\" keychain item (Always Allow).",
+      `  xattr -dr com.apple.quarantine "/Applications/Ferryman.app"`,
+      "It never updates itself (no update feed), and on a Mac that has another Ferryman, macOS asks once to let it",
+      "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
       "",
     ].join("\n"),
   );
@@ -561,7 +561,7 @@ if (adHocDmgs.length > 0)
 // Read the fuses back from the built binary: runAsNode must be off.
 // electron-builder writes x64 builds to release/mac (release/win-unpacked), arm64 ones to release/mac-arm64.
 const appDir = join(desktopDir, "release", win ? (process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`) : process.arch === "x64" ? "mac" : `mac-${process.arch}`);
-const appPath = join(appDir, win ? "Relay.exe" : "Relay.app");
+const appPath = join(appDir, win ? "Ferryman.exe" : "Ferryman.app");
 const fuses = spawnSync(process.execPath, [join(desktopDir, "node_modules/@electron/fuses/dist/bin.js"), "read", "--app", appPath], { encoding: "utf8" });
 console.log(fuses.stdout.trim());
 if (!/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse is not off: ${fuses.stderr}`);
@@ -585,10 +585,10 @@ if (!win) {
     // Gatekeeper judges from a download is the app a person drags out of it. That copy is judged too, mounted.
     for (const dmg of dmgs) {
       run("codesign", ["--verify", "--strict", "--verbose=2", dmg]);
-      const mount = mkdtempSync(join(tmpdir(), "caveman-dmg-"));
+      const mount = mkdtempSync(join(tmpdir(), "ferryman-dmg-"));
       run("hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mount, dmg]);
       try {
-        await judge(join(mount, "Relay.app"));
+        await judge(join(mount, "Ferryman.app"));
       } finally {
         if (spawnSync("hdiutil", ["detach", mount], { stdio: "inherit" }).status === 0) rmSync(mount, { recursive: true, force: true });
       }
@@ -599,8 +599,8 @@ if (!win) {
   const files = [appPath, ...signable(runtimeDir), ...artifacts.filter((file) => file.endsWith(".exe"))];
   const verdicts = spawnSync(
     "powershell.exe",
-    ["-NoProfile", "-NonInteractive", "-Command", "$env:CAVEMAN_SIGNED -split \"`n\" | ForEach-Object { \"$((Get-AuthenticodeSignature -LiteralPath $_).Status) $_\" }"],
-    { encoding: "utf8", env: { ...env, CAVEMAN_SIGNED: files.join("\n") } },
+    ["-NoProfile", "-NonInteractive", "-Command", "$env:FERRYMAN_SIGNED -split \"`n\" | ForEach-Object { \"$((Get-AuthenticodeSignature -LiteralPath $_).Status) $_\" }"],
+    { encoding: "utf8", env: { ...env, FERRYMAN_SIGNED: files.join("\n") } },
   );
   const lines = verdicts.stdout.trim().split(/\r?\n/);
   const bad = lines.filter((line) => !line.startsWith("Valid "));
@@ -661,16 +661,16 @@ const natives = spawnSync(node, [join(desktopDir, "scripts/check-natives.mjs"), 
 console.log(natives.stdout.trim() || `natives check failed: status=${natives.status} signal=${natives.signal} ${natives.error ?? ""} ${natives.stderr.trim()}`);
 if (!natives.stdout.includes("natives ok")) process.exit(1);
 
-// The bundled caveman-proxy, inside the built app, answers as itself (its run state's instance token) from a scratch home.
-const proxyHome = mkdtempSync(join(tmpdir(), "caveman-package-proxy-"));
+// The bundled ferryman-proxy, inside the built app, answers as itself (its run state's instance token) from a scratch home.
+const proxyHome = mkdtempSync(join(tmpdir(), "ferryman-package-proxy-"));
 const port = await new Promise((resolve) => {
   const server = createServer().listen(0, "127.0.0.1", () => {
     const { port } = server.address();
     server.close(() => resolve(port));
   });
 });
-const proxyEnv = { HOME: proxyHome, CAVEMAN_HOME: proxyHome, CAVEMAN_MODE: "compress", CAVEMAN_LISTEN: `127.0.0.1:${port}` };
-const proxy = spawn(join(runtimeDir, "bin", binaryFile("caveman-proxy", process.platform)), ["serve"], {
+const proxyEnv = { HOME: proxyHome, FERRYMAN_HOME: proxyHome, FERRYMAN_MODE: "compress", FERRYMAN_LISTEN: `127.0.0.1:${port}` };
+const proxy = spawn(join(runtimeDir, "bin", binaryFile("ferryman-proxy", process.platform)), ["serve"], {
   // Windows: Winsock needs SystemRoot; every profile folder Go reads is the scratch home.
   env: win
     ? { ...proxyEnv, SystemRoot: systemRoot, windir: systemRoot, PATH: join(systemRoot, "System32"), USERPROFILE: proxyHome, APPDATA: proxyHome, LOCALAPPDATA: proxyHome, TEMP: proxyHome, TMP: proxyHome }
@@ -689,12 +689,12 @@ for (let i = 0; i < 50 && !answered; i++) {
     }
   })();
   const live = await fetch(`http://127.0.0.1:${port}/health/live`).catch(() => undefined);
-  if (token && live?.ok && live.headers.get("x-caveman-instance") === token) answered = (await live.json()).service;
+  if (token && live?.ok && live.headers.get("x-ferryman-instance") === token) answered = (await live.json()).service;
 }
 const exited = new Promise((resolve) => proxy.once("exit", resolve));
 // On Windows this ends the proxy outright, which is all a self-check needs.
 proxy.kill("SIGTERM");
 await exited;
 rmSync(proxyHome, { recursive: true, force: true, maxRetries: 5 });
-console.log(answered ? `bundled ${answered} answered from the built app` : "bundled caveman-proxy did not answer");
+console.log(answered ? `bundled ${answered} answered from the built app` : "bundled ferryman-proxy did not answer");
 if (!answered) process.exit(1);

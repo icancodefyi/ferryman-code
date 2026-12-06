@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 import type { SyncAsk } from "./getting-started.ts";
 
-const KEY = "caveman.syncAsk";
+const KEY = "ferryman.syncAsk";
 
 interface State {
   readonly answer: SyncAsk;

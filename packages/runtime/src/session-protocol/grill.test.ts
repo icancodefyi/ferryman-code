@@ -318,7 +318,7 @@ test("the grill skill goes with the first turn in grill mode, a mail wake too, n
   expect(replies[0]).toBe("smoke ok: skill=goal ship the parser");
   expect(replies[1]).toBe("smoke ok: skill=compact now");
   // The wake runs with the grill tools, so it carries the skill.
-  expect(replies[2]).toMatch(/^smoke ok: skill=caveman-grill:grill \[task from workspace "grill-lead-2"/);
+  expect(replies[2]).toMatch(/^smoke ok: skill=ferryman-grill:grill \[task from workspace "grill-lead-2"/);
   expect(replies[3]).toBe("smoke ok: hello");
 }, 90_000);
 
@@ -345,7 +345,7 @@ test("a steer never carries the skill, and the user's steer ends an open round o
   }
   await send("hello");
   await until(() => texts(events, "assistant").some((t) => t.endsWith("hello")), 30_000);
-  expect(texts(events, "assistant").filter((r) => r.includes("caveman-grill"))).toEqual(["smoke ok: skill=caveman-grill:grill hello"]);
+  expect(texts(events, "assistant").filter((r) => r.includes("ferryman-grill"))).toEqual(["smoke ok: skill=ferryman-grill:grill hello"]);
 }, 60_000);
 
 test("queue: an edited skill-loading turn keeps the skill; a removed one leaves it for the next turn", async () => {
@@ -357,7 +357,7 @@ test("queue: an edited skill-loading turn keeps the skill; a removed one leaves 
   await client.call("queue.edit", { request_id: "grill-edit-e", session_id: edited.w.session_id, turn_id: two.turn_id, text: "TWO" });
   expect((await client.call("queue.list", { session_id: edited.w.session_id })).turns.map((t) => t.text)).toEqual(["TWO"]);
   await until(() => doneCount(edited.events) === 2, 30_000);
-  expect(texts(edited.events, "assistant")).toEqual(["smoke ok: one", "smoke ok: skill=caveman-grill:grill TWO"]);
+  expect(texts(edited.events, "assistant")).toEqual(["smoke ok: one", "smoke ok: skill=ferryman-grill:grill TWO"]);
   expect(texts(edited.events, "user")).toEqual(["slow: one", "TWO"]);
 
   const removed = await workspace("grill-remove", "claude-agent");
@@ -368,7 +368,7 @@ test("queue: an edited skill-loading turn keeps the skill; a removed one leaves 
   await until(() => doneCount(removed.events) === 1, 30_000);
   await removed.send("three");
   await until(() => doneCount(removed.events) === 2, 30_000);
-  expect(texts(removed.events, "assistant")).toEqual(["smoke ok: one", "smoke ok: skill=caveman-grill:grill three"]);
+  expect(texts(removed.events, "assistant")).toEqual(["smoke ok: one", "smoke ok: skill=ferryman-grill:grill three"]);
 }, 90_000);
 
 test("a handoff to an engine without grill mode puts the session back in default mode and never sends it the skill", async () => {
@@ -384,10 +384,10 @@ test("a handoff to an engine without grill mode puts the session back in default
   expect(events.flatMap((e) => (e.type === "turn.started" ? [e.payload.mode] : []))).toEqual(["grill", "default", "default"]);
   expect(await sessionMode(w.session_id)).toBe("default");
   const replies = texts(events, "assistant");
-  expect(replies[0]).toBe("smoke ok: skill=caveman-grill:grill hello");
+  expect(replies[0]).toBe("smoke ok: skill=ferryman-grill:grill hello");
   // The brief follows the handed-off history (which quotes the earlier reply), with no skill or end notice.
   expect(replies[1]).toMatch(/User message:\ncarry on with the parser$/);
-  expect(replies.slice(1).join("\n")).not.toMatch(/\$caveman-grill|Grill mode has ended/);
+  expect(replies.slice(1).join("\n")).not.toMatch(/\$ferryman-grill|Grill mode has ended/);
   expect(replies[2]).toBe("smoke ok: next");
   // And it cannot be put back.
   await expect(send("grill me", "followup", { mode: "grill" })).rejects.toMatchObject({ error: { data: { reason: "unsupported" } } });
@@ -407,7 +407,7 @@ test("a handoff to another grill engine starts a new engine session: the user's 
   expect(events.flatMap((e) => (e.type === "turn.started" ? [e.payload.mode] : []))).toEqual(["grill", "grill", "grill", "grill"]);
   const replies = texts(events, "assistant");
   // T3 hands the conversation to a new engine session (create_with_handoff): its first turn, the brief, loads the skill.
-  expect(replies[1]).toMatch(/^smoke ok: skill=caveman-grill:grill Context handoff/);
+  expect(replies[1]).toMatch(/^smoke ok: skill=ferryman-grill:grill Context handoff/);
   expect(replies[1]).toMatch(/User message:\ncarry on$/);
   expect(replies[2]).toBe("smoke ok: next");
   expect(replies[3]).toBe("smoke ok: again");
@@ -432,7 +432,7 @@ test("a handoff while a grill turn runs: the open round stays open until that tu
   expect(events.flatMap((e) => (e.type === "turn.started" ? [e.payload.mode] : []))).toEqual(["grill", "default"]);
   expect(await sessionMode(w.session_id)).toBe("default");
   expect(texts(events, "assistant")[1]).toMatch(/User message:\ncarry on with the parser$/);
-  expect(texts(events, "assistant")[1]).not.toMatch(/\$caveman-grill|Grill mode has ended/);
+  expect(texts(events, "assistant")[1]).not.toMatch(/\$ferryman-grill|Grill mode has ended/);
 }, 60_000);
 
 test("a session recorded with plan mode replays its proposed plans as the assistant's text, at the same cursor", async () => {
@@ -468,7 +468,7 @@ test("a grill turn refused before the engine read it (no provider turn) never lo
   const projection = (providerTurns: Array<{ runAttemptId: string }>) =>
     ({
       runs: [run(1, "failed", "a1")],
-      messages: [msg("m1", "$caveman-grill Grill me")],
+      messages: [msg("m1", "$ferryman-grill Grill me")],
       providerTurns,
     }) as never;
   // Codex refused it (busy): the marker never reached the engine, so the next grill turn must carry it again.

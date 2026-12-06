@@ -35,7 +35,7 @@ const answer = (e: Environment | null, over: Partial<EnvironmentAnswer> = {}): E
 
 it("the run-on pill has three states and no more, amber never red; a Cloud that cannot be picked says why", () => {
   expect(runOnLabel(null)).toEqual({ chip: "Cloud", tone: "idle" });
-  // Not set up yet (Caveman sets it up with the first chat), set up, updating, or set up with a failed check or
+  // Not set up yet (Ferryman sets it up with the first chat), set up, updating, or set up with a failed check or
   // update beside it: the chat starts either way, so the pill is the one word.
   expect(runOnLabel(answer(env()))).toEqual({ chip: "Cloud", tone: "idle" });
   const done = build({ status: "succeeded", steps: steps(["done", "done", "done", "done", "done", "done"]) });
@@ -52,10 +52,10 @@ it("the run-on pill has three states and no more, amber never red; a Cloud that 
 
   // Why Cloud cannot be picked: our words, never the runtime's (which name servers and what they prepare).
   expect(runOnLabel(answer(null, { available: false, reason: "Cloud computers are off for Acme." })).disabled).toBe("Cloud is off. Ask your admin.");
-  expect(runOnLabel(answer(null, { available: false, reason: "This Caveman server doesn't set up repos for Cloud computers yet." })).disabled).toBe("Cloud is off. Ask your admin.");
+  expect(runOnLabel(answer(null, { available: false, reason: "This Ferryman server doesn't set up repos for Cloud computers yet." })).disabled).toBe("Cloud is off. Ask your admin.");
   expect(runOnLabel(answer(null, { available: false })).disabled).toBe("Cloud is off. Ask your admin.");
-  expect(runOnLabel(answer(null, { available: false, reason: "Sign in to Caveman to set up Cloud computers (Settings, Remote control)." })).disabled).toBe("Sign in to use Cloud (Settings > Account).");
-  expect(cloudUnavailable("Open this repo's Cloud setup from Relay on your Mac.")).toBe("Change Cloud setup on your Mac (Settings > Environments).");
+  expect(runOnLabel(answer(null, { available: false, reason: "Sign in to Ferryman to set up Cloud computers (Settings, Remote control)." })).disabled).toBe("Sign in to use Cloud (Settings > Account).");
+  expect(cloudUnavailable("Open this repo's Cloud setup from Ferryman on your Mac.")).toBe("Change Cloud setup on your Mac (Settings > Environments).");
   // A project with no repository on GitHub.
   expect(runOnLabel(answer(null)).disabled).toBe("Cloud needs this project on GitHub.");
 
@@ -69,7 +69,7 @@ it("a repo's row in Settings, Environments: its state, and when one that is set 
   const snapshot = { commit: "4f2c1a0deadbeef", built_at: "2026-10-18T10:00:00Z", checks: [] };
   const done = build({ status: "succeeded", steps: steps(["done", "done", "done", "done", "done", "done"]) });
   expect(environmentLine(null)).toEqual({ tone: "idle", text: "Checking Cloud…" });
-  expect(environmentLine(answer(null, { available: false, reason: "Sign in to Caveman" }))).toEqual({ tone: "idle", text: "Sign in to use Cloud (Settings > Account)." });
+  expect(environmentLine(answer(null, { available: false, reason: "Sign in to Ferryman" }))).toEqual({ tone: "idle", text: "Sign in to use Cloud (Settings > Account)." });
   expect(environmentLine(answer(env()))).toEqual({ tone: "idle", text: "Not set up. Its first chat in Cloud sets it up." });
   expect(environmentLine(answer(env({ state: "setting_up", build: build() })))).toEqual({ tone: "busy", text: "Setting up 2/5" });
   expect(environmentLine(answer(env({ state: "failed", build: build({ status: "failed", failure: { kind: "command", step: "setup", message: "pnpm install exited 1" } }) })))).toEqual({
@@ -156,8 +156,8 @@ it("a row says first when the setup chat's fix waits for the person", () => {
 
 it("a build secret left on disk: the setup wasn't saved, and the setup chat can fix how setup writes it", () => {
   const now = Date.parse("2026-10-18T12:00:00Z");
-  expect(failureCopy(build({ status: "failed", failure: { kind: "secret_on_disk", step: "snapshot", message: "NPM_TOKEN's value is in /home/caveman/.npmrc" } }), env(), now)).toEqual({
-    text: "Setup left a build secret in a file, so it wasn't saved and no chat got it: NPM_TOKEN's value is in /home/caveman/.npmrc. Have setup read it from the environment (npm reads ${NPM_TOKEN} in .npmrc) or delete the file before it ends. Chats start without setup until it works.",
+  expect(failureCopy(build({ status: "failed", failure: { kind: "secret_on_disk", step: "snapshot", message: "NPM_TOKEN's value is in /home/ferryman/.npmrc" } }), env(), now)).toEqual({
+    text: "Setup left a build secret in a file, so it wasn't saved and no chat got it: NPM_TOKEN's value is in /home/ferryman/.npmrc. Have setup read it from the environment (npm reads ${NPM_TOKEN} in .npmrc) or delete the file before it ends. Chats start without setup until it works.",
     actions: ["fix", "log"],
   });
 });

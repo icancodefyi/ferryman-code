@@ -36,7 +36,7 @@ export type Place =
   /** Cloud could not start, and is trying again; `detail`: what held it up, for whoever asks. */
   | { readonly is: "failed"; readonly detail: string };
 
-/** A Mac that is not on line sleeps, for all Caveman can tell, while it was heard from within a day. */
+/** A Mac that is not on line sleeps, for all Ferryman can tell, while it was heard from within a day. */
 const MAC_ASLEEP_WITHIN_MS = 24 * 3_600_000;
 /** What Cloud says of a computer on its way that is only progress; any other reason is what holds it up. */
 const PROGRESS =
@@ -228,16 +228,16 @@ const STAYS: Readonly<Record<string, Stays>> = {
   },
   not_on_github: { menu: CLOUD_NEEDS_GITHUB, few: "repository isn't on GitHub", stays: true },
   not_signed_in: {
-    menu: "Sign in to Caveman on your Mac (Settings > Account).",
-    few: "not signed in to Caveman",
+    menu: "Sign in to Ferryman on your Mac (Settings > Account).",
+    few: "not signed in to Ferryman",
     quiet: true,
   },
   not_chosen: NOT_CHOSEN,
   lid_off: NOT_CHOSEN,
   cloud_off: { menu: CLOUD_OFF, few: "Cloud turned off by your admin" },
   caveman_not_on_cloud: {
-    menu: "Caveman chats don't run in Cloud yet.",
-    few: "Caveman agent isn't in Cloud yet",
+    menu: "Ferryman chats don't run in Cloud yet.",
+    few: "Ferryman agent isn't in Cloud yet",
   },
   unpaid: { menu: "Your plan is used up.", few: "plan used up" },
   not_saved: {
@@ -245,8 +245,8 @@ const STAYS: Readonly<Record<string, Stays>> = {
     few: "saves after its next turn",
   },
   save_failing: {
-    menu: "Its last save didn't reach Caveman. Your Mac tries again.",
-    few: "its last save didn't reach Caveman",
+    menu: "Its last save didn't reach Ferryman. Your Mac tries again.",
+    few: "its last save didn't reach Ferryman",
   },
   changes_not_saved: {
     menu: "Your Mac is saving its changes again.",
@@ -255,8 +255,8 @@ const STAYS: Readonly<Record<string, Stays>> = {
   too_big: TOO_LARGE,
   too_many_files: TOO_LARGE,
   repo_unverified: {
-    menu: "Caveman can't read this repository. Connect GitHub on your Mac (Settings).",
-    few: "Caveman can't read its repository",
+    menu: "Ferryman can't read this repository. Connect GitHub on your Mac (Settings).",
+    few: "Ferryman can't read its repository",
   },
   cloud_full: { menu: "Cloud is full.", few: "Cloud is full" },
 };
@@ -402,7 +402,7 @@ export interface NoteInput {
   } | null;
   /** The Mac asks its person about this phone ("waiting"), or said no ("refused"); `code` is this phone's own. */
   readonly allow?: { readonly state: "waiting" | "refused"; readonly code: string } | null;
-  /** Since when Caveman cannot be reached from this phone; null while it can. */
+  /** Since when Ferryman cannot be reached from this phone; null while it can. */
   readonly offlineSince?: number | null;
   /** A message of this phone's waits for the chat's place, as Cloud last said of it. */
   readonly waiting?: Pick<QueuedCall, "status" | "waiting" | "error" | "method"> | null;
@@ -414,7 +414,7 @@ export interface NoteInput {
   readonly timeZone?: string;
 }
 
-/** After this long with no way to Caveman, the chat says so. */
+/** After this long with no way to Ferryman, the chat says so. */
 export const OFFLINE_AFTER_MS = 10_000;
 
 export function noteOf(input: NoteInput): Note | null {
@@ -562,7 +562,7 @@ export function startWords(
 // ---------------------------------------------------------------- something that could not be done
 
 /**
- * What the phone says when Caveman would not or could not do something: Cloud's own sentence where it wrote one for a
+ * What the phone says when Ferryman would not or could not do something: Cloud's own sentence where it wrote one for a
  * person, and plain words for what is ours (a code only we know, an answer that made no sense). Never an HTTP status
  * or a mechanism.
  */
@@ -578,7 +578,7 @@ export function problemWords(
     code?: string;
     error?: { data?: { cloud_code?: string } };
   } | null;
-  if (e?.name === "SignedOut") return "Sign in to Caveman again (Settings > Account).";
+  if (e?.name === "SignedOut") return "Sign in to Ferryman again (Settings > Account).";
   // Cloud's own, or the same code as one of the person's computers passes it on.
   if (FULL.has(e?.code ?? "") || FULL.has(e?.error?.data?.cloud_code ?? ""))
     return cloudFullOn(plan);
@@ -596,14 +596,14 @@ export function problemWords(
     // Tried again by itself before it comes to this (start.ts), so a start no longer says it is trying.
     if (
       (e.status ?? 0) >= 500 ||
-      /^Caveman (answered|minted|sent|did not|made no)/.test(e.message ?? "")
+      /^Ferryman (answered|minted|sent|did not|made no)/.test(e.message ?? "")
     )
       return doing === "sign-in"
         ? "Couldn't sign in. Try again."
         : doing === "start"
           ? "Cloud couldn't start."
-          : "Can't reach Caveman. Trying again.";
-    return e.message || "Can't reach Caveman. Trying again.";
+          : "Can't reach Ferryman. Trying again.";
+    return e.message || "Can't reach Ferryman. Trying again.";
   }
   if (doing === "sign-in")
     return e?.message && /^The (code|sign-in)/.test(e.message)
@@ -611,13 +611,13 @@ export function problemWords(
       : "Couldn't sign in. Try again.";
   if (doing === "start") {
     if (e?.message === CLOUD_BUSY) return "Cloud is busy.";
-    // The start itself could not reach Caveman, and was tried again first.
-    if (passes(error)) return "Can't reach Caveman.";
+    // The start itself could not reach Ferryman, and was tried again first.
+    if (passes(error)) return "Can't reach Ferryman.";
   }
-  return e?.message || "Can't reach Caveman. Trying again.";
+  return e?.message || "Can't reach Ferryman. Trying again.";
 }
 
-/** Whether a failure passes by itself (no network, Caveman busy), so the app tries again and the person is not asked to. */
+/** Whether a failure passes by itself (no network, Ferryman busy), so the app tries again and the person is not asked to. */
 export function passes(error: unknown): boolean {
   const e = error as { name?: string; status?: number } | null;
   if (e?.name === "SignedOut" || e?.name === "SessionProtocolError") return false;

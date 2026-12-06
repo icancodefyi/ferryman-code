@@ -44,7 +44,7 @@ const until = async <T>(
 };
 
 beforeAll(async () => {
-  process.env.CAVEMAN_RUNTIME_ENTRY = fileURLToPath(
+  process.env.FERRYMAN_RUNTIME_ENTRY = fileURLToPath(
     new URL("./fixture-runtime.mjs", import.meta.url),
   );
   await import("../src/main.ts");
@@ -54,8 +54,8 @@ afterAll(async () => {
 });
 
 describe("the desktop app", () => {
-  it("opens the page a relay-code:// link that starts the app points at, once its window has loaded", async () => {
-    fake.app.emit("open-url", { preventDefault: () => undefined }, "relay-code://app/#/chief");
+  it("opens the page a ferryman-code:// link that starts the app points at, once its window has loaded", async () => {
+    fake.app.emit("open-url", { preventDefault: () => undefined }, "ferryman-code://app/#/chief");
     fake.ready();
     const { webContents } = await until("the window", () => fake.windows[0]);
     webContents.finishLoad();

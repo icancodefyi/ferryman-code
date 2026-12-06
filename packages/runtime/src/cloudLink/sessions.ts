@@ -1,4 +1,4 @@
-// Org workloads (Caveman Cloud's Agents API: sessions an API key or an automation started, origin `api` or
+// Org workloads (Ferryman Cloud's Agents API: sessions an API key or an automation started, origin `api` or
 // `automation`): the Cloud routes a runtime on their computer calls with its own token. The session's mail
 // (channel "session": its start, a message, an interrupt, an answer to an ask), the agent version it names, the
 // public events and traces it posts, its input files and outputs, and the memory stores attached to it. Tenant and
@@ -51,7 +51,7 @@ export interface AnswerPayload {
   readonly is_error?: boolean;
 }
 
-/** One mail as Cloud delivers it (Caveman Cloud API Mail, plus `payload`). */
+/** One mail as Cloud delivers it (Ferryman Cloud API Mail, plus `payload`). */
 export interface SessionMail {
   readonly id: string;
   readonly verb: string;
@@ -169,7 +169,7 @@ export const postTraces = (identity: Identity, state: LinkState, body: unknown, 
 export const getFileContent = (identity: Identity, state: LinkState, fileId: string, fetchImpl?: typeof fetch) =>
   call(identity, state, "GET", `runtime/files/${enc(fileId)}/content`, { timeoutMs: UPLOAD_TIMEOUT_MS }, fetchImpl).then(async (r) => ({
     bytes: new Uint8Array(await r.arrayBuffer()),
-    name: r.headers.get("x-caveman-file-name") ?? fileNameOf(r.headers.get("content-disposition")),
+    name: r.headers.get("x-ferryman-file-name") ?? fileNameOf(r.headers.get("content-disposition")),
   }));
 
 /** One file the session wrote under its outputs, uploaded (multipart, one file per request). */

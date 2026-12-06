@@ -1,6 +1,6 @@
 // A chat's actions (docs/computer-config.md "Actions"): the project's commands
 // one click away, each with how its last run went. The team's come from the
-// chat's checkout ([run] in computer.toml, then .caveman/actions.toml), the
+// chat's checkout ([run] in computer.toml, then .ferryman/actions.toml), the
 // person's own are the project's on this computer, and package.json scripts
 // that no action runs yet are one click from being one. A run starts in the
 // background and lives in its terminal tab; clicking the row shows it.
@@ -109,7 +109,7 @@ export default function ActionsSurface({ workspaceId, active }: SurfaceProps<"ac
                 { label: "Edit", icon: PencilEdit02Icon, act: () => setEditing({ kind: "edit", id: a.id }) },
                 { label: "Delete", icon: Delete02Icon, act: () => void save(own.filter((o) => o.id !== a.id)) },
               ]
-            : [{ label: a.source === "run" ? "Edit in computer.toml" : "Edit in actions.toml", icon: PencilEdit02Icon, act: () => openFile(a.source === "run" ? ".caveman/computer.toml" : ".caveman/actions.toml") }]
+            : [{ label: a.source === "run" ? "Edit in computer.toml" : "Edit in actions.toml", icon: PencilEdit02Icon, act: () => openFile(a.source === "run" ? ".ferryman/computer.toml" : ".ferryman/actions.toml") }]
         }
       />
     );
@@ -129,7 +129,7 @@ export default function ActionsSurface({ workspaceId, active }: SurfaceProps<"ac
           ) : undefined
         }
       >
-        Save a command you run often, or give the team theirs in .caveman/actions.toml.
+        Save a command you run often, or give the team theirs in .ferryman/actions.toml.
       </SurfaceEmpty>
     );
   }
@@ -143,12 +143,12 @@ export default function ActionsSurface({ workspaceId, active }: SurfaceProps<"ac
       ) : null}
 
       {team.length > 0 || list.error ? (
-        <Section title="Project" hint={<FileHint path=".caveman/actions.toml" onOpen={openFile} />}>
+        <Section title="Project" hint={<FileHint path=".ferryman/actions.toml" onOpen={openFile} />}>
           {list.error ? (
             <li>
               <button
                 type="button"
-                onClick={() => openFile(".caveman/actions.toml")}
+                onClick={() => openFile(".ferryman/actions.toml")}
                 className="mb-1 w-full rounded-md border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-left font-mono text-[11.5px] leading-4 text-destructive outline-none hover:bg-destructive/15 focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {list.error}

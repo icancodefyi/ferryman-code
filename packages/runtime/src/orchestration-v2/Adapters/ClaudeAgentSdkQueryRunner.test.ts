@@ -121,7 +121,7 @@ const resumedMcpQueryInput = {
     tools: [],
     permissionMode: "default",
     mcpServers: {
-      "caveman-code": {
+      "ferryman-code": {
         type: "http",
         url: "http://localhost:3773/mcp",
         headers: { Authorization: "Bearer test-mcp-credential" },
@@ -142,7 +142,7 @@ it.effect("reopens a stalled MCP registration before delivering the resumed prom
         return new Promise<ClaudeSdk.McpSetServersResult>(() => {});
       });
       const secondRegistration = vi.fn(async () => ({
-        added: ["caveman-code"],
+        added: ["ferryman-code"],
         removed: [],
         errors: {},
       }));
@@ -220,7 +220,7 @@ it.effect.each([true, false])("only retries after the stalled CLI exits: %s", (e
             registrationStarted.resolve();
             return first
               ? new Promise<ClaudeSdk.McpSetServersResult>(() => {})
-              : Promise.resolve({ added: ["caveman-code"], removed: [], errors: {} });
+              : Promise.resolve({ added: ["ferryman-code"], removed: [], errors: {} });
           },
           close: closed,
         } as unknown as ClaudeSdk.Query;
@@ -544,8 +544,8 @@ it.effect("records each registration's reply, a clean one too, at the start and 
       const querySpy = vi.spyOn(ClaudeSdk, "query").mockReturnValue({
         setMcpServers: vi
           .fn()
-          .mockResolvedValueOnce({ added: ["caveman-code", "slow"], removed: [], errors: { slow: timeout } })
-          .mockResolvedValueOnce({ added: ["slow"], removed: ["caveman-code"], errors: {} }),
+          .mockResolvedValueOnce({ added: ["ferryman-code", "slow"], removed: [], errors: { slow: timeout } })
+          .mockResolvedValueOnce({ added: ["slow"], removed: ["ferryman-code"], errors: {} }),
         close: vi.fn(),
       } as unknown as ClaudeSdk.Query);
       yield* Effect.addFinalizer(() => Effect.sync(() => querySpy.mockRestore()));
@@ -579,7 +579,7 @@ it.effect("records each registration's reply, a clean one too, at the start and 
         ),
       );
       assert.deepEqual(recorded, [
-        { threadId: resumedMcpQueryInput.threadId, servers: ["caveman-code", "slow"], added: ["caveman-code", "slow"], errors: { slow: timeout } },
+        { threadId: resumedMcpQueryInput.threadId, servers: ["ferryman-code", "slow"], added: ["ferryman-code", "slow"], errors: { slow: timeout } },
         // A clean reply too: a server it added without a timeout is forgotten.
         { threadId: resumedMcpQueryInput.threadId, servers: ["slow"], added: ["slow"], errors: {} },
       ]);

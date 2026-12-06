@@ -7,7 +7,7 @@ const ctx = { homeDir: "/Users/ada", userName: "ada" };
 const event = {
   event_id: "0123456789abcdef0123456789abcdef",
   timestamp: 1_763_300_000,
-  release: "caveman-code@0.1.6",
+  release: "ferryman-code@0.1.6",
   environment: "stable",
   platform: "node",
   level: "fatal",
@@ -40,7 +40,7 @@ const event = {
           frames: [
             {
               filename:
-                "/Users/ada/Applications/Caveman Code.app/Contents/Resources/app.asar/dist-electron/main.cjs",
+                "/Users/ada/Applications/Ferryman Code.app/Contents/Resources/app.asar/dist-electron/main.cjs",
               function: "readConfig",
               lineno: 10,
               colno: 4,
@@ -61,7 +61,7 @@ const event = {
     { category: "navigation", data: { from: "#/w/1", to: "#/w/2?token=abcdef123456" } },
     { category: "fetch", data: { url: "http://127.0.0.1:3773/api?token=abc" } },
   ],
-  contexts: { os: { name: "macOS", version: "26.1" }, app: { app_name: "Caveman Code" } },
+  contexts: { os: { name: "macOS", version: "26.1" }, app: { app_name: "Ferryman Code" } },
 };
 
 describe("scrubCrashEvent", () => {
@@ -81,7 +81,7 @@ describe("scrubCrashEvent", () => {
     const frame = out.exception.values[0]!.stacktrace.frames[0]!;
     expect(frame).toEqual({
       filename:
-        "~/Applications/Caveman Code.app/Contents/Resources/app.asar/dist-electron/main.cjs",
+        "~/Applications/Ferryman Code.app/Contents/Resources/app.asar/dist-electron/main.cjs",
       function: "readConfig",
       lineno: 10,
       colno: 4,

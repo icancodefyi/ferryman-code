@@ -48,7 +48,7 @@ if (process.argv.includes("--upload")) {
       "s3",
       "sync",
       directory,
-      "s3://caveman-downloads/code/wallpapers/v1/",
+      "s3://ferryman-downloads/code/wallpapers/v1/",
       "--endpoint-url",
       `https://${account}.r2.cloudflarestorage.com`,
       "--content-type",

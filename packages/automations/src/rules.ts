@@ -9,8 +9,8 @@
 export const RULES = {
   // The file
   "yaml-syntax": { severity: "error", about: "The file is not valid YAML 1.2 (or an agent's frontmatter is not)." },
-  "hidden-character": { severity: "error", about: "Invisible Unicode format characters (bidi controls, zero-width, tags) anywhere in .caveman/; they can hide instructions." },
-  "file-unrecognized": { severity: "error", about: "A file in .caveman/automations, .caveman/local/automations or .caveman/agents that is not loaded (wrong extension or a subfolder). Nothing is skipped silently." },
+  "hidden-character": { severity: "error", about: "Invisible Unicode format characters (bidi controls, zero-width, tags) anywhere in .ferryman/; they can hide instructions." },
+  "file-unrecognized": { severity: "error", about: "A file in .ferryman/automations, .ferryman/local/automations or .ferryman/agents that is not loaded (wrong extension or a subfolder). Nothing is skipped silently." },
   "unknown-key": { severity: "error", about: "A key the format does not have; suggests the closest one." },
   "reserved-key": { severity: "error", about: "A key kept for a later version (delegate, uses, a step's budget, optimize, concurrency, file and webhook outputs)." },
   "missing-key": { severity: "error", about: "A required key is absent (steps, a GitHub trigger's event, an output's from)." },
@@ -34,7 +34,7 @@ export const RULES = {
   "step-decides-agent": { severity: "error", about: "decides on a step that has an agent; an agent's decides live in its file, and decides on a step is for prompt and run steps." },
   "model-invalid": { severity: "error", about: "model (a step's, or an agent file's) is not auto, fast, base, frontier, haiku, sonnet, opus or provider/model; an agent file may also say inherit." },
   "model-alias": { severity: "warning", about: "model is a Claude alias; a class works on every engine." },
-  "model-auto-no-computer": { severity: "warning", about: "model: auto on a computer: none step; Caveman Auto is trained on coding work." },
+  "model-auto-no-computer": { severity: "warning", about: "model: auto on a computer: none step; Ferryman Auto is trained on coding work." },
   "effort-invalid": { severity: "error", about: "effort is not minimal, low, medium, high, xhigh or max." },
   "escalate-not-class": { severity: "error", about: "escalate is not a class (fast, base, frontier) or a ladder of { model, engine, effort } rungs." },
   "escalate-without-retries": { severity: "warning", about: "escalate does nothing when retries is 0." },
@@ -55,7 +55,7 @@ export const RULES = {
   "outcome-not-agent": { severity: "error", about: "outcome on a run or wait step: there is no agent to send the grader's feedback to." },
 
   // Triggers
-  "github-event-unknown": { severity: "error", about: "A GitHub event Caveman does not watch in v1: a real one says it is not watched yet and lists the ones that are; a typo gets the closest." },
+  "github-event-unknown": { severity: "error", about: "A GitHub event Ferryman does not watch in v1: a real one says it is not watched yet and lists the ones that are; a typo gets the closest." },
   "github-filter-mismatch": { severity: "error", about: "A GitHub filter that none of the trigger's events carry (paths on issues, mention outside issue_comment.created)." },
   "github-label-never-matches": { severity: "warning", about: "label on a trigger that also listens to push or workflow_run.completed: those carry no label, so they never fire." },
   "github-actors-any": { severity: "error", about: "actors: any where the run would happen on This Mac (target code); outsiders' text never runs there." },
@@ -71,9 +71,9 @@ export const RULES = {
   "schedule-start-missing": { severity: "error", about: "every 2d or 2w with at has no start to count from." },
   "schedule-cron-invalid": { severity: "error", about: "cron is not a five-field cron expression." },
   "schedule-count-invalid": { severity: "error", about: "count is not a whole number of at least 1." },
-  "webhook-not-served": { severity: "error", about: "A webhook trigger where it would run in Caveman Code (target code), which does not serve file webhooks yet." },
+  "webhook-not-served": { severity: "error", about: "A webhook trigger where it would run in Ferryman Code (target code), which does not serve file webhooks yet." },
   "trigger-needs-cloud": { severity: "error", about: "A Slack, Linear or Jira trigger, or a GitHub event only Cloud hears, on a file that runs on This Mac; set host: cloud." },
-  "host-me-cloud": { severity: "error", about: "host: cloud on a Me file (.caveman/local/automations), which lives only on this Mac; move it to .caveman/automations/." },
+  "host-me-cloud": { severity: "error", about: "host: cloud on a Me file (.ferryman/local/automations), which lives only on this Mac; move it to .ferryman/automations/." },
   "trigger-not-served": { severity: "warning", about: "A trigger kind the environment this check ran in does not serve." },
 
   // Budget and outputs
@@ -90,14 +90,14 @@ export const RULES = {
 
   // Agent files
   "agent-name-invalid": { severity: "error", about: "An agent's name is not letters, digits, - and _ (at most 64), so it cannot load." },
-  "agent-unknown-key": { severity: "warning", about: "A frontmatter key neither Caveman nor Claude Code reads; suggests the closest." },
+  "agent-unknown-key": { severity: "warning", about: "A frontmatter key neither Ferryman nor Claude Code reads; suggests the closest." },
   "agent-key-not-applied": { severity: "warning", about: "skills, mcp or secrets: reserved, and not applied yet." },
   "agent-effort-unknown": { severity: "warning", about: "An agent file's effort is not minimal, low, medium, high, xhigh or max; the agent runs at the engine's default effort." },
   "agent-role-unknown": { severity: "warning", about: "role is not implementation, research, review, design, test or general." },
   "agent-computer-invalid": { severity: "warning", about: "An agent file's computer is not none, code, readonly or full; the agent gets the host's default." },
   "custom-tool-invalid": { severity: "error", about: "A tools entry that is an object is not a custom tool: type custom, a name of letters, digits, _ and - not starting with mcp__, a text description and an object input_schema." },
   "mcp-server-invalid": { severity: "warning", about: "An mcpServers entry is neither a command (a local server) nor type http with a url; that server is left out." },
-  "engine-unknown": { severity: "error", about: "engine is not caveman, claude-agent, codex, cursor, opencode, muse, grok, pi, antigravity or acp:<id>." },
+  "engine-unknown": { severity: "error", about: "engine is not ferryman, claude-agent, codex, cursor, opencode, muse, grok, pi, antigravity or acp:<id>." },
   "decides-invalid": { severity: "error", about: "A decides value is not lowercase letters, digits, - and _, starting with a letter." },
   "decides-reserved": { severity: "error", about: "decides uses failed, succeeded, skipped or cancelled, which the runtime owns." },
   "returns-missing": { severity: "error", about: "returns names a JSON Schema file that is not next to the agent." },

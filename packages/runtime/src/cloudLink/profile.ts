@@ -1,4 +1,4 @@
-// The profile This Mac syncs to Caveman Cloud and a Cloud computer applies:
+// The profile This Mac syncs to Ferryman Cloud and a Cloud computer applies:
 // git marketplaces, every install of mine, hook trust, personal MCP server
 // definitions and home skills (docs/,
 // Profile v2). Git marketplaces still go as v1 spaces: a space whose plugins
@@ -84,7 +84,7 @@ export interface ProfileItem {
   readonly path?: string;
 }
 
-// Caveman Cloud's caps and checks (profiles.go): an item Cloud would refuse is left out here with its
+// Ferryman Cloud's caps and checks (profiles.go): an item Cloud would refuse is left out here with its
 // reason, so one item never stops the whole profile.
 export const MAX_SKILL_BYTES = 256 * 1024;
 export const MAX_SKILLS = 200;
@@ -216,7 +216,7 @@ const inside = (root: string, file: string) => file === root || file.startsWith(
  * rejects any other field), so the execute bit travels as this list, written here from the folder's modes
  * and honoured on a computer only for the text helpers it names (writeProfileSkills). Never written to disk.
  */
-export const EXECUTABLE_MANIFEST = ".caveman-skill.json";
+export const EXECUTABLE_MANIFEST = ".ferryman-skill.json";
 
 /** A text helper that runs by itself: executable here and starting with `#!`. Anything else stays data (0644). */
 const isHelper = (content: string, mode: number) => (mode & 0o111) !== 0 && content.startsWith("#!");
@@ -242,7 +242,7 @@ export function readSkill(dir: string, scrubber: Scrubber): { files: Array<{ pat
         continue;
       }
       if (name === EXECUTABLE_MANIFEST) {
-        skipped.push(`${name} (Caveman Code keeps that name for itself)`);
+        skipped.push(`${name} (Ferryman Code keeps that name for itself)`);
         continue;
       }
       const real = fs.realpathSync(path.join(root, name));
@@ -449,10 +449,10 @@ function serverCloudProblem(server: PluginServer): string | undefined {
   if ((server.args ?? []).length > MAX_NAMES) return `it has over ${MAX_NAMES} arguments`;
   if ((server.args ?? []).some((a) => Buffer.byteLength(a) > MAX_TEXT || a.includes("\0"))) return "an argument is over 4 KiB";
   if ((server.env ?? []).some((n) => !ENV_NAME.test(n) || !text(n)) || (server.env ?? []).length > MAX_NAMES) return "a variable it needs is not an environment variable name";
-  // Caveman Cloud's profile takes header names of letters, digits and - (control-api profiles.go headerNameRE); the
+  // Ferryman Cloud's profile takes header names of letters, digits and - (control-api profiles.go headerNameRE); the
   // app takes any HTTP header name. One it would refuse stays on This Mac rather than failing the whole profile.
   const header = (server.headers ?? []).find((h) => !CLOUD_HEADER_NAME.test(h));
-  if (header !== undefined) return `Caveman Cloud does not take its header ${header} yet, so it stays on This Mac`;
+  if (header !== undefined) return `Ferryman Cloud does not take its header ${header} yet, so it stays on This Mac`;
   return undefined;
 }
 

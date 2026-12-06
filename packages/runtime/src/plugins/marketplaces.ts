@@ -1,6 +1,6 @@
 /**
  * Marketplaces and installs, the parts that need no service: where the
- * Caveman catalog ships, what `marketplace.add` accepts, what a repository
+ * Ferryman catalog ships, what `marketplace.add` accepts, what a repository
  * declares (.claude/settings.json), which plugins are on for a session (the
  * effective set), and moving Settings from spaces to marketplaces.
  *
@@ -20,20 +20,20 @@ import type { PluginInstall, PluginMarketplace, PluginSettings } from "@ferryman
 import { spaceIdFor, spaceNameFor } from "./spaces.ts";
 
 /**
- * The Caveman catalog's marketplace name (catalog/.agents/plugins/marketplace.json).
- * Not `caveman`: the open-source caveman marketplace Claude Code users add is named that.
+ * The Ferryman catalog's marketplace name (catalog/.agents/plugins/marketplace.json).
+ * Not `ferryman`: the open-source ferryman marketplace Claude Code users add is named that.
  */
-export const CATALOG_NAME = "caveman-curated";
-/** What the catalog was called before (2026-10-17): ids `*@caveman` written then move to CATALOG_NAME. */
-export const OLD_CATALOG_NAME = "caveman";
+export const CATALOG_NAME = "ferryman-curated";
+/** What the catalog was called before (2026-10-17): ids `*@ferryman` written then move to CATALOG_NAME. */
+export const OLD_CATALOG_NAME = "ferryman";
 
 /**
  * The catalog shipped with the app: `catalog/` beside the runtime bundle
  * (scripts/bundle.ts copies it), or the repository's top-level `catalog/` when
- * running from source. CAVEMAN_CATALOG_DIR overrides both (tests).
+ * running from source. FERRYMAN_CATALOG_DIR overrides both (tests).
  */
 export function catalogDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  if (env.CAVEMAN_CATALOG_DIR !== undefined) return env.CAVEMAN_CATALOG_DIR === "" ? undefined : env.CAVEMAN_CATALOG_DIR;
+  if (env.FERRYMAN_CATALOG_DIR !== undefined) return env.FERRYMAN_CATALOG_DIR === "" ? undefined : env.FERRYMAN_CATALOG_DIR;
   const here = path.dirname(fileURLToPath(import.meta.url));
   return [path.join(here, "catalog"), path.resolve(here, "../../../../catalog")].find((dir) => existsSync(dir));
 }
@@ -63,7 +63,7 @@ export function parseMarketplaceSource(input: string): MarketplaceSource {
   return { kind: "git", url: text };
 }
 
-/** A repository key as Caveman Cloud keeps it: `host/owner/name`, all lower-case (Cloud's asciiLower). */
+/** A repository key as Ferryman Cloud keeps it: `host/owner/name`, all lower-case (Cloud's asciiLower). */
 export const repoKeyOf = (link: { readonly host: string; readonly full_name: string } | undefined) =>
   link === undefined ? undefined : `${link.host}/${link.full_name}`.toLowerCase();
 
@@ -267,7 +267,7 @@ const installFields = (i: PluginInstall) => ({
 
 // ------------------------------------------------------------ Cloud's answer
 
-/** GET /api/v1/code/runtime/plugins?repository=, as Caveman Cloud answers it (lane K, design §7). */
+/** GET /api/v1/code/runtime/plugins?repository=, as Ferryman Cloud answers it (lane K, design §7). */
 export interface CloudPlugins {
   readonly marketplaces: ReadonlyArray<{ readonly name: string; readonly repo: string; readonly ref?: string; readonly commit: string }>;
   readonly installs: ReadonlyArray<{
@@ -303,7 +303,7 @@ export const COMMIT = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
  * other code or another folder.
  */
 export function cloudRecords(cloud: CloudPlugins | undefined): InstallRecord[] {
-  // A Cloud before its catalog rename (migration 0400) still says `x@caveman`: the catalog's, unless the org
+  // A Cloud before its catalog rename (migration 0400) still says `x@ferryman`: the catalog's, unless the org
   // added a marketplace of that name. Remove once every Cloud this app talks to runs 0400 (hosted and the
   // customer installs on its release); the app release after that drops this alias.
   const oldCatalog = !(cloud?.marketplaces ?? []).some((m) => m.name === OLD_CATALOG_NAME);
@@ -411,7 +411,7 @@ export function migrateConnectors(
 }
 
 /**
- * Ids written while the catalog was named `caveman` (OLD_CATALOG_NAME), moved
+ * Ids written while the catalog was named `ferryman` (OLD_CATALOG_NAME), moved
  * to CATALOG_NAME in every list that names a plugin. Undefined when nothing
  * moves, or when the person added a marketplace of that name themselves (its
  * ids are theirs).
@@ -438,7 +438,7 @@ export function migrateCatalogName(
 
 // ------------------------------------------------------------ composer @plugin
 
-/** Plugin ids a message mentions (`[@Slack](plugin://slack@caveman)`, a skill as `[@slack:x](plugin://slack@caveman)`), first mention first. */
+/** Plugin ids a message mentions (`[@Slack](plugin://slack@ferryman)`, a skill as `[@slack:x](plugin://slack@ferryman)`), first mention first. */
 export const pluginMentions = (text: string): string[] => [...new Set([...text.matchAll(/\]\(plugin:\/\/([A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9][A-Za-z0-9._-]*)\)/g)].map((m) => m[1]!))];
 
 const MAX_CAPABILITY_BYTES = 4 * 1024;

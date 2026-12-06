@@ -1,18 +1,18 @@
 // Crash reports from the runtime (docs/): an RPC
 // handler's defect and an uncaught exception or rejection, with its stack, to
-// Caveman's crash service (Sentry), scrubbed here by the problem report rules
+// Ferryman's crash service (Sentry), scrubbed here by the problem report rules
 // (@ferryman/bug-report/crash) before anything is written or sent.
 //
 // Every report is written whole and at once into a spool folder (a dying
 // process finishes a write, not a request). Under the desktop app the app
-// passes CAVEMAN_CRASH_SPOOL and sends what is there when its switch, its
+// passes FERRYMAN_CRASH_SPOOL and sends what is there when its switch, its
 // disclosure and the Cloud in use allow, or deletes it
 // (apps/desktop/src/crashReports.ts); the runtime never sends one itself. On a
-// Caveman Cloud computer, whose hosted Cloud alone sets CAVEMAN_CRASH_DSN, the
+// Ferryman Cloud computer, whose hosted Cloud alone sets FERRYMAN_CRASH_DSN, the
 // runtime sends its own spool, at start (a fatal report from the run before)
-// and every minute. Anywhere else (the `caveman-code` command, a company's own
+// and every minute. Anywhere else (the `ferryman-code` command, a company's own
 // Cloud) neither is set and nothing starts. DO_NOT_TRACK or
-// CAVEMAN_TELEMETRY=0 turns it off everywhere.
+// FERRYMAN_TELEMETRY=0 turns it off everywhere.
 //
 // @sentry/core rather than @sentry/node: no OpenTelemetry and no
 // auto-instrumentation, which would load at every start and take the global
@@ -69,7 +69,7 @@ export interface CrashReportsMode {
 /** A Cloud computer's spool when the environment names none: beside the runtime's own state, which outlives a restart. */
 const ownSpool = (env: NodeJS.ProcessEnv) =>
   path.join(
-    env.CAVEMAN_CODE_HOME?.trim() || path.join(os.homedir(), ".relay-code"),
+    env.FERRYMAN_CODE_HOME?.trim() || path.join(os.homedir(), ".ferryman-code"),
     "crash-reports",
   );
 
@@ -78,9 +78,9 @@ export function crashReportsMode(
   env: NodeJS.ProcessEnv = process.env,
 ): CrashReportsMode | undefined {
   if (telemetryOffByEnv(env)) return undefined;
-  const dsn = env.CAVEMAN_CRASH_DSN?.trim();
+  const dsn = env.FERRYMAN_CRASH_DSN?.trim();
   if (!dsn || makeDsn(dsn) === undefined) return undefined;
-  const dir = env.CAVEMAN_CRASH_SPOOL?.trim();
+  const dir = env.FERRYMAN_CRASH_SPOOL?.trim();
   return dir ? { kind: "desktop", dir, dsn } : { kind: "direct", dir: ownSpool(env), dsn };
 }
 
@@ -163,8 +163,8 @@ export function startCrashReports(env: NodeJS.ProcessEnv = process.env): boolean
   const ctx = { homeDir: os.homedir(), userName: safeUserName() };
   const options: ServerRuntimeClientOptions = {
     dsn: mode.dsn,
-    release: `caveman-code@${env.CAVEMAN_APP_VERSION?.trim() || RUNTIME_VERSION}`,
-    environment: env.CAVEMAN_BUILD_CHANNEL?.trim() || (mode.kind === "direct" ? "computer" : "cli"),
+    release: `ferryman-code@${env.FERRYMAN_APP_VERSION?.trim() || RUNTIME_VERSION}`,
+    environment: env.FERRYMAN_BUILD_CHANNEL?.trim() || (mode.kind === "direct" ? "computer" : "cli"),
     platform: "node",
     runtime: { name: "node", version: process.version },
     stackParser: createStackParser(nodeStackLineParser()),

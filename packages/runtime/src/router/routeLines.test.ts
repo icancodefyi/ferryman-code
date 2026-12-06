@@ -17,16 +17,16 @@ import { lastRouteId, readRoutes, runRouteLines } from "./routeLines.ts";
 let dir: string;
 let file: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "caveman-routes-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-routes-"));
   // The app proxies' own database, in their home.
-  file = path.join(dir, "caveman.db");
+  file = path.join(dir, "ferryman.db");
   setAppProxyHome(dir);
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-/** caveman-proxy's requests table, the columns the reader touches plus its required ones. */
+/** ferryman-proxy's requests table, the columns the reader touches plus its required ones. */
 const makeLog = () => {
   const db = new DatabaseSync(file);
   db.exec(`CREATE TABLE IF NOT EXISTS requests (
@@ -61,7 +61,7 @@ const startLines = (idleMs?: number) => {
       ),
   } as unknown as SessionStore["Service"];
   const fiber = Effect.runFork(runRouteLines(idleMs).pipe(Effect.provideService(SessionStore, store), Effect.scoped));
-  const publish = (session: string, type: "turn.started" | "turn.done", turn: string, model = "caveman-auto") =>
+  const publish = (session: string, type: "turn.started" | "turn.done", turn: string, model = "ferryman-auto") =>
     Effect.runSync(
       PubSub.publish(events, {
         session_id: session,
@@ -88,23 +88,23 @@ test("the reader keeps the chat's own Auto calls and tolerates a missing databas
   expect(readRoutes(file, "caveman:t1", 0)).toBeUndefined();
   const old = new DatabaseSync(file);
   old.exec("CREATE TABLE requests (id INTEGER PRIMARY KEY, session_id TEXT, route_from TEXT, route_to TEXT)");
-  old.exec("INSERT INTO requests (session_id, route_from, route_to) VALUES ('caveman:t1', 'caveman-auto', 'claude-opus-5-5')");
+  old.exec("INSERT INTO requests (session_id, route_from, route_to) VALUES ('caveman:t1', 'ferryman-auto', 'claude-opus-5-5')");
   old.close();
   expect(readRoutes(file, "caveman:t1", 0)).toBeUndefined();
   fs.rmSync(file);
 
   const log = makeLog();
   expect(lastRouteId(file)).toBe(0);
-  log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "ask_xlow");
-  log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "subagent_explore");
-  log.add("caveman:t2", "caveman-auto", "claude-opus-5-5", "ask_high");
-  log.add("caveman:t1", "caveman-auto", "claude-haiku-4-5", "auxiliary_cheapest");
-  log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "compaction_current");
+  log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "ask_xlow");
+  log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "subagent_explore");
+  log.add("caveman:t2", "ferryman-auto", "claude-opus-5-5", "ask_high");
+  log.add("caveman:t1", "ferryman-auto", "claude-haiku-4-5", "auxiliary_cheapest");
+  log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "compaction_current");
   log.add("caveman:t1", null, "claude-opus-5-5", null);
-  log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", null);
-  log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "timeout");
-  log.add("caveman:t1", "caveman-auto", "", "ask_low");
-  log.add(null, "caveman-auto", "gpt-6", "ask_low"); // a ChatGPT-route row carries no session: never matched
+  log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", null);
+  log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "timeout");
+  log.add("caveman:t1", "ferryman-auto", "", "ask_low");
+  log.add(null, "ferryman-auto", "gpt-6", "ask_low"); // a ChatGPT-route row carries no session: never matched
   log.close();
   expect(readRoutes(file, "caveman:t1", 0)).toEqual({
     last: 10,
@@ -122,20 +122,20 @@ test("the reader keeps the chat's own Auto calls and tolerates a missing databas
 
 test("an Auto turn gets a line each time its model changes, including calls that land just after it ends", async () => {
   const log = makeLog();
-  log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "ask_high"); // before the turn: not shown
+  log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "ask_high"); // before the turn: not shown
   const lines = startLines();
   try {
     lines.publish("s2", "turn.started", "x", "claude-opus-5-5");
     lines.publish("s1", "turn.started", "r1");
     await sleep(200);
-    log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "ask_xlow");
-    log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "subagent_review");
-    log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "ask_low");
+    log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "ask_xlow");
+    log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "subagent_review");
+    log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "ask_low");
     await sleep(1300);
     expect(lines.lines()).toEqual([["s1", "model.routed", "r1", { model: "claude-sonnet-5-5" }]]);
 
     lines.publish("s1", "turn.done", "r1");
-    log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "ask_high");
+    log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "ask_high");
     await sleep(1300);
     expect(lines.lines()).toEqual([
       ["s1", "model.routed", "r1", { model: "claude-sonnet-5-5" }],
@@ -155,21 +155,21 @@ test("a failed lookup skips its event, a log that appears late starts at its end
     await sleep(1200);
     // No database when the turn started: what it holds once it appears is history, not this turn.
     const log = makeLog();
-    log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "ask_high");
+    log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "ask_high");
     await sleep(1200);
-    log.add("caveman:t1", "caveman-auto", "claude-sonnet-5-5", "ask_xlow");
+    log.add("caveman:t1", "ferryman-auto", "claude-sonnet-5-5", "ask_xlow");
     await sleep(1200);
     expect(lines.lines()).toEqual([["s1", "model.routed", "r1", { model: "claude-sonnet-5-5" }]]);
 
     // 2.5 s without a call of its own: the watch is gone, though the turn never ended.
     await sleep(3200);
-    log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "ask_high");
+    log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "ask_high");
     await sleep(1200);
     expect(lines.lines()).toHaveLength(1);
     // The next Auto turn watches again, from the log's end.
     lines.publish("s1", "turn.started", "r2");
     await sleep(200);
-    log.add("caveman:t1", "caveman-auto", "claude-opus-5-5", "ask_high");
+    log.add("caveman:t1", "ferryman-auto", "claude-opus-5-5", "ask_high");
     await sleep(1300);
     expect(lines.lines()).toEqual([
       ["s1", "model.routed", "r1", { model: "claude-sonnet-5-5" }],

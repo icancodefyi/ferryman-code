@@ -39,7 +39,7 @@ import { withCodexAppServerClient } from "./CodexProvider.ts";
 
 const settings = Schema.decodeSync(CodexSettings)({});
 const instanceId = ProviderInstanceId.make("codex_work");
-const FAKE_KEY = "sk-caveman-test-not-a-real-key";
+const FAKE_KEY = "sk-ferryman-test-not-a-real-key";
 const MANAGED_ARGV = [
   "-c",
   'cli_auth_credentials_store="file"',
@@ -87,8 +87,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexApiKeyAccou
     Effect.gen(function* () {
       const path = yield* Path.Path;
       const stateDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "codex-computer-"));
-      const saved = process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-      process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:1";
+      const saved = process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+      process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = "127.0.0.1:1";
       try {
         const active = NodePath.join(stateDir, "providers", "codex", "active", "home");
         for (const id of ["codex", "codex-account-1a2b3c4d"]) {
@@ -109,8 +109,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexApiKeyAccou
         assert.strictEqual(NodeFS.statSync(runtimeOwn).mode & 0o777, 0o700);
         NodeFS.rmSync(runtimeOwn, { recursive: true, force: true });
       } finally {
-        if (saved === undefined) delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
-        else process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = saved;
+        if (saved === undefined) delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
+        else process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = saved;
         NodeFS.rmSync(stateDir, { recursive: true, force: true });
       }
     }),
@@ -125,7 +125,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("CodexApiKeyAccou
         CODEX_API_KEY: "sk-ambient",
         OPENAI_BASE_URL: "https://elsewhere.example",
         CODEX_HOME: "/Users/someone/.codex",
-        CAVEMAN_CODE_CODEX_LAUNCH_ARGS: "-c model_provider=elsewhere",
+        FERRYMAN_CODE_CODEX_LAUNCH_ARGS: "-c model_provider=elsewhere",
       };
       const launch = resolveCodexLaunch({
         path,

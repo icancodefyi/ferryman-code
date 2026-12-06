@@ -1,9 +1,9 @@
 // What explain and check know about where they run: This Mac, the engines the runtime has and whether
 // each can run, the class table each resolves fast, base and frontier with (classes.ts, the one table the
-// step launcher uses too), what the Caveman engine's harness does in every session, and where Project triggers fire.
+// step launcher uses too), what the Ferryman engine's harness does in every session, and where Project triggers fire.
 import type { EnvSnapshot } from "@ferryman/automations";
 import type { ServerProvider } from "@ferryman/protocol";
-import { HARNESS_LEVERS, type HarnessLever } from "@ferryman/provider-caveman/levers";
+import { HARNESS_LEVERS, type HarnessLever } from "@ferryman/provider-ferryman/levers";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
@@ -27,7 +27,7 @@ export interface EngineFacts {
 }
 
 const reasonOf = (p: ServerProvider | undefined): string | undefined => {
-  if (p === undefined) return "it is not set up in Caveman Code";
+  if (p === undefined) return "it is not set up in Ferryman Code";
   if (p.availability === "unavailable") return p.unavailableReason ?? "its driver is missing";
   if (!p.enabled || p.status === "disabled") return "it is turned off in Settings";
   if (!p.installed) return "it is not installed";
@@ -50,16 +50,16 @@ export function envSnapshot(input: {
       const model = e.defaultModel !== undefined && familyOf(e.defaultModel) !== undefined ? e.defaultModel : e.provider.models.find((m) => familyOf(m.slug) !== undefined)?.slug;
       if (model !== undefined) classes[e.id] = classTable({ provider: e.provider, model });
     }
-    const subscription = e.id !== "caveman" && e.provider?.auth.status === "authenticated" && e.provider.auth.type !== undefined && e.provider.auth.type !== "apiKey";
+    const subscription = e.id !== "ferryman" && e.provider?.auth.status === "authenticated" && e.provider.auth.type !== undefined && e.provider.auth.type !== "apiKey";
     return { id: e.id, available: reason === undefined, ...(reason === undefined ? {} : { reason }), ...(subscription ? { subscription: true } : {}) };
   });
   const levers = [
-    // One measured row for the harness, then what it does (provider-caveman levers.ts): none is a switch, all always on.
-    { engine: "caveman", id: "all", label: "Caveman harness", on: true, evidence: LEVER_EVIDENCE },
-    ...(Object.keys(HARNESS_LEVERS) as Array<HarnessLever>).map((id) => ({ engine: "caveman", id, label: HARNESS_LEVERS[id], on: true, evidence: "" })),
+    // One measured row for the harness, then what it does (provider-ferryman levers.ts): none is a switch, all always on.
+    { engine: "ferryman", id: "all", label: "Ferryman harness", on: true, evidence: LEVER_EVIDENCE },
+    ...(Object.keys(HARNESS_LEVERS) as Array<HarnessLever>).map((id) => ({ engine: "ferryman", id, label: HARNESS_LEVERS[id], on: true, evidence: "" })),
     ...input.engines
-      .filter((e) => e.id !== "caveman")
-      .map((e) => ({ engine: e.id, id: "none", label: "Caveman's harness levers", on: false, evidence: "they run on the caveman engine only" })),
+      .filter((e) => e.id !== "ferryman")
+      .map((e) => ({ engine: e.id, id: "none", label: "Ferryman's harness levers", on: false, evidence: "they run on the ferryman engine only" })),
   ];
   return {
     host: "this-mac",
@@ -73,7 +73,7 @@ export function envSnapshot(input: {
   };
 }
 
-/** Without a runtime (the offline CLI): no engines to ask, so classes say they resolve when Caveman Code runs. */
+/** Without a runtime (the offline CLI): no engines to ask, so classes say they resolve when Ferryman Code runs. */
 export const offlineEnv = (triggerHome?: "code" | "github-actions"): EnvSnapshot => ({
   ...envSnapshot({ defaultEngine: "the new-chat default", engines: [], triggerHome }),
   offline: true,

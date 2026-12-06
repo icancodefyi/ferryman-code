@@ -36,13 +36,13 @@ function fixture() {
         "typescript-lsp@claude-plugins-official": false,
         "commit@claude-code-plugins": true,
         "tool@leaky": true,
-        "thing@caveman": true,
+        "thing@ferryman": true,
         "x@unknown-market": true,
         "already@ponytail": true,
       },
       extraKnownMarketplaces: {
         ponytail: { source: { source: "github", repo: "DietrichGebert/ponytail" } },
-        caveman: { source: { source: "github", repo: "JuliusBrussee/caveman" } },
+        ferryman: { source: { source: "github", repo: "JuliusBrussee/caveman" } },
       },
       env: { ANTHROPIC_API_KEY: CANARY },
     }),
@@ -118,7 +118,7 @@ function fixture() {
 
 const existing: ImportExisting = {
   marketplaces: new Map([
-    ["caveman", undefined],
+    ["ferryman", undefined],
     ["ponytail", "DietrichGebert/ponytail"],
   ]),
   installed: ["already@ponytail"],
@@ -146,14 +146,14 @@ describe("import.scan", () => {
     expect(find(sources, "claude", "marketplace", "leaky")).toMatchObject({ action: "skip", reason: expect.stringContaining("credential") });
     expect(find(sources, "claude", "marketplace", "single-url")).toMatchObject({ action: "skip" });
     expect(find(sources, "claude", "marketplace", "ponytail")).toMatchObject({ action: "available" });
-    // Our catalog is also named caveman: a different marketplace of that name is not merged into it.
-    expect(find(sources, "claude", "marketplace", "caveman")).toMatchObject({ action: "skip", reason: "another marketplace is already named caveman" });
+    // Our catalog is also named ferryman: a different marketplace of that name is not merged into it.
+    expect(find(sources, "claude", "marketplace", "ferryman")).toMatchObject({ action: "skip", reason: "another marketplace is already named ferryman" });
 
     expect(find(sources, "claude", "plugin", "frontend-design@claude-plugins-official")).toMatchObject({ action: "install" });
     expect(find(sources, "claude", "plugin", "typescript-lsp@claude-plugins-official")).toBeUndefined();
     expect(find(sources, "claude", "plugin", "commit@claude-code-plugins")).toMatchObject({ action: "install" });
     expect(find(sources, "claude", "plugin", "tool@leaky")).toMatchObject({ action: "skip", reason: expect.stringContaining("cannot be added") });
-    expect(find(sources, "claude", "plugin", "thing@caveman")).toMatchObject({ action: "skip" });
+    expect(find(sources, "claude", "plugin", "thing@ferryman")).toMatchObject({ action: "skip" });
     expect(find(sources, "claude", "plugin", "x@unknown-market")).toMatchObject({ action: "skip", reason: "its marketplace unknown-market is not known" });
     expect(find(sources, "claude", "plugin", "already@ponytail")).toMatchObject({ action: "available" });
 

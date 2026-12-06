@@ -1,4 +1,4 @@
-# Caveman Code Runtime (`packages/runtime`)
+# Ferryman Code Runtime (`packages/runtime`)
 
 Per-computer local daemon shared by Desktop, CLI, Web, and Mobile clients.
 Owns the session event log, projections, git worktree management, hidden-ref

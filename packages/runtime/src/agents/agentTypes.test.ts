@@ -18,9 +18,9 @@ test("agent types: Claude-compatible files, project first, then the user's, Spac
   const project = path.join(root, "repo");
   const home = path.join(root, "home");
   write(path.join(project, ".claude", "agents", "reviewer.md"), "---\nname: reviewer\ndescription: Our reviewer\nmodel: haiku\ntools: Read, Grep\n---\nCheck the style guide.\n");
-  write(path.join(project, ".caveman", "agents", "db.md"), "---\ndescription: Migrations\nrole: implementation\n---\nOnly touch db/.\n");
-  write(path.join(home, ".caveman", "agents", "db.md"), "---\ndescription: shadowed\n---\n");
-  write(path.join(home, ".caveman", "agents", "bad name.md"), "---\nname: bad name\n---\n");
+  write(path.join(project, ".ferryman", "agents", "db.md"), "---\ndescription: Migrations\nrole: implementation\n---\nOnly touch db/.\n");
+  write(path.join(home, ".ferryman", "agents", "db.md"), "---\ndescription: shadowed\n---\n");
+  write(path.join(home, ".ferryman", "agents", "bad name.md"), "---\nname: bad name\n---\n");
   write(path.join(root, "plugin", "agents", "docs.md"), "---\nname: docs\ndescription: Writes docs\ntools: [Read, Write]\n---\nPlain words.\n");
 
   const types = await listAgentTypes({ projectRoot: project, home, pluginAgentFiles: [path.join(root, "plugin", "agents", "docs.md")] });
@@ -55,7 +55,7 @@ test("agent types read Claude Code's effort, isolation and disallowedTools", () 
   expect(plain.effort).toBeUndefined();
 });
 
-test("agent types read Caveman's engine, decides and returns through the one loader", () => {
+test("agent types read Ferryman's engine, decides and returns through the one loader", () => {
   const type = parseAgentType("---\nengine: codex\ndecides: [ship, hold]\nreturns: shipper.schema.json\nhooks: {}\ncolor: red\n---\nShip it.\n", "shipper", "project")!;
   expect(type).toEqual({
     name: "shipper",

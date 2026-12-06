@@ -535,7 +535,7 @@ test("an ask running in a chat the lid hands to a Cloud computer mid-turn: its a
   expect(said(onA, "user").some((t) => t.startsWith("[interrupted]"))).toBe(false);
 }, 300_000);
 
-test("an ask running in a chat that loses Caveman is answered by the turn that carries it on once Caveman answers, never '[interrupted]' (F-5, decision 26)", async () => {
+test("an ask running in a chat that loses Ferryman is answered by the turn that carries it on once Ferryman answers, never '[interrupted]' (F-5, decision 26)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const { a, b } = await family(cloud);
@@ -544,9 +544,9 @@ test("an ask running in a chat that loses Caveman is answered by the turn that c
   const asked = (await send(a, { from: onA, to: onB, text: "hold 600000 Migrate the 7 tables", key: "offline-ask", ask: true }))!.id;
   await until(() => said(onB, "user").includes("hold 600000 Migrate the 7 tables"), 60_000);
   await until(() => cloud.state.chats.sessions.get(onB.workspace.session_id)?.lease !== null, 30_000);
-  // The network goes: within its lease the turn stops on B, to carry on by itself once Caveman answers.
+  // The network goes: within its lease the turn stops on B, to carry on by itself once Ferryman answers.
   cloud.state.unreachable = true;
-  await until(() => notes(onB).some((n) => n.title === "Lost the connection to Caveman"), 120_000);
+  await until(() => notes(onB).some((n) => n.title === "Lost the connection to Ferryman"), 120_000);
   await until(async () => (await b.local.call("workspace.get", { workspace_id: onB.workspace.id })).status === "idle", 60_000);
   await sleep(3_000);
   cloud.state.unreachable = false;
@@ -557,8 +557,8 @@ test("an ask running in a chat that loses Caveman is answered by the turn that c
   expect(answersTo(cloud, asked)).toHaveLength(1);
   const answer = answersTo(cloud, asked)[0]!.body;
   expect(answer).toMatch(/^smoke ok: /);
-  expect(answer).toContain("lost its connection to Caveman");
-  await until(() => said(onA, "user").some((t) => t.startsWith("smoke ok: ") && t.includes("lost its connection to Caveman")), 60_000);
+  expect(answer).toContain("lost its connection to Ferryman");
+  await until(() => said(onA, "user").some((t) => t.startsWith("smoke ok: ") && t.includes("lost its connection to Ferryman")), 60_000);
   expect(said(onA, "user").some((t) => t.startsWith("[interrupted]"))).toBe(false);
 }, 420_000);
 

@@ -42,7 +42,7 @@ function admit(
   text: string,
   options: { readonly untrusted?: boolean; readonly apply?: boolean } = {},
 ): RunPlan | undefined {
-  const path = `.caveman/automations/${name}.yaml`;
+  const path = `.ferryman/automations/${name}.yaml`;
   const target = /^host: cloud$/m.test(text) ? "cloud" : "code";
   const project = checkProject({ files: [{ path, text }], agents: AGENTS, target });
   const loaded = project.automations.find((a) => a.path === path);
@@ -74,7 +74,7 @@ const FIXTURES: ReadonlyArray<Fixture> = [
   },
   {
     name: "triage-implement",
-    yaml: `on: { github: { event: issues.labeled, label: caveman } }
+    yaml: `on: { github: { event: issues.labeled, label: ferryman } }
 steps:
   triage:
     prompt: Decide whether to implement it.
@@ -1173,7 +1173,7 @@ function fileOf(shape: Generated<typeof FileShape>): string {
   const trigger = shape.cloud || shape.trigger === "github" ? shape.trigger : "manual";
   const on =
     trigger === "github"
-      ? { github: { event: "issues.labeled", label: "caveman" } }
+      ? { github: { event: "issues.labeled", label: "ferryman" } }
       : trigger === "slack"
         ? { slack: { mention: true } }
         : trigger === "webhook"

@@ -18,7 +18,7 @@ import { RuntimeFixture, type RuntimeContextValue } from "../state/runtime.tsx";
 import { TagInput } from "./EngineAccounts.tsx";
 import { ReviewQueue } from "./review/Queue.tsx";
 import { SettingsNav } from "./Settings.tsx";
-import { CavemanProviders } from "./settings/CavemanProviders.tsx";
+import { FerrymanProviders } from "./settings/FerrymanProviders.tsx";
 import { NumberInput } from "./settings/rows.tsx";
 
 /** The page's address after every render: what an Enter opened. */
@@ -85,13 +85,13 @@ test("adding a key: the Enter of a conversion in the providers search picks none
     },
   };
   const engine = {
-    id: "caveman",
-    label: "Caveman",
+    id: "ferryman",
+    label: "Ferryman",
     capabilities: {},
     models: [],
     auth: { state: "signed_out", accounts: [] },
   } as unknown as EngineDescriptor;
-  await page(runtime(client, { engines: [engine] }), createElement(CavemanProviders, { engine }));
+  await page(runtime(client, { engines: [engine] }), createElement(FerrymanProviders, { engine }));
   await settle();
   await click(buttons(document.body, "Add")[0]);
   const search = () =>
@@ -118,7 +118,7 @@ test("an account's tag: the Enter of a conversion leaves it being typed; a plain
   } as unknown as EngineAccount;
   const view = await render(
     createElement(TagInput, {
-      engine: "caveman",
+      engine: "ferryman",
       account,
       busy: false,
       run: async () => undefined,

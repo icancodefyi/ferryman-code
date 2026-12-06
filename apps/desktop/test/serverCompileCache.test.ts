@@ -23,7 +23,7 @@ const portable =
   Number(process.versions.node.split(".")[0]) >= 24;
 
 const makeRuntime = () => {
-  const root = mkdtempSync(join(tmpdir(), "caveman-compile-cache-"));
+  const root = mkdtempSync(join(tmpdir(), "ferryman-compile-cache-"));
   const rt = join(root, "runtime");
   mkdirSync(rt);
   // As the real bundle: bin.mjs runs only as the entry and loads the server chunk on demand.
@@ -100,7 +100,7 @@ describe.skipIf(!portable || process.platform === "win32")("the prepared compile
     expect(first.stderr).not.toMatch(/was rejected|cache miss|no cache found/i);
     expect(first.stderr).not.toMatch(/writing cache for/);
     // Links into the prepared files, never copies, and never a directory link into the app.
-    const links = readdirSync(join(temp, "caveman-code", "compile-cache", "prepared"), {
+    const links = readdirSync(join(temp, "ferryman-code", "compile-cache", "prepared"), {
       recursive: true,
       withFileTypes: true,
     }).filter((e) => e.isSymbolicLink());

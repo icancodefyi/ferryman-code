@@ -6,12 +6,12 @@
 // heartbeats and answers a call through the relay within 3 s, and repeats nothing: Cloud's copy is the journal, one turn.
 //
 // What only a runtime inside a real guest proves (its timers frozen by the restore, not late) waits for guests with a
-// network (compute track H); the Firecracker lab proves the guest's half (Caveman Cloud Sandboxes TestLab).
+// network (compute track H); the Firecracker lab proves the guest's half (Ferryman Cloud Sandboxes TestLab).
 //
-// With CAVEMAN_E2E_CLOUD_URL (and CAVEMAN_E2E_EMAIL / CAVEMAN_E2E_PASSWORD, as realCloud.e2e.test.ts), the same against a
+// With FERRYMAN_E2E_CLOUD_URL (and FERRYMAN_E2E_EMAIL / FERRYMAN_E2E_PASSWORD, as realCloud.e2e.test.ts), the same against a
 // real local Cloud (control-api and its relay): frozen 16 min with no clock offset, past the runtime token's 15 min and
-// the relay's pong timeout. CAVEMAN_E2E_CLOUD_URL is one origin with /relay routed to the relay, as the chart's ingress
-// serves it; or control-api alone, with CAVEMAN_E2E_RELAY_URL the relay, which a front here joins into one origin.
+// the relay's pong timeout. FERRYMAN_E2E_CLOUD_URL is one origin with /relay routed to the relay, as the chart's ingress
+// serves it; or control-api alone, with FERRYMAN_E2E_RELAY_URL the relay, which a front here joins into one origin.
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as net from "node:net";
@@ -28,10 +28,10 @@ import { startTestCloud, type RelaySide } from "./testCloud.ts";
 
 // SIGSTOP and SIGCONT stand for the freeze; Windows has neither.
 const POSIX = process.platform !== "win32";
-const CLOUD = process.env.CAVEMAN_E2E_CLOUD_URL;
-const EMAIL = process.env.CAVEMAN_E2E_EMAIL;
-const PASSWORD = process.env.CAVEMAN_E2E_PASSWORD;
-const RELAY = process.env.CAVEMAN_E2E_RELAY_URL;
+const CLOUD = process.env.FERRYMAN_E2E_CLOUD_URL;
+const EMAIL = process.env.FERRYMAN_E2E_EMAIL;
+const PASSWORD = process.env.FERRYMAN_E2E_PASSWORD;
+const RELAY = process.env.FERRYMAN_E2E_RELAY_URL;
 
 const cleanups: Array<() => unknown> = [];
 afterEach(async () => {
@@ -189,7 +189,7 @@ test.skipIf(!POSIX || !CLOUD || !EMAIL || !PASSWORD)("real Cloud: a runtime froz
   const attach = async () => {
     const url = new URL(`/relay/v1/runtimes/${runtimeId}`, origin);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(url, ["caveman.session.v1", `base64url.bearer.${Buffer.from(person.access_token).toString("base64url")}`]);
+    const ws = new WebSocket(url, ["ferryman.session.v1", `base64url.bearer.${Buffer.from(person.access_token).toString("base64url")}`]);
     const replies: Array<any> = [];
     let closed = false;
     ws.on("message", (data) => replies.push(JSON.parse(String(data))));

@@ -32,7 +32,7 @@ function draw() {
     <div style={{ display: "grid", gridTemplateColumns: cases.length > 1 ? "repeat(3,minmax(0,1fr))" : "minmax(0,760px)", gap: 16, justifyContent: "center" }}>
       {cases.map((c) => <section key={c.id} data-case={c.id} className="flex flex-col rounded-xl border border-border bg-background" style={{ height: cases.length > 1 ? 390 : 940 }}>
         <div className="border-b border-border px-5 py-3 text-[13px] text-muted-foreground">{c.chief ? "Chief · Water" : c.id === "gallery" ? "Water cycle · Claude Agent" : c.id}</div>
-        <Conversation contentClassName="px-6 py-5"><Transcript sessionId={c.id} items={c.items} artifacts={c.id === "pictures" ? pictures : []} engine="claude-agent" engineLabel="Claude Agent" engineIsCaveman={false} running={c.running} onAnswer={() => {}} cavemanVersion={null}
+        <Conversation contentClassName="px-6 py-5"><Transcript sessionId={c.id} items={c.items} artifacts={c.id === "pictures" ? pictures : []} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={c.running} onAnswer={() => {}} ferrymanVersion={null}
           {...(c.chief ? { workedLines: true, toolCards: (tools: ReadonlyArray<ToolItem>) => tools.every(isChiefTool) ? <ChiefToolCards tools={tools} /> : null, keepCards: (tools: ReadonlyArray<ToolItem>) => tools.every(isChiefTool) && chiefCards(tools).some((card) => card.kind === "ask" || card.kind === "suggested") } : {})}
         /></Conversation>
       </section>)}

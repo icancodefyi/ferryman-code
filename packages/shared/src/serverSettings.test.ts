@@ -112,14 +112,14 @@ describe("rankReviewGuideWriters", () => {
   });
   const grokLogin = provider("grok", { status: "authenticated", type: "cached_token", label: "Grok account" });
   const opencode = provider("opencode", { status: "authenticated" });
-  const caveman = (models: ReadonlyArray<{ slug: string; subProvider: string }>) =>
-    provider("caveman", { status: "authenticated", type: "api_key" }, { models });
+  const ferryman = (models: ReadonlyArray<{ slug: string; subProvider: string }>) =>
+    provider("ferryman", { status: "authenticated", type: "api_key" }, { models });
   const signedOut = provider("muse", { status: "unauthenticated" });
-  // Cursor, Grok, OpenCode and the Caveman engine are off until the person turns them on.
+  // Cursor, Grok, OpenCode and the Ferryman engine are off until the person turns them on.
   const enabled = {
     ...DEFAULT_SERVER_SETTINGS,
     providerInstances: Object.fromEntries(
-      ["cursor", "grok", "opencode", "caveman", "muse", "pi", "antigravity"].map((driver) => [
+      ["cursor", "grok", "opencode", "ferryman", "muse", "pi", "antigravity"].map((driver) => [
         ProviderInstanceId.make(driver),
         { driver: ProviderDriverKind.make(driver), enabled: true, config: {} },
       ]),
@@ -130,7 +130,7 @@ describe("rankReviewGuideWriters", () => {
     const ranked = rankReviewGuideWriters(
       enabled,
       [
-        caveman([{ slug: "openai/gpt-6-luna", subProvider: "openai" }]),
+        ferryman([{ slug: "openai/gpt-6-luna", subProvider: "openai" }]),
         codexApiKey,
         opencode,
         grokLogin,
@@ -145,41 +145,41 @@ describe("rankReviewGuideWriters", () => {
       { instanceId: "claudeAgent", model: "claude-haiku-5-5", options: [{ id: "effort", value: "low" }] },
       { instanceId: "cursor", model: "composer-2" },
       { instanceId: "codex", model: "gpt-6-luna" },
-      { instanceId: "caveman", model: "openai/gpt-6-luna" },
+      { instanceId: "ferryman", model: "openai/gpt-6-luna" },
     ]);
   });
 
-  it("takes the cheapest model on Caveman credits first, as a subscription, and the person's own keys after", () => {
-    const both = caveman([
-      { slug: "caveman/anthropic/claude-haiku-5-5", subProvider: "caveman" },
-      { slug: "caveman/deepseek/deepseek-flash", subProvider: "caveman" },
+  it("takes the cheapest model on Ferryman credits first, as a subscription, and the person's own keys after", () => {
+    const both = ferryman([
+      { slug: "ferryman/anthropic/claude-haiku-5-5", subProvider: "ferryman" },
+      { slug: "ferryman/deepseek/deepseek-flash", subProvider: "ferryman" },
       { slug: "anthropic/claude-opus-5-5", subProvider: "anthropic" },
       { slug: "deepseek/deepseek-flash", subProvider: "deepseek" },
     ]);
-    expect(reviewGuideWriterRank(both, "caveman/deepseek/deepseek-flash")).toBe(0);
+    expect(reviewGuideWriterRank(both, "ferryman/deepseek/deepseek-flash")).toBe(0);
     expect(reviewGuideWriterRank(both, "deepseek/deepseek-flash")).toBe(2);
     // Haiku lists at $0.10 / $0.50, DeepSeek Flash at $0.30 / $1.20: on credits Haiku is cheaper. At the same price
     // a Claude login goes before credits, which draw down the plan. A key that only has DeepSeek Flash still gets it.
     expect(rankReviewGuideWriters(enabled, [claudeMax, both], null)).toEqual([
       { instanceId: "claudeAgent", model: "claude-haiku-5-5", options: [{ id: "effort", value: "low" }] },
-      { instanceId: "caveman", model: "caveman/anthropic/claude-haiku-5-5" },
-      { instanceId: "caveman", model: "deepseek/deepseek-flash" },
+      { instanceId: "ferryman", model: "ferryman/anthropic/claude-haiku-5-5" },
+      { instanceId: "ferryman", model: "deepseek/deepseek-flash" },
     ]);
     expect(
-      rankReviewGuideWriters(enabled, [caveman([{ slug: "caveman/deepseek/deepseek-flash", subProvider: "caveman" }])], null),
-    ).toEqual([{ instanceId: "caveman", model: "caveman/deepseek/deepseek-flash" }]);
+      rankReviewGuideWriters(enabled, [ferryman([{ slug: "ferryman/deepseek/deepseek-flash", subProvider: "ferryman" }])], null),
+    ).toEqual([{ instanceId: "ferryman", model: "ferryman/deepseek/deepseek-flash" }]);
   });
 
   it("takes the cheapest of the person's own keys, and never a frontier model", () => {
-    const byok = caveman([
+    const byok = ferryman([
       { slug: "openai/gpt-6.1-sol", subProvider: "openai" },
       { slug: "anthropic/claude-haiku-5-5", subProvider: "anthropic" },
       { slug: "openai/gpt-6-luna", subProvider: "openai" },
     ]);
     expect(rankReviewGuideWriters(enabled, [byok], null)).toEqual([
-      { instanceId: "caveman", model: "anthropic/claude-haiku-5-5" },
+      { instanceId: "ferryman", model: "anthropic/claude-haiku-5-5" },
     ]);
-    const frontierOnly = caveman([{ slug: "anthropic/claude-opus-5-5", subProvider: "anthropic" }]);
+    const frontierOnly = ferryman([{ slug: "anthropic/claude-opus-5-5", subProvider: "anthropic" }]);
     expect(rankReviewGuideWriters(enabled, [frontierOnly], null)).toEqual([]);
     // Nobody asked: no writer. A person asking still gets the source control writer.
     expect(automaticReviewGuideWriters(enabled, [frontierOnly], null)).toEqual([]);

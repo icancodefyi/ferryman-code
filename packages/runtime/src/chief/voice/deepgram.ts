@@ -4,9 +4,9 @@
 // what the call says goes back the same way. Dictation is Deepgram's streaming speech to text, paid the same way; its
 // words stay on the client.
 // What pays decides where the socket goes (keys.ts voicePayment): on the person's own key, straight to Deepgram with
-// a short-lived token minted here; on Caveman credits, to Caveman Cloud's gateway with a one-time ticket, where Cloud
-// opens Deepgram's socket on Caveman's key and relays it frame for frame, billing the minutes to the credits
-// (Caveman Cloud the spec, code_voice.go). The wire is Deepgram's either way.
+// a short-lived token minted here; on Ferryman credits, to Ferryman Cloud's gateway with a one-time ticket, where Cloud
+// opens Deepgram's socket on Ferryman's key and relays it frame for frame, billing the minutes to the credits
+// (Ferryman Cloud the spec, code_voice.go). The wire is Deepgram's either way.
 // Wire: developers.deepgram.com/reference/voice-agent/voice-agent (read 2026-10-19),
 // developers.deepgram.com/reference/speech-to-text/listen-streaming (read 2026-10-20).
 import * as Context from "effect/Context";
@@ -19,7 +19,7 @@ const AGENT_URL = "wss://agent.deepgram.com/v1/agent/converse";
 const LISTEN_URL = "wss://api.deepgram.com/v1/listen";
 const API_URL = "https://api.deepgram.com";
 
-/** Caveman Cloud's gateway routes for voice on credits (Caveman Cloud the spec): a ticket for one connection, and the socket it opens. */
+/** Ferryman Cloud's gateway routes for voice on credits (Ferryman Cloud the spec): a ticket for one connection, and the socket it opens. */
 export const CREDITS_VOICE_PATH = "/v1/code/voice";
 export const CREDITS_SOCKET_PATH = "/v1/code/voice/socket";
 
@@ -131,7 +131,7 @@ export const TURN_TAKING: Record<VoicePatience, { readonly eager_eot_threshold: 
 /** The Settings message for one call (developers.deepgram.com/docs/configure-voice-agent). */
 export const deepgramSettings = (setup: VoiceSetup) => ({
   type: "Settings",
-  tags: ["caveman-chief"],
+  tags: ["ferryman-chief"],
   // Deepgram keeps none of it to train on: the call's audio stays the person's.
   mip_opt_out: true,
   audio: {
@@ -231,10 +231,10 @@ const creditsRefusal = (status: number, body: unknown) => {
   const error = record(record(body).error);
   const code = text(error.code);
   const said = text(error.message).replace(/\s+/g, " ").trim().slice(0, 200);
-  // Not configured, or a gateway from before voice (its route not found): nothing Caveman sells here yet.
+  // Not configured, or a gateway from before voice (its route not found): nothing Ferryman sells here yet.
   if (code === "cave_code_voice_not_configured" || status === 404) return new VoiceEngineError(CREDITS_NOT_OFFERED, "not_offered");
-  if (status === 401) return new VoiceEngineError("Caveman Cloud didn't take this computer's credits key. Sign in again in Settings.", "unavailable");
-  return new VoiceEngineError(said || `Caveman Cloud answered ${status}.`, "unavailable");
+  if (status === 401) return new VoiceEngineError("Ferryman Cloud didn't take this computer's credits key. Sign in again in Settings.", "unavailable");
+  return new VoiceEngineError(said || `Ferryman Cloud answered ${status}.`, "unavailable");
 };
 
 const refusal = (status: number, body: unknown) => {
@@ -269,7 +269,7 @@ export const makeDeepgram = (options: { readonly fetch?: Fetch; readonly apiUrl?
       Effect.timeoutOrElse({ duration: "8 seconds", orElse: () => Effect.fail(new VoiceEngineError("Deepgram did not answer in time.", "unavailable")) }),
     );
   /**
-   * A one-time ticket for one connection on Caveman credits: Cloud holds its first minute and answers what a minute
+   * A one-time ticket for one connection on Ferryman credits: Cloud holds its first minute and answers what a minute
    * costs. `body` is all Cloud reads from us (a dictation's keyterms; a call's settings go over the socket, checked there).
    */
   const ticket = (credits: { readonly key: string; readonly gateway: string; readonly session?: string }, body: { readonly kind: "agent" } | { readonly kind: "dictation"; readonly keyterms: ReadonlyArray<string> }) =>
@@ -284,14 +284,14 @@ export const makeDeepgram = (options: { readonly fetch?: Fetch; readonly apiUrl?
         const answer = record(await response.json().catch(() => ({})));
         if (response.status !== 200) throw creditsRefusal(response.status, answer);
         const issued = text(answer.ticket);
-        if (!issued.startsWith("cvt_")) throw new VoiceEngineError("Caveman Cloud answered without a ticket.", "unavailable");
+        if (!issued.startsWith("cvt_")) throw new VoiceEngineError("Ferryman Cloud answered without a ticket.", "unavailable");
         const usd = answer.usd_per_minute;
         return { ticket: issued, usdPerMinute: typeof usd === "number" && Number.isFinite(usd) && usd >= 0 ? usd : undefined };
       },
-      catch: (error) => (error instanceof VoiceEngineError ? error : new VoiceEngineError(`Couldn't reach Caveman Cloud: ${error instanceof Error ? error.message : String(error)}`, "unavailable")),
+      catch: (error) => (error instanceof VoiceEngineError ? error : new VoiceEngineError(`Couldn't reach Ferryman Cloud: ${error instanceof Error ? error.message : String(error)}`, "unavailable")),
     }).pipe(
       // Cloud holds the first minute on the credits ledger before it answers, which may wait a few seconds for room.
-      Effect.timeoutOrElse({ duration: "15 seconds", orElse: () => Effect.fail(new VoiceEngineError("Caveman Cloud did not answer in time.", "unavailable")) }),
+      Effect.timeoutOrElse({ duration: "15 seconds", orElse: () => Effect.fail(new VoiceEngineError("Ferryman Cloud did not answer in time.", "unavailable")) }),
     );
   /**
    * The socket for one connection on what pays: Deepgram's own URL with a token from the person's key (it only has to
@@ -333,4 +333,4 @@ export const makeDeepgram = (options: { readonly fetch?: Fetch; readonly apiUrl?
 };
 
 /** The engine calls run on: Deepgram, unless something swaps it (a test's fake, another engine). */
-export class VoiceEngineRef extends Context.Reference<VoiceEngine>("caveman/chief/VoiceEngine", { defaultValue: () => makeDeepgram() }) {}
+export class VoiceEngineRef extends Context.Reference<VoiceEngine>("ferryman/chief/VoiceEngine", { defaultValue: () => makeDeepgram() }) {}

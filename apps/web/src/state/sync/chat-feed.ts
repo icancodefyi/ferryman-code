@@ -1,5 +1,5 @@
 // One open chat's events, from wherever they can be read right now (S4): the runtime that holds the chat while it
-// is reachable, Caveman Cloud's copy while it is not, this device's cache first of all. Every source speaks the same
+// is reachable, Ferryman Cloud's copy while it is not, this device's cache first of all. Every source speaks the same
 // (epoch, cursor), so switching between them mid-chat delivers each event once, in order, with no reload. A rewritten
 // journal (a new epoch) drops everything and replays. A subscription that ends says why and comes back by itself.
 import { SessionProtocolError, type Client, type Subscription } from "@ferryman/session-protocol/client";

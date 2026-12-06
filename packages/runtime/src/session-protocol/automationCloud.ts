@@ -1,4 +1,4 @@
-// automation.apply, automation.cloud_runs, agent.publish and agent.published: Caveman Cloud's automations and
+// automation.apply, automation.cloud_runs, agent.publish and agent.published: Ferryman Cloud's automations and
 // agents, reached as the person who signed this computer in. The runtime holds only its own runtime token, so it
 // calls the runtime twins of the person routes (CONTRACT-CHANGES A2-2) and Cloud acts as that person. The files
 // sent are checked here first; a file with errors never leaves this computer.
@@ -26,7 +26,7 @@ export interface AutomationCloudDeps {
   readonly projectRoot: (projectId: string) => Effect.Effect<string | undefined>;
   /** The agents every repository can name (the user's and the built-ins), for check. */
   readonly registry: Effect.Effect<ReadonlyArray<ParsedAgent>>;
-  /** Caveman Cloud's origin, for a new webhook's URL in the apply's text. */
+  /** Ferryman Cloud's origin, for a new webhook's URL in the apply's text. */
   readonly origin?: () => string | undefined;
   /** Files never read whatever their name, symlinks followed: the runtime's own state (auth/serverInternalPaths.ts). */
   readonly refused?: (file: string) => boolean;
@@ -133,8 +133,8 @@ const agentsFrom = (raw: unknown): CloudAgent[] => {
   return Array.isArray(list) ? list.flatMap((a) => cloudAgentFrom(a) ?? []) : [];
 };
 
-/** Only agent files go to Cloud: a markdown file in an agents folder (`.caveman/agents`, `.claude/agents`). */
-const AGENT_FILE = /(^|\/)\.(caveman|claude)\/agents\/[^/]+\.md$/;
+/** Only agent files go to Cloud: a markdown file in an agents folder (`.ferryman/agents`, `.claude/agents`). */
+const AGENT_FILE = /(^|\/)\.(ferryman|claude)\/agents\/[^/]+\.md$/;
 
 export const makeAutomationCloudHandlers = (deps: AutomationCloudDeps) => {
   const rootOf = (p: { readonly repo_root?: string | undefined; readonly project_id?: string | undefined }) =>
@@ -206,10 +206,10 @@ export const makeAutomationCloudHandlers = (deps: AutomationCloudDeps) => {
         const file = path.isAbsolute(p.path) ? p.path : root === undefined ? undefined : path.join(root, p.path);
         if (file === undefined) return yield* fail("invalid_params", "A repo-relative path needs project_id; or give an absolute path.");
         const normalized = path.normalize(file).split(path.sep).join("/");
-        if (!AGENT_FILE.test(normalized)) return yield* fail("invalid_params", "Only an agent file publishes: a .md file in .caveman/agents/ or .claude/agents/.");
+        if (!AGENT_FILE.test(normalized)) return yield* fail("invalid_params", "Only an agent file publishes: a .md file in .ferryman/agents/ or .claude/agents/.");
         if (deps.refused?.(file)) return yield* fail("not_found", `No agent file at ${p.path}.`);
         const text = yield* Effect.tryPromise({ try: () => fs.promises.readFile(file, "utf8"), catch: () => fail("not_found", `No agent file at ${p.path}.`) });
-        const rel = normalized.slice(normalized.search(/\.(caveman|claude)\/agents\//));
+        const rel = normalized.slice(normalized.search(/\.(ferryman|claude)\/agents\//));
         const parsed = parseAgentFile({ path: rel, text }, "project");
         const errors = parsed.diagnostics.filter((d) => d.severity === "error");
         if (parsed.agent === undefined || errors.length > 0) {
@@ -222,7 +222,7 @@ export const makeAutomationCloudHandlers = (deps: AutomationCloudDeps) => {
             ? yield* deps.cloud<unknown>("POST", "agents", { name, file: text })
             : yield* deps.cloud<unknown>("POST", `agents/${encodeURIComponent(existing.id)}`, { file: text });
         const saved = cloudAgentFrom((answer as { agent?: unknown } | undefined)?.agent ?? answer);
-        if (saved === undefined) return yield* fail("internal", "Caveman answered without the agent it saved.");
+        if (saved === undefined) return yield* fail("internal", "Ferryman answered without the agent it saved.");
         const version = saved.latest_version;
         return { agent_id: saved.id, name, version, unchanged: existing !== undefined && existing.latest_version === version };
       }),
@@ -233,7 +233,7 @@ export const makeAutomationCloudHandlers = (deps: AutomationCloudDeps) => {
 
 const CLOUD_HOST = /^host:\s*["']?cloud["']?\s*(#.*)?$/m;
 const hasCloudAutomation = (sources: ProjectSources | undefined) =>
-  (sources?.files ?? []).some((f) => f.path.startsWith(".caveman/automations/") && CLOUD_HOST.test(f.text));
+  (sources?.files ?? []).some((f) => f.path.startsWith(".ferryman/automations/") && CLOUD_HOST.test(f.text));
 const FETCH_EVERY_MS = 2 * 60_000;
 /** A send Cloud refused (or that failed) waits this long before the same files are tried again. */
 const RETRY_AFTER_MS = 30 * 60_000;
@@ -242,7 +242,7 @@ const EMPTY = "empty";
 
 /**
  * Merging deploys: when a project's default branch carries `host: cloud` automations
- * that differ from what this computer last sent, they go to Caveman Cloud as the signed-in person, exactly as
+ * that differ from what this computer last sent, they go to Ferryman Cloud as the signed-in person, exactly as
  * automation.apply sends them, but read from the default branch at its head (definitions come from the default
  * branch, rule 1). Removing the last one from the branch retires it in Cloud. Cloud's GitHub App does the same on a
  * push where it is installed; the same files again come back unchanged, so the two never conflict, and a stale
@@ -321,7 +321,7 @@ export const makeDeployer = (deps: Pick<AutomationCloudDeps, "cloud" | "registry
         failed.delete(root);
         remember(root, key);
         const applied = appliedFrom(answer).filter((a) => a.state !== "unchanged");
-        if (applied.length > 0) yield* Effect.logInfo(`Deployed ${repo}@${branch.name} to Caveman Cloud: ${applied.map((a) => `${a.name} (${a.state})`).join(", ")}`);
+        if (applied.length > 0) yield* Effect.logInfo(`Deployed ${repo}@${branch.name} to Ferryman Cloud: ${applied.map((a) => `${a.name} (${a.state})`).join(", ")}`);
       }).pipe(Effect.ensuring(Effect.sync(() => busy.delete(root))));
     }).pipe(
       // Errors in a file never leave this computer (applyPlanFrom throws); a refusal waits RETRY_AFTER_MS.

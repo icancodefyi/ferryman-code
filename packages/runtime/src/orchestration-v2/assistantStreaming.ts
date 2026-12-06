@@ -6,7 +6,7 @@ import type { ResponseStreamingMode } from "@ferryman/protocol";
 import type * as ProviderAdapter from "@ferryman/engine-core/server/ProviderAdapter";
 
 /**
- * The shortest gap between two deliveries of one streaming item. Claude's, Codex's and the Caveman engine's adapters
+ * The shortest gap between two deliveries of one streaming item. Claude's, Codex's and the Ferryman engine's adapters
  * already batch their deltas every 50 ms, so for them nothing is held; an engine that emits every token gets ~25
  * updates a second instead of one per token. The first text of an item is never held, and the final one always goes.
  */

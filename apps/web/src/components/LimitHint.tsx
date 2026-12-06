@@ -1,4 +1,4 @@
-// Relay: one quiet line over the composer when the chat's agent is nearly out (95% or more, or out within 15 minutes at
+// Ferryman: one quiet line over the composer when the chat's agent is nearly out (95% or more, or out within 15 minutes at
 // its pace) and another ready agent has room. "Continue on Codex" picks that agent for the next message; the runtime
 // hands the conversation over as context when it runs (its engine switch). Dismissed per window until it resets.
 import type { EngineDescriptor } from "@ferryman/session-protocol";
@@ -7,10 +7,10 @@ import { useMemo, useState } from "react";
 import { engineReady } from "../state/engines.ts";
 import { backAgain, forecast, limitRows, roomiest, SOON_MS, type History, type LeftBehind } from "../state/limits-model.ts";
 
-const HISTORY_KEY = "relay.limits.history";
-const DISMISSED_KEY = "relay.limits.hint.dismissed";
+const HISTORY_KEY = "ferryman.limits.history";
+const DISMISSED_KEY = "ferryman.limits.hint.dismissed";
 /** The agents left because their limit ran out (shell/LimitsPanel.tsx reads it for the "back" notice). */
-export const LEFT_KEY = "relay.limits.left";
+export const LEFT_KEY = "ferryman.limits.left";
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -28,7 +28,7 @@ export function LimitHint({ engine, engines, onSwitch }: { engine: EngineDescrip
     const rows = limitRows(engines);
     const history = readJson<History>(HISTORY_KEY, {});
     const now = Date.now();
-    // Relay: the agent left for its limit has room again: offer the way back first.
+    // Ferryman: the agent left for its limit has room again: offer the way back first.
     const back = backAgain(readJson<LeftBehind[]>(LEFT_KEY, []), rows, engine.id, now);
     const backTo = back ? engines.find((e) => e.id === back.engineId) : undefined;
     const backModel = backTo ? (backTo.default_model ?? backTo.models[0]?.id) : undefined;

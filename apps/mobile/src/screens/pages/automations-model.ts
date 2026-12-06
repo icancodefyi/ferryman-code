@@ -54,7 +54,7 @@ export interface Automation {
   off?: { label: string; reason: string };
   /** What it was told to do. */
   prompt: string;
-  /** The agent file its step runs, by name, in its own project's `.caveman/agents`. */
+  /** The agent file its step runs, by name, in its own project's `.ferryman/agents`. */
   agent?: string;
   runs: readonly Run[];
 }
@@ -79,8 +79,8 @@ export function startingAutomations(now: number): Automation[] {
       id: "pr-review",
       title: "Review new pull requests",
       description: "Reads each new pull request and leaves a first review before anyone looks.",
-      project: "caveman-code",
-      path: ".caveman/automations/pr-review.md",
+      project: "ferryman-code",
+      path: ".ferryman/automations/pr-review.md",
       engine: "claude",
       model: "Sonnet 5.5",
       enabled: true,
@@ -135,8 +135,8 @@ export function startingAutomations(now: number): Automation[] {
       id: "dependency-check",
       title: "Dependency check",
       description: "Looks for outdated and vulnerable packages and opens one pull request for the safe bumps.",
-      project: "Caveman Cloud",
-      path: ".caveman/automations/dependency-check.md",
+      project: "Ferryman Cloud",
+      path: ".ferryman/automations/dependency-check.md",
       engine: "codex",
       model: "GPT-5.5",
       enabled: true,
@@ -191,9 +191,9 @@ export function startingAutomations(now: number): Automation[] {
       id: "morning-summary",
       title: "Morning summary",
       description: "What changed overnight, what waits on you, and what's next, in one note.",
-      project: "caveman-code",
-      path: ".caveman/automations/morning-summary.md",
-      engine: "caveman",
+      project: "ferryman-code",
+      path: ".ferryman/automations/morning-summary.md",
+      engine: "ferryman",
       model: "Auto",
       enabled: true,
       trigger: "Weekdays at 8:30 AM",
@@ -211,7 +211,7 @@ export function startingAutomations(now: number): Automation[] {
           model: "Opus 5.5",
           steps: [
             { tool: "search", text: "Searched merged pull requests", detail: "6 results" },
-            { tool: "read", text: "Read the CI history", detail: "caveman-code, Caveman Cloud" },
+            { tool: "read", text: "Read the CI history", detail: "ferryman-code, Ferryman Cloud" },
             { tool: "read", text: "Read 5 chats", detail: "the board" },
           ],
           title: "2 merged, 1 waits on you",
@@ -226,9 +226,9 @@ export function startingAutomations(now: number): Automation[] {
       id: "release-notes",
       title: "Release notes",
       description: "Writes what changed for the people using the app, from the merged pull requests.",
-      project: "caveman-code",
-      path: ".caveman/automations/release-notes.md",
-      engine: "caveman",
+      project: "ferryman-code",
+      path: ".ferryman/automations/release-notes.md",
+      engine: "ferryman",
       model: "Auto",
       enabled: true,
       trigger: "Fridays at 4:00 PM",
@@ -243,8 +243,8 @@ export function startingAutomations(now: number): Automation[] {
       id: "flaky-watch",
       title: "Flaky test watch",
       description: "When a test fails twice on main, finds out why and opens a fix.",
-      project: "Caveman Cloud",
-      path: ".caveman/automations/flaky-watch.md",
+      project: "Ferryman Cloud",
+      path: ".ferryman/automations/flaky-watch.md",
       engine: "claude",
       model: "Opus 5.5",
       enabled: false,
@@ -408,11 +408,11 @@ export interface AgentFile {
   description: string;
   project: string;
   path: string;
-  /** The harness, as the engines name it ("claude-agent", "codex", "caveman"). */
+  /** The harness, as the engines name it ("claude-agent", "codex", "ferryman"). */
   engine: string;
   model: string;
   effort?: Effort;
-  /** The version Caveman Cloud runs (none until it is published), and whether the file here has changed since. */
+  /** The version Ferryman Cloud runs (none until it is published), and whether the file here has changed since. */
   cloud: { version?: number; changed?: boolean };
   tools: readonly AgentTool[];
   /** The file's body: what it is told, in its own Markdown. */
@@ -427,8 +427,8 @@ export function startingAgents(now: number): AgentFile[] {
     {
       name: "reviewer",
       description: "Reviews a pull request the way the team does: correctness first, then tests, then names.",
-      project: "caveman-code",
-      path: ".caveman/agents/reviewer.md",
+      project: "ferryman-code",
+      path: ".ferryman/agents/reviewer.md",
       engine: "claude-agent",
       model: "Sonnet 5.5",
       effort: "high",
@@ -446,9 +446,9 @@ export function startingAgents(now: number): AgentFile[] {
     {
       name: "triage",
       description: "Reads a new issue, finds where it lives, and labels it.",
-      project: "Caveman Cloud",
-      path: ".caveman/agents/triage.md",
-      engine: "caveman",
+      project: "Ferryman Cloud",
+      path: ".ferryman/agents/triage.md",
+      engine: "ferryman",
       model: "Auto",
       cloud: { version: 1, changed: true },
       tools: [
@@ -469,7 +469,7 @@ export function startingAgents(now: number): AgentFile[] {
       name: "release-writer",
       description: "Turns merged pull requests into notes for the people using the app.",
       project: "marketing",
-      path: ".caveman/agents/release-writer.md",
+      path: ".ferryman/agents/release-writer.md",
       engine: "codex",
       model: "GPT-5.5",
       effort: "medium",

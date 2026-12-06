@@ -1,5 +1,5 @@
 // Dictation: talk into any box and the words land in it (docs/chief.md "Dictation"). It runs on the calls' voice
-// engine, paid as calls are: the person's own key, else Caveman credits (engine.ts, keys.ts). The runtime only mints
+// engine, paid as calls are: the person's own key, else Ferryman credits (engine.ts, keys.ts). The runtime only mints
 // the connection, with names to hear right (projects, chats), and records the minutes; the client holds the socket,
 // the audio and the words, which never come here.
 import { randomUUID } from "node:crypto";
@@ -22,7 +22,7 @@ export interface DictationDeps {
   readonly engine: VoiceEngine;
   /** The voice engines' sealed keys by engine id (keys.ts). */
   readonly keys: Effect.Effect<Readonly<Record<string, string>>>;
-  /** Caveman credits, which pay when there is no key of the person's own; absent while they are off. */
+  /** Ferryman credits, which pay when there is no key of the person's own; absent while they are off. */
   readonly credits: Effect.Effect<VoiceCreditsState>;
   /** Project names, then chat titles, the box's own chat first. */
   readonly names: (workspaceId: string | undefined) => Effect.Effect<ReadonlyArray<string>>;
@@ -50,7 +50,7 @@ export const makeDictation = (deps: DictationDeps) => {
       for (const [id, d] of open) if (now() - d.startedMs > FORGET_MS) open.delete(id);
       const payment = voicePayment((yield* deps.keys)[engine.id], yield* deps.credits);
       if (payment === undefined)
-        return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: `no_key: dictation needs a Caveman plan or credits, or a ${engine.label} key (Settings > Chief > Calls)` }));
+        return yield* Effect.fail(new ProtocolError({ reason: "invalid_state", message: `no_key: dictation needs a Ferryman plan or credits, or a ${engine.label} key (Settings > Chief > Calls)` }));
       // While Cloud doesn't offer voice on credits, `not_offered:` (invalid_state) points the box to a key.
       // Refused (credits ran out, a key revoked) is the person's to fix; unavailable is the engine's or Cloud's.
       const unavailable = (e: VoiceEngineError) =>

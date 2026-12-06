@@ -89,7 +89,7 @@ const program = Effect.gen(function* () {
   const agent = (i: number) =>
     Effect.gen(function* () {
       const at = path.join(worktrees, String(i));
-      const branch = `caveman/agent-${stamp}-${i}`;
+      const branch = `ferryman/agent-${stamp}-${i}`;
       const onCloudPath = via === "cloud" || (via === "both" && i % 2 === 1);
       // handlers.ts worktreeOnComputer, for a new branch: prune what a crash left, then add.
       const made: Effect.Effect<void, { readonly message: string }> = onCloudPath
@@ -142,7 +142,7 @@ const program = Effect.gen(function* () {
             ],
             [
               "update-ref",
-              ["update-ref", `refs/caveman/sessions/agent-${stamp}-${i}/turn-${k}`, "HEAD"],
+              ["update-ref", `refs/ferryman/sessions/agent-${stamp}-${i}/turn-${k}`, "HEAD"],
             ],
             ["status", ["status", "--porcelain"]],
           ];
@@ -180,7 +180,7 @@ const program = Effect.gen(function* () {
   let intact = 0;
   for (let i = 1; i <= agents; i++) {
     const at = path.join(worktrees, String(i));
-    if (registered.get(at) !== `caveman/agent-${stamp}-${i}`) continue;
+    if (registered.get(at) !== `ferryman/agent-${stamp}-${i}`) continue;
     const status = yield* Effect.promise(() => shellGit(at, ["status", "--porcelain"]));
     if (status.code === 0 && status.stdout === "") intact++;
   }

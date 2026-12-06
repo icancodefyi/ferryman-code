@@ -1,6 +1,6 @@
-# Caveman Code (`caveman-ai/caveman-code`)
+# Ferryman Code (`caveman-ai/caveman-code`)
 
-Public Apache-2.0 repository for Caveman Code: Desktop (Electron), CLI
+Public Apache-2.0 repository for Ferryman Code: Desktop (Electron), CLI
 (`@caveman-ai/code`), Web, and Mobile coding agent built on
 [`@caveman-ai/harness`](https://github.com/caveman-ai/agent-sdk).
 
@@ -11,11 +11,11 @@ Public Apache-2.0 repository for Caveman Code: Desktop (Electron), CLI
 | Path | Role |
 |---|---|
 | `apps/desktop/` | Electron desktop shell bundling the local runtime ([README](apps/desktop/README.md)) |
-| `apps/cli/` | `@caveman-ai/code` (`caveman-code` CLI) sharing the local runtime ([README](apps/cli/README.md)) |
+| `apps/cli/` | `@caveman-ai/code` (`ferryman-code` CLI) sharing the local runtime ([README](apps/cli/README.md)) |
 | `apps/web/` | Vite React web client ([README](apps/web/README.md)) |
 | `apps/mobile/` | Expo mobile client ([README](apps/mobile/README.md)) |
 | `packages/runtime/` | Per-computer local daemon: event log, projections, git worktrees, checkpoints, MCP host ([README](packages/runtime/README.md)) |
-| `packages/provider-caveman/` | Caveman engine adapter wired to `@caveman-ai/harness` ([README](packages/provider-caveman/README.md)) |
+| `packages/provider-ferryman/` | Ferryman engine adapter wired to `@caveman-ai/harness` ([README](packages/provider-ferryman/README.md)) |
 | `packages/provider-*/` | Adapters for Claude Agent, Codex, Cursor, Grok, Muse, OpenCode, Pi, and ACP agents |
 | `packages/session-protocol/` | Structured transcript and client-to-runtime contract ([README](packages/session-protocol/README.md)) |
 | `packages/automations/` | `AGENT.md` / automation file parser and runner ([README](packages/automations/README.md)) |

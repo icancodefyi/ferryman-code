@@ -75,7 +75,7 @@ beforeAll(async () => {
   cleanups.push(() => tools.kill());
   for (const deadline = Date.now() + 10_000; !fs.existsSync(socket) && Date.now() < deadline;)
     await new Promise((r) => setTimeout(r, 50));
-  process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS = socket;
+  process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS = socket;
 
   cloud = await startTestCloud();
   cleanups.push(cloud.close);
@@ -120,7 +120,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  delete process.env.CAVEMAN_RUNTIME_TOOLS_ADDRESS;
+  delete process.env.FERRYMAN_RUNTIME_TOOLS_ADDRESS;
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 
@@ -172,7 +172,7 @@ onComputer(
       ["widgets", made.branch, "main", undefined],
       ["site", made.branch, "main", "acme/site"],
     ]);
-    expect(made.branch.startsWith("caveman/")).toBe(true);
+    expect(made.branch.startsWith("ferryman/")).toBe(true);
     // Never a path of the computer's on the wire.
     expect("root_path" in made).toBe(false);
 
@@ -342,7 +342,7 @@ onComputer(
         }),
       ),
     ).toMatch(
-      /invalid_state: Add acme\/secret to this chat in Caveman first: a Cloud computer reaches only the repositories its chats were given/,
+      /invalid_state: Add acme\/secret to this chat in Ferryman first: a Cloud computer reaches only the repositories its chats were given/,
     );
     // The computer asking Cloud to widen its own row is refused, and the row is as it was.
     const token = cloud.state.tokens.keys().next().value as string;

@@ -59,10 +59,10 @@ const s: {
 
 /** A refused start as the box says it. */
 export function dictationError(error: unknown): DictationError {
-  if (error instanceof MicBlocked) return { text: "Relay can't hear you: the microphone is off for it.", fix: "mic" };
+  if (error instanceof MicBlocked) return { text: "Ferryman can't hear you: the microphone is off for it.", fix: "mic" };
   const message = error instanceof Error ? error.message : String(error);
-  // The runtime names what would pay ("no_key: dictation needs a Caveman plan or credits, or a Deepgram key …"): the line stays right when that changes.
-  // Caveman Cloud doesn't offer dictation on credits yet: its words, and the way to a key of their own.
+  // The runtime names what would pay ("no_key: dictation needs a Ferryman plan or credits, or a Deepgram key …"): the line stays right when that changes.
+  // Ferryman Cloud doesn't offer dictation on credits yet: its words, and the way to a key of their own.
   if (/^not_offered/.test(message)) return { text: message.replace(/^not_offered:\s*/, ""), fix: "key" };
   if (/^no_key/.test(message)) return { text: `Talking to type needs ${/needs (an? .+? key)/.exec(message)?.[1] ?? "a key"}, as calls do.`, fix: "key" };
   // Refused by whoever pays (a key revoked): the runtime's words say what to do.

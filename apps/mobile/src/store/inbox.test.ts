@@ -14,7 +14,7 @@ const chat = (id: string, phase: Phase, more: Partial<Chat> = {}): Chat =>
   ({
     id,
     title: id,
-    repo: "caveman-code",
+    repo: "ferryman-code",
     engine: "claude",
     model: "claude-opus-5-5",
     phase,

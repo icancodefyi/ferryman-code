@@ -5,7 +5,7 @@
 // it, so the channel is approved on its own, end to end, never on the relay's word. The DTLS fingerprint the channel
 // must present is the one in the offer that came over the approved stream; libdatachannel refuses any other.
 //
-// Only SDP and candidates cross Caveman Cloud. A Cloud computer never gets here (its relayed streams go straight to
+// Only SDP and candidates cross Ferryman Cloud. A Cloud computer never gets here (its relayed streams go straight to
 // the server, which refuses direct.offer); nor does a local client or the channel itself.
 import { DIRECT_SDP_MAX, ErrorCodes, Methods, type ErrorReason } from "@ferryman/session-protocol";
 import { DIRECT_CHANNEL_LABEL, DirectReader, directMessages } from "@ferryman/session-protocol/direct-wire";
@@ -59,14 +59,14 @@ export interface DirectPeersOptions {
 export const FALLBACK_STUN = ["stun:stun.l.google.com:19302"];
 
 /**
- * STUN for the laptop's own candidates, set on this computer: `CAVEMAN_DIRECT_STUN` (comma-separated; empty for none).
- * Undefined when unset: the install's list then comes with the device's offer (Caveman Cloud advertises it to
+ * STUN for the laptop's own candidates, set on this computer: `FERRYMAN_DIRECT_STUN` (comma-separated; empty for none).
+ * Undefined when unset: the install's list then comes with the device's offer (Ferryman Cloud advertises it to
  * devices), and Google's public STUN only when the offer carries none.
  */
 export const directIceServers = (env: NodeJS.ProcessEnv = process.env): Array<string> | undefined =>
-  env.CAVEMAN_DIRECT_STUN === undefined
+  env.FERRYMAN_DIRECT_STUN === undefined
     ? undefined
-    : env.CAVEMAN_DIRECT_STUN.split(",")
+    : env.FERRYMAN_DIRECT_STUN.split(",")
         .map((s) => s.trim())
         .filter((s) => s !== "");
 
@@ -252,7 +252,7 @@ export const makeDirectPeers = (options: DirectPeersOptions) => {
     if (peers.size >= (options.maxPeers ?? MAX_PEERS)) return stream.send(rpcError(id, "rate_limited", "Too many direct connections are open."));
     let pc: NdcPeer;
     try {
-      pc = new ndc.PeerConnection(`caveman-direct-${attempt.slice(0, 8)}`, { iceServers: iceServersFor(offered), disableFingerprintVerification: false });
+      pc = new ndc.PeerConnection(`ferryman-direct-${attempt.slice(0, 8)}`, { iceServers: iceServersFor(offered), disableFingerprintVerification: false });
     } catch (error) {
       options.log(`direct ${attempt}: ${(error as Error).message}`);
       return stream.send(rpcError(id, "unsupported", "This computer cannot open a direct connection."));

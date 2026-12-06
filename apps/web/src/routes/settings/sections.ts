@@ -35,7 +35,7 @@ export const SETTINGS_SECTIONS = [
       {
         id: "appearance",
         label: "Appearance",
-        icon: "engine-caveman",
+        icon: "engine-ferryman",
         description: "Theme, wallpaper, text and your companion",
         keywords:
           "theme dark light font density companion wallpaper background image dither effect",
@@ -71,9 +71,9 @@ export const SETTINGS_SECTIONS = [
         id: "account",
         label: "Account",
         icon: "account",
-        description: "Your Caveman account, team and Platform, and what Caveman holds",
+        description: "Your Ferryman account, team and Platform, and what Ferryman holds",
         keywords:
-          "sign in sign out team members organization held by caveman secrets access log who read delete service accounts code:run keys code policy automations board agents unattended console",
+          "sign in sign out team members organization held by ferryman secrets access log who read delete service accounts code:run keys code policy automations board agents unattended console",
       },
       {
         id: "plan",
@@ -137,10 +137,10 @@ export const SETTINGS_SECTIONS = [
         keywords: "notes remember memories forget pin",
       },
       {
-        id: "caveman-mcp",
-        label: "Caveman MCP",
+        id: "ferryman-mcp",
+        label: "Ferryman MCP",
         icon: "tool-mcp",
-        description: "Let other agents on this Mac run Relay",
+        description: "Let other agents on this Mac run Ferryman",
         keywords:
           "outside agents mcp server install connect grok build claude code codex cursor vs code vscode opencode goose operate api external bot disconnect",
       },
@@ -204,7 +204,7 @@ export const SETTINGS_SECTIONS = [
         icon: "remote",
         description: "Remote control, and what may control this computer",
         keywords:
-          "remote control phone browser mac pair code approve allow block sign in caveman server",
+          "remote control phone browser mac pair code approve allow block sign in ferryman server",
       },
       {
         id: "environments",
@@ -245,20 +245,20 @@ export const holdsHere = (section: string, outside: boolean): string | null =>
 
 /** Sections whose name, line or keywords hold every word of the query; none for an empty query. */
 /**
- * Relay: the desktop app's own settings only. Caveman's account, plans, Chiefs, its MCP server and Cloud's computers,
- * devices and environments need Caveman's service, which Relay does not use, so they are not listed or searched.
+ * Ferryman: the desktop app's own settings only. Ferryman's account, plans, Chiefs, its MCP server and Cloud's computers,
+ * devices and environments need Ferryman's service, which Ferryman does not use, so they are not listed or searched.
  */
-const RELAY_HIDDEN: ReadonlySet<string> = new Set(["account", "plan", "chief", "caveman-mcp", "computers", "devices", "environments"]);
+const FERRYMAN_HIDDEN: ReadonlySet<string> = new Set(["account", "plan", "chief", "ferryman-mcp", "computers", "devices", "environments"]);
 
 function relayGroups(): ReadonlyArray<{ readonly label: string; readonly sections: ReadonlyArray<SettingsSection> }> {
-  return SETTINGS_SECTIONS.map((g) => ({ label: g.label, sections: (g.sections as ReadonlyArray<SettingsSection>).filter((s) => !RELAY_HIDDEN.has(s.id)) })).filter(
+  return SETTINGS_SECTIONS.map((g) => ({ label: g.label, sections: (g.sections as ReadonlyArray<SettingsSection>).filter((s) => !FERRYMAN_HIDDEN.has(s.id)) })).filter(
     (g) => g.sections.length > 0,
   );
 }
 
 export function findSettings(query: string): ReadonlyArray<SettingsSection> {
   if (!query.trim()) return [];
-  return SETTINGS_SECTIONS.flatMap((g) => g.sections as ReadonlyArray<SettingsSection>).filter((s) => !RELAY_HIDDEN.has(s.id)).filter(
+  return SETTINGS_SECTIONS.flatMap((g) => g.sections as ReadonlyArray<SettingsSection>).filter((s) => !FERRYMAN_HIDDEN.has(s.id)).filter(
     (s) => matches(query, `${s.label} ${s.description} ${s.keywords ?? ""}`),
   );
 }
@@ -304,13 +304,13 @@ const MOVED: Readonly<Record<string, string>> = {
   companion: "/settings/appearance",
   // Remote control and Devices have a page of their own.
   remote: "/settings/devices",
-  // Held by Caveman is a fold under Account, and the Platform console a card on it.
+  // Held by Ferryman is a fold under Account, and the Platform console a card on it.
   cloud: "/settings/account#held",
   "cloud-console": "/settings/account",
   secrets: "/settings/projects",
   spaces: "/plugins/yours",
   sources: "/plugins/yours",
-  "outside-agents": "/settings/caveman-mcp",
+  "outside-agents": "/settings/ferryman-mcp",
 };
 
 /**

@@ -14,7 +14,7 @@
 //
 // If it cannot start, your message stays where it is, marked as not sent, with one line under it, the web's: "The
 // chat didn't start: <one sentence>", and Try again and Discard at the foot (Discard puts the message back in the
-// New chat box). A start Caveman could not be reached for, or that Cloud had no room for ("Cloud is busy. Trying
+// New chat box). A start Ferryman could not be reached for, or that Cloud had no room for ("Cloud is busy. Trying
 // again."), is tried again by itself first, a bounded number of times.
 //
 // No import from the app, so its tests run it as it is; link.ts hands it Cloud, the board and the connection.
@@ -99,12 +99,12 @@ export interface StartWith {
   ) => string;
   /** Whether a second try of the same start can work; default: it can. */
   readonly retries?: (error: unknown) => boolean;
-  /** How long to wait before a start Caveman could not be reached for is tried again (tests wait less). */
+  /** How long to wait before a start Ferryman could not be reached for is tried again (tests wait less). */
   readonly again?: number;
   readonly now?: () => number;
 }
 
-/** How often a start that Caveman could not be reached for is tried again before the chat says it did not start. */
+/** How often a start that Ferryman could not be reached for is tried again before the chat says it did not start. */
 const TRIES = 3;
 /**
  * How often a start Cloud had no room for is tried in all before the chat says so. Cloud's own client will try
@@ -114,7 +114,7 @@ const BUSY_TRIES = 6;
 
 /** The board's engines as Session Protocol names them. */
 export const ENGINE_ID: Record<LiveChat["engine"], StartInput["engine"]> = {
-  caveman: "caveman",
+  ferryman: "ferryman",
   claude: "claude-agent",
   codex: "codex",
   cursor: "cursor",
@@ -263,7 +263,7 @@ export function startChat(request: StartRequest, a: StartWith): string {
           if (!here()) return;
           continue;
         }
-        // Caveman could not be reached, or could not start Cloud: tried again by itself, and the wait says so.
+        // Ferryman could not be reached, or could not start Cloud: tried again by itself, and the wait says so.
         if (passes(error) && ++unreached < TRIES) {
           said(on.kind === "mac" ? "No network. Sends when you're back online." : CLOUD_FAILED);
           await sleep((a.again ?? 3_000) * unreached);

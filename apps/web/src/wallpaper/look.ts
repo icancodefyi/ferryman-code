@@ -52,7 +52,7 @@ export const EFFECTS: Readonly<Record<EffectId, { name: string; line: string }>>
   dots: { name: "Dots", line: "A board of small lamps." },
 };
 
-/** Relay: a new install wears the plain panel; Caveman's cave-wall paintings stay available in Appearance. */
+/** Ferryman: a new install wears the plain panel; Ferryman's cave-wall paintings stay available in Appearance. */
 export const DEFAULT_SOURCE = "none";
 
 /** Nothing over it: the painting's marks are its texture. */

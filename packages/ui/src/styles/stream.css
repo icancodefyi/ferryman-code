@@ -1,6 +1,6 @@
 /* Streaming behavior studied against Cursor 3.27.22 (2026-11-05).
  * Independent implementation; evidence and intentional differences live in
- * docs/ Existing Caveman tokens/identity remain. */
+ * docs/ Existing Ferryman tokens/identity remain. */
 
 /* Words arrive at their original fade age, including Markdown reparents. */
 @keyframes word-fade-in {
@@ -75,7 +75,7 @@
  * usePromptRise); what follows it in the turn (its "working for" line, the first
  * steps, the answer) waits unseen, then fades up 10px into place: compact
  * prompt-turn-reveal (hardbeat920/monocode, MIT, src/styles/index.css @
- * 26465c6). "the Caveman needs to pop in smoothly as well".
+ * 26465c6). "the Ferryman needs to pop in smoothly as well".
  * Rows move; a sprite keeps its own held frames inside its row. */
 @keyframes prompt-turn-reveal {
   from { opacity: 0; transform: translateY(10px); }

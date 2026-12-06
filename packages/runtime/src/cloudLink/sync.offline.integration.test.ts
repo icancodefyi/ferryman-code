@@ -107,7 +107,7 @@ test("losing the network parks a working chat and never archives it: its own cha
     async () => (await Promise.all([own, moved, spoken].map(status))).every((s) => s === "idle"),
     120_000,
   );
-  for (const w of [own, moved, spoken]) expect(notes(w, "Lost the connection to Caveman")).toBe(1);
+  for (const w of [own, moved, spoken]) expect(notes(w, "Lost the connection to Ferryman")).toBe(1);
   // Meanwhile: the person moved one to a Cloud computer (Cloud's copy takes a new epoch there), and spoke in another here.
   const m = chats.sessions.get(moved.session_id)!;
   m.computer_id = elsewhere.computerId;
@@ -156,7 +156,7 @@ test("losing the network parks a working chat and never archives it: its own cha
     .filter((e) => e.type === "message.done" && e.payload.role === "user")
     .at(-1)!;
   expect(continued.type === "message.done" && continued.payload.text).toMatch(
-    /lost its connection to Caveman[\s\S]*already ran before it stopped/,
+    /lost its connection to Ferryman[\s\S]*already ran before it stopped/,
   );
   expect(
     own.events.filter((e) => e.type === "message.done" && e.payload.role === "user").length,
@@ -181,7 +181,7 @@ test("losing the network parks a working chat and never archives it: its own cha
   }
 }, 420_000);
 
-test("Caveman taking calls and answering none (its database paused) still stops each working chat within its lease, and once it answers they resume by themselves at an unchanged epoch, each tool run once (decision 26)", async () => {
+test("Ferryman taking calls and answering none (its database paused) still stops each working chat within its lease, and once it answers they resume by themselves at an unchanged epoch, each tool run once (decision 26)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const mac = await syncedMac(cloud, await makeConfig());
@@ -256,7 +256,7 @@ test("Caveman taking calls and answering none (its database paused) still stops 
   });
   // Within the lease Cloud last renewed (90 s, renewed by the pause at the latest): a turn never runs on two computers.
   expect(Date.now() - paused).toBeLessThan(90_000);
-  for (const w of both) expect(notes(w, "Lost the connection to Caveman")).toBe(1);
+  for (const w of both) expect(notes(w, "Lost the connection to Ferryman")).toBe(1);
   cloud.state.paused = false;
   for (const w of both) {
     await until(() => notes(w, "Back online, continuing") === 1, 90_000);
@@ -267,7 +267,7 @@ test("Caveman taking calls and answering none (its database paused) still stops 
     );
     expect(chats.sessions.get(w.session_id)!.epoch).toBe(epochs.get(w.session_id));
     expect(effects(w)).toBe(1);
-    expect(notes(w, "Lost the connection to Caveman")).toBe(1);
+    expect(notes(w, "Lost the connection to Ferryman")).toBe(1);
     expect((await mac.client.call("workspace.get", { workspace_id: w.id })).status).not.toBe(
       "archived",
     );
@@ -298,11 +298,11 @@ test("a chat whose journal calls Cloud takes and never answers stops within its 
   await until(async () => (await status(stuck)) === "idle", 120_000);
   // Within its lease (90 s at most since its last renewal).
   expect(Date.now() - stalledAt).toBeLessThan(90_000);
-  expect(notes(stuck, "Lost the connection to Caveman")).toBe(1);
+  expect(notes(stuck, "Lost the connection to Ferryman")).toBe(1);
   // Past where a stop by the lease's age alone would have come: the quiet chat renewed and works on.
   await until(() => Date.now() - stalledAt > 75_000, 90_000);
   expect(await status(quiet)).toBe("working");
-  expect(notes(quiet, "Lost the connection to Caveman")).toBe(0);
+  expect(notes(quiet, "Lost the connection to Ferryman")).toBe(0);
   expect(chats.sessions.get(quiet.session_id)!.lease!.expires_at > renewedBefore).toBe(true);
   expect(effects(quiet)).toBe(1);
 }, 300_000);
@@ -328,7 +328,7 @@ test("a network that takes calls and never answers them (Wi-Fi gone mid-request)
   // Every call is taken and never answered: nothing fails fast.
   cloud.state.stalled.push("");
   await until(
-    async () => (await status(w)) === "idle" && notes(w, "Lost the connection to Caveman") === 1,
+    async () => (await status(w)) === "idle" && notes(w, "Lost the connection to Ferryman") === 1,
     120_000,
   );
   // Parked: the follow-up queued behind it does not start here unleased.
@@ -361,7 +361,7 @@ test("a network that takes calls and never answers them (Wi-Fi gone mid-request)
   const users = w.events.flatMap((e) =>
     e.type === "message.done" && e.payload.role === "user" ? [e.payload.text] : [],
   );
-  const continued = users.findIndex((text) => /lost its connection to Caveman/.test(text));
+  const continued = users.findIndex((text) => /lost its connection to Ferryman/.test(text));
   expect(continued).toBeGreaterThan(0);
   expect(users.findIndex((text) => text === "queued before the network went")).toBeGreaterThan(
     continued,

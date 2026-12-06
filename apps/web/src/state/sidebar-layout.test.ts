@@ -6,9 +6,9 @@ const storage = (items: Record<string, string>) => ({ getItem: (k: string) => it
 
 test("the sidebar starts shown at its usual width; a stored shape comes back, kept within bounds", () => {
   expect(readSidebarLayout(storage({}))).toEqual({ hidden: false, width: SIDEBAR_WIDTH.default });
-  expect(readSidebarLayout(storage({ "caveman.sidebarHidden": "1", "caveman.sidebarWidth": "300" }))).toEqual({ hidden: true, width: 300 });
-  expect(readSidebarLayout(storage({ "caveman.sidebarWidth": "9000" })).width).toBe(SIDEBAR_WIDTH.max);
-  expect(readSidebarLayout(storage({ "caveman.sidebarWidth": "wide" })).width).toBe(SIDEBAR_WIDTH.default);
+  expect(readSidebarLayout(storage({ "ferryman.sidebarHidden": "1", "ferryman.sidebarWidth": "300" }))).toEqual({ hidden: true, width: 300 });
+  expect(readSidebarLayout(storage({ "ferryman.sidebarWidth": "9000" })).width).toBe(SIDEBAR_WIDTH.max);
+  expect(readSidebarLayout(storage({ "ferryman.sidebarWidth": "wide" })).width).toBe(SIDEBAR_WIDTH.default);
 });
 
 test("a dragged width is whole pixels within bounds", () => {
@@ -71,12 +71,12 @@ test("on a phone the sidebar's toggle opens and shuts its drawer; the wide windo
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === PHONE_QUERY }));
   toggleSidebar();
   expect(sidebarDrawerOpen()).toBe(true);
-  expect(items.has("caveman.sidebarHidden")).toBe(false);
+  expect(items.has("ferryman.sidebarHidden")).toBe(false);
   toggleSidebar();
   expect(sidebarDrawerOpen()).toBe(false);
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   toggleSidebar();
-  expect(items.get("caveman.sidebarHidden")).toBe("1");
+  expect(items.get("ferryman.sidebarHidden")).toBe("1");
   expect(sidebarDrawerOpen()).toBe(false);
   vi.unstubAllGlobals();
 });

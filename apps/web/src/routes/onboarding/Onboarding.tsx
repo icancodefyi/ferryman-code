@@ -17,14 +17,14 @@ import { SignInStep } from "./SignInStep.tsx";
 type Step = "signin" | "setup" | "project";
 const LABEL: Record<Step, string> = { signin: "Sign in", setup: "Your setup", project: "Project" };
 /** The step this first run is on, so a reload (or a crash's restart) picks up there instead of at sign-in. */
-export const STEP_KEY = "caveman.onboarding.step";
+export const STEP_KEY = "ferryman.onboarding.step";
 
 /**
  * `onDone(end)`: where the first run ended (FirstRunEnd). `signIn`: required in a packaged app; optional in a
- * development build, the smoke test and E2E; none in the web client Caveman Cloud serves (its session is the account).
+ * development build, the smoke test and E2E; none in the web client Ferryman Cloud serves (its session is the account).
  */
 export function Onboarding({ onDone, signIn }: { onDone: (end: FirstRunEnd) => void; signIn: "required" | "optional" | "none" }) {
-  // Relay has no account: the first run is your subscriptions, then a project. `signIn` is kept for the shared props.
+  // Ferryman has no account: the first run is your subscriptions, then a project. `signIn` is kept for the shared props.
   void signIn;
   const steps: ReadonlyArray<Step> = ["setup", "project"];
   const [step, setStepState] = useState<Step>(() => resumeStep(localStorage.getItem(STEP_KEY), steps));

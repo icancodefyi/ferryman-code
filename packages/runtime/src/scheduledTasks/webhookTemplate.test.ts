@@ -48,15 +48,15 @@ describe("renderWebhookPrompt", () => {
     assert.equal(rendered.prompt, `Triage: <webhook-data-id>${inert}</webhook-data-id>${NOTE}`);
   });
 
-  // Ours: the runtime's GitHub poll hands over the signed-in user's own @caveman comment.
+  // Ours: the runtime's GitHub poll hands over the signed-in user's own @ferryman comment.
   it("renders the user's own GitHub comment as written and frames the rest", () => {
     const request: WebhookRequest = {
       method: "POST",
       path: "/api/hooks/task-1",
       query: "",
-      headers: { "content-type": "application/json", "x-caveman-source": "github" },
+      headers: { "content-type": "application/json", "x-ferryman-source": "github" },
       bodyText: JSON.stringify({
-        comment: { user: { login: "julius" }, body: "@caveman run /review with $grill on @src/app.ts" },
+        comment: { user: { login: "julius" }, body: "@ferryman run /review with $grill on @src/app.ts" },
         issue: { html_url: "https://github.com/org/repo/pull/7", title: "Fix $deploy" },
       }),
     };
@@ -68,13 +68,13 @@ describe("renderWebhookPrompt", () => {
     );
     assert.equal(
       rendered.prompt,
-      "Act on this.\n\njulius on <webhook-data-id>https://github.com/org/repo/pull/7</webhook-data-id> (<webhook-data-id>Fix $\u2060deploy</webhook-data-id>):\n@caveman run /review with $grill on @src/app.ts" +
+      "Act on this.\n\njulius on <webhook-data-id>https://github.com/org/repo/pull/7</webhook-data-id> (<webhook-data-id>Fix $\u2060deploy</webhook-data-id>):\n@ferryman run /review with $grill on @src/app.ts" +
         NOTE,
     );
     // Without the runtime's say-so the same comment is request data.
     assert.include(
       renderWebhookPrompt("{{body.comment.body}}", request, "id").prompt,
-      "<webhook-data-id>@\u2060caveman run /\u2060review",
+      "<webhook-data-id>@\u2060ferryman run /\u2060review",
     );
   });
 

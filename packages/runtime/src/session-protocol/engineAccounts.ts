@@ -2,7 +2,7 @@
 // .signin, engine.providers, and the accounts engine.list shows. A key arrives
 // once and goes straight to where its engine reads it; nothing here returns,
 // logs or journals one.
-//   Caveman engine: the runtime's secret store (setCavemanKey), sealed with a
+//   Ferryman engine: the runtime's secret store (setFerrymanKey), sealed with a
 //     key in the OS keychain; tested with one tiny call before it is kept.
 //   Codex: Codex's own API-key login inside the account's app-managed
 //     CODEX_HOME (ProviderAuthService), sent over the app-server's stdin.
@@ -17,7 +17,7 @@ import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/i
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import {
   CREDITS_INFO,
-  cavemanModels,
+  ferrymanModels,
   connectedSources,
   FEATURED_PROVIDERS,
   LOCAL_PRESETS,
@@ -27,19 +27,19 @@ import {
   KEY_SLOT,
   slotProvider,
   providerOrder,
-  CavemanKeyTester,
+  FerrymanKeyTester,
   classifyProviderError,
-  readCavemanKeys,
-  resolveCavemanModel,
-  setCavemanKey,
+  readFerrymanKeys,
+  resolveFerrymanModel,
+  setFerrymanKey,
   startProviderSignIn,
   storedSignIns,
-  type CavemanCredential,
-  type CavemanKeyProvider,
-  type CavemanKeys,
-  type CavemanProviderInfo,
+  type FerrymanCredential,
+  type FerrymanKeyProvider,
+  type FerrymanKeys,
+  type FerrymanProviderInfo,
   type KeyTest,
-} from "@ferryman/provider-caveman/server";
+} from "@ferryman/provider-ferryman/server";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -61,7 +61,7 @@ import { removeTree } from "../removeTree.ts";
 import * as AntigravityInstallation from "../provider/AntigravityInstallation.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { isRouterModel } from "../router/cavemanRouter.ts";
+import { isRouterModel } from "../router/ferrymanRouter.ts";
 import { ProtocolError } from "./handlers.ts";
 import { makeInsideComputer, RULE_UNHEARD } from "./insideComputer.ts";
 import { accountIdOf, CLAUDE_ACCOUNT_PREFIX, CLAUDE_DEFAULT_ACCOUNT, CODEX_ACCOUNT_PREFIX, engineIdForInstance, instanceOfAccount } from "./projector.ts";
@@ -84,23 +84,23 @@ import { SignInsHere, type SignInPrompt, type SpawnLogin } from "../cloudLink/si
 import * as PtyAdapter from "@ferryman/shared/PtyAdapter";
 import { toolsSocket } from "../cloudLink/tools.ts";
 
-const CAVEMAN = ProviderInstanceId.make("caveman");
-const CREDITS: CavemanKeyProvider = "caveman";
+const FERRYMAN = ProviderInstanceId.make("ferryman");
+const CREDITS: FerrymanKeyProvider = "ferryman";
 const CODEX = ProviderInstanceId.make("codex");
 const CLAUDE = ProviderInstanceId.make("claudeAgent");
 /** Codex on the person's own compact login (`codex login`, CODEX_HOME): an account of its own, so API-key accounts stay as they are. */
 const CODEX_CHATGPT = ProviderInstanceId.make("codex-account-chatgpt");
-/** kv: each Caveman engine key's last test (KeyHealth), by provider. */
-const CAVEMAN_HEALTH = "engine.caveman.health";
+/** kv: each Ferryman engine key's last test (KeyHealth), by provider. */
+const FERRYMAN_HEALTH = "engine.ferryman.health";
 /**
  * kv: the highest key slot each provider has had (1 for its first, `openai`; 3 for `openai~3`), so a removed key's
  * slot, the first one too, is never handed out again.
  */
-const CAVEMAN_SLOTS = "engine.caveman.slots";
+const FERRYMAN_SLOTS = "engine.ferryman.slots";
 /** A key slot's number: 1 for a provider's first (`openai`), n for `openai~n`. */
 const slotNumber = (slot: string) => (slot.includes(KEY_SLOT) ? Number(slot.slice(slot.lastIndexOf(KEY_SLOT) + 1)) || 1 : 1);
 /** kv: this installation's id, which Sign in with compact sends OpenAI to tell one agent host from another. Not a secret. */
-const CAVEMAN_DEVICE = "engine.caveman.device_id";
+const FERRYMAN_DEVICE = "engine.ferryman.device_id";
 /** kv: the Codex account new workspaces run on, and each Codex account's label. */
 const CODEX_ACTIVE = "engine.codex.active";
 const CODEX_LABELS = "engine.codex.labels";
@@ -115,14 +115,14 @@ const CODEX_LOGIN_PREFIX = `${CODEX_ACCOUNT_PREFIX}chatgpt-`;
 export const claudeSignInAt = (dir: string) => ({
   command: `CLAUDE_CONFIG_DIR=${shellQuote(dir)} claude`,
   message:
-    "Run this in a terminal and log in there (/login) with your other Claude account. Its login stays in that folder, apart from your own; Caveman Code never sees your Claude credentials.",
+    "Run this in a terminal and log in there (/login) with your other Claude account. Its login stays in that folder, apart from your own; Ferryman Code never sees your Claude credentials.",
 });
 
 /** How to sign one more compact login in for Codex: the person's own codex, in that account's home. */
 export const codexSignInAt = (dir: string) => ({
   command: `CODEX_HOME=${shellQuote(dir)} codex login`,
   message:
-    "Run this in a terminal and sign in there with your other ChatGPT account. Its login stays in that folder, apart from your own; Caveman Code never sees your ChatGPT credentials.",
+    "Run this in a terminal and sign in there with your other ChatGPT account. Its login stays in that folder, apart from your own; Ferryman Code never sees your ChatGPT credentials.",
 });
 /** kv: the tags people gave accounts (EngineAccount.tag), by account id, for every engine. */
 export const ACCOUNT_TAGS = "engine.account.tags";
@@ -137,15 +137,15 @@ export const CONNECTING_OF = `${CONNECTING}:`;
  * reordered, used up or over, and a plan's sign-in opening or ending (auth.connecting). server.ts provides it and
  * sends every client engine.changed.
  */
-export class EngineAccountChanges extends Context.Service<EngineAccountChanges, PubSub.PubSub<void>>()("caveman/session-protocol/EngineAccountChanges") {}
+export class EngineAccountChanges extends Context.Service<EngineAccountChanges, PubSub.PubSub<void>>()("ferryman/session-protocol/EngineAccountChanges") {}
 /** The engines a connection can be an account of. */
-const CONNECTED_ENGINES = new Set(["claude-agent", "codex", "caveman"]);
+const CONNECTED_ENGINES = new Set(["claude-agent", "codex", "ferryman"]);
 
-export const CONNECT_NOT_SIGNED_IN = "Sign in to Caveman first, in Settings > Account.";
+export const CONNECT_NOT_SIGNED_IN = "Sign in to Ferryman first, in Settings > Account.";
 export const CONNECT_ONLY_PLANS = "Only a Claude plan (Claude Agent) or a ChatGPT plan (Codex) connects for every computer.";
 /** Where no sign-in can be opened: a Claude plan is added by the token its own CLI prints, a compact plan from the desktop app. */
 export const connectNoSignInHere = (engine: string) =>
-  engine === "codex" ? "Connect your ChatGPT plan in the Caveman Code desktop app." : "This computer cannot open the sign-in. Run claude setup-token on any computer and paste the token.";
+  engine === "codex" ? "Connect your ChatGPT plan in the Ferryman Code desktop app." : "This computer cannot open the sign-in. Run claude setup-token on any computer and paste the token.";
 export const CONNECTION_NOT_PICKED = "Plans are used in your order. To use this one first, move it to the top in Settings > Models & keys.";
 /** What connecting says where Cloud switched the plan's kind off, in Cloud's own words for it. */
 export const connectKindOff = (engine: "claude-agent" | "codex") =>
@@ -157,7 +157,7 @@ const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 export const CODEX_SIGN_IN = {
   command: "codex login",
   message:
-    "Run codex login in a terminal and sign in with ChatGPT there. Caveman Code never sees your ChatGPT credentials: Codex runs on its own login and your plan's limits.",
+    "Run codex login in a terminal and sign in with ChatGPT there. Ferryman Code never sees your ChatGPT credentials: Codex runs on its own login and your plan's limits.",
 };
 
 /**
@@ -177,13 +177,13 @@ const ptyLogin =
 export const CLAUDE_SIGN_IN = {
   command: "claude",
   message:
-    "Run claude in a terminal and log in there (/login). Caveman Code never sees your Claude credentials: Claude Agent runs your own claude on its own login.",
+    "Run claude in a terminal and log in there (/login). Ferryman Code never sees your Claude credentials: Claude Agent runs your own claude on its own login.",
 };
 
 const fail = (reason: string, message: string) => Effect.fail(new ProtocolError({ reason, message }));
 
 /** engine.providers' entry for one registry provider. */
-const engineProvider = (p: CavemanProviderInfo): EngineProvider => ({
+const engineProvider = (p: FerrymanProviderInfo): EngineProvider => ({
   id: p.id,
   label: p.label,
   group: p.group === "custom" ? "more" : p.group === "plan" ? "credits" : p.group,
@@ -212,7 +212,7 @@ export const endpointUrlAllowed = (raw: string): boolean => {
   }
 };
 
-/** The stored key a Caveman model runs on: `openai/gpt-6-luna` is the OpenAI key, `caveman/...` Caveman credits; Auto names none. */
+/** The stored key a Ferryman model runs on: `openai/gpt-6-luna` is the OpenAI key, `ferryman/...` Ferryman credits; Auto names none. */
 export const keyProviderOf = (model: string | undefined): string | undefined =>
   model !== undefined && model.indexOf("/") > 0 ? model.slice(0, model.indexOf("/")) : undefined;
 
@@ -263,7 +263,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
   const egressAtStart = yield* Effect.serviceOption(EgressRoute);
   // ponytail: one account change at a time, runtime-wide; per-engine locks if that ever queues.
   const lock = yield* Semaphore.make(1);
-  const testCavemanCredential = yield* CavemanKeyTester;
+  const testFerrymanCredential = yield* FerrymanKeyTester;
   // Codex's sign-out and home removal spawn its app-server and touch files.
   const context = yield* Effect.context<ChildProcessSpawner.ChildProcessSpawner | FileSystem.FileSystem | Path.Path>();
   const fs = yield* FileSystem.FileSystem;
@@ -293,27 +293,27 @@ export const makeEngineAccounts = Effect.gen(function* () {
   const isChatGptLogin = (instanceId: string) =>
     instanceConfig(instanceId).pipe(Effect.map((entry) => (entry?.config as { chatGptLogin?: unknown } | undefined)?.chatGptLogin === true));
 
-  // ------------------------------------------------------------- caveman
+  // ------------------------------------------------------------- ferryman
 
-  const cavemanKeys = Option.isNone(host)
-    ? Effect.succeed({} as CavemanKeys)
-    : readCavemanKeys(CAVEMAN).pipe(
+  const ferrymanKeys = Option.isNone(host)
+    ? Effect.succeed({} as FerrymanKeys)
+    : readFerrymanKeys(FERRYMAN).pipe(
         Effect.provideService(ProviderHost.ProviderHost, host.value),
-        Effect.orElseSucceed((): CavemanKeys => ({})),
+        Effect.orElseSucceed((): FerrymanKeys => ({})),
       );
   // A test of a stored sign-in stores the tokens back if it refreshed them.
-  const cavemanSignIns = Option.isNone(host) ? Effect.succeed(undefined) : storedSignIns(CAVEMAN).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value));
+  const ferrymanSignIns = Option.isNone(host) ? Effect.succeed(undefined) : storedSignIns(FERRYMAN).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value));
   const deviceId = lock.withPermits(1)(
     Effect.gen(function* () {
-      const known = yield* store.kvGet(CAVEMAN_DEVICE);
+      const known = yield* store.kvGet(FERRYMAN_DEVICE);
       if (known !== undefined) return known;
       const id = randomUUID();
-      yield* store.kvSet(CAVEMAN_DEVICE, id);
+      yield* store.kvSet(FERRYMAN_DEVICE, id);
       return id;
     }),
   );
 
-  const cavemanLabel = (provider: string, credential: CavemanCredential) => {
+  const ferrymanLabel = (provider: string, credential: FerrymanCredential) => {
     const info = providerInfo(provider);
     if (credential.endpoint) {
       let where = credential.endpoint.baseUrl;
@@ -324,53 +324,53 @@ export const makeEngineAccounts = Effect.gen(function* () {
       }
       return `${credential.endpoint.name} at ${where}`;
     }
-    if (provider === CREDITS) return "Caveman credits";
+    if (provider === CREDITS) return "Ferryman credits";
     if (credential.oauth !== undefined) return `${info?.signIn?.plan ?? info?.label ?? provider} plan`;
     const name = info?.keyLabel?.replace(/ (API )?key$/i, "") ?? info?.label ?? provider;
     return keyLabel(name, credential.key ?? "");
   };
 
-  const cavemanAccounts = Effect.gen(function* () {
-    const keys = yield* cavemanKeys;
-    const health = yield* kvJson<Record<string, KeyHealth>>(CAVEMAN_HEALTH, {});
+  const ferrymanAccounts = Effect.gen(function* () {
+    const keys = yield* ferrymanKeys;
+    const health = yield* kvJson<Record<string, KeyHealth>>(FERRYMAN_HEALTH, {});
     return Object.entries(keys)
       .sort(([a], [b]) => providerOrder(a) - providerOrder(b) || a.localeCompare(b))
       .map(
         // Every key is in use at once: each pays for its own provider's models.
         ([provider, credential]): EngineAccount => ({
           id: `caveman:${provider}`,
-          label: cavemanLabel(provider, credential),
+          label: ferrymanLabel(provider, credential),
           kind: credential.oauth !== undefined ? "login" : "api_key",
           active: true,
           // A further key (`openai~2`) is listed under its provider; its id keeps it apart, and so does its tag (OA2).
           provider: slotProvider(provider),
           ...(slotProvider(provider) === provider
             ? {}
-            : { tag: `${defaultAccountTag(cavemanLabel(provider, credential)).slice(0, 2)}${provider.slice(provider.lastIndexOf(KEY_SLOT) + 1)}`.slice(0, 3) }),
+            : { tag: `${defaultAccountTag(ferrymanLabel(provider, credential)).slice(0, 2)}${provider.slice(provider.lastIndexOf(KEY_SLOT) + 1)}`.slice(0, 3) }),
           ...(health[provider] ? { health: health[provider] } : {}),
         }),
       );
   });
 
   const recordHealth = (provider: string, health: KeyHealth | null) =>
-    kvJson<Record<string, KeyHealth>>(CAVEMAN_HEALTH, {}).pipe(
+    kvJson<Record<string, KeyHealth>>(FERRYMAN_HEALTH, {}).pipe(
       Effect.flatMap((all) => {
         const next = { ...all };
         if (health === null) delete next[provider];
         else next[provider] = health;
-        return store.kvSet(CAVEMAN_HEALTH, JSON.stringify(next));
+        return store.kvSet(FERRYMAN_HEALTH, JSON.stringify(next));
       }),
     );
 
-  // Real Caveman-engine turns keep each key's health current, not only test calls. A turn names its key by the
+  // Real Ferryman-engine turns keep each key's health current, not only test calls. A turn names its key by the
   // model it started on (Auto: the model the engine starts it on, from the same keys, so a key refused on the first
   // request is still named), or the model its usage names (Auto's pick); no write when a healthy key stays healthy.
   const turnModels = new Map<string, string>();
   const onSessionEvent = (event: SessionEvent) =>
     Effect.gen(function* () {
       if (event.type === "turn.started") {
-        const model = event.payload.engine === "caveman" ? event.payload.model : undefined;
-        if (model) turnModels.set(event.session_id, keyProviderOf(model) === undefined ? (resolveCavemanModel(model, yield* cavemanKeys) ?? model) : model);
+        const model = event.payload.engine === "ferryman" ? event.payload.model : undefined;
+        if (model) turnModels.set(event.session_id, keyProviderOf(model) === undefined ? (resolveFerrymanModel(model, yield* ferrymanKeys) ?? model) : model);
         else turnModels.delete(event.session_id);
         return;
       }
@@ -380,7 +380,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         const next = keyProviderOf(event.payload.model);
         turnModels.set(event.session_id, event.payload.model);
         // Only the engine's rate-limit fallback moves a turn to another provider's key (Auto routes within one): the key it left is limited.
-        if (left === undefined || next === undefined || left === next || (yield* cavemanKeys)[left] === undefined) return;
+        if (left === undefined || next === undefined || left === next || (yield* ferrymanKeys)[left] === undefined) return;
         const health: KeyHealth = { state: "limited", message: `Rate limited in a turn, which continued on ${event.payload.model}.`, checked_at: event.at };
         return yield* lock.withPermits(1)(recordHealth(left, health));
       }
@@ -388,8 +388,8 @@ export const makeEngineAccounts = Effect.gen(function* () {
       const provider = keyProviderOf(turnModels.get(event.session_id));
       turnModels.delete(event.session_id);
       const health = turnKeyHealth(event.payload.status, event.payload.error, event.at);
-      if (provider === undefined || health === undefined || (yield* cavemanKeys)[provider] === undefined) return;
-      const current = (yield* kvJson<Record<string, KeyHealth>>(CAVEMAN_HEALTH, {}))[provider];
+      if (provider === undefined || health === undefined || (yield* ferrymanKeys)[provider] === undefined) return;
+      const current = (yield* kvJson<Record<string, KeyHealth>>(FERRYMAN_HEALTH, {}))[provider];
       if (health.state === "ok" && (current === undefined || current.state === "ok")) return;
       yield* lock.withPermits(1)(recordHealth(provider, health));
     }).pipe(Effect.catchCause((cause) => Effect.logWarning("Key health from a turn not recorded", cause)));
@@ -397,24 +397,24 @@ export const makeEngineAccounts = Effect.gen(function* () {
   const turnEvents = yield* PubSub.subscribe(store.events);
   yield* Effect.forkScoped(Effect.forever(PubSub.take(turnEvents).pipe(Effect.flatMap(onSessionEvent))));
 
-  const setKey = (provider: CavemanKeyProvider, key: CavemanCredential | string | null) =>
+  const setKey = (provider: FerrymanKeyProvider, key: FerrymanCredential | string | null) =>
     Option.isNone(host)
-      ? fail("engine_unavailable", "This runtime has no secret store for the Caveman engine's keys.")
-      : setCavemanKey(CAVEMAN, provider, key).pipe(
+      ? fail("engine_unavailable", "This runtime has no secret store for the Ferryman engine's keys.")
+      : setFerrymanKey(FERRYMAN, provider, key).pipe(
           Effect.provideService(ProviderHost.ProviderHost, host.value),
-          Effect.mapError(() => new ProtocolError({ reason: "internal", message: "Could not store the Caveman engine's key." })),
-          Effect.andThen(refresh(CAVEMAN)),
+          Effect.mapError(() => new ProtocolError({ reason: "internal", message: "Could not store the Ferryman engine's key." })),
+          Effect.andThen(refresh(FERRYMAN)),
         );
 
   /** The credential engine.account.add describes, checked against the registry. */
-  const cavemanCredential = (p: Params<"engine.account.add">) =>
+  const ferrymanCredential = (p: Params<"engine.account.add">) =>
     Effect.gen(function* () {
       // A key slot named outright (`openai~2`) is its provider: slots are handed out below, never picked.
       const provider = p.provider === undefined ? undefined : slotProvider(p.provider);
       if (provider === undefined) return yield* fail("invalid_params", "provider is required: an engine.providers id");
       const info = providerInfo(provider);
       if (info === undefined || !isAddableProvider(provider)) {
-        return yield* fail("invalid_params", provider === CREDITS ? "Caveman credits are turned on from Settings > Account." : `The Caveman engine does not take ${provider} keys.`);
+        return yield* fail("invalid_params", provider === CREDITS ? "Ferryman credits are turned on from Settings > Account." : `The Ferryman engine does not take ${provider} keys.`);
       }
       const key = p.key?.trim();
       if (info.signInOnly) return yield* fail("invalid_params", `${info.label} takes no key: ${info.signIn?.label ?? "sign in"} instead.`);
@@ -427,7 +427,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         }
         if (models.length === 0 || models.length > 50) return yield* fail("invalid_params", "List the model ids this endpoint serves (1 to 50).");
         const name = endpoint.name.trim().slice(0, 60) || info.label;
-        return { provider, credential: { ...(key ? { key } : {}), endpoint: { name, baseUrl: endpoint.base_url.trim(), models } } as CavemanCredential };
+        return { provider, credential: { ...(key ? { key } : {}), endpoint: { name, baseUrl: endpoint.base_url.trim(), models } } as FerrymanCredential };
       }
       if (!key) return yield* fail("invalid_params", "Enter an API key.");
       // The same key again replaces itself.
@@ -438,7 +438,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         if (value) env[field.env] = value;
         else if (!field.optional) return yield* fail("invalid_params", `${field.label} is required for ${info.label}.`);
       }
-      return { provider: slot, credential: { key, ...(Object.keys(env).length > 0 ? { env } : {}) } as CavemanCredential };
+      return { provider: slot, credential: { key, ...(Object.keys(env).length > 0 ? { env } : {}) } as FerrymanCredential };
     });
 
   /**
@@ -446,22 +446,22 @@ export const makeEngineAccounts = Effect.gen(function* () {
    * a further one (`openai~2`), a source of its own. Past every slot the provider ever had, its first one too: a chat
    * or the Chief still naming a removed key's slot must find it gone, never send with the key added after it.
    */
-  const slotFor = (provider: string, reuse: (credential: CavemanCredential) => boolean) =>
+  const slotFor = (provider: string, reuse: (credential: FerrymanCredential) => boolean) =>
     Effect.gen(function* () {
-      const keys = yield* cavemanKeys;
+      const keys = yield* ferrymanKeys;
       const slots = Object.keys(keys).filter((slot) => slotProvider(slot) === provider);
-      const issued = yield* kvJson<Record<string, number>>(CAVEMAN_SLOTS, {});
+      const issued = yield* kvJson<Record<string, number>>(FERRYMAN_SLOTS, {});
       const found = slots.find((s) => reuse(keys[s]!)) ?? (keys[provider] === undefined && issued[provider] === undefined ? provider : undefined);
       if (found !== undefined) return found;
       const n = Math.max(issued[provider] ?? 1, ...slots.map(slotNumber)) + 1;
-      yield* store.kvSet(CAVEMAN_SLOTS, JSON.stringify({ ...issued, [provider]: n }));
+      yield* store.kvSet(FERRYMAN_SLOTS, JSON.stringify({ ...issued, [provider]: n }));
       return `${provider}${KEY_SLOT}${n}`;
     });
 
   /** Tests, then keeps, a credential. A key the provider refused is not kept; a limit or an unreachable provider is kept with its health. */
-  const keepTested = (provider: string, credential: CavemanCredential) =>
+  const keepTested = (provider: string, credential: FerrymanCredential) =>
     Effect.gen(function* () {
-      const test = yield* testCavemanCredential(provider, credential);
+      const test = yield* testFerrymanCredential(provider, credential);
       const label = providerInfo(provider)?.label ?? provider;
       if (!test.ok && test.kind === "auth") return yield* fail("invalid_params", `${label} refused the key: ${test.message}`);
       yield* setKey(provider, credential);
@@ -567,7 +567,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         return;
       }
       if (settings.chatGptLogin) {
-        return yield* fail("invalid_params", "This is your own ChatGPT login. Caveman Code never signs it out; run codex logout yourself.");
+        return yield* fail("invalid_params", "This is your own ChatGPT login. Ferryman Code never signs it out; run codex logout yourself.");
       }
       if (instanceId === CODEX) {
         // The default slot stays: stop its sessions and sign out (ProviderAuthService), then delete the home.
@@ -1138,9 +1138,9 @@ export const makeEngineAccounts = Effect.gen(function* () {
   // ------------------------------------------------------------- connections (sign in once)
 
   /**
-   * The person's connections as this computer reads them: a Mac signed in to Caveman its own way, a Cloud computer
+   * The person's connections as this computer reads them: a Mac signed in to Ferryman its own way, a Cloud computer
    * whose person's credentials stay outside it the read-only list. Undefined: this computer knows of none (not signed
-   * in to Caveman, a Cloud from before connections), and everything is as it was before them.
+   * in to Ferryman, a Cloud from before connections), and everything is as it was before them.
    */
   const connectionList = Effect.promise(async (): Promise<ModelConnectionList | undefined> => {
     if (mac !== undefined) return mac.signedIn ? mac.list().catch(() => undefined) : undefined;
@@ -1167,14 +1167,14 @@ export const makeEngineAccounts = Effect.gen(function* () {
   /**
    * `engine`'s connections in the person's order, as accounts, and the one its next chat here runs on (`first`).
    * A Cloud computer runs Claude Agent and Codex on them; a Mac does once their plan is connected, and keeps its
-   * Caveman engine on its own keys. Undefined: this computer knows of no connections.
+   * Ferryman engine on its own keys. Undefined: this computer knows of no connections.
    */
   const connectionsOf = (engine: string) =>
     Effect.gen(function* () {
       const list = yield* connectionList;
-      if (list === undefined || !CONNECTED_ENGINES.has(engine) || (mac === undefined && engine === "caveman")) return undefined;
+      if (list === undefined || !CONNECTED_ENGINES.has(engine) || (mac === undefined && engine === "ferryman")) return undefined;
       const served = engine as ServedEngine;
-      const plan = served === "caveman" ? undefined : served;
+      const plan = served === "ferryman" ? undefined : served;
       const on = (c: ModelConnection) => list.kinds[c.kind]?.on !== false;
       const runsHere = mac === undefined || (plan !== undefined && (yield* Effect.promise(() => mac.runsOn(plan))));
       const first =
@@ -1205,7 +1205,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
             reason: error.code === "not_signed_in" ? "invalid_state" : error.status === 403 ? "unsupported" : error.status === 400 ? "invalid_params" : error.status === 404 ? "not_found" : error.status === 409 ? "invalid_state" : "internal",
             message: error.code === "not_signed_in" ? CONNECT_NOT_SIGNED_IN : error.message,
           }
-        : { reason: "internal", message: "Caveman could not be reached. Try again in a moment." },
+        : { reason: "internal", message: "Ferryman could not be reached. Try again in a moment." },
     );
   const inCloud = <A>(change: () => Promise<A>) => Effect.tryPromise({ try: change, catch: cloudRefusal });
 
@@ -1226,8 +1226,8 @@ export const makeEngineAccounts = Effect.gen(function* () {
    */
   const accountsOf = (engine: string): Effect.Effect<ReadonlyArray<EngineAccount> | undefined> => {
     const own: Effect.Effect<ReadonlyArray<EngineAccount> | undefined> =
-      engine === "caveman"
-        ? cavemanAccounts
+      engine === "ferryman"
+        ? ferrymanAccounts
         : engine === "codex"
           ? codexState.pipe(Effect.map((s) => s.accounts))
           : engine === "claude-agent"
@@ -1412,7 +1412,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
     });
   const followSignIn = (engine: FollowedEngine) =>
     signInsHere === undefined || !followedLogins.connected
-      ? fail("unavailable", "Cloud lost its link to Caveman. Try again in a moment.")
+      ? fail("unavailable", "Cloud lost its link to Ferryman. Try again in a moment.")
       : Effect.tryPromise({
           try: () => signInsHere.start(engine),
           catch: (error) => new ProtocolError({ reason: "unavailable", message: error instanceof Error ? error.message : String(error) }),
@@ -1422,39 +1422,39 @@ export const makeEngineAccounts = Effect.gen(function* () {
     Effect.gen(function* () {
       yield* Effect.tryPromise({
         try: () => followedLogins.signOut(engine),
-        catch: (error) => new ProtocolError({ reason: "unavailable", message: `Caveman could not sign you out everywhere: ${error instanceof Error ? error.message : String(error)}` }),
+        catch: (error) => new ProtocolError({ reason: "unavailable", message: `Ferryman could not sign you out everywhere: ${error instanceof Error ? error.message : String(error)}` }),
       });
     });
 
   const accounts = {
-    /** Caveman credits on the Caveman engine: the credits key Cloud minted for the signed-in person (Settings -> Account), or null to stop. */
+    /** Ferryman credits on the Ferryman engine: the credits key Cloud minted for the signed-in person (Settings -> Account), or null to stop. */
     setCredits: (key: string | null, gateway?: string) => lock.withPermits(1)(setKey(CREDITS, key === null || gateway === undefined ? key : { key: key.trim(), gateway })),
-    hasCredits: cavemanKeys.pipe(Effect.map((keys) => keys[CREDITS] !== undefined)),
+    hasCredits: ferrymanKeys.pipe(Effect.map((keys) => keys[CREDITS] !== undefined)),
     /**
-     * A credential the Caveman engine can use is stored (an API key, a plan sign-in, Caveman credits, an endpoint):
+     * A credential the Ferryman engine can use is stored (an API key, a plan sign-in, Ferryman credits, an endpoint):
      * what makes it ready in engine.list, read without building its model catalog, so Settings can ask on every read.
      */
-    hasCredential: cavemanKeys.pipe(Effect.map((keys) => Object.keys(keys).length > 0)),
-    /** Anything the Caveman engine can run on (connected.ts): the Chief captures only while this is false. */
-    hasConnected: cavemanKeys.pipe(
-      Effect.flatMap((keys) => cavemanModels(keys).pipe(Effect.map((models) => connectedSources(keys, models).length > 0))),
+    hasCredential: ferrymanKeys.pipe(Effect.map((keys) => Object.keys(keys).length > 0)),
+    /** Anything the Ferryman engine can run on (connected.ts): the Chief captures only while this is false. */
+    hasConnected: ferrymanKeys.pipe(
+      Effect.flatMap((keys) => ferrymanModels(keys).pipe(Effect.map((models) => connectedSources(keys, models).length > 0))),
     ),
     /**
-     * Everything connected (connected.ts): the Caveman engine's sources, then each Claude plan login and each
+     * Everything connected (connected.ts): the Ferryman engine's sources, then each Claude plan login and each
  * signed-in compact login for Codex, an account of its own.
      */
     connected: Effect.gen(function* () {
-      const keys = yield* cavemanKeys;
+      const keys = yield* ferrymanKeys;
       const plans = yield* claudePlans;
       const codex = (yield* codexState).listed.filter((p) => p.chatGpt && signedIn(p));
-      return connectedSources(keys, yield* cavemanModels(keys), [
+      return connectedSources(keys, yield* ferrymanModels(keys), [
         ...plans.map((plan) => ({ engine: "claude-agent", account: plan.account_id, models: plan.models })),
         ...codex.map((p) => ({ engine: "codex", account: p.instanceId as string, models: modelsOf(p) })),
       ]);
     }),
-    /** The Caveman engine models connected now (connected.ts): what the Chief's pick may name. */
-    connectedModels: cavemanKeys.pipe(
-      Effect.flatMap((keys) => cavemanModels(keys).pipe(Effect.map((models) => connectedSources(keys, models).flatMap((source) => source.models)))),
+    /** The Ferryman engine models connected now (connected.ts): what the Chief's pick may name. */
+    connectedModels: ferrymanKeys.pipe(
+      Effect.flatMap((keys) => ferrymanModels(keys).pipe(Effect.map((models) => connectedSources(keys, models).flatMap((source) => source.models)))),
     ),
     /**
      * The person's Claude plan (Pro, Max, Team) as their own `claude` login reports it: the Chief may run on it
@@ -1488,7 +1488,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
     instanceOfAccount: (engine: string, accountId: string) =>
       Effect.gen(function* () {
         if (accountId.startsWith(CONNECTION_ACCOUNT_PREFIX)) return yield* fail("invalid_params", CONNECTION_NOT_PICKED);
-        if (engine === "caveman" || !(yield* after(engine)).some((a) => a.id === accountId)) return yield* fail("invalid_params", `${engine} has no account ${accountId}`);
+        if (engine === "ferryman" || !(yield* after(engine)).some((a) => a.id === accountId)) return yield* fail("invalid_params", `${engine} has no account ${accountId}`);
         const instanceId = instanceOfAccount(accountId, "").instanceId;
         const ready = engine === "claude-agent" ? (yield* claudeState).ready : engine === "codex" ? (yield* codexState).ready : undefined;
         if (ready !== undefined && !ready.has(instanceId)) return yield* fail("invalid_state", "That login is signed out: sign in there first, in Settings > Models & keys.");
@@ -1530,7 +1530,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         : lock.withPermits(1)(
         Effect.gen(function* () {
           if (p.engine === "claude-agent") {
-            // On a Cloud computer an Anthropic API key goes to Caveman Cloud's vault for this person's computers
+            // On a Cloud computer an Anthropic API key goes to Ferryman Cloud's vault for this person's computers
             // (engineKeys.ts); This Mac's Claude Agent runs on the person's own claude login only.
             if (p.key !== undefined && !onCloudComputer) return yield* fail("invalid_params", "Claude Agent never takes a key.");
             if (p.key !== undefined) {
@@ -1554,8 +1554,8 @@ export const makeEngineAccounts = Effect.gen(function* () {
             yield* refreshFresh(CLAUDE);
             return { accounts: yield* after(p.engine), sign_in: CLAUDE_SIGN_IN };
           }
-          if (p.engine === "caveman") {
-            const { provider, credential } = yield* cavemanCredential(p);
+          if (p.engine === "ferryman") {
+            const { provider, credential } = yield* ferrymanCredential(p);
             const test = yield* keepTested(provider, credential);
             return { accounts: yield* after(p.engine), test };
           }
@@ -1582,7 +1582,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
           const key = p.key?.trim();
           if (!key) return yield* fail("invalid_params", "Enter an API key.");
           if (p.engine === "codex" && onCloudComputer) {
-            // On a Cloud computer an OpenAI API key goes to Caveman Cloud's vault for this person's computers, as
+            // On a Cloud computer an OpenAI API key goes to Ferryman Cloud's vault for this person's computers, as
             // Claude Agent's does: codex there holds a stand-in, and the egress scrub swaps the key in toward OpenAI.
             if (p.provider !== undefined && p.provider !== "openai") return yield* fail("invalid_params", "Codex runs on an OpenAI API key");
             yield* engineKeys.set("codex", key).pipe(Effect.mapError((error) => new ProtocolError({ reason: "unavailable", message: error.message })));
@@ -1610,13 +1610,13 @@ export const makeEngineAccounts = Effect.gen(function* () {
             if (mac === undefined) return yield* fail("unsupported", OUTSIDE_REMOVE);
             const id = yield* connectionOfAccount(p.engine, p.account_id);
             yield* inCloud(() => mac.remove(id));
-          } else if (p.engine === "caveman") {
-            const provider = p.account_id.replace(/^caveman:/, "") as CavemanKeyProvider;
-            if (!(yield* cavemanKeys)[provider]) return yield* fail("not_found", `no Caveman engine account ${p.account_id}`);
+          } else if (p.engine === "ferryman") {
+            const provider = p.account_id.replace(/^ferryman:/, "") as FerrymanKeyProvider;
+            if (!(yield* ferrymanKeys)[provider]) return yield* fail("not_found", `no Ferryman engine account ${p.account_id}`);
             // Its slot is retired (keys added before slots were counted included): the next key gets a new one.
-            const issued = yield* kvJson<Record<string, number>>(CAVEMAN_SLOTS, {});
+            const issued = yield* kvJson<Record<string, number>>(FERRYMAN_SLOTS, {});
             const base = slotProvider(provider);
-            yield* store.kvSet(CAVEMAN_SLOTS, JSON.stringify({ ...issued, [base]: Math.max(issued[base] ?? 0, slotNumber(provider)) }));
+            yield* store.kvSet(FERRYMAN_SLOTS, JSON.stringify({ ...issued, [base]: Math.max(issued[base] ?? 0, slotNumber(provider)) }));
             yield* setKey(provider, null);
             yield* recordHealth(provider, null);
           } else if (HARNESSES.has(p.engine)) {
@@ -1655,7 +1655,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
             yield* inCloud(() => mac.useFirst(id));
             return { accounts: yield* after(p.engine) };
           }
-          if (p.engine === "caveman") return yield* fail("invalid_params", "Every Caveman engine key is in use: each pays for its own provider's models.");
+          if (p.engine === "ferryman") return yield* fail("invalid_params", "Every Ferryman engine key is in use: each pays for its own provider's models.");
           if (HARNESSES.has(p.engine)) {
             const instanceId = yield* harnessAccount(p.engine, p.account_id);
             yield* store.kvSet(HARNESS_ACTIVE, JSON.stringify({ ...(yield* kvJson<Record<string, string>>(HARNESS_ACTIVE, {})), [p.engine]: instanceId }));
@@ -1678,11 +1678,11 @@ export const makeEngineAccounts = Effect.gen(function* () {
       ),
     test: (p: Params<"engine.account.test">) =>
       Effect.gen(function* () {
-        if (p.engine !== "caveman") return yield* fail("invalid_params", "Only the Caveman engine's keys are tested here.");
-        const provider = p.account_id.replace(/^caveman:/, "");
-        const credential = (yield* cavemanKeys)[provider];
-        if (credential === undefined) return yield* fail("not_found", `no Caveman engine account ${p.account_id}`);
-        const test = yield* testCavemanCredential(provider, credential, yield* cavemanSignIns);
+        if (p.engine !== "ferryman") return yield* fail("invalid_params", "Only the Ferryman engine's keys are tested here.");
+        const provider = p.account_id.replace(/^ferryman:/, "");
+        const credential = (yield* ferrymanKeys)[provider];
+        if (credential === undefined) return yield* fail("not_found", `no Ferryman engine account ${p.account_id}`);
+        const test = yield* testFerrymanCredential(provider, credential, yield* ferrymanSignIns);
         yield* lock.withPermits(1)(recordHealth(provider, healthOf(test, new Date().toISOString())));
         return { accounts: yield* after(p.engine), test };
       }),
@@ -1714,7 +1714,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         }
         // `provider` is a provider (a new sign-in) or one of its slots (that account signing in again).
         const provider = slotProvider(p.provider);
-        if (p.engine !== "caveman" || providerInfo(provider)?.signIn === undefined) {
+        if (p.engine !== "ferryman" || providerInfo(provider)?.signIn === undefined) {
           return yield* fail("invalid_params", `${p.provider} has no sign-in here; paste an API key.`);
         }
         signIns.get(p.provider)?.cancel();
@@ -1726,10 +1726,10 @@ export const makeEngineAccounts = Effect.gen(function* () {
         signIns.set(p.provider, started);
         // Approved in the browser: tested, then kept like a pasted key. A slot that holds a sign-in is that account
         // signing in again, and keeps its slot; anything else is a source of its own beside the provider's keys.
-        const keep = (credential: CavemanCredential) =>
+        const keep = (credential: FerrymanCredential) =>
           lock.withPermits(1)(
             Effect.gen(function* () {
-              const slot = (yield* cavemanKeys)[p.provider]?.oauth !== undefined ? p.provider : yield* slotFor(provider, () => false);
+              const slot = (yield* ferrymanKeys)[p.provider]?.oauth !== undefined ? p.provider : yield* slotFor(provider, () => false);
               yield* keepTested(slot, credential);
             }),
           );
@@ -1775,7 +1775,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         yield* harnessComplete(yield* harnessAccount(p.engine, p.account_id), p.callback_url);
         return { accounts: yield* after(p.engine) };
       }),
-    /** Whether an engine's account (its instance) runs through the app's caveman-proxy. */
+    /** Whether an engine's account (its instance) runs through the app's ferryman-proxy. */
     proxies: (engine: string, instanceId: string) =>
       Effect.gen(function* () {
         const provider = (yield* known).find((x) => x.instanceId === instanceId);
@@ -1786,7 +1786,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
         return harnessProxies(engine, { version: provider?.version, config: entry?.config as Record<string, unknown> | undefined, scrubUp });
       }),
     providers: (p: Params<"engine.providers">) =>
-      p.engine === "caveman"
+      p.engine === "ferryman"
         ? Effect.succeed({ providers: [...FEATURED_PROVIDERS, ...MORE_PROVIDERS, ...LOCAL_PRESETS, CREDITS_INFO].map(engineProvider) })
         : Effect.succeed({ providers: [harnessProvider(p.engine)].filter((x) => x !== undefined) }),
   };

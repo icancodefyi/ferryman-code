@@ -85,7 +85,7 @@ test("the install's word on direct channels: none keeps every device on the rela
     hub.openFeed("s1", { reset: () => undefined, apply: () => undefined }, () => undefined);
     return { hub, rtc };
   };
-  // Relay only: no channel is ever tried.
+  // Ferryman only: no channel is ever tried.
   const off = await window({ enabled: false, stun_servers: [] });
   await until(() => off.hub.pool.link("rt-laptop") === "open");
   await new Promise((r) => setTimeout(r, 100));

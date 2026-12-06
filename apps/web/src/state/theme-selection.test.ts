@@ -10,7 +10,7 @@ import {
 } from "../wallpaper/store.ts";
 import { previewThemeSelection } from "./theme-selection.ts";
 
-const base = { theme: "dark", color_theme: "caveman" } as Settings;
+const base = { theme: "dark", color_theme: "ferryman" } as Settings;
 
 beforeEach(() => {
   vi.stubGlobal("document", {

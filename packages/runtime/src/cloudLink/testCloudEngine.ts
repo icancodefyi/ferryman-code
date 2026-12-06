@@ -53,11 +53,11 @@ export interface EngineConnection {
   status: "ready" | "used_up" | "expired" | "revoked";
   used_up_until?: string | null;
   expires_at?: string | null;
-  serves: Array<"claude-agent" | "codex" | "caveman">;
+  serves: Array<"claude-agent" | "codex" | "ferryman">;
   added_at?: string;
 }
 
-/** What Caveman Cloud's control API says for a path it has no route for (control-api httpapi/errors.go). */
+/** What Ferryman Cloud's control API says for a path it has no route for (control-api httpapi/errors.go). */
 const NO_ROUTE = "No route matches this path.";
 
 export interface EngineCloudConfig {
@@ -79,7 +79,7 @@ export interface EngineCloudConfig {
    */
   connections: Array<EngineConnection>;
   /**
-   * False: a Cloud from before model connections (Caveman Cloud up to v0.1.0-rc.41). Every model-connections route,
+   * False: a Cloud from before model connections (Ferryman Cloud up to v0.1.0-rc.41). Every model-connections route,
    * a runtime's and a person's, answers as a route it does not have: 404 `cave_not_found`, "No route matches this path."
    */
   knowsConnections: boolean;
@@ -623,7 +623,7 @@ function serve(innerUrl: string) {
         path,
         ...(model === undefined ? {} : { model }),
         credentials: kindsIn(headers),
-        standIn: headers.includes("caveman-stand-in"),
+        standIn: headers.includes("ferryman-stand-in"),
         runtimeToken: headers.includes("ccrt_"),
         issued: names,
         status,
@@ -728,7 +728,7 @@ function serve(innerUrl: string) {
         (c.kind === "chatgpt_plan" || (c.kind === "api_key" && c.provider === "openai"))
       );
     return (
-      c.serves.includes("caveman") &&
+      c.serves.includes("ferryman") &&
       (c.kind === "api_key" || c.kind === "gateway") &&
       lane === `key/${c.provider}`
     );
@@ -788,12 +788,12 @@ function serve(innerUrl: string) {
     kind === "claude_plan"
       ? ["claude-agent"]
       : kind === "chatgpt_plan"
-        ? ["codex", "caveman"]
+        ? ["codex", "ferryman"]
         : kind === "api_key" && provider === "anthropic"
-          ? ["claude-agent", "caveman"]
+          ? ["claude-agent", "ferryman"]
           : kind === "api_key" && provider === "openai"
-            ? ["codex", "caveman"]
-            : ["caveman"];
+            ? ["codex", "ferryman"]
+            : ["ferryman"];
   const claimsOf = (token: unknown): Record<string, unknown> | undefined => {
     const parts = typeof token === "string" ? token.split(".") : [];
     if (parts.length !== 3) return undefined;
@@ -839,7 +839,7 @@ function serve(innerUrl: string) {
         403,
         "cave_code_connection_kind_off",
         {},
-        `${KIND_NAMES[kind] ?? kind} connections are switched off on this Caveman Cloud.`,
+        `${KIND_NAMES[kind] ?? kind} connections are switched off on this Ferryman Cloud.`,
       );
     let asked: Record<string, unknown> = {};
     try {
@@ -1110,7 +1110,7 @@ function serve(innerUrl: string) {
     if (agent === undefined || !(config.routesAuto ?? []).includes(agent) || !endpoint.test(path))
       return body;
     const asked = modelIn(body);
-    if (asked !== "caveman-auto" && asked !== "caveman-auto[1m]") return body;
+    if (asked !== "ferryman-auto" && asked !== "ferryman-auto[1m]") return body;
     const fallback = config.router === "down";
     const model =
       config.router === "down" ? DEFAULT_MODEL[lane]! : config.router[lane as "claude" | "codex"];
@@ -1136,8 +1136,8 @@ function serve(innerUrl: string) {
     const [, lane, path] = match as unknown as [string, string, string];
     const body = routeAuto(lane, path, given);
     const named =
-      typeof request.headers["x-caveman-connection"] === "string"
-        ? request.headers["x-caveman-connection"]
+      typeof request.headers["x-ferryman-connection"] === "string"
+        ? request.headers["x-ferryman-connection"]
         : null;
     const done = (status: number, served: string | null, code?: string) =>
       report.plane.push({
@@ -1197,8 +1197,8 @@ function serve(innerUrl: string) {
           error: { type: "rate_limit_error", message: "This plan's usage limit is reached." },
         },
         {
-          "x-caveman-connection": connection.id,
-          "x-caveman-used-up": `${connection.id}; until=${until}`,
+          "x-ferryman-connection": connection.id,
+          "x-ferryman-used-up": `${connection.id}; until=${until}`,
         },
       );
     }
@@ -1214,7 +1214,7 @@ function serve(innerUrl: string) {
           "x-api-key",
           "cookie",
           "chatgpt-account-id",
-          "x-caveman-connection",
+          "x-ferryman-connection",
           "content-length",
         ].includes(name)
       )
@@ -1241,7 +1241,7 @@ function serve(innerUrl: string) {
         const chunks: Array<Buffer> = [];
         const head: http.OutgoingHttpHeaders = {
           ...answer.headers,
-          "x-caveman-connection": connection.id,
+          "x-ferryman-connection": connection.id,
         };
         if (status !== 401 && status !== 403 && status !== 429) {
           done(status, connection.id);
@@ -1270,7 +1270,7 @@ function serve(innerUrl: string) {
           if (said.usedUp !== undefined) {
             connection.status = "used_up";
             connection.used_up_until = said.usedUp;
-            head["x-caveman-used-up"] =
+            head["x-ferryman-used-up"] =
               said.usedUp === null ? connection.id : `${connection.id}; until=${said.usedUp}`;
           }
           done(status, connection.id);
@@ -1298,7 +1298,7 @@ function serve(innerUrl: string) {
       "cookie",
     ].includes(name) ||
     /api-?key|token|secret|credential|password/.test(name) ||
-    name.startsWith("x-caveman-");
+    name.startsWith("x-ferryman-");
   const placedRepo = (owner: unknown, repo: unknown) =>
     typeof owner === "string" &&
     typeof repo === "string" &&
@@ -1474,8 +1474,8 @@ function serve(innerUrl: string) {
     const id = match === null ? "" : decodeURIComponent(match[1]!);
     const rest = (match?.[2] ?? "").replace(/\/+$/, "");
     const repository =
-      typeof request.headers["x-caveman-repository"] === "string"
-        ? request.headers["x-caveman-repository"]
+      typeof request.headers["x-ferryman-repository"] === "string"
+        ? request.headers["x-ferryman-repository"]
         : null;
     const done = (status: number, code?: string) =>
       report.proxy.push({
@@ -1502,7 +1502,7 @@ function serve(innerUrl: string) {
       return no(
         403,
         "cave_code_connection_kind_off",
-        "The connector proxy is switched off on this Caveman Cloud.",
+        "The connector proxy is switched off on this Ferryman Cloud.",
       );
     let target: { upstream: string; attach: string; extra?: http.OutgoingHttpHeaders };
     if (id === "github") {
@@ -1512,7 +1512,7 @@ function serve(innerUrl: string) {
         return no(
           409,
           "cave_code_connection_reconnect",
-          "GitHub is not connected for you in Caveman Cloud: connect it in the console first.",
+          "GitHub is not connected for you in Ferryman Cloud: connect it in the console first.",
         );
       const below = kind[2] ?? "";
       if (kind[1] === "api") {
@@ -1633,10 +1633,10 @@ function serve(innerUrl: string) {
           return no(
             409,
             "cave_code_connection_reconnect",
-            "The connector no longer accepts the sign-in Caveman holds for it: connect it again.",
+            "The connector no longer accepts the sign-in Ferryman holds for it: connect it again.",
           );
         if (status >= 400) return no(status, UPSTREAM_CODE, `The connector answered ${status}.`);
-        const head: http.OutgoingHttpHeaders = { "x-caveman-connection": id };
+        const head: http.OutgoingHttpHeaders = { "x-ferryman-connection": id };
         for (const [name, value] of Object.entries(answer.headers)) {
           if (
             value !== undefined &&

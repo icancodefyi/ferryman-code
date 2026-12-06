@@ -32,7 +32,7 @@ process.env.EMAIL ??= "test@example.invalid";
 // "empty ident name". A system config file is git's lowest-precedence layer, so a
 // fixture's own user.name (repo, global or -c) still wins over this fallback.
 if (!process.env.GIT_CONFIG_SYSTEM) {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "caveman-git-system-")), "gitconfig");
-  fs.writeFileSync(file, "[user]\n\tname = Caveman Test\n");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-git-system-")), "gitconfig");
+  fs.writeFileSync(file, "[user]\n\tname = Ferryman Test\n");
   process.env.GIT_CONFIG_SYSTEM = file;
 }

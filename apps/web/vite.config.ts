@@ -8,12 +8,12 @@ export default defineConfig({
   // themselves, so a streamed token or a pushed workspace re-renders only what reads it.
   plugins: [react({ compiler: true })],
   // The build's version, which runtime.hello sends as client_version (state/runtime.tsx): the release's, as the runtime's.
-  define: { "import.meta.env.VITE_CAVEMAN_VERSION": JSON.stringify(process.env.CAVEMAN_APP_VERSION?.trim().replace(/^v/, "") ?? "") },
+  define: { "import.meta.env.VITE_FERRYMAN_VERSION": JSON.stringify(process.env.FERRYMAN_APP_VERSION?.trim().replace(/^v/, "") ?? "") },
   server: { port: 5733, strictPort: false },
   build: {
     // Source maps only for a desktop release's crash reports: apps/desktop/scripts/package.mjs uploads them to Sentry
     // and deletes them, so a shipped client never carries them.
-    sourcemap: process.env.CAVEMAN_SOURCEMAPS === "1" ? "hidden" : false,
+    sourcemap: process.env.FERRYMAN_SOURCEMAPS === "1" ? "hidden" : false,
     // Above 500 kB sit only two files Shiki loads on demand: its C++ grammar
     // (~790 kB) and the oniguruma wasm (~620 kB). Every chunk of ours is far below.
     chunkSizeWarningLimit: 800,

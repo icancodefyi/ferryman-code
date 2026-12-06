@@ -23,13 +23,13 @@ import { offersUnlock, paidPlan, planColumns } from "../../components/unlock-mod
 import { planLabel } from "../settings/account-model.ts";
 import { andList, bringingLine, foundLogins, importRefs, importSummary, notFound, type Bringing } from "./model.ts";
 import { turnOnPlanUsage, useAccount, useImportScan } from "./data.ts";
-import { Card, Caveman, FlameMark, Head, Nav, Page, Ready, Row, Working } from "./parts.tsx";
+import { Card, Ferryman, FlameMark, Head, Nav, Page, Ready, Row, Working } from "./parts.tsx";
 import { ReportButton } from "../../components/ReportButton.tsx";
 import { GitTools } from "./GitTools.tsx";
 import { IS_WINDOWS } from "../../lib/platform.ts";
 
 const WHY: Record<string, string> = {
-  caveman: "Our engine, the cheapest per task.",
+  ferryman: "Our engine, the cheapest per task.",
   "claude-agent": "On your own Claude login.",
   codex: "On your own ChatGPT login.",
 };
@@ -55,7 +55,7 @@ export function SetupStep({
   plans: number;
 }) {
   const { client } = useRuntimeClient();
-  // Relay: every agent found here; each is added only when the person switches it on below.
+  // Ferryman: every agent found here; each is added only when the person switches it on below.
   const engines = useRuntimeSelector((v) => v.allEngines ?? v.engines);
   const approved = useApprovedEngines();
   useEffect(() => beginApproval(), []);
@@ -121,14 +121,14 @@ export function SetupStep({
       width={540}
       head={
         <Head
-          figure={<Caveman pose={pose} />}
+          figure={<Ferryman pose={pose} />}
           title={checking ? "Looking around" : nothing ? "Nothing to run on yet" : "Here's what you already have"}
           desc={
             checking
               ? "Checking this computer for subscriptions, agents and the setup you've built up."
               : nothing
                 ? "Connect one way in to start. You can add more any time in Settings."
-                : "Found on this Mac. Switch on the ones Relay may use; each runs on your own login."
+                : "Found on this Mac. Switch on the ones Ferryman may use; each runs on your own login."
           }
         />
       }
@@ -165,7 +165,7 @@ export function SetupStep({
               right={
                 <span className="flex items-center gap-2">
                   <span className="text-[12px] text-[hsl(var(--subtle-foreground))]">{isApproved(approved, f.engine) ? "Added" : "Available"}</span>
-                  <Switch checked={isApproved(approved, f.engine)} onCheckedChange={(on) => setApproved(f.engine, on === true)} aria-label={`Add ${f.label} to Relay`} />
+                  <Switch checked={isApproved(approved, f.engine)} onCheckedChange={(on) => setApproved(f.engine, on === true)} aria-label={`Add ${f.label} to Ferryman`} />
                 </span>
               }
             />
@@ -272,14 +272,14 @@ export function SetupStep({
   );
 }
 
-/** A plan held but its usage not on for the Caveman engine yet (a new computer): one click turns it on. */
+/** A plan held but its usage not on for the Ferryman engine yet (a new computer): one click turns it on. */
 function PlanUsage({ account, engines }: { account: AccountSummary | null; engines: ReadonlyArray<EngineDescriptor> }) {
   const { client } = useRuntimeClient();
   const refresh = useRuntimeSelector((v) => v.refresh);
   const [state, setState] = useState<"idle" | "busy" | "on" | string>("idle");
   const sub = paidPlan(account);
   // Once on, the engine reads ready and lists among the logins found.
-  if (!sub || !client || state === "on" || account?.credits_on || engineReady(engines.find((e) => e.id === "caveman"))) return null;
+  if (!sub || !client || state === "on" || account?.credits_on || engineReady(engines.find((e) => e.id === "ferryman"))) return null;
   const turnOn = () => {
     setState("busy");
     turnOnPlanUsage(client, refresh).then(
@@ -291,8 +291,8 @@ function PlanUsage({ account, engines }: { account: AccountSummary | null; engin
   return (
     <Row
       icon={<FlameMark />}
-      label={`Caveman ${planLabel(sub.plan, account?.offer)}`}
-      desc={failed ? <span className="text-destructive">{state}</span> : "Run the Caveman engine on your plan's usage"}
+      label={`Ferryman ${planLabel(sub.plan, account?.offer)}`}
+      desc={failed ? <span className="text-destructive">{state}</span> : "Run the Ferryman engine on your plan's usage"}
       right={
         <Button size="sm" variant="secondary" disabled={state === "busy"} onClick={turnOn}>
           {state === "busy" ? "Turning on…" : "Use it"}

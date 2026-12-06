@@ -56,7 +56,7 @@ export const providerMessageText = (
     readonly run: Pick<OrchestrationV2Run, "ordinal" | "userMessageId">;
     readonly message: OrchestrationV2ConversationMessage;
     readonly text: string;
-    /** The receiving session has the caveman-code MCP tools, thread_send among them. */
+    /** The receiving session has the ferryman-code MCP tools, thread_send among them. */
     readonly supportsMcpTools: boolean;
   },
 ) =>

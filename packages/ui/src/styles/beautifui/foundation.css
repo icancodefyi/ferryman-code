@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
- * Beautiful UI foundation — Caveman bridge
+ * Beautiful UI foundation — Ferryman bridge
  *
  * VENDORED + REWRITTEN. The upstream file
  * (https://www.beautifului.dev/r/foundation.json) is Tailwind v4: it opens with
@@ -12,7 +12,7 @@
  *
  * So this file keeps the upstream COMPONENT contract and throws away its
  * palette. Every Beautiful UI token below is redefined in terms of a deck token
- * from globals.css, which means their components render in Caveman's near-black
+ * from globals.css, which means their components render in Ferryman's near-black
  * instrument palette without a single edit to their markup. Their class names
  * (`bg-surface`, `text-ink-2`, `border-line`, `rounded-card`, `shadow-card`)
  * resolve through tailwind.config.js, which maps them to these same variables.
@@ -323,7 +323,7 @@ a:focus-visible .animated-underline::after {
 }
 
 /* pixel-grid loader — brighten plateau, staggered per cell. The one Beautiful
- * UI motif that was already Caveman's: the mark is a pixel flame. */
+ * UI motif that was already Ferryman's: the mark is a pixel flame. */
 @keyframes pixel-on {
   0%,
   100% {

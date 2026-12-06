@@ -1,9 +1,9 @@
-// `.caveman/computer.toml` (docs/computer-config.md), and the subset of TOML
-// the `.caveman` files use (tables, strings, arrays of strings, true and
+// `.ferryman/computer.toml` (docs/computer-config.md), and the subset of TOML
+// the `.ferryman` files use (tables, strings, arrays of strings, true and
 // false), with every unknown key an error that names its line.
 
-export const CONFIG_PATH = ".caveman/computer.toml";
-export const SNAPSHOT_MARKER_PATH = ".caveman/snapshot.json";
+export const CONFIG_PATH = ".ferryman/computer.toml";
+export const SNAPSHOT_MARKER_PATH = ".ferryman/snapshot.json";
 
 export interface ComputerConfig {
   /**
@@ -98,7 +98,7 @@ export interface TomlTable {
 }
 
 /**
- * Parses a `.caveman` TOML file into its tables, in file order. `keysOf`
+ * Parses a `.ferryman` TOML file into its tables, in file order. `keysOf`
  * names a table's keys and their kinds ("open": any key, a string value);
  * undefined makes the table unknown, an error. `example` is the table a key
  * outside any table is pointed to.
@@ -287,24 +287,24 @@ export function workspaceEnv(config: ComputerConfig | null, isolation: Workspace
   const env: Record<string, string> = {};
   for (const [name, value] of Object.entries(config?.env ?? {})) env[name] = services.reduce((v, [, service]) => (service.own === undefined ? v : atOwn(v, service.shared, service.own)), value);
   const tag = workspaceTag(isolation.id);
-  env.CAVEMAN_WORKSPACE_ID = isolation.id;
+  env.FERRYMAN_WORKSPACE_ID = isolation.id;
   env.COMPOSE_PROJECT_NAME = tag;
   env.AGENT_BROWSER_SESSION = tag;
   const named = portNames(config);
-  // CAVEMAN_PORT and PORT are the first [run] port, never a service's. Without [run].ports, whatever else the workspace holds (its preview's).
+  // FERRYMAN_PORT and PORT are the first [run] port, never a service's. Without [run].ports, whatever else the workspace holds (its preview's).
   const run = config?.run.ports ?? Object.keys(isolation.ports).filter((name) => !named.includes(name));
   let first: string | undefined;
   for (const name of new Set([...run, ...named])) {
     const port = isolation.ports[name];
     if (port === undefined) continue;
-    env[`CAVEMAN_PORT_${name.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}`] = String(port);
+    env[`FERRYMAN_PORT_${name.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}`] = String(port);
     if (run.includes(name)) first ??= String(port);
   }
-  if (first !== undefined) env.CAVEMAN_PORT = env.PORT = first;
+  if (first !== undefined) env.FERRYMAN_PORT = env.PORT = first;
   if (isolation.tmpDir !== undefined) env.TMPDIR = isolation.tmpDir;
-  if (isolation.browserProfile !== undefined) env.CAVEMAN_BROWSER_PROFILE = env.AGENT_BROWSER_PROFILE = isolation.browserProfile;
+  if (isolation.browserProfile !== undefined) env.FERRYMAN_BROWSER_PROFILE = env.AGENT_BROWSER_PROFILE = isolation.browserProfile;
   // One it could not have is set empty, so the shared address the computer's own environment may name never stands in for it.
-  for (const [name, service] of services) env[`CAVEMAN_SERVICE_${name.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}_URL`] = service.own ?? "";
+  for (const [name, service] of services) env[`FERRYMAN_SERVICE_${name.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}_URL`] = service.own ?? "";
   return env;
 }
 
@@ -316,6 +316,6 @@ export function workspaceEnv(config: ComputerConfig | null, isolation: Workspace
  */
 export function sharedEnv(config: ComputerConfig | null): Record<string, string> {
   const ports = Object.fromEntries((config?.run.ports ?? []).map((name, i) => [name, 3000 + i]));
-  const { CAVEMAN_WORKSPACE_ID: _id, COMPOSE_PROJECT_NAME: _project, AGENT_BROWSER_SESSION: _session, ...env } = workspaceEnv(config, { id: "", ports });
+  const { FERRYMAN_WORKSPACE_ID: _id, COMPOSE_PROJECT_NAME: _project, AGENT_BROWSER_SESSION: _session, ...env } = workspaceEnv(config, { id: "", ports });
   return env;
 }

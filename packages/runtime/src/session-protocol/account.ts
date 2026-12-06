@@ -1,6 +1,6 @@
 // Settings -> Account and Plan on the Session Protocol (account.get, account.checkout,
 // account.credits, account.billing, account.auto_topup, account.auto_topup_card, account.gifts,
-// account.gift_send): the person's Caveman account through the sign-in
+// account.gift_send): the person's Ferryman account through the sign-in
 // cloud.signin keeps sealed in the runtime's secret store (cloudLink/account.ts).
 // Only this runtime's owner may call them, as with secrets.
 import * as Effect from "effect/Effect";
@@ -18,9 +18,9 @@ import { type Handler, ProtocolError } from "./handlers.ts";
 
 type AccountMethod = "account.get" | "account.checkout" | "account.credits" | "account.billing" | "account.auto_topup" | "account.auto_topup_card" | "account.gifts" | "account.gift_send";
 
-/** The Caveman engine's credits key slot (engineAccounts). */
+/** The Ferryman engine's credits key slot (engineAccounts). */
 export interface CreditsSlot {
-  /** `gateway`: where the key runs, for a key a Cloud other than Caveman's hosted one minted (provider-caveman gatewayOf). */
+  /** `gateway`: where the key runs, for a key a Cloud other than Ferryman's hosted one minted (provider-ferryman gatewayOf). */
   readonly set: (key: string | null, gateway?: string) => Effect.Effect<unknown, ProtocolError>;
   readonly has: Effect.Effect<boolean>;
 }
@@ -34,21 +34,21 @@ export interface CreditsSlot {
  */
 export const ACCOUNT_SECRETS = "caveman:account";
 const FIELDS = {
-  cloud_url: "PUBLIC_CAVEMAN_CLOUD_URL",
-  access_token: "CAVEMAN_CLOUD_ACCESS_TOKEN",
-  refresh_token: "CAVEMAN_CLOUD_REFRESH_TOKEN",
-  credits_key_id: "PUBLIC_CAVEMAN_CREDITS_KEY_ID",
-  routing_key: "CAVEMAN_ROUTING_KEY",
-  routing_expires_at: "PUBLIC_CAVEMAN_ROUTING_EXPIRES_AT",
-  gateway_url: "PUBLIC_CAVEMAN_GATEWAY_URL",
+  cloud_url: "PUBLIC_FERRYMAN_CLOUD_URL",
+  access_token: "FERRYMAN_CLOUD_ACCESS_TOKEN",
+  refresh_token: "FERRYMAN_CLOUD_REFRESH_TOKEN",
+  credits_key_id: "PUBLIC_FERRYMAN_CREDITS_KEY_ID",
+  routing_key: "FERRYMAN_ROUTING_KEY",
+  routing_expires_at: "PUBLIC_FERRYMAN_ROUTING_EXPIRES_AT",
+  gateway_url: "PUBLIC_FERRYMAN_GATEWAY_URL",
 } as const satisfies Record<keyof AccountSession, string>;
 
 /** The kept sign-in (memory where the runtime runs no secret store, as in some tests). A sign-in kept unsealed by an earlier build is sealed on first read. */
 export const makeAccountStore = Effect.gen(function* () {
   const found = yield* Effect.serviceOption(ProjectSecrets);
-  // Pinned to a Cloud (CAVEMAN_CLOUD_URL): a sign-in kept for another reads as none, and is never sent anything.
+  // Pinned to a Cloud (FERRYMAN_CLOUD_URL): a sign-in kept for another reads as none, and is never sent anything.
   const allowed = (session: AccountSession | undefined) => (session && pinAllows(session.cloud_url) ? session : undefined);
-  // A Cloud computer keeps no Caveman sign-in: its person signs in on their Mac, and its credits key is the one Cloud
+  // A Cloud computer keeps no Ferryman sign-in: its person signs in on their Mac, and its credits key is the one Cloud
   // mints its runtime (computerCredits.ts). Its secret store is Cloud's, per repository, which holds no account: a read
   // there was a refused round trip on every model call. In memory, as where the runtime runs no secret store.
   if (Option.isNone(found) || (yield* CloudComputer) !== undefined) {
@@ -106,16 +106,16 @@ export const makeAccountStore = Effect.gen(function* () {
 });
 
 /**
- * A credits key and the gateway it runs on: none kept for Caveman's hosted
+ * A credits key and the gateway it runs on: none kept for Ferryman's hosted
  * Cloud (its gateway, as every build stored it), else the one the Cloud named
  * at sign-in. A Cloud that named none gets no key: it would run nowhere.
  */
 async function mintOnOwnGateway(store: AccountStore, fetchImpl: typeof fetch): Promise<{ key: string; gateway?: string }> {
   const session = await store.load();
-  if (!session) throw new SignedOut("Sign in to Caveman to see your account.");
+  if (!session) throw new SignedOut("Sign in to Ferryman to see your account.");
   const gateway = creditsGatewayFor(session);
   if (session.cloud_url !== HOSTED_CLOUD && gateway === undefined) {
-    throw new CloudError(409, "This Caveman server did not say where its gateway is. Sign out and sign in again, or ask whoever runs it.");
+    throw new CloudError(409, "This Ferryman server did not say where its gateway is. Sign out and sign in again, or ask whoever runs it.");
   }
   const key = await mintCreditsKey(store, fetchImpl);
   return gateway === undefined ? { key } : { key, gateway };
@@ -143,7 +143,7 @@ export const makeAccountHandlers = (store: AccountStore, allowed: (principal: st
         return { ...read, credits_on: on };
       }),
     // On keeps a key the engine already holds; off revokes it in Cloud (a failure leaves its id for sign-out to retry).
-    // A Cloud other than Caveman's hosted one gets its key run on the gateway it named, and none minted without one (hosted.ts).
+    // A Cloud other than Ferryman's hosted one gets its key run on the gateway it named, and none minted without one (hosted.ts).
     "account.credits": (p) =>
       (p.enabled
         ? Effect.flatMap(credits.has, (held) =>
@@ -183,7 +183,7 @@ export const makeAccountHandlers = (store: AccountStore, allowed: (principal: st
         ? Effect.tryPromise({ try: () => accountGiftSend(store, p.code, p.email.trim(), fetchImpl), catch: failure })
         : Effect.fail(new ProtocolError({ reason: "invalid_params", message: "That doesn't look like an email address." })),
   };
-  const forbidden = new ProtocolError({ reason: "forbidden", message: "the Caveman account belongs to this runtime's owner" });
+  const forbidden = new ProtocolError({ reason: "forbidden", message: "the Ferryman account belongs to this runtime's owner" });
   return Object.fromEntries(
     Object.entries(handlers).map(([method, handler]) => [
       method,

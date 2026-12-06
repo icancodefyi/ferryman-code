@@ -1,6 +1,6 @@
 // What the shell draws over the whole stack, whatever screen is on top: the sheets any screen can open, the moment
 // card where the screen on top lets it float, and the toast. Every sheet is the one anatomy (Sheet.tsx): Search,
-// Connect, Profile, Settings and New Chief stand large and opaque from the top; Details, Share to Caveman and the
+// Connect, Profile, Settings and New Chief stand large and opaque from the top; Details, Share to Ferryman and the
 // pickers (the model, where a new chat runs, Add a project) float medium on glass. Screens open them through shell/ui.ts; nothing here
 // belongs to one screen. They all stand on one frame (Sheet.tsx SheetFrame): a sheet opened from another is pushed
 // over it, the frame staying up and its head changing in place, and Back comes back to it.
@@ -55,7 +55,7 @@ export function Overlays() {
   const floating = useUi((s) => s.floating);
   const focused = useUi((s) => s.focused);
   const detailsFor = useUi((s) => s.detailsFor);
-  // What another app shares opens Share to Caveman over whatever is up.
+  // What another app shares opens Share to Ferryman over whatever is up.
   useShareInbox();
 
   // A chat's picker sets that chat's next turn, harness included; a new chat's sets what it starts on. On the

@@ -46,8 +46,8 @@ export interface InputFile {
 }
 
 /** Under the tools home: the shared browser's throwaway profile, and people's profiles (kept on the volume). */
-const TOOLS_SHARED_PROFILE = ".cache/caveman-browser/shared";
-const TOOLS_PROFILES = ".config/caveman-browser/profiles";
+const TOOLS_SHARED_PROFILE = ".cache/ferryman-browser/shared";
+const TOOLS_PROFILES = ".config/ferryman-browser/profiles";
 /**
  * Chrome in tools, as the wrapper below starts it: `$1` its profile under the tools home, `$2` non-empty to empty
  * it first, `$3` the executable, then Playwright's arguments with its own --user-data-dir (a directory here) left
@@ -74,7 +74,7 @@ const TOOLS_CHROME = [
  * Chrome's downloads directory in tools, whose temp directory is not the runtime's. Setting up empties what an earlier
  * runtime left there (one runs per computer), so closing need not reach tools, which may be gone while the pod stops.
  */
-const TOOLS_DOWNLOADS = 'd="${TMPDIR:-/tmp}/caveman-browser-downloads"; rm -rf -- "$d" && mkdir -m 700 -- "$d" && printf %s "$d"';
+const TOOLS_DOWNLOADS = 'd="${TMPDIR:-/tmp}/ferryman-browser-downloads"; rm -rf -- "$d" && mkdir -m 700 -- "$d" && printf %s "$d"';
 
 /** What each path is in tools, a line each: `f` a file, `d` a folder, `-` neither or nothing. */
 const TOOLS_KINDS = 'for p; do if [ -d "$p" ]; then echo d; elif [ -f "$p" ]; then echo f; else echo -; fi; done';
@@ -198,13 +198,13 @@ export class ServerBrowserContexts {
   private async inTools<O extends { readonly executablePath: string; readonly env: NodeJS.ProcessEnv; readonly args: ReadonlyArray<string>; readonly ignoreDefaultArgs: ReadonlyArray<string> }>(tools: string, options: O, dir: string, fresh: boolean) {
     if (!this.toolsChrome) {
       const setup = (async () => {
-        const home = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "caveman-tools-chrome-"));
+        const home = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "ferryman-tools-chrome-"));
         try {
           const file = NodePath.join(home, "chrome");
           const routed = toolsCommand(tools, "sh", ["-c", TOOLS_CHROME, "sh"], "/", {}, {});
           const env = Object.entries(routed.env).map(([name, value]) => `export ${name}=${word(value)}\n`).join("");
           const command = [routed.command, ...routed.args].map(word).join(" ");
-          await NodeFSP.writeFile(file, `#!/bin/sh\n${env}exec ${command} "$CAVEMAN_TOOLS_PROFILE" "$CAVEMAN_TOOLS_FRESH" "$CAVEMAN_TOOLS_CHROME" "$@" <&3 >&4 3<&- 4>&-\n`, { mode: 0o700 });
+          await NodeFSP.writeFile(file, `#!/bin/sh\n${env}exec ${command} "$FERRYMAN_TOOLS_PROFILE" "$FERRYMAN_TOOLS_FRESH" "$FERRYMAN_TOOLS_CHROME" "$@" <&3 >&4 3<&- 4>&-\n`, { mode: 0o700 });
           await NodeFSP.mkdir(NodePath.join(home, "profile"), { mode: 0o700 });
           const made = await toolsRun(tools, "/", ["sh", "-c", TOOLS_DOWNLOADS]);
           const downloads = made.stdout;
@@ -228,7 +228,7 @@ export class ServerBrowserContexts {
         ...options,
         executablePath: wrapper.file,
         downloadsPath: wrapper.downloads,
-        env: { ...options.env, CAVEMAN_TOOLS_PROFILE: dir, CAVEMAN_TOOLS_FRESH: fresh ? "1" : "", CAVEMAN_TOOLS_CHROME: options.executablePath },
+        env: { ...options.env, FERRYMAN_TOOLS_PROFILE: dir, FERRYMAN_TOOLS_FRESH: fresh ? "1" : "", FERRYMAN_TOOLS_CHROME: options.executablePath },
         // The agent can read this profile: it saves no passwords, so no store for them.
         ignoreDefaultArgs: [...options.ignoreDefaultArgs, "--password-store=basic"],
         // A window the tabs' 1280x800 fits, so setting their viewport resizes nothing (a capture right after a resize fails).

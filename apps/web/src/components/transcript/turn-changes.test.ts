@@ -102,14 +102,14 @@ test("a chat in several sources lists a turn's files under their source, each pa
   const several = chatSources({
     source: "api",
     base_ref: "main",
-    branch: "caveman/rename",
+    branch: "ferryman/rename",
     pull_request: { number: 128, url: "https://github.com/acme/api/pull/128", state: "open" },
     checkouts: [
       {
         name: "web",
         repo: { url: "https://github.com/acme/web.git" },
         base_ref: "main",
-        branch: "caveman/rename",
+        branch: "ferryman/rename",
       },
     ],
   });

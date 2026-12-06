@@ -1,14 +1,14 @@
-// Problem reports (README.md): what a Caveman client sends when a person
+// Problem reports (README.md): what a Ferryman client sends when a person
 // presses "Report a problem", and the redaction every byte of it passes before
 // it leaves the computer. No dependencies and browser-safe: a web client runs
 // the same rules over what the person types in its preview, so the preview
 // shows exactly what is sent. The Node half (signature, tar.gz, log tails, the
 // outbox on disk) is ./node.ts.
 //
-// The wire contract is Caveman Cloud's (POST /api/v1/code/bug-reports,
+// The wire contract is Ferryman Cloud's (POST /api/v1/code/bug-reports,
 // multipart: the `report` JSON part first, then `logs` and `screenshot`).
 
-/** Caveman Cloud's routes for the person's own reports, on the kept sign-in. */
+/** Ferryman Cloud's routes for the person's own reports, on the kept sign-in. */
 export const BUG_REPORT_ROUTE = "/api/v1/code/bug-reports";
 
 /**
@@ -47,7 +47,7 @@ export const BUG_REPORT_SURFACES = [
 ] as const;
 export type BugReportSurface = (typeof BUG_REPORT_SURFACES)[number];
 
-/** The `report` part of POST /api/v1/code/bug-reports, as Caveman Cloud reads it. */
+/** The `report` part of POST /api/v1/code/bug-reports, as Ferryman Cloud reads it. */
 export interface BugReportPayload {
   readonly reportId: string;
   readonly createdAt: string;
@@ -385,7 +385,7 @@ export function templateDraft(
     BUG_REPORT_LIMITS.titleChars,
   );
   const what = error
-    ? `Caveman Code showed this error (${SURFACE_LABEL[input.surface].toLowerCase()}):\n\n    ${name}${message}`
+    ? `Ferryman Code showed this error (${SURFACE_LABEL[input.surface].toLowerCase()}):\n\n    ${name}${message}`
     : `The person reported a problem from ${SURFACE_LABEL[input.surface].toLowerCase()}.`;
   const summary = [
     "What happened",

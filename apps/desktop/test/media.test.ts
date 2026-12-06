@@ -52,7 +52,7 @@ describe("readWebMedia", () => {
   });
 
   it("reads only http(s) addresses", async () => {
-    for (const url of ["file:///etc/passwd", "relay-code://app/", "data:image/png;base64,AA==", "javascript:alert(1)", "not a url", 42, undefined]) {
+    for (const url of ["file:///etc/passwd", "ferryman-code://app/", "data:image/png;base64,AA==", "javascript:alert(1)", "not a url", 42, undefined]) {
       expect(await readWebMedia(url, fetch)).toBeNull();
     }
     expect(fetch).not.toHaveBeenCalled();

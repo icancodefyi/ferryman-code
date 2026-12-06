@@ -28,7 +28,7 @@ export function usageRowLabel(row: Pick<Row, "key" | "label">, groupBy: (typeof 
 /** A row's basis badge. Web searches are no tokens: on your own key each is the provider's list price, an estimate; on credits, what was billed. */
 export function basisOf(row: Pick<Row, "basis" | "bucket">): { label: string; title: string } {
   if (row.bucket === "web" && row.basis === "list_price") return { label: "Estimated", title: "Each search at the provider's list price, computed here: your own key is billed by the provider" };
-  if (row.bucket === "web" && row.basis === "billed") return { label: "Billed", title: "What your Caveman credits were billed for these searches" };
+  if (row.bucket === "web" && row.basis === "billed") return { label: "Billed", title: "What your Ferryman credits were billed for these searches" };
   return BASIS[row.basis];
 }
 
@@ -65,7 +65,7 @@ export function UsageSettings() {
 
   return (
     <>
-      <SettingsCard title="Summary" description={reported ? "Usage (tokens and cost) is sent to your Caveman account." : undefined}>
+      <SettingsCard title="Summary" description={reported ? "Usage (tokens and cost) is sent to your Ferryman account." : undefined}>
         <div className="grid grid-cols-2 divide-x divide-border/60">
           <Figure label="Measured" value={anyMeasured ? usd(measured) : "—"} foot="From usage the engines reported" />
           <Figure label="Verified saving" value={data?.verified_usd != null ? usd(data.verified_usd) : null} foot="A/B on your own work" />
