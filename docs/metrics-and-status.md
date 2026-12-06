@@ -26,6 +26,12 @@ A model change inside Claude costs about one second more than staying on the sam
 | Claude to OpenCode iceman, fact outside the window | 25.2 s | ran a tool to look it up, found it |
 | back to Claude Haiku | 4.2 to 5.2 s | Claude's own session kept everything |
 
+### Decisions across a switch (scripts/evals/decisions.mts, 6 December 2026, scratch chat, real app)
+
+Two decisions recorded with the control and never typed into the chat; 7 filler turns of about 4,000 characters; then
+Claude Haiku to OpenCode iceman and back. OpenCode answered both correctly in 5.1 s with no tool call (a fact outside
+the window and not recorded took 25 s and a lookup). Claude Haiku, back, 5.5 s. One run each.
+
 ### Context across a switch
 
 - Fact outside the handoff window: found, at the cost of a lookup (about 20 s extra, OpenCode).
@@ -92,7 +98,7 @@ Each row names the number, how, and what it decides.
 
 ## 3. Where we are against the roadmap (docs/roadmap.md)
 
-Counting honestly: 2 of 18 steps done (one of them by decision), 3 built or part done and waiting on a look, 13 not started.
+Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13 not started.
 
 | Step | State |
 |---|---|
@@ -100,7 +106,7 @@ Counting honestly: 2 of 18 steps done (one of them by decision), 3 built or part
 | 2 Never interrupt a chat | Built, not yet seen on screen: a turn stopped by a usage limit offers "Send your message again on <agent>" for each other signed-in agent that is not used up, with its own limit used; nothing switches automatically. Three bugs that interrupted switching were fixed first |
 | 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
-| 5 Decisions | Built and seen in Chromium: header bookmark with a count, popover to add and remove, carried in every handoff ahead of the history. Waits for the far-back test in the real app (needs a restart) |
+| 5 Decisions | Done: built, seen in Chromium, checked in the real app (one run) |
 | 6 Repo map | Not started |
 | 7 Benchmark | Not started. Scripts exist for switching and recall only |
 | 8 First-run setup | Not started |

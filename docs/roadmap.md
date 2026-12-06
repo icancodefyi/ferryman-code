@@ -17,7 +17,7 @@ Done when: a switch within a provider adds no wait, and one across providers is 
 
 ## Phase 2: Memory
 
-- [~] 5. Explicit decisions: a "record this decision" action stored on the chat and sent in the handoff. Never guessed. Built and seen in Chromium (header bookmark with a count, popover to add and remove); every handoff carries them ahead of the history. Waits for the far-back test in the real app (needs a restart).
+- [x] 5. Explicit decisions: a "record this decision" action stored on the chat and sent in the handoff. Never guessed. Built, seen in Chromium, and checked in the real app on 6 December 2026: a decision recorded only through the control, with the chat buried under about 30,000 characters, reached OpenCode iceman in 5.1 s with no lookup (a fact outside the window took 25 s and a tool call before).
 - [ ] 6. Repo map: tree-sitter symbols, ranked and cut to a token budget, cached per commit.
 - [ ] 7. Benchmark: about 30 tasks with and without the map and card. Keep the map only if it saves tokens.
 
