@@ -13,7 +13,7 @@ A person using Relay has chats in several places that do not know about each oth
 | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` | Codex sessions | Codex |
 | OpenCode's store, read through `opencode session list` and `export` | OpenCode sessions | OpenCode |
 | Antigravity sessions, listed by `agy acp` (`session/list`, all folders, filtered by Relay) | Verified Dec 2026: listing works; `session/load` replays no history, so imports carry an empty transcript and continue in agy | Antigravity |
-| `<state dir>/chat-cards/<chat id>.json` | Relay's state card per chat | Relay |
+| `<state dir>/chat-decisions/<thread>.json` | Decisions recorded on a chat | Relay |
 
 Today an import copies a session once. After that the two copies drift: a turn taken in the Claude CLI never reaches Relay,
 and external chats show only on the Import page, not in the sidebar. Memory sits in a separate folder.
@@ -76,15 +76,23 @@ and on a timer while the chat is on screen (not a background watcher in v1). New
 Conflict rule: a chat continued in Relay and in the source at the same time keeps both sets of messages in time order,
 each marked with where it came from. Relay never tries to merge text.
 
-## 7. Memory
+## 7. What a switch carries
 
-All memory is keyed by chat id and stored by Relay:
-- **State card** (built): first ask, latest three asks, last answer, files git reports changed. Refreshed when a turn ends.
-- **Decisions** (not built): only ever recorded explicitly (a "record this decision" action or tool), never guessed.
-- **Repo map** (not built): keyed by project and commit, rebuilt when the commit changes.
-- A switch to another agent sends the card plus the last few messages, not the history.
+Switching to another agent must never lose what the chat was doing. A new agent is handed, ahead of the history:
+- **A note** ("Where this chat is"): the first ask, the latest ask and the previous agent's last reply, built from the
+  messages with no model call, so it works when the previous agent has no quota left.
+- **The latest messages**, up to about 24,000 characters and never fewer than 6, with how many older ones were left out. The
+  older ones stay in Relay's record and can be read back.
+- **Decisions** the person recorded with the bookmark button in the chat header (up to 40, 400 characters each). Only ever
+  added by hand, never guessed; always carried, even when most of the chat is left out.
+- **The earlier conversation**, when the chat holds one from another agent (an import or a sync): the latest part, up to
+  about 16,000 characters, so an imported chat is not "empty" to the agent that takes it over. For a chat with no runs of its
+  own this rides on the new agent's first turn.
 
-Ingested messages change the card the same way new ones do: the card is rebuilt from the journal.
+What was tried and removed (December 2026): a per-chat **state card** (never used in a handoff), a **Memory card and view**
+that only displayed what a new agent would be told, and a **project map** (tree-sitter symbols, ranked and cut to a budget).
+Two benchmarks (docs/metrics-and-status.md) found the map saved no tokens and, on a 2,577-file project, made agents slower
+and less accurate. The data stays in docs/evals/.
 
 ## 8. Build order
 
@@ -93,7 +101,7 @@ Ingested messages change the card the same way new ones do: the card is rebuilt 
 3. **Sync of linked chats** on open and focus. Tested with a source file that grows between reads.
 4. **One list in the sidebar** with not-imported sessions inline.
 5. **Antigravity adapter.** Done: `relay/agySessions.ts` lists sessions read-only through `agy acp`.
-6. **Decisions and the repo map**, using the same chat id and project key.
+6. **Decisions**, keyed by the chat's thread id. Done. (The repo map was built, measured and removed.)
 
 Each step is built, tested and checked on its own before the next starts.
 

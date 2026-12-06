@@ -18,8 +18,8 @@ Done when: a switch within a provider adds no wait, and one across providers is 
 ## Phase 2: Memory
 
 - [x] 5. Explicit decisions: a "record this decision" action stored on the chat and sent in the handoff. Never guessed. Built, seen in Chromium, and checked in the real app on 6 December 2026: a decision recorded only through the control, with the chat buried under about 30,000 characters, reached OpenCode iceman in 5.1 s with no lookup (a fact outside the window took 25 s and a tool call before).
-- [x] 6. Repo map (switched off by default after step 7): tree-sitter symbols, ranked and cut to a token budget, cached per commit. Built and checked in the real app on 6 December 2026 (a new agent quoted the map's heading and first two files with no tools, 6.9 s; 3.4 s to build for 2,571 source files, 0.34 s for 407). Whether it saves tokens is step 7's question; it stays only if the benchmark says so.
-- [x] 6b. Memory view (added 6 December 2026 at the user's request): a Memory card in the Overview (decisions, earlier conversation, project map, size of what the next agent is told) and a Memory tab that shows exactly what a new agent would be told, built by the same code as the real handoff (relay/handoffContext.ts), with decisions added and removed there and a Rebuild button for the map. Seen in Chromium; waits for a look in the real app.
+- [x] 6. Repo map: built, measured in step 7 and removed (6 December 2026): it saved no tokens and on a 2,577-file project made agents slower and less accurate.
+- [x] 6b. Memory view: built at the user's request, then removed (6 December 2026) with the state card, because none of it took part in a switch. Decisions and their header button stay.
 - [x] 7. Benchmark: about 30 tasks with and without the map and card. Keep the map only if it saves tokens. Done on 6 December 2026 in two runs (24 runs on a 405-file project, 23 of a planned 54 on a 2,577-file project, which stopped at OpenCode's free limit): the map saved no tokens and on the big project made agents slower and less accurate. Decision: no map in handoffs by default; the map stays built and shown in the Memory view, switchable with a MODE file for measuring. The handoff note, decisions and earlier conversation were not benchmarked and stay.
 
 Done when: a new agent continues a chat without re-reading the repo, and the benchmark shows the saving or the map is dropped.
@@ -50,4 +50,4 @@ Windows and Linux builds (the packager has Windows x64 only; every place Relay f
 ## Already built
 
 Unified chat system (docs/chat-system.md): adapters for Claude Code, Codex, OpenCode and Antigravity, idempotent
-ingestion, sync of linked chats, past chats in the sidebar, per-chat state card, handoff note plus the latest messages up to about 24,000 characters (at least 6), and the decisions the person recorded.
+ingestion, sync of linked chats, past chats in the sidebar, and a handoff that carries a note, the latest messages up to about 24,000 characters (at least 6), the decisions the person recorded and the chat's earlier conversation from another agent.

@@ -174,8 +174,8 @@ Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13
 | 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
 | 5 Decisions | Done: built, seen in Chromium, checked in the real app (one run) |
-| 6 Repo map | Built, then measured twice and switched off by default (see the two benchmarks); kept in the Memory view for reference |
-| 6b Memory view | Built, tested and seen in Chromium (card and view; 2 Chromium tests, 4 unit tests, 3 relay tests); not yet seen in the running app |
+| 6 Repo map | Built, measured twice, removed |
+| 6b Memory view | Built and seen in Chromium, then removed with the state card (none of it took part in a switch) |
 | 7 Benchmark | Two benchmarks done on small models (24 and 23 runs); concluded: no map by default. The earlier-conversation, decisions and note parts of a handoff are not covered by these runs |
 | 8 First-run setup | Not started |
 | 9 Limits for every agent | Part: Claude is real; Codex untestable here (no subscription); OpenCode only history; Antigravity unreliable |
