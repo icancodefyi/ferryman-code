@@ -32,6 +32,16 @@ Two decisions recorded with the control and never typed into the chat; 7 filler 
 Claude Haiku to OpenCode iceman and back. OpenCode answered both correctly in 5.1 s with no tool call (a fact outside
 the window and not recorded took 25 s and a lookup). Claude Haiku, back, 5.5 s. One run each.
 
+### Imported chat handed to another agent (scripts/evals/imported-handoff.mts, 6 December 2026, real app)
+
+A not-yet-imported OpenCode session (200 messages, the cap) imported into a new chat, then switched to Antigravity
+(Gemini 4 Hydrogen) and asked what the chat was about. Before the fix: 42.4 s, four tool calls hunting through thread
+tools, and "there was no prior conversation". After: 11.6 s, no tool calls, an answer drawn from the chat's last messages
+(checked against the session). The cause was that imported messages live in the chat's record, not in the thread a handoff
+is built from, and an imported chat has no runs, so it has no handoff at all. Now the earlier conversation (latest up to
+about 16,000 characters) and the decisions ride in the handoff, or, with no handoff, on the first turn the new agent takes.
+One run.
+
 ### Context across a switch
 
 - Fact outside the handoff window: found, at the cost of a lookup (about 20 s extra, OpenCode).

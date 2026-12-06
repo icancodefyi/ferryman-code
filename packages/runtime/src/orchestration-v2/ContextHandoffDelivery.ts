@@ -12,6 +12,7 @@ import {
   renderHistory,
   selectHistory,
 } from "@caveman-app/engine-core/server/handoffBudget";
+import { decisionsBlock } from "../relay/chatDecisions.ts";
 import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";
 import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
@@ -75,10 +76,7 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     const { recent: messages, left } = recentForHandoff(allMessages);
     const note = relayHandoffHeader([...(input.prior ?? []), ...allMessages], left.length);
     const noteFits = note !== "" && historyCost([], `${note}\n${coverage}`) <= Math.min(4_000, budget / 2);
-    const decisionBlock =
-      input.decisions === undefined || input.decisions.length === 0
-        ? ""
-        : `Decisions already made in this chat (keep to them unless the person says otherwise):\n${input.decisions.map((line) => (line.startsWith("(") ? line : `- ${line}`)).join("\n")}`;
+    const decisionBlock = decisionsBlock(input.decisions ?? []);
     // The earlier conversation goes in when it fits comfortably; it never costs the handoff its place.
     const priorText = priorBlock(input.prior ?? [], Math.min(PRIOR_CHARS, Math.max(1_000, Math.floor(budget / 4))));
     const withPrior = [noteFits ? note : "", decisionBlock, priorText, coverage].filter((part) => part !== "").join("\n\n");

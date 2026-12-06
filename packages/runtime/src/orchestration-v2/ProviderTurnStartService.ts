@@ -45,8 +45,8 @@ import {
   historicalMessage,
   latestNativeContextUsage,
 } from "@caveman-app/engine-core/server/handoffBudget";
-import { decisionLinesForThread } from "../relay/chatDecisions.ts";
-import { importedHistoryFor } from "../relay/importedHistory.ts";
+import { decisionLinesForThread, decisionsBlock } from "../relay/chatDecisions.ts";
+import { importedHistoryFor, priorBlock } from "../relay/importedHistory.ts";
 import { deliverContextHandoffs } from "./ContextHandoffDelivery.ts";
 import * as ProviderAdapter from "@caveman-app/engine-core/server/ProviderAdapter";
 import * as IdAllocator from "@caveman-app/engine-core/server/IdAllocator";
@@ -1000,10 +1000,29 @@ export const layer: Layer.Layer<
         run,
         attempts: projection.attempts,
       });
-      const restartNote =
-        restartCancelledWork.length === 0
-          ? ""
-          : restartCancelledBackgroundWorkNote(restartCancelledWork);
+      // Relay: a chat's earlier conversation (imported or synced from another agent) and its recorded decisions reach an
+      // agent that starts its own thread on the chat. With handoffs they ride in the handoff (ContextHandoffDelivery);
+      // without any (an imported chat has no runs of its own) they travel with this first turn, once. The agent the chat
+      // began on keeps them in its own session, so it is told nothing.
+      const firstOnThread = !projection.providerTurns.some((turn) => turn.providerThreadId === providerThread.id);
+      const beganOn = projection.providerThreads.reduce<OrchestrationV2ProviderThread | undefined>(
+        (earliest, candidate) =>
+          earliest === undefined || DateTime.toEpochMillis(candidate.createdAt) < DateTime.toEpochMillis(earliest.createdAt) ? candidate : earliest,
+        undefined,
+      );
+      const joinedLate = beganOn !== undefined && beganOn.id !== providerThread.id && beganOn.driver !== providerThread.driver;
+      const firstTurnNote =
+        effectiveHandoffs.length === 0 && firstOnThread && joinedLate
+          ? [decisionsBlock(decisionLinesForThread(projection.thread.id)), priorBlock(yield* importedHistoryFor(projection.thread.id))]
+              .filter((part) => part !== "")
+              .join("\n\n")
+          : "";
+      const restartNote = [
+        restartCancelledWork.length === 0 ? "" : restartCancelledBackgroundWorkNote(restartCancelledWork),
+        firstTurnNote,
+      ]
+        .filter((part) => part !== "")
+        .join("\n\n");
       const tokenCap = yield* handoffTokenCapConfig.pipe(
         Effect.orElseSucceed(() => DEFAULT_HANDOFF_TOKEN_CAP),
       );

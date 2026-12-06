@@ -86,6 +86,12 @@ export function handoffLines(decisions: ReadonlyArray<Decision>, maxChars: numbe
   return left > 0 ? [`(${left} older decisions are not repeated here)`, ...lines] : lines;
 }
 
+/** The decisions as a block for an agent taking the chat over; empty when there are none. */
+export function decisionsBlock(lines: ReadonlyArray<string>): string {
+  if (lines.length === 0) return "";
+  return `Decisions already made in this chat (keep to them unless the person says otherwise):\n${lines.map((line) => (line.startsWith("(") ? line : `- ${line}`)).join("\n")}`;
+}
+
 // The store the runtime reads for handoffs, set once at start-up. Absent (tests, a runtime that never set it): none.
 let configured: string | undefined;
 export const configureDecisionStore = (base: string | undefined) => {
