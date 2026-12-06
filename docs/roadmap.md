@@ -43,7 +43,7 @@ Done when: a fresh install on a clean machine works with no manual steps.
 
 ## Phase 4: Launch prep
 
-- [~] 13. Final name and assets. Name decided on 6 December 2026: **Ferryman Code**. The rename is done in code (packages are @ferryman/*, the app, data folder, protocol scheme and wording); assets (icon, logo) are still to come.
+- [~] 13. Final name and assets. Name decided on 6 December 2026: **Ferryman Code**. The rename is done in code (packages are @ferryman/*, the app, data folder, protocol scheme and wording); the app icon is done (The Doorway, built by apps/desktop/scripts/make-icon.py, 6 December 2026). Still to do: a simple outline glyph of the doorway for the favicon, menu bar and in-app marks.
 - [ ] 14. Signed and notarized macOS build with auto-update; point the update feed and release workflows away from the Ferryman servers. macOS only at launch (decided 6 December 2026); Windows and Linux are out of scope until after launch.
 - [ ] 15. Apache-2.0 notices for the fork; a pass on vendor-terms wording.
 - [ ] 16. README, install steps, short demo.
