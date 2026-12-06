@@ -235,7 +235,8 @@ const log = (line: string) => {
 // Native crashes leave a minidump in the crashDumps dir. Crash reports (src/crashReports.ts), where they are on, send it
 // at the next start or as the process goes; elsewhere it stays for a person to send. Before any window or child starts.
 crashReporter.start({ uploadToServer: false });
-// Packaged builds send; development and the smoke test only when pointed at a receiver.
+// Nothing is sent unless a receiver is named (FERRYMAN_TELEMETRY_URL, test builds only): Ferryman Code has no receiver of its
+// own yet, and the address in telemetry.ts is Caveman AI's, which must not get a Ferryman Code user's crash and setup counts.
 const telemetryUrl = TEST_BUILD ? process.env.FERRYMAN_TELEMETRY_URL : undefined;
 /** How often turn stats are asked for and sent (a test build may ask sooner, to watch them arrive). */
 const TURN_STATS_EVERY_MS = (TEST_BUILD && Number(process.env.FERRYMAN_TURN_STATS_MS)) || 60_000;
@@ -246,7 +247,7 @@ const telemetry = new Telemetry({
   version: app.getVersion(),
   log,
   url: telemetryUrl,
-  dryRun: !telemetryUrl && (!app.isPackaged || SMOKE),
+  dryRun: !telemetryUrl,
   cloud: () => (cloudInUse ? cloudInUse() : Promise.reject(new Error("no runtime yet"))),
 });
 /** Set by scripts/build.mjs from FERRYMAN_CRASH_DSN (the release workflows'); absent from source and in tests. */
