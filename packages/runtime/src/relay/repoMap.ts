@@ -205,10 +205,36 @@ export const configureRepoMaps = (dir: string | undefined) => {
 };
 
 /**
- * A file named OFF in the cache folder turns the map off for handoffs, so one running app can be measured with the map and
- * without it (scripts/evals/benchmark.mts), alternating run by run. Remove the file to turn it back on.
+ * A file named MODE in the cache folder, holding `off` or `small`, changes what a handoff carries, so one running app can be
+ * measured with the full map, a small one and none, alternating run by run (scripts/evals/benchmark.mts). No file, or any
+ * other content, is the full map.
  */
-export const MAP_OFF_FILE = "OFF";
+export const MAP_MODE_FILE = "MODE";
+/** The small map: the heading and the top of the list, about 600 tokens. */
+export const SMALL_MAP_CHARS = 2_400;
+
+/** The map cut to `maxChars`, whole lines only, the heading kept. */
+export function trimMap(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  const [heading = "", ...lines] = text.split("\n");
+  const kept: string[] = [];
+  let used = heading.length;
+  for (const line of lines) {
+    if (kept.length > 0 && used + line.length + 1 > maxChars) break;
+    used += line.length + 1;
+    kept.push(line);
+  }
+  return [heading.replace(/\d+ of (\d+) source files/u, `${kept.length} of $1 source files`), ...kept].join("\n");
+}
+
+function mapMode(): "off" | "small" | "full" {
+  try {
+    const mode = readFileSync(join(cacheDirectory!, MAP_MODE_FILE), "utf8").trim();
+    return mode === "off" || mode === "small" ? mode : "full";
+  } catch {
+    return "full";
+  }
+}
 
 /**
  * The map text a handoff carries for the project at `root`: the cached one, else one built within HANDOFF_WAIT_MS, else
@@ -216,13 +242,16 @@ export const MAP_OFF_FILE = "OFF";
  * repository, or when no cache folder is set. Never throws.
  */
 export async function repoMapForHandoff(root: string | null | undefined, waitMs: number = HANDOFF_WAIT_MS): Promise<string> {
-  if (root == null || cacheDirectory === undefined || existsSync(join(cacheDirectory, MAP_OFF_FILE))) return "";
+  if (root == null || cacheDirectory === undefined) return "";
+  const mode = mapMode();
+  if (mode === "off") return "";
   try {
     const kept = await cachedRepoMap(root, cacheDirectory);
     const map =
       kept ??
       (await Promise.race([repoMapFor(root, cacheDirectory), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), waitMs).unref())]));
-    return map !== undefined && map.files >= MIN_FILES ? map.text : "";
+    if (map === undefined || map.files < MIN_FILES) return "";
+    return mode === "small" ? trimMap(map.text, SMALL_MAP_CHARS) : map.text;
   } catch {
     return "";
   }
