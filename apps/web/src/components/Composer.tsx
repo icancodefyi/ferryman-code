@@ -16,7 +16,8 @@ import { registerDropTarget, useDrag, type DragPayload } from "../panes/drag.ts"
 import { planWindows } from "../routes/inbox-model.ts";
 import { pinnedRoles } from "../routes/settings/agents-model.ts";
 import { compact } from "./pane/cards/PaneCardsView.tsx";
-import type { CaptureMode } from "../state/chief-model.ts";
+/** How a send reaches the Chief's capture box (its keys: decide, queue, start now). Inert: nothing sends one any more. */
+export type CaptureMode = "decide" | "queue" | "start";
 import type { WorkspaceView } from "../state/model.ts";
 import { turnMode, type SessionMode } from "../state/grill.ts";
 import { chatEngine, engineReady } from "../state/engines.ts";
@@ -65,12 +66,8 @@ import { COMPOSE_EVENT, takeFilesIn, type ComposeDetail } from "./compose-event.
 import { ownsFocus } from "../panes/focus.ts";
 import { appendCodexArtifactTemplateUsePrompt } from "@ferryman/shared/codexArtifactTemplates";
 import { useArtifactTemplateComposerTarget } from "./artifact-template-composer.tsx";
-import { VoiceProblem } from "../call/CallStage.tsx";
-import { useCall } from "../call/store.ts";
-import { MicButton } from "../dictation/MicButton.tsx";
 import { ProgressRing } from "./ProgressRing.tsx";
 import { SendKey, StopKey } from "./SendKey.tsx";
-import { clearDictationError, spaceBefore, startDictation, stopDictation, stopDictationFor, useDictation } from "../dictation/store.ts";
 
 
 export type SubmitKind = "steer" | "followup" | "queue";
@@ -498,12 +495,6 @@ export const Composer = memo(function Composer({
   }, [draftKey]);
   const [note, setNote] = useState<string | null>(null);
   const ref = useRef<HTMLTextAreaElement>(null);
-  // Talking to type (dictation/store.ts): one box at a time holds the mic; this one is named by its draft key.
-  const voiceId = useId();
-  const dictationOwner = draftKey ?? voiceId;
-  const dictation = useDictation(dictationOwner);
-  const listening = dictation.phase !== "idle";
-  const onCall = useCall().phase !== "idle";
   const filePicker = useRef<HTMLInputElement>(null);
   const imagePicker = useRef<HTMLInputElement>(null);
 
@@ -944,39 +935,6 @@ export const Composer = memo(function Composer({
     if (menu) syncMenu(ta.value, start, refs);
   };
 
-  // Dictation's settled words, typed in at the end through the browser's editing (⌘Z takes back a phrase).
-  const onDictated = useRef<(words: string) => void>(() => undefined);
-  onDictated.current = (words) => {
-    const ta = ref.current;
-    if (!ta) return;
-    const end = ta.value.length;
-    edit(end, end, `${spaceBefore(ta.value)}${words}`);
-  };
-  const toggleDictation = useRef<() => void>(() => undefined);
-  toggleDictation.current = () => {
-    if (!client || onCall) return;
-    if (listening) return void stopDictation();
-    setNote(null);
-    void startDictation(client, { owner: dictationOwner, ...(workspaceId && !onCapture ? { workspaceId } : {}), onFinal: (words) => onDictated.current(words) });
-  };
-  // The box going away stops listening for it.
-  useEffect(() => () => void stopDictationFor(dictationOwner), [dictationOwner]);
-  // Its shortcut starts or stops talking to type: in the box that has focus, else in this chat's box when its pane has it.
-  useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.defaultPrevented || e.repeat || !matchesChord(e, chord("app.dictate"))) return;
-      const el = box.current;
-      if (!el?.checkVisibility()) return;
-      const active = document.activeElement;
-      const here = active !== null && el.contains(active);
-      if (!here && (onCapture || !workspaceId || active?.closest("[data-composer], [role=dialog]") || el.closest("[data-side-panel]") || !ownsFocus(el))) return;
-      e.preventDefault();
-      toggleDictation.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onCapture, workspaceId]);
-
   // The pickers a chord opens: only those this composer shows (a model once the engine has one, permissions when offered).
   const openPickerRef = useRef<(which: "model" | "access") => boolean>(() => false);
   openPickerRef.current = (which) => {
@@ -1299,8 +1257,7 @@ export const Composer = memo(function Composer({
   };
 
   const sendable = (d: Draft) => (d.text.trim().length > 0 || ((files.length > 0 || secrets.saved.length > 0) && !goalMode)) && !busy;
-  // Words still being heard count: sending lets them settle and land first.
-  const canSend = sendable(draft) || (dictation.heard !== "" && !busy);
+  const canSend = sendable(draft);
   /** A caught send: the draft's keys become $NAME, or the draft empties when it was all .env. */
   const placeInDraft = (safe: string, saved: ReadonlyArray<SecretEntry>) => {
     const next = safe === "" ? "" : saved.reduce((acc, s) => acc.split(s.value).join(`$${s.name}`), draftNow.current.text);
@@ -1319,8 +1276,6 @@ export const Composer = memo(function Composer({
     }
   };
   const sendNow = async (kind: SubmitKind, capture: CaptureMode) => {
-    // Talking to type: the mic stops, the last words land, then it all goes.
-    if (listening) await stopDictation();
     if (!sendable(draftNow.current)) return;
     // "/rename Auth fix" sent whole runs here; a "/word" no command owns goes to the engine as typed.
     const lead = goalMode ? null : leadingCommand(draftNow.current.text, draftNow.current.refs, commands);
@@ -1375,7 +1330,7 @@ export const Composer = memo(function Composer({
   // The engine's guess at the next message (promptSuggestion.ts): offered only in an empty, idle box of a chat.
   const promptSuggestion = usePromptSuggestion(chatId);
   const suggestion =
-    promptSuggestion.suggestion !== null && !running && !busy && text === "" && files.length === 0 && secrets.saved.length === 0 && !goalMode && !listening && !dropHere && !menuOpen
+    promptSuggestion.suggestion !== null && !running && !busy && text === "" && files.length === 0 && secrets.saved.length === 0 && !goalMode && !dropHere && !menuOpen
       ? promptSuggestion.suggestion
       : null;
 
@@ -1401,13 +1356,6 @@ export const Composer = memo(function Composer({
     if (secrets.pending && e.key === "Escape") {
       e.preventDefault();
       secrets.cancel();
-      return;
-    }
-    // Escape stops listening; what was said stays.
-    if (listening && e.key === "Escape" && !menuOpen) {
-      e.preventDefault();
-      e.stopPropagation();
-      void stopDictation();
       return;
     }
     if (menu && menuOpen) {
@@ -1521,10 +1469,7 @@ export const Composer = memo(function Composer({
     leadSpan && hintFor && (lead ?? word)!.args === "" && caretAtEnd && (!menuOpen || (menu?.kind === "args" && menu.query === ""))
       ? `${/\s$/.test(text) ? "" : " "}${hintFor}`
       : "";
-  // The words being heard, in grey after the text: never in the draft until they settle.
-  const heard = dictation.heard ? `${spaceBefore(text)}${dictation.heard}` : "";
-  // While they show, the placeholder is empty: they paint where it would be.
-  const after = heard || ghost || argHint;
+  const after = ghost || argHint;
   // They can run past the box's own lines: it grows to hold them while they are there, up to its max height (max-h-60,
   // less in a short pane: panes.css), which an inline min-height would otherwise override.
   useLayoutEffect(() => {
@@ -1532,8 +1477,8 @@ export const Composer = memo(function Composer({
     if (!ta) return;
     ta.style.minHeight = "";
     const painted = mirror.current?.firstElementChild;
-    if ((heard || suggestion) && painted && painted.scrollHeight > ta.clientHeight) ta.style.minHeight = `${Math.min(painted.scrollHeight, parseFloat(getComputedStyle(ta).maxHeight) || 240)}px`;
-  }, [heard, suggestion]);
+    if (suggestion && painted && painted.scrollHeight > ta.clientHeight) ta.style.minHeight = `${Math.min(painted.scrollHeight, parseFloat(getComputedStyle(ta).maxHeight) || 240)}px`;
+  }, [suggestion]);
   const painted = refs.length > 0 || leadSpan !== null || after !== "" || suggestion !== null;
   const spans: Array<ThreadRef | NonNullable<typeof leadSpan>> = leadSpan ? [leadSpan, ...refs] : [...refs];
   const activeId = activeRow?.item.id ?? "";
@@ -1651,17 +1596,6 @@ export const Composer = memo(function Composer({
           {...(secrets.pasteAsText ? { onPasteAsText: secrets.pasteAsText } : {})}
         />
       ) : null}
-      {dictation.error ? (
-        <VoiceProblem
-          error={dictation.error}
-          icon="mic"
-          onKey={() => {
-            clearDictationError();
-            navigate("/settings/chief");
-          }}
-          onDismiss={clearDictationError}
-        />
-      ) : null}
       {/* Ferryman: the chat's agent is nearly out and another has room: offer to continue there. */}
       <LimitHint engine={engine} engines={engines} onSwitch={pickModel} />
       <ComposerTray queue={queue} strip={strip} />
@@ -1760,9 +1694,7 @@ export const Composer = memo(function Composer({
                   : `Reference ${dropHere.title}`
                 : goalMode
                   ? "Describe the goal to keep pursuing…"
-                  : listening
-                    ? (heard ? "" : "Listening… talk, and the words land here")
-                    : (placeholder ?? (running ? (canSteer ? `Steer, or ${formatChord("alt+enter")} to queue a follow-up…` : "Queue a follow-up…") : grill && grills ? "What should it grill you on?" : onCapture ? "Ask for a change, or @ to add…" : "Ask for a change, / for commands, @ to add…"))
+                  : (placeholder ?? (running ? (canSteer ? `Steer, or ${formatChord("alt+enter")} to queue a follow-up…` : "Queue a follow-up…") : grill && grills ? "What should it grill you on?" : onCapture ? "Ask for a change, or @ to add…" : "Ask for a change, / for commands, @ to add…"))
             }
             className={cn(
               "relative block max-h-60 w-full resize-none bg-transparent [field-sizing:content] placeholder:text-[hsl(var(--subtle-foreground))] focus:outline-none",
@@ -1815,7 +1747,6 @@ export const Composer = memo(function Composer({
             onManageModels={() => navigate("/settings/models")}
             className="max-w-[280px]"
           />}
-          <MicButton phase={dictation.phase} shortcut={chord("app.dictate")} blocked={onCall ? "On a call" : null} onToggle={() => toggleDictation.current()} />
           {onCapture ? (captureCall ?? null) : null}
           {stoppable && canSend ? <StopKey onStop={() => void onInterrupt()} /> : null}
           <SendKey

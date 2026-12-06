@@ -453,10 +453,6 @@ const router = createMemoryRouter(
       children: [
         { path: "new", Component: NewChatRoute },
         {
-          path: "chief",
-          lazy: () => import("../routes/Chief.tsx").then((m) => ({ Component: m.ChiefRoute })),
-        },
-        {
           path: "settings/:section",
           lazy: () =>
             import("../routes/Settings.tsx").then((m) => ({ Component: m.SettingsRoute })),

@@ -6,44 +6,14 @@ import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import { TooltipProvider } from "@ferryman/ui/components/tooltip";
 
-// The mic and the voice engine are faked; the dictation store (stopDictation, its shared wait) is the real one. The
-// last words land when the test says so (up to FLUSH_MS, 2 s, in a browser).
-const voice = vi.hoisted(() => ({ settle: (): void => undefined }));
-vi.mock("../call/media.ts", async (real) => ({
-  ...(await real<typeof import("../call/media.ts")>()),
-  microphone: vi.fn(async () => ({ getTracks: () => [] })),
-  openCapture: vi.fn(async () => ({ onFrame: null, level: () => 0, close: () => undefined })),
-}));
-vi.mock("../call/engine.ts", async (real) => ({
-  ...(await real<typeof import("../call/engine.ts")>()),
-  openDictation: vi.fn(() => ({
-    sentMs: 0,
-    close: () => undefined,
-    finish: () => new Promise<void>((resolve) => (voice.settle = resolve)),
-  })),
-}));
-
 import { RuntimeFixture, type RuntimeContextValue } from "../state/runtime.tsx";
 import { keepDraft, keepFiles, keptDraft, keptFiles } from "../state/composer-drafts.ts";
-import { dictationState, startDictation } from "../dictation/store.ts";
 import { Composer } from "./Composer.tsx";
 
 const client = {
   on: () => () => undefined,
   onStatus: () => () => undefined,
-  call: vi.fn(async (method: string) =>
-    method === "dictation.start"
-      ? {
-          dictation_id: "d1",
-          connect: {
-            transport: "websocket",
-            url: "wss://voice.test",
-            protocols: [],
-            input_rate: 16_000,
-          },
-        }
-      : {},
-  ),
+  call: vi.fn(async () => ({})),
 };
 const runtime = {
   status: "open",
@@ -134,67 +104,6 @@ test("an Enter that commits an IME candidate does not send, in Safari's form (ke
   // The Enter after it sends.
   await b.enter();
   expect(sent).toEqual(["にほんご"]);
-});
-
-/** A box with `typed` settled in it (and `files` attached), its mic live. */
-async function listening(draftKey: string, props: Props, typed: string, files: unknown[] = []) {
-  keepDraft(draftKey, { text: typed, refs: [] });
-  keepFiles(draftKey, files);
-  const b = await mount(box({ draftKey, ...props }));
-  await act(async () =>
-    startDictation(client as never, { owner: draftKey, onFinal: () => undefined }),
-  );
-  expect(dictationState().phase).toBe("live");
-  return {
-    ...b,
-    // The last words land; every send waiting on them goes on.
-    settle: () =>
-      act(async () => {
-        voice.settle();
-        await new Promise((r) => setTimeout(r, 10));
-      }),
-  };
-}
-
-test("Enter pressed again while the last spoken words land sends the Chief one capture, not two", async () => {
-  const captures: string[] = [];
-  const b = await listening(
-    "chief",
-    {
-      engineLabel: "Chief",
-      compact: true,
-      onCapture: async (text: string) => void captures.push(text),
-    },
-    "ship the auth fix",
-  );
-  await b.enter();
-  expect(dictationState().phase).toBe("finishing");
-  // Nothing shows yet while the words land: the person presses Enter again.
-  await b.enter();
-  await b.settle();
-  expect(dictationState().phase).toBe("idle");
-  expect(captures).toEqual(["ship the auth fix"]);
-});
-
-test("Enter pressed again while the last spoken words land sends a chat one turn with its image, not a second empty one", async () => {
-  const image = {
-    attachment: { type: "image", name: "shot.png", mime_type: "image/png", data: "iVBORw0KGgo=" },
-    url: "data:image/png;base64,iVBORw0KGgo=",
-    size: 8,
-  };
-  const turns: Array<{ text: string; files: string[] }> = [];
-  const onSubmit = async (
-    text: string,
-    _kind: string,
-    _choice: unknown,
-    attachments: Array<{ name: string }>,
-  ) => void turns.push({ text, files: attachments.map((a) => a.name) });
-  const b = await listening("chat:voice", { onSubmit }, "look at this", [image]);
-  await b.enter();
-  expect(dictationState().phase).toBe("finishing");
-  await b.enter();
-  await b.settle();
-  expect(turns).toEqual([{ text: "look at this", files: ["shot.png"] }]);
 });
 
 test("a box kept hidden shows its chat's draft as it is now when it shows again, not a message sent from another box since", async () => {

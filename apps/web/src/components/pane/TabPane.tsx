@@ -18,7 +18,6 @@ import { announce, panes } from "../../panes/store.ts";
 import type { Pane, TabRef } from "../../panes/tree.ts";
 import { useTabNav } from "../../shell/tab-nav.ts";
 import { SidebarMenuButton } from "../../shell/SidebarToggle.tsx";
-import { useChiefs } from "../../state/chiefs.ts";
 import { chatClientFor, ChatClientScope, useChatList, useRuntimeClient, useRuntimeSelector, useSyncHub } from "../../state/runtime.tsx";
 import { chatElsewhere } from "../../state/sync/chats-view.ts";
 
@@ -40,14 +39,10 @@ export const TabPane = memo(function TabPane({ pane, tab: ref, focused }: { pane
   const workspace = chatElsewhere(list, hub?.homeRuntimeId() ?? null, ref.workspaceId, local) ?? local;
   const remote = hub && workspace && hub.throughHub(workspace.session_id) ? chatClientFor(hub, workspace.session_id) : null;
   // Its surfaces wait, as the chat's pane does, until it is known where the chat runs: else they would talk to this
-  // window's runtime about a chat on another computer. A Chief is never in the chat list; one of this window's Chiefs
-  // runs here. With no Chiefs listed (a runtime from before chief.list, a Cloud computer the tab fell back to), no tab
-  // passes as a Chief's.
+  // window's runtime about a chat on another computer.
   const { client } = useRuntimeClient();
-  const chiefs = useChiefs();
-  const known = workspace !== undefined || chiefs.chiefs.some((c) => c.id === ref.workspaceId);
-  // Chiefs stay "loading" with no runtime to ask, so only a connected window waits on them.
-  const finding = (hub !== null && !list) || (client !== null && chiefs.status === "loading");
+  const known = workspace !== undefined;
+  const finding = hub !== null && !list;
   const notice = known ? null : finding ? "Finding where this chat runs…" : client || list ? "This chat is not on any of your computers." : "Not connected to a runtime.";
   if (!tab) return null;
   const body = (

@@ -150,7 +150,8 @@ export function useChiefs(): ChiefsState & {
    */
   readonly manage: (topic: string, chief: Pick<ChiefProfile, "id"> | null, handOver?: ReadonlyArray<string>) => Promise<ReadonlyArray<string>>;
 } {
-  const { client: runtimeClient, connection, chiefHere = true } = useRuntimeClient();
+  const { client: runtimeClient, connection } = useRuntimeClient();
+  const chiefHere = true;
   // A Cloud computer this tab fell back to has no Chiefs: asking would make one there.
   const client = chiefHere ? runtimeClient : null;
   const store = useMemo(() => (client ? storeFor(client) : null), [client]);

@@ -1,9 +1,8 @@
-import type { ChiefItem, Settings, Workspace } from "@ferryman/session-protocol";
+import type { Settings, Workspace } from "@ferryman/session-protocol";
 import { expect, test, vi } from "vitest";
 
 vi.mock("./runtime.tsx", () => ({}));
 import {
-  chiefNotices,
   clearNotices,
   clip,
   mergeNewer,
@@ -12,10 +11,6 @@ import {
   post,
   postNotices,
   titleFor,
-  waitsOnYou,
-  type ChiefNow,
-  type ChiefsHeard,
-  type ChiefsNow,
 } from "./notifications.ts";
 
 const on = { needs_input: true, turn_done: true };
@@ -224,181 +219,4 @@ test("a chat running mail from a chat on another Mac leaves the telling to that 
   const helper = { ...asked("needs_input"), id: "w-helper" } as Workspace;
   expect(needsYouCount(new Map([["w-helper", helper], ["w-asker", asker("working")]]))).toBe(0);
   expect(needsYouCount(new Map([["w-helper", helper], ["w-asker", asker("idle")]]))).toBe(1);
-});
-
-// ------------------------------------------------------------------ the Chiefs
-
-const T = (min: number) => new Date(Date.parse("2026-11-17T09:00:00.000Z") + min * 60_000).toISOString();
-const chief = (latest: ChiefNow["latest"], over: Partial<ChiefNow> = {}): ChiefNow => ({ name: "Maintainer", path: "/chief/c1", home: false, latest, working: false, ...over });
-const said = (reply: string | undefined, min: number) => ({ reply, at: T(min) });
-const item = (id: string, over: Partial<ChiefItem> = {}): ChiefItem =>
-  ({ id, chief_id: "c1", text: `note ${id}`, state: "started", rank: 1, pinned: false, project_ids: [], source: "note", workspace_ids: [], created_at: T(0), updated_at: T(0), ...over }) as ChiefItem;
-const now = (c: ChiefNow, items: ChiefItem[] | null = []): ChiefsNow => ({ chiefs: new Map([["c1", c]]), items });
-const asked = (question: string) => ({ question, recommended: "Go ahead", asked_at: T(1) });
-
-/** A window's Chief loop: each look at the Chiefs gives what it tells, and what it heard is carried to the next. */
-function chiefWatch(settings: Settings["notifications"] = on, chats: ReadonlyMap<string, Workspace> = new Map(), readAt: (id: string) => string | null = () => null) {
-  let heard: ChiefsHeard | null = null;
-  return (look: ChiefsNow) => {
-    const next = chiefNotices(heard, look, settings, chats, readAt);
-    heard = next.heard;
-    return next.notices.map((n) => [n.title, n.body, n.tag, n.path]);
-  };
-}
-
-test("a Chief's reply says so once, titled with its name; the same reply again says nothing", () => {
-  const look = chiefWatch();
-  expect(look(now(chief(said("I'll keep CI green.", 0))))).toEqual([]);
-  const reply = "CI is green again: the flaky upload test is fixed in #31.";
-  expect(look(now(chief(said(reply, 5))))).toEqual([["Maintainer", reply, "chief:c1", "/chief/c1"]]);
-  // Read again (a reconnect's workspace.get), or a later turn that said nothing new.
-  expect(look(now(chief(said(reply, 5))))).toEqual([]);
-  expect(look(now(chief(said(reply, 9))))).toEqual([]);
-});
-
-test("nothing for what a Chief said before the app started, nor before its last word was read", () => {
-  const look = chiefWatch();
-  expect(look(now(chief(undefined)))).toEqual([]);
-  // Its first reading is first sight, though it moved from nothing.
-  expect(look(now(chief(said("Morning. Two pull requests wait on you.", 0))))).toEqual([]);
-  expect(look(now(chief(said("Morning. Two pull requests wait on you.", 0))))).toEqual([]);
-});
-
-test("a Chief speaks when its turn ends, with its last words, never mid-turn", () => {
-  const look = chiefWatch();
-  look(now(chief(said("Earlier.", 0))));
-  expect(look(now(chief(said("Looking at the failures.", 1), { working: true })))).toEqual([]);
-  // Its last message came while it still worked: the turn's end says it.
-  expect(look(now(chief(said("Fixed: the cache key missed the locale.", 2), { working: true })))).toEqual([]);
-  expect(look(now(chief(said("Fixed: the cache key missed the locale.", 3))))).toEqual([["Maintainer", "Fixed: the cache key missed the locale.", "chief:c1", "/chief/c1"]]);
-});
-
-test("a reply the person already read here, or with Messages from Chiefs off, says nothing", () => {
-  const read = chiefWatch(on, new Map(), () => T(10));
-  read(now(chief(said("Earlier.", 0))));
-  expect(read(now(chief(said("Seen on its page.", 8))))).toEqual([]);
-  expect(read(now(chief(said("After you left.", 12))))).toHaveLength(1);
-  const off = chiefWatch({ ...on, chief_messages: false });
-  off(now(chief(said("Earlier.", 0))));
-  expect(off(now(chief(said("The release notes are up.", 1))))).toEqual([]);
-});
-
-test("a reply's work references read as their titles, and a long one is clipped", () => {
-  const id = "0f6c1b9e-1111-4222-8333-944445555666";
-  const look = chiefWatch(on, new Map([[id, { id, title: "Fix the locale cache" } as Workspace]]));
-  const items = [item("a", { number: 12, title: "Flaky upload test", workspace_ids: [id] })];
-  look(now(chief(said("Earlier.", 0)), items));
-  expect(look(now(chief(said(`[[12]] is fixed in [[chat:${id}]]; [[40]] is gone.`, 1)), items))[0]?.[1]).toBe("Flaky upload test is fixed in Fix the locale cache; #40 is gone.");
-  const body = look(now(chief(said(`${"word ".repeat(60)}end`, 2)), items))[0]?.[1] ?? "";
-  expect(body.length).toBeLessThanOrEqual(160);
-  expect(body.endsWith("…")).toBe(true);
-  expect(clip("short line\n  here")).toBe("short line here");
-});
-
-test("a Chief's item that starts waiting on you says so once, with its title and its ask", () => {
-  const look = chiefWatch();
-  const c = chief(said("Earlier.", 0));
-  const old = item("old", { state: "needs_you", title: "Old ask", detail: "Tests failed" });
-  // Already waiting when the app started: not news.
-  expect(look(now(c, [old]))).toEqual([]);
-  const next = [old, item("b", { state: "review", title: "Upgrade lodash", asked: asked("Merge #31 now that CI is green?") })];
-  expect(look(now(c, next))).toEqual([["Maintainer", "Upgrade lodash · Merge #31 now that CI is green?", "chief-item:b", "/chief/c1"]]);
-  // Still waiting on the next board: not again.
-  expect(look(now(c, next))).toEqual([]);
-  // A failed chat's item takes that chat's notice's place.
-  const failed = [...next, item("f", { state: "needs_you", title: "Fix the webhook", detail: "Tests failed", workspace_ids: ["w9"] })];
-  expect(look(now(c, failed))).toEqual([["Maintainer", "Fix the webhook · Tests failed", "workspace:w9", "/chief/c1"]]);
-  // Done or dropped never waits.
-  expect(waitsOnYou(item("d", { state: "done", asked: asked("Old?") }))).toBe(false);
-});
-
-test("an item whose chat asks itself, or with Needs you off, says nothing; the board's first reading is first sight", () => {
-  const chat = chiefWatch(on, new Map([["w1", ws("needs_input")]]));
-  chat(now(chief(undefined), []));
-  expect(chat(now(chief(undefined), [item("q", { state: "needs_you", detail: "Which region?", workspace_ids: ["w1"] })]))).toEqual([]);
-  const off = chiefWatch({ ...on, needs_input: false });
-  off(now(chief(undefined), []));
-  expect(off(now(chief(undefined), [item("q", { state: "needs_you", detail: "Tests failed" })]))).toEqual([]);
-  const first = chiefWatch();
-  expect(first(now(chief(undefined), null))).toEqual([]);
-  expect(first(now(chief(undefined), [item("q", { state: "needs_you", detail: "Tests failed" })]))).toEqual([]);
-  // Another runtime's board (no board, then its first reading) is first sight too.
-  expect(first(now(chief(undefined), null))).toEqual([]);
-  expect(first(now(chief(undefined), [item("r", { state: "needs_you", detail: "Checks failing" })]))).toEqual([]);
-});
-
-test("an item from a one-Chief runtime is the home Chief's", () => {
-  const look = chiefWatch();
-  const home: ChiefsNow = { chiefs: new Map([["h", chief(undefined, { name: "Chief", path: "/chief", home: true })]]), items: [] };
-  look(home);
-  const legacy: { -readonly [K in keyof ChiefItem]?: ChiefItem[K] } = { ...item("x", { state: "needs_you", title: "Ship docs" }) };
-  delete legacy.chief_id;
-  expect(look({ ...home, items: [legacy as ChiefItem] })).toEqual([["Chief", "Ship docs", "chief-item:x", "/chief"]]);
-});
-
-test("Chief notices post only while the app is away; a click opens the Chief; the Dock counts them", () => {
-  const reply = { title: "Maintainer", body: "CI is green again.", tag: "chief:c1", path: "/chief/c1" };
-  browser(true);
-  post([reply], new Map(), vi.fn());
-  expect(FakeNotice.posted).toHaveLength(0);
-
-  browser(false);
-  const setBadge = vi.fn();
-  const focus = vi.fn();
-  vi.stubGlobal("window", { focus, ferrymanDesktop: { setBadge } });
-  const open = vi.fn();
-  post([reply, { title: "Maintainer", body: "Upgrade lodash · Merge #31?", tag: "chief-item:b", path: "/chief/c1" }], new Map(), open);
-  expect(FakeNotice.posted.map((n) => [n.title, n.options.body, n.options.tag])).toEqual([
-    ["Maintainer", "CI is green again.", "chief:c1"],
-    ["Maintainer", "Upgrade lodash · Merge #31?", "chief-item:b"],
-  ]);
-  expect(setBadge).toHaveBeenLastCalledWith(2);
-  FakeNotice.posted[0]!.click();
-  expect(focus).toHaveBeenCalled();
-  expect(open).toHaveBeenCalledWith("/chief/c1");
-  vi.unstubAllGlobals();
-});
-
-test("a Chief's word about a failed chat stays, whichever arrives first; the chat asking the person replaces it", () => {
-  const word = { title: "Maintainer", body: "Fix the webhook · Tests failed", tag: "workspace:w1", path: "/chief/c1", chief: true } as const;
-  const failed = () => postNotices(list(ws("working")), list(ws("failed")), on, shown, vi.fn());
-  browser(false);
-  // The chat's Stopped first: the Chief's word replaces it.
-  let shown = new Map<string, Notification>();
-  failed();
-  post([word], shown, vi.fn());
-  expect(FakeNotice.posted.map((n) => [n.title, n.closed])).toEqual([
-    ["Stopped with an error", true],
-    ["Maintainer", false],
-  ]);
-  // The Chief's word first: the chat's Stopped after it says nothing.
-  browser(false);
-  shown = new Map();
-  post([word], shown, vi.fn());
-  failed();
-  expect(FakeNotice.posted.map((n) => [n.title, n.closed])).toEqual([["Maintainer", false]]);
-  // The chat asks the person itself: its own notice replaces the Chief's.
-  postNotices(list(ws("working")), list(ws("needs_input")), on, shown, vi.fn());
-  expect(FakeNotice.posted.map((n) => [n.title, n.closed])).toEqual([
-    ["Maintainer", true],
-    ["Needs you", false],
-  ]);
-  vi.unstubAllGlobals();
-});
-
-test("the count of what waits on you includes each Chief item waiting on you, once", () => {
-  const chats = new Map([
-    ["w1", ws("needs_input")],
-    ["w2", ws("working", { id: "w2" })],
-  ]);
-  const items = [
-    item("a", { state: "needs_you", detail: "Tests failed", workspace_ids: ["w2"] }),
-    item("b", { state: "blocked", asked: asked("Which region?") }),
-    // Its chat asks itself: counted once, as that chat.
-    item("c", { state: "needs_you", workspace_ids: ["w1"] }),
-    item("d", { state: "started" }),
-    item("e", { state: "done", asked: asked("Old?") }),
-  ];
-  expect(needsYouCount(chats, items)).toBe(3);
-  expect(needsYouCount(chats)).toBe(1);
 });

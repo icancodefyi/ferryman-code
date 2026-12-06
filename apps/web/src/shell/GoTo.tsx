@@ -7,7 +7,7 @@
 // mostly about something else, by words and by meaning, and returns its best place; picking it opens the chat on
 // that place with the find bar on the words that matched. Titles still match here at once, before the runtime
 // answers and on a runtime without chat.search. Pages, actions ("dark", "bigger") and Settings sections match too.
-// Before anything is typed it is a launcher: the Chiefs, what can be done to the chat in front (Rename, Pin, Done,
+// Before anything is typed it is a launcher: what can be done to the chat in front (Rename, Pin, Done,
 // Fork, Archive), what is open in a pane, the latest chats and the pages.
 // Under the field a strip of filters narrows the list to one kind: All, Chats, Actions, Pages, Settings (a click, or
 // ← → while the field is empty). A filter with nothing typed lists all of its kind: every chat, action or setting.
@@ -55,7 +55,6 @@ import {
   type ReactNode,
 } from "react";
 import { useNavigate } from "react-router";
-import { ChiefSprite } from "../components/ChiefSprite.tsx";
 import { jumpTo } from "../components/find/jump.ts";
 import { ago } from "../components/project-candidates.ts";
 import { EngineMark } from "../components/transcript/marks.tsx";
@@ -74,7 +73,6 @@ import { findPane } from "../panes/tree.ts";
 import { ACTION_ICONS } from "../panels/actions/icons.ts";
 import { runInTerminal } from "../panels/terminal/run.ts";
 import { actionIcon, actionKey, useActionsList } from "../state/actions.ts";
-import { chiefPath, useChiefs } from "../state/chiefs.ts";
 import { openInPanes, type WorkspaceView } from "../state/model.ts";
 import {
   prefetchSession,
@@ -106,10 +104,9 @@ import { reportProblem } from "../state/bug-report.ts";
 import { Glyph } from "@ferryman/ui/icons/Glyph";
 
 /** What a row is: it picks the words its selected row shows at the right ("Open", "Switch to pane"). */
-type Kind = "new" | "chief" | "here" | "open" | "chat" | "page" | "action" | "setting";
+type Kind = "new" | "here" | "open" | "chat" | "page" | "action" | "setting";
 const VERB: Record<Kind, string> = {
   new: "Start chat",
-  chief: "Open",
   here: "",
   open: "Switch to pane",
   chat: "Open",
@@ -149,12 +146,6 @@ const PAGES: ReadonlyArray<{
   label: string;
   description: string;
 }> = [
-  {
-    to: "/chief",
-    icon: "chief",
-    label: "Chief",
-    description: "Tell it anything; what needs you and what waits",
-  },
   {
     to: "/review",
     icon: "review",
@@ -409,7 +400,6 @@ export function GoTo({
   const saveSettings = useRuntimeSelector((v) => v.saveSettings);
   const refresh = useRuntimeSelector((v) => v.refresh);
   const { client } = useRuntimeClient();
-  const chiefs = useChiefs();
   const inbox = useInbox();
   const sidebar = useSidebarLayout();
   const sidebarKeys = formatChord(
@@ -478,24 +468,6 @@ export function GoTo({
       navigate(`/w/${id}`);
     };
 
-    const chiefRows: Row[] = (chiefs.status === "ready" ? chiefs.chiefs : []).map((c) => ({
-      key: `chief:${c.id}`,
-      kind: "chief",
-      section: "Chiefs",
-      group: "chats",
-      icon: (
-        <ChiefSprite
-          avatar={c.avatar}
-          pose={chiefs.working.has(c.id) ? "working" : "wave"}
-          className="size-4"
-        />
-      ),
-      label: c.name,
-      description: c.home ? "Your Chief" : "Chief",
-      ...(chiefs.working.has(c.id) ? { meta: "Thinking" } : {}),
-      run: close(() => navigate(chiefPath(c))),
-      tab: () => windowTabs.openPage(chiefPath(c)),
-    }));
     const pages: Row[] = [
       {
         key: "chat",
@@ -508,8 +480,7 @@ export function GoTo({
         run: close(() => navigate("/new")),
         tab: windowTabs.openNewChat,
       },
-      // The Chief page only where the Chiefs are not rows of their own.
-      ...PAGES.filter((p) => p.to !== "/chief" || chiefRows.length === 0).map((p): Row => ({
+      ...PAGES.map((p): Row => ({
         key: p.to,
         kind: "page",
         section: "Go to",
@@ -556,16 +527,14 @@ export function GoTo({
       const w = hit.workspace;
       const target = landing(hit);
       const where =
-        w.kind === "chief"
-          ? "Chief"
-          : (w.project_id && projectName.get(w.project_id)) ||
-            baseName("path" in w.repo ? w.repo.path : w.repo.url);
+        (w.project_id && projectName.get(w.project_id)) ||
+        baseName("path" in w.repo ? w.repo.path : w.repo.url);
       return {
         key: `${prefix}:${w.id}`,
         kind: "chat",
         section: "Chats",
         group: "chats",
-        icon: w.kind === "chief" ? <Glyph name="chief" /> : <EngineMark engine={w.engine} />,
+        icon: <EngineMark engine={w.engine} />,
         label: w.title,
         description: [where, w.status === "archived" ? "Archived" : ""].filter(Boolean).join(" · "),
         meta: [
@@ -576,8 +545,7 @@ export function GoTo({
           .join(" · "),
         run: close(() => {
           if (w.status === "archived") peek(w);
-          if (w.kind === "chief") navigate(`/chief/${encodeURIComponent(w.id)}`);
-          else show(w.id);
+          show(w.id);
           if (target?.kind === "agent" && target.item_id) revealSubagent(target.item_id);
           else if (target?.item_id)
             jumpTo(w.session_id, {
@@ -585,9 +553,7 @@ export function GoTo({
               query: target.by === "meaning" ? "" : matchedWords(target),
             });
         }),
-        ...(w.kind === "chief" || w.status === "archived"
-          ? {}
-          : { tab: () => windowTabs.openChat(w.id) }),
+        ...(w.status === "archived" ? {} : { tab: () => windowTabs.openChat(w.id) }),
         sessionId: w.session_id,
         ...(hit.passages[0]
           ? { found: { passage: hit.passages[0], places: hit.passages.length + hit.more } }
@@ -826,10 +792,9 @@ export function GoTo({
 
     if (!typed) {
       const rest = latest.filter((x) => !openedIds.has(x.id));
-      // The launcher: the Chiefs, what to do with the chat in front, what is open, the latest chats, the pages.
+      // The launcher: what to do with the chat in front, what is open, the latest chats, the pages.
       if (filter === "all")
         return [
-          ...chiefRows,
           ...hereRows,
           ...opened.map(chat("Open")),
           ...rest.slice(0, RECENT).map(chat("Recent")),
@@ -837,7 +802,6 @@ export function GoTo({
         ];
       // One kind, all of it: every chat, everything there is to do, each page, each Settings section under its group.
       const every = [
-        ...chiefRows,
         ...opened.map(chat("Open")),
         ...rest.map(chat("Recent")),
         ...hereRows,
@@ -861,7 +825,6 @@ export function GoTo({
       .map(chat(found.length > 0 ? "More chats" : "Chats"));
     const all = [
       ...found,
-      ...match(chiefRows),
       ...match(hereRows),
       ...match(pages),
       ...actions,
@@ -903,7 +866,6 @@ export function GoTo({
     typed,
     filter,
     settled,
-    chiefs,
     inbox,
     hereChat,
     newProject,

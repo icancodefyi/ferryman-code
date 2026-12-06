@@ -9,7 +9,6 @@ import {
   useRuntimeSelector,
   useWebWindow,
 } from "../state/runtime.tsx";
-import { chiefPath } from "../state/chiefs.ts";
 import { useNeedsYouTitle, useWorkspaceNotifications } from "../state/notifications.ts";
 import { signInUrl } from "../state/cloud.ts";
 import { SIGN_IN_LINE } from "../state/sync/web-window.ts";
@@ -78,17 +77,9 @@ export function FirstRunGate() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { client } = useRuntimeClient();
-  // Where the first run ends: the first task's chat; else the project's own Chief (made the first time it is asked for,
-  // chief.get project_id), where the tour starts; else New chat, since with no project there is no Chief to open.
+  // Where the first run ends: the first task's chat, else New chat.
   const openFirstRunEnd = async (end: FirstRunEnd) => {
-    const chief =
-      end !== null && "project" in end
-        ? await client?.call("chief.get", { project_id: end.project }).then(
-            (r) => r.chief,
-            () => undefined,
-          )
-        : undefined;
-    navigate(firstRunPath(end, chief ? chiefPath(chief) : undefined));
+    navigate(firstRunPath(end, undefined));
   };
   useEffect(() => {
     if (status === "connected" && chats > 0) funnelStep("first_workspace");

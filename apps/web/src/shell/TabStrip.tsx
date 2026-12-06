@@ -25,7 +25,6 @@ import { registerDropTarget } from "../panes/drag.ts";
 import { chatOf, closePane, isSplitPath, panes, useTabs, windowTabs, type Tab } from "../panes/store.ts";
 import { SplitMap } from "../components/pane/SplitMap.tsx";
 import { findPane, leaves, openWorkspaceIds, type Pane } from "../panes/tree.ts";
-import { useChiefs } from "../state/chiefs.ts";
 import { chord, useKeybindings } from "../state/keybindings.ts";
 import { chatStatus, type WorkspaceView } from "../state/model.ts";
 import { sameItems, useRuntimeSelector } from "../state/runtime.tsx";
@@ -439,19 +438,12 @@ function viewIndex(list: ReadonlyArray<WorkspaceView>): ReadonlyMap<string, Work
 
 /** A page tab's name and icon, from its route. */
 function usePage(path: string | null): { label: string; icon: PixelIconName } {
-  const chiefs = useChiefs();
   if (path === null) return { label: "", icon: "new" };
   const [route] = path.split("?");
   const parts = route!.split("/").filter(Boolean);
   switch (parts[0]) {
     case "new":
       return { label: "New chat", icon: "new" };
-    case "chief": {
-      const board = parts.at(-1) === "board";
-      const id = parts[1] && parts[1] !== "board" ? decodeURIComponent(parts[1]) : null;
-      const chief = chiefs.chiefs.find((c) => (id ? c.id === id : c.home));
-      return { label: board ? `${chief?.name ?? "Chief"} · Board` : chief?.name ?? "Chief", icon: "chief" };
-    }
     case "automations":
       return { label: "Automations", icon: "automations" };
     case "plugins":

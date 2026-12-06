@@ -23,7 +23,7 @@ import { useSearchParams } from "react-router";
 import { formatChord, isComposing } from "../panels/chrome.tsx";
 import { pickableProjects } from "../state/model.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../state/runtime.tsx";
-import { RepoMark } from "./ChiefRepos.tsx";
+import { RepoMark } from "./RepoMark.tsx";
 import { cloneWay, GH_LOGIN, type CloneWay } from "./clone-error.ts";
 import { ago, answers, candidatesFor, candidateSections, parentLabel, parseAddQuery, readAddField, tildify, type AddFrom } from "./project-candidates.ts";
 import { touchScreen } from "@ferryman/ui/lib/touch";

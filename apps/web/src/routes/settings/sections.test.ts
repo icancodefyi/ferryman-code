@@ -52,8 +52,8 @@ test("⌘K finds a Settings section by its name, its line or its keywords", () =
 test("section ids are unique, and every one is a page Settings draws", async () => {
   const all = SETTINGS_SECTIONS.flatMap((g) => g.sections.map((s) => s.id));
   expect(new Set(all).size).toBe(all.length);
-  // Ferryman: 22 sections, with Import chats added under Code.
-  expect(all).toHaveLength(22);
+  // Ferryman: 21 sections, with Import chats added under Code.
+  expect(all).toHaveLength(21);
 });
 
 test("the nav opens on the app's own basics with no heading, then one heading per group", () => {
@@ -89,17 +89,16 @@ test("an old section id lands where it moved, an unknown one on General, a real 
 test("in Cloud where nothing of its person's is kept, the sections with their own settings say a change stays there", () => {
   const note = "Changes here stay in Cloud. Change a setting on your Mac to change it everywhere.";
   const all = SETTINGS_SECTIONS.flatMap((g) => g.sections.map((s) => s.id as string));
-  // The person's settings, which a Mac sends to every computer of theirs: the look, new chats, the Chiefs' limits, agents, reviews, memory.
+  // The person's settings, which a Mac sends to every computer of theirs: the look, new chats, agents, reviews, memory.
   expect(all.filter((id) => holdsHere(id, true) !== null)).toEqual([
     "general",
     "appearance",
     "keyboard",
-    "chief",
     "agents",
     "memory",
     "review",
   ]);
-  for (const id of ["general", "appearance", "keyboard", "chief", "agents", "review", "memory"])
+  for (const id of ["general", "appearance", "keyboard", "agents", "review", "memory"])
     expect(holdsHere(id, true)).toBe(note);
   // A Mac, or Cloud that syncs: nothing to say.
   expect(all.filter((id) => holdsHere(id, false) !== null)).toEqual([]);

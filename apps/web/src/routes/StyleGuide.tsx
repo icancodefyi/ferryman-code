@@ -17,25 +17,20 @@ import { AccessSetting, type AccessMode } from "@ferryman/ui/components/access-p
 import { ChatSettings } from "@ferryman/ui/components/chat-settings";
 import { pickEffort } from "@ferryman/ui/components/effort";
 import { findModel, ModelPicker, type ModelRef, type PickerEngine } from "@ferryman/ui/components/model-picker";
-import { chiefPickerEngines, chiefPickerValue } from "../state/chief-model.ts";
 import { Icon as HugeIcon, Add01Icon, ArrowDown01Icon, CloudIcon, Copy01Icon, Delete02Icon, GitBranchIcon, LaptopIcon, PencilEdit02Icon, Attachment01Icon, Image01Icon, Target02Icon, FireIcon, NoteAddIcon, PuzzleIcon } from "@ferryman/ui/icons/huge";
 import { ComposerAddMenu, filterAddMenu, type AddSection } from "../components/ComposerAddMenu.tsx";
 import { ComposerTray } from "../components/Composer.tsx";
 import { SendKey, StopKey, type SendKeyMode } from "../components/SendKey.tsx";
-import { MicButton } from "../dictation/MicButton.tsx";
-import type { DictationPhase } from "../dictation/store.ts";
 import { FootLabel, PlaceChip, type Place } from "../components/composer-foot.tsx";
 import { ProjectBadge } from "../components/ProjectPicker.tsx";
 import { WaitingOn } from "../components/pane/WaitingOn.tsx";
 import { Queue, type QueueEntry } from "@ferryman/ui/ai/queue";
-import { IncomingCallCard, RingMutedPillView } from "../call/CallStage.tsx";
 import { CodeView } from "@ferryman/ui/markdown/CodeView";
 import { MarkdownDocument } from "@ferryman/ui/markdown/MarkdownDocument";
 import { AgentStatesSection, ChatStyleSection } from "../components/transcript/ChatStyleSection.tsx";
 import { GrillStyleSection } from "../components/transcript/GrillStyleSection.tsx";
 import { AnnotateStyleSection } from "../components/annotate/AnnotateStyleSection.tsx";
 import { ImageGenerationStyleSection } from "../components/gallery/ImageGenerationStyleSection.tsx";
-import { ChiefStyleSection } from "./chief-style.tsx";
 import { OverviewStyleSection } from "../components/pane/cards/OverviewStyleSection.tsx";
 import { PaneHeader } from "../components/pane/PaneHeader.tsx";
 import "../panes/panes.css";
@@ -406,15 +401,6 @@ export function StyleGuideRoute() {
           </div>
         </Section>
 
-        <Section id="calls" title="Calls: the Chief ringing" note="The ring-back card: Answer, Later, or Mute for a while (15 minutes, an hour, until tomorrow morning, until you turn it back on). Muted, the Chief's header wears the pill: until when, what arrived quietly, one click to unmute.">
-          <div className="flex flex-wrap items-start gap-6">
-            <IncomingCallCard inline line="Dark mode for runs is ready for you to look at. Want me to walk you through it?" onAnswer={() => undefined} onLater={() => undefined} onMute={() => undefined} />
-            <div className="flex h-11 items-center">
-              <RingMutedPillView label="Calls muted until 9:15 AM" missed={2} onUnmute={() => undefined} />
-            </div>
-          </div>
-        </Section>
-
         <Section id="icons" title="Pixel icons" note={PixelIcon ? "Every name in icons/names.ts, drawn by ui-icons. Hover a row to play its effect." : "Every name in icons/names.ts. Placeholders until ui-icons lands PixelIcon."}>
           <div className="space-y-6">
             {GROUPS.map((g) => (
@@ -474,7 +460,6 @@ export function StyleGuideRoute() {
 
         <ComposerSection />
         <QueueSection />
-        <ChiefPickerSection />
 
         <ChatStyleSection />
         <ImageGenerationStyleSection />
@@ -483,8 +468,6 @@ export function StyleGuideRoute() {
         <OverviewStyleSection />
 
         <GrillStyleSection />
-
-        <ChiefStyleSection />
 
         <Section id="markdown" title="Markdown and code" note="The side panel's reader (MarkdownDocument): the chat's elements at reading scale, front matter as properties, an outline rail that follows the reader, mermaid diagrams, GitHub alerts; fences are the chat's Code Block. CodeView opens any file: chunked, numbered, wrap, reveal. One Shiki for all of it (ai/highlight.ts).">
           <MarkdownAndCode />
@@ -725,32 +708,6 @@ const DEMO_ADD: AddSection[] = [
 
 // The Chief's picker over what chief.get says is connected: an Anthropic key, a compact plan and a
 // DeepSeek key on the Ferryman engine, and a Claude plan through Claude Code.
-const CHIEF_DEMO_ENGINES: PickerEngine[] = [
-  {
-    id: "ferryman",
-    label: "Ferryman",
-    models: [
-      { id: "auto", label: "Auto", efforts: [], description: "The fast floor of what you connected" },
-      { id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: ["low", "medium", "high"] },
-      { id: "chatgpt/openai/gpt-6-luna", label: "GPT-6 Luna", efforts: ["low", "medium", "high"], description: "ChatGPT plan" },
-      { id: "deepseek/deepseek-v4", label: "DeepSeek V4", efforts: [] },
-    ],
-  },
-  {
-    id: "claude-agent",
-    label: "Claude Agent",
-    models: [
-      { id: "claude-opus-5-5", label: "Claude Opus 5.5", efforts: ["low", "medium", "high", "xhigh"], default_effort: "high" },
-      { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", efforts: ["low", "medium", "high"] },
-    ],
-  },
-];
-const CHIEF_DEMO_OPTIONS = [
-  { engine: "ferryman", models: ["auto", "anthropic/claude-sonnet-5-5", "chatgpt/openai/gpt-6-luna", "deepseek/deepseek-v4"] },
-  { engine: "claude-agent", models: ["claude-opus-5-5", "claude-sonnet-5-5"], label: "Plan · via Claude Code", hint: "Claude models only. Counts against your Claude plan's limits." },
-];
-
-// Started a few minutes before the page opened, so the clock reads like a real one.
 const DEMO_AGENTS = [{ id: "a1", title: "Build ferryman-runtime agent exec", startedAt: new Date(Date.now() - 22 * 60_000).toISOString(), asking: false, activity: "Running pnpm test", activityAt: "" }];
 
 function QueueSection() {
@@ -794,28 +751,6 @@ function QueueSection() {
         <div>
           <ComposerTray queue={queue(items, true)} />
           {box("Ask for a change, / for commands, @ to add…")}
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-function ChiefPickerSection() {
-  const engines = chiefPickerEngines(CHIEF_DEMO_OPTIONS, CHIEF_DEMO_ENGINES);
-  const [model, setModel] = useState<ModelRef | null>(chiefPickerValue(null, engines));
-  const [favorites, setFavorites] = useState<string[]>([]);
-  return (
-    <Section
-      id="chief-picker"
-      title="The Chief's model picker"
-      note="The composer's picker over what is connected. Auto on the fast floor by default; a pick pins the Chief to that account. A Claude plan runs through Claude Code: one quiet label, its tooltip says the rest."
-    >
-      <div className="relative mt-[380px] max-w-[560px] rounded-xl border border-input bg-card px-[11px] pb-2 pt-2.5">
-        <div className="min-h-[66px] px-1 text-[14px] leading-[22px] text-muted-foreground">Tell the Chief what needs doing</div>
-        <div className="mt-1.5 flex items-center gap-1">
-          <span className="ml-auto" />
-          <ModelPicker engines={engines} value={model} onChange={setModel} favorites={favorites} onFavoritesChange={setFavorites} className="max-w-[220px]" />
-          <SendKey mode="idle" label="Send" ariaLabel="Send" onSend={() => undefined} onStop={() => undefined} />
         </div>
       </div>
     </Section>
@@ -911,25 +846,22 @@ function ComposerSection() {
 function ComposerKeys() {
   const [text, setText] = useState("");
   const [running, setRunning] = useState(false);
-  const [phase, setPhase] = useState<DictationPhase>("idle");
   const canSend = text.trim() !== "";
-  const keys = (mode: SendKeyMode, label: string, opts: { stop?: boolean; mic?: DictationPhase } = {}) => (
+  const keys = (mode: SendKeyMode, label: string, opts: { stop?: boolean } = {}) => (
     <div className="flex items-center">
-      <MicButton phase={opts.mic ?? "idle"} shortcut="mod+shift+d" onToggle={() => undefined} />
       {opts.stop ? <StopKey onStop={() => undefined} /> : null}
       <SendKey mode={mode} label={label} ariaLabel={label} onSend={() => undefined} onStop={() => undefined} />
     </div>
   );
   return (
     <div className="mt-8">
-      <div className="grid grid-cols-5 gap-4 text-[12px] text-muted-foreground">
+      <div className="grid grid-cols-4 gap-4 text-[12px] text-muted-foreground">
         {(
           [
             ["Nothing to send", keys("idle", "Send")],
             ["Something to send", keys("send", "Send")],
             ["Working, box empty", keys("stop", "Steer")],
             ["Typing while it works", keys("send", "Steer", { stop: true })],
-            ["Talking to type", keys("send", "Send", { mic: "starting" })],
           ] as const
         ).map(([what, row]) => (
           <div key={what} className="flex flex-col items-start gap-2 rounded-xl border border-input bg-card p-3">
@@ -945,7 +877,6 @@ function ComposerKeys() {
             {running ? "Finish the turn" : "Start a turn"}
           </button>
           <span className="ml-auto" />
-          <MicButton phase={phase} shortcut="mod+shift+d" onToggle={() => setPhase((p) => (p === "idle" ? "starting" : "idle"))} />
           {running && canSend ? <StopKey onStop={() => setRunning(false)} /> : null}
           <SendKey mode={canSend ? "send" : running ? "stop" : "idle"} label={running ? "Steer" : "Send"} ariaLabel={running ? "Steer" : "Send"} onSend={() => setText("")} onStop={() => setRunning(false)} />
         </div>

@@ -168,7 +168,8 @@ export function useChief(chiefId?: string): ChiefState & {
   /** The voice engine's key (null removes it): checked, then kept sealed on the runtime's computer. */
   readonly setVoiceKey: (engine: string, key: string | null) => Promise<void>;
 } {
-  const { client: runtimeClient, connection, chiefHere = true } = useRuntimeClient();
+  const { client: runtimeClient, connection } = useRuntimeClient();
+  const chiefHere = true;
   // Not here: no client at all, so nothing asks chief.get (which would make a Chief on that computer).
   const client = chiefHere ? runtimeClient : null;
   const key = chiefId ?? "";

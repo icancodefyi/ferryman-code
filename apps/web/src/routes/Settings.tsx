@@ -11,7 +11,6 @@ import { AppearanceSettings } from "./settings/Appearance.tsx";
 import { ArchivedSettings } from "./settings/Archived.tsx";
 import { ReportsSettings } from "./settings/Reports.tsx";
 import { FerrymanMcpSettings } from "./settings/FerrymanMcp.tsx";
-import { ChiefSettings } from "./settings/Chief.tsx";
 import { ReviewSettings } from "./settings/Review.tsx";
 import { ComputersSettings } from "./settings/Computers.tsx";
 import { ComputerUseSettings } from "./settings/ComputerUse.tsx";
@@ -52,7 +51,6 @@ const BODIES: Readonly<Record<SettingsSectionId, ComponentType>> = {
   usage: UsageSettings,
   models: ModelsAndKeysSettings,
   "secret-providers": SecretProvidersSettings,
-  chief: ChiefSettings,
   agents: AgentsSettings,
   memory: MemorySettings,
   "ferryman-mcp": FerrymanMcpSettings,

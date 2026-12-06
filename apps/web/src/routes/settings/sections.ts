@@ -114,14 +114,6 @@ export const SETTINGS_SECTIONS = [
           "1password op secret manager vault reference tokens github bitbucket engine keys paste",
       },
       {
-        id: "chief",
-        label: "Chiefs",
-        icon: "chief",
-        description: "Your Chiefs and their limits",
-        keywords:
-          "chiefs soul character model permissions projects limits rules capture calls voice deepgram call",
-      },
-      {
         id: "agents",
         label: "Subagents",
         icon: "tool-subagent",
@@ -229,7 +221,6 @@ const PERSONAL: ReadonlySet<SettingsSectionId> = new Set([
   "general",
   "appearance",
   "keyboard",
-  "chief",
   "agents",
   "review",
   "memory",
@@ -248,7 +239,7 @@ export const holdsHere = (section: string, outside: boolean): string | null =>
  * Ferryman: the desktop app's own settings only. Ferryman's account, plans, Chiefs, its MCP server and Cloud's computers,
  * devices and environments need Ferryman's service, which Ferryman does not use, so they are not listed or searched.
  */
-const FERRYMAN_HIDDEN: ReadonlySet<string> = new Set(["account", "plan", "chief", "ferryman-mcp", "computers", "devices", "environments"]);
+const FERRYMAN_HIDDEN: ReadonlySet<string> = new Set(["account", "plan", "ferryman-mcp", "computers", "devices", "environments"]);
 
 function relayGroups(): ReadonlyArray<{ readonly label: string; readonly sections: ReadonlyArray<SettingsSection> }> {
   return SETTINGS_SECTIONS.map((g) => ({ label: g.label, sections: (g.sections as ReadonlyArray<SettingsSection>).filter((s) => !FERRYMAN_HIDDEN.has(s.id)) })).filter(

@@ -44,26 +44,6 @@ function routes() {
               lazy: () =>
                 import("../src/routes/NewChat.tsx").then((m) => ({ Component: m.NewChatRoute })),
             },
-            {
-              path: "chief",
-              lazy: () =>
-                import("../src/routes/Chief.tsx").then((m) => ({ Component: m.ChiefRoute })),
-            },
-            {
-              path: "chief/:chiefId",
-              lazy: () =>
-                import("../src/routes/Chief.tsx").then((m) => ({ Component: m.ChiefRoute })),
-            },
-            {
-              path: "chief/board",
-              lazy: () =>
-                import("../src/routes/Board.tsx").then((m) => ({ Component: m.BoardRoute })),
-            },
-            {
-              path: "chief/:chiefId/board",
-              lazy: () =>
-                import("../src/routes/Board.tsx").then((m) => ({ Component: m.BoardRoute })),
-            },
             { path: "w/:workspaceId", Component: () => null },
             { path: "panes", Component: () => null },
             {

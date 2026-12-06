@@ -15,13 +15,11 @@ import { connectDirect } from "@ferryman/session-protocol/direct";
 import { hasSeveralSources, workspaceSources, type EngineDescriptor, type InboxAction, type Project, type PullRequest, type RuntimeHello, type Settings, type Workspace, type WorkspaceInbox } from "@ferryman/session-protocol";
 import { createContext, use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
-import { withoutChief } from "./chief-model.ts";
 import { applyInbox } from "./inbox-state.ts";
 import type { ComputerKind, PullRequestView, WorkspaceState, WorkspaceView } from "./model.ts";
 import { adoptFollow, adoptPendingStart, chooseRuntime, chosenRuntime, cloudHosted, isLaptop, listComputers, listRuntimes, pendingStart, relayUrl, runtimeOfComputer, renewSession, resumeComputer, RUNTIME_CHOSEN, seenLabel, type CloudRuntime } from "./cloud.ts";
 import { SaveLeftBehind, SettingsSaves, type SettingsPatch } from "./settings-saves.ts";
 import { applyWorkspaceChange, catchUpMs, withPushes } from "./workspace-feed.ts";
-import { settingsLag } from "../smart-view/settings-lag.ts";
 import { SessionModel } from "./transcript.ts";
 import type { SessionView } from "./transcript-model.ts";
 import { ChatFeed, type FeedSink, type FeedState } from "./sync/chat-feed.ts";
@@ -231,11 +229,6 @@ export interface RuntimeClientValue {
   readonly status: ConnectionStatus;
   readonly client: Client | null;
   readonly connection: number;
-  /**
-   * The person's Chief may be read on this client (chief.get makes it the first time): false on a Cloud computer a
-   * web tab fell back to with nothing picked, and on a chat's own computer (K2). Absent: true (fixtures).
-   */
-  readonly chiefHere?: boolean;
 }
 const RuntimeClientContext = createContext<RuntimeClientValue | null>(null);
 
@@ -414,7 +407,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
   const [hello, setHello] = useState<RuntimeHello | undefined>(undefined);
   // The desktop paints its last list while its runtime starts (seconds): the sidebar is there at launch.
   const [snapshot] = useState(readSnapshot);
-  const [raw, setRaw] = useState<ReadonlyMap<string, Workspace>>(() => new Map(withoutChief(snapshot?.workspaces ?? []).map((w) => [w.id, w])));
+  const [raw, setRaw] = useState<ReadonlyMap<string, Workspace>>(() => new Map((snapshot?.workspaces ?? []).map((w) => [w.id, w])));
   const rawNow = useRef(raw);
   rawNow.current = raw;
   const [engines, setEngines] = useState<ReadonlyArray<EngineDescriptor>>(snapshot?.engines ?? []);
@@ -597,15 +590,14 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     // The poll returns the same payload most ticks; new objects would
     // re-render every mounted surface every 2 s, so only changes are set.
     const seenNow = { workspaces: JSON.stringify(list.workspaces), engines: JSON.stringify(eng.engines), settings: JSON.stringify(set), projects: JSON.stringify(proj.projects) };
-    // The Chief is never a chat: it lives on its own page (chief.get), whatever a runtime lists. A workspace that reads
-    // the same keeps its object, so only the rows that changed re-render.
+    // A workspace that reads the same keeps its object, so only the rows that changed re-render.
     if (seenNow.workspaces !== lastPayload.current.workspaces || pushed.length > 0) {
       const before = rawNow.current;
       const same = (w: Workspace) => {
         const was = before.get(w.id);
         return was && JSON.stringify(was) === JSON.stringify(w) ? was : w;
       };
-      setRaw(withPushes(new Map(withoutChief(list.workspaces).map((w) => [w.id, same(w)])), pushed));
+      setRaw(withPushes(new Map(list.workspaces.map((w) => [w.id, same(w)])), pushed));
     }
     if (seenNow.engines !== lastPayload.current.engines) setEngines(eng.engines);
     // A save in flight shows its patch; an answer that may predate one (out when this poll was sent, or made while it
@@ -911,12 +903,6 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       lastPayload.current.engines = JSON.stringify(next);
       setEngines(next);
     });
-    // Smart View turned on or off (here, in another window, from the CLI): the runtime says so in every Chief view at
-    // once (chief.view.updated `on`); when that differs from the settings this window holds, read them now, not at
-    // the next poll, so its toggle and Settings > Chief agree with the runtime.
-    const offSmartView = c.on("chief.view.updated", (view) => {
-      if (settingsLag(lastPayload.current.settings, view.on)) void tick();
-    });
     // Workspaces arrive as the runtime pushes them; the list's next poll applies again whatever it reads.
     const offChanged = c.on("workspace.changed", (w) => {
       for (const during of pushedDuring.current) during.push(w);
@@ -971,7 +957,6 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       clearTimeout(timer);
       offChanged();
       offEngines();
-      offSmartView();
       offMoved();
       offCloud();
       offHello();
@@ -1078,9 +1063,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
     });
   }, [status, raw]);
 
-  // A web window reads the person's Chief only on a Mac of theirs; a Cloud computer it uses gets none made on it.
-  const chief = chiefHere(CLOUD_HOSTED, client === null ? undefined : homeIsMac ? "laptop" : "cloud");
-  const clientValue = useMemo<RuntimeClientValue>(() => ({ status, client, connection, chiefHere: chief, scope: endpoint?.url ?? null }), [status, client, connection, chief, endpoint?.url]);
+  const clientValue = useMemo<RuntimeClientValue>(() => ({ status, client, connection, scope: endpoint?.url ?? null }), [status, client, connection, endpoint?.url]);
   // Skew: this window's own runtime first (named as Cloud's list or the tab's pick has it), then every other computer
   // this device holds a connection to (the pool's answers re-render through the hub).
   const skewed = useMemo(() => {
@@ -1146,8 +1129,7 @@ export function ChatClientScope({ client, children }: { client: Client; children
   const sessionId = chatSessions.get(client);
   const subscribe = useMemo(() => (hub ? (listener: () => void) => hub.subscribe(listener) : noSubscribe), [hub]);
   const connection = useSyncExternalStore(subscribe, () => (hub && sessionId !== undefined ? hub.connectionFor(sessionId) : outer.connection));
-  // A chat's own computer is never where this window reads the person's Chief.
-  const value = useMemo<RuntimeClientValue>(() => ({ status: "connected", client, connection, chiefHere: false }), [client, connection]);
+  const value = useMemo<RuntimeClientValue>(() => ({ status: "connected", client, connection }), [client, connection]);
   return <RuntimeClientContext.Provider value={value}>{children}</RuntimeClientContext.Provider>;
 }
 
@@ -1155,15 +1137,6 @@ const NO_RUNTIME: RuntimeClientValue = { status: "error", client: null, connecti
 /** Below a RuntimeProvider that threw (shell/RouteError.tsx AppErrorBoundary): no runtime to call, as when it is down. */
 export function NoRuntimeScope({ children }: { children: ReactNode }) {
   return <RuntimeClientContext.Provider value={NO_RUNTIME}>{children}</RuntimeClientContext.Provider>;
-}
-
-/**
- * Whether a window may read (and so make) the person's Chief on its runtime (K2): the desktop's own Mac, or a Mac of
- * theirs a web window uses; never a Cloud computer a web window uses, and never while it has no runtime at all.
- * `home`: what the web window's runtime is, undefined with none.
- */
-export function chiefHere(hosted: boolean, home: "laptop" | "cloud" | undefined): boolean {
-  return !hosted || home === "laptop";
 }
 
 /**

@@ -2,11 +2,7 @@ import { cn } from "@ferryman/ui/lib/cn";
 import { Activity, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavigationType, Outlet, useLocation, useMatch, useNavigate, useNavigationType, useParams } from "react-router";
 import { enter, settleEntrances } from "@ferryman/ui/motion";
-import { callChief, useChiefs } from "../state/chiefs.ts";
 import { usePhone } from "../lib/screen.ts";
-import { showingKey, showingTarget } from "../call/showing.ts";
-import { useCall } from "../call/store.ts";
-import { openSurface } from "../panels/store.ts";
 import { CLOUD_HOSTED, useRuntimeSelector, useWebWindow } from "../state/runtime.tsx";
 import { macPageOf, NeedsMac } from "./NeedsMac.tsx";
 import { NotchFeed } from "../notch/NotchFeed.tsx";
@@ -54,25 +50,9 @@ export function AppShell() {
   }, [host, chatsOpened]);
   const location = useLocation();
   const navigate = useNavigate();
-  // A call showing work: this screen goes there, whichever device holds the call (a phone on a walk shows it on the
-  // Mac), and a strip says what it is. A phone-sized screen keeps the call's stage instead.
-  const call = useCall();
-  const showing = call.call?.showing ?? call.elsewhere?.showing;
   const small = usePhone();
   // A phone has the sidebar as a drawer, never tucked away beside the page.
   const sidebarHidden = useSidebarLayout().hidden && !small;
-  const shownKey = showingKey(showing);
-  const chiefs = useChiefs();
-  const onCall = callChief(chiefs.chiefs, (call.call ?? call.elsewhere)?.chief_id);
-  const onChief = useMatch(onCall.path) !== null;
-  useEffect(() => {
-    if (!showing || small) return;
-    const target = showingTarget(showing);
-    navigate(target.path);
-    if (target.surface) openSurface(target.surface.workspaceId, target.surface.kind, target.surface.params);
-    // Only a new thing to show opens it; the person may move around meanwhile.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shownKey, small]);
   // ⌘B (Settings > Keyboard): the sidebar tucks away and comes back, from anywhere in the shell, a text field included.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -169,7 +149,6 @@ export function AppShell() {
           {onSettings ? null : outlet}
         </div>
       </main>
-      {/* The Chief ringing back, on any page. */}
       {/* A chat started in Cloud whose computer did not run its start from Cloud's queue: run as starts ran before it. */}
     </div>
     </Activity>

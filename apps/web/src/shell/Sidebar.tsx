@@ -1,8 +1,4 @@
 import { useSidebarOrder, type SidebarOrder } from "./sidebar-order.ts";
-import { ChiefsSection } from "./ChiefList.tsx";
-
-/** Ferryman: Ferryman's Chiefs (cloud coordinators) stay out of the sidebar. */
-const FERRYMAN_SHOW_CHIEFS = false;
 import { iconButton } from "./sidebar-style.ts";
 import {
   DropdownMenu,
@@ -31,8 +27,6 @@ import { Icon, Add01Icon, BellDotIcon, ArrowUpRight01Icon, AlarmClockIcon, Alarm
 import { Image01Icon } from "@ferryman/ui/icons/huge";
 import { createContext, memo, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { NavLink, useLocation, useMatch, useNavigate, useParams, useSearchParams } from "react-router";
-import { CallPill } from "../call/CallStage.tsx";
-import { useCall } from "../call/store.ts";
 import { StatusMark } from "../components/StatusMark.tsx";
 import { ProjectLogo } from "../components/ProjectLogo.tsx";
 import { ProjectLogoDialog } from "../components/ProjectLogoPicker.tsx";
@@ -648,8 +642,6 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
           <NavRow to="/automations" icon="automations" label="Automations" />
         </nav>
         <div className="px-3 pb-2">
-          {/* Ferryman: Chiefs are a Ferryman Cloud feature, hidden in this fork. */}
-          {FERRYMAN_SHOW_CHIEFS ? <ChiefsSection workspaces={workspaces} /> : null}
         </div>
       </SidebarTop>
       {web?.window.kind === "app" ? <ListFailed failed={web.window.failed} /> : null}
@@ -786,20 +778,6 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   );
 }
 
-/**
- * The call pill, naming the Chief on the call; hidden on that Chief's page, where the call has the box's place, unless
- * Mission control has the conversation's (the stage goes with it). Its way back to the call is that page, without it.
- */
-export function ChiefCallPill() {
-  const call = useCall();
-  const chiefs = useChiefs();
-  const navigate = useNavigate();
-  const target = callChief(chiefs.chiefs, call.chiefId);
-  const [search] = useSearchParams();
-  const here = useMatch(target.path) !== null && !search.has(MISSION_PARAM);
-  if (here) return null;
-  return <CallPill {...(target.name ? { name: target.name } : {})} onOpen={() => navigate(target.path)} />;
-}
 
 /** Review: pull requests across the projects; the amber count is how many ask for your review. */
 function ReviewRow() {
