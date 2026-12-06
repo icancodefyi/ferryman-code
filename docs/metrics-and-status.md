@@ -124,6 +124,7 @@ Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
 | 5 Decisions | Done: built, seen in Chromium, checked in the real app (one run) |
 | 6 Repo map | Built, checked in the real app; value still to be measured in step 7 |
+| 6b Memory view | Built, tested and seen in Chromium (card and view; 2 Chromium tests, 4 unit tests, 3 relay tests); not yet seen in the running app |
 | 7 Benchmark | Not started. Scripts exist for switching and recall only |
 | 8 First-run setup | Not started |
 | 9 Limits for every agent | Part: Claude is real; Codex untestable here (no subscription); OpenCode only history; Antigravity unreliable |
