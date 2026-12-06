@@ -15,7 +15,6 @@
     "src/cloudLink/moveEngines.copies.e2e.test.ts": 195,
     "src/cloudLink/devicesAcrossMacs.integration.test.ts": 175,
     "src/cloudLink/signInOnce.e2e.test.ts": 132,
-    "src/cloudLink/phoneLive.integration.test.ts": 121,
     "src/cloudLink/chaos/chaos.integration.test.ts": 114,
     "src/orchestration-v2/RunOwnershipAndStop.modelcheck.test.ts": 113,
     "src/cloudLink/connectionAnswers.integration.test.ts": 110,

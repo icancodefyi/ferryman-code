@@ -123,5 +123,3 @@ patchedDependencies:
   micromark-extension-gfm-table@2.1.1: patches/micromark-extension-gfm-table@2.1.1.patch
   "@ff-labs/fff-node@0.11.0": patches/@ff-labs__fff-node@0.11.0.patch
   node-pty@1.2.0-beta.15: patches/node-pty@1.2.0-beta.15.patch
-  # A home-screen shortcut that cold-starts the app reaches JavaScript under the scene lifecycle (apps/mobile).
-  expo-quick-actions@6.0.2: patches/expo-quick-actions@6.0.2.patch

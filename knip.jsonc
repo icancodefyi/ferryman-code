@@ -34,12 +34,6 @@
       // the runtime's playwright-core, as scripts/first-run-e2e.mjs does.
       "ignoreDependencies": ["@electron/fuses", "@sentry/cli", "playwright-core"]
     },
-    "apps/mobile": {
-      // Expo's entries (package.json main, and the web one). Knip's expo plugin also infers expo-updates and
-      // expo-system-ui from app.json, which the prototype does not install yet.
-      "entry": ["index.ts!", "index.web.ts!"],
-      "ignoreDependencies": ["expo-updates", "expo-system-ui"]
-    },
     "apps/web": {
       // Pages Vite serves by path: public/capture.html loads capture.js, and the FileView browser check runs from
       // its own .html.

@@ -80,7 +80,7 @@
       "rules": { "eslint/no-unsafe-optional-chaining": "off" }
     },
     {
-      "files": ["apps/web/src/**/*.{ts,tsx}", "apps/mobile/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
+      "files": ["apps/web/src/**/*.{ts,tsx}", "packages/ui/src/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.test.{ts,tsx}"],
       "rules": { "ferryman/no-hookless-use-function": "error" }
     }
