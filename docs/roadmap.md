@@ -29,7 +29,14 @@ Done when: a new agent continues a chat without re-reading the repo, and the ben
 - [ ] 8. First-run setup: detect each agent, show whether it is signed in, say what to do if not.
 - [ ] 9. Limits for every agent, with a clear "unknown" for OpenCode and Antigravity.
 - [ ] 10. Reliability: no lost chats if the app closes mid-turn; a check that the agents' own files are never modified.
-- [ ] 11. Ferryman cleanup: delete unused Chief, call and cloud code and cloud settings pages; fix Settings > Usage.
+- [~] 11. Remove the old Caveman code (started 6 December 2026). Done: the mobile app (f4e88e6, 327 files, 78,898 lines). Left, in this order, each one commit with the app kept working:
+  1. Chiefs, the voice call and dictation: about 30 protocol methods and notifications, the chief/ folder (50 files, 13 import points in the runtime, dead screens in apps/web), workspace fields such as `soul` and `home`.
+  2. The router and proxy (router/, 19 files, about 30 import points, including the Claude and Codex adapters and the egress code) and the downloaded proxy, MCP and engine binaries.
+  3. The Caveman engine: packages/provider-ferryman (65 files), its `@caveman-ai/*` packages, the `ferryman` engine id and its labels, accounts and keys screens.
+  4. The cloud code: cloudLink/ (232 files). Its `tools.ts` (MCP tools such as thread_read, 38 importers) and `identity.ts` (37 importers) are used by the core and must move into Ferryman's own code first; the rest (sync, accounts, plans, devices, credits, mail) goes.
+  5. Plan, billing, offers and gifts screens and the installer links on Caveman's server; the plugin catalog entries that are Caveman's own.
+  6. Stored names: the `caveman_*` SQL tables and the `caveman:` id prefix, migrated deliberately with a data backup.
+  Protected until their code is gone: `@caveman-ai/*` and `caveman.so`. The original authors' credits stay for good. The wallpapers stay.
 - [ ] 12. Privacy: confirm telemetry and cloud calls are off.
 
 Done when: a fresh install on a clean machine works with no manual steps.
