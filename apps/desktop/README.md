@@ -25,7 +25,7 @@ node apps/desktop/scripts/first-run-e2e.mjs --packaged          # a first run fr
                                                 # from the first paint, sign-in, an older Claude Code listed and
                                                 # updated, a Chief turn (--app <executable>, --out <dir>; a real
                                                 # Cloud with FERRYMAN_E2E_CLOUD_URL, _EMAIL, _PASSWORD)
-pnpm --filter @ferryman/desktop icon         # resources/icon.{svg,png,icns,ico}: the pixel flame, from scripts/make-icon.py
+pnpm --filter @ferryman/desktop icon         # resources/icon.{png,icns,ico} and the web icons: The Doorway, from scripts/make-icon.py
 ```
 
 ## Runtime contract (what the desktop expects from `packages/runtime`)

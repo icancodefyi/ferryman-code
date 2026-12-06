@@ -1,11 +1,11 @@
 {
-  "name": "Ferryman",
+  "name": "Ferryman Code",
   "short_name": "Ferryman",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#19191b",
-  "theme_color": "#19191b",
+  "background_color": "#050807",
+  "theme_color": "#050807",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

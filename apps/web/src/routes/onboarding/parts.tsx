@@ -1,6 +1,6 @@
 // The first run's building blocks: the window (title band with the step bars, a centred column that scrolls, a
 // footer), a step's head (a figure, a title, one grey line), cards and rows in the kit's menu-row hierarchy, and
-// the pixel flame (the app icon's FLAME). docs/ "The window".
+// Caveman's pixel flame (its engine's mark). docs/ "The window".
 
 import { Button } from "@ferryman/ui/components/button";
 import { PixelAppear, StateMark } from "@ferryman/ui/icons/PixelIcon";
@@ -190,7 +190,7 @@ export function Working({ text }: { text: string }) {
 
 // ------------------------------------------------------------------ the flame
 
-/** The app icon's flame (apps/desktop/scripts/make-icon.py FLAME): 8x8 cells. */
+/** Caveman's flame, the mark of its engine and sign-in (both go with the Caveman removal): 8x8 cells. */
 const FLAME = ["00011000", "00111100", "00111100", "01100110", "01100110", "11000011", "01100110", "00111100"];
 const TIP = "hsl(var(--id-tunic))";
 const EMBER = "#f36716"; // the brand ember (Ferryman Cloud pixel.tsx), the flame's body
