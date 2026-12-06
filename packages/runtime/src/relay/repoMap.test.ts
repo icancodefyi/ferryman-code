@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { buildRepoMap, cachedRepoMap, renderMap, repoMapFor, resolveImport } from "./repoMap.ts";
+import { buildRepoMap, cachedRepoMap, configureRepoMaps, MAP_OFF_FILE, renderMap, repoMapForHandoff, repoMapFor, resolveImport } from "./repoMap.ts";
 
 let dir: string;
 let cache: string;
@@ -108,4 +108,31 @@ test("a short time budget gives a partial map that is not kept", async () => {
   project();
   const map = await buildRepoMap(dir, { timeoutMs: -1 });
   expect(map).toBeUndefined();
+});
+
+test("a handoff carries the map only for a big enough project, and an OFF file in the cache folder turns it off", async () => {
+  git("init", "-q");
+  for (let i = 0; i < 70; i++) put(`src/m${i}.ts`, `export function f${i}() {}\n`);
+  commit();
+  configureRepoMaps(cache);
+  try {
+    expect(await repoMapForHandoff(dir, 20_000)).toContain("Repository map");
+    writeFileSync(join(cache, MAP_OFF_FILE), "");
+    expect(await repoMapForHandoff(dir, 20_000)).toBe("");
+    rmSync(join(cache, MAP_OFF_FILE));
+    expect(await repoMapForHandoff(dir, 20_000)).toContain("Repository map");
+    expect(await repoMapForHandoff(null)).toBe("");
+  } finally {
+    configureRepoMaps(undefined);
+  }
+});
+
+test("a small project is not worth a map", async () => {
+  project();
+  configureRepoMaps(cache);
+  try {
+    expect(await repoMapForHandoff(dir, 20_000)).toBe("");
+  } finally {
+    configureRepoMaps(undefined);
+  }
 });

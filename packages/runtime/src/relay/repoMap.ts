@@ -205,12 +205,18 @@ export const configureRepoMaps = (dir: string | undefined) => {
 };
 
 /**
+ * A file named OFF in the cache folder turns the map off for handoffs, so one running app can be measured with the map and
+ * without it (scripts/evals/benchmark.mts), alternating run by run. Remove the file to turn it back on.
+ */
+export const MAP_OFF_FILE = "OFF";
+
+/**
  * The map text a handoff carries for the project at `root`: the cached one, else one built within HANDOFF_WAIT_MS, else
  * nothing (and the build finishes for the next handoff). Nothing for a small project, a folder that is not a git
  * repository, or when no cache folder is set. Never throws.
  */
 export async function repoMapForHandoff(root: string | null | undefined, waitMs: number = HANDOFF_WAIT_MS): Promise<string> {
-  if (root == null || cacheDirectory === undefined) return "";
+  if (root == null || cacheDirectory === undefined || existsSync(join(cacheDirectory, MAP_OFF_FILE))) return "";
   try {
     const kept = await cachedRepoMap(root, cacheDirectory);
     const map =
