@@ -48,6 +48,31 @@ Build time: 3.4 s for the Relay repo (2,571 source files, 39 listed, about 1,520
 files, 100 listed, about 1,535 tokens). Delivery: a scratch chat switched from Claude Haiku to OpenCode iceman quoted the
 map's heading and first two files exactly, with no tool calls, 6.9 s. Whether the map saves tokens is not measured yet.
 
+### Benchmark pilot: does the project map help? (scripts/evals/benchmark.mts, 6 December 2026, docs/evals/pilot-2026-12-06.json)
+
+24 runs: six "which file defines X?" tasks on the UPSC site (405 source files; each name has one definition, checked with
+git grep; three files are in the map's list, three are not), each with the map and without it, two repeats, conditions
+alternating. Each run is a scratch chat: Claude Haiku answers a greeting, then OpenCode iceman is asked. Medians:
+
+| | Correct | Input tokens (all requests) | Tool calls | Seconds |
+|---|---|---|---|---|
+| With the map | 12 of 12 | 49,932 | 2 | 8.0 |
+| Without | 12 of 12 | 46,688 | 3 | 8.8 |
+| Map, file in its list | 6 of 6 | 49,932 | 1 | 8.4 |
+| No map, same tasks | 6 of 6 | 46,630 | 3 | 8.6 |
+| Map, file not in its list | 6 of 6 | 49,909 | 2 | 7.7 |
+| No map, same tasks | 6 of 6 | 46,694 | 2 | 9.2 |
+
+Means: tool calls 1.67 with the map against 2.42 without; seconds 8.3 against 9.1; input tokens 47,768 against 45,929.
+
+Reading: the map did not change correctness (every run was right) and trimmed tool calls and time a little, but it did
+not save tokens: it added about 3,200 input tokens, because the map rides on every request of the turn (about 1,600
+tokens a request, two requests). Finding a named symbol in a 400-file project is too easy to show a saving: the agent
+searches once, in parallel. The pilot's runs are few (two per cell) and one model pair, so it shows direction only. What it
+rules out is the claim that the map saves tokens on lookups like these. What is still open is bigger projects and tasks
+that need several files read, where the map might save whole steps. One run in the map condition (LeadPack) answered
+with no tool call at all, in 5.1 s and about half the tokens, so the best case is real.
+
 ### Context across a switch
 
 - Fact outside the handoff window: found, at the cost of a lookup (about 20 s extra, OpenCode).

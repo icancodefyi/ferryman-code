@@ -1,0 +1,529 @@
+{
+  "name": "pilot-2026-12-06",
+  "at": "2026-12-06T08:33:45.120Z",
+  "stopped": null,
+  "models": {
+    "first": "claude-haiku-5-5",
+    "second": "opencode/iceman-free"
+  },
+  "tasks": [
+    {
+      "name": "LeadPack",
+      "path": "app/_home/LeadPack.tsx",
+      "inMap": true
+    },
+    {
+      "name": "AdminSidebar",
+      "path": "app/admin/(protected)/admin-sidebar.tsx",
+      "inMap": true
+    },
+    {
+      "name": "TrafficPage",
+      "path": "app/admin/(protected)/tracking/page.tsx",
+      "inMap": true
+    },
+    {
+      "name": "StoreShelf",
+      "path": "app/_home/StoreShelf.tsx",
+      "inMap": false
+    },
+    {
+      "name": "Pillars",
+      "path": "app/_home/Pillars.tsx",
+      "inMap": false
+    },
+    {
+      "name": "AdminLoginPage",
+      "path": "app/admin/(auth)/login/page.tsx",
+      "inMap": false
+    }
+  ],
+  "summary": {
+    "map": {
+      "runs": 12,
+      "correct": 12,
+      "medianInputTokens": 49932,
+      "medianOutputTokens": 151,
+      "medianToolCalls": 2,
+      "medianSeconds": 8
+    },
+    "noMap": {
+      "runs": 12,
+      "correct": 12,
+      "medianInputTokens": 46688,
+      "medianOutputTokens": 200,
+      "medianToolCalls": 3,
+      "medianSeconds": 8.8
+    },
+    "mapInList": {
+      "map": {
+        "runs": 6,
+        "correct": 6,
+        "medianInputTokens": 49932,
+        "medianOutputTokens": 195,
+        "medianToolCalls": 1,
+        "medianSeconds": 8.4
+      },
+      "noMap": {
+        "runs": 6,
+        "correct": 6,
+        "medianInputTokens": 46630,
+        "medianOutputTokens": 200,
+        "medianToolCalls": 3,
+        "medianSeconds": 8.6
+      }
+    },
+    "mapNotInList": {
+      "map": {
+        "runs": 6,
+        "correct": 6,
+        "medianInputTokens": 49909,
+        "medianOutputTokens": 136,
+        "medianToolCalls": 2,
+        "medianSeconds": 7.7
+      },
+      "noMap": {
+        "runs": 6,
+        "correct": 6,
+        "medianInputTokens": 46694,
+        "medianOutputTokens": 168,
+        "medianToolCalls": 2,
+        "medianSeconds": 9.2
+      }
+    }
+  },
+  "runs": [
+    {
+      "task": "LeadPack",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/LeadPack.tsx",
+      "inputTokens": 24941,
+      "outputTokens": 200,
+      "cachedTokens": 12800,
+      "toolCalls": 1,
+      "tools": [
+        "search"
+      ],
+      "seconds": 8.5
+    },
+    {
+      "task": "LeadPack",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/LeadPack.tsx",
+      "inputTokens": 26438,
+      "outputTokens": 279,
+      "cachedTokens": 23552,
+      "toolCalls": 1,
+      "tools": [
+        "command"
+      ],
+      "seconds": 10.7
+    },
+    {
+      "task": "AdminSidebar",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/admin-sidebar.tsx",
+      "inputTokens": 26470,
+      "outputTokens": 195,
+      "cachedTokens": 23552,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "search"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "task": "AdminSidebar",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/admin-sidebar.tsx",
+      "inputTokens": 25126,
+      "outputTokens": 209,
+      "cachedTokens": 21504,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "task": "TrafficPage",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/tracking/page.tsx",
+      "inputTokens": 4243,
+      "outputTokens": 165,
+      "cachedTokens": 42496,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "search",
+        "search"
+      ],
+      "seconds": 8.4
+    },
+    {
+      "task": "TrafficPage",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/tracking/page.tsx",
+      "inputTokens": 26359,
+      "outputTokens": 162,
+      "cachedTokens": 23552,
+      "toolCalls": 2,
+      "tools": [
+        "command",
+        "command"
+      ],
+      "seconds": 8
+    },
+    {
+      "task": "StoreShelf",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/StoreShelf.tsx",
+      "inputTokens": 26357,
+      "outputTokens": 136,
+      "cachedTokens": 23552,
+      "toolCalls": 1,
+      "tools": [
+        "command"
+      ],
+      "seconds": 8
+    },
+    {
+      "task": "StoreShelf",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/StoreShelf.tsx",
+      "inputTokens": 4270,
+      "outputTokens": 168,
+      "cachedTokens": 42496,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 9
+    },
+    {
+      "task": "Pillars",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/Pillars.tsx",
+      "inputTokens": 25190,
+      "outputTokens": 200,
+      "cachedTokens": 21504,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "task": "Pillars",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/Pillars.tsx",
+      "inputTokens": 6133,
+      "outputTokens": 172,
+      "cachedTokens": 44032,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "task": "AdminLoginPage",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(auth)/login/page.tsx",
+      "inputTokens": 6012,
+      "outputTokens": 146,
+      "cachedTokens": 44032,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "task": "AdminLoginPage",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(auth)/login/page.tsx",
+      "inputTokens": 4620,
+      "outputTokens": 152,
+      "cachedTokens": 41984,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "command"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "task": "LeadPack",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/LeadPack.tsx",
+      "inputTokens": 3184,
+      "outputTokens": 105,
+      "cachedTokens": 20480,
+      "toolCalls": 0,
+      "tools": [],
+      "seconds": 5.1
+    },
+    {
+      "task": "LeadPack",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/LeadPack.tsx",
+      "inputTokens": 4205,
+      "outputTokens": 206,
+      "cachedTokens": 42496,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "task": "AdminSidebar",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/admin-sidebar.tsx",
+      "inputTokens": 4595,
+      "outputTokens": 170,
+      "cachedTokens": 41984,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "search"
+      ],
+      "seconds": 8.6
+    },
+    {
+      "task": "AdminSidebar",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/admin-sidebar.tsx",
+      "inputTokens": 5900,
+      "outputTokens": 199,
+      "cachedTokens": 44032,
+      "toolCalls": 1,
+      "tools": [
+        "command"
+      ],
+      "seconds": 8.4
+    },
+    {
+      "task": "TrafficPage",
+      "inMap": true,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/tracking/page.tsx",
+      "inputTokens": 5927,
+      "outputTokens": 208,
+      "cachedTokens": 44032,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "search"
+      ],
+      "seconds": 9.6
+    },
+    {
+      "task": "TrafficPage",
+      "inMap": true,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(protected)/tracking/page.tsx",
+      "inputTokens": 25184,
+      "outputTokens": 217,
+      "cachedTokens": 21504,
+      "toolCalls": 3,
+      "tools": [
+        "command",
+        "command",
+        "search"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "task": "StoreShelf",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/StoreShelf.tsx",
+      "inputTokens": 4346,
+      "outputTokens": 275,
+      "cachedTokens": 42496,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 11.2
+    },
+    {
+      "task": "StoreShelf",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/StoreShelf.tsx",
+      "inputTokens": 5815,
+      "outputTokens": 101,
+      "cachedTokens": 44032,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "search"
+      ],
+      "seconds": 8.4
+    },
+    {
+      "task": "Pillars",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/Pillars.tsx",
+      "inputTokens": 5935,
+      "outputTokens": 151,
+      "cachedTokens": 44032,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "search"
+      ],
+      "seconds": 10.6
+    },
+    {
+      "task": "Pillars",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/_home/Pillars.tsx",
+      "inputTokens": 4724,
+      "outputTokens": 296,
+      "cachedTokens": 41984,
+      "toolCalls": 2,
+      "tools": [
+        "search",
+        "command"
+      ],
+      "seconds": 11.3
+    },
+    {
+      "task": "AdminLoginPage",
+      "inMap": false,
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(auth)/login/page.tsx",
+      "inputTokens": 3957,
+      "outputTokens": 94,
+      "cachedTokens": 42496,
+      "toolCalls": 1,
+      "tools": [
+        "command"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "task": "AdminLoginPage",
+      "inMap": false,
+      "condition": "map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "app/admin/(auth)/login/page.tsx",
+      "inputTokens": 5776,
+      "outputTokens": 107,
+      "cachedTokens": 44032,
+      "toolCalls": 1,
+      "tools": [
+        "command"
+      ],
+      "seconds": 6.8
+    }
+  ]
+}
