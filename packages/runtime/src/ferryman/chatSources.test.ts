@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable } from "./chatSources.ts";
 
 test("every agent Ferryman can read is listed once, in the page's order", () => {
-  expect(CHAT_SOURCES).toEqual(["claudeAgent", "codex", "opencode", "antigravity"]);
+  expect(CHAT_SOURCES).toEqual(["claudeAgent", "codex", "opencode", "antigravity", "cline"]);
 });
 
 test("sessions are newest first, then by id, so a page never reorders between reads", () => {

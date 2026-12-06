@@ -6,6 +6,9 @@
 // Not every ACP agent replays history: Antigravity's `agy` does not (see agySessions.ts), Cline's `cline --acp` does. An
 // agent that does not advertise `loadSession`, or replays nothing, gives an empty transcript rather than an error.
 import { spawn } from "node:child_process";
+import { dirname } from "node:path";
+
+import { agentEnvironment } from "./acpAgents.ts";
 
 export interface AcpReplayMessage {
   readonly role: "user" | "assistant";
@@ -45,7 +48,11 @@ export function loadAcpSession(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<ReadonlyArray<AcpReplayMessage>> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, [...args], { cwd, env, stdio: ["pipe", "pipe", "pipe"] });
+    // The host's variables as a CLI run by hand sees them, never the runtime's own (its tokens); a script an npm install made
+    // needs the `node` that sits in its own folder.
+    const clean = agentEnvironment(env);
+    if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(":");
+    const child = spawn(command, [...args], { cwd, env: clean, stdio: ["pipe", "pipe", "pipe"] });
     const pending = new Map<number, (msg: Record<string, unknown>) => void>();
     const notes: unknown[] = [];
     let nextId = 1;

@@ -13,6 +13,7 @@ A person using Ferryman Code has chats in several places that do not know about 
 | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` | Codex sessions | Codex |
 | OpenCode's store, read through `opencode session list` and `export` | OpenCode sessions | OpenCode |
 | Antigravity sessions, listed by `agy acp` (`session/list`, all folders, filtered by Ferryman Code) | Verified Dec 2026: listing works; `session/load` replays no history, so imports carry an empty transcript and continue in agy | Antigravity |
+| `~/.cline/data/sessions/<id>/<id>.json` (listed), replayed by `cline --acp` (`session/load`) | Verified Dec 2026: `cline --acp` has no `session/list`, but `session/load` replays a saved session, so Cline's own folder lists them and ACP reads them. Any agent that replays through ACP can be read the same way (`docs/adding-agents.md`) | Cline |
 | `<state dir>/chat-decisions/<thread>.json` | Decisions recorded on a chat | Ferryman Code |
 
 Today an import copies a session once. After that the two copies drift: a turn taken in the Claude CLI never reaches Ferryman Code,
@@ -51,7 +52,7 @@ interface ChatSourceAdapter {
 
 `SourceMessage` is `{ role, text, at }`. Sources do not give stable message ids across all agents, and a chat Ferryman Code
 continues natively in the agent's own session writes its own turns into the agent's file too, so ids would add those turns
-twice. Newness is decided against the chat's journal instead (`relay/chatIngest.ts`): the source's messages are matched to
+twice. Newness is decided against the chat's journal instead (`ferryman/chatIngest.ts`): the source's messages are matched to
 the journal's by role and whitespace-normalised text, counting repeats, and only unmatched messages after the last matched
 one are new. A source that shares no message with a non-empty chat has diverged and adds nothing.
 
@@ -97,11 +98,12 @@ and less accurate. The data stays in docs/evals/.
 ## 8. Build order
 
 1. **Adapter interface and a canonical link list**, with the Claude, Codex and OpenCode readers moved behind it. No behaviour change; tests pin the current import results.
-2. **Ingestion by comparison with the journal.** Done: `relay/chatIngest.ts`, tested for idempotency, native echoes, repeats and gaps.
+2. **Ingestion by comparison with the journal.** Done: `ferryman/chatIngest.ts`, tested for idempotency, native echoes, repeats and gaps.
 3. **Sync of linked chats** on open and focus. Tested with a source file that grows between reads.
 4. **One list in the sidebar** with not-imported sessions inline.
-5. **Antigravity adapter.** Done: `relay/agySessions.ts` lists sessions read-only through `agy acp`.
-6. **Decisions**, keyed by the chat's thread id. Done. (The repo map was built, measured and removed.)
+5. **Antigravity adapter.** Done: `ferryman/agySessions.ts` lists sessions read-only through `agy acp`.
+6. **Cline adapter, and a generic ACP reader.** Done: `ferryman/acpSessions.ts` replays any ACP agent's saved session (`initialize`, `session/load`, no prompt); `ferryman/clineSessions.ts` lists Cline's. Tested against the installed Cline. Switching a chat that started on a generic ACP agent to Claude carried its context (checked Dec 2026).
+7. **Decisions**, keyed by the chat's thread id. Done. (The repo map was built, measured and removed.)
 
 Each step is built, tested and checked on its own before the next starts.
 

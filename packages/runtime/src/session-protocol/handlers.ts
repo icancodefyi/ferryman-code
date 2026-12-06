@@ -125,6 +125,8 @@ import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCodeSessions.ts";
 import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
+import { loadAcpSession } from "../ferryman/acpSessions.ts";
+import { listClineSessions } from "../ferryman/clineSessions.ts";
 import { newMessages } from "../ferryman/chatIngest.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../ferryman/chatDecisions.ts";
 import { configureImportedHistory, type PriorMessage } from "../ferryman/importedHistory.ts";
@@ -13240,6 +13242,8 @@ export const makeHandlers = Effect.gen(function* () {
     codex: ProviderDriverKind.make("codex"),
     opencode: ProviderDriverKind.make("opencode"),
     antigravity: ProviderDriverKind.make("antigravity"),
+    // Cline runs through the generic ACP driver (agent.add), so its sessions are the ACP driver's.
+    cline: ProviderDriverKind.make("acpRegistry"),
   };
 
   /** A session to bring in, as each source names it (the scanner's thread, an OpenCode or Antigravity summary). */
@@ -13605,12 +13609,55 @@ export const makeHandlers = Effect.gen(function* () {
       }),
   };
 
-  /** The four adapters for one request (one scanner pass shared by Claude Code and Codex). */
+  /**
+   * Cline's adapter. `cline --acp` cannot list its sessions (it has no `session/list`), so they come from its own folder
+   * (clineSessions.ts); it can replay one (`session/load`), which is how a session is read (acpSessions.ts). Only a Cline
+   * that was added (Find agents, Add by command) is asked to replay: it runs from the command it was added with.
+   */
+  const clineAdapter = {
+    source: "cline" as const,
+    list: (root: string) =>
+      Effect.sync((): SourceListing => {
+        if (cloud) return unavailable("A Cloud computer has none of your own Cline sessions.");
+        const here = listClineSessions().filter((session) => session.cwd === root);
+        return {
+          available: true,
+          sessions: here.slice(0, CHAT_IMPORT_MAX).map((session) => {
+            const at = session.updatedAt ?? now();
+            return { id: session.id, title: session.title, createdAt: at, updatedAt: at };
+          }),
+        };
+      }),
+    load: (root: string, sessionId: string) =>
+      Effect.gen(function* () {
+        const summary = listClineSessions().find((session) => session.id === sessionId && session.cwd === root);
+        if (summary === undefined) return yield* fail("not_found", `No Cline session ${sessionId} in this project's folder`);
+        const command = yield* accounts.acpCommandOf("cline");
+        if (command === undefined) return yield* fail("unsupported", "Cline isn't added here. Use Find agents in Settings > Models & keys first.");
+        const messages = yield* Effect.tryPromise(() => loadAcpSession(command.command, command.args, summary.cwd, sessionId)).pipe(
+          Effect.mapError((error) => new ProtocolError({ reason: "internal", message: `Cline's session could not be read: ${error instanceof Error ? error.message : String(error)}` })),
+        );
+        const at = summary.updatedAt ?? now();
+        return {
+          engine: "acp:cline" as EngineId,
+          driver: CHAT_IMPORT_DRIVER.cline,
+          nativeId: sessionId,
+          title: summary.title,
+          createdAt: at,
+          updatedAt: at,
+          messages: messages.map((message) => ({ role: message.role, text: message.text, at })),
+          accountInstanceId: ProviderInstanceId.make(instanceForEngine("acp:cline")),
+        } satisfies ChatToImport;
+      }),
+  };
+
+  /** The five adapters for one request (one scanner pass shared by Claude Code and Codex). */
   const chatAdapters = (ctx: ScanContext) => ({
     claudeAgent: nativeAdapter("claudeAgent", ctx),
     codex: nativeAdapter("codex", ctx),
     opencode: openCodeAdapter,
     antigravity: antigravityAdapter,
+    cline: clineAdapter,
   });
 
   /**
@@ -13675,7 +13722,7 @@ export const makeHandlers = Effect.gen(function* () {
   const chatToImport = (from: ChatImportSourceId, sessionId: string, root: string) => chatAdapters({})[from].load(root, sessionId);
 
   /** Which agent adapter a chat's engine reads through. */
-  const SOURCE_OF_ENGINE: Record<string, ChatImportSourceId> = { "claude-agent": "claudeAgent", codex: "codex", opencode: "opencode", antigravity: "antigravity" };
+  const SOURCE_OF_ENGINE: Record<string, ChatImportSourceId> = { "claude-agent": "claudeAgent", codex: "codex", opencode: "opencode", antigravity: "antigravity", "acp:cline": "cline" };
 
   /** The agent's own session id a chat continues: its provider thread's native id (every agent, imported or started here). */
   const nativeSessionOf = (threadId: string) =>
@@ -15279,6 +15326,8 @@ export const makeHandlers = Effect.gen(function* () {
         return { engines };
       }),
     "engine.scan": (_p, ctx) => ownersLogins(ctx, accounts.scan),
+    "agent.add": (p, ctx) => ownersLogins(ctx, accounts.agentAdd(p)),
+    "agent.remove": (p, ctx) => ownersLogins(ctx, accounts.agentRemove(p)),
     "engine.account.add": (p, ctx) => ownersLogins(ctx, accounts.add(p)),
     "engine.account.remove": (p, ctx) => ownersLogins(ctx, accounts.remove(p)),
     "engine.account.activate": (p, ctx) => ownersLogins(ctx, accounts.activate(p)),

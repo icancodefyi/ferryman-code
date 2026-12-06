@@ -52,6 +52,15 @@ export const AcpRegistrySettings = makeProviderSettingsSchema(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
+    /**
+     * A local agent the person installed and signed in to themselves (Cline, say): it runs in their own home folder,
+     * with the host's environment minus the runtime's own variables, like a CLI run by hand, so it finds its own
+     * login. Off for registry agents, which are downloaded code and get a home of their own (agentEnvironment.ts).
+     */
+    ownLogin: Schema.Boolean.pipe(
+      Schema.withDecodingDefault(Effect.succeed(false)),
+      Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
+    ),
     authMethodId: TrimmedString.pipe(
       Schema.withDecodingDefault(Effect.succeed("")),
       Schema.annotateKey({

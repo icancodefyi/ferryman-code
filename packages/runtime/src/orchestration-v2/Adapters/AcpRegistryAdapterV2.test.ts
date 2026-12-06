@@ -149,6 +149,7 @@ describe("AcpRegistryAdapterV2", () => {
       enabled: true,
       agentId: "",
       commandPath: "",
+      ownLogin: false,
       authMethodId: "",
       distribution: "auto",
       customModels: [],

@@ -30,6 +30,7 @@ const SOURCE: Readonly<Record<ChatImportSourceId, { readonly label: string; read
   codex: { label: "Codex", note: "Chats from its own session files." },
   opencode: { label: "OpenCode", note: "Chats that ran in this folder, listed by OpenCode." },
   antigravity: { label: "Antigravity", note: "Chats that ran in this folder, listed by Antigravity." },
+  cline: { label: "Cline", note: "Chats that ran in this folder, read from Cline's own history." },
 };
 
 /** A folder on this computer the page can import from: a project already, or one with agent chats. */

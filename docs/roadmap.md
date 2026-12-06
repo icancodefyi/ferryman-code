@@ -26,7 +26,7 @@ Done when: a new agent continues a chat without re-reading the repo, and the ben
 
 ## Phase 3: Make it solid
 
-- [ ] 8. First-run setup: detect each agent, show whether it is signed in, say what to do if not.
+- [~] 8. First-run setup: detect each agent, show whether it is signed in, say what to do if not. Started 7 December 2026: one "Find agents" button (Settings > Models & keys) and the first run's own scan now find the agents with a driver and any that speak ACP (Cline, Gemini CLI, Goose and more, `docs/adding-agents.md`), with "Add by command" for the rest and the agent's own sign-in line when it is signed out. Cline is found, added, imported and switched from, tested in the real app. Left: the same flow for the agents with a driver that are not signed in (their own rows), and the page copy.
 - [ ] 9. Limits for every agent, with a clear "unknown" for OpenCode and Antigravity.
 - [ ] 10. Reliability: no lost chats if the app closes mid-turn; a check that the agents' own files are never modified.
 - [~] 11. Remove the old Caveman code (started 6 December 2026). Done: the mobile app (f4e88e6, 327 files, 78,898 lines). Left, in this order, each one commit with the app kept working:

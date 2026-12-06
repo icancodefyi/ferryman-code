@@ -1,6 +1,6 @@
 import type { EngineDescriptor } from "@ferryman/session-protocol";
 import { describe, expect, test } from "vitest";
-import { holdPlaces, localAgents, modelsLine, placesOf } from "./local-agents.ts";
+import { holdPlaces, localAgents, modelsLine, placesOf, scanSummary, type ScanEntry } from "./local-agents.ts";
 
 const engine = (id: string, state: EngineDescriptor["auth"]["state"], accounts = 0) =>
   ({
@@ -122,5 +122,34 @@ describe("the Models row", () => {
       "Opus 5.5 and 1 more in the picker",
     );
     expect(modelsLine([model("Opus 4", true)])).toBe("1 in the picker");
+  });
+});
+
+describe("what a scan says it found", () => {
+  const entries = [
+    { engine: "claude-agent", found: "ready" },
+    { engine: "codex", found: "ready" },
+    { engine: "cursor", found: "not_found" },
+    { engine: "acp:cline", found: "signed_out", label: "Cline", message: "Run `cline auth` in a terminal and sign in there." },
+    { engine: "acp:goose", found: "ready", label: "Goose" },
+    { engine: "acp:gemini", found: "not_found", label: "Gemini CLI" },
+    { engine: "acp:kimi", found: "not_found", label: "Kimi CLI" },
+  ] as ReadonlyArray<ScanEntry>;
+  const labelOf = (id: string) => ({ "claude-agent": "Claude Agent", codex: "Codex", cursor: "Cursor" })[id] ?? id;
+
+  test("names the agents in use, the ones that need a sign-in with their own line, and the ACP agents it did not find", () => {
+    expect(scanSummary(entries, labelOf)).toEqual({
+      ready: ["Claude Agent", "Codex", "Goose"],
+      signIn: [{ label: "Cline", message: "Run `cline auth` in a terminal and sign in there." }],
+      lookedFor: ["Gemini CLI", "Kimi CLI"],
+    });
+  });
+
+  test("does not list Cursor and the other agents with a driver of their own as 'looked for'; they have their own rows", () => {
+    expect(scanSummary([{ engine: "cursor", found: "not_found" }] as ReadonlyArray<ScanEntry>, labelOf).lookedFor).toEqual([]);
+  });
+
+  test("says nothing for an empty scan", () => {
+    expect(scanSummary([], labelOf)).toEqual({ ready: [], signIn: [], lookedFor: [] });
   });
 });

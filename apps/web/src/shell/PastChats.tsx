@@ -10,7 +10,7 @@ import { relativeTime } from "../components/Transcript.tsx";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../state/runtime.tsx";
 import { notImported, type Past } from "./past-chats-model.ts";
 
-const LABEL: Readonly<Record<ChatImportSourceId, string>> = { claudeAgent: "Claude Code", codex: "Codex", opencode: "OpenCode", antigravity: "Antigravity" };
+const LABEL: Readonly<Record<ChatImportSourceId, string>> = { claudeAgent: "Claude Code", codex: "Codex", opencode: "OpenCode", antigravity: "Antigravity", cline: "Cline" };
 /** How many past chats are listed inline; the rest are one click away on the import page. */
 const SHOWN = 4;
 const KEEP_MS = 120_000;

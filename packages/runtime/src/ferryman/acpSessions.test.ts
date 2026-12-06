@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -101,4 +101,52 @@ describe.skipIf(!haveCline)("loadAcpSession against the installed Cline", () => 
     expect(messages.length).toBeGreaterThan(0);
     expect(messages[0]).toEqual({ role: "user", text: "yoo wassup" });
   }, 60_000);
+});
+
+// A stand-in for an ACP agent that supports `session/load`: it replays a short chat, and its second reply says whether
+// it can see a variable only the runtime has.
+const REPLAYING_AGENT = `#!${process.execPath}
+let buf = "";
+const out = (o) => process.stdout.write(JSON.stringify(o) + "\\n");
+const chunk = (sessionUpdate, text) => out({ jsonrpc: "2.0", method: "session/update", params: { sessionId: "s1", update: { sessionUpdate, content: { type: "text", text } } } });
+process.stdin.on("data", (d) => {
+  buf += d;
+  const lines = buf.split("\\n");
+  buf = lines.pop();
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const msg = JSON.parse(line);
+    if (msg.method === "initialize") out({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: 1, agentInfo: { name: "replayer" }, agentCapabilities: { loadSession: process.env.NO_LOAD ? false : true } } });
+    if (msg.method === "session/load") {
+      chunk("user_message_chunk", "fix the ");
+      chunk("user_message_chunk", "login bug");
+      chunk("agent_message_chunk", "Done. token seen: " + (process.env.FERRYMAN_CODE_AUTH_TOKEN ?? "none") + ", cwd " + process.cwd());
+      out({ jsonrpc: "2.0", id: msg.id, result: {} });
+    }
+  }
+});
+`;
+describe("loadAcpSession with an agent that replays", () => {
+  const dir = mkdtempSync(join(tmpdir(), "acp-replay-"));
+  const agent = join(dir, "replayer");
+  writeFileSync(agent, REPLAYING_AGENT);
+  chmodSync(agent, 0o755);
+
+  it("folds the replay into the chat, runs the agent in the session's folder, and hides the runtime's own variables from it", async () => {
+    const env = { ...process.env, FERRYMAN_CODE_AUTH_TOKEN: "runtime-secret" };
+    const messages = await loadAcpSession(agent, [], dir, "s1", env);
+    expect(messages).toEqual([
+      { role: "user", text: "fix the login bug" },
+      { role: "assistant", text: expect.stringMatching(/^Done\. token seen: none, cwd /) },
+    ]);
+    expect(messages[1]!.text).not.toContain("runtime-secret");
+  });
+
+  it("gives an empty transcript, not an error, for an agent that cannot replay a session", async () => {
+    expect(await loadAcpSession(agent, [], dir, "s1", { ...process.env, NO_LOAD: "1" })).toEqual([]);
+  });
+
+  it("says so when the command cannot start", async () => {
+    await expect(loadAcpSession(join(dir, "missing"), [], dir, "s1")).rejects.toThrow(/could not start/);
+  });
 });

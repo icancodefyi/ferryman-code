@@ -1311,6 +1311,16 @@ function selectAutoApprovedPermissionOption(
 }
 
 /**
+ * A turn the agent ended normally without sending anything. Some agents (Cline, with an expired login) report their
+ * own failure only in their own log and answer the prompt with an empty success, so the page would show a blank turn.
+ */
+const acpEmptyTurnNotice = {
+  title: "The agent finished without a reply",
+  description:
+    "If it should have answered, check that it is still signed in: sign in again with the agent's own command line, then send the message again.",
+} as const;
+
+/**
  * What the person is told when the agent ends its work early. ACP asks that a
  * refusal be shown: the agent drops the prompt and its reply from its context.
  */
@@ -1504,6 +1514,8 @@ interface ActiveAcpTurn {
   promptSettled: boolean;
   promptSettledStatus: "completed" | "interrupted" | "failed" | "cancelled" | null;
   workAccepted: boolean;
+  /** The agent sent some output (text, a thought, a tool call or a plan) in this turn. A turn that ends with none is said so. */
+  producedOutput: boolean;
   /**
    * Completed the moment `runtime.prompt` resolves on the wire, before the
    * completion callback requests `runtimeCallbackPermit`. Failure does not
@@ -5583,6 +5595,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
             }
             return;
           }
+          if (acpRootSessionUpdateIngestsOutput(notification)) context.producedOutput = true;
           // Only fresh model output proves a retry recovered; progress on
           // tools and plans that started earlier can arrive mid-retry.
           if (
@@ -8314,6 +8327,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
               promptSettled: false,
               promptSettledStatus: null,
               workAccepted: false,
+              producedOutput: false,
               promptWireSettled,
               promptUsage: undefined,
               backgroundFinalizeGeneration: 0,
@@ -8520,7 +8534,8 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                         : "completed";
                     const notice =
                       status === "completed" && !context.interrupted
-                        ? acpStopReasonNotice(result.stopReason)
+                        ? (acpStopReasonNotice(result.stopReason) ??
+                          (result.stopReason === "end_turn" && !context.producedOutput ? acpEmptyTurnNotice : undefined))
                         : undefined;
                     if (notice !== undefined) yield* emitNotice(context, notice);
                     if (flavor.deferFinalizeForBackgroundWork === true && !context.interrupted) {

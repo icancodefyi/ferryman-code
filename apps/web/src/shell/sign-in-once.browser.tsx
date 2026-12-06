@@ -140,7 +140,7 @@ const CASES: Record<string, Case> = {
       "Use everywhere",
       "More agents",
       "New chats start on",
-      "Add local subscriptions",
+      "Find agents",
     ],
     never: [...NEVER, "Everywhere ·"],
   },
@@ -329,7 +329,7 @@ const CASES: Record<string, Case> = {
     says: ["Everywhere", "Not signed in · connect from the desktop app", "Models"],
     never: [
       ...NEVER,
-      "Add local subscriptions",
+      "Find agents",
       "More agents",
       "Set up",
       "Sign in",
@@ -353,7 +353,7 @@ const CASES: Record<string, Case> = {
       "Run claude setup-token on any computer and paste the token here.",
       "Connect",
     ],
-    never: [...NEVER, "Add local subscriptions", "Switch account", "Add login", "Set up"],
+    never: [...NEVER, "Find agents", "Switch account", "Add login", "Set up"],
   },
   // This device holds no Cloud session: the page shows the state and offers nothing it would be refused.
   "cloud-read-only": {

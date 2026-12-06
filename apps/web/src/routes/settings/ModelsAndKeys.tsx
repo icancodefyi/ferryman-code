@@ -19,7 +19,8 @@ import { agentsFromCloud, agentStatus, type AgentAction } from "./connections-mo
 import { WebSearchKeys } from "./WebSearchKeys.tsx";
 import { FlatList, FlatRow, SettingRow, State, useSaveSettings } from "./rows.tsx";
 import { andList } from "../onboarding/model.ts";
-import { holdPlaces, localAgents, modelsLine, placesOf, type AgentPlaces } from "./local-agents.ts";
+import { holdPlaces, localAgents, modelsLine, placesOf, scanSummary, type AgentPlaces, type ScanEntry } from "./local-agents.ts";
+import { AddByCommand } from "./AddByCommand.tsx";
 
 /**
  * Settings > Models & keys: one row per agent, after native integrations list. A row says one thing, in one colour
@@ -115,6 +116,7 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
   const { client } = useRuntimeClient();
   const refresh = useRuntimeSelector((v) => v.refresh);
   const [found, setFound] = useState<ReadonlyMap<string, Found> | null>(null);
+  const [entries, setEntries] = useState<ReadonlyArray<ScanEntry> | null>(null);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [more, setMore] = useState(false);
@@ -126,6 +128,7 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
     try {
       const res = await client.call("engine.scan", { request_id: requestId() });
       setFound(new Map(res.engines.map((e) => [e.engine, e.found])));
+      setEntries(res.engines);
       await refresh();
       // The person asked for this sort: what it found moves up.
       setPlaces(null);
@@ -142,8 +145,7 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
   // React's adjust-while-rendering: the first layout (and the one after a scan) becomes the held one.
   if (places === null) setPlaces(placesOf(sorted));
   const label = (ids: ReadonlyArray<string>) => andList(ids.map((id) => engines.find((e) => e.id === id)?.label ?? id));
-  const ready = found ? [...found].filter(([, f]) => f === "ready").map(([id]) => id) : [];
-  const signIn = found ? [...found].filter(([, f]) => f === "signed_out").map(([id]) => id) : [];
+  const summary = entries === null ? null : scanSummary(entries, (id) => engines.find((e) => e.id === id)?.label ?? id);
   // A Cloud computer keeps nothing of its person's: nothing to find on it, and no agent is set up there.
   const outside = credentialsOutside(engines);
   return (
@@ -176,19 +178,34 @@ function Agents({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
         <DefaultEngine engines={engines} />
       </FlatList>
       {outside ? null : (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Button size="sm" variant="secondary" disabled={!client || scanning} onClick={() => void scan()}>
-            {scanning ? `Looking on ${thisComputer}…` : "Add local subscriptions"}
-          </Button>
-          {error || found !== null ? (
-            <p role="status" className={cn("min-w-0 text-[12.5px]", error ? "text-destructive" : "text-muted-foreground")}>
-              {error ?? (ready.length === 0 && signIn.length === 0 ? `Nothing signed in on ${thisComputer} yet.` : [ready.length > 0 ? `In use: ${label(ready)}.` : null, signIn.length > 0 ? `Sign in to use ${label(signIn)}.` : null].filter(Boolean).join(" "))}
-            </p>
-          ) : null}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <Button size="sm" variant="secondary" disabled={!client || scanning} onClick={() => void scan()}>
+              {scanning ? `Looking on ${thisComputer}…` : "Find agents"}
+            </Button>
+            {error || summary !== null ? (
+              <p role="status" className={cn("min-w-0 text-[12.5px]", error ? "text-destructive" : "text-muted-foreground")}>
+                {error ?? scanLine(summary!, thisComputer)}
+              </p>
+            ) : (
+              <p className="min-w-0 text-[12.5px] text-muted-foreground">Looks on {thisComputer} for the agents you already use and turns them on.</p>
+            )}
+          </div>
+          <AddByCommand />
         </div>
       )}
     </div>
   );
+}
+
+/** What Find agents says it found: in use, needing a sign-in (with the agent's own line), and what it looked for in vain. */
+export function scanLine(summary: ReturnType<typeof scanSummary>, computer: string): string {
+  const parts: string[] = [];
+  if (summary.ready.length > 0) parts.push(`In use: ${andList([...summary.ready])}.`);
+  for (const s of summary.signIn) parts.push(s.message ? `Sign in to use ${s.label}: ${s.message}` : `Sign in to use ${s.label}.`);
+  if (summary.ready.length === 0 && summary.signIn.length === 0) parts.push(`Nothing signed in on ${computer} yet.`);
+  if (summary.lookedFor.length > 0) parts.push(`Also looked for ${andList([...summary.lookedFor])}: not installed.`);
+  return parts.join(" ");
 }
 
 const OPENER = "rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -272,6 +289,8 @@ export function AgentRow({ engine: e, children }: { engine: EngineDescriptor; ch
               {e.upgrade ? <p className="py-2.5 text-[12.5px] text-warning">{e.upgrade.hint}</p> : null}
               <EngineAccounts engine={e} rows />
               <EngineFacts engine={e} />
+              {/* An agent added by command or found by Find agents is Ferryman's to remove; the agents with a driver of their own are not. */}
+              {e.id.startsWith("acp:") && client ? <RemoveAgentRow engine={e} /> : null}
               {/* A computer's setting: not on a page with no computer behind it. */}
               {e.id === "claude-agent" && client ? <ClaudeIdleCompactionRow /> : null}
             </>
@@ -314,6 +333,40 @@ function ClaudeIdleCompactionRow() {
           ))}
         </SelectContent>
       </Select>
+    </SettingRow>
+  );
+}
+
+/** Removes an ACP agent (agent.remove): Ferryman stops using it, and what the agent keeps of its own is not touched. */
+function RemoveAgentRow({ engine }: { engine: EngineDescriptor }) {
+  const { client } = useRuntimeClient();
+  const refresh = useRuntimeSelector((v) => v.refresh);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const remove = async () => {
+    if (!client) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await client.call("agent.remove", { request_id: requestId(), engine: engine.id });
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+  return (
+    <SettingRow label="Remove this agent" description="Ferryman stops using it. Its own login and chats stay as they are.">
+      <div className="flex items-center gap-3">
+        {error ? (
+          <span role="alert" className="text-[12.5px] text-destructive">
+            {error}
+          </span>
+        ) : null}
+        <Button size="sm" variant="secondary" disabled={!client || busy} onClick={() => void remove()}>
+          {busy ? "Removing…" : "Remove"}
+        </Button>
+      </div>
     </SettingRow>
   );
 }

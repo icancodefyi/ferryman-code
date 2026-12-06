@@ -5,8 +5,8 @@
 import type * as Effect from "effect/Effect";
 
 /** The agents whose chats Ferryman can read. Matches ChatImportSourceId in the session protocol. */
-export type ChatSourceId = "claudeAgent" | "codex" | "opencode" | "antigravity";
-export const CHAT_SOURCES: ReadonlyArray<ChatSourceId> = ["claudeAgent", "codex", "opencode", "antigravity"];
+export type ChatSourceId = "claudeAgent" | "codex" | "opencode" | "antigravity" | "cline";
+export const CHAT_SOURCES: ReadonlyArray<ChatSourceId> = ["claudeAgent", "codex", "opencode", "antigravity", "cline"];
 
 /** One session an agent has in a folder, as the agent names it. */
 export interface SourceSession {

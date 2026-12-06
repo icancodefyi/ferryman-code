@@ -1,4 +1,4 @@
-import type { EngineDescriptor } from "@ferryman/session-protocol";
+import type { EngineDescriptor, Result } from "@ferryman/session-protocol";
 import { engineReady } from "../../state/engines.ts";
 
 /** What engine.scan found for one engine; absent before a scan ran. */
@@ -71,4 +71,28 @@ export function modelsLine(models: EngineDescriptor["models"]): string {
   return shown.length > 0
     ? `${shown.join(", ")} and ${more} more in the picker`
     : `${more} in the picker`;
+}
+
+/** One engine.scan answer: what it found for one engine, with an ACP agent's label and, signed out, its own sign-in line. */
+export type ScanEntry = Result<"engine.scan">["engines"][number];
+
+/**
+ * What a scan found, in the words the page says: the agents now in use, the ones that need a sign-in (with the agent's own
+ * line for it when it gave one), and the agents it looked for and did not find (the ACP ones, which it names itself).
+ * `labelOf` names an engine the scan did not (Claude Agent, Codex and the other agents of their own).
+ */
+export function scanSummary(
+  entries: ReadonlyArray<ScanEntry>,
+  labelOf: (engine: string) => string,
+): {
+  readonly ready: ReadonlyArray<string>;
+  readonly signIn: ReadonlyArray<{ readonly label: string; readonly message?: string }>;
+  readonly lookedFor: ReadonlyArray<string>;
+} {
+  const name = (e: ScanEntry) => e.label ?? labelOf(e.engine);
+  return {
+    ready: entries.filter((e) => e.found === "ready").map(name),
+    signIn: entries.filter((e) => e.found === "signed_out").map((e) => ({ label: name(e), ...(e.message ? { message: e.message } : {}) })),
+    lookedFor: entries.filter((e) => e.found === "not_found" && e.label !== undefined).map((e) => e.label!),
+  };
 }

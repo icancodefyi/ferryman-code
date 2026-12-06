@@ -856,20 +856,26 @@ describe("AcpAdapterV2", () => {
     max_turn_requests: ["The agent stopped at its limit of requests for one turn"],
   } as const;
   it.effect.each(
-    (["prompt result", "idle state"] as const).flatMap((settledBy) =>
-      (Object.keys(stopReasonNotices) as Array<keyof typeof stopReasonNotices>).map(
-        (stopReason) => ({ settledBy, stopReason }),
+    [
+      ...(["prompt result", "idle state"] as const).flatMap((settledBy) =>
+        (Object.keys(stopReasonNotices) as Array<keyof typeof stopReasonNotices>).map(
+          (stopReason) => ({ settledBy, stopReason, silent: false }),
+        ),
       ),
-    ),
-  )("tells the person when a turn ends with $stopReason (settled by its $settledBy)", ({
+      // An agent that ends normally and sent nothing (Cline with an expired login) is said so, not shown as a blank turn.
+      { settledBy: "prompt result" as const, stopReason: "end_turn" as const, silent: true },
+    ],
+  )("tells the person when a turn ends with $stopReason (settled by its $settledBy, silent: $silent)", ({
     settledBy,
     stopReason,
+    silent,
   }) =>
     Effect.gen(function* () {
       type RuntimeService = AcpSessionRuntime.AcpSessionRuntime["Service"];
       const path = yield* Path.Path;
       let handler: Parameters<RuntimeService["handleSessionUpdate"]>[0] | undefined;
-      const instanceId = ProviderInstanceId.make(`acp-stop-reason-${stopReason}`);
+      const tag = silent ? `${stopReason}-silent` : stopReason;
+      const instanceId = ProviderInstanceId.make(`acp-stop-reason-${tag}`);
       const adapter = yield* makeAcpAdapterV2({
         instanceId,
         selfInvocation: yield* resolveSelfInvocation(),
@@ -902,10 +908,12 @@ describe("AcpAdapterV2", () => {
                       content: { type: "text", text: "the accepted prompt" },
                     });
                   }
-                  yield* update({
-                    sessionUpdate: "agent_message_chunk",
-                    content: { type: "text", text: "Here is the first half of the answ" },
-                  });
+                  if (!silent) {
+                    yield* update({
+                      sessionUpdate: "agent_message_chunk",
+                      content: { type: "text", text: "Here is the first half of the answ" },
+                    });
+                  }
                   if (settledBy === "idle state") {
                     yield* update({ sessionUpdate: "state_update", state: "idle", stopReason });
                   }
@@ -915,7 +923,7 @@ describe("AcpAdapterV2", () => {
           }),
         },
       });
-      const threadId = ThreadId.make(`thread-acp-stop-reason-${stopReason}`);
+      const threadId = ThreadId.make(`thread-acp-stop-reason-${tag}`);
       const modelSelection = { instanceId, model: "default" } as const;
       const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
         runtimeMode: "full-access",
@@ -924,7 +932,7 @@ describe("AcpAdapterV2", () => {
       });
       const runtime = yield* adapter.openSession({
         threadId,
-        providerSessionId: ProviderSessionId.make(`session-acp-stop-reason-${stopReason}`),
+        providerSessionId: ProviderSessionId.make(`session-acp-stop-reason-${tag}`),
         modelSelection,
         runtimePolicy,
       });
@@ -959,7 +967,15 @@ describe("AcpAdapterV2", () => {
               : [],
           ),
         },
-        { status: "completed", failure: null, notices: [...stopReasonNotices[stopReason]] },
+        {
+          status: "completed",
+          failure: null,
+          notices: silent
+            ? [
+                "The agent finished without a reply\n\nIf it should have answered, check that it is still signed in: sign in again with the agent's own command line, then send the message again.",
+              ]
+            : [...stopReasonNotices[stopReason]],
+        },
       );
     }).pipe(Effect.provide(layerTest), Effect.scoped),
   );

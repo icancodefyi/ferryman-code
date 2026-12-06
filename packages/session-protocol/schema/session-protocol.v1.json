@@ -5502,6 +5502,12 @@
                     "signed_out",
                     "not_found"
                   ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -5514,6 +5520,82 @@
         },
         "required": [
           "engines"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "agent.add": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "command"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "$ref": "#/$defs/EngineId"
+          },
+          "label": {
+            "type": "string"
+          },
+          "found": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "signed_out"
+            ]
+          }
+        },
+        "required": [
+          "engine",
+          "label",
+          "found"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "agent.remove": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "engine": {
+            "$ref": "#/$defs/EngineId"
+          }
+        },
+        "required": [
+          "request_id",
+          "engine"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
         ],
         "additionalProperties": true
       }
@@ -18155,7 +18237,8 @@
         "claudeAgent",
         "codex",
         "opencode",
-        "antigravity"
+        "antigravity",
+        "cline"
       ]
     },
     "ChatSearchHit": {

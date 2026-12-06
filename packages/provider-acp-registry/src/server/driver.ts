@@ -365,8 +365,10 @@ export function buildCheckedAcpRegistrySnapshot(
     status: probeFailed ? "warning" : readiness.status,
     auth: input.probe
       ? {
-          // Discovery sessions and an empty auth-method list do not prove sign-in.
-          status: "unknown",
+          // Discovery sessions and an empty auth-method list do not prove sign-in for a downloaded registry agent. A
+          // local agent the person signed in to themselves (ownLogin) is the person's own CLI: when it opens a session
+          // it is ready, as Claude Code or Codex is, and a turn that fails on sign-in says so (probeError above).
+          status: input.settings.source === "local" && input.settings.ownLogin ? "authenticated" : "unknown",
           canLogout: input.probe.probe.sessionManagement.canLogout,
         }
       : input.probeError?.reason === "authentication_failed"
@@ -428,6 +430,16 @@ export const checkAcpRegistryProviderStatus = Effect.fn("AcpRegistryDriver.check
         environment: input.environment,
       }),
     );
+    if (Result.isFailure(probed)) {
+      // Said in the log, not only in the card: "needs sign-in" can hide any startup failure, and whoever adds an agent
+      // needs the agent's own words to fix it.
+      const cause = probed.failure.cause as { readonly message?: unknown; readonly detail?: unknown } | undefined;
+      yield* Effect.logWarning("ACP agent probe failed", {
+        instance: input.instanceId,
+        reason: probed.failure.reason,
+        cause: String(cause?.detail ?? cause?.message ?? probed.failure.message).slice(0, 600),
+      });
+    }
     return Result.isFailure(probed)
       ? buildCheckedAcpRegistrySnapshot({
           ...input,
@@ -521,7 +533,7 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
         continuationKey: continuationIdentity.continuationKey,
       };
       const effectiveConfig = { ...config, enabled } satisfies AcpRegistrySettings;
-      const processEnvironment = yield* acpAgentEnvironment(instanceId, environment).pipe(
+      const processEnvironment = yield* acpAgentEnvironment(instanceId, environment, config.source === "local" && config.ownLogin, config.commandPath).pipe(
         Effect.mapError(
           (cause) =>
             new ProviderDriverError({

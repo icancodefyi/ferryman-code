@@ -7,6 +7,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
+import type { AcpRegistryConfigurationProbeResult } from "./probe.ts";
 import {
   acpRegistrySnapshotReadiness,
   applyAcpRegistryAvailableCommands,
@@ -126,6 +127,35 @@ describe("acpRegistrySnapshotReadiness", () => {
         [],
       ).auth.status,
     ).toBe("unknown");
+  });
+
+  it("counts a local agent the person signed in to themselves as signed in once it opens a session, and nothing else", () => {
+    const probe: AcpRegistryConfigurationProbeResult = {
+      probe: {
+        instanceId: identity.instanceId,
+        ready: true,
+        icon: null,
+        authMethods: [{ id: "cline", name: "Sign in with Cline", description: null, type: "agent" }],
+        models: [],
+        currentModelId: null,
+        configOptions: [],
+        sessionManagement: noSessionManagement,
+      },
+      slashCommands: [],
+      skills: [],
+    };
+    const statusOf = (settings: Record<string, unknown>) =>
+      buildCheckedAcpRegistrySnapshot({
+        ...identity,
+        settings: decodeSettings(settings),
+        checkedAt: "2026-08-13T10:00:00.000Z",
+        inspection: { status: "ready", agentId: "cline", version: null, distribution: "local" },
+        probe,
+      }).auth.status;
+    expect(statusOf({ source: "local", commandPath: "cline", commandArgs: ["--acp"], ownLogin: true })).toBe("authenticated");
+    // A local command that was not said to be the person's own, and a downloaded registry agent, keep the strict rule.
+    expect(statusOf({ source: "local", commandPath: "cline", commandArgs: ["--acp"] })).toBe("unknown");
+    expect(statusOf({ agentId: "test-agent", ownLogin: true })).toBe("unknown");
   });
 
   it("overlays live configuration without dropping probe-owned session capabilities", () => {

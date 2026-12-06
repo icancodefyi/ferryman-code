@@ -88,7 +88,7 @@ const NEVER = [
   "this Mac",
   "Not signed in to Ferryman",
   "Sign in to Ferryman",
-  "Add local subscriptions",
+  "Find agents",
   "New chats start on",
   "Loading…",
   "cc-7f3a9e",

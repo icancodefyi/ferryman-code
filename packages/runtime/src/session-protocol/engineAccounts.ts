@@ -70,6 +70,7 @@ import { ANTHROPIC_VIA_PROXY } from "../secrets/EgressScrub.ts";
 import { SecretResolver } from "../secrets/SecretResolver.ts";
 import { assignAccountTags, defaultAccountTag, HARNESS_ACCOUNT_INFIX, HARNESSES, harnessEngineOf, harnessProvider, harnessProxies } from "./harnesses.ts";
 import { SessionStore } from "./store.ts";
+import { agentIdFor, findExecutable, findKnownAcpAgents, KNOWN_ACP_AGENTS, probeAcp, splitCommandLine } from "../ferryman/acpAgents.ts";
 import { EngineCloudKeys } from "../cloudLink/engineKeys.ts";
 import { followedLogins, STAND_IN_MARK, type FollowedEngine } from "../cloudLink/engineLogins.ts";
 import { onYourMac, OUTSIDE_ORDER, OUTSIDE_REMOVE, outsideMessage, ruleOf } from "../cloudLink/credentialRule.ts";
@@ -1099,12 +1100,137 @@ export const makeEngineAccounts = Effect.gen(function* () {
     return (yield* known).some((p) => p.driver === "codex" && p.installed) ? ("signed_out" as const) : ("not_found" as const);
   });
 
+  // ------------------------------------------------------------- ACP agents (docs/adding-agents.md)
+
+  /**
+   * Turns on an ACP agent that is a command on this computer: the registry driver's "local command" source, run on the
+   * person's own login (`ownLogin`), so it finds the sign-in it keeps in their home folder.
+   */
+  const acpUpsert = (id: string, label: string, executable: string, args: ReadonlyArray<string>) =>
+    Effect.gen(function* () {
+      if (Option.isNone(serverSettings)) return yield* fail("engine_unavailable", "This runtime has no provider settings.");
+      yield* serverSettings.value
+        .updateProviderInstance({
+          operation: "upsert",
+          instanceId: ProviderInstanceId.make(id),
+          instance: {
+            driver: "acpRegistry" as never,
+            displayName: label,
+            enabled: true,
+            config: { source: "local", commandPath: executable, commandArgs: [...args], ownLogin: true, enabled: true },
+          },
+        })
+        .pipe(Effect.mapError(() => new ProtocolError({ reason: "internal", message: `Could not add ${label}.` })));
+    });
+
+  /** Whether an ACP agent just turned on is ready: waits for the registry to pick it up and probe it. */
+  const acpReady = (id: string) =>
+    Effect.gen(function* () {
+      const instanceId = ProviderInstanceId.make(id);
+      yield* harnessProbe(instanceId);
+      // The registry checks readiness first and probes the agent in the background: while it is installed and its sign-in
+      // is still unknown the probe has not finished, and an agent that is fine would read as signed out. An agent that
+      // opens a session on its own login turns `authenticated` (settings.ts ownLogin); one that cannot, `unauthenticated`.
+      yield* known.pipe(
+        Effect.flatMap((list) => {
+          const now = list.find((p) => p.instanceId === instanceId);
+          return now?.installed === true && now.auth.status === "unknown" ? Effect.fail("pending") : Effect.void;
+        }),
+        Effect.retry({ schedule: Schedule.spaced("200 millis"), times: 150 }),
+        Effect.ignore,
+      );
+      const probed = (yield* known).find((p) => p.instanceId === instanceId);
+      return probed?.installed === true && signedIn(probed);
+    });
+
+  /** An ACP agent's instance: only an `acpRegistry` one added from a local command counts as ours to remove. */
+  const acpInstance = (id: string) =>
+    instanceConfig(id).pipe(Effect.map((entry) => ((entry?.driver as string | undefined) === "acpRegistry" ? entry : undefined)));
+
+  /**
+   * engine.scan's second half: each agent of the list that is on this computer and answers ACP is turned on (kept when it
+   * is ready or says it needs a sign-in), and every one of the list is reported with its label.
+   */
+  const scanAcp = Effect.gen(function* () {
+    const found = yield* Effect.promise(() => findKnownAcpAgents(process.env));
+    return yield* Effect.forEach(
+      KNOWN_ACP_AGENTS,
+      (agent) =>
+        Effect.gen(function* () {
+          const engine = `acp:${agent.id}` as const;
+          const hit = found.find((f) => f.agent.id === agent.id);
+          if (hit === undefined) return { engine, label: agent.label, found: "not_found" as const };
+          if ((yield* acpInstance(agent.id))?.enabled !== true) {
+            yield* lock.withPermits(1)(acpUpsert(agent.id, agent.label, hit.executable, hit.args));
+          }
+          const ready = yield* acpReady(agent.id);
+          return ready
+            ? { engine, label: agent.label, found: "ready" as const }
+            : { engine, label: agent.label, found: "signed_out" as const, message: agent.signIn };
+        }),
+      { concurrency: 3 },
+    );
+  });
+
+  /** agent.add: any ACP agent, from the command that starts it. Asked first, so a command that is not an agent adds nothing. */
+  const acpAdd = (p: Params<"agent.add">) =>
+    Effect.gen(function* () {
+      if (Option.isNone(serverSettings)) return yield* fail("engine_unavailable", "This runtime has no provider settings.");
+      const parsed = splitCommandLine(p.command);
+      if (parsed === undefined) return yield* fail("invalid_params", "Type the command that starts the agent, for example: my-agent --acp");
+      const executable = findExecutable(parsed.command, process.env);
+      if (executable === undefined) return yield* fail("not_found", `${parsed.command} is not on this computer. Install it, or give its full path.`);
+      const probe = yield* Effect.promise(() => probeAcp(executable, parsed.args, process.env));
+      if (!probe.ok) {
+        return yield* fail("invalid_params", `${probe.reason} Check that \`${p.command.trim()}\` starts an Agent Client Protocol (ACP) agent.`);
+      }
+      // The same command added twice is the same agent: say so, add nothing.
+      const settings = yield* serverSettings.value.getSettings.pipe(Effect.orElseSucceed(() => undefined));
+      const same = Object.entries(settings?.providerInstances ?? {}).find(([, entry]) => {
+        const cfg = entry.config as { source?: unknown; commandPath?: unknown; commandArgs?: unknown } | undefined;
+        return (entry.driver as string) === "acpRegistry" && entry.enabled !== false && cfg?.source === "local" && cfg.commandPath === executable && JSON.stringify(cfg.commandArgs ?? []) === JSON.stringify(parsed.args);
+      });
+      if (same !== undefined) {
+        const ready = yield* acpReady(same[0]);
+        return { engine: `acp:${same[0]}` as const, label: same[1].displayName ?? probe.name, found: ready ? ("ready" as const) : ("signed_out" as const) };
+      }
+      // A name of its own: not an engine Ferryman Code runs through a driver, and not an agent already added.
+      const base = agentIdFor(parsed.command);
+      let id = base;
+      for (let n = 2; HARNESSES.has(id) || ["claude-agent", "claudeagent", "codex", "ferryman", "claude"].includes(id) || (yield* instanceConfig(id)) !== undefined; n++) id = `${base}-${n}`;
+      const label = p.label?.trim() || probe.name.replace(/^./, (c) => c.toUpperCase());
+      yield* lock.withPermits(1)(acpUpsert(id, label, executable, parsed.args));
+      const ready = yield* acpReady(id);
+      return { engine: `acp:${id}` as const, label, found: ready ? ("ready" as const) : ("signed_out" as const) };
+    });
+
+  /** agent.remove: turns an ACP agent off and forgets it. What the agent itself keeps (its login, its chats) is not touched. */
+  const acpRemove = (p: Params<"agent.remove">) =>
+    Effect.gen(function* () {
+      if (Option.isNone(serverSettings)) return yield* fail("engine_unavailable", "This runtime has no provider settings.");
+      if (!p.engine.startsWith("acp:")) return yield* fail("invalid_params", "Only an ACP agent is removed here.");
+      const id = p.engine.slice(4);
+      if ((yield* acpInstance(id)) === undefined) return { removed: false };
+      yield* lock.withPermits(1)(
+        serverSettings.value
+          .updateProviderInstance({ operation: "remove", instanceId: ProviderInstanceId.make(id) })
+          .pipe(Effect.mapError(() => new ProtocolError({ reason: "internal", message: "Could not remove the agent." }))),
+      );
+      yield* known.pipe(
+        Effect.flatMap((list) => (list.some((x) => x.instanceId === id && x.enabled) ? Effect.fail("pending") : Effect.void)),
+        Effect.retry({ schedule: Schedule.spaced("100 millis"), times: 100 }),
+        Effect.ignore,
+      );
+      return { removed: true };
+    });
+
   const scan = Effect.gen(function* () {
-    const [, codex, harnesses] = yield* Effect.all(
+    const [, codex, harnesses, acpAgents] = yield* Effect.all(
       [
         refreshFresh(CLAUDE).pipe(Effect.timeout("30 seconds"), Effect.ignore),
         scanCodex,
         Effect.forEach([...HARNESSES.keys()], (engine) => scanHarness(engine).pipe(Effect.map((found) => ({ engine, found }))), { concurrency: "unbounded" }),
+        scanAcp,
       ],
       { concurrency: "unbounded" },
     );
@@ -1114,7 +1240,8 @@ export const makeEngineAccounts = Effect.gen(function* () {
         { engine: "claude-agent", found: claude === undefined || !claude.installed ? "not_found" : signedIn(claude) ? "ready" : "signed_out" },
         { engine: "codex", found: codex },
         ...harnesses,
-      ] as Array<{ engine: Params<"engine.account.add">["engine"]; found: "ready" | "signed_out" | "not_found" }>,
+        ...acpAgents,
+      ] as Array<{ engine: Params<"engine.account.add">["engine"]; found: "ready" | "signed_out" | "not_found"; label?: string; message?: string }>,
     };
   });
 
@@ -1516,6 +1643,18 @@ export const makeEngineAccounts = Effect.gen(function* () {
               : fallback;
       }),
     scan,
+    agentAdd: acpAdd,
+    agentRemove: acpRemove,
+    /** The command an ACP agent was added with (its executable and the flags that start ACP mode), or undefined. */
+    acpCommandOf: (id: string) =>
+      acpInstance(id).pipe(
+        Effect.map((entry) => {
+          const cfg = entry?.config as { commandPath?: unknown; commandArgs?: unknown } | undefined;
+          return typeof cfg?.commandPath === "string" && cfg.commandPath !== ""
+            ? { command: cfg.commandPath, args: Array.isArray(cfg.commandArgs) ? (cfg.commandArgs as string[]) : [] }
+            : undefined;
+        }),
+      ),
     add: (p: Params<"engine.account.add">) =>
       p.everywhere === true
         ? connectEverywhere(p)

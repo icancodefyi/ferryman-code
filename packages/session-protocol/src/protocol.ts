@@ -4728,7 +4728,7 @@ export type TurnFact = typeof TurnFact.Type;
 // that offers them reads this (project.chat_import_scan) and brings one in (project.chat_import).
 
 /** Where a chat can come from: the coding agents Ferryman knows how to read. */
-export const ChatImportSourceId = Schema.Literals(["claudeAgent", "codex", "opencode", "antigravity"]).annotate({
+export const ChatImportSourceId = Schema.Literals(["claudeAgent", "codex", "opencode", "antigravity", "cline"]).annotate({
   identifier: "ChatImportSourceId",
 });
 export type ChatImportSourceId = typeof ChatImportSourceId.Type;
@@ -5695,11 +5695,37 @@ export const Methods = {
    * signed in through its own CLI, and says what it found for each: `ready` (on, and in use), `signed_out` (on
    * this computer but signed out: an engine.account.add signs it in) or `not_found`. Claude Agent and Codex are
    * probed afresh. Never reads a credential: each agent's own probe says whether it is signed in.
+   *
+   * It also looks for the agents that speak the Agent Client Protocol (`acp:<id>`, docs/adding-agents.md): each one on
+   * the list it knows that is on this computer and answers ACP is turned on, and every one on the list is reported, so
+   * the page can say what it looked for. `label` names an `acp:` agent; `message` says how to sign it in when it is
+   * `signed_out`, in the agent's own words.
    */
   "engine.scan": m(
     { ...req },
-    S({ engines: Schema.Array(S({ engine: EngineId, found: Schema.Literals(["ready", "signed_out", "not_found"]) })) }),
+    S({
+      engines: Schema.Array(
+        S({
+          engine: EngineId,
+          found: Schema.Literals(["ready", "signed_out", "not_found"]),
+          label: optionalKey(Schema.String),
+          message: optionalKey(Schema.String),
+        }),
+      ),
+    }),
   ),
+  /**
+   * Settings > Models & keys' "Add by command": adds any agent that speaks the Agent Client Protocol from the command
+   * that starts it (`cline --acp`). The command is found on this computer and asked ACP's `initialize` first: one that
+   * does not answer is refused with what it said, and nothing is added. The agent runs on its own login, as it would in
+   * a terminal. It answers the engine to use (`acp:<id>`).
+   */
+  "agent.add": m(
+    { ...req, command: Schema.NonEmptyString, label: optionalKey(Schema.String) },
+    S({ engine: EngineId, label: Schema.String, found: Schema.Literals(["ready", "signed_out"]) }),
+  ),
+  /** Removes an agent added with `agent.add` or found by engine.scan. Its own files, login and chats stay as they are. */
+  "agent.remove": m({ ...req, engine: EngineId }, S({ removed: Schema.Boolean })),
   /** Sets an account's tag (EngineAccount.tag); null goes back to the one made from its label. */
   "engine.account.tag": m({ ...req, engine: EngineId, account_id: Id, tag: Schema.NullOr(AccountTag) }, S({ accounts: Schema.Array(EngineAccount) })),
   /**

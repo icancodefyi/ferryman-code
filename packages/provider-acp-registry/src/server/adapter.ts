@@ -305,7 +305,7 @@ export const AcpRegistryAdapterV2Driver: ProviderAdapterDriver<
       return yield* makeAcpRegistryAdapterV2({
         instanceId: input.instanceId,
         settings: { ...input.config, enabled: input.enabled },
-        environment: yield* acpAgentEnvironment(input.instanceId, input.environment),
+        environment: yield* acpAgentEnvironment(input.instanceId, input.environment, input.config.source === "local" && input.config.ownLogin, input.config.commandPath),
         selfInvocation,
         nativeLogging: (threadId) =>
           makeNativeLogger({

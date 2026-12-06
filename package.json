@@ -19,7 +19,8 @@
     "dev:web": "pnpm --filter @ferryman/web dev",
     "preview:app": "node scripts/preview-app.mjs",
     "profile:startup": "node apps/desktop/scripts/profile-startup.mjs",
-    "app": "bash scripts/install-app.sh"
+    "app": "bash scripts/install-app.sh",
+    "acp:check": "node scripts/acp-check.mts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
