@@ -3746,6 +3746,8 @@ export const ChatMemoryMap = S({
   shown: optionalKey(Count),
   text: optionalKey(Schema.String),
   sent: optionalKey(Schema.Boolean),
+  /** Handoffs leave the map out (the default: a benchmark found it did not help); it is shown for reference. */
+  off: optionalKey(Schema.Boolean),
 });
 export type ChatMemoryMap = typeof ChatMemoryMap.Type;
 /** What a new agent would be told, and which parts made it in. `tokens` is an estimate. */

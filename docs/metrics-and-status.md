@@ -73,6 +73,32 @@ rules out is the claim that the map saves tokens on lookups like these. What is 
 that need several files read, where the map might save whole steps. One run in the map condition (LeadPack) answered
 with no tool call at all, in 5.1 s and about half the tokens, so the best case is real.
 
+### Benchmark 2: the map on a big project (scripts/evals/benchmark.mts, SUITE=relay, 6 December 2026, docs/evals/bench-relay-2026-12-06.json)
+
+The Relay repo (2,577 source files), six questions that describe what code does and ask for its file and function (three
+about code written lately, three about older upstream code; each has one definition, checked with git grep), three
+conditions rotated run by run: no map, a small map (about 600 tokens), the full map (about 1,500). Claude Haiku, then
+OpenCode iceman. The run stopped at 23 of 54 planned runs because OpenCode's free usage limit was reached, so the conditions
+are uneven (8, 7 and 8 runs) and one task has no small-map run.
+
+| | Runs | Correct | Median input tokens | Mean tool calls | Mean seconds |
+|---|---|---|---|---|---|
+| No map | 8 | 8 of 8 | 84,171 | 4.9 | 20.1 |
+| Small map | 7 | 6 of 7 | 93,214 | 5.9 | 29.3 |
+| Full map | 8 | 6 of 8 | 146,731 | 7.8 | 33.9 |
+
+Older code only (3 runs each): median tokens 143,088 with no map, 167,795 small, 242,934 full; mean tool calls 7.0, 9.3, 13.3.
+
+**Conclusion (6 December 2026): the project map does not pay and is off by default.** Across both benchmarks it never saved
+tokens. On the 405-file project it cut tool calls a little (1.67 against 2.42) at about 3,200 more tokens; on the 2,577-file
+project it made agents use more tokens (+75% median with the full map), more tool calls, more time, and answer wrong twice
+where no-map answered right every time. The probable cause is that the map's top 39 files of a large monorepo are mostly
+unrelated to the question, so it steers agents to the wrong files, and its text rides on every request of the turn. The
+evidence is thin (23 runs, one model pair, one repository per size, uneven cells), enough to stop sending it by default but not
+to say a better map could never help. What would change the decision: a ranking that follows the task (files near what the
+person is working on, not the repository's busiest files), measured with at least 5 runs per cell. The map stays built and
+visible in the Memory view, and `MODE` (off, small, full) in the maps folder turns it back on for measuring.
+
 ### Context across a switch
 
 - Fact outside the handoff window: found, at the cost of a lookup (about 20 s extra, OpenCode).
@@ -148,9 +174,9 @@ Counting honestly: 3 of 18 steps done (one of them by decision), 2 part done, 13
 | 3 Prewarm the target session | Decided against: the gain is at most about 1 s (cold 1.9 s against warm 1.0 s to the first word) and it needs new-thread creation before a send |
 | 4 Check on screen | Not started. Restarted and tested through scripts, not yet looked at by eye |
 | 5 Decisions | Done: built, seen in Chromium, checked in the real app (one run) |
-| 6 Repo map | Built, checked in the real app; value still to be measured in step 7 |
+| 6 Repo map | Built, then measured twice and switched off by default (see the two benchmarks); kept in the Memory view for reference |
 | 6b Memory view | Built, tested and seen in Chromium (card and view; 2 Chromium tests, 4 unit tests, 3 relay tests); not yet seen in the running app |
-| 7 Benchmark | Not started. Scripts exist for switching and recall only |
+| 7 Benchmark | Two benchmarks done on small models (24 and 23 runs); concluded: no map by default. The earlier-conversation, decisions and note parts of a handoff are not covered by these runs |
 | 8 First-run setup | Not started |
 | 9 Limits for every agent | Part: Claude is real; Codex untestable here (no subscription); OpenCode only history; Antigravity unreliable |
 | 10 Reliability | Not started |

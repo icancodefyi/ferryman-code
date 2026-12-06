@@ -1,0 +1,674 @@
+{
+  "name": "bench-relay-2026-12-06",
+  "suite": "relay",
+  "at": "2026-12-06T08:56:59.056Z",
+  "stopped": "OpenCode's free usage limit was reached",
+  "models": {
+    "first": "claude-haiku-5-5",
+    "second": "opencode/iceman-free"
+  },
+  "tasks": [
+    {
+      "id": "recentForHandoff",
+      "question": "In this repository: which function picks the latest messages that travel with a handoff note when a chat is long? Answer with the file path and the function name only.",
+      "path": "relayHandoffHeader.ts",
+      "fn": "recentForHandoff",
+      "group": "recent"
+    },
+    {
+      "id": "isLocalCommandEcho",
+      "question": "In this repository: which function recognises the Claude CLI's replayed 'Set model to' echo so it is not counted as background work? Answer with the file path and the function name only.",
+      "path": "claudeLocalCommandEcho.ts",
+      "fn": "isLocalCommandEcho",
+      "group": "recent"
+    },
+    {
+      "id": "continueChoices",
+      "question": "In this repository: which function decides which other agents are offered when a usage limit stops a message? Answer with the file path and the function name only.",
+      "path": "limits-model.ts",
+      "fn": "continueChoices",
+      "group": "recent"
+    },
+    {
+      "id": "parseAgentSessionTranscript",
+      "question": "In this repository: which function turns a Claude Code or Codex session transcript into an importable thread? Answer with the file path and the function name only.",
+      "path": "AgentSessionScanner.ts",
+      "fn": "parseAgentSessionTranscript",
+      "group": "older"
+    },
+    {
+      "id": "selectHistory",
+      "question": "In this repository: which function chooses which of a chat's earlier messages fit a handoff's history budget? Answer with the file path and the function name only.",
+      "path": "handoffBudget.ts",
+      "fn": "selectHistory",
+      "group": "older"
+    },
+    {
+      "id": "decideProviderSessionTransition",
+      "question": "In this repository: which function decides what happens to the provider session (restart, resume or reject) when a chat switches to another provider? Answer with the file path and the function name only.",
+      "path": "ProviderSessionTransitionPolicy.ts",
+      "fn": "decideProviderSessionTransition",
+      "group": "older"
+    }
+  ],
+  "summary": {
+    "all": {
+      "no-map": {
+        "runs": 8,
+        "correct": 8,
+        "medianInputTokens": 81885,
+        "meanInputTokens": 105284,
+        "medianOutputTokens": 515,
+        "meanToolCalls": 4.88,
+        "medianToolCalls": 4,
+        "meanSeconds": 20.14,
+        "medianSeconds": 15.6
+      },
+      "small": {
+        "runs": 7,
+        "correct": 6,
+        "medianInputTokens": 93214,
+        "meanInputTokens": 155796,
+        "medianOutputTokens": 628,
+        "meanToolCalls": 5.86,
+        "medianToolCalls": 4,
+        "meanSeconds": 29.27,
+        "medianSeconds": 22.1
+      },
+      "full": {
+        "runs": 8,
+        "correct": 6,
+        "medianInputTokens": 111752,
+        "meanInputTokens": 202414,
+        "medianOutputTokens": 813,
+        "meanToolCalls": 7.75,
+        "medianToolCalls": 6,
+        "meanSeconds": 33.94,
+        "medianSeconds": 25
+      }
+    },
+    "byGroup": {
+      "recent": {
+        "no-map": {
+          "runs": 5,
+          "correct": 5,
+          "medianInputTokens": 77707,
+          "meanInputTokens": 78091,
+          "medianOutputTokens": 471,
+          "meanToolCalls": 3.6,
+          "medianToolCalls": 4,
+          "meanSeconds": 14.86,
+          "medianSeconds": 14
+        },
+        "small": {
+          "runs": 4,
+          "correct": 3,
+          "medianInputTokens": 80823,
+          "meanInputTokens": 83778,
+          "medianOutputTokens": 534,
+          "meanToolCalls": 3.25,
+          "medianToolCalls": 3,
+          "meanSeconds": 18.15,
+          "medianSeconds": 16.1
+        },
+        "full": {
+          "runs": 5,
+          "correct": 3,
+          "medianInputTokens": 111649,
+          "meanInputTokens": 101098,
+          "medianOutputTokens": 798,
+          "meanToolCalls": 4.4,
+          "medianToolCalls": 5,
+          "meanSeconds": 20.94,
+          "medianSeconds": 22.5
+        }
+      },
+      "older": {
+        "no-map": {
+          "runs": 3,
+          "correct": 3,
+          "medianInputTokens": 143088,
+          "meanInputTokens": 150606,
+          "medianOutputTokens": 725,
+          "meanToolCalls": 7,
+          "medianToolCalls": 8,
+          "meanSeconds": 28.93,
+          "medianSeconds": 25.8
+        },
+        "small": {
+          "runs": 3,
+          "correct": 3,
+          "medianInputTokens": 167795,
+          "meanInputTokens": 251820,
+          "medianOutputTokens": 1158,
+          "meanToolCalls": 9.33,
+          "medianToolCalls": 8,
+          "meanSeconds": 44.1,
+          "medianSeconds": 29.8
+        },
+        "full": {
+          "runs": 3,
+          "correct": 3,
+          "medianInputTokens": 242934,
+          "meanInputTokens": 371274,
+          "medianOutputTokens": 1694,
+          "meanToolCalls": 13.33,
+          "medianToolCalls": 11,
+          "meanSeconds": 55.6,
+          "medianSeconds": 44.7
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "small",
+      "repeat": 1,
+      "correct": false,
+      "status": "completed",
+      "answer": "packages/runtime/src/relay/importedHistory.ts, priorBlock",
+      "inputTokens": 24606,
+      "outputTokens": 683,
+      "cachedTokens": 68608,
+      "toolCalls": 4,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 22.3
+    },
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/relayHandoffHeader.ts — `recentForHandoff`",
+      "inputTokens": 24014,
+      "outputTokens": 1651,
+      "cachedTokens": 157696,
+      "toolCalls": 7,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 38.9
+    },
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/relayHandoffHeader.ts — `recentForHandoff`",
+      "inputTokens": 15438,
+      "outputTokens": 686,
+      "cachedTokens": 58368,
+      "toolCalls": 4,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 19.1
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/Adapters/claudeLocalCommandEcho.ts — `isLocalCommandEcho`",
+      "inputTokens": 18969,
+      "outputTokens": 491,
+      "cachedTokens": 81408,
+      "toolCalls": 4,
+      "tools": [
+        "command",
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 16
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/Adapters/claudeLocalCommandEcho.ts, `isLocalCommandEcho`",
+      "inputTokens": 20922,
+      "outputTokens": 350,
+      "cachedTokens": 65536,
+      "toolCalls": 4,
+      "tools": [
+        "search",
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "small",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/Adapters/claudeLocalCommandEcho.ts — `isLocalCommandEcho`",
+      "inputTokens": 13914,
+      "outputTokens": 408,
+      "cachedTokens": 75264,
+      "toolCalls": 4,
+      "tools": [
+        "search",
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 13.2
+    },
+    {
+      "task": "continueChoices",
+      "group": "recent",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "apps/web/src/state/limits-model.ts — `continueChoices`",
+      "inputTokens": 12253,
+      "outputTokens": 515,
+      "cachedTokens": 69632,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 15.6
+    },
+    {
+      "task": "continueChoices",
+      "group": "recent",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "apps/web/src/state/limits-model.ts — `continueChoices`",
+      "inputTokens": 10273,
+      "outputTokens": 798,
+      "cachedTokens": 101376,
+      "toolCalls": 5,
+      "tools": [
+        "search",
+        "search",
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 25
+    },
+    {
+      "task": "parseAgentSessionTranscript",
+      "group": "older",
+      "condition": "small",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/project/AgentSessionScanner.ts — `parseAgentSessionTranscript`",
+      "inputTokens": 57265,
+      "outputTokens": 2781,
+      "cachedTokens": 396288,
+      "toolCalls": 15,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 80.4
+    },
+    {
+      "task": "parseAgentSessionTranscript",
+      "group": "older",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/project/AgentSessionScanner.ts, `parseAgentSessionTranscript`",
+      "inputTokens": 24989,
+      "outputTokens": 2700,
+      "cachedTokens": 617984,
+      "toolCalls": 19,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 79.8
+    },
+    {
+      "task": "parseAgentSessionTranscript",
+      "group": "older",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/project/AgentSessionScanner.ts — `parseAgentSessionTranscript`",
+      "inputTokens": 18997,
+      "outputTokens": 725,
+      "cachedTokens": 91648,
+      "toolCalls": 5,
+      "tools": [
+        "command",
+        "command",
+        "search",
+        "command",
+        "command"
+      ],
+      "seconds": 23.1
+    },
+    {
+      "task": "selectHistory",
+      "group": "older",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/engine-core/src/server/handoffBudget.ts, selectHistory",
+      "inputTokens": 11851,
+      "outputTokens": 994,
+      "cachedTokens": 216064,
+      "toolCalls": 11,
+      "tools": [
+        "search",
+        "search",
+        "search",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 42.3
+    },
+    {
+      "task": "selectHistory",
+      "group": "older",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/engine-core/src/server/handoffBudget.ts — `selectHistory`",
+      "inputTokens": 5872,
+      "outputTokens": 574,
+      "cachedTokens": 137216,
+      "toolCalls": 8,
+      "tools": [
+        "search",
+        "search",
+        "search",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 25.8
+    },
+    {
+      "task": "selectHistory",
+      "group": "older",
+      "condition": "small",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/engine-core/src/server/handoffBudget.ts — `selectHistory`",
+      "inputTokens": 11635,
+      "outputTokens": 1158,
+      "cachedTokens": 156160,
+      "toolCalls": 8,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 29.8
+    },
+    {
+      "task": "decideProviderSessionTransition",
+      "group": "older",
+      "condition": "no-map",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/ProviderSessionTransitionPolicy.ts decideProviderSessionTransition",
+      "inputTokens": 13764,
+      "outputTokens": 1287,
+      "cachedTokens": 184320,
+      "toolCalls": 8,
+      "tools": [
+        "command",
+        "command",
+        "search",
+        "search",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 37.9
+    },
+    {
+      "task": "decideProviderSessionTransition",
+      "group": "older",
+      "condition": "small",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/ProviderSessionTransitionPolicy.ts — `decideProviderSessionTransition`",
+      "inputTokens": 10719,
+      "outputTokens": 628,
+      "cachedTokens": 123392,
+      "toolCalls": 5,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 22.1
+    },
+    {
+      "task": "decideProviderSessionTransition",
+      "group": "older",
+      "condition": "full",
+      "repeat": 1,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/ProviderSessionTransitionPolicy.ts — `decideProviderSessionTransition`",
+      "inputTokens": 38646,
+      "outputTokens": 1694,
+      "cachedTokens": 204288,
+      "toolCalls": 10,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 44.7
+    },
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "full",
+      "repeat": 2,
+      "correct": false,
+      "status": "completed",
+      "answer": "packages/runtime/src/relay/importedHistory.ts, `priorBlock`",
+      "inputTokens": 11912,
+      "outputTokens": 813,
+      "cachedTokens": 99840,
+      "toolCalls": 6,
+      "tools": [
+        "command",
+        "command",
+        "command",
+        "command",
+        "command",
+        "command"
+      ],
+      "seconds": 22.5
+    },
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/relayHandoffHeader.ts recentForHandoff",
+      "inputTokens": 9099,
+      "outputTokens": 471,
+      "cachedTokens": 68608,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "task": "recentForHandoff",
+      "group": "recent",
+      "condition": "small",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/relayHandoffHeader.ts `recentForHandoff`",
+      "inputTokens": 10167,
+      "outputTokens": 534,
+      "cachedTokens": 70656,
+      "toolCalls": 3,
+      "tools": [
+        "search",
+        "search",
+        "read"
+      ],
+      "seconds": 16.1
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "no-map",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/Adapters/claudeLocalCommandEcho.ts — `isLocalCommandEcho`",
+      "inputTokens": 25541,
+      "outputTokens": 424,
+      "cachedTokens": 45056,
+      "toolCalls": 4,
+      "tools": [
+        "search",
+        "command",
+        "command",
+        "read"
+      ],
+      "seconds": 14
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "small",
+      "repeat": 2,
+      "correct": true,
+      "status": "completed",
+      "answer": "packages/runtime/src/orchestration-v2/Adapters/claudeLocalCommandEcho.ts — `isLocalCommandEcho`",
+      "inputTokens": 5337,
+      "outputTokens": 610,
+      "cachedTokens": 66560,
+      "toolCalls": 2,
+      "tools": [
+        "command",
+        "command"
+      ],
+      "seconds": 21
+    },
+    {
+      "task": "isLocalCommandEcho",
+      "group": "recent",
+      "condition": "full",
+      "repeat": 2,
+      "correct": false,
+      "status": "failed",
+      "answer": "",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cachedTokens": 0,
+      "toolCalls": 0,
+      "tools": [],
+      "seconds": 2.3
+    }
+  ]
+}

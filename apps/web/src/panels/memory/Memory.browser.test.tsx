@@ -79,3 +79,22 @@ test("while the map is being built the view says so, and does not offer to rebui
   await expect.element(page.getByText("Reading the project's files. This takes a few seconds.")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Rebuild the map" })).toBeDisabled();
 });
+
+test("a map that handoffs leave out is shown as off, with the reason, and cannot be rebuilt", async () => {
+  await mountApp("/w/ws-1", fixture(), {}, {
+    setup: (peer) => {
+      peer.on("workspace.memory", () => ({
+        decisions: [],
+        card: null,
+        earlier: { count: 0 },
+        map: { state: "ready" as const, head: "1f3f5448aa", files: 407, shown: 100, text: MAP, sent: false, off: true },
+        preview: { text: "", tokens: 0, included: { note: false, decisions: false, prior: false, map: false } },
+      }));
+    },
+  });
+  await expect.element(page.getByText("Because the guard runs on both routes.")).toBeVisible();
+  openSurface("ws-1", "memory", {});
+  await expect.element(page.getByText(/Not sent\. Relay measured a project map/)).toBeVisible();
+  await expect.element(page.getByText("Off", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Rebuild the map" })).toBeDisabled();
+});

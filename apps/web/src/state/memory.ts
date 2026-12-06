@@ -19,6 +19,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function mapLine(map: ChatMemoryMap): string {
   if (map.state === "building") return "Building…";
   if (map.state === "none") return "None for this folder";
+  if (map.off === true) return "Off";
   if (map.sent === false) return `Not sent: only ${plural(map.files ?? 0, "file")}`;
   return `${map.shown ?? 0} of ${map.files ?? 0} files`;
 }
@@ -32,7 +33,7 @@ export function decisionsLine(decisions: ReadonlyArray<ChatDecision>): string {
 /** The card's one-line summary while it is shut. */
 export function memorySummary(memory: Memory | null): string {
   if (memory === null) return "…";
-  const parts = [memory.decisions.length > 0 ? plural(memory.decisions.length, "decision") : "", memory.earlier.count > 0 ? `${memory.earlier.count} earlier` : "", memory.map.state === "ready" && memory.map.sent !== false ? "map" : ""].filter((part) => part !== "");
+  const parts = [memory.decisions.length > 0 ? plural(memory.decisions.length, "decision") : "", memory.earlier.count > 0 ? `${memory.earlier.count} earlier` : "", memory.map.state === "ready" && memory.map.sent === true ? "map" : ""].filter((part) => part !== "");
   return parts.length === 0 ? "Nothing kept yet" : parts.join(" · ");
 }
 

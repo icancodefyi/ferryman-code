@@ -90,7 +90,7 @@ export default function MemorySurface({ workspaceId }: SurfaceProps<"memory">) {
         hint={
           <span className="flex items-center gap-2">
             <span>{mapLine(memory.map)}</span>
-            <QuietButton type="button" disabled={busy || memory.map.state === "building" || memory.map.state === "none"} onClick={() => void rebuildMap()} aria-label="Rebuild the map">
+            <QuietButton type="button" disabled={busy || memory.map.state === "building" || memory.map.state === "none" || memory.map.off === true} onClick={() => void rebuildMap()} aria-label="Rebuild the map">
               <Icon icon={Refresh01Icon} className="size-3.5" /> Rebuild
             </QuietButton>
           </span>
@@ -99,7 +99,11 @@ export default function MemorySurface({ workspaceId }: SurfaceProps<"memory">) {
         {memory.map.state === "ready" && memory.map.text !== undefined ? (
           <>
             <p className="px-1 text-muted-foreground">
-              {memory.map.sent === false ? "This project is small, so no map is sent: an agent lists it in one command." : "Sent to an agent that has not seen this project, so it need not read the repository to find its way."}
+              {memory.map.off === true
+                ? "Not sent. Relay measured a project map and found it did not save tokens, and on a big project it made agents slower and less accurate, so handoffs leave it out. It is shown here for reference."
+                : memory.map.sent === false
+                  ? "This project is small, so no map is sent: an agent lists it in one command."
+                  : "Sent to an agent that has not seen this project, so it need not read the repository to find its way."}
             </p>
             <Block label={`The map at commit ${memory.map.head?.slice(0, 8) ?? ""}`} text={memory.map.text} />
           </>

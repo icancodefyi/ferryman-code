@@ -205,9 +205,9 @@ export const configureRepoMaps = (dir: string | undefined) => {
 };
 
 /**
- * A file named MODE in the cache folder, holding `off` or `small`, changes what a handoff carries, so one running app can be
- * measured with the full map, a small one and none, alternating run by run (scripts/evals/benchmark.mts). No file, or any
- * other content, is the full map.
+ * A file named MODE in the cache folder, holding `off`, `small` or `full`, sets what a handoff carries. Off is the default: the
+ * benchmark (docs/metrics-and-status.md, December 2026) found that a project map did not save tokens and, on a project of
+ * 2,577 files, made agents slower and less accurate. The switch stays so it can be measured again (scripts/evals/benchmark.mts).
  */
 export const MAP_MODE_FILE = "MODE";
 /** The small map: the heading and the top of the list, about 600 tokens. */
@@ -227,12 +227,15 @@ export function trimMap(text: string, maxChars: number): string {
   return [heading.replace(/\d+ of (\d+) source files/u, `${kept.length} of $1 source files`), ...kept].join("\n");
 }
 
-function mapMode(): "off" | "small" | "full" {
+export type MapMode = "off" | "small" | "full";
+/** What handoffs carry now. No file, an unreadable one, or any other content is off. */
+export function mapMode(): MapMode {
+  if (cacheDirectory === undefined) return "off";
   try {
-    const mode = readFileSync(join(cacheDirectory!, MAP_MODE_FILE), "utf8").trim();
-    return mode === "off" || mode === "small" ? mode : "full";
+    const mode = readFileSync(join(cacheDirectory, MAP_MODE_FILE), "utf8").trim();
+    return mode === "small" || mode === "full" ? mode : "off";
   } catch {
-    return "full";
+    return "off";
   }
 }
 

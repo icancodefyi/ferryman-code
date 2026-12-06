@@ -133,7 +133,7 @@ import { configureImportedHistory, priorBlock, PRIOR_CHARS, type PriorMessage } 
 import { arrangeHandoff } from "../relay/handoffContext.ts";
 import { relayHandoffHeader } from "../orchestration-v2/relayHandoffHeader.ts";
 import { historyCost } from "@caveman-app/engine-core/server/handoffBudget";
-import { configureRepoMaps, MIN_FILES, rebuildRepoMap, repoMapStatus, type MapStatus } from "../relay/repoMap.ts";
+import { configureRepoMaps, mapMode, MIN_FILES, rebuildRepoMap, repoMapStatus, type MapStatus } from "../relay/repoMap.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -13832,7 +13832,7 @@ export const makeHandlers = Effect.gen(function* () {
         const card = stored !== undefined ? renderChatCard(stored.card) : said.length > 0 ? renderChatCard(buildChatCard(said, [])) : null;
         const prior = heldFromElsewhere(events);
         const status: MapStatus = root === null ? { state: "none" } : yield* Effect.promise(() => repoMapStatus(root, repoMapsDir));
-        const map = status.state === "ready" ? { state: "ready" as const, head: status.map.head, files: status.map.files, shown: status.map.shown, text: status.map.text, sent: status.map.files >= MIN_FILES } : { state: status.state };
+        const map = status.state === "ready" ? { state: "ready" as const, head: status.map.head, files: status.map.files, shown: status.map.shown, text: status.map.text, sent: status.map.files >= MIN_FILES && mapMode() !== "off", off: mapMode() === "off" } : { state: status.state };
         // What an agent taking the chat over would be told, put together by the same code as the real handoff (relay/handoffContext.ts).
         const budget = 32_000;
         const note = relayHandoffHeader(said, 0);

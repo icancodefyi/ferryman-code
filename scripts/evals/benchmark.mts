@@ -21,7 +21,7 @@ const MODE = join(MAPS, "MODE");
 
 type Condition = "no-map" | "small" | "full";
 const CONDITIONS: Condition[] = (process.env.CONDITIONS ?? "no-map,small,full").split(",") as Condition[];
-const MODE_OF: Record<Condition, string | null> = { "no-map": "off", small: "small", full: null };
+const MODE_OF: Record<Condition, string> = { "no-map": "off", small: "small", full: "full" };
 
 interface Task {
   readonly id: string;
@@ -86,8 +86,8 @@ let stopped: string | null = null;
 
 async function oneRun(task: Task, condition: Condition, repeat: number) {
   const mode = MODE_OF[condition];
-  if (mode === null) rmSync(MODE, { force: true });
-  else mkdirSync(MAPS, { recursive: true }), writeFileSync(MODE, mode);
+  mkdirSync(MAPS, { recursive: true });
+  writeFileSync(MODE, mode);
   const ws: any = await c.call("workspace.create", { request_id: rid(), repo: { path }, in_folder: true, engine: "claude-agent", title: `TEST benchmark ${task.id} ${condition} (safe to delete)`, options: { model: haiku } });
   let waiter: ((e: any) => void) | null = null;
   const sub = await c.attach(ws.session_id, 0, (e: any) => waiter?.(e));
@@ -146,7 +146,8 @@ async function oneRun(task: Task, condition: Condition, repeat: number) {
   }
 }
 
-// The map must be built and kept before the first run, or the first run with a map would wait for it.
+// The map must be built and kept before the first run, or the first run with a map would wait for it. (Off is the default,
+// and the memory call builds the map whatever the mode, so the warm-up does not need a mode.)
 rmSync(MODE, { force: true });
 {
   const warm: any = await c.call("workspace.create", { request_id: rid(), repo: { path }, in_folder: true, engine: "claude-agent", title: "TEST benchmark warm-up (safe to delete)", options: { model: haiku } });

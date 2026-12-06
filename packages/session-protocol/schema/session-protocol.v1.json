@@ -341,6 +341,9 @@
               },
               "sent": {
                 "type": "boolean"
+              },
+              "off": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -451,6 +454,9 @@
                 "type": "string"
               },
               "sent": {
+                "type": "boolean"
+              },
+              "off": {
                 "type": "boolean"
               }
             },

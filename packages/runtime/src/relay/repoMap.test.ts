@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { buildRepoMap, cachedRepoMap, configureRepoMaps, MAP_MODE_FILE, renderMap, repoMapForHandoff, repoMapFor, resolveImport, trimMap } from "./repoMap.ts";
+import { buildRepoMap, cachedRepoMap, configureRepoMaps, MAP_MODE_FILE, mapMode, renderMap, repoMapForHandoff, repoMapFor, resolveImport, trimMap } from "./repoMap.ts";
 
 let dir: string;
 let cache: string;
@@ -110,22 +110,24 @@ test("a short time budget gives a partial map that is not kept", async () => {
   expect(map).toBeUndefined();
 });
 
-test("a handoff carries the map for a big enough project, and a MODE file in the cache folder turns it off or makes it small", async () => {
+test("a handoff carries no map unless the MODE file in the cache folder says small or full", async () => {
   git("init", "-q");
   for (let i = 0; i < 70; i++) put(`src/module${i}.ts`, `export function feature${i}Handler() {}\nexport function feature${i}Parser() {}\n`);
   commit();
   configureRepoMaps(cache);
   try {
+    expect(mapMode()).toBe("off");
+    expect(await repoMapForHandoff(dir, 20_000)).toBe("");
+    writeFileSync(join(cache, MAP_MODE_FILE), "full\n");
+    expect(mapMode()).toBe("full");
     const full = await repoMapForHandoff(dir, 20_000);
     expect(full).toContain("Repository map");
-    writeFileSync(join(cache, MAP_MODE_FILE), "off\n");
-    expect(await repoMapForHandoff(dir, 20_000)).toBe("");
     writeFileSync(join(cache, MAP_MODE_FILE), "small");
     const small = await repoMapForHandoff(dir, 20_000);
     expect(small.length).toBeLessThan(full.length);
     expect(small).toContain("Repository map");
     writeFileSync(join(cache, MAP_MODE_FILE), "anything else");
-    expect(await repoMapForHandoff(dir, 20_000)).toBe(full);
+    expect(await repoMapForHandoff(dir, 20_000)).toBe("");
     expect(await repoMapForHandoff(null)).toBe("");
   } finally {
     configureRepoMaps(undefined);
@@ -140,9 +142,10 @@ test("a map is cut to whole lines within the budget, its heading kept and its co
   expect(trimMap(text, 1).split("\n")).toHaveLength(2);
 });
 
-test("a small project is not worth a map", async () => {
+test("a small project is not worth a map, even with the map on", async () => {
   project();
   configureRepoMaps(cache);
+  writeFileSync(join(cache, MAP_MODE_FILE), "full");
   try {
     expect(await repoMapForHandoff(dir, 20_000)).toBe("");
   } finally {
