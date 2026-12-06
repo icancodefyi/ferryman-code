@@ -63,6 +63,7 @@ import { queuedSender } from "./queue-sender.ts";
 import { dropHandOff, handedOff } from "../../state/started-chat.ts";
 import { settleShown } from "@caveman-app/ui/motion";
 import { useSyncSource } from "../../state/sync-source.ts";
+import { DecisionsButton } from "./Decisions.tsx";
 
 const STATUS: Record<Workspace["status"], { label: string; dot: string }> = {
   starting: { label: "Starting", dot: "bg-chart-1" },
@@ -554,6 +555,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
         <div ref={header} className="absolute inset-x-0 top-0 z-10">
           {embedded ? embeddedHeader : <PaneHeader
             workspaceId={workspace.id}
+            decisions={<DecisionsButton workspaceId={workspace.id} />}
             title={workspace.title}
             // The account's tag ("CS") is the composer's to show; the mark still names it to a screen reader.
             mark={workspace.engine === "caveman" ? <VendorMark engine={workspace.engine} model={turnModel ?? ""} /> : <RunnerMark runner={runner} size={18} tag="none" />}

@@ -8,7 +8,7 @@ Status key: [ ] not started, [~] in progress, [x] done.
 
 ## Phase 1: Switching feels instant
 
-- [x] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to Codex). Record the delay before the first word and the tokens the handoff used.
+- [x] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to OpenCode). Record the delay before the first word and the tokens the handoff used.
 - [~] 2. Never interrupt a chat. On a limit, show what is left on each agent and ask. No automatic switching; typing is never blocked. Built (limit notice with "Send your message again on <agent>" choices, no automatic switching exists); waits for the on-screen check in step 4.
 - [x] 3. Start the target session in the background when a model from another provider is picked. Decided against, 6 December 2026: the measured gain is at most about 1 s (a cold Claude start took 1.9 s to the first word against 1.0 s warm), and the existing prewarm only covers the chat's own agent; warming another provider means creating its native thread and handoff before anything is sent. Revisit only if the p95 switch times in the benchmark are bad.
 - [ ] 4. Restart Relay and check 1 to 3 on screen together (uses a little quota).
@@ -17,7 +17,7 @@ Done when: a switch within a provider adds no wait, and one across providers is 
 
 ## Phase 2: Memory
 
-- [ ] 5. Explicit decisions: a "record this decision" action stored on the chat and sent in the handoff. Never guessed.
+- [~] 5. Explicit decisions: a "record this decision" action stored on the chat and sent in the handoff. Never guessed. Built and seen in Chromium (header bookmark with a count, popover to add and remove); every handoff carries them ahead of the history. Waits for the far-back test in the real app (needs a restart).
 - [ ] 6. Repo map: tree-sitter symbols, ranked and cut to a token budget, cached per commit.
 - [ ] 7. Benchmark: about 30 tasks with and without the map and card. Keep the map only if it saves tokens.
 
@@ -49,4 +49,4 @@ Windows and Linux builds (the packager has Windows x64 only; every place Relay f
 ## Already built
 
 Unified chat system (docs/chat-system.md): adapters for Claude Code, Codex, OpenCode and Antigravity, idempotent
-ingestion, sync of linked chats, past chats in the sidebar, per-chat state card, handoff note plus the last 6 messages.
+ingestion, sync of linked chats, past chats in the sidebar, per-chat state card, handoff note plus the latest messages up to about 24,000 characters (at least 6), and the decisions the person recorded.

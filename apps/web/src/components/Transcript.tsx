@@ -1728,6 +1728,8 @@ const Item = memo(function Item({
           role={item.tone === "error" ? "alert" : "status"}
           className={cn(
             "my-1 flex items-start gap-2 rounded-lg border px-3 py-2 text-[13px]",
+            // Relay: a limit notice puts its choices on a line of their own under the text.
+            item.action === "limit" && "flex-wrap",
             item.tone === "error" ? "border-destructive/40 text-destructive" : item.tone === "warning" ? "border-warning/40 text-warning" : "border-border text-muted-foreground",
           )}
         >
@@ -3346,7 +3348,7 @@ function LimitChoices({ failed }: { failed: string }) {
   const choices = useMemo(() => continueChoices(engines, failed), [engines, failed]);
   if (resendOn === null || choices.length === 0) return null;
   return (
-    <div className="mt-1 flex w-full flex-wrap items-center gap-2 pl-5.5 text-[13px] text-muted-foreground">
+    <div className="flex basis-full flex-wrap items-center gap-2 pl-[22px] text-[13px] text-muted-foreground">
       <span>Send your message again on</span>
       {choices.map((choice) => (
         <button

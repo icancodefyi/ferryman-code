@@ -34,6 +34,8 @@ export const PANE_VIEWS: ReadonlyArray<SurfaceKind> = ["overview", "actions", "t
 
 export interface PaneHeaderProps {
   readonly workspaceId: string;
+  /** Relay: the decisions control (Decisions.tsx), passed in so the header itself needs no runtime. */
+  readonly decisions?: ReactNode;
   readonly title: string;
   /** Who runs this chat: its model's vendor mark (VendorMark), before the title. */
   readonly mark?: ReactNode;
@@ -235,6 +237,8 @@ export function PaneHeader(p: PaneHeaderProps) {
 
       {/* While the agent uses its browser or computer out of view: the way to it, pulsing in the blue. */}
       <InUseButton workspaceId={p.workspaceId} />
+      {/* Relay: what this chat has settled, carried to any agent it switches to (the frame passes it in). */}
+      {p.decisions}
       {/* One switch for the side panel; its views are its tabs (and More, and the panel's +). */}
       <PanelToggle workspaceId={p.workspaceId} />
 
