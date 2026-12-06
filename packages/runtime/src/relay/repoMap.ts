@@ -4,7 +4,7 @@
 // and cached per commit (docs/chat-system.md, section 7).
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 import { promisify } from "node:util";
@@ -220,4 +220,50 @@ export async function repoMapForHandoff(root: string | null | undefined, waitMs:
   } catch {
     return "";
   }
+}
+
+// ── for the memory view ─────────────────────────────────────────────────────────────────────────────────────────────
+
+export type MapStatus =
+  | { readonly state: "ready"; readonly map: RepoMap }
+  | { readonly state: "building" }
+  | { readonly state: "none" };
+
+/** Maps that finished with nothing to show (not a git repository, no source), so the view does not ask again for ever. */
+const empty = new Set<string>();
+
+function start(root: string, cacheDir: string, file: string): void {
+  void repoMapFor(root, cacheDir).then(
+    (map) => {
+      if (map === undefined) empty.add(file);
+    },
+    () => empty.add(file),
+  );
+}
+
+/** The map's state for the commit and working tree now: ready, building (started if it was not), or nothing to map. Never waits. */
+export async function repoMapStatus(root: string, cacheDir: string): Promise<MapStatus> {
+  const head = (await git(root, "rev-parse", "HEAD"))?.trim();
+  if (!head) return { state: "none" };
+  const file = cacheFile(cacheDir, root, head, await dirtyDigest(root));
+  const kept = readCached(file);
+  if (kept) return { state: "ready", map: kept };
+  if (empty.has(file)) return { state: "none" };
+  if (!building.has(file)) start(root, cacheDir, file);
+  return { state: "building" };
+}
+
+/** Throws the kept map away and builds it again, in the background. */
+export async function rebuildRepoMap(root: string, cacheDir: string): Promise<MapStatus> {
+  const head = (await git(root, "rev-parse", "HEAD"))?.trim();
+  if (!head) return { state: "none" };
+  const file = cacheFile(cacheDir, root, head, await dirtyDigest(root));
+  empty.delete(file);
+  try {
+    rmSync(file, { force: true });
+  } catch {
+    // Nothing to remove.
+  }
+  if (!building.has(file)) start(root, cacheDir, file);
+  return { state: "building" };
 }

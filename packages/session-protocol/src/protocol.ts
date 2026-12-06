@@ -3738,6 +3738,23 @@ const AgentPointer = S({ workspace_id: Id, x: Schema.Number, y: Schema.Number, p
 /** One decision a person recorded on a chat (Relay). */
 export const ChatDecision = S({ id: Id, text: Schema.String, at: Schema.String });
 export type ChatDecision = typeof ChatDecision.Type;
+/** The project map as the Memory view shows it. `sent: false`: the project is too small for a map to be worth sending. */
+export const ChatMemoryMap = S({
+  state: Schema.Literals(["ready", "building", "none"]),
+  head: optionalKey(Schema.String),
+  files: optionalKey(Count),
+  shown: optionalKey(Count),
+  text: optionalKey(Schema.String),
+  sent: optionalKey(Schema.Boolean),
+});
+export type ChatMemoryMap = typeof ChatMemoryMap.Type;
+/** What a new agent would be told, and which parts made it in. `tokens` is an estimate. */
+export const ChatMemoryPreview = S({
+  text: Schema.String,
+  tokens: Count,
+  included: S({ note: Schema.Boolean, decisions: Schema.Boolean, prior: Schema.Boolean, map: Schema.Boolean }),
+});
+export type ChatMemoryPreview = typeof ChatMemoryPreview.Type;
 const ws = { workspace_id: Id };
 const ses = { session_id: Id };
 /** The longest diff session.move.held shows of one held-back file, in bytes, and of all of them together. */
@@ -4857,6 +4874,15 @@ export const Methods = {
    * Relay: the decisions recorded on a chat, oldest first. Only a person's explicit action adds one (nothing is guessed
    * from the conversation); every handoff to another agent carries them.
    */
+  /**
+   * Relay: what a chat remembers, for its Memory view: the decisions, the state card, how much earlier conversation it
+   * holds from another agent, the project map, and `preview`, what an agent taking the chat over would be told (built by
+   * the same code as the real handoff, with a nominal budget). The map is built in the background: `state: "building"`
+   * until it is ready, so ask again.
+   */
+  "workspace.memory": m({ ...ws }, S({ decisions: Schema.Array(ChatDecision), card: Schema.NullOr(Schema.String), earlier: S({ count: Count }), map: ChatMemoryMap, preview: ChatMemoryPreview })),
+  /** Throws the project map away and builds it again in the background; answers with the map's new state. */
+  "workspace.map_rebuild": m({ ...req, ...ws }, S({ map: ChatMemoryMap })),
   "workspace.decisions": m({ ...ws }, S({ decisions: Schema.Array(ChatDecision) })),
   /** Records a decision on a chat; the same words again add nothing (`added: false`). Refused, with a reason, when empty, over 400 characters or past 40. */
   "workspace.decision_add": m({ ...req, ...ws, text: Schema.String }, S({ decisions: Schema.Array(ChatDecision), added: Schema.Boolean })),

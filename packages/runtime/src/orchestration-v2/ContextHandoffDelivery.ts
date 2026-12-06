@@ -13,6 +13,7 @@ import {
   selectHistory,
 } from "@caveman-app/engine-core/server/handoffBudget";
 import { decisionsBlock } from "../relay/chatDecisions.ts";
+import { arrangeHandoff } from "../relay/handoffContext.ts";
 import { priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";
 import { recentForHandoff, relayHandoffHeader } from "./relayHandoffHeader.ts";
 
@@ -81,12 +82,8 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     const decisionBlock = decisionsBlock(input.decisions ?? []);
     // The earlier conversation goes in when it fits comfortably; it never costs the handoff its place.
     const priorText = priorBlock(input.prior ?? [], Math.min(PRIOR_CHARS, Math.max(1_000, Math.floor(budget / 4))));
-    const arranged = (parts: ReadonlyArray<string>) => [noteFits ? note : "", decisionBlock, ...parts, coverage].filter((part) => part !== "").join("\n\n");
-    // What is carried besides the history never costs the handoff its place: the map goes first when room is short, then the earlier conversation.
-    const roomy = (text: string) => historyCost([], text) <= budget / 2;
-    const withBoth = arranged([priorText, input.repoMap ?? ""]);
-    const withPrior = arranged([priorText]);
-    coverage = roomy(withBoth) ? withBoth : priorText !== "" && roomy(withPrior) ? withPrior : arranged([]);
+    // What is carried besides the history never costs the handoff its place (relay/handoffContext.ts, shared with the memory view's preview).
+    coverage = arrangeHandoff({ note, noteFits, decisions: decisionBlock, prior: priorText, repoMap: input.repoMap ?? "", coverage }, budget, (text) => historyCost([], text)).text;
     const leftIds = noteFits ? new Set(left.map((message) => message.itemId)) : new Set<string>();
     // Old preview handoffs remain readable. Their preformatted context is included
     // as a whole when it fits, otherwise the coverage marker points to retrieval.

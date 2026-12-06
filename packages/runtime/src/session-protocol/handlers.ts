@@ -125,12 +125,15 @@ import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { exportOpenCodeSession, listOpenCodeSessions } from "../relay/openCodeSessions.ts";
 import { findAgy, inFolder, listAgySessions } from "../relay/agySessions.ts";
-import { filesFromStatus } from "../relay/chatCard.ts";
+import { buildChatCard, filesFromStatus, renderChatCard } from "../relay/chatCard.ts";
 import { newMessages } from "../relay/chatIngest.ts";
-import { cardFor } from "../relay/chatCardStore.ts";
-import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
-import { configureImportedHistory, type PriorMessage } from "../relay/importedHistory.ts";
-import { configureRepoMaps } from "../relay/repoMap.ts";
+import { cardFor, readStored } from "../relay/chatCardStore.ts";
+import { addDecision, configureDecisionStore, decisionsBlock, handoffLines, readDecisions, removeDecision } from "../relay/chatDecisions.ts";
+import { configureImportedHistory, priorBlock, PRIOR_CHARS, type PriorMessage } from "../relay/importedHistory.ts";
+import { arrangeHandoff } from "../relay/handoffContext.ts";
+import { relayHandoffHeader } from "../orchestration-v2/relayHandoffHeader.ts";
+import { historyCost } from "@caveman-app/engine-core/server/handoffBudget";
+import { configureRepoMaps, MIN_FILES, rebuildRepoMap, repoMapStatus, type MapStatus } from "../relay/repoMap.ts";
 import { CHAT_SOURCES, newestFirst, uniqueById, unavailable, type SourceListing, type SourceSession } from "../relay/chatSources.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { engineUpgrade, withModelsNeedingUpdate } from "./engineUpdates.ts";
@@ -9512,23 +9515,27 @@ export const makeHandlers = Effect.gen(function* () {
   // Relay: the decisions a person recorded, read by every handoff (relay/chatDecisions.ts).
   const decisionsDir = path.join(config.stateDir, "chat-decisions");
   configureDecisionStore(decisionsDir);
-  configureRepoMaps(path.join(config.stateDir, "repo-maps"));
+  const repoMapsDir = path.join(config.stateDir, "repo-maps");
+  configureRepoMaps(repoMapsDir);
   // Relay: the earlier conversation a chat holds from an import or a sync (not in the thread a handoff is built from).
+  const heldFromElsewhere = (events: ReadonlyArray<{ readonly type: string; readonly item_id?: string | undefined; readonly payload: unknown }>): PriorMessage[] => {
+    const held: PriorMessage[] = [];
+    for (const event of events) {
+      if (event.type !== "message.done" || event.item_id === undefined) continue;
+      if (!event.item_id.startsWith("import:") && !event.item_id.startsWith("sync:")) continue;
+      const payload = event.payload as { role?: unknown; text?: unknown };
+      if ((payload.role === "user" || payload.role === "assistant") && typeof payload.text === "string") held.push({ role: payload.role, text: payload.text });
+    }
+    return held;
+  };
   configureImportedHistory((threadId) =>
     Effect.gen(function* () {
       const record = (yield* store.listWorkspaces()).find((candidate) => candidate.internal.threadId === threadId);
       if (record === undefined) return [];
-      const events = yield* store.readEvents(record.session.id, 0, record.session.head);
-      const held: PriorMessage[] = [];
-      for (const event of events) {
-        if (event.type !== "message.done" || event.item_id === undefined) continue;
-        if (!event.item_id.startsWith("import:") && !event.item_id.startsWith("sync:")) continue;
-        const payload = event.payload as { role?: unknown; text?: unknown };
-        if ((payload.role === "user" || payload.role === "assistant") && typeof payload.text === "string") held.push({ role: payload.role, text: payload.text });
-      }
-      return held;
+      return heldFromElsewhere(yield* store.readEvents(record.session.id, 0, record.session.head));
     }).pipe(Effect.orElseSucceed(() => [] as PriorMessage[])),
   );
+
   const refreshChatCard = (sessionId: string, cursor: number) =>
     Effect.gen(function* () {
       const record = yield* store.getBySession(sessionId);
@@ -13814,6 +13821,43 @@ export const makeHandlers = Effect.gen(function* () {
     // Shown as it is now, even while it starts.
     "workspace.get": (p) =>
       store.getWorkspace(p.workspace_id).pipe(Effect.flatMap((record) => (record ? store.withJournal(record) : fail("not_found", `no workspace ${p.workspace_id}`)))),
+    "workspace.memory": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const root = record.internal.worktreePath ?? record.internal.repoPath ?? null;
+        const events = yield* store.readEvents(record.session.id, 0, record.session.head);
+        const said = transcriptMessages(events).map((m) => ({ role: m.role, text: m.text, at: m.at }));
+        const decisions = readDecisions(decisionsDir, record.internal.threadId);
+        const stored = readStored(chatCardsDir, record.workspace.id);
+        const card = stored !== undefined ? renderChatCard(stored.card) : said.length > 0 ? renderChatCard(buildChatCard(said, [])) : null;
+        const prior = heldFromElsewhere(events);
+        const status: MapStatus = root === null ? { state: "none" } : yield* Effect.promise(() => repoMapStatus(root, repoMapsDir));
+        const map = status.state === "ready" ? { state: "ready" as const, head: status.map.head, files: status.map.files, shown: status.map.shown, text: status.map.text, sent: status.map.files >= MIN_FILES } : { state: status.state };
+        // What an agent taking the chat over would be told, put together by the same code as the real handoff (relay/handoffContext.ts).
+        const budget = 32_000;
+        const note = relayHandoffHeader(said, 0);
+        const arranged = arrangeHandoff(
+          {
+            note,
+            noteFits: note !== "" && historyCost([], note) <= Math.min(4_000, budget / 2),
+            decisions: decisionsBlock(handoffLines(decisions)),
+            prior: priorBlock(prior, Math.min(PRIOR_CHARS, Math.max(1_000, Math.floor(budget / 4)))),
+            repoMap: map.state === "ready" && map.sent ? map.text : "",
+            coverage: "",
+          },
+          budget,
+          (text) => historyCost([], text),
+        );
+        return { decisions, card, earlier: { count: prior.length }, map, preview: { text: arranged.text, tokens: Math.ceil(arranged.text.length / 4), included: arranged.included } };
+      }),
+    "workspace.map_rebuild": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const root = record.internal.worktreePath ?? record.internal.repoPath ?? null;
+        if (root === null) return { map: { state: "none" as const } };
+        const status = yield* Effect.promise(() => rebuildRepoMap(root, repoMapsDir));
+        return { map: { state: status.state === "building" ? ("building" as const) : ("none" as const) } };
+      }),
     "workspace.decisions": (p) =>
       Effect.gen(function* () {
         const record = yield* recordByWorkspace(p.workspace_id);
