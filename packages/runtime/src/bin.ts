@@ -40,7 +40,7 @@ if (
     }
   } catch {}
 
-  // `ferryman code` comes as the argument `code`: from the npm package's launcher (scripts/npm-launcher.mjs),
+  // `ferryman code` comes as the argument `code`: from the npm package's launcher,
   // the desktop app's `ferryman-code` (apps/desktop/src/cli.ts) and a person alike, never from argv[1]'s name.
   const command = process.argv[2];
   // Guard sockets before either dispatch path can load outbound-capable modules.

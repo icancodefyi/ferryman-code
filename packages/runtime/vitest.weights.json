@@ -65,7 +65,6 @@
     "src/cloudLink/tenComputers.integration.test.ts": 23,
     "src/automations/machine.modelcheck.test.ts": 22,
     "src/session-protocol/environments.test.ts": 22,
-    "scripts/pack-computer.test.ts": 22,
     "src/session-protocol/turns.test.ts": 20,
     "src/session-protocol/crashAfterSend.test.ts": 20,
     "src/orchestration-v2/SteeringCompletion.integration.test.ts": 19,

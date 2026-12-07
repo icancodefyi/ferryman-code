@@ -1,7 +1,7 @@
 // Builds Ferryman with electron-builder (T3's scripts/build-desktop-artifact.ts does the same with far
 // more targets), for the machine it runs on:
 //
-// macOS: Ferryman.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
+// macOS: Ferryman Code.app, a .dmg and the .zip the updater installs. Ad-hoc signed unless a signing identity
 // is in the environment: CSC_LINK + CSC_KEY_PASSWORD (a Developer ID .p12) or CSC_NAME (a keychain identity).
 // A signed build signs its .dmg too, and notarizes and staples the app, which the .dmg and the .zip carry, when
 // notarytool credentials are in the environment as well: APPLE_API_KEY + APPLE_API_KEY_ID + APPLE_API_ISSUER (an
@@ -47,7 +47,6 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { Arch, build, Platform } from "electron-builder";
 
-import { binaryFile, installFerrymanBinaries } from "../../../packages/runtime/scripts/ferrymanBinaries.ts";
 import { installAgentDesktop } from "../../../packages/runtime/scripts/agentDesktopBinary.ts";
 import { hostCommand } from "../../../packages/runtime/scripts/hostCommand.ts";
 
@@ -426,8 +425,6 @@ const artifacts = await build({
         filter: (file) => !/\.(map|pdb)$/.test(file) && !foreign.test(relative(dist, file).split(sep).join("/")),
       });
       await installNode(arch, join(resources, "runtime"), join(resources, "LICENSE.node.txt"));
-      // The app's own ferryman-proxy, ferryman-mcp and ferryman-engine, never the person's install (src/router/proxyLauncher.ts).
-      await installFerrymanBinaries({ platform: process.platform, arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
       // Computer use on a Mac: Vercel's agent-desktop and its helper (src/session-protocol/macDesktop). A Developer ID
       // build re-signs them with the app, so macOS grants them what it grants Ferryman.
       if (!win) await installAgentDesktop({ arch, dest: join(resources, "runtime"), cacheDir: join(desktopDir, ".cache") });
@@ -552,7 +549,7 @@ if (adHocDmgs.length > 0)
       "",
       `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
       "release (.github/workflows/desktop-release.yml). If they must run this build, after dragging it to Applications:",
-      `  xattr -dr com.apple.quarantine "/Applications/Ferryman.app"`,
+      `  xattr -dr com.apple.quarantine "/Applications/Ferryman Code.app"`,
       "It never updates itself (no update feed), and on a Mac that has another Ferryman, macOS asks once to let it",
       "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
       "",
@@ -562,7 +559,7 @@ if (adHocDmgs.length > 0)
 // Read the fuses back from the built binary: runAsNode must be off.
 // electron-builder writes x64 builds to release/mac (release/win-unpacked), arm64 ones to release/mac-arm64.
 const appDir = join(desktopDir, "release", win ? (process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`) : process.arch === "x64" ? "mac" : `mac-${process.arch}`);
-const appPath = join(appDir, win ? "Ferryman.exe" : "Ferryman.app");
+const appPath = join(appDir, win ? "Ferryman Code.exe" : "Ferryman Code.app");
 const fuses = spawnSync(process.execPath, [join(desktopDir, "node_modules/@electron/fuses/dist/bin.js"), "read", "--app", appPath], { encoding: "utf8" });
 console.log(fuses.stdout.trim());
 if (!/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse is not off: ${fuses.stderr}`);
@@ -662,40 +659,3 @@ const natives = spawnSync(node, [join(desktopDir, "scripts/check-natives.mjs"), 
 console.log(natives.stdout.trim() || `natives check failed: status=${natives.status} signal=${natives.signal} ${natives.error ?? ""} ${natives.stderr.trim()}`);
 if (!natives.stdout.includes("natives ok")) process.exit(1);
 
-// The bundled ferryman-proxy, inside the built app, answers as itself (its run state's instance token) from a scratch home.
-const proxyHome = mkdtempSync(join(tmpdir(), "ferryman-package-proxy-"));
-const port = await new Promise((resolve) => {
-  const server = createServer().listen(0, "127.0.0.1", () => {
-    const { port } = server.address();
-    server.close(() => resolve(port));
-  });
-});
-const proxyEnv = { HOME: proxyHome, FERRYMAN_HOME: proxyHome, FERRYMAN_MODE: "compress", FERRYMAN_LISTEN: `127.0.0.1:${port}` };
-const proxy = spawn(join(runtimeDir, "bin", binaryFile("ferryman-proxy", process.platform)), ["serve"], {
-  // Windows: Winsock needs SystemRoot; every profile folder Go reads is the scratch home.
-  env: win
-    ? { ...proxyEnv, SystemRoot: systemRoot, windir: systemRoot, PATH: join(systemRoot, "System32"), USERPROFILE: proxyHome, APPDATA: proxyHome, LOCALAPPDATA: proxyHome, TEMP: proxyHome, TMP: proxyHome }
-    : { ...proxyEnv, PATH: "/usr/bin:/bin" },
-  stdio: "ignore",
-  windowsHide: true,
-});
-let answered = "";
-for (let i = 0; i < 50 && !answered; i++) {
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  const token = (() => {
-    try {
-      return JSON.parse(readFileSync(join(proxyHome, "run", `${port}.json`), "utf8")).instance_token;
-    } catch {
-      return undefined;
-    }
-  })();
-  const live = await fetch(`http://127.0.0.1:${port}/health/live`).catch(() => undefined);
-  if (token && live?.ok && live.headers.get("x-ferryman-instance") === token) answered = (await live.json()).service;
-}
-const exited = new Promise((resolve) => proxy.once("exit", resolve));
-// On Windows this ends the proxy outright, which is all a self-check needs.
-proxy.kill("SIGTERM");
-await exited;
-rmSync(proxyHome, { recursive: true, force: true, maxRetries: 5 });
-console.log(answered ? `bundled ${answered} answered from the built app` : "bundled ferryman-proxy did not answer");
-if (!answered) process.exit(1);

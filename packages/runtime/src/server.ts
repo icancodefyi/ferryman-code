@@ -32,7 +32,6 @@ import {
   rejectRequestsUntilServing,
 } from "./httpResponseErrorGuard.ts";
 import { fixPath } from "./os-jank.ts";
-import { loadFerrymanEngineAfterStart } from "./ferrymanEngineLoad.ts";
 import { markStartup } from "./startupTrace.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
@@ -841,7 +840,6 @@ const layerMakeServer = Layer.unwrap(
         const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
         yield* startup.markHttpListening;
         markStartup("listening");
-        yield* Effect.forkScoped(loadFerrymanEngineAfterStart());
       }),
     );
     const layerRuntimeState = Layer.effectDiscard(

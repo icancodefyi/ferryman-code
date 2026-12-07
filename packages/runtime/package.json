@@ -17,8 +17,6 @@
     "dev": "node --watch src/bin.ts",
     "start": "node src/bin.ts",
     "build": "node scripts/bundle.ts",
-    "pack:computer": "node scripts/pack-computer.ts",
-    "pack:npm": "node scripts/pack-npm.ts",
     "smoke:computer": "node scripts/smoke-computer.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json --checkers 2",
     "test": "vitest run"

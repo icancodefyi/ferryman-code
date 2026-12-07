@@ -108,7 +108,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
   return { kind: "npm-global", prefix } satisfies ServerInstallation;
 }).pipe(Effect.orElseSucceed(() => null));
 
-/** The npm package of the `ferryman-code` command (scripts/pack-npm.ts). */
+/** The npm package of the `ferryman-code` command (removed: the npm distribution is after launch). */
 const NPM_PACKAGE = "@caveman-ai/code";
 
 /**
