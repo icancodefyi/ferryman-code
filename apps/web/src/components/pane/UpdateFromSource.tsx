@@ -29,7 +29,7 @@ export function UpdateFromSource({ workspaceId, label }: { workspaceId: string; 
         disabled={busy || client === null}
         className="h-7 shrink-0 rounded-md px-2 text-[12px] text-muted-foreground outline-none transition-colors duration-75 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
       >
-        {busy ? "Updating…" : `Update from ${label}`}
+        {busy ? "Updating…" : "Update from source"}
       </button>
       {note ? (
         <span role="status" className="min-w-0 truncate text-[12px] text-muted-foreground">

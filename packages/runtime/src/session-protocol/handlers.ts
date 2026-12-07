@@ -13407,7 +13407,8 @@ export const makeHandlers = Effect.gen(function* () {
         if (cloud) return { added: 0, status: "unavailable", problem: "A Cloud computer has none of your own coding agents' sessions." } satisfies Synced;
         const record = yield* store.getWorkspace(workspaceId);
         if (record === undefined) return yield* fail("not_found", `no workspace ${workspaceId}`);
-        const source = SOURCE_OF_ENGINE[record.workspace.engine];
+        // The chat's home is the agent it was imported from: switching its engine later does not change where its updates come from.
+        const source = SOURCE_OF_ENGINE[record.internal.imported?.engine ?? record.workspace.engine];
         const root = record.internal.worktreePath ?? record.internal.repoPath;
         // Only a chat that runs in its folder has a session an adapter can find there.
         if (source === undefined || !record.internal.inFolder || !root) return { added: 0, status: "not_linked" } satisfies Synced;
