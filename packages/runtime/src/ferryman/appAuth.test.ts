@@ -1,6 +1,6 @@
 import { createServer, request as httpRequest, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppAuth, AuthRefused, providersOf, readAuthConfig, readIdToken, type AuthConfig, type StoredSession } from "./appAuth.ts";
 
 // A stand-in for Google's and GitHub's endpoints: the routes appAuth.ts calls, each answering what the real service would.
@@ -14,6 +14,7 @@ interface Fake {
   githubPolls: Array<Record<string, unknown>>;
   githubUser: Record<string, unknown>;
   githubTokenGood: boolean;
+  setNonce: (nonce: string) => void;
   close: () => Promise<void>;
 }
 
@@ -281,5 +282,43 @@ describe("GitHub: the device flow", () => {
     auth = new AppAuth({ config: GITHUB, storage });
     await expect(auth.begin("google")).rejects.toMatchObject({ reason: "not_configured" });
     await expect(auth.begin("facebook")).rejects.toMatchObject({ reason: "invalid_provider" });
+  });
+});
+
+describe("the GitHub token the sign-in hands out", () => {
+  beforeEach(async () => {
+    fake = await fakeProviders();
+  });
+  it("a token that runs out within a minute is refreshed first, and the new refresh token is kept", async () => {
+    fake.githubPolls.push({ access_token: "gho_refreshed", refresh_token: "r2", expires_in: 28800 });
+    const { storage, box } = memoryStorage();
+    box.session = {
+      provider: "github",
+      credential: "gho_old",
+      user: { id: "42", name: "Ada Lovelace" },
+      verifiedAt: new Date().toISOString(),
+      refresh: "r1",
+      expiresAt: new Date(Date.now() + 1_000).toISOString(),
+    };
+    auth = new AppAuth({ config: GITHUB, storage, urls: { githubToken: `${fake.url}/gh/token` } });
+    await auth.load();
+    expect(await auth.githubAccessToken()).toBe("gho_refreshed");
+    expect(box.session).toMatchObject({ credential: "gho_refreshed", refresh: "r2" });
+  });
+
+  it("a token that is still fresh is handed out as it is, with no refresh", async () => {
+    const { storage, box } = memoryStorage();
+    box.session = {
+      provider: "github",
+      credential: "gho_fresh",
+      user: { id: "42", name: "Ada Lovelace" },
+      verifiedAt: new Date().toISOString(),
+      refresh: "r1",
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+    };
+    auth = new AppAuth({ config: GITHUB, storage, urls: { githubToken: `${fake.url}/gh/token` } });
+    await auth.load();
+    expect(await auth.githubAccessToken()).toBe("gho_fresh");
+    expect(fake.calls.filter((c) => c.path === "/gh/token")).toHaveLength(0);
   });
 });

@@ -54,6 +54,7 @@ function harness(respond: (request: HttpClientRequest.HttpClientRequest) => Resp
   );
   const layer = GitHubApi.layer.pipe(
     Layer.provide(Layer.mergeAll(credentials, http)),
+    Layer.provide(Layer.succeed(GitHubCredentials.GitHubAppSession, GitHubCredentials.GitHubAppSession.of({ token: Effect.succeed(null) }))),
     Layer.provideMerge(GitHubQuota.layer),
     Layer.provideMerge(SourceControlRateLimit.layer),
   );
@@ -602,6 +603,7 @@ describe("GitHubCredentials", () => {
     GitHubCredentials.layer.pipe(
       Layer.provide(TestSourceControlHost.layer({ process: { run } })),
       Layer.provide(NodeCrypto.layer),
+      Layer.provide(Layer.succeed(GitHubCredentials.GitHubAppSession, GitHubCredentials.GitHubAppSession.of({ token: Effect.succeed(null) }))),
     );
 
   it.effect("fails with GitHubCliMissingError when gh is not on PATH", () =>

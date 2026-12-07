@@ -27,6 +27,7 @@ import * as SourceControlRateLimit from "@ferryman/source-control-core/server/So
 import * as Layer from "effect/Layer";
 
 import * as ServerSourceControlHost from "./ServerSourceControlHost.ts";
+import { githubAppSessionLayer } from "../ferryman/githubAppSession.ts";
 
 const drivers = [
   GitHubDriver.driver,
@@ -49,7 +50,9 @@ export const BUILT_IN_SOURCE_CONTROL_DRIVERS: ReadonlyArray<
 export const layer = Layer.mergeAll(
   // `GitHubApi.layerWithDependencies` carries the quota reserve and rate-limit pause every GitHub
   // reader shares, so the server builds it once, here.
-  GitHubPullRequestApi.layer.pipe(Layer.provideMerge(GitHubApi.layerWithDependencies)),
+  GitHubPullRequestApi.layer.pipe(
+    Layer.provideMerge(GitHubApi.layerWithDependencies.pipe(Layer.provide(githubAppSessionLayer))),
+  ),
   AzureDevOpsPullRequestCli.layer.pipe(Layer.provideMerge(AzureDevOpsCli.layer)),
   BitbucketPullRequestApi.layer.pipe(
     Layer.provideMerge(BitbucketApi.layer.pipe(Layer.provide(SourceControlRateLimit.layer))),

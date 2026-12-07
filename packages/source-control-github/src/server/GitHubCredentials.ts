@@ -26,7 +26,7 @@ const TOKEN_TTL = Duration.minutes(5);
 /** No credential is retried sooner, so a fresh `gh auth login` takes effect on the next read. */
 const MISSING_TTL = Duration.seconds(10);
 
-export const GitHubCredentialSource = Schema.Literals(["settings", "env", "gh"]);
+export const GitHubCredentialSource = Schema.Literals(["app", "settings", "env", "gh"]);
 export type GitHubCredentialSource = typeof GitHubCredentialSource.Type;
 
 export interface GitHubCredential {
@@ -101,6 +101,15 @@ export class GitHubCredentials extends Context.Service<
   }
 >()("@ferryman/source-control-github/server/GitHubCredentials") {}
 
+/**
+ * The GitHub token of the person's Ferryman Code sign-in (github.com only): the first source, since the person chose to
+ * sign in with GitHub. Null when they have not signed in with GitHub, or the token cannot be refreshed.
+ */
+export class GitHubAppSession extends Context.Service<
+  GitHubAppSession,
+  { readonly token: Effect.Effect<string | null> }
+>()("@ferryman/source-control-github/server/GitHubAppSession") {}
+
 function normalizeHost(host: string): string {
   return host.trim().toLowerCase();
 }
@@ -147,6 +156,7 @@ export const make = Effect.gen(function* () {
   const crypto = yield* Digest.Digest;
   const environment = yield* HostProcess.Environment;
   const workingDirectory = yield* HostProcess.WorkingDirectory;
+  const appSession = yield* GitHubAppSession;
 
   /** `host:sha256(token)`, safe for cache keys and rate-limit scopes. */
   const fingerprintOf = (host: string, token: string) =>
@@ -259,6 +269,18 @@ export const make = Effect.gen(function* () {
       const choice = yield* hostChoice(host);
       if (choice?.enabled === false) {
         return yield* new GitHubHostDisabledError({ host });
+      }
+      // The sign-in's GitHub token comes first for github.com: a person who signed in with GitHub is using that account.
+      if (host === "github.com") {
+        const app = yield* appSession.token.pipe(Effect.orElseSucceed(() => null));
+        if (app !== null) {
+          return {
+            host,
+            token: Redacted.make(app),
+            source: "app",
+            fingerprint: yield* fingerprintOf(host, app),
+          } satisfies GitHubCredential;
+        }
       }
       // A token saved in Settings is the most deliberate choice, so it comes before the
       // environment and gh. It is read from the secret store each time, so it needs no cache.

@@ -32,6 +32,9 @@ export interface StoredSession {
   readonly user: AuthUser;
   /** When the provider last said this sign-in is good (ISO). */
   readonly verifiedAt: string;
+  /** GitHub's refresh token and when the access token runs out (ISO), when GitHub gave them (expiring user tokens). */
+  readonly refresh?: string;
+  readonly expiresAt?: string;
 }
 
 export interface GoogleClient {
@@ -466,13 +469,13 @@ export class AppAuth {
       if (stopped || this.pending !== mine) return;
       try {
         const answer = await this.post(this.urls.githubToken, { client_id: clientId, device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" });
-        const token = (await answer.json().catch(() => undefined)) as { access_token?: unknown; error?: unknown } | undefined;
+        const token = (await answer.json().catch(() => undefined)) as { access_token?: unknown; error?: unknown; refresh_token?: unknown; expires_in?: unknown } | undefined;
         const access = text(token?.access_token, 500);
         if (access !== undefined) {
           const user = await this.githubUser(access);
           if (user === undefined) throw new Error("user");
           this.error = undefined;
-          await this.keep({ provider: "github", credential: access, user, verifiedAt: new Date(this.now()).toISOString() });
+          await this.keep({ provider: "github", credential: access, user, verifiedAt: new Date(this.now()).toISOString(), ...this.githubExpiry(token) });
           return finish();
         }
         const why = token?.error;
@@ -489,6 +492,48 @@ export class AppAuth {
     };
     timer = setTimeout(() => void poll(), interval);
     timer.unref();
+  }
+
+  /** GitHub's refresh token and expiry, when it gave them: an expiring user token ends after `expires_in` seconds. */
+  private githubExpiry(token: { refresh_token?: unknown; expires_in?: unknown } | undefined): { refresh?: string; expiresAt?: string } {
+    const refresh = text(token?.refresh_token, 500);
+    const seconds = typeof token?.expires_in === "number" ? token.expires_in : undefined;
+    return {
+      ...(refresh === undefined ? {} : { refresh }),
+      ...(seconds === undefined ? {} : { expiresAt: new Date(this.now() + seconds * 1000).toISOString() }),
+    };
+  }
+
+  private refreshing: Promise<string | null> | undefined;
+
+  /**
+   * The GitHub token the sign-in holds, fresh: GitHub's access token runs out, so it is refreshed a minute before it does.
+   * Null when there is no GitHub sign-in or it cannot be refreshed (the person signs in again).
+   */
+  githubAccessToken(): Promise<string | null> {
+    const session = this.session;
+    if (session === undefined || session.provider !== "github") return Promise.resolve(null);
+    const expires = session.expiresAt === undefined ? Number.POSITIVE_INFINITY : Date.parse(session.expiresAt);
+    if (expires - this.now() > 60_000 || session.refresh === undefined) return Promise.resolve(session.credential);
+    this.refreshing ??= this.refreshGithub(session).finally(() => {
+      this.refreshing = undefined;
+    });
+    return this.refreshing;
+  }
+
+  private async refreshGithub(session: StoredSession): Promise<string | null> {
+    const clientId = this.config.github?.client_id;
+    if (clientId === undefined || session.refresh === undefined) return null;
+    try {
+      const response = await this.post(this.urls.githubToken, { client_id: clientId, grant_type: "refresh_token", refresh_token: session.refresh });
+      const token = (await response.json().catch(() => undefined)) as { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown } | undefined;
+      const access = text(token?.access_token, 500);
+      if (access === undefined) return null;
+      await this.keep({ ...session, credential: access, verifiedAt: new Date(this.now()).toISOString(), ...this.githubExpiry(token) });
+      return access;
+    } catch {
+      return null;
+    }
   }
 
   private async githubUser(token: string): Promise<AuthUser | undefined> {

@@ -27,10 +27,15 @@ const hostSettings = (
     Object.entries(hosts).map(([host, choice]) => [host, { enabled: true, ...choice }]),
   );
 
+/** The sign-in's GitHub token as the credential layer reads it: `app` is null when there is no GitHub sign-in. */
+const appSession = (app: string | null) =>
+  Layer.succeed(GitHubCredentials.GitHubAppSession, GitHubCredentials.GitHubAppSession.of({ token: Effect.succeed(app) }));
+
 function harness(
   hosts: Record<string, { readonly account?: string; readonly enabled?: boolean }> = {},
   signedOut: ReadonlyArray<string> = [],
   tokens: Record<string, string> = {},
+  app: string | null = null,
 ) {
   const calls: Array<ReadonlyArray<string>> = [];
   const run: SourceControlHost.SourceControlHost["Service"]["process"]["run"] = (input) =>
@@ -64,6 +69,7 @@ function harness(
       }),
     ),
     Layer.provide(NodeCrypto.layer),
+    Layer.provide(appSession(app)),
   );
   return { layer, calls };
 }
@@ -83,6 +89,36 @@ describe("GitHubCredentials", () => {
       const credential = yield* credentials.get("GitHub.com");
       expect(Redacted.value(credential.token)).toBe("active-token");
       expect(calls).toEqual([["auth", "token", "--hostname", "github.com"]]);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("the person's GitHub sign-in is the first source for github.com, before gh", () => {
+    const { layer, calls } = harness({}, [], {}, "app-token");
+    return Effect.gen(function* () {
+      const credentials = yield* GitHubCredentials.GitHubCredentials;
+      const credential = yield* credentials.get("github.com");
+      expect(credential.source).toBe("app");
+      expect(Redacted.value(credential.token)).toBe("app-token");
+      expect(calls).toEqual([]);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("with no GitHub sign-in, gh is asked as before", () => {
+    const { layer, calls } = harness();
+    return Effect.gen(function* () {
+      const credentials = yield* GitHubCredentials.GitHubCredentials;
+      const credential = yield* credentials.get("github.com");
+      expect(credential.source).toBe("gh");
+      expect(calls).toEqual([["auth", "token", "--hostname", "github.com"]]);
+    }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("the sign-in is not used for another host", () => {
+    const { layer } = harness({ "ghe.example.com": {} }, [], {}, "app-token");
+    return Effect.gen(function* () {
+      const credentials = yield* GitHubCredentials.GitHubCredentials;
+      const credential = yield* credentials.get("ghe.example.com");
+      expect(credential.source).not.toBe("app");
     }).pipe(Effect.provide(layer));
   });
 

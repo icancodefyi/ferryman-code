@@ -52,7 +52,6 @@ import { latestUnheldRun } from "@ferryman/shared/orchestrationV2ThreadError";
 import { modelSelectionsEqual } from "@ferryman/shared/model";
 import type {
   ChatSummaryInput,
-  ChiefModelPick,
   ClaudeIdleCompaction,
   EngineDescriptor,
   EngineId,
@@ -126,7 +125,8 @@ import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.
 import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCodeSessions.ts";
 import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
 import { loadAcpSession } from "../ferryman/acpSessions.ts";
-import { AppAuth, AuthRefused, type StoredSession } from "../ferryman/appAuth.ts";
+import { AppAuth, AuthRefused, readAuthConfig, type StoredSession } from "../ferryman/appAuth.ts";
+import { githubAppToken } from "../ferryman/githubAppSession.ts";
 import { listClineSessions } from "../ferryman/clineSessions.ts";
 import { newMessages } from "../ferryman/chatIngest.ts";
 import { addDecision, configureDecisionStore, readDecisions, removeDecision } from "../ferryman/chatDecisions.ts";
@@ -373,29 +373,16 @@ import { cleanThreadTopicIcon } from "@ferryman/engine-core/server/textGeneratio
 
 import { Grill, isGrillAsk } from "./grill.ts";
 import { isCreditsAsk, makeConnectionNotes } from "./connectionNotes.ts";
-import { OUTSIDE_VOICE_KEY, ruleOf } from "../cloudLink/credentialRule.ts";
+import { ruleOf } from "../cloudLink/credentialRule.ts";
 import { askCredentialsOutside } from "../cloudLink/credentialsOutside.ts";
 import { isComputerAsk, MacDesktop } from "./macDesktop/service.ts";
 import { ClientTools, isToolAsk, type CustomTool } from "./clientTools.ts";
 import { CloudAutomations, makeHeadless, type CloudAutomationStart, type CloudAutomationsService } from "./headless.ts";
 import { projectTurnItemForDetail } from "../orchestration-v2/WireProjection.ts";
-import { type ChiefLogin, chiefModelChoice, makeChief, retireLimitDefaults } from "../chief/Chief.ts";
-import { makeChiefHandlers } from "../chief/handlers.ts";
-import { ChiefHost } from "../chief/host.ts";
-import { makeVoice } from "../chief/voice/Call.ts";
-import { makeDictation, makeDictationHandlers } from "../chief/voice/Dictation.ts";
-import { VoiceEngineRef } from "../chief/voice/deepgram.ts";
-import type { VoiceEngine, VoiceEngineError } from "../chief/voice/engine.ts";
-import { readVoiceKeys, writeVoiceKey, type VoiceCredits, type VoiceCreditsState } from "../chief/voice/keys.ts";
 import { GRILL_SKILL_MENTION, takeGrillSkillMention } from "../grill/grill.ts";
 import { HARNESSES } from "./harnesses.ts";
 
 type MailMessage = typeof MailMessageSchema.Type;
-
-/** The Chiefs' shared limits (Chief.ts): 0 or absent = off. */
-const CHIEF_LIMIT_KEYS = ["chief_max_concurrent", "chief_daily_cap_usd", "chief_daily_turns"] as const;
-/** Set once the limits saved at their retired defaults were cleared. */
-const RETIRED_LIMITS_KEY = "chief_limits_retired_defaults";
 
 /** A JSON-RPC error with the v1 reason table (README: Errors). */
 export class ProtocolError extends Schema.TaggedError<ProtocolError>()("ProtocolError", {
@@ -1023,15 +1010,7 @@ export const makeHandlers = Effect.gen(function* () {
    * Keeps a new sign-in. A credits key is its Cloud's: one held from another Cloud is dropped here, with no call to the
    * Cloud it came from, so it never runs on, or authenticates Auto at, the Cloud signed in to now.
    */
-  /**
-   * Whether Ferryman Cloud offers voice on credits, as its gateway last answered a call or dictation. One that answered
-   * it doesn't (a 404 from a gateway before Ferryman Cloud the spec, or voice not configured there) is believed until the
-   * runtime restarts or the person signs in again, so voice reads as needing a key instead of offering a call that
-   * cannot connect.
-   */
-  let voiceCreditsOffered = true;
   const keepSignIn = async (session: AccountSession | undefined) => {
-    voiceCreditsOffered = true;
     await routerKey.clear();
     // The list sold was the last Cloud's; the next read asks this one.
     creditsModelsReadAt = 0;
@@ -4164,8 +4143,6 @@ export const makeHandlers = Effect.gen(function* () {
    */
   const runAccess = new Map<string, { readonly runId: string; readonly runtimeMode: RuntimeMode }>();
 
-  /** Why a message to a Chief may not pick its engine, model or login. */
-  const CHIEF_MODEL_PER_MESSAGE = "A Chief's model is set in its settings, not per message: pick it in its model picker (chief.update).";
   const submit = (
     record: WorkspaceRecord,
     p: Pick<Params<"turn.submit">, "request_id" | "kind" | "input" | "options"> & {
@@ -4206,11 +4183,6 @@ export const makeHandlers = Effect.gen(function* () {
       record = yield* live(record);
       // After an unclean stop, nothing is written to a synced chat before its copy in Cloud was checked (X-4).
       if (unchecked.has(record.session.id)) return yield* fail("invalid_state", linkIdentity() === undefined ? UNCHECKED_SIGNED_OUT : UNCHECKED_REASON);
-      // A Chief's engine, model and login are its profile's (chief.update; its own turns carry them as modelSelection):
-      // a message never moves its thread, which on an engine with no Chief mode would open as a coding chat.
-      if (record.workspace.kind === "chief" && (p.options?.engine !== undefined || p.options?.model !== undefined || p.options?.account_id !== undefined)) {
-        return yield* fail("invalid_params", CHIEF_MODEL_PER_MESSAGE);
-      }
       // A message the chat's previous computer handed on (passOn, CHAOS-19) is the person's own: it runs under their
       // request id, so it is one message whichever way it came.
       const handedOn = forwardedOf(p.request_id);
@@ -11437,8 +11409,6 @@ export const makeHandlers = Effect.gen(function* () {
     });
   /** When a lead's fetch of a builder's branch last failed every try (fetchBranch below). */
   let builderFetchDownAt = 0;
-  /** Set once the Chief is made (below): a chat a Chief started shares the Chiefs' limit on agents at once. */
-  let chiefBuilderHold: ((workspaceId: string) => Effect.Effect<string | undefined>) | undefined;
   const builderRoute = yield* makeBuilderRoute({
     sql: store.sql,
     store,
@@ -11453,7 +11423,6 @@ export const makeHandlers = Effect.gen(function* () {
           )
         : Effect.succeed(DEFAULT_SERVER_SETTINGS.subagents.maxConcurrent),
     ),
-    leadMayStart: (lead) => Effect.suspend(() => chiefBuilderHold?.(lead.workspace.id) ?? Effect.succeed(undefined)),
     createLocal: (input) =>
       Effect.gen(function* () {
         // A spawn delivered again after a restart that made its chat: that chat.
@@ -12366,325 +12335,8 @@ export const makeHandlers = Effect.gen(function* () {
       }
     });
   const ferryman = "ferryman";
-  const CLAUDE_AGENT = "claude-agent";
-  /** A Chief's run in any of these is under way: its session stays open. */
-  const CHIEF_RUN_ACTIVE: ReadonlySet<string> = new Set(["preparing", "queued", "starting", "running", "waiting"]);
   const engineConnected = accounts.hasConnected.pipe(Effect.orElseSucceed(() => false));
-  const ferrymanAuto = accounts.instanceOf(ferryman, instanceForEngine(ferryman)).pipe(Effect.map((instance) => ({ instanceId: ProviderInstanceId.make(instance), model: "auto" }) as ModelSelection));
-  /**
-   * A Chief turn on a Claude Agent or Codex login: Auto inside that engine's models through the app's proxy when it
-   * can route it, else (Auto picked or not) the engine's new-chat model, direct, and a pinned Auto stays pinned for
-   * when the proxy is back.
-   */
-  const loginSelection = (login: ChiefLogin, model: string | undefined, effort?: string) =>
-    Effect.gen(function* () {
-      if (model !== undefined && !isRouterModel(model)) return yield* selectionFor(login.engine, model, { effort }, undefined, login.account_id);
-      return yield* selectionFor(login.engine, yield* newChatDefaultModel(login.engine), {}, undefined, login.account_id);
-    });
-  /**
-   * What is connected, split as the Chief runs it: the Ferryman engine's models (connected.ts), and every Claude Agent
-   * and Codex login, each engine's active login first, with its models.
-   */
-  const chiefConnected = Effect.gen(function* () {
-    const sources = yield* accounts.connected;
-    return {
-      connected: sources.filter((source) => source.engine === undefined).flatMap((source) => source.models),
-      logins: yield* accounts.chiefLogins,
-    };
-  }).pipe(Effect.orElseSucceed(() => ({ connected: [] as ReadonlyArray<string>, logins: [] as Effect.Success<typeof accounts.chiefLogins> })));
-  /** What a Chief with nothing picked, or a pick gone, runs on now (chiefModelChoice). */
-  const chiefFallback = (choice: ReturnType<typeof chiefModelChoice>) =>
-    choice.choice === "login" && choice.login !== undefined ? loginSelection(choice.login, undefined) : ferrymanAuto;
-  /**
- * What a Chief with this pick runs on now: the pick while that account is
-   * connected; else Auto on the Ferryman engine's fast floor; else a plan login, then any login (chiefModelChoice).
-   * `dropped`: the pick gave way; the Chief (Chief.ts) puts its profile back on Auto and says so once.
-   */
-  const chiefSelection = (pick: ChiefModelPick | null) =>
-    Effect.gen(function* () {
-      const { connected, logins } = yield* chiefConnected;
-      const choice = chiefModelChoice({ pick, connected, logins });
-      if (choice.choice === "pick" && pick) {
-        const picked = yield* (choice.login === undefined ? selectionFor(ferryman, pick.model, { effort: pick.effort }) : loginSelection(choice.login, pick.model, pick.effort)).pipe(
-          Effect.orElseSucceed(() => undefined),
-        );
-        if (picked !== undefined) return { selection: picked, dropped: false };
-        // Its model is not offered now: what nothing picked runs on, from here on.
-        return { selection: yield* chiefFallback(chiefModelChoice({ pick: null, connected, logins })), dropped: true };
-      }
-      return { selection: yield* chiefFallback(choice), dropped: choice.dropped };
-    });
-  const chief = yield* makeChief({
-    store,
-    stateDir: config.stateDir,
-    attachmentsDir: config.attachmentsDir,
-    computer: HERE,
-    selection: chiefSelection,
-    // Capture only while this pick has nothing to run on (chiefModelChoice "none"): with nothing picked, no Ferryman
-    // engine source and no Claude plan; a login on a paid key runs only the Chief that picked it.
-    canThink: (pick) =>
-      chiefConnected.pipe(Effect.map(({ connected, logins }) => chiefModelChoice({ pick, connected, logins }).choice !== "none")),
-    createThread: (input) =>
-      dispatch({
-        type: "thread.create",
-        createdBy: "user",
-        creationSource: "web",
-        commandId: commandId(input.threadId, "create"),
-        threadId: input.threadId,
-        // Ours, so T3's workers leave the thread alone; no project row, so no project list shows it.
-        projectId: projectIdFor(input.worktreePath),
-        title: input.title,
-        modelSelection: input.modelSelection,
-        // The Chief runs full access: no prompt of its own ever waits, and chat_send is never mode-refused.
-        runtimeMode: "full-access",
-        interactionMode: "default",
-        branch: null,
-        worktreePath: input.worktreePath,
-      }).pipe(Effect.asVoid),
-    threadExists: (threadId) =>
-      orchestrator.getThreadShell(ThreadId.make(threadId)).pipe(
-        Effect.map((shell) => shell !== null),
-        // Can't tell: whole, so a read that failed never holds a call up.
-        Effect.orElseSucceed(() => true),
-      ),
-    // The Chief's chat_start answers once each chat started, or with why it could not.
-    createWorkspace: (p) => createWorkspace({ ...p, ready: true }),
-    steerable,
-    submit: (record, p) => submit(record, p),
-    interrupt: (record, requestId) => handlers["turn.interrupt"]({ request_id: requestId, session_id: record.session.id }, { connectionId: "" }).pipe(Effect.asVoid),
-    respond: (record, askId, response, requestId) =>
-      handlers["ask.respond"]({ request_id: requestId, session_id: record.session.id, ask_id: askId, response }, { connectionId: "" }).pipe(Effect.asVoid),
-    archive: (record, requestId) => Effect.suspend(() => handlers["workspace.archive"]({ request_id: requestId, workspace_id: record.workspace.id }, { connectionId: "" })).pipe(Effect.asVoid),
-    rename: (record, title) =>
-      Effect.suspend(() => handlers["workspace.rename"]({ request_id: `chief-rename:${randomUUID()}`, workspace_id: record.workspace.id, title }, { connectionId: "" })).pipe(Effect.asVoid),
-    /**
-     * Called only from the Chief's delivery queue, right before it sends that Chief a turn, so no turn of the Chief's own
-     * starts in between. ponytail: a turn started outside that queue (a peer's mail waking the Chief, a turn.submit
-     * straight to its session) between the read below and the detach is not excluded; detach would interrupt it (its
-     * run ends interrupted, and the Chief sees it). Closing that would need a "release only if idle" in the provider
-     * session manager (T3's busyTurns), which has no public API for it; the window is one projection read wide.
-     */
-    reopen: (record) =>
-      Effect.gen(function* () {
-        if (Option.isNone(providerSessions)) return true;
-        const threadId = ThreadId.make(record.internal.threadId);
-        // Can't tell whether a turn runs: not closed; the next send tries again.
-        const projection = yield* orchestrator.getThreadProjection(threadId).pipe(Effect.option);
-        if (Option.isNone(projection)) return false;
-        if (projection.value.runs.some((r) => CHIEF_RUN_ACTIVE.has(r.status))) return false;
-        if (projection.value.providerTurns.some((t) => t.status === "running")) return false;
-        for (const providerSessionId of new Set(projection.value.providerThreads.flatMap((t) => (t.providerSessionId == null ? [] : [t.providerSessionId])))) {
-          yield* providerSessions.value.detach({ providerSessionId, threadId, detail: "Its profile changed: its next turn reads it." }).pipe(Effect.ignore);
-        }
-        return true;
-      }),
-    // A removed Chief: its turn stops, and its engine session closes for good (revoking the thread's MCP credential, as
-    // an archived chat's does). The stop goes first and is waited for (10 s at most): closing the session under a turn
-    // that is still stopping leaves the stop nothing to reach, and the turn hangs on until its model answers.
-    close: (record) =>
-      Effect.gen(function* () {
-        yield* handlers["turn.interrupt"]({ request_id: `chief-remove:${record.workspace.id}`, session_id: record.session.id }, { connectionId: "" }).pipe(Effect.ignore);
-        if (Option.isNone(providerSessions)) return;
-        const threadId = ThreadId.make(record.internal.threadId);
-        const stopped = (projection: OrchestrationV2ThreadProjection | undefined) => projection === undefined || !projection.runs.some((r) => STOPPABLE.has(r.status));
-        for (let waited = 0; waited < 10_000 && !stopped(yield* orchestrator.getThreadProjection(threadId).pipe(Effect.orElseSucceed(() => undefined))); waited += 100) {
-          yield* Effect.sleep("100 millis");
-        }
-        const projection = yield* orchestrator.getThreadProjection(threadId).pipe(Effect.orElseSucceed(() => undefined));
-        for (const providerSessionId of new Set((projection?.providerThreads ?? []).flatMap((t) => (t.providerSessionId == null ? [] : [t.providerSessionId])))) {
-          yield* providerSessions.value.detach({ providerSessionId, threadId, detail: "This Chief was removed.", revokeMcpCredential: true }).pipe(Effect.ignore);
-        }
-      }),
-    // workspace.archive refuses a Chief: a removed one's is archived here, its thread left as it is.
-    retire: (record) =>
-      update(record, (current) => ({ ...current, workspace: { ...current.workspace, status: "archived", updated_at: now() } })).pipe(
-        Effect.flatMap((next) => store.publishWorkspace(next.workspace)),
-        Effect.ignore,
-      ),
-    digest: (record) => digestOf(ThreadId.make(record.internal.threadId)),
-    settings: getSettings,
-    buildersAtWork: (workspaceId) => builderRoute.tree(`caveman:${workspaceId}`).pipe(Effect.map((mine) => mine.running)),
-    projects: projects.list().pipe(
-      Effect.map((rows) => rows.filter((row) => isSessionProtocolProject(row.projectId)).map((row) => ({ id: row.projectId as string, name: row.title, path: row.workspaceRoot, created_at: row.createdAt }))),
-      Effect.orElseSucceed(() => []),
-    ),
-    projectSources: (id) => (isSessionProtocolProject(id) ? projectSourcesOf(id).pipe(Effect.orElseSucceed((): ReadonlyArray<ProjectSource> => [])) : Effect.succeed([])),
-    projectRow: (id) =>
-      isSessionProtocolProject(id)
-        ? projects.get(ProjectId.make(id), { includeDeleted: true }).pipe(Effect.map(Option.match({ onNone: () => undefined, onSome: (row) => ({ name: row.title, removed: row.deletedAt !== null }) })))
-        : Effect.succeed(undefined),
-    turns: (from, ids) =>
-      Effect.gen(function* () {
-        let n = 0;
-        for (const id of ids) {
-          const record = yield* store.getWorkspace(id);
-          if (record === undefined) continue;
-          const rows = yield* store.sql<{ n: number }>`SELECT COUNT(*) AS n FROM caveman_sp_events WHERE session_id = ${record.session.id} AND type = 'turn.done' AND at >= ${from}`;
-          n += rows[0]?.n ?? 0;
-        }
-        return n;
-      }).pipe(Effect.orElseSucceed(() => 0)),
-    spend: (from, ids) =>
-      Effect.suspend(() => handlers["spend.summary"]({ from, group_by: "workspace" }, { connectionId: "" })).pipe(
-        Effect.map((summary) => summary.rows.filter((row) => row.key === "chief" || ids.has(row.key)).reduce((sum, row) => sum + (row.measured_usd ?? 0), 0)),
-        Effect.orElseSucceed(() => 0),
-      ),
-    note: (record, title, body) => note(record, "info", title, body).pipe(Effect.asVoid),
-    memory,
-    routines: (projectId) =>
-      automationHandlers["automation.list"]({ project_id: projectId }).pipe(
-        Effect.map(({ automations }) => automations.filter((a) => a.routine !== undefined)),
-        Effect.orElseSucceed(() => []),
-      ),
-  });
-  // automation.list as clients read it: a routine names the Chief its reports go to now (Chief.ts routineChiefs, the
-  // whole list at once), not only the one its file names, so a Chief's Routines list its own whatever its projects. The
-  // Chief's own read (routines, above) keeps the file's word and picks for itself.
-  const listAutomations: Handler<"automation.list"> = (params) =>
-    automationHandlers["automation.list"](params).pipe(
-      Effect.flatMap((listed) => {
-        const routines = listed.automations.flatMap((a) => (a.routine === undefined ? [] : [{ projectId: a.project_id, named: a.routine.chief_id }]));
-        return chief.routineChiefs(routines).pipe(
-          Effect.orElseSucceed(() => routines.map((r) => r.named)),
-          Effect.map((to) => {
-            let i = 0;
-            const automations = listed.automations.map((a) => {
-              if (a.routine === undefined) return a;
-              const { chief_id: _named, ...routine } = a.routine;
-              const chiefId = to[i++];
-              return { ...a, routine: { ...routine, ...(chiefId === undefined ? {} : { chief_id: chiefId }) } };
-            });
-            return { ...listed, automations };
-          }),
-        );
-      }),
-    );
-  // A routine's runs (outputs.chief) go to the Chief it names, else one that works in its project (Chief.ts routineReport).
-  const routineRunner = yield* Effect.serviceOption(AutomationRunner);
-  if (Option.isSome(routineRunner)) yield* routineRunner.value.useChief((report) => chief.routineReport(report));
-  // The adapter finds the Chief's profile through the host it shares with the engine registry.
-  const chiefHost = yield* Effect.serviceOption(ChiefHost);
-  if (Option.isSome(chiefHost)) yield* chiefHost.value.bind(chief.profile);
-  /**
-   * A Chief's picker, from the same resolver as its selection: the Ferryman engine's connected models, then each Claude
-   * Agent and Codex login's models, a section per login. Auto heads a section while Ferryman can route its engine, as in
-   * a chat's picker. Its pick is its profile's (chief/handlers.ts).
-   */
-  const chiefPicker = Effect.gen(function* () {
-    const { connected, logins } = yield* chiefConnected;
-    const ferrymanAuto = yield* Effect.promise(routerKey.offered);
-    const routes = new Map<string, boolean>();
-    // Past one login of any kind, as engine.list lists them, the composer names each login's section (runner.ts
-    // sectionOf), and a favorite names its section: these name their login then too.
-    const named = new Map<string, boolean>();
-    for (const engine of new Set(logins.map((l) => l.engine))) {
-      routes.set(engine, (yield* autoRefusal(engine)) === undefined);
-      named.set(engine, ((yield* accounts.accountsOf(engine)) ?? []).length > 1);
-    }
-    return {
-      picker: [
-        ...(connected.length > 0 ? [{ engine: ferryman, models: [...(ferrymanAuto ? ["auto"] : []), ...connected] }] : []),
-        ...logins
-          .filter((login) => login.models.length > 0)
-          .map((login) => ({
-            engine: login.engine,
-            models: [...(routes.get(login.engine) ? [ROUTER_MODEL] : []), ...login.models],
-            ...(named.get(login.engine) ? { account_id: login.account_id, ...(login.tag ? { tag: login.tag } : {}) } : {}),
-            ...(login.engine === CLAUDE_AGENT && login.plan ? { label: "Plan · via Claude Code", hint: "Claude models only. Counts against your Claude plan's limits." } : {}),
-          })),
-      ],
-    };
-  }).pipe(Effect.orElseSucceed(() => ({})));
-  /** The voice engines' keys, sealed in the runtime's secret store: calls and dictation share them. */
-  const voiceKeys = Option.isNone(host) ? Effect.succeed({}) : readVoiceKeys().pipe(Effect.provideService(ProviderHost.ProviderHost, host.value), Effect.orElseSucceed(() => ({})));
-  /**
-   * Ferryman credits for calls and dictation when the person has no voice key of their own: Ferryman Cloud relays
-   * Deepgram on Ferryman's key and bills the minutes to them (Ferryman Cloud the spec). The credits key kept here, or a
-   * Cloud computer's, read from Cloud only when a call or dictation starts (as web search on credits reads it);
-   * `unavailable` while Cloud doesn't offer voice on them (voiceCreditsOffered).
-   */
-  const voiceCredits: Effect.Effect<VoiceCreditsState> = Effect.promise(heldCredits).pipe(
-    Effect.map((held): VoiceCreditsState => {
-      const live = held?.live;
-      const key = held?.key;
-      const source: VoiceCredits | undefined =
-        live !== undefined
-          ? () => live().then((now) => (now === undefined ? undefined : { key: now.key, gateway: gatewayOf(now) }))
-          : key
-            ? () => Promise.resolve({ key, gateway: gatewayOf(held) })
-            : undefined;
-      return source !== undefined && !voiceCreditsOffered ? "unavailable" : source;
-    }),
-  );
-  /** A spend row for voice: credits are billed by Cloud, a key of the person's own by its engine. Never shown in a chat. */
-  const voiceUsage = (model: string, usd: number, durationMs: number, paid: "key" | "credits") =>
-    JSON.stringify({ model, input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cost: { usd, basis: "list_price" }, ...(paid === "credits" ? {} : { billing: "api_key" }), duration_ms: Math.round(durationMs) });
-  /** The engine, with a gateway's answer that it doesn't offer voice on credits remembered (voiceCreditsOffered). */
-  const baseVoiceEngine = yield* VoiceEngineRef;
-  const notOffered = (e: VoiceEngineError) =>
-    Effect.sync(() => {
-      if (e.kind === "not_offered") voiceCreditsOffered = false;
-    });
-  const voiceEngine: VoiceEngine = {
-    ...baseVoiceEngine,
-    connect: (credential, setup) => baseVoiceEngine.connect(credential, setup).pipe(Effect.tapError(notOffered)),
-    dictation: { connect: (credential, keyterms) => baseVoiceEngine.dictation.connect(credential, keyterms).pipe(Effect.tapError(notOffered)) },
-  };
-  /** Calls with any Chief, one at a time (chief/voice/Call.ts), on Deepgram: the person's own key, else Ferryman credits. */
-  const voice = yield* makeVoice({
-    engine: voiceEngine,
-    store,
-    chief: (chiefId) => chief.resolve({ chiefId }),
-    items: (chiefId) => chief.board.of(chiefId),
-    allItems: chief.board.all,
-    boardChanges: chief.board.changes,
-    capture: (chiefId, text, call) => chief.capture({ chiefId, text, source: "voice", mode: "decide", call }),
-    canThink: (chiefId) => chief.available(chiefId),
-    overCap: chief.overCap,
-    capRoom: chief.capRoom,
-    settings: getSettings,
-    projects: projects.list().pipe(
-      Effect.map((rows) => rows.filter((row) => isSessionProtocolProject(row.projectId)).map((row) => ({ id: row.projectId as string, name: row.title }))),
-      Effect.orElseSucceed(() => []),
-    ),
-    digest: (record) => digestOf(ThreadId.make(record.internal.threadId)),
-    keys: {
-      read: voiceKeys,
-      write: (engine, key) =>
-        Option.isNone(host) ? Effect.fail(new Error("This runtime has no secret store for keys.")) : writeVoiceKey(engine, key).pipe(Effect.provideService(ProviderHost.ProviderHost, host.value)),
-      takes: insideComputer(OUTSIDE_VOICE_KEY),
-    },
-    credits: voiceCredits,
-    // A call's minutes at what a minute cost, in the Chief's bucket (its workspace), never shown in the call.
-    recordSpend: (record, usd, durationMs, paid) =>
-      store.sql`INSERT INTO caveman_sp_spend (at, workspace_id, usage)
-        VALUES (${now()}, ${record.workspace.id}, ${voiceUsage("deepgram/voice-agent", usd, durationMs, paid)})`.pipe(Effect.asVoid, Effect.orDie),
-  });
-  chiefBuilderHold = chief.builderHold;
-  const chiefHandlers = makeChiefHandlers(chief, chief.available, chiefPicker, secretsAllowed, voice);
-  /** Dictation into any box (chief/voice/Dictation.ts), on the calls' engine, paid as calls are. */
-  const dictationHandlers = makeDictationHandlers(
-    makeDictation({
-      engine: voiceEngine,
-      keys: voiceKeys,
-      credits: voiceCredits,
-      // Every project's name, then the box's own chat and the chats in flight: what a person dictating names most.
-      names: (workspaceId) =>
-        Effect.gen(function* () {
-          const rows = yield* projects.list().pipe(Effect.orElseSucceed(() => []));
-          const records = (yield* store.listWorkspaces()).filter((r) => r.workspace.kind !== "chief" && r.workspace.kind !== "setup");
-          const own = records.find((r) => r.workspace.id === workspaceId);
-          const active = records.filter((r) => r.workspace.id !== workspaceId && ["starting", "working", "needs_input"].includes(r.workspace.status)).slice(0, 10);
-          return [...(own ? [own.workspace.title] : []), ...rows.filter((row) => isSessionProtocolProject(row.projectId)).map((row) => row.title), ...active.map((r) => r.workspace.title)];
-        }),
-      hasWorkspace: (workspaceId) => store.getWorkspace(workspaceId).pipe(Effect.map((record) => record !== undefined)),
-      // Dictated minutes at what a minute cost, in the chat's bucket, never shown in the chat.
-      recordSpend: (workspaceId, usd, durationMs, paid) =>
-        store.sql`INSERT INTO caveman_sp_spend (at, workspace_id, usage)
-          VALUES (${now()}, ${workspaceId}, ${voiceUsage("deepgram/nova-3", usd, durationMs, paid)})`.pipe(Effect.asVoid, Effect.orDie),
-    }),
-    secretsAllowed,
-  );
+  const listAutomations: Handler<"automation.list"> = (params) => automationHandlers["automation.list"](params);
   /**
    * A project's repos: in Ferryman Cloud when signed in (its project found by
    * the project's own repository, or made), else kept on this computer.
@@ -13177,35 +12829,28 @@ export const makeHandlers = Effect.gen(function* () {
    */
   // ---------------------------------------------------------- sign-in to Ferryman Code (docs/login.md)
 
-  /** The login of this app: with a sign-in server set (FERRYMAN_AUTH_URL) nobody gets past it unsigned. The session is kept in the store. */
+  /**
+   * The login of this app (docs/login.md): Google and GitHub, each signed in to directly with the credentials in the app's
+   * auth file (FERRYMAN_AUTH_FILE). The sign-in is kept in the store; nothing of ours is in the middle.
+   */
   const APP_SESSION_KEY = "app.auth.session";
   const appAuth = new AppAuth({
-    url: process.env.FERRYMAN_AUTH_URL,
+    config: readAuthConfig(process.env.FERRYMAN_AUTH_FILE),
     storage: {
       load: () =>
         Effect.runPromise(store.kvGet(APP_SESSION_KEY)).then((raw) => (raw === undefined || raw === "" ? undefined : (JSON.parse(raw) as StoredSession))),
       save: (session) => Effect.runPromise(store.kvSet(APP_SESSION_KEY, session === undefined ? "" : JSON.stringify(session))),
     },
   });
-  // The kept session is read before the first answer; the server is asked after, in the background.
+  // The kept sign-in is read before the first answer; the provider is asked after, in the background.
+  // The GitHub credential layer reads the sign-in's GitHub token (ferryman/githubAppSession.ts), refreshed when it runs out.
+  githubAppToken.current = () => appAuth.githubAccessToken();
   yield* Effect.promise(() => appAuth.load());
   void appAuth.check();
   yield* Effect.addFinalizer(() => Effect.sync(() => appAuth.dispose()));
 
   const ownersLogins = <A>(ctx: { readonly principal?: string }, run: Effect.Effect<A, ProtocolError>) =>
     secretsAllowed(ctx.principal) ? run : fail("forbidden", "these engine logins and keys belong to this runtime's owner");
-
-  // Once: the Chiefs' limits saved at their retired defaults were never the person's choice, so they go, and read as
-  // the new defaults (off). Cloud takes the change as any other; a limit set to another value stays.
-  if ((yield* store.kvGet(RETIRED_LIMITS_KEY)) === undefined) {
-    const raw = yield* store.kvGet("settings");
-    const { kept, changed } = retireLimitDefaults(raw === undefined ? {} : (JSON.parse(raw) as Record<string, unknown>));
-    if (changed) {
-      yield* store.kvSet("settings", JSON.stringify(kept));
-      settingsSync.changed();
-    }
-    yield* store.kvSet(RETIRED_LIMITS_KEY, "1");
-  }
 
   // ---------------------------------------------------------- other agents' chats (project.import_chats)
 
@@ -15573,10 +15218,6 @@ export const makeHandlers = Effect.gen(function* () {
         yield* store.kvSet("settings", JSON.stringify({ ...kept, ...(savedCloud === undefined ? {} : { cloud_url: savedCloud }), ...engineChoice }));
         const next: Settings = yield* getSettings;
         settingsSync.changed();
-        // A limit raised or removed: items waiting for a free slot start now, not when a chat finishes.
-        if (CHIEF_LIMIT_KEYS.some((key) => key in rest)) yield* chief.readmit.pipe(Effect.ignore, Effect.forkDetach);
-        // The soul every Chief shares: each Chief's next turn reopens its session with it.
-        if ((next.chief_soul ?? "") !== (current.chief_soul ?? "")) yield* chief.soulChanged;
         // Moves on or off: the heartbeat's repos follow at once (repos in the heartbeat).
         if ((next.sync_chats ?? next.move_to_cloud) !== (current.sync_chats ?? current.move_to_cloud)) reposChanged();
         // Engines' commits read it through the runtime's commit hooks, on each commit (git/coAuthorHooks.ts).
@@ -15586,10 +15227,6 @@ export const makeHandlers = Effect.gen(function* () {
           yield* (tools === undefined ? Effect.sync(() => setCoAuthorFlag(writeCoAuthorHooks(config.stateDir), on)) : Effect.promise(() => setToolsCoAuthorFlag(tools, on)).pipe(Effect.asVoid)).pipe(
             Effect.catchCause(() => Effect.void),
           );
-        }
-        // Smart View on or off: every window's Chief views say so (chief.view.updated), not only this one's settings.
-        if ((next.chief_smart_view !== false) !== (current.chief_smart_view !== false)) {
-          yield* chief.list.pipe(Effect.flatMap((chiefs) => chief.view.republish(chiefs.map((c) => c.id))), Effect.ignore);
         }
         // Switching Remote control off also ends a sign-in still waiting for approval.
         if (next.remote_control === false && signin.current) {
@@ -15658,8 +15295,6 @@ export const makeHandlers = Effect.gen(function* () {
     ...environments.handlers,
     ...previews.handlers,
     ...moveHandlers,
-    ...chiefHandlers,
-    ...dictationHandlers,
     ...pluginHandlers,
     ...automationHandlers,
     "automation.list": listAutomations,
@@ -16016,8 +15651,6 @@ export const makeHandlers = Effect.gen(function* () {
             }),
           ),
         ),
-        // It leaves every Chief's list: a Chief with no other project goes with it, and open items there drop saying why (a retry finds none left).
-        Effect.tap((row) => chief.retireProject(row.projectId, row.title)),
         Effect.as({}),
       );
     },
@@ -16469,7 +16102,7 @@ export const makeHandlers = Effect.gen(function* () {
       }),
   };
 
-  return { handlers, headless: headless.run, getSettings, outsideAgentFacts, recordBySession, recordByWorkspace, worktreeOf, terminals, live, secretsAllowed, createWorkspace, submit, chief, voice, environmentChanges: environments.changes, environmentProposals: environments.proposed, environmentSetupChats: environments.chatChanged, moves: {
+  return { handlers, headless: headless.run, getSettings, outsideAgentFacts, recordBySession, recordByWorkspace, worktreeOf, terminals, live, secretsAllowed, createWorkspace, submit, environmentChanges: environments.changes, environmentProposals: environments.proposed, environmentSetupChats: environments.chatChanged, moves: {
       run: runMoves,
       moved,
       callPlace,
