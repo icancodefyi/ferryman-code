@@ -160,7 +160,7 @@ import { DesktopDeviceKey, macName } from "./deviceKey.ts";
 import { closeLid, lidReport } from "./lid.ts";
 import { askBeforeQuit, onQuitSignal, quitQuestion, stopAsking, workingHere } from "./quitGuard.ts";
 import { runtimeClient, type RuntimeClient } from "./runtimeClient.ts";
-import { readAuthUrl } from "./authConfig.ts";
+import { authFile } from "./authConfig.ts";
 import { Telemetry, type AskTurns } from "./telemetry.ts";
 import type { CrashReports } from "./crashReports.ts";
 import { StartupRecovery } from "./startupRecovery.ts";
@@ -1113,8 +1113,8 @@ async function startRuntime(): Promise<{
   hasEntry: boolean;
   recovery: StartupRecovery;
 }> {
-  // The sign-in server (docs/login.md): the environment's, else the one this app ships with. None means no login is asked for.
-  process.env.FERRYMAN_AUTH_URL ||= readAuthUrl(app.isPackaged ? join(process.resourcesPath, "auth.json") : join(__dirname, "../auth.json"));
+  // The sign-in credentials (docs/login.md): the environment's file, else the one this app ships with.
+  process.env.FERRYMAN_AUTH_FILE ||= authFile(app.isPackaged, process.resourcesPath, __dirname);
   const command = runtimeCommand(
     runtimeNode,
     runtimeEntry,

@@ -1,14 +1,8 @@
-// The address of the Better Auth server that signs people in to Ferryman Code (docs/login.md). It is kept in auth.json
-// next to the app: `{ "url": "https://auth.example.com" }`, which the packaged app ships in its resources. Empty means no
-// sign-in is asked for (a fork, a development build). FERRYMAN_AUTH_URL in the environment wins, for development.
-import { readFileSync } from "node:fs";
+// Where the app's sign-in credentials are (docs/login.md): auth.json, which is never committed. A packaged app ships a copy
+// in its resources (scripts/package.mjs); a development run reads apps/desktop/auth.json. FERRYMAN_AUTH_FILE, when set, wins.
+import { join } from "node:path";
 
-/** The address in `file`, or undefined when it is missing, unreadable or empty. */
-export function readAuthUrl(file: string): string | undefined {
-  try {
-    const url = (JSON.parse(readFileSync(file, "utf8")) as { url?: unknown }).url;
-    return typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
-  } catch {
-    return undefined;
-  }
+/** The file the runtime reads its sign-in credentials from. The file may be absent: then no sign-in is asked for. */
+export function authFile(packaged: boolean, resourcesPath: string, dir: string): string {
+  return packaged ? join(resourcesPath, "auth.json") : join(dir, "../auth.json");
 }

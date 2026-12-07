@@ -1,25 +1,22 @@
-// Ferryman: signing in to Ferryman Code with GitHub or Google (docs/login.md).
+// Ferryman: signing in to Ferryman Code with Google or GitHub (docs/login.md). No server of ours is involved: each
+// provider is signed in to directly, the way a desktop app is meant to.
 //
-// The person's login lives on a Better Auth server that Ferryman Code's owner runs (FERRYMAN_AUTH_URL). This is the app's
-// side of it: it opens the sign-in in the person's browser, waits on a loopback address for the one-time code the server
-// sends back, exchanges it for a session token, and keeps that token. With no server configured nothing here runs and no
-// sign-in is asked for (a fork, a development build).
+//   Google  OAuth 2.0 for a desktop app: the browser opens Google's page, Google sends the browser back to a loopback address
+//           this app listens on for one request, and the code in it is exchanged (with PKCE) for the person's identity.
+//   GitHub  the device flow: the app shows a code, the person enters it at github.com/login/device, and the app polls until
+//           GitHub says yes. It needs only the OAuth app's client id.
 //
-// What it asks of the server, and nothing else:
-//   browser   GET  /desktop/login?provider=github|google&port=N&state=S   starts the social login; when it succeeds the
-//                  server redirects the browser to http://127.0.0.1:N/callback?code=C&state=S
-//   app       POST /desktop/exchange  {code}  ->  {token}                  C is single use and short lived
-//   app       GET  /api/auth/get-session   (Authorization: Bearer token)   ->  {user, session}, or null / 401 when it ended
-//   app       POST /api/auth/sign-out      (Authorization: Bearer token)
+// The credentials come from the file at FERRYMAN_AUTH_FILE (apps/desktop/auth.json, never committed). With neither provider
+// set up nothing here runs and no sign-in is asked for (a fork, a development build).
 //
-// The token is never logged, never put in a URL, and never sent anywhere but that server. The loopback listener takes one
-// GET, for the state it made, on 127.0.0.1 with its own Host, and closes after it or after five minutes.
-import { randomBytes, timingSafeEqual } from "node:crypto";
-import { createServer, type Server } from "node:http";
+// What is kept is the provider's long-lived credential (Google's refresh token, GitHub's access token), in the runtime's own
+// store. It is never logged, never put in a URL the app builds, and never sent anywhere but to its own provider.
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
 export type LoginProvider = "github" | "google";
-export const LOGIN_PROVIDERS: ReadonlyArray<LoginProvider> = ["github", "google"];
 
 export interface AuthUser {
   readonly id: string;
@@ -28,23 +25,39 @@ export interface AuthUser {
   readonly image?: string;
 }
 
+/** What a sign-in is kept as: the provider's credential, and who it belongs to. */
 export interface StoredSession {
-  readonly token: string;
+  readonly provider: LoginProvider;
+  readonly credential: string;
   readonly user: AuthUser;
-  /** When the server last said this session is good (ISO). */
+  /** When the provider last said this sign-in is good (ISO). */
   readonly verifiedAt: string;
 }
 
+export interface GoogleClient {
+  readonly client_id: string;
+  readonly client_secret: string;
+  readonly auth_uri?: string;
+  readonly token_uri?: string;
+}
+
+export interface AuthConfig {
+  readonly google?: GoogleClient;
+  readonly github?: { readonly client_id: string };
+}
+
 export interface AppAuthStatus {
-  /** A sign-in server is set. */
+  /** At least one way to sign in is set up. */
   readonly configured: boolean;
-  /** Nobody gets past the login without signing in: whenever a server is set. */
+  /** Nobody gets past the login without signing in: whenever one is set up. */
   readonly required: boolean;
+  /** The ways to sign in that are set up. */
+  readonly providers: ReadonlyArray<LoginProvider>;
   readonly signed_in: boolean;
   readonly user?: AuthUser;
-  /** A sign-in that is waiting for the browser. */
-  readonly pending?: { readonly provider: LoginProvider; readonly url: string; readonly expires_at: string };
-  /** Why the last attempt, or the last check of the session, did not work. */
+  /** A sign-in waiting for the browser. GitHub's carries the `code` to enter at its `url`. */
+  readonly pending?: { readonly provider: LoginProvider; readonly url: string; readonly expires_at: string; readonly code?: string };
+  /** Why the last attempt, or the last check of the sign-in, did not work. */
   readonly error?: string;
 }
 
@@ -53,16 +66,37 @@ export interface AppAuthStorage {
   readonly save: (session: StoredSession | undefined) => Promise<void>;
 }
 
+/** Where each provider is reached: the real addresses, changed only by tests. */
+export interface AuthUrls {
+  readonly googleAuth: string;
+  readonly googleToken: string;
+  readonly googleRevoke: string;
+  readonly githubDeviceCode: string;
+  readonly githubToken: string;
+  readonly githubApi: string;
+}
+
+export const DEFAULT_URLS: AuthUrls = {
+  googleAuth: "https://accounts.google.com/o/oauth2/v2/auth",
+  googleToken: "https://oauth2.googleapis.com/token",
+  googleRevoke: "https://oauth2.googleapis.com/revoke",
+  githubDeviceCode: "https://github.com/login/device/code",
+  githubToken: "https://github.com/login/oauth/access_token",
+  githubApi: "https://api.github.com",
+};
+
 export interface AppAuthOptions {
-  /** The Better Auth server's address (FERRYMAN_AUTH_URL), or undefined for none. */
-  readonly url: string | undefined;
+  readonly config: AuthConfig;
   readonly storage: AppAuthStorage;
+  readonly urls?: Partial<AuthUrls>;
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
-  /** How long a session stays good while the server cannot be reached. */
+  /** How long a sign-in stays good while its provider cannot be reached. */
   readonly offlineGraceMs?: number;
   /** How long a sign-in waits for the browser. */
   readonly waitMs?: number;
+  /** GitHub's polling interval, in place of the one GitHub names (tests). */
+  readonly githubPollMs?: number;
 }
 
 export class AuthRefused extends Error {
@@ -75,6 +109,7 @@ export class AuthRefused extends Error {
 
 const DAY = 24 * 60 * 60 * 1000;
 const REQUEST_MS = 10_000;
+const GOOGLE_ISSUERS = new Set(["https://accounts.google.com", "accounts.google.com"]);
 
 const page = (title: string, line: string): string =>
   `<!doctype html><html lang="en"><meta charset="utf-8"><title>${title}</title><meta name="viewport" content="width=device-width,initial-scale=1">` +
@@ -89,82 +124,139 @@ const sameText = (a: string, b: string): boolean => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
+const text = (value: unknown, max: number): string | undefined => (typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, max) : undefined);
+const https = (value: unknown): string | undefined => {
+  const url = text(value, 500);
+  return url !== undefined && /^https:\/\//.test(url) ? url : undefined;
+};
+
+/** The ways to sign in that a config sets up. */
+export const providersOf = (config: AuthConfig): ReadonlyArray<LoginProvider> => [
+  ...(config.github?.client_id ? (["github"] as const) : []),
+  ...(config.google?.client_id && config.google.client_secret ? (["google"] as const) : []),
+];
+
+/** The sign-in file at `file`, or none when it is missing or unreadable. A field that is not text is left out. */
+export function readAuthConfig(file: string | undefined): AuthConfig {
+  if (file === undefined || file === "") return {};
+  try {
+    const raw = JSON.parse(readFileSync(file, "utf8")) as { google?: Record<string, unknown>; github?: Record<string, unknown> };
+    const g = raw.google;
+    const h = raw.github;
+    const google =
+      typeof g?.client_id === "string" && g.client_id !== "" && typeof g.client_secret === "string" && g.client_secret !== ""
+        ? { client_id: g.client_id, client_secret: g.client_secret, ...(typeof g.auth_uri === "string" ? { auth_uri: g.auth_uri } : {}), ...(typeof g.token_uri === "string" ? { token_uri: g.token_uri } : {}) }
+        : undefined;
+    const github = typeof h?.client_id === "string" && h.client_id !== "" ? { client_id: h.client_id } : undefined;
+    return { ...(google ? { google } : {}), ...(github ? { github } : {}) };
+  } catch {
+    return {};
+  }
+}
+
+/** The person's identity from a Google ID token, which came straight from its token endpoint over TLS. */
+export function readIdToken(idToken: unknown, clientId: string, nonce: string, now: number): AuthUser | undefined {
+  if (typeof idToken !== "string") return undefined;
+  const part = idToken.split(".")[1];
+  if (part === undefined) return undefined;
+  let claims: Record<string, unknown>;
+  try {
+    claims = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
+  const id = text(claims.sub, 200);
+  const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  if (id === undefined || !GOOGLE_ISSUERS.has(String(claims.iss)) || !aud.includes(clientId) || claims.nonce !== nonce) return undefined;
+  if (typeof claims.exp !== "number" || claims.exp * 1000 < now) return undefined;
+  const email = text(claims.email, 200);
+  const image = https(claims.picture);
+  return { id, name: text(claims.name, 200) ?? email ?? "Signed in", ...(email ? { email } : {}), ...(image ? { image } : {}) };
+}
+
 interface Pending {
   readonly provider: LoginProvider;
   readonly url: string;
-  readonly state: string;
+  readonly code?: string;
   readonly expiresAt: number;
-  readonly server: Server;
+  readonly stop: () => void;
   readonly timer: NodeJS.Timeout;
 }
 
+const form = (values: Record<string, string>): { readonly body: string; readonly headers: Record<string, string> } => ({
+  body: new URLSearchParams(values).toString(),
+  headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+});
+
 export class AppAuth {
-  private readonly base: URL | undefined;
+  private readonly config: AuthConfig;
+  private readonly urls: AuthUrls;
+  private readonly storage: AppAuthStorage;
   private readonly fetcher: typeof fetch;
   private readonly now: () => number;
   private readonly graceMs: number;
   private readonly waitMs: number;
+  private readonly githubPollMs: number | undefined;
   private session: StoredSession | undefined;
   private pending: Pending | undefined;
   private error: string | undefined;
-  private readonly options: AppAuthOptions;
+  private listener: { readonly server: Server; readonly state: string } | undefined;
 
   constructor(options: AppAuthOptions) {
-    this.options = options;
-    this.base = parseBase(options.url);
+    this.config = options.config;
+    this.storage = options.storage;
+    this.urls = {
+      ...DEFAULT_URLS,
+      ...(options.config.google?.auth_uri ? { googleAuth: options.config.google.auth_uri } : {}),
+      ...(options.config.google?.token_uri ? { googleToken: options.config.google.token_uri } : {}),
+      ...options.urls,
+    };
     this.fetcher = options.fetch ?? fetch;
     this.now = options.now ?? Date.now;
     this.graceMs = options.offlineGraceMs ?? 14 * DAY;
     this.waitMs = options.waitMs ?? 5 * 60 * 1000;
+    this.githubPollMs = options.githubPollMs;
   }
 
-  /** Reads the session kept on this computer: quick, so the first answer already knows who is signed in. Never throws. */
+  /** Reads the sign-in kept on this computer: quick, so the first answer already knows who is signed in. Never throws. */
   async load(): Promise<void> {
-    if (this.base === undefined) return;
-    this.session = await this.options.storage.load().catch(() => undefined);
+    if (providersOf(this.config).length === 0) return;
+    this.session = await this.storage.load().catch(() => undefined);
+    // A sign-in kept for a way that is no longer set up is not one.
+    if (this.session !== undefined && !providersOf(this.config).includes(this.session.provider)) this.session = undefined;
   }
 
-  /** Reads the kept session and asks the server whether it still stands. Never throws. */
+  /** Reads the kept sign-in and asks its provider whether it still stands. Never throws. */
   async start(): Promise<void> {
     await this.load();
     await this.check();
   }
 
   status(): AppAuthStatus {
-    const configured = this.base !== undefined;
+    const providers = providersOf(this.config);
     return {
-      configured,
-      required: configured,
+      configured: providers.length > 0,
+      required: providers.length > 0,
+      providers,
       signed_in: this.session !== undefined,
       ...(this.session ? { user: this.session.user } : {}),
-      ...(this.pending ? { pending: { provider: this.pending.provider, url: this.pending.url, expires_at: new Date(this.pending.expiresAt).toISOString() } } : {}),
+      ...(this.pending
+        ? { pending: { provider: this.pending.provider, url: this.pending.url, expires_at: new Date(this.pending.expiresAt).toISOString(), ...(this.pending.code ? { code: this.pending.code } : {}) } }
+        : {}),
       ...(this.error ? { error: this.error } : {}),
     };
   }
 
-  /** Starts a sign-in: listens on the loopback address and answers the browser address to open. */
+  /** Starts a sign-in: answers the address to open in the browser (and, for GitHub, the code to enter there). */
   async begin(provider: string): Promise<AppAuthStatus> {
-    if (this.base === undefined) throw new AuthRefused("not_configured", "Sign-in isn't set up in this build of Ferryman Code.");
-    if (!(LOGIN_PROVIDERS as ReadonlyArray<string>).includes(provider)) throw new AuthRefused("invalid_provider", "Sign in with GitHub or Google.");
+    const providers = providersOf(this.config);
+    if (providers.length === 0) throw new AuthRefused("not_configured", "Sign-in isn't set up in this build of Ferryman Code.");
+    if (provider !== "github" && provider !== "google") throw new AuthRefused("invalid_provider", "Sign in with Google or GitHub.");
+    if (!providers.includes(provider)) throw new AuthRefused("not_configured", `Sign-in with ${provider === "github" ? "GitHub" : "Google"} isn't set up in this build of Ferryman Code.`);
     this.cancel();
     this.error = undefined;
-    const state = randomBytes(24).toString("base64url");
-    const server = createServer((req, res) => void this.callback(req.url ?? "", req.headers.host, req.method, state, res));
-    await new Promise<void>((resolve, reject) => {
-      server.once("error", reject);
-      server.listen(0, "127.0.0.1", resolve);
-    });
-    const port = (server.address() as AddressInfo).port;
-    const url = new URL("/desktop/login", this.base);
-    url.search = new URLSearchParams({ provider, port: String(port), state }).toString();
-    const timer = setTimeout(() => {
-      if (this.pending?.state === state) {
-        this.error = "That sign-in took too long. Try again.";
-        this.cancel();
-      }
-    }, this.waitMs);
-    timer.unref();
-    this.pending = { provider: provider as LoginProvider, url: url.toString(), state, expiresAt: this.now() + this.waitMs, server, timer };
+    if (provider === "google") await this.beginGoogle(this.config.google!);
+    else await this.beginGithub(this.config.github!.client_id);
     return this.status();
   }
 
@@ -174,19 +266,18 @@ export class AppAuth {
     if (pending === undefined) return;
     this.pending = undefined;
     clearTimeout(pending.timer);
-    pending.server.close();
-    pending.server.closeAllConnections();
+    pending.stop();
   }
 
-  /** Signs out here, and ends the session on the server too when it can be reached. */
+  /** Signs out here, and revokes the credential at Google when it can be reached. */
   async signOut(): Promise<AppAuthStatus> {
     this.cancel();
     const session = this.session;
     this.session = undefined;
     this.error = undefined;
-    await this.options.storage.save(undefined).catch(() => undefined);
-    if (session !== undefined && this.base !== undefined) {
-      await this.request("/api/auth/sign-out", { method: "POST", token: session.token, body: "{}" }).catch(() => undefined);
+    await this.storage.save(undefined).catch(() => undefined);
+    if (session?.provider === "google") {
+      await this.fetcher(this.urls.googleRevoke, { method: "POST", ...form({ token: session.credential }), signal: AbortSignal.timeout(REQUEST_MS) }).catch(() => undefined);
     }
     return this.status();
   }
@@ -195,112 +286,219 @@ export class AppAuth {
     this.cancel();
   }
 
-  /** Asks the server whether the kept session still stands: a session it ended signs out; an unreachable server does not. */
+  /** Asks the provider whether the kept sign-in still stands: one it ended signs out; an unreachable provider does not. */
   async check(): Promise<void> {
     const session = this.session;
-    if (session === undefined || this.base === undefined) return;
-    let response: Response;
+    if (session === undefined) return;
+    let verdict: "good" | "ended";
     try {
-      response = await this.request("/api/auth/get-session", { method: "GET", token: session.token });
+      verdict = session.provider === "google" ? await this.checkGoogle(session) : await this.checkGithub(session);
     } catch {
-      // Not reachable: the session stands for a while, so working offline is not a sign-out.
-      const age = this.now() - Date.parse(session.verifiedAt);
-      if (age > this.graceMs) await this.drop("Ferryman Code couldn't check your sign-in for a while. Connect to the internet and sign in again.");
+      // Not reachable: the sign-in stands for a while, so working offline is not a sign-out.
+      if (this.now() - Date.parse(session.verifiedAt) > this.graceMs) await this.drop("Ferryman Code couldn't check your sign-in for a while. Connect to the internet and sign in again.");
       return;
     }
-    if (response.status === 401 || response.status === 403) return void (await this.drop("Your sign-in ended. Sign in again."));
-    if (!response.ok) return; // a server error is not an answer about the session
-    const user = readUser(await response.json().catch(() => undefined));
-    if (user === undefined) return void (await this.drop("Your sign-in ended. Sign in again."));
+    if (verdict === "ended") return void (await this.drop("Your sign-in ended. Sign in again."));
     this.error = undefined;
-    await this.keep({ token: session.token, user, verifiedAt: new Date(this.now()).toISOString() });
+    await this.keep({ ...session, verifiedAt: new Date(this.now()).toISOString() });
+  }
+
+  private async checkGoogle(session: StoredSession): Promise<"good" | "ended"> {
+    const google = this.config.google;
+    if (google === undefined) return "ended";
+    const response = await this.post(this.urls.googleToken, { client_id: google.client_id, client_secret: google.client_secret, grant_type: "refresh_token", refresh_token: session.credential });
+    if (response.ok) return "good";
+    const body = (await response.json().catch(() => undefined)) as { error?: unknown } | undefined;
+    // Google says the credential is no good (revoked, or expired: an app still in testing loses it after seven days).
+    if (response.status === 400 && body?.error === "invalid_grant") return "ended";
+    throw new Error("google unreachable");
+  }
+
+  private async checkGithub(session: StoredSession): Promise<"good" | "ended"> {
+    const response = await this.fetcher(`${this.urls.githubApi}/user`, { headers: { authorization: `Bearer ${session.credential}`, accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(REQUEST_MS) });
+    if (response.ok) return "good";
+    if (response.status === 401) return "ended";
+    throw new Error("github unreachable");
   }
 
   private async drop(why: string): Promise<void> {
     this.session = undefined;
     this.error = why;
-    await this.options.storage.save(undefined).catch(() => undefined);
+    await this.storage.save(undefined).catch(() => undefined);
   }
 
   private async keep(session: StoredSession): Promise<void> {
     this.session = session;
-    await this.options.storage.save(session).catch(() => undefined);
+    await this.storage.save(session).catch(() => undefined);
   }
 
-  private request(path: string, init: { readonly method: "GET" | "POST"; readonly token?: string; readonly body?: string }): Promise<Response> {
-    const headers: Record<string, string> = {};
-    if (init.token) headers.authorization = `Bearer ${init.token}`;
-    if (init.body !== undefined) headers["content-type"] = "application/json";
-    return this.fetcher(new URL(path, this.base), { method: init.method, headers, ...(init.body !== undefined ? { body: init.body } : {}), signal: AbortSignal.timeout(REQUEST_MS), redirect: "error" });
+  private post(url: string, values: Record<string, string>): Promise<Response> {
+    return this.fetcher(url, { method: "POST", ...form(values), signal: AbortSignal.timeout(REQUEST_MS), redirect: "error" });
   }
 
-  /** The one request the loopback address takes: the browser coming back with the code. */
-  private async callback(rawUrl: string, host: string | undefined, method: string | undefined, state: string, res: import("node:http").ServerResponse): Promise<void> {
+  private arm(provider: LoginProvider, url: string, stop: () => void, code?: string): Pending {
+    const timer = setTimeout(() => {
+      if (this.pending?.timer === timer) {
+        this.error = "That sign-in took too long. Try again.";
+        this.cancel();
+      }
+    }, this.waitMs);
+    timer.unref();
+    const pending: Pending = { provider, url, expiresAt: this.now() + this.waitMs, stop, timer, ...(code ? { code } : {}) };
+    this.pending = pending;
+    return pending;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------- Google
+
+  private async beginGoogle(google: GoogleClient): Promise<void> {
+    const state = randomBytes(24).toString("base64url");
+    const nonce = randomBytes(24).toString("base64url");
+    const verifier = randomBytes(48).toString("base64url");
+    const challenge = createHash("sha256").update(verifier).digest("base64url");
+    const server = createServer((req, res) => void this.googleCallback(req.url ?? "", req.headers.host, req.method, { state, nonce, verifier, google }, res));
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    const port = (server.address() as AddressInfo).port;
+    const url = new URL(this.urls.googleAuth);
+    url.search = new URLSearchParams({
+      client_id: google.client_id,
+      redirect_uri: `http://127.0.0.1:${port}`,
+      response_type: "code",
+      scope: "openid email profile",
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      state,
+      nonce,
+      // A refresh token is how the sign-in is checked later without asking the person again.
+      access_type: "offline",
+      prompt: "select_account consent",
+    }).toString();
+    this.listener = { server, state };
+    this.arm("google", url.toString(), () => {
+      server.close();
+      server.closeAllConnections();
+      if (this.listener?.server === server) this.listener = undefined;
+    });
+  }
+
+  /** The one request the loopback address takes: the browser coming back from Google. */
+  private async googleCallback(
+    rawUrl: string,
+    host: string | undefined,
+    method: string | undefined,
+    own: { readonly state: string; readonly nonce: string; readonly verifier: string; readonly google: GoogleClient },
+    res: ServerResponse,
+  ): Promise<void> {
     const pending = this.pending;
+    const listener = this.listener;
     // The listener closes after it has answered, and not before: the browser is still waiting for this reply.
     const send = (status: number, body: string) => {
       res.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", connection: "close" });
       res.end(body, () => {
-        if (pending !== undefined && this.pending === undefined) {
-          pending.server.close();
-          pending.server.closeAllConnections();
+        if (this.pending === undefined && listener !== undefined) {
+          listener.server.close();
+          listener.server.closeAllConnections();
         }
       });
     };
-    if (pending === undefined || pending.state !== state) return send(410, FAILED_PAGE);
-    const port = (pending.server.address() as AddressInfo | null)?.port;
+    if (pending === undefined || pending.provider !== "google" || listener === undefined || listener.state !== own.state) return send(410, FAILED_PAGE);
+    const port = (listener.server.address() as AddressInfo | null)?.port;
     // A page on the web must not be able to aim a request here (DNS rebinding): only the loopback address itself.
     if (method !== "GET" || host !== `127.0.0.1:${port}`) return send(400, FAILED_PAGE);
     const url = new URL(rawUrl, "http://127.0.0.1");
-    if (url.pathname !== "/callback") return send(404, FAILED_PAGE);
+    if (url.pathname !== "/") return send(404, FAILED_PAGE);
     // One use: nothing waits any more, whatever comes of this request.
     this.pending = undefined;
     clearTimeout(pending.timer);
-    const returned = url.searchParams.get("state") ?? "";
     const code = url.searchParams.get("code") ?? "";
-    if (!sameText(returned, state) || url.searchParams.get("error") !== null || code === "" || code.length > 512) {
-      this.error = url.searchParams.get("error") !== null ? "That sign-in was cancelled. Try again." : "That sign-in didn't finish. Try again.";
+    const denied = url.searchParams.get("error");
+    if (!sameText(url.searchParams.get("state") ?? "", own.state) || denied !== null || code === "" || code.length > 2048) {
+      this.error = denied === "access_denied" ? "That sign-in was cancelled. Try again." : "That sign-in didn't finish. Try again.";
       return send(400, FAILED_PAGE);
     }
     try {
-      const exchanged = await this.request("/desktop/exchange", { method: "POST", body: JSON.stringify({ code }) });
-      const token = exchanged.ok ? readToken(await exchanged.json().catch(() => undefined)) : undefined;
-      if (token === undefined) throw new Error("exchange");
-      const response = await this.request("/api/auth/get-session", { method: "GET", token });
-      const user = response.ok ? readUser(await response.json().catch(() => undefined)) : undefined;
-      if (user === undefined) throw new Error("session");
+      const response = await this.post(this.urls.googleToken, {
+        client_id: own.google.client_id,
+        client_secret: own.google.client_secret,
+        code,
+        code_verifier: own.verifier,
+        grant_type: "authorization_code",
+        redirect_uri: `http://127.0.0.1:${port}`,
+      });
+      const tokens = response.ok ? ((await response.json().catch(() => undefined)) as { refresh_token?: unknown; id_token?: unknown } | undefined) : undefined;
+      const user = readIdToken(tokens?.id_token, own.google.client_id, own.nonce, this.now());
+      const refresh = text(tokens?.refresh_token, 2048);
+      if (user === undefined || refresh === undefined) throw new Error("tokens");
       this.error = undefined;
-      await this.keep({ token, user, verifiedAt: new Date(this.now()).toISOString() });
+      await this.keep({ provider: "google", credential: refresh, user, verifiedAt: new Date(this.now()).toISOString() });
       send(200, DONE_PAGE);
     } catch {
       this.error = "Ferryman Code couldn't finish signing you in. Try again.";
       send(502, FAILED_PAGE);
     }
   }
-}
 
-const parseBase = (raw: string | undefined): URL | undefined => {
-  if (raw === undefined || raw.trim() === "") return undefined;
-  try {
-    const url = new URL(raw.trim());
-    // A sign-in server is https, except on this computer (development).
-    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
-    return url.protocol === "https:" || (url.protocol === "http:" && local) ? url : undefined;
-  } catch {
-    return undefined;
+  // ---------------------------------------------------------------------------------------------------------- GitHub
+
+  private async beginGithub(clientId: string): Promise<void> {
+    const response = await this.post(this.urls.githubDeviceCode, { client_id: clientId, scope: "read:user user:email" });
+    const body = (await response.json().catch(() => undefined)) as { device_code?: unknown; user_code?: unknown; verification_uri?: unknown; interval?: unknown } | undefined;
+    const deviceCode = text(body?.device_code, 500);
+    const userCode = text(body?.user_code, 40);
+    const verify = https(body?.verification_uri);
+    if (!response.ok || deviceCode === undefined || userCode === undefined || verify === undefined) {
+      throw new AuthRefused("not_configured", "GitHub didn't start the sign-in. Check the GitHub OAuth app's client id, and that Device Flow is on for it.");
+    }
+    let interval = this.githubPollMs ?? Math.max(5, typeof body?.interval === "number" ? body.interval : 5) * 1000;
+    let timer: NodeJS.Timeout | undefined;
+    let stopped = false;
+    const mine = this.arm("github", verify, () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    }, userCode);
+    const finish = () => {
+      if (this.pending === mine) this.cancel();
+    };
+    const poll = async (): Promise<void> => {
+      if (stopped || this.pending !== mine) return;
+      try {
+        const answer = await this.post(this.urls.githubToken, { client_id: clientId, device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" });
+        const token = (await answer.json().catch(() => undefined)) as { access_token?: unknown; error?: unknown } | undefined;
+        const access = text(token?.access_token, 500);
+        if (access !== undefined) {
+          const user = await this.githubUser(access);
+          if (user === undefined) throw new Error("user");
+          this.error = undefined;
+          await this.keep({ provider: "github", credential: access, user, verifiedAt: new Date(this.now()).toISOString() });
+          return finish();
+        }
+        const why = token?.error;
+        if (why === "slow_down") interval += 5000;
+        else if (why !== "authorization_pending") {
+          this.error = why === "access_denied" ? "That sign-in was cancelled. Try again." : "That sign-in expired. Try again.";
+          return finish();
+        }
+      } catch {
+        // A poll that could not reach GitHub is tried again at the next interval, until the sign-in's own time is up.
+      }
+      timer = setTimeout(() => void poll(), interval);
+      timer.unref();
+    };
+    timer = setTimeout(() => void poll(), interval);
+    timer.unref();
   }
-};
 
-const text = (value: unknown, max: number): string | undefined => (typeof value === "string" && value.trim() !== "" ? value.trim().slice(0, max) : undefined);
-
-/** The user in Better Auth's session answer, or undefined when the answer is not a session. */
-export function readUser(body: unknown): AuthUser | undefined {
-  const user = (body as { user?: Record<string, unknown> } | null | undefined)?.user;
-  const id = text(user?.id, 200);
-  if (user === undefined || user === null || id === undefined) return undefined;
-  const image = text(user.image, 500);
-  const email = text(user.email, 200);
-  return { id, name: text(user.name, 200) ?? email ?? "Signed in", ...(email ? { email } : {}), ...(image !== undefined && /^https:\/\//.test(image) ? { image } : {}) };
+  private async githubUser(token: string): Promise<AuthUser | undefined> {
+    const response = await this.fetcher(`${this.urls.githubApi}/user`, { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(REQUEST_MS) });
+    if (!response.ok) return undefined;
+    const user = (await response.json().catch(() => undefined)) as { id?: unknown; login?: unknown; name?: unknown; email?: unknown; avatar_url?: unknown } | undefined;
+    const id = typeof user?.id === "number" || typeof user?.id === "string" ? String(user.id) : undefined;
+    if (id === undefined) return undefined;
+    const email = text(user?.email, 200);
+    const image = https(user?.avatar_url);
+    return { id, name: text(user?.name, 200) ?? text(user?.login, 200) ?? "Signed in", ...(email ? { email } : {}), ...(image ? { image } : {}) };
+  }
 }
-
-const readToken = (body: unknown): string | undefined => text((body as { token?: unknown } | null | undefined)?.token, 2048);

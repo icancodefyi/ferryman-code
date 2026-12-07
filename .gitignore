@@ -11,3 +11,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Sign-in credentials (docs/login.md): never committed, copied into the app at build time.
+apps/desktop/auth.json

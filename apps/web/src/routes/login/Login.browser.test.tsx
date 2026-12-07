@@ -18,7 +18,7 @@ const fixture = () =>
     events: { "ws-1": exchange("t1", "Why does login redirect twice?", "Because the guard runs on both routes.") },
   });
 
-/** A runtime whose sign-in the test steps by hand: what the browser would do, the test does by flipping `status`. */
+/** A runtime whose sign-in the test steps by hand: the test flips `status` where the provider would answer. */
 function scripted(initial: Status) {
   const held = { status: initial };
   return {
@@ -26,17 +26,17 @@ function scripted(initial: Status) {
     setup: (p: { on: (method: string, handler: (params: never) => unknown) => void }) => {
       p.on("auth.status", () => held.status);
       p.on("auth.begin", (params: { provider: "github" | "google" }) => {
-        held.status = { configured: true, required: true, signed_in: false, pending: { provider: params.provider, url: `https://auth.example.test/desktop/login?provider=${params.provider}&port=1&state=s`, expires_at: "2026-12-07T12:00:00.000Z" } };
+        held.status = { configured: true, required: true, providers: ["github", "google"], signed_in: false, pending: { provider: params.provider, url: `https://github.com/login/device`, expires_at: "2026-12-07T12:00:00.000Z" } };
         return held.status;
       });
-      p.on("auth.cancel", () => (held.status = { configured: true, required: true, signed_in: false }));
-      p.on("auth.sign_out", () => (held.status = { configured: true, required: true, signed_in: false }));
+      p.on("auth.cancel", () => (held.status = { configured: true, required: true, providers: ["github", "google"], signed_in: false }));
+      p.on("auth.sign_out", () => (held.status = { configured: true, required: true, providers: ["github", "google"], signed_in: false }));
     },
   };
 }
 
 test("with nobody signed in the login shows, not the app; GitHub starts a sign-in and the app opens when it finishes", async () => {
-  const run = scripted({ configured: true, required: true, signed_in: false });
+  const run = scripted({ configured: true, required: true, providers: ["github", "google"], signed_in: false });
   const { peer } = await mountApp("/w/ws-1", fixture(), {}, { setup: run.setup as never });
   await expect.element(page.getByRole("heading", { name: "Sign in to Ferryman Code" })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Continue with GitHub" })).toBeVisible();
@@ -52,13 +52,13 @@ test("with nobody signed in the login shows, not the app; GitHub starts a sign-i
   await commands.saveProof("relay-login-waiting");
 
   // The browser finishes: the runtime now says so, and the page, polling, moves on by itself.
-  run.held.status = { configured: true, required: true, signed_in: true, user: ADA };
+  run.held.status = { configured: true, required: true, providers: ["github", "google"], signed_in: true, user: ADA };
   await expect.element(page.getByText("Because the guard runs on both routes.")).toBeVisible();
   await expect.element(page.getByRole("heading", { name: "Sign in to Ferryman Code" })).not.toBeInTheDocument();
 });
 
 test("Google is the other way in, and Use another way goes back to both", async () => {
-  const run = scripted({ configured: true, required: true, signed_in: false });
+  const run = scripted({ configured: true, required: true, providers: ["github", "google"], signed_in: false });
   const { peer } = await mountApp("/w/ws-1", fixture(), {}, { setup: run.setup as never });
   await userEvent.click(page.getByRole("button", { name: "Continue with Google" }));
   await expect.element(page.getByText(/sign in with Google/)).toBeVisible();
@@ -69,7 +69,7 @@ test("Google is the other way in, and Use another way goes back to both", async 
 });
 
 test("a sign-in the server refused says why, and the ways in stay", async () => {
-  const run = scripted({ configured: true, required: true, signed_in: false, error: "Your sign-in ended. Sign in again." });
+  const run = scripted({ configured: true, required: true, providers: ["github", "google"], signed_in: false, error: "Your sign-in ended. Sign in again." });
   const { peer } = await mountApp("/w/ws-1", fixture(), {}, {
     setup: (p) => {
       run.setup(p);
@@ -86,7 +86,7 @@ test("a sign-in the server refused says why, and the ways in stay", async () => 
 });
 
 test("signed in, the app shows, and Settings > General signs out and brings the login back", async () => {
-  const run = scripted({ configured: true, required: true, signed_in: true, user: ADA });
+  const run = scripted({ configured: true, required: true, providers: ["github", "google"], signed_in: true, user: ADA });
   await mountApp("/settings/general", fixture(), {}, { setup: run.setup as never });
   await expect.element(page.getByText("Signed in as Ada Lovelace")).toBeVisible();
   await expect.element(page.getByText("ada@example.com")).toBeVisible();
@@ -96,7 +96,7 @@ test("signed in, the app shows, and Settings > General signs out and brings the 
 });
 
 test("with no sign-in server set the app opens and no login is anywhere", async () => {
-  const run = scripted({ configured: false, required: false, signed_in: false });
+  const run = scripted({ configured: false, required: false, providers: [], signed_in: false });
   await mountApp("/w/ws-1", fixture(), {}, { setup: run.setup as never });
   await expect.element(page.getByText("Because the guard runs on both routes.")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Continue with GitHub" })).not.toBeInTheDocument();

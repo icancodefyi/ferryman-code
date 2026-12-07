@@ -1,5 +1,5 @@
-// The login: shown before anything else, on every launch, while a sign-in server is set and this person has not signed in
-// (docs/login.md). Continue with GitHub or Google opens the server's sign-in in the browser; this window moves on by itself
+// The login: shown before anything else, on every launch, while a way to sign in is set up and this person has not signed in
+// (docs/login.md). Continue with Google or GitHub opens that provider's sign-in; this window moves on by itself
 // when the browser has finished. The page's layout is the first run's: the name and the ways in on the left, a picture on
 // the right that a narrow window drops.
 

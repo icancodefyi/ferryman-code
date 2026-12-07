@@ -1,0 +1,11 @@
+{
+  "google": {
+    "client_id": "<id>.apps.googleusercontent.com",
+    "client_secret": "<secret>",
+    "auth_uri": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token_uri": "https://oauth2.googleapis.com/token"
+  },
+  "github": {
+    "client_id": ""
+  }
+}
