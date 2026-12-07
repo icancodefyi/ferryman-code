@@ -65,6 +65,8 @@ export const RUNTIME_EXTERNAL_PREFIXES = [
   // ws's optional accelerators; ws falls back to JS when they are absent.
   "bufferutil",
   "utf-8-validate",
+  // undici stays external: outboundHttp.ts loads it from disk with createRequire, which the bundler never sees.
+  "undici",
   // The Ferryman engine resolves ./tool-worker.js, ./sandbox-probe-worker.js
   // and ../package.json beside its own files.
   "@caveman-ai/agent",
