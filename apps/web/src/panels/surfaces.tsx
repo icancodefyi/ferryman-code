@@ -10,6 +10,7 @@ import { requestId } from "../state/runtime.tsx";
 import { watchAgentBrowser } from "./browser/watch.ts";
 import { watchComputer } from "./live/watch.ts";
 import { defineSurface, type SurfaceProps } from "./registry.ts";
+import { HandoffPanel } from "./HandoffPanel.tsx";
 import { updateTab } from "./store.ts";
 import "../routes/review/surface.tsx";
 import { baseName } from "../lib/paths.ts";
@@ -168,4 +169,19 @@ defineSurface({
   title: () => "New tab",
   component: loadable(() => import("./NewTabSurface.tsx")),
   launcher: false,
+});
+
+defineSurface({
+  kind: "handoff",
+  label: "Handoff",
+  description: "This chat as a document for a new coding agent",
+  icon: glyph(File01Icon),
+  identity: "one",
+  title: () => "Handoff",
+  defaultWidth: "clamp(280px, 30%, 380px)",
+  component: ({ workspaceId }: SurfaceProps<"handoff">) => (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <HandoffPanel workspaceId={workspaceId} />
+    </div>
+  ),
 });

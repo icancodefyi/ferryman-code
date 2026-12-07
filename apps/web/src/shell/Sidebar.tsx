@@ -3643,22 +3643,6 @@ export function ChatMenuItems({ workspace, onRename, onCustomSnooze, onArchive }
           <Icon icon={GitPullRequestIcon} /> Review #{workspace.pullRequest.number}
         </DropdownMenuItem>
       ) : null}
-      {client ? (
-        <DropdownMenuItem
-          onSelect={() =>
-            void client.call("workspace.handoff_doc", { request_id: requestId(), workspace_id: workspace.id }).then(
-              (r) =>
-                void navigator.clipboard.writeText(r.markdown).then(
-                  () => announce(`Copied the handoff document (${r.messages} messages and its decisions). Paste it into the new agent.`),
-                  () => announce("The handoff document could not be copied."),
-                ),
-              (e: unknown) => announce(e instanceof Error ? e.message : String(e)),
-            )
-          }
-        >
-          Copy handoff document
-        </DropdownMenuItem>
-      ) : null}
       {canFork && client ? (
         <DropdownMenuItem
           onSelect={() =>

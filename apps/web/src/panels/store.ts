@@ -44,6 +44,8 @@ export interface SurfaceParams {
   computer: {};
   /** The project's commands one click away, each with its last run (docs/computer-config.md "Actions"). */
   actions: {};
+  /** The chat as a handoff document, for a new coding agent to pick up (HandoffPanel.tsx). */
+  handoff: {};
 }
 
 export type SurfaceKind = keyof SurfaceParams;
