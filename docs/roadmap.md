@@ -6,6 +6,8 @@ no Claude credit.
 
 Status key: [ ] not started, [~] in progress, [x] done.
 
+Scope for launch: macOS only, and the features in docs/launch-scope.md. Everything listed there under "After launch" waits for updates after the launch.
+
 ## Phase 1: Switching feels instant
 
 - [x] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to OpenCode). Record the delay before the first word and the tokens the handoff used.
