@@ -422,6 +422,11 @@
           "workspace_id": {
             "type": "string",
             "minLength": 1
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -440,11 +445,68 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "covers": {
+            "type": "string"
           }
         },
         "required": [
           "markdown",
-          "messages"
+          "messages",
+          "covers"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "workspace.handoff_markers": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "request_id",
+          "workspace_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cursor",
+                "title",
+                "at"
+              ],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "markers"
         ],
         "additionalProperties": true
       }

@@ -530,6 +530,15 @@ const STOPPABLE_LATER = new Set(["running", "waiting"]);
 const stopReached = (projection: Pick<OrchestrationV2ThreadProjection, "turnItems"> | undefined, runId: string) =>
   projection?.turnItems.some((item) => item.type === "run_interrupt_request" && item.runId === runId) === true;
 /** The turn a Stop is for: the newest one not done, never an older run left in a running state (CHAOS-7). */
+/** The chat's markers: each switch of agent and each import, as a notification the chat's history keeps. */
+function handoffMarkers(events: ReadonlyArray<SessionEvent>): ReadonlyArray<{ readonly cursor: number; readonly title: string; readonly at: string }> {
+  return events.flatMap((event) =>
+    event.type === "notification" && /^(Switched to|Imported from) /.test(event.payload.title)
+      ? [{ cursor: event.cursor, title: event.payload.title, at: event.at }]
+      : [],
+  );
+}
+
 export const stopTarget = <R extends { readonly status: string; readonly ordinal: number }>(runs: ReadonlyArray<R>) =>
   runs.filter((run) => STOPPABLE.has(run.status)).reduce<R | undefined>((newest, run) => (newest === undefined || run.ordinal > newest.ordinal ? run : newest), undefined);
 /**
@@ -4222,6 +4231,8 @@ export const makeHandlers = Effect.gen(function* () {
       const current = projection?.thread.modelSelection;
       const engine = p.modelSelection ? engineIdForInstance(p.modelSelection.instanceId) : p.options?.engine ?? (current ? engineIdForInstance(current.instanceId) : record.workspace.engine);
       const switchingEngine = current !== undefined && engineIdForInstance(current.instanceId) !== engine;
+      // The chat's history marks each change of agent: a handoff document starts from the last mark.
+      if (switchingEngine) yield* note(record, "info", `Switched to ${ENGINE_LABEL[engine as keyof typeof ENGINE_LABEL] ?? engine}`);
       if (p.options?.engine !== undefined) yield* requireEngine(engine);
       // The workspace's account was removed: its turns move to the engine's active account (a context handoff).
       const moved =
@@ -13447,6 +13458,8 @@ export const makeHandlers = Effect.gen(function* () {
         if (already !== undefined) return { workspace_id: already, imported: false };
         const chat = yield* chatToImport(input.source, input.session_id, row.workspaceRoot);
         const workspaceId = yield* importChat(row.projectId, row.workspaceRoot, chat);
+        // The chat's history marks where it started, so a handoff document can start from the last mark.
+        yield* note(yield* recordByWorkspace(workspaceId), "info", `Imported from ${ENGINE_LABEL[chat.engine as keyof typeof ENGINE_LABEL] ?? chat.engine}`);
         return { workspace_id: workspaceId, imported: true };
       }),
     );
@@ -13500,20 +13513,27 @@ export const makeHandlers = Effect.gen(function* () {
       Effect.gen(function* () {
         const record = yield* recordByWorkspace(p.workspace_id);
         const events = yield* store.readEvents(record.session.id, 0, record.session.head);
-        const messages = transcriptMessages(events).slice(-60);
+        const markers = handoffMarkers(events);
+        // `from` names a marker's cursor (0: the whole chat); absent, the latest marker, or the whole chat when there is none.
+        const from = p.from ?? markers[markers.length - 1]?.cursor ?? 0;
+        const since = from === 0 ? events : events.filter((event) => event.cursor > from);
+        const marker = markers.find((m) => m.cursor === from);
+        const covers = marker === undefined ? "the whole chat" : `since: ${marker.title}`;
+        const messages = transcriptMessages(since).slice(-60);
         const decisions = readDecisions(decisionsDir, record.internal.threadId);
         const engine = ENGINE_LABEL[(record.internal.imported?.engine ?? record.workspace.engine) as keyof typeof ENGINE_LABEL] ?? record.workspace.engine;
         const lines = [
           `# Handoff: ${record.workspace.title}`,
           "",
           `Started in: ${engine}`,
+          `Covers: ${covers}`,
           ...(record.internal.repoPath ? [`Folder: ${record.internal.repoPath}`] : []),
           "",
           "## Decisions",
           "",
           ...(decisions.length === 0 ? ["None recorded."] : decisions.map((d) => `- ${d.text}`)),
           "",
-          "## Conversation so far (oldest first, the latest 60 messages)",
+          "## Conversation (oldest first, the latest 60 messages)",
           "",
           ...messages.flatMap((m) => [
             m.role === "user" ? `**${m.from !== undefined ? `From ${m.from}` : "Me"}:** ${m.text}` : `**${engine}:** ${m.text}`,
@@ -13524,7 +13544,13 @@ export const makeHandlers = Effect.gen(function* () {
           "Read the conversation above, then carry on from its last message. Do not redo work that is already finished.",
           "",
         ];
-        return { markdown: lines.join("\n"), messages: messages.length };
+        return { markdown: lines.join("\n"), messages: messages.length, covers };
+      }),
+    "workspace.handoff_markers": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const events = yield* store.readEvents(record.session.id, 0, record.session.head);
+        return { markers: handoffMarkers(events) };
       }),
     "workspace.decisions": (p) =>
       Effect.gen(function* () {
