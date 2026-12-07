@@ -6,14 +6,14 @@
 // add both. The user's own trailers, Claude's included, are never touched.
 
 /** No Ferryman GitHub App identity is public yet, so the trailer names Ferryman's noreply address. */
-export const FERRYMAN_CO_AUTHOR = "Co-Authored-By: Ferryman <noreply@caveman.so>";
-export const FERRYMAN_PR_FOOTER = "Made with [Ferryman Code](https://caveman.so)";
+export const FERRYMAN_CO_AUTHOR = "Co-Authored-By: Ferryman Code <noreply@ferryman.codes>";
+export const FERRYMAN_PR_FOOTER = "Made with [Ferryman Code](https://ferryman.codes)";
 
 /** For every engine's instructions while the setting is on. */
-export const CO_AUTHOR_INSTRUCTION = `<caveman_attribution>
+export const CO_AUTHOR_INSTRUCTION = `<ferryman_attribution>
 When you make a git commit, end its message with this trailer on its own line: ${FERRYMAN_CO_AUTHOR}
 Keep every other trailer as it is, your own Co-Authored-By included. When you open a pull request, end its body with this line: ${FERRYMAN_PR_FOOTER}
-</caveman_attribution>`;
+</ferryman_attribution>`;
 
 const TRAILER = /^[A-Za-z0-9-]+: \S/;
 
