@@ -412,6 +412,43 @@
         "additionalProperties": true
       }
     },
+    "workspace.handoff_doc": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "workspace_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "request_id",
+          "workspace_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "markdown",
+          "messages"
+        ],
+        "additionalProperties": true
+      }
+    },
     "workspace.rename": {
       "params": {
         "type": "object",

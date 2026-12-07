@@ -13496,6 +13496,36 @@ export const makeHandlers = Effect.gen(function* () {
     // Shown as it is now, even while it starts.
     "workspace.get": (p) =>
       store.getWorkspace(p.workspace_id).pipe(Effect.flatMap((record) => (record ? store.withJournal(record) : fail("not_found", `no workspace ${p.workspace_id}`)))),
+    "workspace.handoff_doc": (p) =>
+      Effect.gen(function* () {
+        const record = yield* recordByWorkspace(p.workspace_id);
+        const events = yield* store.readEvents(record.session.id, 0, record.session.head);
+        const messages = transcriptMessages(events).slice(-60);
+        const decisions = readDecisions(decisionsDir, record.internal.threadId);
+        const engine = ENGINE_LABEL[(record.internal.imported?.engine ?? record.workspace.engine) as keyof typeof ENGINE_LABEL] ?? record.workspace.engine;
+        const lines = [
+          `# Handoff: ${record.workspace.title}`,
+          "",
+          `Started in: ${engine}`,
+          ...(record.internal.repoPath ? [`Folder: ${record.internal.repoPath}`] : []),
+          "",
+          "## Decisions",
+          "",
+          ...(decisions.length === 0 ? ["None recorded."] : decisions.map((d) => `- ${d.text}`)),
+          "",
+          "## Conversation so far (oldest first, the latest 60 messages)",
+          "",
+          ...messages.flatMap((m) => [
+            m.role === "user" ? `**${m.from !== undefined ? `From ${m.from}` : "Me"}:** ${m.text}` : `**${engine}:** ${m.text}`,
+            "",
+          ]),
+          "## What to do next",
+          "",
+          "Read the conversation above, then carry on from its last message. Do not redo work that is already finished.",
+          "",
+        ];
+        return { markdown: lines.join("\n"), messages: messages.length };
+      }),
     "workspace.decisions": (p) =>
       Effect.gen(function* () {
         const record = yield* recordByWorkspace(p.workspace_id);

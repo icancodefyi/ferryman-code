@@ -4321,6 +4321,8 @@ export const Methods = {
   /** Records a decision on a chat; the same words again add nothing (`added: false`). Refused, with a reason, when empty, over 400 characters or past 40. */
   "workspace.decision_add": m({ ...req, ...ws, text: Schema.String }, S({ decisions: Schema.Array(ChatDecision), added: Schema.Boolean })),
   "workspace.decision_remove": m({ ...req, ...ws, decision_id: Id }, S({ decisions: Schema.Array(ChatDecision) })),
+  /** A handoff document: the chat's decisions and its latest conversation as one markdown file, for a new coding agent to read. */
+  "workspace.handoff_doc": m({ ...req, ...ws }, S({ markdown: Schema.String, messages: Count })),
   "workspace.rename": m({ ...req, ...ws, title: Schema.NonEmptyString }, Workspace),
   /**
    * The person's topic for the chat (Workspace.topic), on its engine thread too: into a group, out of every group
