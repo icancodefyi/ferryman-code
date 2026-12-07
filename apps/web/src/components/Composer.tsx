@@ -461,6 +461,12 @@ export const Composer = memo(function Composer({
     const [id, account] = section.split("#") as [string, string | undefined];
     const target = engines.find((e) => e.id === id);
     if (!target) return;
+    // A chat that already has a session belongs to its agent: picking another agent's model does not move the chat
+    // (that splits its history), so the person starts a new chat for it instead.
+    if (sessionEngine !== undefined && target.id !== sessionEngine.id) {
+      setNote(`This chat stays on ${sessionEngine.label}. Start a new chat to use ${target.label}.`);
+      return;
+    }
     choose(turnModelPick(target.id, model, account));
     if (id !== engine?.id) switchEngine?.onChange(id);
   };
