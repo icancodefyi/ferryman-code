@@ -276,7 +276,6 @@ export const Composer = memo(function Composer({
   initialPick,
   onChoice,
   onTyping,
-  onHandoff,
   mode,
   access: sessionAccess,
   turn: latestTurn,
@@ -349,8 +348,6 @@ export const Composer = memo(function Composer({
   onChoice?: (choice: TurnChoice) => void;
   /** A new chat: the box went from empty to typed in (New chat gets a Cloud computer ready then). */
   onTyping?: () => void;
-  /** A model from another agent was picked for a chat that has its own agent: start a new chat with it (the handoff). */
-  onHandoff?: (target: EngineDescriptor, model: string) => void;
   /** The session's mode: grill mode starts on when the session is in it. */
   mode?: SessionMode | undefined;
   /** The session's permissions (Session.access); absent for a new chat. */
@@ -467,11 +464,7 @@ export const Composer = memo(function Composer({
     // A chat that already has a session belongs to its agent: picking another agent's model does not move the chat
     // (that splits its history), so the person starts a new chat for it instead.
     if (sessionEngine !== undefined && target.id !== sessionEngine.id) {
-      if (onHandoff && window.confirm(`Start a new chat with ${target.label}? This chat stays on ${sessionEngine.label}, and the new one starts with what was said here.`)) {
-        onHandoff(target, model);
-      } else {
-        setNote(`This chat stays on ${sessionEngine.label}. Start a new chat to use ${target.label}.`);
-      }
+      setNote(`This chat stays on ${sessionEngine.label}. Start a new chat to use ${target.label}.`);
       return;
     }
     choose(turnModelPick(target.id, model, account));

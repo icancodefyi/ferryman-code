@@ -65,7 +65,6 @@ import { settleShown } from "@ferryman/ui/motion";
 import { useSyncSource } from "../../state/sync-source.ts";
 import { DecisionsButton } from "./Decisions.tsx";
 import { UpdateFromSource } from "./UpdateFromSource.tsx";
-import type { EngineDescriptor } from "@ferryman/session-protocol";
 
 const STATUS: Record<Workspace["status"], { label: string; dot: string }> = {
   starting: { label: "Starting", dot: "bg-chart-1" },
@@ -357,36 +356,6 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
     else await refresh();
     showChat(res.workspace.id);
     announce(`Forked into ${res.workspace.title}.`);
-  });
-  // A handoff: a new chat with another agent that starts with what was said here. This chat stays with its own agent.
-  const handoffTo = useStableCallback(async (target: Pick<EngineDescriptor, "id" | "label">, model: string) => {
-    const folder = workspace.root_path;
-    if (folder === undefined) {
-      announce("This chat has no folder to start from.");
-      return;
-    }
-    const sourceLabel = engine?.label ?? "its agent";
-    const said = (view?.items ?? [])
-      .flatMap((item) =>
-        item.kind === "user" && !item.generated
-          ? [`Me: ${item.text}`]
-          : item.kind === "assistant" && item.text.trim() !== ""
-            ? [`${sourceLabel}: ${item.text}`]
-            : [],
-      )
-      .slice(-30);
-    const text = `This continues a chat that was in ${sourceLabel}. What was said there, oldest first:\n\n${said.join("\n\n")}\n\nCarry on from here.`;
-    const made = await client.call("workspace.create", {
-      request_id: requestId(),
-      repo: { path: folder },
-      engine: target.id,
-      task: { text },
-      options: { model },
-    });
-    if (adopt) adopt(made);
-    else await refresh();
-    showChat(made.id);
-    announce(`Started a chat with ${target.label}.`);
   });
   // A lead whose turn ended while its delegated agents work: Stop (turn.interrupt) still stops them all.
   const agentsWorking = children.some((w) => ["starting", "working", "needs_input", "waiting"].includes(w.status));
@@ -772,7 +741,6 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
               </p>
             ) : null}
             <Composer
-            onHandoff={handoffTo}
               draftKey={`chat:${workspace.id}`}
               running={view?.running ?? false}
               agentsWorking={agentsWorking}
