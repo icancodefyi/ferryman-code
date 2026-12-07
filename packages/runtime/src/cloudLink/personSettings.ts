@@ -52,16 +52,6 @@ export const PERSON_KEYS = [
   "send_shortcut",
   "color_theme",
   "custom_themes",
-  // The Chiefs' shared limits and calls (every Chief's own profile stays with the runtime that runs it).
-  "chief_autonomy",
-  "chief_updates",
-  "chief_max_concurrent",
-  "chief_daily_cap_usd",
-  "chief_daily_turns",
-  "chief_ask_above_chats",
-  "chief_ask_wait_minutes",
-  "chief_voice_ring_back",
-  "chief_voice_patience",
   // Delegated agents, memory, the inbox and review guides.
   "subagent_max_depth",
   "subagent_max_concurrent",

@@ -3,17 +3,12 @@ import * as Schema from "effect/Schema";
 import { describe, expect, test } from "vitest";
 import { buildJsonSchema, schemaPath } from "../scripts/json-schema.ts";
 import {
-  ChiefAvatar,
-  ChiefBoard,
-  ChiefItem,
-  ChiefProfile,
   EngineDescriptor,
   ErrorCodes,
   isMutating,
   Methods,
   Notifications,
   PanelContribution,
-  VoiceCall,
   Session,
   SessionEvent,
   type SessionEventType,
@@ -148,8 +143,6 @@ const payloads = {
     version: "0.50.0",
   },
   notification: { level: "info", title: "Builder finished", mail },
-  "voice.call": { call_id: "vc1", state: "ended", duration_ms: 134_000, reason: "person" },
-  "voice.turn": { call_id: "vc1", role: "person", text: "add dark mode to the runs page", handoff: { item_id: "ci-1", text: "add dark mode to the runs page" } },
   error: { reason: "engine_unavailable", message: "claude not found on PATH" },
 } satisfies Record<SessionEventType, unknown>;
 
@@ -376,8 +369,6 @@ describe("schemas round-trip", () => {
     const pal = Object.fromEntries(["shell", "panel", "raised", "hover", "border", "text", "dim", "accent", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"].map((k) => [k, "#1e1e2e"]));
     const base = { default_engine: "ferryman", default_computer_id: "c1", engines: {}, theme: "system", notifications: { needs_input: true, turn_done: true } };
     roundTrip(Settings, { ...base, color_theme: "custom:night", custom_themes: [{ id: "custom:night", name: "Night", source: "acme.night", dark: pal }] });
-    // A Chief's replies have their own switch; absent, it is on.
-    roundTrip(Settings, { ...base, notifications: { needs_input: true, turn_done: true, chief_messages: false } });
     const bad = (value: unknown) => expect(() => Schema.decodeUnknownSync(Settings)(value)).toThrow();
     // Only "#rrggbb" reaches the page's style: no CSS, no other colour syntax.
     bad({ ...base, custom_themes: [{ id: "custom:x", name: "X", dark: { ...pal, accent: "red; background: url(x)" } }] });
@@ -453,124 +444,6 @@ describe("schemas round-trip", () => {
     // The push a pull request's patches were read at, handed back when one of their files is opened whole.
     roundTrip(Methods["pr.diff"].result, { head_sha: "abc", revision: "3", files: [{ path: "src/a.ts", status: "modified", additions: 1, deletions: 1, patch: "@@ -1 +1 @@\n-a\n+b\n" }], omitted: [] });
     roundTrip(Methods["pr.file"].params, { project_id: "p1", number: 7, path: "src/a.ts", status: "modified", revision: "3" });
-  });
-
-  test("the Chief", () => {
-    const item = {
-      id: "ci1",
-      text: "renumber 0391, it collides",
-      title: "Renumber 0391",
-      state: "blocked",
-      rank: 1.5,
-      pinned: false,
-      project_ids: ["ferryman-repo:1"],
-      blocked_on: { kind: "item", item_id: "ci0" },
-      not_before: at,
-      source: "capture",
-      workspace_ids: [],
-      created_at: at,
-      updated_at: at,
-    };
-    const changeSet = { id: "cs1", title: "Rename workspace", project_ids: ["p1", "p2"], contract: "GET /v1/spaces", merge_order: ["p2", "p1"], state: "open", created_at: at, updated_at: at };
-    roundTrip(Workspace, { ...workspace, kind: "chief", repo: { path: "/state/chief" }, base_ref: "", branch: "" });
-    roundTrip(ChiefBoard, { items: [item, { ...item, id: "ci2", state: "needs_you", detail: "tests fail", blocked_on: { kind: "capacity" } }], change_sets: [changeSet] });
-    // An item follows its chat's pull request: its state, checks and review decision when the host reports them.
-    const pr = { number: 31, url: "https://github.com/o/r/pull/31", state: "open", checks: "failing", review: "changes_requested" };
-    roundTrip(ChiefBoard, { items: [{ ...item, id: "ci3", state: "needs_you", detail: "Checks are failing on #31.", pull_request: pr, workspace_ids: ["w1"] }], change_sets: [] });
-    roundTrip(Workspace, { ...workspace, pull_request: { number: 31, url: pr.url, state: "merged" } });
-    roundTrip(Workspace, { ...workspace, pull_request: pr });
-    roundTrip(Methods["chief.get"].result, { workspace: { ...workspace, kind: "chief" }, availability: "no_key", board: { items: [], change_sets: [] } });
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", text: "also fix the gemini wrap", source: "composer", mode: "decide" });
-    // A note carries the images attached to it and the worker chat that was on screen as the person typed.
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", text: "make that bigger", mode: "decide", showing: { workspace_id: "ws-9" }, attachments: [{ type: "image", name: "shot.png", mime_type: "image/png", data: "aGk=" }] });
-    // Several Chiefs: each a profile, each item on one Chief's board.
-    const profile = {
-      id: "w-chief-2",
-      name: "Flint",
-      avatar: { character: "mammoth", tone: "medium" },
-      model: { engine: "ferryman", model: "anthropic/claude-haiku-4-5", effort: "low" },
-      access: "ask",
-      project_ids: ["ferryman-repo:1"],
-      soul: "# Soul\n\n## Crew rules\nRun the tests before you report.",
-      home: false,
-      created_at: at,
-      updated_at: at,
-    };
-    roundTrip(ChiefProfile, profile);
-    // access null: its chats take what a new chat in their project takes.
-    roundTrip(ChiefProfile, { ...profile, id: "w-chief", name: "Chief", avatar: { character: "custom:my-pal-2", tone: "dark" }, model: null, access: null, project_ids: [], home: true });
-    roundTrip(ChiefItem, { ...item, chief_id: "w-chief-2" });
-    roundTrip(Methods["chief.get"].params, { chief_id: "w-chief-2" });
-    roundTrip(Methods["chief.get"].params, {});
-    // One Chief per project: its project, fixed, and the project's default; project_ids kept for older clients.
-    roundTrip(ChiefProfile, { ...profile, project_id: "ferryman-repo:1", project_default: true });
-    roundTrip(Methods["chief.get"].params, { project_id: "ferryman-repo:1" });
-    roundTrip(Methods["chief.create"].params, { request_id: "r1", project_id: "ferryman-repo:1", name: "Flint" });
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", project_id: "ferryman-repo:1", text: "for this project", mode: "queue" });
-    roundTrip(Methods["chief.get"].result, { workspace: { ...workspace, kind: "chief" }, chief: profile, availability: "ready", board: { items: [{ ...item, chief_id: "w-chief-2" }], change_sets: [] }, model: profile.model });
-    roundTrip(Methods["chief.list"].params, {});
-    roundTrip(Methods["chief.list"].result, { chiefs: [{ ...profile, home: true }, profile] });
-    roundTrip(Methods["chief.create"].params, { request_id: "r5", name: "Flint", avatar: { character: "dino", tone: "light" } });
-    roundTrip(Methods["chief.create"].params, { request_id: "r5" });
-    roundTrip(Methods["chief.create"].result, { chief: profile });
-    roundTrip(Methods["chief.update"].params, { request_id: "r6", chief_id: "w-chief-2", name: "Flint Stone", avatar: { character: "elder", tone: "medium-dark" }, model: null, access: "review", project_ids: [], soul: "" });
-    roundTrip(Methods["chief.update"].params, { request_id: "r6", chief_id: "w-chief-2", model: { engine: "claude-agent", model: "claude-sonnet-5", account_id: "claude-2" } });
-    roundTrip(Methods["chief.update"].params, { request_id: "r6", chief_id: "w-chief-2", access: null });
-    roundTrip(Methods["chief.update"].result, { chief: profile });
-    roundTrip(Methods["chief.remove"].params, { request_id: "r7", chief_id: "w-chief-2" });
-    roundTrip(Methods["chief.remove"].result, {});
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", chief_id: "w-chief-2", text: "check the release notes", mode: "queue" });
-    roundTrip(Notifications["chief.list.updated"], { chiefs: [profile] });
-    // Calls with any Chief: the call names its Chief, and a ring back the Chief whose item rang.
-    roundTrip(Methods["chief.voice.start"].params, { request_id: "r8", device: "iPhone", chief_id: "w-chief-2" });
-    roundTrip(Methods["chief.voice.start"].params, { request_id: "r8", device: "iPhone", answer: "ci1" });
-    const call = { id: "vc1", state: "live", engine: "deepgram", started_at: at, live_at: at, device: "iPhone", muted: false, about_item_id: "ci1", chief_id: "w-chief-2" };
-    roundTrip(VoiceCall, call);
-    roundTrip(Notifications["chief.voice.updated"], call);
-    roundTrip(Notifications["chief.voice.ringing"], { item_id: "ci1", title: "Release notes", state: "review", line: "Release notes is ready for you to look at.", chief_id: "w-chief-2" });
-    roundTrip(Notifications["chief.voice.ringing"], { item_id: "ci1", title: "Release notes", state: "done", line: "Release notes is done." });
-    roundTrip(Methods["chief.items.update"].params, { request_id: "r2", item_id: "ci1", pinned: true, not_before: null, state: "dropped" });
-    roundTrip(Methods["chief.items.reorder"].params, { request_id: "r3", item_id: "ci1", before_item_id: null });
-    roundTrip(Methods["chief.start"].params, { request_id: "r4", item_ids: ["ci1", "ci2"] });
-    roundTrip(Methods["workspace.list"].params, { include_chief: true });
-    roundTrip(Settings, {
-      default_engine: "ferryman",
-      default_computer_id: "c1",
-      engines: {},
-      theme: "dark",
-      notifications: { needs_input: true, turn_done: true },
-      chief_max_concurrent: 4,
-      chief_daily_cap_usd: 12.5,
-      chief_ask_above_chats: 3,
-      chief_capture_shortcut: "Control+Alt+Space",
-      chief_rules: "Start small chores without asking.\n\n## Crew rules\nRun the tests before you report.",
-    });
-    const row = { key: "chief", label: "Chief", input_tokens: 1, output_tokens: 1, cache_read_tokens: 0, cache_write_tokens: 0, measured_usd: null, saved_usd: null, saved_usd_partial: false, saved_tokens: 0, basis: "none", bucket: "chief" };
-    roundTrip(Methods["spend.summary"].result, { rows: [row], saved_usd: null, saved_usd_partial: false, saved_tokens: 0, verified_usd: null });
-    const bad = (schema: Schema.Codec<unknown, unknown>, value: unknown) => expect(() => Schema.decodeUnknownSync(schema)(value)).toThrow();
-    bad(Methods["chief.capture"].params, { request_id: "r1", text: "", mode: "decide" });
-    bad(Methods["chief.capture"].params, { request_id: "r1", text: "  ", mode: "decide", attachments: [] });
-    // An image alone is a note.
-    roundTrip(Methods["chief.capture"].params, { request_id: "r1", text: "", mode: "decide", attachments: [{ type: "image", name: "shot.png", mime_type: "image/png", data: "aGk=" }] });
-    bad(Methods["chief.capture"].params, { request_id: "r1", text: "x", mode: "now" });
-    bad(Methods["chief.start"].params, { request_id: "r4", item_ids: [] });
-    roundTrip(ChiefAvatar, { character: "petrock", tone: "medium" });
-    bad(ChiefAvatar, { character: "wizard", tone: "medium" });
-    bad(ChiefAvatar, { character: "custom:Not Allowed", tone: "medium" });
-    bad(ChiefAvatar, { character: "ferryman", tone: "green" });
-    bad(Methods["chief.create"].params, { request_id: "r5", name: "" });
-    bad(Methods["chief.update"].params, { request_id: "r6", soul: "no chief named" });
-    bad(Methods["chief.update"].params, { request_id: "r6", chief_id: "w-chief-2", access: "everything" });
-    bad(Methods["chief.remove"].params, { request_id: "r7" });
-    // access is always there: a permission, or null.
-    const { access: _access, ...noAccess } = profile;
-    bad(ChiefProfile, noAccess);
-    // Starting is chief.start, never an edit.
-    bad(Methods["chief.items.update"].params, { request_id: "r2", item_id: "ci1", state: "started" });
-    // 0 is no limit (the default); past 20 is refused.
-    const base = { default_engine: "ferryman", default_computer_id: "c1", engines: {}, theme: "dark", notifications: { needs_input: true, turn_done: true } };
-    bad(Settings, { ...base, chief_max_concurrent: 21 });
-    expect(Schema.decodeUnknownSync(Settings)({ ...base, chief_max_concurrent: 0 })).toMatchObject({ chief_max_concurrent: 0 });
   });
 
   test("a delegated agent's runner: on subagent.started, its workspace, and the role pins", () => {
@@ -807,12 +680,6 @@ test("exactly the state-changing methods carry request_id", () => {
       // Its `ack` only drops what the caller already delivered: asking again changes nothing.
       "telemetry.turns",
       "computer.access",
-      "chief.get",
-      "chief.list",
-      "chief.items.list",
-      "chief.change_sets.list",
-      // What a Chief has put in the sidebar; only chief.view.dismiss changes it.
-      "chief.view.get",
       "pr.list",
       "pr.get",
       "pr.diff",

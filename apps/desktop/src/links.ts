@@ -13,5 +13,7 @@ export function routeFromDeepLink(raw: string): string | null {
   }
   if (url.protocol !== `${APP_SCHEME}:`) return null;
   if (url.host === APP_HOST) return url.hash.replace(/^#/, "") || "/";
+  // The Chief pages are gone: an old link to one lands on New chat.
+  if (url.host === "chief") return "/new";
   return `/${url.host}${url.pathname === "/" ? "" : url.pathname}`;
 }

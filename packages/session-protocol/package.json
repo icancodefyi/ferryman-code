@@ -45,10 +45,6 @@
       "types": "./src/secrets.ts",
       "import": "./src/secrets.ts"
     },
-    "./smart-view": {
-      "types": "./src/smartView.ts",
-      "import": "./src/smartView.ts"
-    },
     "./schema.json": "./schema/session-protocol.v1.json",
     "./protocol": {
       "types": "./src/protocol.ts",

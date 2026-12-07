@@ -33,12 +33,11 @@ import {
   screen,
   session,
   shell,
-  systemPreferences,
   type MenuItemConstructorOptions,
   type WebContents,
 } from "electron";
 import { connect } from "@ferryman/session-protocol/client";
-import { APP_SCHEME, APP_URL, isOwnFrame, micOnly, serveAsset } from "./assets.ts";
+import { APP_SCHEME, APP_URL, isOwnFrame, serveAsset } from "./assets.ts";
 import { HtmlPreviews, HTML_PREVIEW_HOST } from "./htmlPreview.ts";
 import {
   BROWSER_PARTITION,
@@ -48,7 +47,6 @@ import {
   mayAttach,
   POPUP_WINDOW_OPTIONS,
 } from "./browser.ts";
-import { CaptureWindow, DEFAULT_CAPTURE_SHORTCUT } from "./capture.ts";
 import { ComputerGuide } from "./computerGuide.ts";
 import { notchAction, NotchWindow, type NotchAction } from "./notch.ts";
 import { isCloseChord, windowCloseAction } from "./closeRouter.ts";
@@ -73,10 +71,6 @@ import {
   BUG_REPORT_SCREENSHOT_CHANNEL,
   HTML_PREVIEW_CREATE_CHANNEL,
   HTML_PREVIEW_RELEASE_CHANNEL,
-  CAPTURE_CLOSE_CHANNEL,
-  CAPTURE_SHORTCUT_CHANNEL,
-  CAPTURE_STATUS_CHANNEL,
-  CAPTURE_SUBMIT_CHANNEL,
   CLI_INSTALL_CHANNEL,
   CLI_STATUS_CHANNEL,
   CLOSE_REQUEST_CHANNEL,
@@ -96,9 +90,6 @@ import {
   PACKAGED_ARG,
   PICK_FOLDER_CHANNEL,
   POWER_GET_CHANNEL,
-  MIC_STATUS_CHANNEL,
-  MIC_ASK_CHANNEL,
-  MIC_SETTINGS_CHANNEL,
   POWER_SET_CHANNEL,
   REVEAL_FOLDER_CHANNEL,
   RUNTIME_CHANNEL,
@@ -368,7 +359,6 @@ const webDir = app.isPackaged
 let mainWindow: BrowserWindow | null = null;
 /** Main's own calls to its runtime, on one kept socket (src/runtimeClient.ts); set once the runtime has started. */
 let runtime: RuntimeClient | null = null;
-let capture: CaptureWindow | null = null;
 let notch: NotchWindow | null = null;
 let pendingRoute: string | null = null;
 // Set once the scheme handler and IPC exist; a window opened before then loads nothing.
@@ -815,7 +805,6 @@ function buildMenu(): void {
     {
       label: "Go",
       submenu: [
-        go("Chief", "/chief"),
         go("Plugins", "/plugins"),
         go("Automations", "/automations"),
       ],
@@ -836,8 +825,6 @@ function buildMenu(): void {
   app.dock?.setMenu(
     Menu.buildFromTemplate([
       { label: "New Chat", click: () => navigate("/new") },
-      { label: "Capture for the Chief…", click: () => capture?.show() },
-      { label: "Chief", click: () => navigate("/chief") },
     ]),
   );
 }
@@ -862,7 +849,6 @@ const RENDERER_PROBE = `new Promise((resolve, reject) => {
 /** The preloads the windows load (scripts/build.mjs); a packaged app missing one has a window with no bridge. */
 const PRELOADS = [
   "preload.cjs",
-  "capture-preload.cjs",
   "computer-guide-preload.cjs",
   "notch-preload.cjs",
 ];
@@ -960,12 +946,6 @@ async function smokeTest(win: BrowserWindow, supervisor: RuntimeSupervisor): Pro
       `localStorage.setItem("ferryman.firstRunDone", "1"); location.hash = ${JSON.stringify(`#${route}`)}; location.reload()`,
     );
     await once(win.webContents, "did-finish-load");
-    // FERRYMAN_SMOKE_SHORTCUT (smoke only): binds another capture shortcut through the page's bridge, as Settings > Chief does.
-    const chord = process.env.FERRYMAN_SMOKE_SHORTCUT;
-    if (chord)
-      log(
-        `SMOKE shortcut: ${JSON.stringify(await win.webContents.executeJavaScript(`window.ferrymanDesktop.capture.setShortcut(${JSON.stringify(chord)})`))}`,
-      );
   }
   // Let the client finish its first refresh, then keep a picture of it.
   await new Promise((r) => setTimeout(r, 1_500));
@@ -974,41 +954,7 @@ async function smokeTest(win: BrowserWindow, supervisor: RuntimeSupervisor): Pro
   log(`SMOKE screenshot: ${shot}`);
   const windowShot = process.env.FERRYMAN_SMOKE_WINDOW;
   if (windowShot && !MAC) await smokeCaptionButtons(win, windowShot);
-  // FERRYMAN_SMOKE_CAPTURE (smoke only): the capture window as the shortcut opens it, the note typed and sent with a real
-  // Enter through its own preload and IPC, then the runtime's board must hold it. Only the OS keypress is not exercised.
-  const note = process.env.FERRYMAN_SMOKE_CAPTURE;
-  if (note && capture) {
-    const box = capture.show();
-    if (box.webContents.isLoading()) await once(box.webContents, "did-finish-load");
-    box.webContents.focus();
-    await box.webContents.executeJavaScript(`document.querySelector("textarea").focus()`);
-    await box.webContents.insertText(note);
-    await new Promise((r) => setTimeout(r, 300));
-    const capShot = join(app.getPath("userData"), "smoke-capture.png");
-    writeFileSync(capShot, (await box.webContents.capturePage()).toPNG());
-    log(
-      `SMOKE capture screenshot: ${capShot} (shortcut ${JSON.stringify(capture.shortcut.state)})`,
-    );
-    box.webContents.sendInputEvent({ type: "keyDown", keyCode: "Return" });
-    box.webContents.sendInputEvent({ type: "keyUp", keyCode: "Return" });
-    const client = connect(supervisor.endpoint.url, supervisor.endpoint.token);
-    try {
-      const deadline = Date.now() + 10_000;
-      let landed: { state: string; source: string } | undefined;
-      while (!landed && Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 250));
-        landed = (await client.call("chief.items.list", {})).items.find(
-          (i) => i.text === note.trim() && i.source === "capture",
-        );
-      }
-      if (!landed) throw new Error("the captured note never reached the Chief's board");
-      log(
-        `SMOKE capture: the note landed on the board (state ${landed.state}, source ${landed.source}); window ${box.isVisible() ? "still open" : "hidden"}`,
-      );
-    } finally {
-      client.close();
-    }
-  }
+
 }
 
 /** A real click at a point on the screen (DIP), as a person's mouse makes it: Windows only, through user32 in PowerShell. */
@@ -1349,20 +1295,19 @@ if (!app.requestSingleInstanceLock()) {
     if (!app.isPackaged && process.platform === "darwin")
       app.dock?.setIcon(join(__dirname, "../resources/icon.png"));
 
-    // Only our pages get permissions: clipboard writes, notifications (Settings: a session needs you or finished),
-    // full screen (the image viewer's F), and the microphone alone for a call with the Chief: never the camera or
-    // the screen. Electron grants everything by default.
+    // Only our pages get permissions: clipboard writes, notifications (Settings: a session needs you or finished) and
+    // full screen (the image viewer's F). Electron grants everything by default, so anything else is refused.
     const allowed = new Set(["clipboard-sanitized-write", "notifications", "fullscreen"]);
     session.defaultSession.setPermissionRequestHandler((_wc, permission, callback, details) =>
       callback(
         isOwnFrame(details.requestingUrl) &&
-          (allowed.has(permission) || (permission === "media" && micOnly(details))),
+          allowed.has(permission),
       ),
     );
     session.defaultSession.setPermissionCheckHandler(
       (_wc, permission, _origin, details) =>
         isOwnFrame(details.requestingUrl) &&
-        (allowed.has(permission) || (permission === "media" && details.mediaType === "audio")),
+        allowed.has(permission),
     );
     // Pages in the side panel's browser get only GUEST_PERMISSIONS (src/browser.ts): copying, full screen within
     // their panel (disableHtmlFullscreenWindowResize keeps the window as it is), pointer lock and loopback.
@@ -1518,11 +1463,8 @@ if (!app.requestSingleInstanceLock()) {
       if (isOwnFrame(event.senderFrame?.url) && Array.isArray(chords))
         guestChords = forwardedChords(chords);
     });
-    // The Dock badge counts sessions that need a look while the app is away; using the app clears it. The Chief's
-    // capture panel is not the app: it opens over whatever app is in front (src/capture.ts), and the page, which
-    // counts, never hears of its focus.
-    const usingTheApp = (win: BrowserWindow | null) =>
-      win !== null && win !== capture?.window && win !== notch?.window;
+    // The Dock badge counts sessions that need a look while the app is away; using the app clears it.
+    const usingTheApp = (win: BrowserWindow | null) => win !== null && win !== notch?.window;
     ipcMain.on(BADGE_CHANNEL, (event, count: unknown) => {
       const next = isOwnFrame(event.senderFrame?.url)
         ? badgeCount(count, usingTheApp(BrowserWindow.getFocusedWindow()))
@@ -1718,54 +1660,6 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     booted = true;
 
-    // The Chief's capture window: the shortcut from Settings > Chief once the runtime answers, else the default.
-    capture = new CaptureWindow(
-      `${APP_URL}capture.html`,
-      join(__dirname, "capture-preload.cjs"),
-      log,
-    );
-    const captureNote = async (text: string, mode: "decide" | "queue") => {
-      await runtimeCall(
-        "chief.capture",
-        { request_id: randomUUID(), text, source: "capture", mode },
-        10_000,
-      );
-    };
-    const shortcutFromSettings = async (): Promise<string> => {
-      if (!hasEntry) return DEFAULT_CAPTURE_SHORTCUT;
-      await supervisor.waitReady(60_000);
-      return (
-        (await runtimeCall("settings.get", {}, 30_000)).chief_capture_shortcut ??
-        DEFAULT_CAPTURE_SHORTCUT
-      );
-    };
-    const bindCapture = shortcutFromSettings().then(
-      (accelerator) => capture?.shortcut.bind(accelerator),
-      () => capture?.shortcut.bind(DEFAULT_CAPTURE_SHORTCUT),
-    );
-    ipcMain.handle(CAPTURE_STATUS_CHANNEL, async (event) =>
-      own(event) ? (await bindCapture, capture?.shortcut.state ?? null) : null,
-    );
-    ipcMain.handle(CAPTURE_SHORTCUT_CHANNEL, async (event, accelerator: unknown) => {
-      if (!own(event) || typeof accelerator !== "string" || !accelerator) return null;
-      await bindCapture;
-      return capture?.shortcut.bind(accelerator) ?? null;
-    });
-    ipcMain.handle(CAPTURE_SUBMIT_CHANNEL, async (event, text: unknown, mode: unknown) => {
-      if (!own(event)) return { error: "Not from Ferryman" };
-      if (typeof text !== "string" || !text.trim()) return { error: "Type a note first" };
-      try {
-        await captureNote(text.trim(), mode === "queue" ? "queue" : "decide");
-        capture?.hide();
-        return {};
-      } catch (error) {
-        log(`capture: ${error instanceof Error ? error.message : String(error)}`);
-        return { error: error instanceof Error ? error.message : String(error) };
-      }
-    });
-    ipcMain.on(CAPTURE_CLOSE_CHANNEL, (event) => {
-      if (own(event)) capture?.hide();
-    });
     // Computer use's guide over System Settings: opened by the main window (a chat's card, the Computer tab, Settings).
     const computerGuide = new ComputerGuide(
       `${APP_URL}computer-guide.html`,
@@ -1983,27 +1877,6 @@ if (!app.requestSingleInstanceLock()) {
       });
     }
     ipcMain.handle(POWER_GET_CHANNEL, (event) => (own(event) ? powerState() : null));
-    // A call's microphone: macOS asks once (the usage string is in Info.plist); denied, the person turns it on in System Settings.
-    ipcMain.handle(MIC_STATUS_CHANNEL, (event) =>
-      own(event)
-        ? process.platform === "darwin"
-          ? systemPreferences.getMediaAccessStatus("microphone")
-          : "granted"
-        : "denied",
-    );
-    ipcMain.handle(MIC_ASK_CHANNEL, async (event) =>
-      own(event)
-        ? process.platform === "darwin"
-          ? systemPreferences.askForMediaAccess("microphone")
-          : true
-        : false,
-    );
-    ipcMain.on(MIC_SETTINGS_CHANNEL, (event) => {
-      if (own(event) && process.platform === "darwin")
-        void shell.openExternal(
-          "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
-        );
-    });
     ipcMain.handle(POWER_SET_CHANNEL, async (event, on: unknown) => {
       if (!own(event)) return null;
       keepAwakeOn = on === true;

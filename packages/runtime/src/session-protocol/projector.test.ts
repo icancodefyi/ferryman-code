@@ -7,7 +7,6 @@ import type { WorkspaceActivity } from "@ferryman/session-protocol";
 
 import { claudeTurnWebSearches, normalizeClaudeTurnTokenUsage } from "../provider/ClaudeTurnTokenUsage.ts";
 
-import { CHIEF_QUIET, quietChiefReply } from "../chief/quiet.ts";
 import { defaultModelSlug, emptyThreadState, foldActivity, replyLine, foldNativeSubagents, foldOpenAsks, NATIVE_SUBAGENTS_KEPT, nestUnder, projectEvent, threadActivity, usageBilling, type DraftEvent, type OpenAsk } from "./projector.ts";
 
 test("a user-role message from another thread's agent says who sent it, also after waiting for its run", () => {
@@ -1172,97 +1171,3 @@ test("a huge turn's checkpoint lists the files the wire carried and counts them 
   expect((created!.payload as { files: ReadonlyArray<unknown> }).files).toHaveLength(200);
 });
 
-describe("a Chief's no-op lines", () => {
-  const setup = () => {
-    const state = emptyThreadState();
-    const ctx = { at: "2026-11-11T00:00:00.000Z", displayText: () => undefined, quietReply: CHIEF_QUIET };
-    const project = (event: unknown) => projectEvent(state, event as OrchestrationV2DomainEvent, ctx).events;
-    const run = (id: string, status: string) => project({ type: "run.updated", payload: { id, status, modelSelection: { model: "m" }, providerInstanceId: "ferryman", rootNodeId: null } });
-    const wake = (runId: string) => project({ type: "turn-item.updated", payload: { type: "notification", id: `n-${runId}`, runId, parentItemId: null, outcome: "updated", summary: "Fix changed" } });
-    const note = (runId: string, messageId: string) => project({ type: "turn-item.updated", payload: { type: "user_message", runId, messageId, text: "did the login fix merge?", attachments: [], parentItemId: null } });
-    const tool = (runId: string, id: string, toolName: string, status = "completed") => project({ type: "turn-item.updated", payload: { id, runId, type: "dynamic_tool", toolName, input: {}, status } });
-    const say = (runId: string, id: string, text: string, streaming = false) => project({ type: "message.updated", payload: { id, role: "assistant", text, runId, streaming } });
-    const shown = (events: ReadonlyArray<DraftEvent>) => events.filter((e) => e.type === "message.delta" || e.type === "message.done").map((e) => (e.payload as { text: string }).text);
-    return { run, wake, note, tool, say, shown };
-  };
-
-  test("a wake's no-op line never reaches the person, streamed or finished; its real lines show", () => {
-    const { run, wake, tool, say, shown } = setup();
-    run("w1", "running");
-    wake("w1");
-    expect(shown(say("w1", "a1", "Nothing new", true))).toEqual([]);
-    expect(shown(say("w1", "a1", "Nothing new to act on."))).toEqual([]);
-    expect(shown(say("w1", "a2", "Nothing here needs you."))).toEqual([]);
-    // A correction of a hidden line: still a no-op, unseen; with something to say, it shows.
-    expect(shown(say("w1", "a2", "Nothing needs you right now."))).toEqual([]);
-    expect(shown(say("w1", "a2", "[[12]] needs your approval to push."))).toEqual(["[[12]] needs your approval to push."]);
-    expect(shown(say("w1", "a3", "[[12]] found the slow start", true))).toEqual([]);
-    expect(shown(say("w1", "a3", "[[12]] found the slow start: adapters load before the window opens."))).toEqual(["[[12]] found the slow start: adapters load before the window opens."]);
-    // A no_answer wake: what it went ahead with is the news.
-    expect(shown(say("w1", "a4", "Went with SQLite."))).toEqual(["Went with SQLite."]);
-    // A closing word after only tools with cards goes; after a read, or a failed tool, it is the answer.
-    tool("w1", "k1", "chat_send");
-    expect(shown(say("w1", "a5", "Sent."))).toEqual([]);
-    run("w2", "running");
-    wake("w2");
-    tool("w2", "k2", "chat_digest");
-    expect(shown(say("w2", "b1", "Done."))).toEqual(["Done."]);
-    run("w3", "running");
-    wake("w3");
-    tool("w3", "k3", "chat_send", "failed");
-    expect(shown(say("w3", "b2", "Sent."))).toEqual(["Sent."]);
-  });
-
-  test("a person's note is always answered: a short reply shows, also when the note joined a wake's turn", () => {
-    const { run, wake, note, tool, say, shown } = setup();
-    run("t1", "running");
-    note("t1", "m1");
-    tool("t1", "k1", "chat_digest");
-    expect(shown(say("t1", "c1", "Not yet."))).toEqual(["Not yet."]);
-    tool("t1", "k2", "chat_start");
-    expect(shown(say("t1", "c2", "Started."))).toEqual(["Started."]);
-    expect(shown(say("t1", "c3", "Nothing needs you right now."))).toEqual(["Nothing needs you right now."]);
-    // A note steered into a wake's turn: no longer a wake.
-    run("w1", "running");
-    wake("w1");
-    note("w1", "m2");
-    expect(shown(say("w1", "c4", "Nothing new to act on."))).toEqual(["Nothing new to act on."]);
-    // A long reply streams as it comes.
-    const long = "[[3]] fixed the wrap. ".repeat(10);
-    expect(shown(say("t1", "c5", long, true))).toEqual([long]);
-  });
-
-  test("any other thread streams and shows everything", () => {
-    const state = emptyThreadState();
-    const plain = { at: "2026-11-11T00:00:00.000Z", displayText: () => undefined };
-    projectEvent(state, { type: "run.updated", payload: { id: "r1", status: "running", modelSelection: { model: "m" }, providerInstanceId: "ferryman", rootNodeId: null } } as unknown as OrchestrationV2DomainEvent, plain);
-    projectEvent(state, { type: "turn-item.updated", payload: { type: "notification", id: "n1", runId: "r1", parentItemId: null, outcome: "updated", summary: "x" } } as unknown as OrchestrationV2DomainEvent, plain);
-    expect(projectEvent(state, { type: "message.updated", payload: { id: "c1", role: "assistant", text: "Noted.", runId: "r1", streaming: true } } as unknown as OrchestrationV2DomainEvent, plain).events.map((e) => e.type)).toEqual(["message.delta"]);
-  });
-
-  test("quietChiefReply hides only listed filler, only on a wake", () => {
-    const wake = { wake: true, tools: [], toolFailed: false };
-    for (const line of ["Nothing new to act on.", "Nothing here needs you.", "No reply needed.", "Noted.", "Nothing to report"]) expect([line, quietChiefReply(line, wake)]).toEqual([line, true]);
-    for (const line of ["Not yet.", "No.", "Yes.", "Still failing.", "Needs your approval.", "Blocked on credentials.", "Waiting on you.", "Don't merge yet!", "Today's limit reached.", "Went with SQLite.", "Done."])
-      expect([line, quietChiefReply(line, wake)]).toEqual([line, false]);
-    expect(quietChiefReply("Started.", { wake: true, tools: ["mcp__chief__chat_start"], toolFailed: false })).toBe(true);
-    expect(quietChiefReply("Started.", { wake: true, tools: ["chat_start", "memory_sql"], toolFailed: false })).toBe(false);
-    for (const tools of [["playbook", "chat_send"], ["mcp__chief__playbook", "mcp__chief__react", "mcp__chief__chat_send"]]) {
-      expect(quietChiefReply("Sent.", { ...wake, tools })).toBe(true);
-      expect(quietChiefReply("Sent.", { ...wake, tools, toolFailed: true })).toBe(false);
-      expect(quietChiefReply("Sent.", { ...wake, tools: [...tools, "chat_digest"] })).toBe(false);
-    }
-    expect(quietChiefReply("Done.", { ...wake, tools: ["playbook", "react"] })).toBe(false);
-    for (const line of ["Nothing new to act on.", "Started.", "Not yet."]) expect(quietChiefReply(line, { wake: false, tools: ["chat_start"], toolFailed: false })).toBe(false);
-  });
-
-  test("after a reaction, a bare acknowledgement is hidden even on the person's note; a real answer still shows", () => {
-    const reacted = { wake: false, tools: ["mcp__chief__react"], toolFailed: false };
-    for (const line of ["Noted.", "On it!", "Got it.", "Queued", "Will do.", "Sounds good."]) expect([line, quietChiefReply(line, reacted)]).toEqual([line, true]);
-    for (const line of ["Done.", "Started.", "OK.", "Okay.", "Not yet.", "Noted: the docs wait until Friday.", "Started the fix in app."]) expect([line, quietChiefReply(line, reacted)]).toEqual([line, false]);
-    // A failed tool in the turn: the words may be about it, so they show.
-    expect(quietChiefReply("Noted.", { ...reacted, toolFailed: true })).toBe(false);
-    // No reaction: a note's short answer always shows.
-    expect(quietChiefReply("Noted.", { wake: false, tools: ["queue_add"], toolFailed: false })).toBe(false);
-  });
-});

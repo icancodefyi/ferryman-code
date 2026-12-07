@@ -113,7 +113,6 @@ import { getCodexServiceTierOptionValue } from "../../codexModelOptions.ts";
 import { ServerConfig } from "../../config.ts";
 import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { buildCodexAdditionalContext } from "../../provider/CodexDeveloperInstructions.ts";
-import { CODEX_CHIEF_TURN_POLICY, codexChiefThreadParams, codexChiefToolCall, codexConfigMcpServers } from "./codexChief.ts";
 import {
   CODEX_GRILL_SKILL,
   GRILL_MCP_SERVER,
@@ -145,7 +144,6 @@ import { APP_CODEX_AGENT, codexProxyUrl } from "../../router/proxyLauncher.ts";
 import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
 import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
 import * as SessionPlugins from "@ferryman/engine-core/server/SessionPlugins";
-import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
 import {
   MCP_APP_EXTENSION_ID,
@@ -1743,15 +1741,13 @@ export function codexThreadRuntimeParams(input: {
   readonly ownWebSearch?: boolean;
   /** The thread's agent file declares custom tools: the `client` server carries them (mcp/clientToolThreads.ts). */
   readonly clientTools?: boolean;
-  /** A Chief's thread (codexChief.ts): its prompt and tools alone, none of the chat's servers, plugins or settings. */
-  readonly chief?: ReturnType<typeof codexChiefThreadParams>;
 }): {
   readonly cwd?: string;
   readonly model?: string;
   readonly modelProvider?: string;
   readonly developerInstructions?: string;
   readonly config: Readonly<Record<string, Schema.Json>>;
-} & Partial<Omit<ReturnType<typeof codexChiefThreadParams>, "config">> {
+} {
   const { mcpSession } = input;
   const routerConfig =
     input.router === undefined
@@ -1773,10 +1769,6 @@ export function codexThreadRuntimeParams(input: {
     ...(input.modelSelection === undefined ? {} : { model: input.modelSelection.model }),
     ...(input.router === undefined ? {} : { modelProvider: CODEX_ROUTER_PROVIDER }),
   };
-  if (input.chief !== undefined) {
-    const { config: chiefConfig, ...chief } = input.chief;
-    return { ...shared, ...chief, config: { ...chiefConfig, ...routerConfig } };
-  }
   // Spaces reach Codex as per-thread overrides, never through CODEX_HOME.
   const approval = approvesMcpTools(input.runtimePolicy)
     ? { default_tools_approval_mode: "approve" }
@@ -1919,7 +1911,6 @@ function codexThreadMcpModes(input: {
   };
 }
 
-const decodeCodexThreadStartResponse = Schema.decodeUnknownEffect(CodexSchema.V2ThreadStartResponse);
 
 const decodeCodexResumeMetadata = Schema.decodeUnknownEffect(
   Schema.Struct({ thread: Schema.Struct({ id: Schema.String, updatedAt: Schema.Number }) }),
@@ -2330,20 +2321,6 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const readMcpSession = (threadId: ThreadId | null) =>
     threadId === null ? Effect.succeed(undefined) : mcpSessions.read(threadId);
-  // Optional: a host without the Chief runs every thread as a coding session.
-  const chiefSessions = yield* Effect.serviceOption(ChiefSessions.ChiefSessions);
-  /**
-   * The Chief's profile when the thread is a Chief's (codexChief.ts). Fails closed: a thread its host can't place, or
-   * a removed Chief's, fails, so it never opens as a coding session.
-   */
-  const chiefOf = (threadId: string | null | undefined) =>
-    threadId == null || Option.isNone(chiefSessions)
-      ? Effect.succeed(undefined)
-      : chiefSessions.value.profile(threadId as ThreadId).pipe(
-          Effect.mapError(
-            (cause) => new CodexErrors.CodexAppServerRequestError({ code: -32000, errorMessage: `The Chief could not start: ${cause.message}`, method: "thread/start" }),
-          ),
-        );
   // Optional: a host without plugins runs sessions without them.
   const sessionPlugins = yield* Effect.serviceOption(SessionPlugins.SessionPlugins);
   // Each thread's plugins as its thread last started or resumed with them (readThreadPlugins): its turns, memory's
@@ -2353,14 +2330,8 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
   // The thread's plugins, plus its workspace's ports and [env] for the commands Codex runs: read as its thread loads
   // into an app-server (start, resume, fork), with the thread's MCP credential of that load. `source` is how it loads,
   // as its SessionStart hooks are told: a new thread starts, one that has a conversation already resumes.
-  // A Chief's thread has none (codexChief.ts): its hooks never run there.
   const readThreadPlugins = (threadId: ThreadId | null, source: "startup" | "resume"): Effect.Effect<CodexThreadExtensions | undefined> =>
-    threadId === null || Option.isNone(sessionPlugins)
-      ? Effect.succeed(undefined)
-      : chiefOf(threadId).pipe(
-          Effect.orElseSucceed(() => "unplaced" as const),
-          Effect.flatMap((chief) => (chief === undefined ? readChatPlugins(threadId, source, sessionPlugins.value) : Effect.succeed(undefined))),
-        );
+    threadId === null || Option.isNone(sessionPlugins) ? Effect.succeed(undefined) : readChatPlugins(threadId, source, sessionPlugins.value);
   const readChatPlugins = (threadId: ThreadId, source: "startup" | "resume", plugins: SessionPlugins.SessionPlugins["Service"]): Effect.Effect<CodexThreadExtensions> =>
     Effect.all([plugins.codex(threadId, source), plugins.env?.(threadId) ?? Effect.succeed({})]).pipe(
       Effect.map(([extensions, toolEnv]) => ({ ...extensions, toolEnv })),
@@ -2456,42 +2427,13 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             }),
           )
         : Effect.succeed(codexThreadRuntimeParams(params));
-    // A Chief's thread: its prompt and tools, and every MCP server this app-server's config names turned off.
-    const chiefParams = (threadId: string | null | undefined, cwd: string | null | undefined) =>
-      chiefOf(threadId).pipe(
-        Effect.flatMap((profile) =>
-          profile === undefined
-            ? Effect.succeed(undefined)
-            : client.request("config/read", { cwd: cwd ?? null, includeLayers: false }).pipe(Effect.map(({ config }) => codexChiefThreadParams(profile, codexConfigMcpServers(config)))),
-        ),
-      );
     return (routerSession: string, input: Parameters<typeof codexThreadRuntimeParams>[0]) =>
-      chiefParams(input.threadId, input.runtimePolicy?.cwd ?? launch.cwd).pipe(
-        Effect.flatMap((chief) =>
-          chief !== undefined
-            ? routedThreadRuntimeParams(routerSession, { ...input, mcpSession: undefined, plugins: undefined, chief })
-            : ownWebSearch(input.runtimePolicy?.cwd ?? launch.cwd).pipe(
-                Effect.flatMap((own) => routedThreadRuntimeParams(routerSession, { ...input, ownWebSearch: own, ...(clientToolThreads.has(routerSession) ? { clientTools: true } : {}) })),
-              ),
-        ),
+      ownWebSearch(input.runtimePolicy?.cwd ?? launch.cwd).pipe(
+        Effect.flatMap((own) => routedThreadRuntimeParams(routerSession, { ...input, ownWebSearch: own, ...(clientToolThreads.has(routerSession) ? { clientTools: true } : {}) })),
       );
   };
-  /**
-   * `thread/start`. A Chief's goes raw: the generated request schema has no `dynamicTools` (an experimental field),
-   * and encoding would drop them, leaving a Chief thread with no tools at all.
-   */
-  const startThread = (client: CodexEgressClient, params: ReturnType<typeof codexThreadRuntimeParams>) =>
-    params.dynamicTools === undefined
-      ? client.request("thread/start", params)
-      : client.raw.request("thread/start", params).pipe(
-          Effect.flatMap((response) =>
-            decodeCodexThreadStartResponse(response).pipe(
-              Effect.mapError(
-                () => new CodexErrors.CodexAppServerRequestError({ code: -32603, errorMessage: "Codex answered thread/start in a form this app does not read.", method: "thread/start" }),
-              ),
-            ),
-          ),
-        );
+  /** `thread/start`: the generated request. */
+  const startThread = (client: CodexEgressClient, params: ReturnType<typeof codexThreadRuntimeParams>) => client.request("thread/start", params);
   // Codex rejects a second `initialize` on one app-server.
   const initializeCodexClient = (client: CodexClient.CodexAppServerClient["Service"]) =>
     client
@@ -6777,21 +6719,14 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           }).pipe(Effect.mapError(codexRequestError)),
         );
 
-        // A Chief's tools (codexChief.ts), Codex's dynamic tools: each runs in the runtime as the Chief's thread, inside
-        // the app run its turn belongs to. Codex holds the turn until it answers.
+        // Codex asks for a dynamic tool this runtime does not offer: it answers that the tool is not here, so the turn goes on.
         yield* client.handleServerRequest("item/tool/call", (payload) =>
           Effect.gen(function* () {
             const context = yield* awaitActiveTurn(payload.turnId);
             if (context === undefined) {
               return yield* CodexErrors.CodexAppServerRequestError.invalidParams(`No active Codex turn context for tool call turn ${payload.turnId}.`);
             }
-            const chief = yield* chiefOf(context.projectionThreadId).pipe(Effect.orElseSucceed(() => undefined));
-            if (chief === undefined) {
-              return { success: false, contentItems: [{ type: "inputText" as const, text: `No tool ${payload.tool} here.` }] } satisfies CodexSchema.DynamicToolCallResponse;
-            }
-            return yield* Effect.promise(() =>
-              codexChiefToolCall(chief, context.projectionThreadId, { tool: payload.tool, arguments: payload.arguments, callId: payload.callId }, context.projectionRunId ?? context.input.runId),
-            );
+            return { success: false, contentItems: [{ type: "inputText" as const, text: `No tool ${payload.tool} here.` }] } satisfies CodexSchema.DynamicToolCallResponse;
           }),
         );
 
@@ -7896,10 +7831,8 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
         ) =>
           Effect.gen(function* () {
             const threadId = yield* getNativeThreadId(turnInput.providerThread);
-            // A Chief's turn: nothing asks and nothing writes, and none of a chat's servers or plugins (codexChief.ts).
-            const chief = yield* chiefOf(turnInput.threadId);
-            const runtimePolicy = chief === undefined ? turnInput.runtimePolicy : { ...turnInput.runtimePolicy, ...CODEX_CHIEF_TURN_POLICY };
-            const mcpSession = chief === undefined ? yield* mcpSessions.read(turnInput.threadId) : undefined;
+            const runtimePolicy = turnInput.runtimePolicy;
+            const mcpSession = yield* mcpSessions.read(turnInput.threadId);
             // Codex lists a thread's MCP tools once, when it loads the thread, and a resume of a
             // loaded thread keeps them. Grill mode's server comes and goes by unsubscribing and
             // resuming with the new set. Measured on codex-cli 0.161: the thread stays loaded after
@@ -7908,7 +7841,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             // loads it with the new set. Without that notice (another subscriber) nothing changed.
             // Full access's tool approvals come and go the same way.
             // The reload would end the thread's background terminals, so it never runs over them.
-            const plugins = chief === undefined ? yield* threadPlugins(turnInput.threadId) : undefined;
+            const plugins = yield* threadPlugins(turnInput.threadId);
             const modes = codexThreadMcpModes({ mcpSession, plugins, runtimePolicy });
             const loaded = loadedMcpModes.get(threadId) ?? { grill: false, approvesTools: false };
             if (loaded.grill === modes.grill && loaded.approvesTools === modes.approvesTools) {

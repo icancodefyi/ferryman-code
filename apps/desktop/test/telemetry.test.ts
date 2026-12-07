@@ -97,8 +97,6 @@ describe("desktop telemetry", () => {
       "offer_window_unlock",
       "offer_lid_shown",
       "offer_lid_unlock",
-      "offer_chief_shown",
-      "offer_chief_unlock",
       "offer_gift_shown",
       "offer_gift_open",
       "tour_replayed",

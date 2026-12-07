@@ -468,10 +468,9 @@ const artifacts = await build({
       category: "public.app-category.developer-tools",
       minimumSystemVersion: MAC_MINIMUM,
       icon: "resources/icon.icns",
-      // macOS shows these when a call with the Chief first asks for the microphone, and when looking for projects to
-      // offer (when someone picks a project, never at start: src/project/ProjectDiscovery.ts) first reads a folder it guards.
+      // macOS shows these when looking for projects to offer (when someone picks a project, never at start:
+      // src/project/ProjectDiscovery.ts) first reads a folder it guards.
       extendInfo: {
-        NSMicrophoneUsageDescription: "Ferryman uses the microphone when you call the Chief or talk to type.",
         NSDocumentsFolderUsageDescription: "Ferryman looks in Documents for code projects to offer you, and works in the ones you open.",
         NSDesktopFolderUsageDescription: "Ferryman looks on your Desktop for code projects to offer you, and works in the ones you open.",
         NSDownloadsFolderUsageDescription: "Ferryman works in projects you open from Downloads.",

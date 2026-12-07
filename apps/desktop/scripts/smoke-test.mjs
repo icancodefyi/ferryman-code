@@ -75,15 +75,13 @@ child.on("exit", (code, signal) => {
   mkdirSync(join(desktopDir, "dist-electron"), { recursive: true });
   const shot = join(temp, "user-data", "smoke.png");
   if (existsSync(shot)) copyFileSync(shot, join(desktopDir, "dist-electron", packaged ? "smoke-packaged.png" : "smoke.png"));
-  const capShot = join(temp, "user-data", "smoke-capture.png");
-  if (existsSync(capShot)) copyFileSync(capShot, join(desktopDir, "dist-electron", packaged ? "smoke-capture-packaged.png" : "smoke-capture.png"));
   try {
     rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
   } catch (error) {
     // Still in use: a process the app started outlived it.
     console.error(`could not remove ${temp}: ${error.message}`);
   }
-  const lines = output.split(/\r?\n/).filter((line) => /SMOKE|runtime:|capture:|fixture runtime|Content Security Policy|Uncaught/.test(line));
+  const lines = output.split(/\r?\n/).filter((line) => /SMOKE|runtime:|fixture runtime|Content Security Policy|Uncaught/.test(line));
   console.log(lines.join("\n"));
   const fatal = ["Cannot find module", "MODULE_NOT_FOUND", "Refused to", "Uncaught Error", "Uncaught TypeError", "Uncaught ReferenceError", "Debugger listening"].filter((p) =>
     output.includes(p),

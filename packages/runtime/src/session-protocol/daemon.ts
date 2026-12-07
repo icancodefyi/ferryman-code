@@ -27,7 +27,6 @@ import { recordChanges } from "./sources.ts";
 import { ProjectSecrets } from "../secrets/ProjectSecrets.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
-import { CHIEF_QUIET } from "../chief/quiet.ts";
 import { childWorkspaceId, emptyThreadState, engineIdForInstance, foldNativeSubagents, nestUnder, ownToolThreadIds, projectEvent, THIS_MAC, threadActivity, usageBilling, type DraftEvent, type ThreadState } from "./projector.ts";
 import { inlineAttachmentData } from "./attachments.ts";
 import { inboxOf, withInbox, type InboxThread } from "./inbox.ts";
@@ -320,23 +319,6 @@ export const runProjector = Effect.gen(function* () {
     return next;
   };
 
-  /**
-   * The Chief's cards are its tools' answers (chat_start's chats, remember's note id for Undo). The
-   * stream the projector reads keeps only ids of a tool's output (WireProjection), so a Chief tool's
-   * finished item takes its answer back from the projection, bounded as a detail read is. Only the
-   * Chief's thread, once per call.
-   */
-  const withChiefToolAnswer = (event: OrchestrationV2DomainEvent) =>
-    Effect.gen(function* () {
-      if (event.type !== "turn-item.updated" || event.payload.type !== "dynamic_tool" || event.payload.status !== "completed" || event.payload.outputOmitted !== true) return event;
-      const full = yield* orchestrator.getTurnItem({ threadId: event.threadId, itemId: event.payload.id }).pipe(Effect.orElseSucceed(() => null));
-      if (full?.type !== "dynamic_tool" || full.output === undefined) return event;
-      const detail = projectTurnItemForDetail(full);
-      if (detail.type !== "dynamic_tool") return event;
-      const { outputOmitted: _, ...payload } = event.payload;
-      return { ...event, payload: { ...payload, output: detail.output } } as OrchestrationV2DomainEvent;
-    });
-
   const projectOne = (stored: OrchestrationV2StoredEvent, scrubOutput: ReturnType<typeof makeOutputScrub>) =>
     Effect.gen(function* () {
       let event = stored.event;
@@ -348,7 +330,6 @@ export const runProjector = Effect.gen(function* () {
       const host = own === undefined && event.type !== "thread.created" ? yield* nativeHost(event.threadId) : undefined;
       const record = own ?? (host ? yield* store.getByThread(host.threadId) : undefined);
       if (record === undefined) return;
-      if (record.workspace.kind === "chief") event = yield* withChiefToolAnswer(event);
       const userMessage = event.type === "turn-item.updated" && event.payload.type === "user_message" ? event.payload : undefined;
       // T3 names the sender of a peer message; the runtime keeps the sender of what it submits for an agent.
       const sender =
@@ -404,7 +385,7 @@ export const runProjector = Effect.gen(function* () {
           }
           const at = DateTime.formatIso(event.occurredAt);
           foldBackground(state, event);
-          const result = projectEvent(state, event, { at, displayText: (id) => display.get(id), repo: current.workspace.repo, sender: (id) => (id === senderThreadId ? from : undefined), sentBy: (id) => (id === userMessage?.messageId ? sentBy : undefined), scheduledTask: (id) => (id === userMessage?.scheduledTaskId ? scheduledTitle : undefined), generated: (id) => (id === userMessage?.messageId ? generated : undefined), billing, runner: (id) => (id === child ? childRunner : undefined), toolThread: (id) => toolThreads.get(id), attachmentData, ...(current.workspace.kind === "chief" ? { quietReply: CHIEF_QUIET } : {}) });
+          const result = projectEvent(state, event, { at, displayText: (id) => display.get(id), repo: current.workspace.repo, sender: (id) => (id === senderThreadId ? from : undefined), sentBy: (id) => (id === userMessage?.messageId ? sentBy : undefined), scheduledTask: (id) => (id === userMessage?.scheduledTaskId ? scheduledTitle : undefined), generated: (id) => (id === userMessage?.messageId ? generated : undefined), billing, runner: (id) => (id === child ? childRunner : undefined), toolThread: (id) => toolThreads.get(id), attachmentData });
           const scrubber = yield* secrets.scrubber;
           const scrubbed = maskCutValues(scrubber, scrubOutput(scrubber, result.events));
           // A native subagent's own events: inside its row; its thread's title, mode and turns are not the chat's.

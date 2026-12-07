@@ -302,8 +302,6 @@ export async function startRuntime(
     // In the returned context too: tests drive T3's orchestrator as an agent would (delegate_task).
     Layer.provideMerge(orchestration),
     Layer.provide(registry),
-    // The Chief's host, shared by the route and the registry's Ferryman adapter (one instance), and in the returned context.
-    Layer.provideMerge(SessionProtocol.layerChiefHost),
     // Setup chats' tool bridge, in the returned context too (tests call environment_build through it).
     Layer.provideMerge(SessionProtocol.layerSetupChats),
     Layer.provideMerge(SessionProtocol.layerChatPreviews),

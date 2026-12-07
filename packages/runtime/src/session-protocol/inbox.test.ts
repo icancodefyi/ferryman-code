@@ -159,18 +159,6 @@ test("seen reads a chat through its updated_at and unread puts it back; the next
   await until(async () => (await client.call("workspace.get", { workspace_id: w.id })).inbox?.snoozed_until === undefined);
 });
 
-test("the Chief has no inbox state, and auto-done's settings are T3's", async () => {
-  await client.call("project.create", { request_id: "inbox-project", path: makeRepo(root, { "README.md": "chief\n" }), name: "chief-project" });
-  const chief = await client.call("chief.get", {});
-  await expect(client.call("workspace.inbox", { request_id: "inbox-chief", workspace_id: chief.workspace.id, action: { do: "done" } })).rejects.toMatchObject({
-    error: { data: { reason: "invalid_state" } },
-  });
-  expect(await client.call("settings.get", {})).toMatchObject({ inbox_done_on_merge: true, inbox_done_after_days: 3, inbox_keep_pull_requests: false });
-  const next = await client.call("settings.set", { request_id: "inbox-settings", settings: { inbox_done_after_days: null, inbox_keep_pull_requests: true } });
-  expect(next).toMatchObject({ inbox_done_on_merge: true, inbox_done_after_days: null, inbox_keep_pull_requests: true });
-  expect(await client.call("settings.get", {})).toMatchObject({ inbox_done_after_days: null, inbox_keep_pull_requests: true });
-});
-
 test("Claude Agent's idle compaction is T3's compactIdleThreads, on return by default", async () => {
   expect(await client.call("settings.get", {})).toMatchObject({ claude_idle_compaction: "on_return" });
   const next = await client.call("settings.set", { request_id: "idle-compaction", settings: { claude_idle_compaction: "before_cache_expires" } });

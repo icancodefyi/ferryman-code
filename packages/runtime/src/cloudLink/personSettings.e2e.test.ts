@@ -68,23 +68,20 @@ test.skipIf(!CLOUD || !EMAIL || !PASSWORD)("a choice on one computer reaches the
   const { access_token: bearer } = (await login.json()) as { access_token: string };
 
   // Values of this run, so a person (or an earlier run) who already chose any never matches by chance.
-  const cap = 1 + (Date.now() % 997);
-  const turns = 100 + cap;
   const mac = await computer(bearer, "settings-e2e mac");
   // First contact: the Mac takes whatever the person already has in Cloud, then chooses.
   await new Promise((resolve) => setTimeout(resolve, 1_500));
   const theme = mac.settings.theme === "dark" ? "light" : "dark";
-  mac.change({ theme, chief_daily_cap_usd: cap, chief_daily_turns: turns } as Partial<Settings>);
+  mac.change({ theme, review_chat_tldr: true } as Partial<Settings>);
   await new Promise((resolve) => setTimeout(resolve, 1_000));
   // A new computer, all defaults, takes the person's choices, the Chiefs' limits included.
   const box = await computer(bearer, "settings-e2e box");
-  await until(() => box.settings.theme === theme && box.settings.chief_daily_cap_usd === cap && box.settings.chief_daily_turns === turns, 15_000);
+  await until(() => box.settings.theme === theme && box.settings.review_chat_tldr === true, 15_000);
 
   let at = Date.now();
-  const patience = box.settings.chief_voice_patience === "patient" ? "quick" : "patient";
   const tldr = box.settings.review_chat_tldr === false;
-  box.change({ review_chat_tldr: tldr, chief_voice_patience: patience } as Partial<Settings>);
-  await until(() => mac.settings.review_chat_tldr === tldr && mac.settings.chief_voice_patience === patience, 10_000);
+  box.change({ review_chat_tldr: tldr } as Partial<Settings>);
+  await until(() => mac.settings.review_chat_tldr === tldr, 10_000);
   const toMac = Date.now() - at;
 
   at = Date.now();
@@ -96,5 +93,4 @@ test.skipIf(!CLOUD || !EMAIL || !PASSWORD)("a choice on one computer reaches the
   expect(Math.max(toMac, toBox)).toBeLessThan(2_000);
   // The box's defaults never went over the Mac's choices.
   expect(mac.settings.theme).toBe(back);
-  expect(mac.settings.chief_daily_cap_usd).toBe(cap);
 });

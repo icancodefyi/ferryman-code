@@ -249,7 +249,6 @@ const NOT_KEPT = new Set<MethodName>([
   "credential.grant",
   "engine.account.add",
   "web.keys.set",
-  "chief.voice.key",
   "cloud.enroll",
   "term.write",
   "browser.input",

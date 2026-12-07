@@ -17,7 +17,6 @@ import * as PubSub from "effect/PubSub";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import { CHIEF_SCHEMA, migrateChiefSchema } from "../chief/schema.ts";
 import * as ServerConfig from "../config.ts";
 import { quotable } from "../memory/MemoryStore.ts";
 import { ProjectSecrets } from "../secrets/ProjectSecrets.ts";
@@ -240,8 +239,6 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS caveman_sp_turn_facts (
      seq INTEGER PRIMARY KEY,
      fact TEXT NOT NULL)`,
-  // The Chief's board (chief/schema.ts).
-  ...CHIEF_SCHEMA,
   `CREATE TABLE IF NOT EXISTS caveman_sp_claims (
      path TEXT NOT NULL,
      workspace_id TEXT NOT NULL,
@@ -466,8 +463,6 @@ export const make = Effect.gen(function* () {
   // and again on replay, for events stored before a value was set.
   const secrets = yield* ProjectSecrets;
   for (const statement of SCHEMA) yield* sql.unsafe(statement).pipe(Effect.orDie);
-  // Chief columns an older database lacks (chief/schema.ts).
-  yield* migrateChiefSchema(sql).pipe(Effect.orDie);
   // Senders recorded before outside agents.
   if (!(yield* sql<{ name: string }>`SELECT name FROM pragma_table_info('caveman_sp_senders')`.pipe(Effect.orDie)).some((c) => c.name === "agent")) {
     yield* sql.unsafe(`ALTER TABLE caveman_sp_senders ADD COLUMN agent TEXT`).pipe(Effect.orDie);

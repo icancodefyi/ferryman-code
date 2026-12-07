@@ -85,7 +85,7 @@ const CARRIED_METHODS = new Set<string>(["turn.submit", "turn.interrupt", "ask.r
  * no receipt, so one resent on the next connection after a drop takes control or dials there instead of answering
  * what the old one was given.
  */
-const CONNECTION_METHODS = new Set<string>(["browser.control", "computer.control", "chief.voice.start"]);
+const CONNECTION_METHODS = new Set<string>(["browser.control", "computer.control"]);
 /**
  * Calls that do slow work beside a chat (an LLM call, the network, starting the browser or a Cloud desktop for Take
  * over) and that none of its other calls build on, by the lane each kind keeps its own order in: a chat's Stop or an
@@ -231,7 +231,7 @@ export const liveOutboxes = new Set<Outbox>();
 export const makeSessionProtocolServer = Effect.gen(function* () {
   // Where engine.list's answer changes with no provider changing (engineAccounts.ts): provided to the handlers below.
   const accountChanges = yield* EngineAccountChanges;
-  const { handlers, recordBySession, recordByWorkspace, worktreeOf, terminals, live, secretsAllowed, chief, voice, environmentChanges, environmentProposals, environmentSetupChats, moves, macMail, archiveDone, settingsSync, bootSteps, headless, deviceLog, outsideAgentFacts } = yield* makeHandlers;
+  const { handlers, recordBySession, recordByWorkspace, worktreeOf, terminals, live, secretsAllowed, environmentChanges, environmentProposals, environmentSetupChats, moves, macMail, archiveDone, settingsSync, bootSteps, headless, deviceLog, outsideAgentFacts } = yield* makeHandlers;
   // A chat refused for want of a plan or key carries on by itself once something serves its engine (connectionNotes.ts):
   // the person's last message goes again as the chat's next turn, on the chat's own engine.
   carryOnWith(yield* CloudLinkState, (record, text) =>
@@ -356,48 +356,6 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
     Effect.forkIn(scope),
   );
 
-  // The Chiefs' board, whole, after any change, and every Chief after one is made, edited or removed: to the owner's
-  // connections only, as chief.* answers only them (the board holds their notes verbatim; a Chief's soul is theirs).
-  const chiefOwners = () => [...connections].filter((connection) => secretsAllowed(connection.principal));
-  yield* PubSub.subscribe(chief.board.changes).pipe(
-    Effect.flatMap((sub) => Effect.forever(PubSub.take(sub).pipe(Effect.map((board) => {
-      for (const connection of chiefOwners()) notifyLatest(connection, "chief.board", "chief.board.updated", board);
-    })))),
-    Effect.forkIn(scope),
-  );
-  yield* PubSub.subscribe(chief.view.changes).pipe(
-    Effect.flatMap((sub) => Effect.forever(PubSub.take(sub).pipe(Effect.map((view) => {
-      for (const connection of chiefOwners()) notifyLatest(connection, `chief.view:${view.chief_id}`, "chief.view.updated", view);
-    })))),
-    Effect.forkIn(scope),
-  );
-  yield* PubSub.subscribe(chief.listChanges).pipe(
-    Effect.flatMap((sub) => Effect.forever(PubSub.take(sub).pipe(Effect.map((chiefs) => {
-      for (const connection of chiefOwners()) notifyLatest(connection, "chief.list", "chief.list.updated", { chiefs: [...chiefs] });
-    })))),
-    Effect.forkIn(scope),
-  );
-
-  // Calls (chief/voice/Call.ts): what changed about a call, and rings, to the owner's connections only (a call is
-  // theirs, as the Chief is); what the voice engine should hear next, only to the connection holding the call.
-  yield* PubSub.subscribe(voice.out).pipe(
-    Effect.flatMap((sub) =>
-      Effect.forever(
-        PubSub.take(sub).pipe(
-          Effect.map((message) => {
-            if (message.kind === "send") {
-              for (const connection of connections) if (connection.id === message.connectionId) notify(connection, "chief.voice.send", { call_id: message.call_id, messages: message.messages });
-              return;
-            }
-            const owners = [...connections].filter((connection) => secretsAllowed(connection.principal));
-            if (message.kind === "updated") for (const connection of owners) notifyLatest(connection, `voice:${message.call.id}`, "chief.voice.updated", message.call);
-            else for (const connection of owners) notify(connection, "chief.voice.ringing", { item_id: message.item_id, title: message.title, state: message.state, line: message.line, ...(message.chief_id === undefined ? {} : { chief_id: message.chief_id }), ...(message.muted ? { muted: true } : {}) });
-          }),
-        ),
-      ),
-    ),
-    Effect.forkIn(scope),
-  );
 
   // engine.changed: engine.list's answer, to every connection when a provider change (a probe ending, a sign-in) or
   // a change to an engine's accounts (engineAccounts.ts: a plan connected or used up, a sign-in opening or ending)
@@ -576,8 +534,7 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
         if (connection.principal !== "local" || connection.agent !== undefined) {
           return yield* refuse("forbidden", "outside_agent.become is the first call of a connection on this computer, and only once.");
         }
-        const chiefs = yield* chief.list.pipe(Effect.orElseSucceed(() => []));
-        const name = sanitizeName(params.name, chiefs.map((c) => c.name));
+        const name = sanitizeName(params.name, []);
         if (name === undefined) return yield* refuse("invalid_params", "name is empty once its control and direction characters are taken out");
         const bound = registry.nameOf(params.agent_id);
         if (bound !== undefined && bound !== name) return yield* refuse("forbidden", `agent_id ${params.agent_id} connected as ${bound}: an agent_id keeps the name it first connected with.`);
@@ -1245,8 +1202,6 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
             for (const fiber of connection.watches.values()) yield* Fiber.interrupt(fiber);
             yield* browser.closeConnection(connection);
             yield* computer.closeConnection(connection);
-            // The client holding a call is gone: the call ends, so nothing stays billed.
-            yield* voice.closeConnection(connection.id).pipe(Effect.ignore);
             // Settings > Ferryman MCP shows it gone.
             if (connection.agent !== undefined) yield* agentsChanged;
           }),
@@ -1293,6 +1248,6 @@ export const makeSessionProtocolServer = Effect.gen(function* () {
    */
   const activity = () => ({ lastChangeAt, desktopHeld: desktop?.holder() !== undefined });
 
-  return { serve, authorize, devices, runCall, activity, connectionCount: () => connections.size, chiefWatch: Effect.all([chief.watch, voice.watch], { concurrency: "unbounded", discard: true }), moves: moves.run, callPlace: moves.callPlace, archiveDone, settingsSync, bootSteps, headless };
+  return { serve, authorize, devices, runCall, activity, connectionCount: () => connections.size, moves: moves.run, callPlace: moves.callPlace, archiveDone, settingsSync, bootSteps, headless };
 }).pipe(Effect.provideServiceEffect(EngineAccountChanges, PubSub.unbounded<void>()));
 

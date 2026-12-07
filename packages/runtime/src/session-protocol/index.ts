@@ -36,7 +36,6 @@ export { ClientTools, layer as layerClientTools } from "./clientTools.ts";
 export { Embedder, makeLocalEmbedder } from "../search/Embedder.ts";
 export { Desktop, layer as layerDesktop } from "./desktop.ts";
 export { MacDesktop, layer as layerMacDesktop } from "./macDesktop/service.ts";
-export { ChiefHost, layer as layerChiefHost } from "../chief/host.ts";
 export { SetupChats, layerSetupChats } from "./environments.ts";
 export { ChatPreviews, layerChatPreviews } from "./previewHandlers.ts";
 export { Builders, layer as layerBuilders } from "./builders.ts";
@@ -143,13 +142,8 @@ export const layerRoute = Layer.unwrap(
     // Memory follows session events: taint and the turn-end sweep.
     const memory = yield* Effect.serviceOption(Memory);
     if (Option.isSome(memory)) yield* memory.value.run.pipe(Effect.forkScoped);
-    // The Chief follows the chats it started: their items move on its board, and it wakes once per quiet spell. It
-    // starts once the runtime takes commands (serverRuntimeStartup), so after startup recovery has ended the turns a
-    // quit cut off: a note it sends at launch then reaches a live session, never a run whose session died with the
-    // old process (T3 refuses that send, and holds the refusal).
+    // The Chief's startup is gone with the Chiefs; the plugin pass waits for the commands it always waited for.
     const startup = yield* Effect.serviceOption(ServerRuntimeStartup);
-    const commandsReady = Option.isSome(startup) ? startup.value.awaitCommandReady.pipe(Effect.ignore) : Effect.void;
-    yield* commandsReady.pipe(Effect.andThen(server.chiefWatch), afterClaim, Effect.forkScoped);
     // Chats that move between This Mac and Cloud computers.
     yield* server.moves.pipe(afterClaim, Effect.forkScoped);
     // Sessions Cloud started here without a person: their mail, and their events and traces out (headless.ts).

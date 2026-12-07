@@ -26,7 +26,6 @@ await build({
   entryPoints: {
     main: "src/main.ts",
     preload: "src/preload.ts",
-    "capture-preload": "src/capture-preload.ts",
     "computer-guide-preload": "src/computer-guide-preload.ts",
     "notch-preload": "src/notch-preload.ts",
     "crash-reports": "src/crashReports.ts",
@@ -45,5 +44,5 @@ await build({
   format: "esm",
 });
 console.log(
-  "built apps/desktop/dist-electron/{main,preload,capture-preload,computer-guide-preload,notch-preload,crash-reports}.cjs and serverCompileCache.mjs",
+  "built apps/desktop/dist-electron/{main,preload,computer-guide-preload,notch-preload,crash-reports}.cjs and serverCompileCache.mjs",
 );

@@ -1013,7 +1013,6 @@ test("a call carrying a credential or typed text never lands in the durable outb
     grant: "ghp_MCP_CREDENTIAL_3",
     enroll: "cloud-access-token-4",
     webKey: "BSA-WEB-SEARCH-KEY-5",
-    voice: "xi-VOICE-KEY-6",
     build: "BUILD-SECRET-7",
     sudo: "hunter2-sudo-password\r",
     pasted: "hunter2-pasted-into-a-page",
@@ -1025,7 +1024,6 @@ test("a call carrying a credential or typed text never lands in the durable outb
     client.call("credential.grant", { request_id: "c3", marketplace: "personal", name: "github", value: secrets.grant }),
     client.call("cloud.enroll", { request_id: "c4", cloud_url: "https://cloud.test", token: secrets.enroll }),
     client.call("web.keys.set", { request_id: "c5", provider: "brave", key: secrets.webKey }),
-    client.call("chief.voice.key", { request_id: "c6", engine: "elevenlabs", key: secrets.voice }),
     client.call("environment.build_secret.set", { request_id: "c7", project_id: "p1", name: "NPM_TOKEN", value: secrets.build }),
     client.call("term.write", { request_id: "c8", terminal_id: "t1", data: secrets.sudo }),
     client.call("browser.input", { request_id: "c9", workspace_id: "w1", events: [{ type: "text", text: secrets.pasted }] }),
@@ -1039,7 +1037,7 @@ test("a call carrying a credential or typed text never lands in the durable outb
   await server.start();
   await Promise.all(calls);
   const sent = server.calls.filter((c) => typeof c.params?.request_id === "string").map((c) => c.params.request_id);
-  expect(sent).toEqual(["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "r1"]);
+  expect(sent).toEqual(["c1", "c2", "c3", "c4", "c5", "c7", "c8", "c9", "c10", "r1"]);
 });
 
 /** The desktop's token for a Cloud computer, minted by This Mac's runtime: it throws while that runtime or Cloud is away. */

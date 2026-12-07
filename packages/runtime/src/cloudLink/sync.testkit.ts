@@ -63,9 +63,7 @@ export async function syncedMac(
 export const keyStore = () => TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer));
 
 /**
- * The person's own Chief on This Mac, on the Ferryman engine and a key of theirs: a project's default Chief, made by
- * chief.get, with its profile. A chat merely marked as a Chief is no Chief (a removed one's thread), and its turn never
- * starts.
+ * A chat of the person's on This Mac, on the Ferryman engine and a key of theirs, in a project's folder.
  */
 export async function homeChief(mac: Awaited<ReturnType<typeof syncedMac>>) {
   await mac.client.call("engine.account.add", {
@@ -79,9 +77,16 @@ export async function homeChief(mac: Awaited<ReturnType<typeof syncedMac>>) {
     path: makeRepo(tempRoot("sync-chief-"), { "README.md": "chief\n" }),
     name: "chief-project",
   });
-  const home = await mac.client.call("chief.get", { project_id: project.id });
-  expect(home.availability).toBe("ready");
-  return { id: home.workspace.id, session_id: home.workspace.session_id };
+  // A plain chat in the project's folder: the Chief went with its own kind (its chat is an ordinary one now).
+  const home = await mac.client.call("workspace.create", {
+    request_id: "chief-chat",
+    project_id: project.id,
+    repo: { path: project.path },
+    engine: "ferryman",
+    in_folder: true,
+    title: "Home",
+  });
+  return { id: home.id, session_id: home.session_id };
 }
 
 export const headOf = async (client: ReturnType<typeof connect>, workspaceId: string) =>

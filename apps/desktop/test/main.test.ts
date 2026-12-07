@@ -27,7 +27,6 @@ vi.mock("../src/runtime.ts", async (importOriginal) => {
 
 const { fake } = await import("./fakeElectron.ts");
 const { BADGE_CHANNEL } = await import("../src/ipc.ts");
-const { DEFAULT_CAPTURE_SHORTCUT } = await import("../src/capture.ts");
 
 const until = async <T>(
   what: string,
@@ -55,11 +54,11 @@ afterAll(async () => {
 
 describe("the desktop app", () => {
   it("opens the page a ferryman-code:// link that starts the app points at, once its window has loaded", async () => {
-    fake.app.emit("open-url", { preventDefault: () => undefined }, "ferryman-code://app/#/chief");
+    fake.app.emit("open-url", { preventDefault: () => undefined }, "ferryman-code://app/#/new");
     fake.ready();
     const { webContents } = await until("the window", () => fake.windows[0]);
     webContents.finishLoad();
-    expect(webContents.scripts).toEqual([`location.hash = "#/chief"`]);
+    expect(webContents.scripts).toEqual([`location.hash = "#/new"`]);
   });
 
   it("goes where a menu item says while an iframe in the page is still loading", () => {
@@ -95,30 +94,6 @@ describe("the desktop app", () => {
       whileLoading: 0,
       loaded: 1,
       whileAnIframeLoads: 2,
-    });
-  });
-
-  it("keeps the Dock badge's count while the Chief's capture panel has focus", async () => {
-    const window = fake.windows[0]!;
-    // macOS: the window closed (it only hides), and the person works in another app.
-    window.hide();
-    fake.ipc(BADGE_CHANNEL, 3);
-    expect(fake.app.badge).toBe(3);
-    const press = await until("the capture shortcut", () =>
-      fake.shortcut(DEFAULT_CAPTURE_SHORTCUT),
-    );
-    press();
-    const panelOpen = fake.app.badge;
-    fake.ipc(BADGE_CHANNEL, 4); // another chat needs the person while the panel is up
-    const fourthNotice = fake.app.badge;
-    press(); // the shortcut again hides the panel
-    const panelHidden = fake.app.badge;
-    fake.app.emit("activate"); // back in the app: its window
-    expect({ panelOpen, fourthNotice, panelHidden, backInTheApp: fake.app.badge }).toEqual({
-      panelOpen: 3,
-      fourthNotice: 4,
-      panelHidden: 4,
-      backInTheApp: 0,
     });
   });
 

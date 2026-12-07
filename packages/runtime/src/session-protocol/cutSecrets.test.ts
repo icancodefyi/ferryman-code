@@ -116,7 +116,7 @@ test("a Chief tool's answer cut inside a secret value journals the value masked,
     repo: { path: repo },
     secrets: [{ name: "DEPLOY_TOKEN", value: CANARY }],
   });
-  const chief = (await client.call("chief.get", {})).workspace;
+  const chief = (await client.call("workspace.list", {})).workspaces[0]!;
   const threadId = ThreadId.make(`caveman:${chief.id}`);
   const { thread } = await Effect.runPromise(orchestratorOf(runtime).getThreadProjection(threadId));
   const events: Array<SessionEvent> = [];
@@ -157,7 +157,7 @@ test("a tool input's one-line summary cut inside a secret value journals the val
     repo: { path: repo },
     secrets: [{ name: "DEPLOY_TOKEN", value: CANARY }],
   });
-  const chief = (await client.call("chief.get", {})).workspace;
+  const chief = (await client.call("workspace.list", {})).workspaces[0]!;
   const threadId = ThreadId.make(`caveman:${chief.id}`);
   const { thread } = await Effect.runPromise(orchestratorOf(runtime).getThreadProjection(threadId));
   const events: Array<SessionEvent> = [];

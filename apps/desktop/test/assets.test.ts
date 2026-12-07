@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { APP_URL, isOwnFrame, serveAsset, micOnly } from "../src/assets.ts";
+import { APP_URL, isOwnFrame, serveAsset, } from "../src/assets.ts";
 import { routeFromDeepLink } from "../src/links.ts";
 
 const root = mkdtempSync(join(tmpdir(), "ferryman-desktop-assets-"));
@@ -61,10 +61,3 @@ describe("isOwnFrame (gates the runtime bridge and permissions)", () => {
   });
 });
 
-it("a call gets the microphone alone: never the camera or the screen", () => {
-  expect(micOnly({ mediaTypes: ["audio"] })).toBe(true);
-  expect(micOnly({ mediaTypes: ["audio", "video"] })).toBe(false);
-  expect(micOnly({ mediaTypes: ["video"] })).toBe(false);
-  expect(micOnly({ mediaTypes: [] })).toBe(false);
-  expect(micOnly({})).toBe(false);
-});

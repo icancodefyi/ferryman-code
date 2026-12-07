@@ -75,13 +75,6 @@ export interface ThreadState {
       limitShown?: boolean;
       /** Queued behind a Stop or a restart: it waits for the person (queue.resume or their next message), nothing runs it. */
       held?: boolean;
-      /** The runtime woke it (a notification item opened the turn). */
-      wake?: boolean;
-      /** A message of the person's (or any sender's) joined it: never a wake again. */
-      noted?: boolean;
-      /** The tools it called, by name, and whether one failed or was declined. */
-      tools?: Array<string>;
-      toolFailed?: boolean;
     }
   >;
   /** Root node -> run, for provider turns that only name their node. */
@@ -212,11 +205,6 @@ export interface ProjectionContext {
   readonly runner?: (childThreadId: string) => SubagentRunner | undefined;
   /** An attached image's bytes (base64) when small enough to keep in the journal, so a reload still draws it. */
   readonly attachmentData?: (attachment: unknown) => string | undefined;
-  /**
-   * A Chief's thread only (chief/quiet.ts): replies the person never sees. A reply no longer than `max` is held until
-   * it finishes, then dropped when `hides` says so; a longer one streams.
-   */
-  readonly quietReply?: { readonly max: number; readonly hides: (text: string, turn: { readonly wake: boolean; readonly tools: ReadonlyArray<string>; readonly toolFailed: boolean }) => boolean };
 }
 
 /**
@@ -559,14 +547,6 @@ export function projectEvent(
       ...(ids.item_id ? { item_id: ids.item_id } : {}),
       ...(ids.parent_item_id ? { parent_item_id: ids.parent_item_id } : {}),
     } as DraftEvent);
-  /** A Chief's reply still short enough to be one the person never sees: none of it goes out until it finishes. */
-  const holding = (id: string, text: string) => ctx.quietReply !== undefined && (state.sent[id] ?? 0) === 0 && text.trim().length <= ctx.quietReply.max;
-  /** A Chief's finished reply the person never sees (chief/quiet.ts): on its first finish and on any correction. */
-  const quiet = (runId: string | null | undefined, text: string) => {
-    if (ctx.quietReply === undefined) return false;
-    const run = runId ? state.runs[runId] : undefined;
-    return ctx.quietReply.hides(text, { wake: run?.wake === true && run.noted !== true, tools: run?.tools ?? [], toolFailed: run?.toolFailed === true });
-  };
   const firstOutput = (runId: string | null | undefined) => {
     const known = runId ? state.runs[runId] : undefined;
     if (known && known.firstOutputAt === undefined) known.firstOutputAt = Date.parse(at);
@@ -574,8 +554,6 @@ export function projectEvent(
   const emitUser = (runId: string, message: UserMessage) => {
     if (state.closed[message.id]) return;
     state.closed[message.id] = true;
-    // A note steered into a wake's turn: what the Chief writes now may answer it.
-    if (state.runs[runId]) state.runs[runId]!.noted = true;
     push(
       "message.done",
       {
@@ -675,8 +653,6 @@ export function projectEvent(
         const known = state.done?.[message.id];
         if (!message.streaming && known !== undefined && known !== digest(message.text)) {
           state.done![message.id] = digest(message.text);
-          // A correction that is still a no-op stays unseen; one with something to say shows.
-          if (quiet(turnId, message.text)) break;
           push("message.done", { role: "assistant", text: message.text }, { turn_id: turnId, item_id: message.id });
         }
         break;
@@ -688,7 +664,6 @@ export function projectEvent(
       }
       const sent = state.sent[message.id] ?? 0;
       if (message.streaming) {
-        if (holding(message.id, message.text)) break;
         if (message.text.length > sent) {
           push("message.delta", { text: message.text.slice(sent) }, { turn_id: turnId, item_id: message.id });
           firstOutput(turnId);
@@ -698,8 +673,6 @@ export function projectEvent(
         state.closed[message.id] = true;
         (state.done ??= {})[message.id] = digest(message.text);
         delete state.sent[message.id];
-        // A Chief's no-op line ("Nothing new to act on."), none of it sent: the person sees nothing.
-        if (sent === 0 && quiet(turnId, message.text)) break;
         push("message.done", { role: "assistant", text: message.text }, { turn_id: turnId, item_id: message.id });
         firstOutput(turnId);
       }
@@ -730,7 +703,6 @@ export function projectEvent(
         const id = item.messageId;
         if (!item.streaming || state.closed[id]) break;
         if (turnId && state.runs[turnId]?.limitShown && LIMIT_TEXT.test(item.text)) break;
-        if (holding(id, item.text)) break;
         const sent = state.sent[id] ?? 0;
         if (item.text.length > sent) {
           push("message.delta", { text: item.text.slice(sent) }, { turn_id: turnId, item_id: id });
@@ -822,7 +794,6 @@ export function projectEvent(
       if (item.type === "notification" || item.type === "system_notice") {
         if (state.opened[item.id]) break;
         state.opened[item.id] = true;
-        if (item.type === "notification" && turnId && state.runs[turnId]) state.runs[turnId]!.wake = true;
         if (item.type === "system_notice" && turnId && state.runs[turnId] && /usage limit reached/i.test(item.message)) state.runs[turnId]!.limitShown = true;
         // An ACP session notice keeps its title and its description apart (message is "title\n\ndescription").
         const noticeBody =
@@ -961,7 +932,6 @@ export function projectEvent(
       if (!state.opened[item.id]) {
         state.opened[item.id] = true;
         push("tool.started", tool, { turn_id: turnId, item_id: item.id, parent_item_id: parent });
-        if (turnId && state.runs[turnId]) (state.runs[turnId]!.tools ??= []).push(tool.name);
         const native = item.nativeItemRef?.nativeId;
         if (native && !TERMINAL_ITEM.has(item.status)) (state.openTools ??= {})[native] = item.id;
         if (!TERMINAL_ITEM.has(item.status)) (state.shapes ??= {})[item.id] = shape;
@@ -983,7 +953,6 @@ export function projectEvent(
         const native = item.nativeItemRef?.nativeId;
         if (native && state.openTools?.[native] === item.id) delete state.openTools[native];
         const failed = item.status === "failed" || (item.type === "command_execution" && item.outputIndicatesFailure === true);
-        if (turnId && state.runs[turnId] && (failed || item.status !== "completed")) state.runs[turnId]!.toolFailed = true;
         const result = toolResult(item);
         // A failed code cell or MCP call says why (WireProjection keeps its error, bounded).
         const error = failed && item.type === "dynamic_tool" ? (item.output as { readonly error?: unknown } | undefined)?.error : undefined;

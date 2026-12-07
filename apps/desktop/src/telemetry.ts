@@ -57,8 +57,6 @@ export const ONBOARDING_STEPS = [
   "offer_window_unlock",
   "offer_lid_shown",
   "offer_lid_unlock",
-  "offer_chief_shown",
-  "offer_chief_unlock",
   "offer_gift_shown",
   "offer_gift_open",
   // Help > Show the Tour, after the first one.

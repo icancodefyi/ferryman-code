@@ -14,10 +14,7 @@
 //   4. The tour runs over the real shell and ends. Only then does the app ask about syncing chats, once; Not now
 //      copies nothing and leaves the question in Getting started.
 //   5. The model picker lists Claude Opus 5.5 on that older Claude Code (it says what it needs).
-//   6. A Chief turn that answers, runs three tool calls and signs off shows its answer as messages with its steps out
-//      of view (the Chief's conversation is a messenger: no Worked fold), and a reply a steer cuts off leaves no half
-//      line.
-//   7. Ferryman updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
+//   6. Ferryman updates that Claude Code with its own updater (`claude update`), and Opus 5.5 runs on it.
 //
 //   node apps/desktop/scripts/first-run-e2e.mjs --packaged          the app scripts/package.mjs built
 //   node apps/desktop/scripts/first-run-e2e.mjs --app <executable>  another copy, e.g. the installed Ferryman.exe
@@ -323,50 +320,7 @@ const steps = async () => {
   writeFileSync(env.SMOKE_CLAUDE_UPDATE_GATE, "");
   await page.keyboard.press("Escape");
 
-  // --- 6. A Chief turn: answer, three tool calls, sign-off; then a reply a steer cuts off.
-  await page.evaluate(() => (location.hash = "#/chief"));
-  // "Message <name>", or "Guide <name> while it works" while it thinks.
-  const box = page.getByPlaceholder(/^(Message|Guide) .+/);
-  await until("the Chief's box", () => box.isVisible(), 60_000);
-  const answer = "I coordinate your work: you type notes, and I sort each one, answering quick questions, queueing things for later, or starting chats that do the actual coding in your projects.";
-  await box.fill(`chief-shape: ${answer}`);
-  await box.press("Enter");
-  await until("the Chief's sign-off", () => page.getByText("All set. Let me know what you'd like to work on.").isVisible(), 120_000);
-  await until("the turn to settle", () => page.getByPlaceholder(/^Message .+/).isVisible(), 60_000);
-  const shape = await page.evaluate((answerText) => {
-    const visible = (el) => el !== null && el.getClientRects().length > 0;
-    // The Chief's own reply: the person's message above it quotes the same words, and the reply's words are spans
-    // while they fade in.
-    const answerEl = [...document.querySelectorAll("[data-slot='message'][data-from='assistant']")].find((el) => el.textContent?.includes(answerText.slice(0, 40)));
-    const folds = [...document.querySelectorAll("button[aria-expanded]")].filter((b) => /^Worked/.test(b.textContent ?? ""));
-    const toolRows = [...document.querySelectorAll("*")].filter((el) => el.childElementCount === 0 && /echo item [123]|Update item [123]/.test(el.textContent ?? ""));
-    return { answerVisible: visible(answerEl ?? null), asReply: answerEl !== undefined, folds: folds.length, toolRowsVisible: toolRows.filter(visible).length };
-  }, answer);
-  step("Chief turn settled", shape);
-  await shot("11-chief-turn");
-  if (!shape.answerVisible || !shape.asReply) fail("the Chief's answer is not a visible message");
-  if (shape.folds > 0) fail("the Chief's conversation drew a Worked fold");
-  if (shape.toolRowsVisible > 0) fail("the Chief's tool calls show in its conversation");
-
-  const partial = "I'm the Chief for your Ferryman setup. You type notes to me, and I sort each one: I answer quick questions, queue things for later, and start chats that do the coding in your projects. When one of";
-  await box.fill(`steer-cut: ${partial}`);
-  await box.press("Enter");
-  // The half reply streams onto the screen (the stand-in holds it, unfinished) before the steer: what the Windows
-  // install left behind as "I'm the Chief for your Ferryman setup. You type notes to".
-  const halfLineCount = () => page.evaluate(() => document.body.innerText.split("\n").filter((line) => line.startsWith("I'm the Chief for your Ferryman setup. You type notes to")).length);
-  await until("the half reply on screen", async () => (await halfLineCount()) > 0, 60_000);
-  await shot("13-chief-streaming-before-steer");
-  await box.fill("s");
-  await box.press("Enter");
-  // The stand-in answers with what it was sent: the Chief's note around the steer ("smoke ok: <note …> s </note>").
-  await until("the steer's answer", () => page.getByText(/^smoke ok:/).first().isVisible(), 120_000);
-  await new Promise((r) => setTimeout(r, 2_000));
-  const halfLines = await halfLineCount();
-  step("steered turn settled", { half_lines: halfLines });
-  await shot("14-chief-after-steer");
-  if (halfLines > 0) fail("a reply the steer cut off still shows");
-
-  // --- 7. Ferryman brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
+  // --- 6. Ferryman brought that Claude Code up to date with its own updater: Opus 5.5 runs on it now.
   await page.evaluate(() => (location.hash = "#/new"));
   await until("the model picker", () => picker.isVisible(), 30_000);
   const updated = await until(

@@ -175,7 +175,6 @@ import {
 } from "../../router/ferrymanRouter.ts";
 import { followedLogins } from "../../cloudLink/engineLogins.ts";
 import { appProxyUrl } from "../../router/proxyLauncher.ts";
-import { CHIEF_MCP_SERVER, chiefMcpServer, chiefQueryKey, chiefQueryOptions } from "./claudeChief.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { expandHomePath } from "@ferryman/engine-core/server/pathExpansion";
 import { signalProcessGroup } from "@ferryman/engine-core/server/processGroup";
@@ -212,7 +211,6 @@ import {
 } from "@ferryman/engine-core/server/mcpToolPresentation";
 import * as McpProviderSession from "@ferryman/engine-core/server/mcpSession";
 import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
-import * as ChiefSessions from "@ferryman/engine-core/server/ChiefSessions";
 import * as IdAllocator from "@ferryman/engine-core/server/IdAllocator";
 import {
   makeProviderFailure,
@@ -5060,10 +5058,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   adapterOptions: ClaudeAdapterV2Options,
 ) {
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
-  // Optional: a host without the Chief runs every thread as a coding session. A Chief turn here runs on any Claude login.
-  const chiefSessions = yield* Effect.serviceOption(ChiefSessions.ChiefSessions);
-  /** The app run each Chief thread's current turn belongs to: its tools run inside it. */
-  const chiefRunIds = new Map<string, string>();
   const serverSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
   // The person's MCP servers that timed out connecting at an earlier start: left out of this one (claudeQueryPlan).
   const stalledServers = yield* Effect.serviceOption(StalledMcpServers.StalledMcpServers);
@@ -5283,29 +5277,18 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   const prepareQuery = Effect.fnUntraced(function* (
     turnInput: Pick<ProviderAdapter.ProviderAdapterV2TurnInput, "threadId" | "runtimePolicy">,
   ) {
-    // The Chief's thread: only its prompt and tools. It must not open as a coding session.
-    const chief = Option.isSome(chiefSessions)
-      ? yield* chiefSessions.value.profile(turnInput.threadId).pipe(
-          Effect.mapError((cause) => queryRunnerError(`The Chief could not start: ${cause.message}`, "query")),
-        )
-      : undefined;
-    const extensions =
-      chief !== undefined
-        ? NO_CLAUDE_SESSION_EXTENSIONS
-        : yield* (adapterOptions.sessionExtensions ??
-            (() => Effect.succeed(NO_CLAUDE_SESSION_EXTENSIONS)))({
-            threadId: turnInput.threadId,
-            cwd: turnInput.runtimePolicy.cwd,
-          });
+    const extensions = yield* (adapterOptions.sessionExtensions ??
+      (() => Effect.succeed(NO_CLAUDE_SESSION_EXTENSIONS)))({
+      threadId: turnInput.threadId,
+      cwd: turnInput.runtimePolicy.cwd,
+    });
     pluginDirsByThread.set(
       turnInput.threadId,
       extensions.plugins.flatMap((plugin) => (plugin.type === "local" ? [plugin.path] : [])),
     );
     const stalled =
-      chief !== undefined || Option.isNone(stalledServers) || Object.keys(extensions.mcpServers).length === 0
-        ? []
-        : yield* stalledServers.value.list;
-    return { chief, extensions, stalled };
+      Option.isNone(stalledServers) || Object.keys(extensions.mcpServers).length === 0 ? [] : yield* stalledServers.value.list;
+    return { extensions, stalled };
   });
   type PreparedClaudeQuery = Effect.Success<ReturnType<typeof prepareQuery>>;
   type ClaudeLaunchTurn = Pick<ProviderAdapter.ProviderAdapterV2TurnInput, "threadId" | "modelSelection" | "runtimePolicy">;
@@ -5313,17 +5296,15 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
   /** A turn's policy and MCP servers: what a live process must match to take the turn. */
   const claudeQueryPlan = (
     turnInput: ClaudeLaunchTurn,
-    { chief, extensions, stalled }: PreparedClaudeQuery,
+    { extensions, stalled }: PreparedClaudeQuery,
     mcpSession: McpProviderSession.McpProviderSessionConfig | undefined,
     /** Whether Claude's settings allow bypass and Auto (bypassAvailabilityFor); Full access and Auto are downgraded where not. */
     bypass: ClaudeBypassAvailability = CLAUDE_BYPASS_FULLY_AVAILABLE,
   ) => {
     const queryPolicy = claudeRuntimeQueryPolicyForRuntimePolicy(turnInput.runtimePolicy, bypass);
-    const clientRules = mcpSession === undefined || chief !== undefined ? [] : (claudeClientMcp(turnInput.threadId, mcpSession)?.allowedTools ?? []);
+    const clientRules = mcpSession === undefined ? [] : (claudeClientMcp(turnInput.threadId, mcpSession)?.allowedTools ?? []);
     const mcpOverrides =
-      chief !== undefined
-        ? { allowedTools: chiefQueryOptions(chief).allowedTools }
-        : claudeMcpQueryOverrides({
+        claudeMcpQueryOverrides({
             mcpSession,
             ...(clientRules.length > 0 ? { clientRules } : {}),
             readOnlySandbox:
@@ -5338,23 +5319,17 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
         ? mcpOverrides.mcpServers
         : { ...extensions.mcpServers, ...mcpOverrides.mcpServers };
     const queryPolicyKey =
-      chief !== undefined
-        ? claudeEffectiveQueryPolicyKey(queryPolicy, mcpOverrides) + chiefQueryKey(chief)
-        : claudeEffectiveQueryPolicyKey(queryPolicy, {
-            ...mcpOverrides,
-            ...(mcpServers === undefined ? {} : { mcpServers }),
-          }) + claudeSessionExtensionsKey(extensions);
+      claudeEffectiveQueryPolicyKey(queryPolicy, {
+        ...mcpOverrides,
+        ...(mcpServers === undefined ? {} : { mcpServers }),
+      }) + claudeSessionExtensionsKey(extensions);
     // Grill mode's server stays out of the key: switching modes swaps it on the live process.
     const grill = turnInput.runtimePolicy.interactionMode === "grill" && mcpSession !== undefined;
     // The agent file's custom tools (session-protocol/clientTools.ts): fixed for the thread, so part of the key.
-    const client = mcpSession === undefined || chief !== undefined ? undefined : claudeClientMcp(turnInput.threadId, mcpSession);
+    const client = mcpSession === undefined ? undefined : claudeClientMcp(turnInput.threadId, mcpSession);
     const withClient = client === undefined ? mcpServers : { ...mcpServers, [CLIENT_MCP_SERVER]: client.server };
     const liveMcpServers =
-      chief !== undefined
-        ? { [CHIEF_MCP_SERVER]: chiefMcpServer(chief, turnInput.threadId, () => chiefRunIds.get(turnInput.threadId) ?? "") }
-        : grill && mcpSession !== undefined
-          ? { ...withClient, [GRILL_MCP_SERVER]: claudeGrillMcpServer(mcpSession) }
-          : withClient;
+      grill && mcpSession !== undefined ? { ...withClient, [GRILL_MCP_SERVER]: claudeGrillMcpServer(mcpSession) } : withClient;
     // The CLI holds its first turn until each server connects or times out: a process opened now leaves out the
     // person's that timed out at an earlier start (StalledMcpServers). Only the person's own: a name the runtime's own
     // server took over (ferryman-code, the client's, grill mode's) is never theirs to leave out. Only what is sent: the key
@@ -5395,44 +5370,28 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
    */
   const claudeToolSearchOverrideFor = (
     turnInput: Pick<ClaudeLaunchTurn, "runtimePolicy">,
-    { chief, extensions }: PreparedClaudeQuery,
+    { extensions }: PreparedClaudeQuery,
     launchArgSettings: ClaudeSdkSettings | undefined,
   ) =>
-    chief !== undefined
-      ? Effect.succeed(undefined)
-      : resolveToolSearchOverride(
-          turnInput.runtimePolicy.cwd,
-          claudeExtensionsEnvironment(extensions),
-          launchArgSettings,
-        );
+    resolveToolSearchOverride(turnInput.runtimePolicy.cwd, claudeExtensionsEnvironment(extensions), launchArgSettings);
 
   /** The --settings launch argument's settings for a launch; the Chief gets none of the person's launch arguments. */
-  const claudeLaunchArgSettingsFor = (
-    turnInput: Pick<ClaudeLaunchTurn, "runtimePolicy">,
-    { chief }: PreparedClaudeQuery,
-  ) =>
-    chief !== undefined
-      ? Effect.succeed(undefined)
-      : readClaudeLaunchArgSettings({
-          settings: adapterOptions.settings,
-          cwd: turnInput.runtimePolicy.cwd,
-          fileSystem,
-          path,
-        });
+  const claudeLaunchArgSettingsFor = (turnInput: Pick<ClaudeLaunchTurn, "runtimePolicy">) =>
+    readClaudeLaunchArgSettings({
+      settings: adapterOptions.settings,
+      cwd: turnInput.runtimePolicy.cwd,
+      fileSystem,
+      path,
+    });
 
   /** The --append-system-prompt-file text for a launch; the Chief gets none of the person's launch arguments. */
-  const claudeAppendSystemPromptFileFor = (
-    turnInput: Pick<ClaudeLaunchTurn, "runtimePolicy">,
-    { chief }: PreparedClaudeQuery,
-  ) =>
-    chief !== undefined
-      ? Effect.succeed(undefined)
-      : readClaudeAppendSystemPromptFile({
-          settings: adapterOptions.settings,
-          cwd: turnInput.runtimePolicy.cwd,
-          fileSystem,
-          path,
-        });
+  const claudeAppendSystemPromptFileFor = (turnInput: Pick<ClaudeLaunchTurn, "runtimePolicy">) =>
+    readClaudeAppendSystemPromptFile({
+      settings: adapterOptions.settings,
+      cwd: turnInput.runtimePolicy.cwd,
+      fileSystem,
+      path,
+    });
 
   /** A turn's CLI launch options. */
   const claudeQueryOptions = ({
@@ -5441,7 +5400,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     title,
     resume,
     resumeSessionAt,
-    prepared: { chief, extensions },
+    prepared: { extensions },
     plan: { queryPolicy, mcpOverrides, liveMcpServers, leftOut },
     callbacks: { canUseTool, askUserQuestionHook, computerHook, baselineHook, onUserDialog, onElicitation },
     toolSearchOverride,
@@ -5485,8 +5444,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
       cwd: turnInput.runtimePolicy.cwd,
       attachmentsDir,
       // The person's Claude launch arguments never reach the Chief: they could hand back tools and servers.
-      settings: chief !== undefined ? { ...adapterOptions.settings, launchArgs: "" } : adapterOptions.settings,
-      promptSuggestions: promptSuggestions && chief === undefined,
+      settings: adapterOptions.settings,
+      promptSuggestions,
       // The person's --settings over a Space's, as the CLI's flag settings beat the rest.
       ...(extensions.sdkSettings === undefined && launchArgSettings === undefined
         ? {}
@@ -5523,22 +5482,15 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             }),
           }
         : {}),
-      tools: chief !== undefined ? chiefQueryOptions(chief).tools : (queryPolicy.tools ?? CLAUDE_CODE_PRESET_TOOLS),
-      ...(chief === undefined
-        ? {}
-        : { systemPrompt: chiefQueryOptions(chief).systemPrompt, strictMcpConfig: chiefQueryOptions(chief).strictMcpConfig }),
+      tools: queryPolicy.tools ?? CLAUDE_CODE_PRESET_TOOLS,
       ...(mcpOverrides.allowedTools === undefined
         ? {}
         : { allowedTools: mcpOverrides.allowedTools }),
       ...(liveMcpServers === undefined ? {} : { mcpServers: StalledMcpServers.without(liveMcpServers, leftOut) }),
       // Grill mode's skill is user-only (disable-model-invocation): measured on the live CLI,
       // it adds no tokens until a grill turn invokes it.
-      plugins: chief !== undefined ? [] : [...extensions.plugins, { type: "local", path: GRILL_PLUGIN_DIR }],
-      ...(chief !== undefined
-        ? { settingSources: chiefQueryOptions(chief).settingSources }
-        : extensions.settingSources === undefined
-          ? {}
-          : { settingSources: extensions.settingSources }),
+      plugins: [...extensions.plugins, { type: "local", path: GRILL_PLUGIN_DIR }],
+      ...(extensions.settingSources === undefined ? {} : { settingSources: extensions.settingSources }),
       ...(extensions.appendSystemPrompt === undefined
         ? {}
         : { appendSystemPrompt: extensions.appendSystemPrompt }),
@@ -5699,7 +5651,6 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
       warmQueries.set(input.threadId, warm);
       const launch = Effect.gen(function* () {
         const prepared = yield* prepareQuery(input);
-        if (prepared.chief !== undefined) return undefined;
         // The chat's credential, minted for this start (releaseMcp) or by its last session; without one, only its
         // presence shapes the launch and the servers attach when the turn takes the CLI.
         const mcpSession = yield* mcpSessions.read(input.threadId);
@@ -5709,7 +5660,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           mcpSession ?? claudeWarmMcpSession(input.threadId, adapterOptions.instanceId),
           yield* bypassAvailabilityFor(input.runtimePolicy),
         );
-        const launchArgSettings = yield* claudeLaunchArgSettingsFor(input, prepared);
+        const launchArgSettings = yield* claudeLaunchArgSettingsFor(input);
         const options = claudeQueryOptions({
           turnInput: input,
           nativeThreadId,
@@ -5719,7 +5670,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           plan,
           callbacks: forwardedCallbacks(warm.callbacks),
           toolSearchOverride: yield* claudeToolSearchOverrideFor(input, prepared, launchArgSettings),
-          appendSystemPromptFileText: yield* claudeAppendSystemPromptFileFor(input, prepared),
+          appendSystemPromptFileText: yield* claudeAppendSystemPromptFileFor(input),
           launchArgSettings,
           cloudAuto: yield* claudeCloudAutoFor(input.modelSelection),
           promptSuggestions: input.promptSuggestions === true,
@@ -12048,8 +11999,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           nativeThreadId: string,
           prepared: PreparedClaudeQuery,
         ) {
-          if (prepared.chief !== undefined) chiefRunIds.set(turnInput.threadId, turnInput.runId);
-          const mcpSession = prepared.chief !== undefined ? undefined : yield* mcpSessions.read(turnInput.threadId);
+          const mcpSession = yield* mcpSessions.read(turnInput.threadId);
           const plan = claudeQueryPlan(turnInput, prepared, mcpSession, yield* bypassAvailabilityForTurn(turnInput));
           const { queryPolicy, queryPolicyKey, grill, liveMcpServers, compiledSelection } = plan;
           const resumeSessionAt = yield* resumableConversationHeadId(
@@ -12181,8 +12131,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           }
 
           // Read before closing the live process so a bad path leaves it running.
-          const appendSystemPromptFileText = yield* claudeAppendSystemPromptFileFor(turnInput, prepared);
-          const launchArgSettings = yield* claudeLaunchArgSettingsFor(turnInput, prepared);
+          const appendSystemPromptFileText = yield* claudeAppendSystemPromptFileFor(turnInput);
+          const launchArgSettings = yield* claudeLaunchArgSettingsFor(turnInput);
           // openQuery owns one live process. Closing it for another native
           // thread kills that sibling's CLI; it can never emit a roster clear,
           // so drop its process-scoped Waiting/wake state immediately. Closing

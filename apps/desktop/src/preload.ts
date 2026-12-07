@@ -3,8 +3,7 @@
 // reads, as typed in src/bridge.ts (FerrymanDesktop; the exposed object `satisfies` it): window.ferrymanDesktop.runtime, plus
 // onCloseRequest/closeWindow so ⌘W closes a side panel tab before the window,
 // pickFolder and pathForFile (a folder dropped on the sidebar) for Add project, updates, the `ferryman-code` command and the
-// crash/onboarding counts choice for Settings > General, and the capture
-// shortcut for Settings > Chief, the side panel browser's partition, the
+// crash/onboarding counts choice for Settings > General, the side panel browser's partition, the
 // Dock badge for notices posted while the app was away, the image
 // viewer's open and share, whether this is the packaged app, what the
 // lid did while the Mac slept (onLidOutcome), and on a Mac the notch: what
@@ -28,8 +27,6 @@ import {
   BROWSER_CLEAR_CHANNEL,
   HTML_PREVIEW_CREATE_CHANNEL,
   HTML_PREVIEW_RELEASE_CHANNEL,
-  CAPTURE_SHORTCUT_CHANNEL,
-  CAPTURE_STATUS_CHANNEL,
   CLI_INSTALL_CHANNEL,
   CLI_STATUS_CHANNEL,
   CLOSE_REQUEST_CHANNEL,
@@ -49,9 +46,6 @@ import {
   DEVICE_SIGN_CHANNEL,
   PICK_FOLDER_CHANNEL,
   POWER_GET_CHANNEL,
-  MIC_STATUS_CHANNEL,
-  MIC_ASK_CHANNEL,
-  MIC_SETTINGS_CHANNEL,
   POWER_SET_CHANNEL,
   REVEAL_FOLDER_CHANNEL,
   RUNTIME_CHANNEL,
@@ -171,16 +165,6 @@ contextBridge.exposeInMainWorld("ferrymanDesktop", {
   power: {
     get: () => ipcRenderer.invoke(POWER_GET_CHANNEL),
     set: (on: boolean) => ipcRenderer.invoke(POWER_SET_CHANNEL, on === true),
-  },
-  /** Calls with the Chief and talking to type: the microphone's macOS permission ("granted", "denied", "not-determined"...), asked once. */
-  microphone: {
-    status: () => ipcRenderer.invoke(MIC_STATUS_CHANNEL) as Promise<string>,
-    ask: () => ipcRenderer.invoke(MIC_ASK_CHANNEL) as Promise<boolean>,
-    openSettings: () => ipcRenderer.send(MIC_SETTINGS_CHANNEL),
-  },
-  capture: {
-    status: () => ipcRenderer.invoke(CAPTURE_STATUS_CHANNEL),
-    setShortcut: (accelerator: string) => ipcRenderer.invoke(CAPTURE_SHORTCUT_CHANNEL, String(accelerator)),
   },
   media: {
     canShare: process.platform === "darwin",

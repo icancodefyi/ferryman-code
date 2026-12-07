@@ -11,7 +11,7 @@
 // The same run against a Cloud that does not apply the rule must find canaries in the heap: Cloud then hands them
 // over, as it did before. So the search is shown able to find one.
 //
-// And what a client could hand the computer to keep (SPEC §5.6): a web search key, a voice key, a secret manager's
+// And what a client could hand the computer to keep (SPEC §5.6): a web search key, a secret manager's
 // service account token, a plugin's key and a key in a server's command line, each a canary of this test's own, sent
 // before the turn runs. Under the rule each is refused with its sentence before anything is asked of a provider, and
 // afterwards no file under the runtime's state, no child's environment and no answer holds one. Without the rule the
@@ -38,7 +38,6 @@ import * as Scope from "effect/Scope";
 import { afterEach, expect, test, vi } from "vitest";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
-import { makeDeepgram, VoiceEngineRef } from "../chief/voice/deepgram.ts";
 import * as ServerConfig from "../config.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ConnectorsModule from "../plugins/connectors.ts";
@@ -77,7 +76,6 @@ import {
   OUTSIDE_CONNECT,
   OUTSIDE_SECRET_MANAGER,
   OUTSIDE_SERVER_KEY,
-  OUTSIDE_VOICE_KEY,
   OUTSIDE_WEB_KEY,
   outsideLine,
   ruleOf,
@@ -211,15 +209,6 @@ async function story(outside: boolean) {
   const computer = { linkDir, computerId: identity.computerId, workspaceRoot: checkout };
   const config = await makeConfig();
   // What a client's pasted keys land in, as server.ts gives the route: the runtime's settings file and secret store on
-  // its state dir, the plugin registry with its grants, a secret manager's tokens, and the keys' host. The voice
-  // engine's provider is a stand-in that counts what it is asked: no key of this test's leaves the machine.
-  let voiceAsked = 0;
-  const voiceEngine = makeDeepgram({
-    fetch: async () => (
-      voiceAsked++,
-      { status: 200, json: async () => ({ access_token: "test-token" }), text: async () => "" }
-    ),
-  });
   const stores = Layer.mergeAll(
     ServerSettingsModule.layer,
     PluginRegistry.layer.pipe(
@@ -227,7 +216,6 @@ async function story(outside: boolean) {
     ),
     SecretProviderTokens.layer,
     TestProviderHost.layer(),
-    Layer.succeed(VoiceEngineRef, voiceEngine),
   ) as Layer.Layer<any, never, any>;
   const runtime = await startRuntime(config, "fake-claude", undefined, {
     cloudComputer: { computer, link },
@@ -243,7 +231,6 @@ async function story(outside: boolean) {
   // What a person could paste into this computer from a client, before anything runs: each a canary of this test's.
   const pasted = {
     webKey: `BSA-CANARY-web-${randomBytes(18).toString("hex")}`,
-    voiceKey: `dg-CANARY-voice-${randomBytes(18).toString("hex")}`,
     managerToken: `ops_CANARY-manager-${randomBytes(18).toString("hex")}`,
     serverKey: `CANARY-server-${randomBytes(18).toString("hex")}`,
     // A key pasted with a server's command line, as many servers' docs write it.
@@ -266,13 +253,6 @@ async function story(outside: boolean) {
   const writes = {
     webKey: await tried(
       client.call("web.keys.set", { request_id: "k1", provider: "brave", key: pasted.webKey }),
-    ),
-    voiceKey: await tried(
-      client.call("chief.voice.key", {
-        request_id: "k2",
-        engine: "deepgram",
-        key: pasted.voiceKey,
-      }),
     ),
     secretManager: await tried(
       client.call("secret_provider.save", {
@@ -308,7 +288,7 @@ async function story(outside: boolean) {
       }),
     ),
   };
-  // What the computer then says it keeps, by the reads a client has (the voice key's is its write's own answer).
+  // What the computer then says it keeps, by the reads a client has.
   const reads = {
     web: await tried(client.call("web.keys.status", {})),
     managers: await tried(client.call("secret_provider.list", {})),
@@ -326,7 +306,6 @@ async function story(outside: boolean) {
       ),
     serverLine: reads.servers.ok && reads.servers.result.servers.some((s) => s.name === "keyflag"),
   };
-  const voiceAskedForKey = voiceAsked;
 
   // What server.ts gives a Cloud computer beside the route: its broker (the engines' keys, the sign-ins that follow
   // the person), its repository secrets from Cloud, the connectors, and the MCP hub that reaches servers for a chat's
@@ -593,10 +572,6 @@ async function story(outside: boolean) {
   const inHeap = fileHoldsCanaries(snapshot, report.canaries).sort();
   const heapBytes = fs.statSync(snapshot).size;
   fs.rmSync(snapshot);
-  // Taking a key off the computer brings nothing in: it passes with the rule and without it.
-  const voiceKeyRemoved = await tried(
-    client.call("chief.voice.key", { request_id: "k7", engine: "deepgram", key: null }),
-  );
   // And for what the client pasted: the same files, every child started since (the claude among them), every answer.
   const pastedIn = (bytes: Buffer | string) =>
     Object.entries(pasted).flatMap(([kind, value]) => (bytes.includes(value) ? [kind] : []));
@@ -631,8 +606,6 @@ async function story(outside: boolean) {
     pasted: {
       writes,
       kept,
-      voiceAsked: voiceAskedForKey,
-      voiceKeyRemoved,
       answers: answers.length,
       ...pastedFound,
     },
@@ -783,11 +756,6 @@ test.skipIf(process.platform === "win32")(
       reason: "unsupported",
       message: OUTSIDE_WEB_KEY,
     });
-    expect(found.pasted.writes.voiceKey).toEqual({
-      ok: false,
-      reason: "unsupported",
-      message: OUTSIDE_VOICE_KEY,
-    });
     expect(found.pasted.writes.secretManager).toEqual({
       ok: false,
       reason: "unsupported",
@@ -809,16 +777,14 @@ test.skipIf(process.platform === "win32")(
       result: { name: "datadog", credentials: [{ name: "DD_API_KEY", granted: false }] },
     });
     // ... no provider was asked about a key, and the computer says it keeps none.
-    expect(found.pasted.voiceAsked).toBe(0);
     expect(found.pasted.kept).toEqual({
       webKey: false,
       secretManager: false,
       serverKey: false,
       serverLine: false,
     });
-    expect(found.pasted.voiceKeyRemoved).toMatchObject({ ok: true, result: { state: "no_key" } });
     // Nor does it: not in a file under its state, a child's environment or an answer.
-    expect(found.pasted.answers).toBe(10);
+    expect(found.pasted.answers).toBe(8);
     expect(found.pasted.inFiles).toEqual([]);
     expect(found.pasted.inChildren).toEqual([]);
     expect(found.pasted.inAnswers).toEqual([]);
@@ -886,7 +852,7 @@ test.skipIf(process.platform === "win32")(
     expect(found.inChildren).toEqual([]);
     expect(found.inFiles).toEqual([]);
 
-    // What a client pasted is kept, as it always was: each write answers, the voice engine was asked about its key, ...
+    // What a client pasted is kept, as it always was: each write answers, ...
     expect(found.pasted.writes.webKey).toMatchObject({
       ok: true,
       result: {
@@ -894,10 +860,6 @@ test.skipIf(process.platform === "win32")(
           expect.objectContaining({ id: "brave", configured: true }),
         ]),
       },
-    });
-    expect(found.pasted.writes.voiceKey).toMatchObject({
-      ok: true,
-      result: { state: "ready", paid_by: "key" },
     });
     expect(found.pasted.writes.secretManager).toMatchObject({
       ok: true,
@@ -908,14 +870,12 @@ test.skipIf(process.platform === "win32")(
       ok: true,
       result: { name: "keyflag", command: "tool-mcp" },
     });
-    expect(found.pasted.voiceAsked).toBeGreaterThan(0);
     expect(found.pasted.kept).toEqual({
       webKey: true,
       secretManager: true,
       serverKey: true,
       serverLine: true,
     });
-    expect(found.pasted.voiceKeyRemoved).toMatchObject({ ok: true, result: { state: "no_key" } });
     // ... and the same search finds two of them in files: the plugin's key as the secret store holds it, and the key in
     // a command line wherever that line is kept. (The secret manager's token is sealed there; the web and voice keys
     // are in this test's key host, which keeps them in memory.)

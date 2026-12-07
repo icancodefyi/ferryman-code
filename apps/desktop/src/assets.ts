@@ -13,12 +13,6 @@ export const APP_URL = `${APP_SCHEME}://${APP_HOST}/`;
 /** True only for our own pages; the IPC bridge and permissions check this. */
 export const isOwnFrame = (url: string | undefined): boolean => url?.startsWith(APP_URL) ?? false;
 
-/** A media request for the microphone and nothing else (a call with the Chief, or talking to type): never the camera or the screen. */
-export const micOnly = (details: object): boolean => {
-  const types: ReadonlyArray<unknown> = "mediaTypes" in details && Array.isArray(details.mediaTypes) ? details.mediaTypes : [];
-  return types.length > 0 && types.every((type) => type === "audio");
-};
-
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

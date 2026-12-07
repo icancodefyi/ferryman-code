@@ -49,7 +49,7 @@ test("an outside agent starts and messages its own chat as itself, reads through
 
   const agent = agentClient("Grok");
   const heard: Array<string> = [];
-  for (const name of ["workspace.changed", "engine.changed", "outside_agent.changed", "secret.changed", "chief.board.updated", "cloud.changed", "session.moved"] as const) {
+  for (const name of ["workspace.changed", "engine.changed", "outside_agent.changed", "secret.changed", "cloud.changed", "session.moved"] as const) {
     agent.on(name, () => heard.push(name));
   }
   const workspace = await agent.call("workspace.create", { request_id: "c1", repo: { path: repo }, engine: "claude-agent", options: { model: MODEL }, task: { text: "Say hi" } });

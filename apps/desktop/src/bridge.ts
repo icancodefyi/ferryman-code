@@ -92,18 +92,6 @@ export interface DesktopCli {
   install(): Promise<CliStatus | null>;
 }
 
-/** The global capture shortcut (src/capture.ts): what is bound, and whether macOS let us have it. */
-export interface CaptureShortcutState {
-  readonly accelerator: string;
-  readonly registered: boolean;
-}
-
-export interface DesktopCapture {
-  status(): Promise<CaptureShortcutState | null>;
-  /** Bind another shortcut; the old one stays if this one is taken. */
-  setShortcut(accelerator: string): Promise<CaptureShortcutState | null>;
-}
-
 /** Settings > General: keep this Mac from idle sleep while chats work (src/keepAwake.ts). */
 export interface PowerState {
   readonly keepAwake: boolean;
@@ -194,9 +182,6 @@ export interface FerrymanDesktop {
   cli: DesktopCli;
   device: DesktopDeviceKey;
   power: DesktopPower;
-  /** Calls with the Chief and talking to type: the microphone's macOS permission ("granted", "denied", "not-determined"...), asked once. */
-  microphone: { status(): Promise<string>; ask(): Promise<boolean>; openSettings(): void };
-  capture: DesktopCapture;
   media: DesktopMedia;
   telemetry: DesktopTelemetry;
   crashReports: DesktopCrashReports;

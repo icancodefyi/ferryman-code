@@ -3,6 +3,7 @@
 // it only when it is a regular file within its cap, so a FIFO or a device where a favicon would be never holds the
 // runtime. project.list carries a logo's id, a hash of its bytes; project.logo.read the bytes. SVG is only ever drawn
 // as an <img>, which runs no script.
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -11,12 +12,22 @@ import { T3_PROJECT_FILE_NAME } from "@ferryman/protocol";
 import type { ProjectLogoCandidate } from "@ferryman/session-protocol";
 import { parseT3ProjectFile } from "@ferryman/shared/t3ProjectFile";
 
-import { gitFiles } from "../chief/repos.ts";
 import {
+
   extractIconHref,
   FAVICON_CANDIDATES,
   ICON_SOURCE_FILES,
 } from "./ProjectFaviconResolver.ts";
+
+const MAX_FILES = 50_000;
+
+/** The checkout's tracked files (git ls-files): paths relative to its root. Fails when git cannot list them (too slow, or no git). */
+const gitFiles = (root: string) =>
+  new Promise<ReadonlyArray<string>>((resolve, reject) => {
+    execFile("git", ["-C", root, "ls-files", "-z"], { maxBuffer: 64 * 1024 * 1024, timeout: 15_000 }, (error, stdout) =>
+      error === null ? resolve(stdout.split("\0").filter(Boolean).slice(0, MAX_FILES)) : reject(error),
+    );
+  });
 
 /** What a logo may weigh, kept or served: the rule plugin logos follow (plugins/load.ts MAX_ICON_BYTES). */
 export const LOGO_MAX_BYTES = 64 * 1024;

@@ -22,10 +22,6 @@ export const REVEAL_FOLDER_CHANNEL = "caveman:reveal-folder";
 export const OPEN_TERMINAL_CHANNEL = "caveman:open-terminal";
 /** page -> main (invoke): "Keep this Mac awake while chats work" (src/keepAwake.ts): read it, or set it; both resolve to {keepAwake, holding}. */
 export const POWER_GET_CHANNEL = "caveman:power-get";
-/** Calls with the Chief: macOS's microphone permission, asked before the first call (systemPreferences). */
-export const MIC_STATUS_CHANNEL = "caveman:mic-status";
-export const MIC_ASK_CHANNEL = "caveman:mic-ask";
-export const MIC_SETTINGS_CHANNEL = "caveman:mic-settings";
 export const POWER_SET_CHANNEL = "caveman:power-set";
 /** page -> main (invoke): clear the side-panel browser's cookies, storage and cache, once the person confirms; resolves true when cleared. */
 export const BROWSER_CLEAR_CHANNEL = "caveman:browser-clear";
@@ -63,15 +59,6 @@ export const TELEMETRY_CRASH_CHANNEL = "caveman:telemetry-crash";
 export const TELEMETRY_DISCLOSED_CHANNEL = "caveman:telemetry-disclosed";
 /** page -> main: whether crash reports are on (src/crashReports.ts), so the page starts its own reporter. */
 export const CRASH_REPORTS_CHANNEL = "caveman:crash-reports";
-/** page -> main (invoke): the global capture shortcut (src/capture.ts): what is bound, or bind another. */
-export const CAPTURE_STATUS_CHANNEL = "caveman:capture-status";
-export const CAPTURE_SHORTCUT_CHANNEL = "caveman:capture-shortcut";
-/** capture window -> main (invoke): a note for the Chief (chief.capture), mode decide or queue. */
-export const CAPTURE_SUBMIT_CHANNEL = "caveman:capture-submit";
-/** capture window -> main: Escape hides the window. */
-export const CAPTURE_CLOSE_CHANNEL = "caveman:capture-close";
-/** main -> capture window: it was just shown; clear the last error and focus the box. */
-export const CAPTURE_SHOWN_CHANNEL = "caveman:capture-shown";
 /** page -> main (invoke): the image viewer (src/media.ts): PNG bytes to open in the system's viewer or share; resolves to an error message or null. */
 export const MEDIA_OPEN_CHANNEL = "caveman:media-open";
 export const MEDIA_SHARE_CHANNEL = "caveman:media-share";

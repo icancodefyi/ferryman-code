@@ -83,7 +83,6 @@ import * as SessionProtocolStore from "./session-protocol/store.ts";
 import * as StalledMcpServers from "./plugins/StalledMcpServers.ts";
 import * as StalledMcpServersCheck from "./plugins/StalledMcpServersCheck.ts";
 import * as MemoryService from "./memory/MemoryService.ts";
-import * as ChiefHost from "./chief/host.ts";
 import * as McpHttpServer from "./mcp/McpHttpServer.ts";
 import * as WebTools from "./web/WebTools.ts";
 import * as SubagentAuto from "./router/subagentAuto.ts";
@@ -613,8 +612,6 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       // delegate_task's Auto (router/subagentAuto.ts): the MCP service asks Cloud for a child's harness and model,
       // the Session Protocol projector puts the runner on the child and reports how it ended.
       SubagentAuto.layer.pipe(Layer.provide(ProviderHostLive.layer)),
-      // The Chief's profile for the Ferryman adapter, bound by the Session Protocol route (chief/host.ts).
-      ChiefHost.layer,
       // environment_build's way into the route's setup chats (session-protocol/environments.ts).
       SessionProtocol.layerSetupChats,
       // register_preview's way into the route's chats (session-protocol/previewHandlers.ts).
