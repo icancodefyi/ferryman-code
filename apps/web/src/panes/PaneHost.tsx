@@ -49,8 +49,8 @@ export function PaneHost() {
     if (switched) return;
     const now = panes.get();
     const ws = findPane(now, now.focused)?.workspaceId;
-    // Its last pane closed: the tab goes with it (the only tab left shows the Chief instead).
-    if (!now.root) navigate(windowTabs.close((t) => t.id === tabs.active) ?? "/chief", { replace: true });
+    // Its last pane closed: the tab goes with it (the only tab left shows New chat instead).
+    if (!now.root) navigate(windowTabs.close((t) => t.id === tabs.active) ?? "/new", { replace: true });
     else if (ws && ws !== workspaceId) navigate(chatPath(ws), { replace: true });
     // A side-panel tab's pane in focus names no chat: the route says the panes, so no chat's route takes focus back from
     // it (a reload, a link). An empty pane keeps the chat's route while that chat is still here.

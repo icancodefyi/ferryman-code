@@ -226,7 +226,6 @@ const SLOTS: Slot[] = [
   { icon: "engine-ferryman", title: (c) => usageSlot(c).title, desc: (c) => usageSlot(c).desc },
   { icon: "computer-cloud", title: () => "Cloud computers", desc: () => "Work goes on with your laptop shut." },
   { icon: "computer-vpc", title: (c) => (c.cpus === null ? "Bigger computers" : `${c.cpus} CPUs, ${c.gib} GB`), desc: () => "The biggest Cloud computer you can run." },
-  { icon: "chief", title: () => "Chief, always on", desc: () => "Runs on your plan's usage. No key to paste." },
 ];
 const TILE_START = 520;
 const TILE_GAP = 150;

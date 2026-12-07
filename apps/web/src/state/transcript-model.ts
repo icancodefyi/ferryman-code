@@ -3,7 +3,7 @@
 // Settings, never in a session.
 
 import type { HtmlRenderReference } from "@ferryman/shared/htmlRender";
-import type { AccessMode, ChiefMoment, ToolThread, TurnFile, TurnFilesTotal } from "@ferryman/session-protocol";
+import type { AccessMode, ToolThread, TurnFile, TurnFilesTotal } from "@ferryman/session-protocol";
 import type { WireRunner } from "./runner.ts";
 import type { SessionMode } from "./grill.ts";
 import type { ToolPart } from "./tool-actions.ts";
@@ -211,11 +211,6 @@ export type TranscriptItem = TurnAttribution & (
     }
   /** A state line; `action: "account"` leads to Settings > Account (a Ferryman plan or credits limit); `action: "limit"` (Ferryman): the agent `engine` ran out, and the person may resend their last message on another. */
   | { readonly kind: "notice"; readonly id: string; readonly tone: "info" | "warning" | "error"; readonly text: string; readonly action?: "account" | "limit"; readonly engine?: string }
-  /**
-   * A moment of a chat on a Chief's board (notification.moment), which the Chief's screen draws as its card. `text`:
-   * the notification's own line, what any other screen shows of it, as a notice.
-   */
-  | { readonly kind: "moment"; readonly id: string; readonly at: string; readonly moment: ChiefMoment; readonly text: string }
   /** A memory change or recall (notification.memory): what the person said to keep, an agent's draft, or notes pushed to the agent. */
   | {
       readonly kind: "memory";
@@ -233,13 +228,6 @@ export type TranscriptItem = TurnAttribution & (
   | { readonly kind: "switch"; readonly id: string; readonly from: TurnRun; readonly to: TurnRun }
   /** The router moved the engine to another model (only shown when the model changes). */
   | { readonly kind: "route"; readonly id: string; readonly model: string; readonly at: string }
-  /** A call with the Chief started or ended (voice.call). */
-  | { readonly kind: "call"; readonly id: string; readonly state: "started" | "ended"; readonly durationMs: number | null; readonly reason: string | null; readonly at: string }
-  /**
-   * A turn of a call (voice.turn): what the person said, or the voice. `handoff`: the person's words went to the
-   * Chief as their note (whose own message then never shows a second time).
-   */
-  | { readonly kind: "spoken"; readonly id: string; readonly role: "person" | "voice"; readonly text: string; readonly handoff: boolean; readonly at: string }
   /** The engine retrying a failed call; the turn goes on. */
   | { readonly kind: "retry"; readonly id: string; readonly attempt: number; readonly max: number | null; readonly message: string }
   | {
@@ -306,15 +294,8 @@ export interface SessionView {
   readonly movedTo: "cloud" | "this_mac" | null;
   /** Moves: the runtime it moved here from (Session.moved_from); Continue on This Mac sends it back. */
   readonly movedFrom: string | null;
-  /**
-   * A Chief's reactions (a `reaction` moment), by the person's message they answer (its message.done item id): the
-   * latest per message. No row of their own; the messenger draws each as a badge on that bubble.
-   */
-  readonly reactions: ReadonlyMap<string, ChiefReaction>;
 }
 
-/** What a Chief can react to the person's note with, in place of words. */
-export type ChiefReaction = NonNullable<ChiefMoment["emoji"]>;
 
 // ------------------------------------------------------------------ artifacts
 

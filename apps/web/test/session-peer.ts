@@ -25,7 +25,7 @@ import {
 } from "@ferryman/session-protocol";
 import * as Schema from "effect/Schema";
 import type { FakeSocket, SocketPeer } from "./fake-socket.ts";
-import { AT, chief as chiefProfile, workspace, type RuntimeFixture } from "./fixtures.ts";
+import { AT, workspace, type RuntimeFixture } from "./fixtures.ts";
 
 /** A call as the runtime received it. */
 export interface PeerCall<M extends MethodName = MethodName> {
@@ -314,15 +314,7 @@ export class SessionPeer implements SocketPeer {
           (p.parent_workspace_id === undefined || w.parent_workspace_id === p.parent_workspace_id),
       );
     this.on("workspace.list", (p) => ({ workspaces: list(p) }));
-    // A Chief's own chat has the Chief's id: one the fixture lists is answered as it is, else as chief.get answers it.
-    this.on("workspace.get", (p) => {
-      const chief = this.workspaces.has(p.workspace_id)
-        ? undefined
-        : f.chiefs?.find((c) => c.id === p.workspace_id);
-      return chief
-        ? workspace(chief.id, { kind: "chief", title: chief.name })
-        : this.workspace(p.workspace_id);
-    });
+    this.on("workspace.get", (p) => this.workspace(p.workspace_id));
     this.on("engine.list", () => ({ engines: [...f.engines] }));
     this.on("settings.get", () => f.settings);
     this.on(
@@ -330,58 +322,6 @@ export class SessionPeer implements SocketPeer {
       (p) => (f.settings = { ...f.settings, ...p.settings } as typeof f.settings),
     );
     this.on("project.list", () => ({ projects: [...f.projects] }));
-    if (f.chiefs) {
-      const chiefs = f.chiefs;
-      this.on("chief.list", () => ({ chiefs: [...chiefs] }));
-      // A Chief's own chat (its id is the Chief's, as the runtime's is), its profile and the shared board; no calls.
-      this.on("chief.get", (p) => {
-        let chief = chiefs.find((c) =>
-          p.chief_id
-            ? c.id === p.chief_id
-            : p.project_id
-              ? c.project_id === p.project_id && c.project_default
-              : c.home,
-        );
-        // Naming neither, a runtime with no home Chief answers with a project's default (the latest project's, there).
-        if (!chief && !p.chief_id && !p.project_id) chief = chiefs.find((c) => c.project_default);
-        // A project's default Chief is made the first time it is asked for, named after the project.
-        const project = f.projects.find((x) => x.id === p.project_id);
-        if (!chief && !p.chief_id && project) {
-          chief = chiefProfile(`c-${project.id}`, project.name, {
-            project_id: project.id,
-            project_default: true,
-            project_ids: [project.id],
-          });
-          chiefs.push(chief);
-          this.notify("chief.list.updated", { chiefs: [...chiefs] });
-        }
-        if (!chief)
-          throw new PeerError("not_found", `no Chief ${p.chief_id ?? p.project_id ?? "home"}`);
-        return {
-          workspace: workspace(chief.id, { kind: "chief", title: chief.name }),
-          chief,
-          availability: "ready" as const,
-          board: f.board ?? { items: [], change_sets: [] },
-        };
-      });
-      // Another Chief, in `project_id` (its default when it has none yet), named "Chief N" unless named.
-      this.on("chief.create", (p) => {
-        const project = f.projects.find((x) => x.id === p.project_id);
-        const first =
-          project && !chiefs.some((c) => c.project_id === project.id && c.project_default);
-        const chief = chiefProfile(
-          `c-${chiefs.length + 1}`,
-          p.name ?? `Chief ${chiefs.length + 1}`,
-          {
-            ...(project ? { project_id: project.id, project_ids: [project.id] } : {}),
-            ...(first ? { project_default: true as const } : {}),
-          },
-        );
-        chiefs.push(chief);
-        this.notify("chief.list.updated", { chiefs: [...chiefs] });
-        return { chief };
-      });
-    }
     if (f.automations) {
       const automations = f.automations;
       const find = (id: string) => {

@@ -56,7 +56,6 @@ export type DropTarget =
   | { readonly kind: "strip"; readonly box: Box; readonly onDrop: (payload: DragPayload) => void }
   | { readonly kind: "main"; readonly box: Box }
   | { readonly kind: "composer"; readonly id: string; readonly box: Box; readonly onDrop: (payload: DragPayload) => void; readonly label?: string }
-  | { readonly kind: "chief"; readonly id: string; readonly name: string; readonly box: Box; readonly onDrop: (payload: DragPayload) => void }
   | { readonly kind: "panel"; readonly label: string; readonly box: Box; readonly onDrop: (payload: DragPayload) => void }
   | { readonly kind: "arrange"; readonly key: string; readonly place: ArrangePlace; readonly box: Box; readonly onDrop: (payload: DragPayload, place: ArrangePlace) => void };
 
@@ -77,11 +76,9 @@ type TargetInfo =
       readonly id: string;
       readonly workspaceId: string | null;
       readonly onDrop: (payload: DragPayload) => void;
-      /** What a drop does there, when it is not a reference (the Chief's box: "Add to Ugg"). */
+      /** What a drop does there, when it is not a reference. */
       readonly label?: string;
     }
-  /** A Chief in the sidebar: the dropped chat joins its board (chief.attach). */
-  | { readonly kind: "chief"; readonly id: string; readonly name: string; readonly onDrop: (payload: DragPayload) => void }
   /**
    * A side panel's tab strip (`workspaceId`'s panel): a side-panel tab joins it. `accepts` names what a drop does there;
    * null passes the drop to the pane underneath, except for a tab over its own strip, which drops nowhere.
@@ -254,7 +251,6 @@ function hit(): DropTarget | null {
       if (payload.fromPaneId || payload.tab || payload.workspaceId === info.workspaceId) continue;
       return { kind: "composer", id: info.id, box, onDrop: info.onDrop, ...(info.label ? { label: info.label } : {}) };
     }
-    if (info.kind === "chief") return payload.fromPaneId || payload.tab ? null : { kind: "chief", id: info.id, name: info.name, box, onDrop: info.onDrop };
     if (info.kind === "pin") return payload.fromPaneId || payload.tab ? null : { kind: "pin", box, onDrop: info.onDrop };
     if (info.kind === "strip") return { kind: "strip", box, onDrop: info.onDrop };
     // A page's main area takes a tab only when the split view behind it has room for it (panes.hostTab).
@@ -405,10 +401,6 @@ function drop(payload: DragPayload, target: DropTarget | null) {
   if (target.kind === "composer") {
     target.onDrop(payload);
     return announce(target.label ? `${target.label}: ${payload.title}.` : `Referenced ${payload.title} in the message.`);
-  }
-  if (target.kind === "chief") {
-    target.onDrop(payload);
-    return announce(`Added ${payload.title} to ${target.name}'s board.`);
   }
   if (target.kind === "strip") {
     target.onDrop(payload);

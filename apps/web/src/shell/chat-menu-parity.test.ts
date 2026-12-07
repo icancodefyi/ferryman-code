@@ -18,7 +18,6 @@ test("the chat list's menu and the queue's share the chat actions", () => {
     "Rename",
     "Review #",
     "Fork",
-    "<AddToChief",
     "<InboxItems",
     "<FolderItems",
     "Archive",

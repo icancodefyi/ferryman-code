@@ -38,7 +38,7 @@ function routes() {
         {
           element: <AppShell />,
           children: [
-            { index: true, element: <Navigate to="/chief" replace /> },
+            { index: true, element: <Navigate to="/new" replace /> },
             {
               path: "new",
               lazy: () =>

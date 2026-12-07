@@ -100,12 +100,7 @@ export const COMMANDS: readonly SlashCommand[] = [
   { id: "settings", names: ["settings", "config"], icon: Settings01Icon, description: "Every setting" },
 ];
 
-/** The Chief's box runs only these: what is typed there is a note for the Chief, and a chat's commands are a chat's. */
-export const CHIEF_COMMANDS: readonly SlashCommand[] = [
-  { id: "clear", names: ["clear"], icon: CleanIcon, description: "Clear the view and start a fresh section; the earlier conversation is kept" },
-];
-
-export const commandById = (id: CommandId): SlashCommand => [...COMMANDS, ...CHIEF_COMMANDS].find((c) => c.id === id)!;
+export const commandById = (id: CommandId): SlashCommand => COMMANDS.find((c) => c.id === id)!;
 
 // ---------------------------------------------------------------------------
 // Scoring

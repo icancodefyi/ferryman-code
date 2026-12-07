@@ -141,11 +141,9 @@ describe("resumeStep", () => {
   });
 });
 
-test("a first run opens on its chat, else its project's Chief, else New chat when no project was added", () => {
+test("a first run opens on its chat, else New chat", () => {
   expect(firstRunPath({ chat: "ws-1" })).toBe("/w/ws-1");
-  expect(firstRunPath({ project: "p-app" }, "/chief/c-1")).toBe("/chief/c-1");
-  // The runtime gave no Chief (too old, or it failed): the Chief page finds one itself.
-  expect(firstRunPath({ project: "p-app" })).toBe("/chief");
-  // Skip for now: no project, so no Chief to open.
+  expect(firstRunPath({ project: "p-app" })).toBe("/new");
+  // Skip for now: nothing to open.
   expect(firstRunPath(null)).toBe("/new");
 });

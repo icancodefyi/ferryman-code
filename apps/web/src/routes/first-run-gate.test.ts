@@ -164,6 +164,5 @@ test("a browser window shows nothing of anyone's until Cloud has said who is sig
 
 test("a window with nothing kept opens on the Chief; a browser window Cloud serves, on New chat", async () => {
   const { homePath } = await import("../panes/store.ts");
-  expect(homePath(false)).toBe("/chief");
-  expect(homePath(true)).toBe("/new");
+  expect(homePath()).toBe("/new");
 });

@@ -129,7 +129,7 @@ export function GeneralSettings() {
       <SettingsCard title="Notifications">
         <SettingRow
           id="notify-needs-input"
-          label="When a chat or a Chief needs you"
+          label="When a chat needs you"
           description="A question or an approval, while the app is in the background."
         >
           <Switch
@@ -149,17 +149,6 @@ export function GeneralSettings() {
             checked={settings?.notifications.turn_done !== false}
             onCheckedChange={(on) =>
               settings && void save({ notifications: { ...settings.notifications, turn_done: on } })
-            }
-          />
-        </SettingRow>
-        <SettingRow id="notify-chief-messages" label="Messages from Chiefs">
-          <Switch
-            id="notify-chief-messages"
-            disabled={!settings}
-            checked={settings?.notifications.chief_messages !== false}
-            onCheckedChange={(on) =>
-              settings &&
-              void save({ notifications: { ...settings.notifications, chief_messages: on } })
             }
           />
         </SettingRow>

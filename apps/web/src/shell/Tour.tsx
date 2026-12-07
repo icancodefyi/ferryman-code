@@ -14,13 +14,13 @@ import { formatChord } from "../panels/chrome.tsx";
 // Asking for the tour lives in tour-state.ts, so what asks loads without the tour.
 import { END_EVENT, PENDING_KEY, START_EVENT, startTour } from "./tour-state.ts";
 
-/** /tour (Help > Show the Tour): the Chief, with the tour over it. */
+/** /tour (Help > Show the Tour): New chat, with the tour over it. */
 export function TourRoute() {
   useEffect(() => {
     funnelStep("tour_replayed");
     startTour();
   }, []);
-  return <Navigate to="/chief" replace />;
+  return <Navigate to="/new" replace />;
 }
 
 /** `chord`: the shortcut for it, shown in the desktop app (a browser does not bind it). */
@@ -28,8 +28,7 @@ type Stop = { readonly anchor: string; readonly title: string; readonly text: st
 
 const STOPS: ReadonlyArray<Stop> = [
   // A phone's sidebar is a drawer, shut: its parts below are not on screen, the button that opens it is (SidebarToggle.tsx).
-  { anchor: "[data-tour=menu]", title: "Everything is in here", text: "Your projects and their Chiefs, your chats, Review, Plugins and Automations. Tap to open; tap a chat and it closes." },
-  { anchor: "[data-tour=chief]", title: "Hand work to a Chief", text: "Give a Chief a mission, once or every day. It starts the chats that do the work, keeps them moving and tells you what needs you. + makes another." },
+  { anchor: "[data-tour=menu]", title: "Everything is in here", text: "Your projects and your chats, Review, Plugins and Automations. Tap to open; tap a chat and it closes." },
   { anchor: "[data-tour=new-chat]", title: "Start a chat yourself", text: "Pick the engine, the project and where it runs.", chord: "mod+n" },
   { anchor: "[data-tour=projects]", title: "Your project", text: "Chats live under their project, each in its own copy of the repo. Add another project with +." },
   { anchor: "[data-tour=places]", title: "Review, Plugins and Automations", text: "Pull requests waiting on you, the skills and tools your agents use, and work that runs on a schedule." },

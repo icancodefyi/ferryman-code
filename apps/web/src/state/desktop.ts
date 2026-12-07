@@ -1,15 +1,13 @@
 // What the desktop shell's preload adds for Settings > General, Settings >
 // Chief, the first run and the image viewer
-// (apps/desktop/src/{updates/,cli,telemetry,capture,media}.ts). Absent in a browser. The types are the desktop
+// (apps/desktop/src/{updates/,cli,telemetry,media}.ts). Absent in a browser. The types are the desktop
 // package's own (apps/desktop/src/bridge.ts), re-exported here for the web files that name them.
 
 import { useEffect, useState } from "react";
 
 export type {
   AttachedRuntime,
-  CaptureShortcutState,
   CliStatus,
-  DesktopCapture,
   DesktopCli,
   DesktopCrashReports,
   DesktopMedia,
@@ -40,8 +38,6 @@ export type FunnelStep =
   | "offer_window_unlock"
   | "offer_lid_shown"
   | "offer_lid_unlock"
-  | "offer_chief_shown"
-  | "offer_chief_unlock"
   | "offer_gift_shown"
   | "offer_gift_open";
 

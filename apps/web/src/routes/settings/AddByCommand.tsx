@@ -47,10 +47,13 @@ export function AddByCommand() {
         aria-expanded={open}
         aria-controls={panel}
         onClick={() => setOpen(!open)}
-        className="flex w-fit items-center gap-1.5 rounded-sm text-[13px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "flex h-6 w-fit items-center gap-1.5 rounded-[5px] border border-border px-2 text-[12px] outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-ring",
+          open ? "bg-foreground/[0.09] text-foreground" : "text-muted-foreground hover:text-foreground",
+        )}
       >
-        <Icon icon={ArrowRight01Icon} className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
         Add by command
+        <Icon icon={ArrowRight01Icon} className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-90")} />
       </button>
       {open ? (
         <form id={panel} onSubmit={(e) => void submit(e)} className="ml-5 flex max-w-xl flex-col gap-2">

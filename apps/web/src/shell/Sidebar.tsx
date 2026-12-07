@@ -46,16 +46,11 @@ import { useArchivedChats } from "../state/archived.ts";
 import { peek } from "../state/peek.ts";
 import { useSaveSettings } from "../routes/settings/rows.tsx";
 import { CustomSnoozeDialog, InboxItems, useInbox } from "./InboxItems.tsx";
-import { agentLive, unmergedWork, agentRows, archivedProjects, chatPlace, chatStatus, chatStatuses, engineLine, filterFolders, filterProjectsLabel, firstStatus, folderRowsShown, folderShowMore, foldersForSidebar, topicView, topicRowLife, carryMarks, shareMarks, moveKeys, chatKey, chatStage, groupKey, handOverPlan, renameGroup, type ChatLife, type ClosedGroup, type TopicGroupItem, type TopicMarks, type TopicRow, liveAndDone, passesFilter, recentAgents, rowAge, storedFilterProjects, toggleFilterProject, type AgentRow, type ChatFilter, type ChatStatus, type ChildView, type FolderCutoff, type RepositoryView, type SidebarFolder, type SidebarRow, type WorkspaceView } from "../state/model.ts";
+import { agentLive, unmergedWork, agentRows, archivedProjects, chatPlace, chatStatus, chatStatuses, engineLine, filterFolders, filterProjectsLabel, firstStatus, folderRowsShown, folderShowMore, foldersForSidebar, topicView, topicRowLife, carryMarks, shareMarks, moveKeys, chatKey, chatStage, groupKey, type ChatLife, type ClosedGroup, type TopicGroupItem, type TopicMarks, type TopicRow, liveAndDone, passesFilter, recentAgents, rowAge, storedFilterProjects, toggleFilterProject, type AgentRow, type ChatFilter, type ChatStatus, type ChildView, type FolderCutoff, type RepositoryView, type SidebarFolder, type SidebarRow, type WorkspaceView } from "../state/model.ts";
 import { openSurface } from "../panels/store.ts";
 import { menuPoint } from "../panels/files/FileMenu.tsx";
-import { useChief } from "../state/chief.ts";
 import { Button } from "@ferryman/ui/components/button";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@ferryman/ui/components/popover";
-import { projectWaitsOnYou } from "../state/chief-model.ts";
-import { callChief, MISSION_PARAM, useChiefs } from "../state/chiefs.ts";
-import { ChiefSprite } from "../components/ChiefSprite.tsx";
-import type { ChiefProfile } from "@ferryman/session-protocol";
 import { chatClientFor, CLOUD_HOSTED, loadedTurn, prefetchSession, requestId, sameItems, useRuntimeClient, useRuntimeSelector, useSyncHub, useWebWindow } from "../state/runtime.tsx";
 import { LIST_FAILED_LINE } from "../state/sync/web-window.ts";
 import { childRunner, runnerFor } from "../state/runner.ts";
@@ -81,6 +76,8 @@ import { ChatPrMarks } from "../routes/review/parts.tsx";
 import { chord, runShortcut, useKeybindings } from "../state/keybindings.ts";
 import { keyedSidebarTop, keyedSidebarWidth, setSidebarDrawer, setSidebarWidth, settleSidebarTop, SIDEBAR_TOP, SIDEBAR_WIDTH, sidebarTopStops, snapSidebarTop, useSidebarDrawer, useSidebarLayout } from "../state/sidebar-layout.ts";
 import { Glyph } from "@ferryman/ui/icons/Glyph";
+import { SHOWN } from "../launch/features.ts";
+import { useAppAuth } from "../state/app-auth.ts";
 
 export function Sidebar() {
   const layout = useSidebarLayout();
@@ -441,6 +438,9 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   const workspaces = useMemo(() => listed.filter((w) => w.automationStep !== true && !tidied.has(w.id)), [listed, tidied]);
   const projects = useRuntimeSelector((v) => v.projects);
   const identity = useRuntimeSelector((v) => v.identity);
+  // Who signed in (docs/login.md): the name and picture the provider gave, not a placeholder.
+  const who = useAppAuth().status?.user ?? null;
+  const shownName = who?.name ?? who?.email ?? "Signed in";
   const refresh = useRuntimeSelector((v) => v.refresh);
   const { workspaceId } = useParams();
   const onNewChat = useMatch("/new") !== null;
@@ -639,7 +639,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
         <nav data-tour="places" className="px-3 pb-2">
           <ReviewRow />
           <NavRow to="/plugins" icon="spaces" label="Plugins" />
-          <NavRow to="/automations" icon="automations" label="Automations" />
+          {SHOWN.automations ? <NavRow to="/automations" icon="automations" label="Automations" /> : null}
         </nav>
         <div className="px-3 pb-2">
         </div>
@@ -759,11 +759,10 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
           to="/settings/account"
           className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-[13px] font-medium hover:bg-sidebar-accent/60"
         >
-          <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-secondary text-[12px] font-semibold text-foreground">
-            {identity.userName.slice(0, 1).toUpperCase()}
+          <span aria-hidden className="grid size-5 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-[12px] font-semibold text-foreground">
+            {who?.image ? <img src={who.image} alt="" referrerPolicy="no-referrer" className="size-full object-cover" /> : shownName.slice(0, 1).toUpperCase()}
           </span>
-          <span className="truncate text-sidebar-accent-foreground/90">{identity.userName}</span>
-          {identity.plan ? <span className="truncate">· {identity.plan}</span> : null}
+          <span className="truncate text-sidebar-accent-foreground/90">{shownName}</span>
         </NavLink>
         <UpdatePill />
         <NavLink to="/settings" aria-label="Settings" className={iconButton}>
@@ -1792,10 +1791,10 @@ const FOLDER_FOOT = "h-full rounded-md text-left text-[13px] text-muted-foregrou
 /** What on a project's row takes focus back: its fold button. */
 const rowControl = (row: HTMLElement | null) => row?.querySelector<HTMLElement>("[data-sidebar-row]") ?? null;
 
-/** Whether a chat of the project (its pinned ones too) waits on the person. What a Chief needs shows on the Chief's row. */
+/** Whether a chat of the project (its pinned ones too) waits on the person. */
 function useProjectWaits(rows: ReadonlyArray<SidebarRow>): boolean {
   const statuses = useAllStatuses();
-  return useMemo(() => projectWaitsOnYou(rows, (w) => (statuses.has(w.id) ? statuses.get(w.id)! : chatStatus(w))), [rows, statuses]);
+  return useMemo(() => rows.some((r) => [r.workspace, ...r.children].some((w) => (statuses.has(w.id) ? statuses.get(w.id)! : chatStatus(w))?.action === true)), [rows, statuses]);
 }
 
 /** What shows only while a project's row is hovered, has keyboard focus, or has its menu open. */
@@ -2248,25 +2247,11 @@ function TopicList({
   if (openChat ? held?.id !== openChat.id : held !== undefined) setHeld(openChat ? { id: openChat.id, life: topicRowLife(folders, openChat.id, life) ?? life(openChat) } : undefined);
   const view = topicView(folders, order, life, marks, held?.id === openId ? held : undefined);
   const { items } = view;
-  // Who manages each group, and whose board each chat is on (every Chief's items, the shared board).
-  const chiefs = useChiefs();
-  const board = useChief().allItems;
-  const homeId = chiefs.chiefs.find((c) => c.home)?.id;
-  const boardOf = useMemo(() => new Map(board.flatMap((item) => item.workspace_ids.map((id) => [id, item.chief_id ?? homeId ?? ""] as const))), [board, homeId]);
-  const managerOf = (topic: string) => chiefs.chiefs.find((c) => c.topics?.includes(topic));
   // A group's members, whatever the filter shows of it.
   const everyRow = useMemo(() => all.flatMap((f) => f.rows.map((r): TopicRow => ({ ...r, project: f.project }))), [all]);
   const inGroup = (topic: string) => everyRow.filter((r) => r.workspace.topic === topic);
   const unpinned = (rows: ReadonlyArray<TopicRow>) => rows.filter((r) => !r.workspace.inbox?.pinnedAt);
   const say = (e: unknown) => announce(e instanceof Error ? e.message : String(e));
-  const manage = (topic: string, chief: ChiefProfile | null, handOver: ReadonlyArray<string>) =>
-    chiefs.manage(topic, chief, handOver).then(
-      (handed) => {
-        announce(chief === null ? `No Chief manages ${topic} now.` : `${chief.name} manages ${topic}${handed.length > 0 ? `, with ${handed.length} ${handed.length === 1 ? "chat" : "chats"} handed over` : ""}.`);
-        refresh();
-      },
-      say,
-    );
   const { shown } = view;
   const groups = [...items.flatMap((i) => (i.kind === "group" ? [{ topic: i.topic, icon: i.icon }] : [])), ...view.closed.map((g) => ({ topic: g.topic, icon: g.icon }))];
   const iconOf = (topic: string) => groups.find((g) => g.topic === topic)?.icon;
@@ -2331,27 +2316,22 @@ function TopicList({
   };
   const actions = (topic: string, key: string): GroupActions => ({
     rename: (to) => {
-      // Its Chief goes with it: the new name is that Chief's before its chats move (the same Chief on both sides
-      // moves none off its board), and the old name is given up once they have. A name another Chief manages
-      // is that Chief's group: refused, nothing moves. Its emoji goes with its chats. Its pin, reopened mark and place
+      // Its emoji goes with its chats. Its pin, reopened mark and place
       // hold under both names while its chats move (they land one at a time, pushed and polled), and settle on the new
       // name once all have it. If the rename fails, they go back to the old name alone when no chat moved; when some
       // did, the group is split, and both halves keep them.
-      const plan = renameGroup(topic, to, managerOf);
-      if ("taken" in plan) return announce(`${to} is ${plan.taken.name}'s group. Pick another name.`);
       const before = { pinned: marks.pinned.has(to), kept: marks.kept.has(to), placed: order.includes(groupKey(to)) };
       share(topic, to);
       setOrder((was) => {
         const base = was.length > 0 ? was : shown;
         return base.includes(groupKey(to)) ? base : base.flatMap((k) => (k === key ? [k, groupKey(to)] : [k]));
       });
-      void (plan.take ? chiefs.manage(to, plan.take) : Promise.resolve([]))
+      void Promise.resolve()
         .then(() => setTopic(inGroup(topic).map((r) => r.workspace.id), to, iconOf(topic) ?? null))
         .then(
           () => {
             carry(topic, to);
             setOrder((was) => was.filter((k) => k !== key));
-            return plan.release ? chiefs.manage(topic, null) : undefined;
           },
           (e: unknown) => {
             if (!(e instanceof TopicWriteFailed && e.moved.length > 0)) {
@@ -2382,9 +2362,9 @@ function TopicList({
   });
   // What closing a group by hand would cut short: its chats still at work or waiting on the person.
   const busy = (topic: string) => unpinned(inGroup(topic)).filter((r) => [r.workspace, ...r.children].some((w) => ["needs", "working"].includes(chatStage(statusOf(w), w))));
-  const row = (r: TopicRow, manager?: ChiefProfile) => (
+  const row = (r: TopicRow) => (
     <>
-      <WorkspaceRow workspace={r.workspace} chief={onBoard(chiefs.chiefs, boardOf, r.workspace.id, manager)} />
+      <WorkspaceRow workspace={r.workspace} />
       <Builders lead={r.workspace} builders={r.children} />
     </>
   );
@@ -2402,11 +2382,7 @@ function TopicList({
             drop={drop}
             members={inGroup(item.topic)}
             busy={() => busy(item.topic)}
-            manager={managerOf(item.topic)}
-            chiefs={chiefs.chiefs}
-            boardOf={boardOf}
             openId={openId}
-            onManage={(chief, handOver) => void manage(item.topic, chief, handOver)}
             actions={actions(item.topic, item.key)}
             row={row}
           />
@@ -2525,11 +2501,7 @@ function TopicGroup({
   drop,
   members,
   busy,
-  manager,
-  chiefs,
-  boardOf,
   openId,
-  onManage,
   actions,
   row,
 }: {
@@ -2541,38 +2513,21 @@ function TopicGroup({
   members: ReadonlyArray<TopicRow>;
   /** Its chats still at work or waiting on the person, asked for when × is pressed. */
   busy: () => ReadonlyArray<TopicRow>;
-  /** The Chief that manages it (ChiefProfile.topics), if one does. */
-  manager: ChiefProfile | undefined;
-  chiefs: ReadonlyArray<ChiefProfile>;
-  /** Whose board each chat is on, by chat. */
-  boardOf: ReadonlyMap<string, string>;
   openId: string | undefined;
-  onManage: (chief: ChiefProfile | null, handOver: ReadonlyArray<string>) => void;
   actions: GroupActions;
-  row: (r: TopicRow, manager?: ChiefProfile) => ReactNode;
+  row: (r: TopicRow) => ReactNode;
 }) {
   const [renaming, setRenaming] = useState(false);
   const [menu, setMenu] = useState(false);
   // Its done and snoozed chats, unfolded: kept on this device.
   const [restOpen, setRestOpen] = useStoredFlag(`ferryman.topicRest.${item.topic}`);
-  // Picking a Chief for a group that already holds chats it could take asks first: those too, or only new ones.
-  const [asking, setAsking] = useState<{ readonly chief: ChiefProfile; readonly plan: ReturnType<typeof handOverPlan> } | null>(null);
   // × on a group with chats still at work or waiting on the person asks first, naming them.
   const [closing, setClosing] = useState<ReadonlyArray<TopicRow> | null>(null);
-  // The question opens once the menu has closed (its onCloseAutoFocus), so the focus it hands back can't dismiss it.
-  const ask = useRef<{ readonly chief: ChiefProfile; readonly plan: ReturnType<typeof handOverPlan> } | null>(null);
-  const pick = (chief: ChiefProfile | null) => {
-    if (chief === null || chief.id === manager?.id) return chief === null && manager !== undefined ? onManage(null, []) : undefined;
-    const plan = handOverPlan(members, chief, boardOf);
-    if (plan.handed.length === 0) return onManage(chief, []);
-    ask.current = { chief, plan };
-  };
   const close = () => {
     const live = busy();
     if (live.length === 0) return actions.close();
     setClosing(live);
   };
-  const nameOf = (id: string) => chiefs.find((c) => c.id === id)?.name ?? "another Chief";
   const statuses = useAllStatuses();
   const rollup = firstStatus([...item.rows, ...item.rest].flatMap((r) => [r.workspace, ...r.children]).map((w) => (statuses?.has(w.id) ? statuses.get(w.id)! : chatStatus(w))));
   const isOpen = (r: TopicRow) => r.workspace.id === openId || r.children.some((c) => c.id === openId);
@@ -2586,7 +2541,7 @@ function TopicGroup({
       style={{ "--i": i } as CSSProperties}
       spot={{ key: chatKey(r.workspace.id), into: false, group: item.topic, onDrop: drop({ key: chatKey(r.workspace.id), group: item.topic, heading: false }) }}
     >
-      {row(r, manager)}
+      {row(r)}
     </ArrangeSlot>
   );
   return (
@@ -2638,12 +2593,6 @@ function TopicGroup({
             >
               <span className="min-w-0 truncate">{item.topic}</span>
               <Icon icon={ArrowDown01Icon} className={cn("size-3 shrink-0 text-muted-foreground transition-transform duration-150 ease-snap", !open && "-rotate-90")} strokeWidth={2} />
-              {manager ? (
-                <span title={`Managed by ${manager.name}`} className="flex min-w-0 shrink items-center gap-1 text-[12px] font-medium text-muted-foreground">
-                  <ChiefSprite avatar={manager.avatar} className="size-3.5 shrink-0" />
-                  <span className="truncate">{manager.name}</span>
-                </span>
-              ) : null}
               <span className="flex-1" />
               <span className="flex shrink-0 items-center gap-1.5 group-hover/topic:hidden">
                 {item.pinned ? <Icon icon={PinIcon} aria-label="Pinned" className="size-3 text-[hsl(var(--subtle-foreground))]" /> : null}
@@ -2668,12 +2617,6 @@ function TopicGroup({
                 <DropdownMenuContent
                   align="end"
                   className="w-[236px]"
-                  onCloseAutoFocus={(e) => {
-                    if (!ask.current) return;
-                    e.preventDefault();
-                    setAsking(ask.current);
-                    ask.current = null;
-                  }}
                 >
                   <DropdownMenuItem onSelect={() => setRenaming(true)}>
                     <Icon icon={PencilEdit02Icon} /> Rename
@@ -2681,27 +2624,6 @@ function TopicGroup({
                   <DropdownMenuItem onSelect={() => actions.pin(!item.pinned)}>
                     <Icon icon={item.pinned ? PinOffIcon : PinIcon} /> {item.pinned ? "Unpin" : "Pin to the top"}
                   </DropdownMenuItem>
-                  {chiefs.length > 0 ? (
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger value={manager?.name ?? "No one"}>
-                        <Icon icon={UserGroupIcon} /> Managed by
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuSubContent className="w-[180px]">
-                        <DropdownMenuRadioGroup value={manager?.id ?? ""}>
-                          <DropdownMenuRadioItem value="" onSelect={() => pick(null)}>
-                            No one
-                          </DropdownMenuRadioItem>
-                          <DropdownMenuSeparator />
-                          {chiefs.map((c) => (
-                            <DropdownMenuRadioItem key={c.id} value={c.id} onSelect={() => pick(c)}>
-                              <ChiefSprite avatar={c.avatar} className="size-4 shrink-0" />
-                              <span className="min-w-0 truncate">{c.name}</span>
-                            </DropdownMenuRadioItem>
-                          ))}
-                        </DropdownMenuRadioGroup>
-                      </DropdownMenuSubContent>
-                    </DropdownMenuSub>
-                  ) : null}
                   <DropdownMenuItem onSelect={actions.ungroup}>
                     <Icon icon={Cancel01Icon} /> Ungroup
                   </DropdownMenuItem>
@@ -2728,7 +2650,6 @@ function TopicGroup({
           {rest.length > 0 ? <div className="opacity-80">{rest.map((r, i) => slot(r, item.rows.length + i))}</div> : null}
         </div>
       </div>
-      {asking ? <HandOver group={item.topic} chief={asking.chief} plan={asking.plan} nameOf={nameOf} onAnswer={(handOver) => (setAsking(null), onManage(asking.chief, handOver ? asking.plan.handed.map((r) => r.workspace.id) : []))} onCancel={() => setAsking(null)} /> : null}
       {closing ? <CloseGroup group={item.topic} live={closing} statusOf={(w) => (statuses?.has(w.id) ? statuses.get(w.id)! : chatStatus(w))} onClose={() => (setClosing(null), actions.close())} onCancel={() => setClosing(null)} /> : null}
     </div>
   );
@@ -2806,67 +2727,6 @@ function ClosedGroupRow({ group, now, openId, actions, row }: { group: ClosedGro
         </div>
       ))}
     </div>
-  );
-}
-
-/**
- * A chat's Chief mark in the sidebar by topic: whose board it is on. None on its group's own Chief's board (the group's
- * heading names that Chief), and a step back on another Chief's.
- */
-function onBoard(chiefs: ReadonlyArray<ChiefProfile>, boardOf: ReadonlyMap<string, string>, workspaceId: string, manager: ChiefProfile | undefined): ChiefMark | undefined {
-  const id = boardOf.get(workspaceId);
-  const chief = id === undefined ? undefined : chiefs.find((c) => c.id === id);
-  if (!chief || chief.id === manager?.id) return undefined;
-  return { avatar: chief.avatar, name: chief.name, dim: manager !== undefined };
-}
-
-/** The Chief a row names: its board's (WorkspaceRow `chief`). */
-interface ChiefMark {
-  readonly avatar: ChiefProfile["avatar"];
-  readonly name: string;
-  /** On another Chief's board than its group's. */
-  readonly dim: boolean;
-}
-
-/**
- * Asked once, when a Chief takes a group that already holds chats: those too ("Hand over N"), or only new ones. Says
- * what stays where before anything moves (handOverPlan, as the runtime decides it). Beside the sidebar, where the
- * group's rows stay in sight.
- */
-function HandOver({ group, chief, plan, nameOf, onAnswer, onCancel }: { group: string; chief: ChiefProfile; plan: ReturnType<typeof handOverPlan>; nameOf: (id: string) => string; onAnswer: (handOver: boolean) => void; onCancel: () => void }) {
-  const n = plan.handed.length;
-  return (
-    <Popover open onOpenChange={(open) => (open ? undefined : onCancel())}>
-      <PopoverAnchor className="absolute right-0 top-1 h-7 w-px" />
-      <PopoverContent side="right" align="start" sideOffset={14} aria-label={`${chief.name} manages ${group}`} className="w-[300px] p-3 text-[13px]">
-        <div className="font-semibold text-foreground">
-          {chief.name} now manages {group}.
-        </div>
-        <p className="mb-2.5 mt-1.5 text-[12.5px] leading-[1.45] text-muted-foreground">New chats in this group go to {chief.name}. The ones already in it too?</p>
-        <ul className="mb-3 space-y-0.5 text-[12.5px]">
-          <li className="flex gap-2">
-            <span className="shrink-0 text-foreground">
-              {n} {n === 1 ? "chat" : "chats"}
-            </span>
-            <span className="text-muted-foreground">go to {chief.name}'s board</span>
-          </li>
-          {plan.kept.map(({ row, why, chiefId }) => (
-            <li key={row.workspace.id} className="flex min-w-0 gap-2">
-              <span className="min-w-0 max-w-[45%] shrink-0 truncate text-foreground">{row.workspace.title}</span>
-              <span className="min-w-0 text-muted-foreground">{why === "board" ? `stays on ${nameOf(chiefId!)}'s board` : `stays yours: not in ${chief.name}'s projects`}</span>
-            </li>
-          ))}
-        </ul>
-        <div className="flex justify-end gap-1.5">
-          <Button type="button" size="sm" variant="outline" onClick={() => onAnswer(false)}>
-            Only new ones
-          </Button>
-          <Button type="button" size="sm" onClick={() => onAnswer(true)}>
-            Hand over {n}
-          </Button>
-        </div>
-      </PopoverContent>
-    </Popover>
   );
 }
 
@@ -3740,52 +3600,6 @@ export function unmergedLine(u: WorkspaceView["unmerged"]): string | null {
 }
 
 /**
- * Add to Chief: puts a chat you started on a Chief's board (chief.attach), so that Chief hears its updates and can
- * steer and answer it. One Chief: added at once; several: a submenu picks which. A chat on a board already says whose.
- * Mounted only while its menu is open.
- */
-function AddToChief({ workspace }: { workspace: WorkspaceView }) {
-  const chiefs = useChiefs();
-  const board = useChief();
-  if (chiefs.status !== "ready" || chiefs.chiefs.length === 0) return null;
-  const on = board.items.find((i) => i.workspace_ids.includes(workspace.id));
-  if (on) {
-    const owner = chiefs.chiefs.find((c) => (on.chief_id === undefined ? c.home : c.id === on.chief_id));
-    return (
-      <DropdownMenuItem disabled>
-        <ChiefSprite avatar={owner?.avatar ?? null} /> On {owner?.name ?? "a Chief"}'s board
-      </DropdownMenuItem>
-    );
-  }
-  const add = (chief: ChiefProfile) =>
-    void chiefs.attachChat(chief, workspace.id).then(
-      () => announce(`Added ${workspace.title} to ${chief.name}'s board.`),
-      (e: unknown) => announce(`Not added: ${e instanceof Error ? e.message : String(e)}`),
-    );
-  const [only] = chiefs.chiefs;
-  if (chiefs.chiefs.length === 1 && only)
-    return (
-      <DropdownMenuItem onSelect={() => add(only)}>
-        <ChiefSprite avatar={only.avatar} /> Add to {only.name}
-      </DropdownMenuItem>
-    );
-  return (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger>
-        <Icon icon={Add01Icon} /> Add to Chief
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-[180px]">
-        {chiefs.chiefs.map((c) => (
-          <DropdownMenuItem key={c.id} onSelect={() => add(c)}>
-            <ChiefSprite avatar={c.avatar} /> {c.name}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
-  );
-}
-
-/**
  * A chat's menu, one list for every place a chat is right-clicked (the chat list's rows, the queue's, and a Chief's Work
  * list, under its Chat submenu), so they can't drift: Open in new tab, Rename, Review, Fork, Add to Chief, the inbox's Done/Snooze/Pin/Unread, Reveal and
  * Terminal, Archive. Each place owns only how a rename is edited and how (or whether) an archive is sent.
@@ -3843,7 +3657,6 @@ export function ChatMenuItems({ workspace, onRename, onCustomSnooze, onArchive }
           <Icon icon={GitForkIcon} /> Fork
         </DropdownMenuItem>
       ) : null}
-      <AddToChief workspace={workspace} />
       <MoveToTopic workspace={workspace} />
       <DropdownMenuSeparator />
       <InboxItems workspace={workspace} onCustomSnooze={onCustomSnooze} />
@@ -3870,7 +3683,7 @@ function prOnRule(w: Pick<WorkspaceView, "pullRequest" | "sources">): boolean {
   return (w.sources ? w.sources.filter((s) => s.pullRequest).length : w.pullRequest ? 1 : 0) === 1;
 }
 
-const WorkspaceRow = memo(function WorkspaceRow({ workspace, runner, runnerTag = false, finished = false, chief, prOnRule: onRule = false }: { workspace: WorkspaceView; runner?: Runner | undefined; runnerTag?: boolean; finished?: boolean; /** The Chief whose board it is on, before its status (the sidebar by topic). */ chief?: ChiefMark | undefined; /** In a project folder: a lone pull request's glyph sits on the folder's rule (prOnRule). */ prOnRule?: boolean }) {
+const WorkspaceRow = memo(function WorkspaceRow({ workspace, runner, runnerTag = false, finished = false, prOnRule: onRule = false }: { workspace: WorkspaceView; runner?: Runner | undefined; runnerTag?: boolean; finished?: boolean; /** In a project folder: a lone pull request's glyph sits on the folder's rule (prOnRule). */ prOnRule?: boolean }) {
   const identity = useId();
   const ruled = onRule && prOnRule(workspace);
   const { props, tone, where } = useChatRow(workspace);
@@ -3960,9 +3773,8 @@ const WorkspaceRow = memo(function WorkspaceRow({ workspace, runner, runnerTag =
           {workspace.title}
         </span>
         {/* Where it is open, its pull request's glyph, then its state; all step aside for the row's ⋯ on hover (the menu's Review opens the PR). */}
-        {chief || where || trailing || (!ruled && (workspace.pullRequest || workspace.sources?.some((s) => s.pullRequest))) ? (
+        {where || trailing || (!ruled && (workspace.pullRequest || workspace.sources?.some((s) => s.pullRequest))) ? (
           <span className="flex shrink-0 items-center gap-1.5 text-sidebar-foreground transition-opacity duration-75 group-hover/chat:opacity-0 group-has-[[data-state=open]]/chat:opacity-0">
-            {chief ? <ChiefSprite avatar={chief.avatar} label={`On ${chief.name}'s board`} className={cn("size-4 shrink-0", chief.dim && "opacity-50")} /> : null}
             {where}
             {ruled ? null : <ChatPrMarks workspace={workspace} projectId={null} />}
             {trailing}

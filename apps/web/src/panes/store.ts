@@ -4,7 +4,6 @@
 
 import { useSyncExternalStore } from "react";
 import { activateTab as showPanelTab, canMoveTabTo, hostChanged, moveTabTo, setTabHost, stepAside } from "../panels/store.ts";
-import { cloudHosted } from "../state/cloud.ts";
 import * as tree from "./tree.ts";
 import type { Layout, Pane, TabRef, Zone } from "./tree.ts";
 
@@ -208,12 +207,9 @@ function loadClosed(): Closed[] {
   }).slice(-CLOSED_MAX);
 }
 
-/**
- * Where a window with nothing kept opens: the Chief, or New chat in a browser window Ferryman Cloud serves, which has no
- * computer of its own (the Chief lives on a Mac, and a first visit there has no chat yet).
- */
-export const homePath = (hosted: boolean): string => (hosted ? "/new" : "/chief");
-const HOME_PATH = homePath(typeof window !== "undefined" && typeof window.location !== "undefined" && cloudHosted(window.location, (window as { ferrymanDesktop?: unknown }).ferrymanDesktop));
+/** Where a window with nothing kept opens: New chat. */
+export const homePath = (): string => "/new";
+const HOME_PATH = homePath();
 
 function load(): Tabs {
   const stored = parseTabs(localStorage.getItem(KEY));

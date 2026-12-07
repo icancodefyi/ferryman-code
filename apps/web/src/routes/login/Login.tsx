@@ -31,6 +31,11 @@ export function Login({ auth }: { auth: AppAuth }) {
               {words.title}
             </h1>
             <p className="mt-4 max-w-[400px] text-balance text-[15px] leading-6 text-muted-foreground">{words.desc}</p>
+            {waiting?.code ? (
+              <p className="mt-6 select-all font-mono text-[28px] font-medium tracking-[0.18em] text-foreground" aria-label={`Your code: ${waiting.code}`}>
+                {waiting.code}
+              </p>
+            ) : null}
           </div>
           <div className="mt-auto w-full max-w-[400px] pt-10">
             {view === "waiting" ? (

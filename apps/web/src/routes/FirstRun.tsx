@@ -27,6 +27,7 @@ import { forgetStaleTour, startTour, tourPending, TOUR_EVENTS } from "../shell/t
 import { Offers } from "../components/Offers.tsx";
 import { frameMotion } from "@ferryman/ui/motion";
 import { firstRunPath, showsFirstRun, type FirstRunEnd } from "./onboarding/model.ts";
+import { SHOWN } from "../launch/features.ts";
 
 // The first run's screens load only on a first run, and the tour only when it is asked for.
 const Onboarding = lazy(() =>
@@ -82,7 +83,7 @@ export function FirstRunGate() {
   const { client } = useRuntimeClient();
   // Where the first run ends: the first task's chat, else New chat.
   const openFirstRunEnd = async (end: FirstRunEnd) => {
-    navigate(firstRunPath(end, undefined));
+    navigate(firstRunPath(end));
   };
   useEffect(() => {
     if (status === "connected" && chats > 0) funnelStep("first_workspace");
@@ -135,7 +136,7 @@ export function FirstRunGate() {
       <WorkspaceFocus />
       <ShortcutHelp />
       <TourHost />
-      <Offers />
+      {SHOWN.cloud ? <Offers /> : null}
       <RuntimeLinkNotice />
       <UsageNotice />
       <LatencyOverlay />

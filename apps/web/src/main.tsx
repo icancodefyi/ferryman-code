@@ -18,6 +18,7 @@ import { IS_MAC } from "./lib/platform.ts";
 import { windowTabs } from "./panes/store.ts";
 import { installConfirmationKeys } from "./shell/confirmation-keys.ts";
 import "./styles.css";
+import { SHOWN } from "./launch/features.ts";
 
 // html[data-desktop]: the macOS desktop window is translucent behind the shell (styles.css); Windows' is solid.
 if (window.ferrymanDesktop && IS_MAC) document.documentElement.dataset.desktop = "";
@@ -51,9 +52,7 @@ const router = createHashRouter([
           // cloud coordinators and have no page here.
           { index: true, element: <Navigate to={windowTabs.launchPath() ?? "/new"} replace /> },
           { path: "new", lazy: () => import("./routes/NewChat.tsx").then((m) => ({ Component: m.NewChatRoute })) },
-          { path: "cloud/start", lazy: () => import("./routes/CloudStart.tsx").then((m) => ({ Component: m.CloudStartRoute })) },
-          // Ferryman: the Chief pages are gone; their old addresses land on New chat.
-          { path: "chief/*", element: <Navigate to="/new" replace /> },
+          { path: "cloud/start", element: <Navigate to="/new" replace /> },
           { path: "inbox", element: <Navigate to="/new" replace /> },
           { path: "runs", element: <Navigate to="/new" replace /> },
           { path: "whats-new", element: <Navigate to="/new" replace /> },
@@ -82,6 +81,8 @@ const router = createHashRouter([
           // The list stays on the left while the right side changes (routes/Automations.tsx).
           {
             path: "automations",
+            // Hidden for launch (launch/features.ts): its address goes to New chat.
+            element: SHOWN.automations ? undefined : <Navigate to="/new" replace />,
             lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.AutomationsLayout })),
             children: [
               { index: true, lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.IndexRoute })) },
@@ -93,7 +94,7 @@ const router = createHashRouter([
               { path: ":id/settings", lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.SettingsRoute })) },
             ],
           },
-          { path: "automations/agents/:projectId?/:name?", lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.AgentsRoute })) },
+          { path: "automations/agents/:projectId?/:name?", element: SHOWN.automations ? undefined : <Navigate to="/new" replace />, lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.AgentsRoute })) },
           { path: "review", lazy: () => import("./routes/Review.tsx").then((m) => ({ Component: m.ReviewRoute })) },
           { path: "review/:projectId/:number", lazy: () => import("./routes/Review.tsx").then((m) => ({ Component: m.PrRoute })) },
           // Customize and Spaces became Plugins.

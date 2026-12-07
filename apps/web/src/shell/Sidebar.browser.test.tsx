@@ -99,21 +99,17 @@ describe("the hairline over the chats", () => {
   // On the hairline left of the moon, which sits over its middle.
   const onLine = { x: 16, y: 12 } as const;
   /**
-   * How tall all of the top is, once the sidebar is up: its three places, then the Chiefs, which come a moment later
-   * (chief.list), so it waits for their row and for the top to have grown round it.
+   * How tall all of the top is, once the sidebar is up: its places (Review, Plugins, Automations). The top has grown
+   * round the last of them once the hairline's maximum reaches its foot.
    */
   const shownAll = async () => {
     await expect.element(hairline()).toBeInTheDocument();
-    const chief = sidebar().getByRole("region", { name: "Chiefs" }).getByRole("link").first();
-    await expect.element(chief).toBeVisible();
+    const last = sidebar().getByRole("link", { name: "Automations", exact: true });
+    await expect.element(last).toBeVisible();
     const max = () => Number(hairline().element().getAttribute("aria-valuemax"));
     const top = () => document.getElementById(moon().element().getAttribute("aria-controls")!)!;
     await expect
-      .poll(
-        () =>
-          max() >=
-          chief.element().getBoundingClientRect().bottom - top().getBoundingClientRect().top,
-      )
+      .poll(() => max() >= last.element().getBoundingClientRect().bottom - top().getBoundingClientRect().top)
       .toBe(true);
     return max();
   };
@@ -183,7 +179,7 @@ describe("the hairline over the chats", () => {
 
   test("it stops under a row: let go inside the third place, two show whole; the keys move it a row", async () => {
     await mountApp("/w/ws-1", twoChats());
-    // The top's rows are the places (Review, Plugins, Automations), then the Chiefs; the projects are under the line.
+    // The top's rows are the places (Review, Plugins, Automations); the projects are under the line.
     const place = (name: string) => sidebar().getByRole("link", { name, exact: true });
     await expect.element(place("Automations")).toBeVisible();
     await shownAll();

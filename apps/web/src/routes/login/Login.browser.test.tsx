@@ -72,7 +72,7 @@ test("a sign-in the server refused says why, and the ways in stay", async () => 
   const run = scripted({ configured: true, required: true, providers: ["github", "google"], signed_in: false, error: "Your sign-in ended. Sign in again." });
   const { peer } = await mountApp("/w/ws-1", fixture(), {}, {
     setup: (p) => {
-      run.setup(p);
+      run.setup(p as never);
       p.on("auth.begin", () => {
         throw new PeerError("unsupported", "Sign-in isn't set up in this build of Ferryman Code.");
       });

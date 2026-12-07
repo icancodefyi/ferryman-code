@@ -42,20 +42,6 @@ export function fixedShortcuts(sendWithMod: boolean, desktop: boolean = IS_DESKT
         { label: "Pick a favorite model (picker open)", keys: `${formatChord("mod+1")} to ${formatChord("mod+9")}` },
       ],
     },
-    {
-      title: "Chief",
-      rows: [
-        { label: "The Chief decides", keys: formatChord(sendWithMod ? "mod+enter" : "enter") },
-        { label: "Queue it, no model call", keys: formatChord(sendWithMod ? "alt+mod+enter" : "alt+enter") },
-        { label: "Start it now", keys: formatChord(sendWithMod ? "shift+mod+enter" : "mod+enter") },
-        { label: "Walk the running chats", keys: "J  K" },
-        { label: "Open the chat", keys: "O" },
-        { label: "Back to the box", keys: "Esc" },
-        { label: "Move a Queue item", keys: `${formatChord("alt+up")}  ${formatChord("alt+down")}` },
-        { label: "Start a Queue item", keys: formatChord("mod+enter") },
-        { label: "Drop a Queue item", keys: "E" },
-      ],
-    },
   ];
 }
 

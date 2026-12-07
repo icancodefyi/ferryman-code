@@ -13,6 +13,7 @@ import { Frame } from "./parts.tsx";
 import { ProjectStep } from "./ProjectStep.tsx";
 import { SetupStep } from "./SetupStep.tsx";
 import { SignInStep } from "./SignInStep.tsx";
+import { SHOWN } from "../../launch/features.ts";
 
 type Step = "signin" | "setup" | "project";
 const LABEL: Record<Step, string> = { signin: "Sign in", setup: "Your setup", project: "Project" };
@@ -84,7 +85,7 @@ export function Onboarding({ onDone, signIn }: { onDone: (end: FirstRunEnd) => v
           <ProjectStep onBack={() => setStep("setup")} onDone={done} onUnlock={unlock} plans={plans} bringing={bringing} />
         )}
       </Frame>
-      <UnlockPlans open={unlocking} onOpenChange={setUnlocking} onUnlocked={unlocked} />
+      {SHOWN.cloud ? <UnlockPlans open={unlocking} onOpenChange={setUnlocking} onUnlocked={unlocked} /> : null}
     </div>
   );
 }

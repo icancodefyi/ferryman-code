@@ -118,14 +118,14 @@ test("Start on a first task opens its chat; the tour does not run then or later,
   window.removeEventListener("caveman:tour", started);
 });
 
-test("Show me around starts the tour on the project's Chief", async () => {
+test("Show me around starts the tour on New chat", async () => {
   const started = vi.fn();
   window.addEventListener("caveman:tour", started);
   const { host } = await firstRun();
   await click(buttons(host, "Show me around")[0]);
   await settle(3);
   expect(started).toHaveBeenCalledTimes(1);
-  expect(host.querySelector("[data-at]")?.getAttribute("data-at")).toBe("/chief");
+  expect(host.querySelector("[data-at]")?.getAttribute("data-at")).toBe("/new");
   expect(tourShown(host)).toBe(true);
   window.removeEventListener("caveman:tour", started);
 });

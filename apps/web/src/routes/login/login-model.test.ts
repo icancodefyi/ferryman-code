@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { AppAuthStatus } from "../../state/app-auth.ts";
 import { accountLine, loginView, loginWords, problemLine } from "./login-model.ts";
 
-const status = (over: Partial<AppAuthStatus> = {}): AppAuthStatus => ({ configured: true, required: true, signed_in: false, ...over });
+const status = (over: Partial<AppAuthStatus> = {}): AppAuthStatus => ({ configured: true, required: true, providers: ["github", "google"], signed_in: false, ...over });
 
 test("the screen starts while the runtime has not answered, waits while the browser works, and otherwise offers the ways in", () => {
   expect(loginView(null)).toBe("starting");

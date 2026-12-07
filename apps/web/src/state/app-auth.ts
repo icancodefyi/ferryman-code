@@ -11,7 +11,7 @@ export type AppAuthStatus = Result<"auth.status">;
 export type LoginProvider = "github" | "google";
 
 /** What a runtime from before the login answers (it has no `auth.status`): nothing is asked of anyone. */
-const NOT_ASKED: AppAuthStatus = { configured: false, required: false, signed_in: false };
+const NOT_ASKED: AppAuthStatus = { configured: false, required: false, providers: [], signed_in: false };
 
 /** How often a waiting sign-in asks whether the browser has finished. */
 const POLL_MS = 1500;

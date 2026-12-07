@@ -712,61 +712,8 @@ test("a memory notification is a memory row carrying the notes' ids, never a pla
   expect(items[1]).toMatchObject({ kind: "memory", action: "remembered", notes: [{ id: "n1", name: "Tests in UTC" }], at });
 });
 
-test("a Chief's moment is a moment row carrying its notification's line, never a plain notice", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  const moment = { kind: "needs_you" as const, workspace_id: "ws-1", item_id: "ci-1", text: "Which port?", ask: { id: "ask-1", kind: "question" as const } };
-  m.apply(ev("notification", { level: "info", title: "Fix the login redirect needs you", body: "Which port?", moment }, { item_id: "mo-1" }));
-  expect(m.snapshot().items).toEqual([{ kind: "moment", id: "mo-1", at, moment, text: "Fix the login redirect needs you\nWhich port?" }]);
-});
-
 const reaction = (message: string, emoji: "👍" | "👀" | "✅" | "❤️") =>
   ev("notification", { level: "info", title: `Reacted ${emoji}`, moment: { kind: "reaction", message_id: message, emoji } });
-
-test("a Chief's reaction is its message's badge, never a transcript item", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  expect(m.snapshot().reactions.size).toBe(0);
-  m.apply(ev("message.done", { role: "user", text: "Queue the docs pass" }, { item_id: "user-1" }));
-  m.apply(reaction("user-1", "👍"));
-  const view = m.snapshot();
-  expect(view.items.map((i) => i.id)).toEqual(["user-1"]);
-  expect([...view.reactions]).toEqual([["user-1", "👍"]]);
-  // One that arrives before its message (or for one this view never held) still waits under that message's id.
-  m.apply(reaction("user-2", "👀"));
-  expect(m.snapshot().items.map((i) => i.id)).toEqual(["user-1"]);
-  expect(m.snapshot().reactions.get("user-2")).toBe("👀");
-});
-
-test("a later reaction on the same message takes the earlier one's place; the same one again changes nothing", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  m.apply(ev("message.done", { role: "user", text: "Fix the flaky test" }, { item_id: "user-1" }));
-  m.apply(ev("message.done", { role: "user", text: "And the docs" }, { item_id: "user-2" }));
-  m.apply(reaction("user-1", "👀"));
-  m.apply(reaction("user-2", "👍"));
-  m.apply(reaction("user-1", "✅"));
-  const view = m.snapshot();
-  expect(Object.fromEntries(view.reactions)).toEqual({ "user-1": "✅", "user-2": "👍" });
-  expect(view.items.map((i) => i.kind)).toEqual(["user", "user"]);
-  // Repeating the latest leaves the map as it was, so no row re-renders for it.
-  m.apply(reaction("user-1", "✅"));
-  expect(m.snapshot().reactions).toBe(view.reactions);
-});
-
-test("session.restored drops the reactions that came after its point, and the one they replaced shows again", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  m.apply(ev("message.done", { role: "user", text: "Ship it" }, { item_id: "user-1" }));
-  m.apply(reaction("user-1", "👍"));
-  const kept = cursor;
-  m.apply(reaction("user-1", "❤️"));
-  m.apply(ev("message.done", { role: "user", text: "And tag it" }, { item_id: "user-2" }));
-  m.apply(reaction("user-2", "👀"));
-  expect(Object.fromEntries(m.snapshot().reactions)).toEqual({ "user-1": "❤️", "user-2": "👀" });
-  m.apply(ev("session.restored", { at: kept }));
-  expect(Object.fromEntries(m.snapshot().reactions)).toEqual({ "user-1": "👍" });
-});
 
 test("retrieve unavailable renders as a compression notice after the person's message", () => {
   cursor = 0;
@@ -1051,59 +998,6 @@ test("a web call fetches an address or searches the web for words", () => {
   expect(rows).toEqual(["Searching the web for effect 4 release notes", "Fetching effect.website"]);
 });
 
-test("a call shows its turns once: the note the person said is the spoken turn, handed to the Chief", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  m.apply(ev("voice.call", { call_id: "vc-1", state: "started" }));
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "voice", text: "Hey. Want the walkthrough?" }));
-  // The note's message can land before its spoken turn: the turn takes its place.
-  m.apply(ev("message.done", { role: "user", text: "add dark mode to runs" }, { item_id: "u1" }));
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "person", text: "add dark mode to runs", handoff: { item_id: "ci-1", text: "add dark mode to runs" } }));
-  // Words shown first, handed off a moment later (an empty handoff turn), and a note arriving after its turn.
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "person", text: "and the logs page" }));
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "person", text: "", handoff: { item_id: "ci-2", text: "and the logs page" } }));
-  m.apply(ev("message.done", { role: "user", text: "and the logs page" }, { item_id: "u2" }));
-  m.apply(ev("voice.call", { call_id: "vc-1", state: "ended", duration_ms: 42_000, reason: "goodbye" }));
-  const items = m.snapshot().items as ReadonlyArray<TranscriptItem>;
-  expect(items.map((i) => (i.kind === "spoken" ? `${i.role}${i.handoff ? "→chief" : ""}: ${i.text}` : i.kind === "call" ? `call ${i.state}` : i.kind))).toEqual([
-    "call started",
-    "voice: Hey. Want the walkthrough?",
-    "person→chief: add dark mode to runs",
-    "person→chief: and the logs page",
-    "call ended",
-  ]);
-  const end = items.at(-1)!;
-  expect(end.kind === "call" && [end.durationMs, end.reason]).toEqual([42_000, "goodbye"]);
-});
-
-const callRows = (m: SessionModel) =>
-  m.snapshot().items.map((i) => (i.kind === "spoken" ? `${i.role}${i.handoff ? "→chief" : ""}: ${i.text}` : i.kind === "call" ? `call ${i.state}` : i.kind === "user" ? `${i.id}: ${i.text}` : i.kind));
-
-test("a note typed in the Chief after a call shows, though a note said on the call had its words", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  m.apply(ev("voice.call", { call_id: "vc-1", state: "started" }));
-  // Queued delivery: the spoken turn first, the note's own message after it.
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "person", text: "check the build", handoff: { item_id: "ci-1", text: "check the build" } }));
-  m.apply(ev("message.done", { role: "user", text: "check the build", delivery: "steer" }, { item_id: "u-voice" }));
-  m.apply(ev("voice.call", { call_id: "vc-1", state: "ended", duration_ms: 10_000, reason: "goodbye" }));
-  // Later the same words typed in the Chief's box (chief.capture), and a scheduled task that says them.
-  m.apply(ev("message.done", { role: "user", text: "check the build" }, { item_id: "u-typed" }));
-  m.apply(ev("message.done", { role: "user", text: "check the build", scheduled_task: { task_id: "t1" } }, { item_id: "u-task" }));
-  expect(callRows(m)).toEqual(["call started", "person→chief: check the build", "call ended", "u-typed: check the build", "u-task: check the build"]);
-});
-
-test("a note said on a call never takes the place of an earlier message with the same words", () => {
-  cursor = 0;
-  const m = new SessionModel();
-  m.apply(ev("message.done", { role: "user", text: "check the build" }, { item_id: "u-before" }));
-  m.apply(ev("turn.started", { engine: "claude-agent" }));
-  m.apply(ev("turn.done", { status: "completed" }));
-  m.apply(ev("voice.call", { call_id: "vc-1", state: "started" }));
-  m.apply(ev("voice.turn", { call_id: "vc-1", role: "person", text: "check the build", handoff: { item_id: "ci-1", text: "check the build" } }));
-  m.apply(ev("message.done", { role: "user", text: "check the build", delivery: "steer" }, { item_id: "u-voice" }));
-  expect(callRows(m)).toEqual(["u-before: check the build", "turn_end", "call started", "person→chief: check the build"]);
-});
 
 test("a command shown as it starts takes its command when the call's input is whole, keeping its output", () => {
   cursor = 0;

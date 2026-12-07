@@ -13,13 +13,12 @@ import { useWebWindow, type WebWindowValue } from "../state/runtime.tsx";
 import { DOWNLOAD_URL, macNext, type MacHere, type MacNext } from "../state/sync/web-window.ts";
 import { PageBar } from "./PageBar.tsx";
 
-export type MacPage = "chief" | "plugins" | "automations";
+export type MacPage = "plugins" | "automations";
 
 const PAGES: Record<
   MacPage,
   { readonly icon: PixelIconName; readonly name: string; readonly title: string }
 > = {
-  chief: { icon: "chief", name: "Chief", title: "Your Chief is on your Mac" },
   plugins: { icon: "spaces", name: "Plugins", title: "Your plugins are on your Mac" },
   automations: {
     icon: "automations",
@@ -31,7 +30,7 @@ const PAGES: Record<
 /** The page of the sidebar a path opens that only a computer answers; null for every page a browser window draws itself. */
 export function macPageOf(pathname: string): MacPage | null {
   const section = pathname.split("/")[1];
-  return section === "chief" || section === "plugins" || section === "automations" ? section : null;
+  return section === "plugins" || section === "automations" ? section : null;
 }
 
 export function NeedsMac({ page }: { page: MacPage }) {

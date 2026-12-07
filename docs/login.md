@@ -31,8 +31,14 @@ resources (scripts/package.mjs). `auth.example.json` shows the shape:
 ### Setting up each provider
 
 - **Google** (the Google Cloud console, OAuth client of type *Desktop app*): the client id and secret from its JSON file. A desktop
-  client accepts any loopback port, so nothing else needs registering. An app in *Testing* loses its refresh token after seven days,
-  so publish the consent screen before launch.
+  client accepts any loopback port, so nothing else needs registering.
+  - The consent screen is named *Ferryman Code*, with the logo `design/logo/google-consent-logo-120.png` (Google wants 120 px).
+  - It is in *Testing*: only the test users you add can sign in, and the refresh token lasts seven days, after which people sign in
+    again. Before launch, move it to *In production*.
+  - Going to production asks for a home page, a privacy policy and terms of service, each a public link on a domain you verify
+    under *Authorized domains*. The app has none of these yet: they must exist before you publish.
+  - Uploading a logo means Google verifies the app before it is shown to others. The basic scopes used here (openid, email,
+    profile) need no security review.
 - **GitHub** (Settings > Developer settings > OAuth Apps): create one, turn on **Enable Device Flow**, and copy its client id. The
   client secret is not needed for the device flow.
 

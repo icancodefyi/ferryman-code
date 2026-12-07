@@ -87,7 +87,7 @@ test("New tab brings back a New chat tab nobody used rather than opening a secon
   s.windowTabs.openNewChat();
   s.windowTabs.activateAt(1);
   s.windowTabs.openNewChat();
-  expect(paths(s)).toEqual(["/chief", "/new"]);
+  expect(paths(s)).toEqual(["/new"]);
   expect(front(s).path).toBe("/new");
 });
 
@@ -195,7 +195,7 @@ test("the desktop app's next launch takes over the tabs of a window that ended w
   expect(paths(next)).toEqual(["/w/a", "/w/b"]);
   // A browser's new tab leaves them: the tab that wrote them may still be open.
   const tab = await load(stored, "", "");
-  expect(paths(tab)).toEqual(["/chief"]);
+  expect(paths(tab)).toEqual(["/new"]);
 });
 
 test("the tabs of windows that ended without pagehide are let go after a month, as closed ones are", async () => {
@@ -230,11 +230,11 @@ test("tabs saved before windows recorded when they saved stay in a browser, whos
   const older = { "ferryman.tabs.older": { tabs: [{ id: "t1", path: "/w/z", layout: null }], active: "t1", closed: [] } };
   const tab = await load(older, "", "");
   await Promise.resolve();
-  expect(paths(tab)).toEqual(["/chief"]);
+  expect(paths(tab)).toEqual(["/new"]);
   expect(mem.has("ferryman.tabs.older")).toBe(true);
   const app = await load(older, "", "", true);
   await Promise.resolve();
-  expect(paths(app)).toEqual(["/chief"]);
+  expect(paths(app)).toEqual(["/new"]);
   expect(mem.has("ferryman.tabs.older")).toBe(false);
 });
 
@@ -314,7 +314,7 @@ test("the note's showing chat is the last chat on screen behind the tab in front
   expect(s.recentChat(s.windowTabs.get())).toBeNull();
   // A chat, then the Chief page in front: the chat is what was on screen behind it.
   s.windowTabs.openChat("ws-9");
-  s.windowTabs.open("/chief");
+  s.windowTabs.open("/new");
   expect(s.windowTabs.get().active).not.toBe(s.windowTabs.get().recent[1]);
   expect(s.recentChat(s.windowTabs.get())).toBe("ws-9");
   // The chat itself in front, with only pages behind it: nothing to attach (never the tab in front).
@@ -322,7 +322,7 @@ test("the note's showing chat is the last chat on screen behind the tab in front
   expect(s.recentChat(s.windowTabs.get())).toBeNull();
   // A newer chat in front over the Chief: the newer one is what was on screen.
   s.windowTabs.openChat("ws-42");
-  s.windowTabs.open("/chief");
+  s.windowTabs.open("/new");
   expect(s.recentChat(s.windowTabs.get())).toBe("ws-42");
 });
 
@@ -461,7 +461,7 @@ describe("side-panel tabs in the split view", () => {
     expect(s.splitPath(s.panes.get())).toBe("/w/a");
     // Open in split view from a page (the Chief): the tab's pane comes into focus and the route says the panes.
     s.panes.dock(leaves(s.panes.get().root).find((p) => p.tab)!.id);
-    s.windowTabs.follow("/chief");
+    s.windowTabs.follow("/new");
     expect(s.panes.hostTab({ workspaceId: "a", id: t })).toBe("/panes");
   });
 
@@ -476,7 +476,7 @@ describe("side-panel tabs in the split view", () => {
     expect(s.windowTabs.go(-1)).toBe("/panes");
     // The chat beside it, opened from the sidebar: the split no longer focuses the terminal, so Back passes the panes.
     show(s, "a");
-    expect(s.windowTabs.go(-1)).toBe("/chief");
+    expect(s.windowTabs.go(-1)).toBe("/new");
   });
 
   test("a split behind whose side-panel tab was in focus still says which chat was on screen (recentChat)", async () => {
@@ -485,7 +485,7 @@ describe("side-panel tabs in the split view", () => {
     const t = panels.openSurface("a", "terminal", {});
     s.panes.hostTab({ workspaceId: "a", id: t });
     s.windowTabs.follow("/panes");
-    s.windowTabs.open("/chief");
+    s.windowTabs.open("/new");
     expect(s.recentChat(s.windowTabs.get())).toBe("a");
   });
 
@@ -504,7 +504,7 @@ test("Back and Forward walk the tab's own steps, as a browser tab's; a redirect 
   s.windowTabs.follow("/plugins");
   // /inbox lands on the Chief by a redirect: one step, named for where it landed.
   s.windowTabs.follow("/inbox");
-  s.windowTabs.follow("/chief", "replace");
+  s.windowTabs.follow("/new", "replace");
   expect(s.windowTabs.canGo(1)).toBe(false);
   expect(s.windowTabs.go(-1)).toBe("/plugins");
   expect(s.windowTabs.go(-1)).toBe("/automations");
@@ -516,7 +516,7 @@ test("Back and Forward walk the tab's own steps, as a browser tab's; a redirect 
   expect(s.windowTabs.go(-1)).toBe("/plugins");
   expect(s.windowTabs.go(-1)).toBe("/automations");
   // Back where the tab began: nothing further.
-  expect(s.windowTabs.go(-1)).toBe("/chief");
+  expect(s.windowTabs.go(-1)).toBe("/new");
   expect(s.windowTabs.go(-1)).toBeNull();
   expect(s.windowTabs.canGo(-1)).toBe(false);
 });
@@ -529,7 +529,7 @@ test("each tab keeps its own Back; a tab switch is no step in either", async () 
   expect(s.windowTabs.go(-1)).toBe("/new");
   expect(s.windowTabs.canGo(-1)).toBe(false);
   s.windowTabs.follow(s.windowTabs.activateAt(1)!, "replace");
-  expect(s.windowTabs.go(-1)).toBe("/chief");
+  expect(s.windowTabs.go(-1)).toBe("/new");
 });
 
 test("Back steps over a chat that has moved to another tab, and never pulls it out", async () => {
@@ -541,8 +541,8 @@ test("Back steps over a chat that has moved to another tab, and never pulls it o
   s.windowTabs.openChat("a");
   s.windowTabs.activateAt(1);
   expect(s.windowTabs.go(-1)).toBe("/w/b");
-  expect(s.windowTabs.go(-1)).toBe("/chief");
-  expect(s.windowTabs.get().list.map((t) => t.path)).toEqual(["/chief", "/w/a"]);
+  expect(s.windowTabs.go(-1)).toBe("/new");
+  expect(s.windowTabs.get().list.map((t) => t.path)).toEqual(["/new", "/w/a"]);
   // Forward passes it too.
   expect(s.windowTabs.go(1)).toBe("/w/b");
   expect(s.windowTabs.go(1)).toBe("/automations");
@@ -555,7 +555,7 @@ test("Back steps over a chat a full split has no room for, so it never spills in
   show(s, "b");
   s.panes.drop("c", null, paneOf(s.panes.get(), "b")!.id, "right");
   s.windowTabs.follow("/w/c", "replace");
-  expect(s.windowTabs.go(-1)).toBe("/chief");
+  expect(s.windowTabs.go(-1)).toBe("/new");
   // Forward passes it too, back to the split as it was (PaneHost shows the chat the route names).
   expect(s.windowTabs.go(1)).toBe("/w/c");
   s.panes.show("c");
@@ -582,7 +582,7 @@ test("a chat a full split has no room for opens in a tab of its own, and the tab
   s.windowTabs.activateAt(1);
   expect(s.windowTabs.go(1)).toBe("/automations");
   expect(s.windowTabs.go(-1)).toBe(split);
-  expect(s.windowTabs.go(-1)).toBe("/chief");
+  expect(s.windowTabs.go(-1)).toBe("/new");
 });
 
 // The split view (PaneHost) and the route (AppShell) each hear of a chat opened; in the app the split view's effect runs

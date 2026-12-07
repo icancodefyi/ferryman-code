@@ -3,12 +3,10 @@
 // work log (apps/web/src/components/chat/MessagesTimeline.logic.ts): thoughts
 // and tool calls in a row are one work run. As in T3, a finished turn in a chat
 // reads as the person's message, one "Worked for 1m 12s" line and the answer:
-// the line holds the steps, the thoughts and the replies on the way. The Chief's
-// turns fold only their work, never what it says: a Chief that answers, then
-// updates its items, then signs off showed only the sign-off.
+// the line holds the steps, the thoughts and the replies on the way.
 // What stays out of a fold: the answer, what the person said, asks, notices,
-// what memory saved, the turn's subagents, a finished grill, the caller's own
-// tool cards and its chats' moments (the Chief's). A reply withdrawn as
+// what memory saved, the turn's subagents, a finished grill, and the caller's
+// own tool cards. A reply withdrawn as
 // empty (a steer cut it off; the engine answers again) shows nothing.
 // Subagents started with only work between them are one
 // group (T3 Code's subagent group), at the first one's place. Notes memory recalled for the agent fold with its work.
@@ -52,7 +50,6 @@ export type Row =
     };
 
 /** A work run's tool calls the caller shows as its own cards; those runs stay in view. */
-export type Claims = (tools: ReadonlyArray<ToolItem>) => boolean;
 /** What the reader opened by hand, by its disclosure key: a run by its row id, an item's details by detailKey(its id). */
 export type Opened = (key: string) => boolean;
 
@@ -61,23 +58,14 @@ export const workTools = (items: ReadonlyArray<WorkItem>): ToolItem[] =>
 
 /**
  * The speaker mark opens each engine turn; thoughts and tool calls in a row are one run; a finished turn's work folds.
- * `foldAll` (the Chief's): a finished turn shows what it said and what its caller keeps; its information lines (a
- * wake's "1 chat changed") fold with its work, a turn that says nothing draws nothing, and a note steered into a turn
- * is a message of its own (foldTurns). Single work rows fold in ordinary chats too.
+ * Single work rows fold too.
  */
-export function rows(
-  items: ReadonlyArray<TranscriptItem>,
-  claims?: Claims,
-  foldAll = false,
-  opened?: Opened,
-): Row[] {
+export function rows(items: ReadonlyArray<TranscriptItem>, opened?: Opened): Row[] {
   const out: Row[] = [];
   let turnOpen = false;
   // The group a subagent joins: open until something other than work (or a blank reply) comes between.
   let group: Extract<Row, { kind: "agents" }> | null = null;
   for (const item of withoutLoneThoughts(items, opened)) {
-    // A reaction is a badge on the person's bubble (SessionView.reactions); never a card or blank row of its own.
-    if (item.kind === "moment" && item.moment.kind === "reaction") continue;
     // Finished with nothing said: a reply withdrawn (ClaudeAdapterV2 withdrawCutAnswers), never a row.
     if (
       item.kind === "assistant" &&
@@ -90,7 +78,6 @@ export function rows(
       item.kind !== "user" &&
       item.kind !== "turn_end" &&
       item.kind !== "notice" &&
-      item.kind !== "moment" &&
       item.kind !== "memory" &&
       item.kind !== "ask" &&
       item.kind !== "restored" &&
@@ -112,7 +99,7 @@ export function rows(
       out.push({ kind: "item", id: item.id, item, speaker });
     }
   }
-  return foldTurns(out, claims, foldAll, opened);
+  return foldTurns(out);
 }
 
 /** Drops settled lone thoughts unless explicitly kept open by the reader. */
@@ -220,16 +207,9 @@ export function expandHeld(
 
 /**
  * Splits rows into turns (after a message of the person's, up to its turn_end) and folds each finished one.
- * A message steered into a running turn is part of that turn: it stays in view and the work around it folds. In the
- * Chief's transcript (`foldAll`) it is a message of its own instead (the turn still heard it then): what the turn did
- * before it is done, and the rest is its turn. There a turn that says nothing draws nothing (quietTurn).
+ * A message steered into a running turn is part of that turn: it stays in view and the work around it folds.
  */
-function foldTurns(
-  all: ReadonlyArray<Row>,
-  claims: Claims | undefined,
-  foldAll: boolean,
-  opened: Opened | undefined,
-): Row[] {
+function foldTurns(all: ReadonlyArray<Row>): Row[] {
   const out: Row[] = [];
   // The row that began the turn (a message, a restore), and the turn's rows after it.
   let opener: Row | undefined;
@@ -237,29 +217,15 @@ function foldTurns(
   const close = (finished: boolean) => {
     const startedAt =
       opener?.kind === "item" && opener.item.kind === "user" ? opener.item.at : null;
-    const shown = finished ? foldTurn(turn, startedAt, claims, foldAll) : turn;
-    // A wake right after a result's card narrates it, whatever other chats' cards came between. A Chief's wake is the
-    // runtime's notification, so its turn has no opener and the card is in it; older history began it with a generated
-    // message, after the cards.
-    const narrates =
-      foldAll && (opener === undefined ? turn.some(isResult) : isWake(opener) && resultBefore(out));
-    out.push(
-      ...(foldAll
-        ? quietTurn(opener, shown, finished, claims, opened, narrates)
-        : opener
-          ? [opener, ...shown]
-          : shown),
-    );
+    const shown = finished ? foldToAnswers(turn, startedAt) : turn;
+    out.push(...(opener ? [opener, ...shown] : shown));
     opener = undefined;
     turn = [];
   };
   for (const row of all) {
     const kind = row.kind === "item" ? row.item.kind : null;
     const steer = row.kind === "item" && row.item.kind === "user" && row.item.delivery === "steer";
-    if (steer && foldAll) {
-      close(true);
-      opener = asMessage(row);
-    } else if ((kind === "user" && !(steer && turn.length > 0)) || kind === "restored") {
+    if ((kind === "user" && !(steer && turn.length > 0)) || kind === "restored") {
       close(false);
       opener = row;
     } else {
@@ -269,131 +235,6 @@ function foldTurns(
   }
   // The live turn (no turn_end yet) stays as it is.
   close(false);
-  return out;
-}
-
-/**
- * The Chief's turn as it shows (in one evening 46 of 102 turns said nothing, and each drew a
- * "Worked" row). One that says nothing and holds nothing for the person (a question, chats to start, a failure)
- * draws nothing of its own: no "Worked" line, no steps, and the line of the wake that began it goes too. The person's
- * own message stays, and so does every moment in it (the runtime's, never the Chief's words). Running, the person's
- * turn keeps its "Working" line; a wake's shows once it says something. What the reader opened by hand in it (a step,
- * a thought) stays, with the turn around it (STYLE.md section 0, rule 7). A wake right after a result's card
- * (`narrates`) is that result's lines and diagram: only what it says shows, under the card, with no wake line or
- * "Worked" line between.
- */
-function quietTurn(
-  opener: Row | undefined,
-  shown: ReadonlyArray<Row>,
-  finished: boolean,
-  claims: Claims | undefined,
-  opened: Opened | undefined,
-  narrates = false,
-): Row[] {
-  const lead = opener ? [opener] : [];
-  if (opened !== undefined && shown.some((row) => openedIn(row, opened)))
-    return [...lead, ...shown];
-  if (shown.some((row) => says(row, claims)))
-    return narrates
-      ? shown.filter(
-          (row) =>
-            isMoment(row) ||
-            says(row, claims) ||
-            (row.kind === "item" && row.item.kind === "turn_end"),
-        )
-      : [...lead, ...shown];
-  const moments = shown.filter(isMoment);
-  if (!opener || isWake(opener)) return moments;
-  return finished ? [...lead, ...moments] : [...lead, ...shown];
-}
-
-/** Whether the reader opened something in a row by hand: the row itself, a run in its fold, or a step's details. */
-function openedIn(row: Row, opened: Opened): boolean {
-  if (opened(row.id)) return true;
-  if (row.kind === "fold") return row.rows.some((r) => openedIn(r, opened));
-  return row.kind === "work" && row.items.some((i) => opened(detailKey(i.id)));
-}
-
-/** A chat's moment on the Chief's board: always in view, never folded, never the Chief's words. */
-const isMoment = (row: Row): boolean => row.kind === "item" && row.item.kind === "moment";
-/** A chat's result card, which the wake after it narrates. */
-const isResult = (row: Row | undefined): boolean =>
-  row?.kind === "item" && row.item.kind === "moment" && row.item.moment.kind === "result";
-/** Whether the cards the rows end with hold a result's. */
-const resultBefore = (rows: ReadonlyArray<Row>): boolean => {
-  for (let i = rows.length - 1; i >= 0 && isMoment(rows[i]!); i--)
-    if (isResult(rows[i])) return true;
-  return false;
-};
-/** A turn the runtime began for the Chief (a wake), not the person. */
-const isWake = (row: Row | undefined): boolean =>
-  row?.kind === "item" && row.item.kind === "user" && Boolean(row.item.generated);
-
-/** Whether a row of the Chief's turn says something to the person: words, an ask, a kept card, a failed or stopped end. */
-function says(row: Row, claims: Claims | undefined): boolean {
-  if (row.kind === "fold") return false;
-  if (row.kind === "item") {
-    const item = row.item;
-    if (item.kind === "moment") return false;
-    if (item.kind === "turn_end") return item.outcome !== "completed";
-    if (item.kind === "assistant")
-      return item.text.trim() !== "" || Boolean(item.attachments?.length);
-  }
-  return !foldable(row, claims, true);
-}
-
-type UserItem = Extract<TranscriptItem, { kind: "user" }>;
-// One copy per steer, so its row keeps the same item while the rest of the turn streams.
-const messages = new WeakMap<UserItem, UserItem>();
-/** A steered note as the message it is in the Chief's transcript: its own bubble, and the turn after it its own. */
-function asMessage(row: Row): Row {
-  if (row.kind !== "item" || row.item.kind !== "user") return row;
-  let item = messages.get(row.item);
-  if (!item) messages.set(row.item, (item = { ...row.item, delivery: "message" }));
-  return { ...row, item };
-}
-
-function foldTurn(
-  turn: ReadonlyArray<Row>,
-  startedAt: string | null,
-  claims: Claims | undefined,
-  foldAll: boolean,
-): Row[] {
-  if (!foldAll) return foldToAnswers(turn, startedAt, claims);
-  const out: Row[] = [];
-  let run: Row[] = [];
-  const close = (next: Row | undefined) => {
-    // Progress belongs under the completed turn's work summary, even one update or tool.
-    if (run.length === 0) return;
-    // The turn's first fold counts from the person's message; one after the engine said something, from its first step.
-    const atStart = out.every(
-      (r) => r.kind === "item" && (r.item.kind === "user" || r.item.kind === "moment"),
-    );
-    const from = atStart ? (startedAt ?? earliest(run)) : earliest(run);
-    const to =
-      next &&
-      next.kind === "item" &&
-      (next.item.kind === "assistant" || next.item.kind === "turn_end")
-        ? next.item.at
-        : latest(run);
-    const ms = from && to ? Date.parse(to) - Date.parse(from) : NaN;
-    out.push({
-      kind: "fold",
-      id: `fold:${run[0]!.id}`,
-      rows: run.map(quiet),
-      ms: Number.isFinite(ms) && ms >= 0 ? ms : null,
-      speaker: run[0]!.speaker,
-    });
-    run = [];
-  };
-  turn.forEach((row) => {
-    if (foldable(row, claims, foldAll)) return void run.push(row);
-    // A moment the runtime wrote while the Chief worked sits before that work's fold rather than splitting it in two.
-    if (foldAll && isMoment(row)) return void out.push(row);
-    close(row);
-    out.push(row);
-  });
-  close(undefined);
   return out;
 }
 
@@ -408,10 +249,9 @@ function foldTurn(
 function foldToAnswers(
   turn: ReadonlyArray<Row>,
   startedAt: string | null,
-  claims: Claims | undefined,
 ): Row[] {
   const kept = answers(turn);
-  const folds = (row: Row) => !kept.has(row.id) && (foldable(row, claims, false) || isReply(row));
+  const folds = (row: Row) => !kept.has(row.id) && (foldable(row) || isReply(row));
   const out: Row[] = [];
   let part: Row[] = [];
   const close = () => {
@@ -476,20 +316,20 @@ function answers(turn: ReadonlyArray<Row>): Set<string> {
  * runs, and the turn ending moves nothing. In an ordinary chat the replies before the latest one are steps too. A
  * retry or a compaction is how the turn stands: it stays in view.
  */
-export function liveSteps(turn: ReadonlyArray<Row>, claims?: Claims, foldAll = false): Set<string> {
-  const kept = foldAll ? null : answers(turn);
+export function liveSteps(turn: ReadonlyArray<Row>): Set<string> {
+  const kept = answers(turn);
   const out = new Set<string>();
   for (const row of turn) {
     if (row.kind === "item" && (row.item.kind === "retry" || row.item.kind === "compaction"))
       continue;
-    if (foldable(row, claims, foldAll) || (kept !== null && isReply(row) && !kept.has(row.id)))
+    if (foldable(row) || (kept !== null && isReply(row) && !kept.has(row.id)))
       out.add(row.id);
   }
   return out;
 }
 
-function foldable(row: Row, claims: Claims | undefined, foldAll: boolean): boolean {
-  if (row.kind === "work") return !claims?.(workTools(row.items));
+function foldable(row: Row): boolean {
+  if (row.kind === "work") return true;
   // The turn's subagents stay in view once it ends: what each did, and a way into it.
   if (row.kind !== "item") return false;
   const item = row.item;
@@ -502,8 +342,6 @@ function foldable(row: Row, claims: Claims | undefined, foldAll: boolean): boole
       return true;
     case "memory":
       return item.action === "recalled";
-    case "notice":
-      return foldAll && item.tone === "info" && !item.action;
     default:
       return false;
   }

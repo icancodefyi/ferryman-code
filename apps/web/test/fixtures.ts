@@ -2,8 +2,6 @@
 // Ferryman engine signed in, a few chats. Every value is wire-shaped Session Protocol; the peer checks each against the
 // protocol's schemas as it serves it. Builders take overrides so a test states only what it is about.
 import type {
-  ChiefBoard,
-  ChiefProfile,
   EngineCommand,
   EngineDescriptor,
   Project,
@@ -27,10 +25,6 @@ export interface RuntimeFixture {
   commands?: EngineCommand[];
   /** The checkout's files (fs.search: the composer's `@` menu). */
   files?: string[];
-  /** The person's Chiefs (chief.list); absent: a runtime from before several Chiefs, so the sidebar shows its one. */
-  chiefs?: ChiefProfile[];
-  /** Every Chief's items (chief.get's board), when `chiefs` are listed; absent: an empty board. */
-  board?: ChiefBoard;
   /** automation.list's automations; absent: a runtime that answers none of automation.*. */
   automations?: Array<Result<"automation.list">["automations"][number]>;
 }
@@ -112,22 +106,6 @@ export const COMMANDS: EngineCommand[] = [
 
 export const FILES = ["src/login.ts", "src/login.test.ts", "src/session.ts", "README.md"];
 
-/** A Chief named `name`, seeing every project, at the app's defaults; the first is the home one. */
-export function chief(id: string, name: string, over: Partial<ChiefProfile> = {}): ChiefProfile {
-  return {
-    id,
-    name,
-    avatar: { character: "ferryman", tone: "medium" },
-    model: null,
-    access: null,
-    project_ids: [],
-    soul: "",
-    home: false,
-    created_at: earlier(300),
-    updated_at: earlier(300),
-    ...over,
-  };
-}
 
 export function runtimeFixture(over: Partial<RuntimeFixture> = {}): RuntimeFixture {
   return {

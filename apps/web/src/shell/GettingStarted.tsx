@@ -29,6 +29,7 @@ import { useRuntimeClient, useRuntimeSelector, useWebWindow } from "../state/run
 import { answerSyncAsk, openSyncAsk, useSyncAsk } from "../state/sync-ask.ts";
 import { canGetMacHere, DOWNLOAD_URL, macNext, macSteps, webSteps } from "../state/sync/web-window.ts";
 import { Glyph } from "@ferryman/ui/icons/Glyph";
+import { SHOWN } from "../launch/features.ts";
 
 export function GettingStarted() {
   const { client } = useRuntimeClient();
@@ -162,7 +163,7 @@ function MacSteps() {
           onFold={(folded) => change(folded ? "folded" : "open")}
           onHide={() => change("hidden")}
         />
-        <UnlockPlans open={plans} onOpenChange={setPlans} source={hostedAccount} />
+        {SHOWN.cloud ? <UnlockPlans open={plans} onOpenChange={setPlans} source={hostedAccount} /> : null}
       </>
     );
   }

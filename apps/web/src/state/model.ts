@@ -807,46 +807,6 @@ export function topicView(
 }
 
 /**
- * What handing a group's chats to a Chief does with each (chief.manage with hand_over), as the runtime decides it: a
- * chat on a board already stays there (`board`: whose, when another Chief's), one outside the Chief's projects stays the
- * person's (`projects`), the rest go. A chat already on this Chief's board is in neither list.
- */
-export function handOverPlan(
-  rows: ReadonlyArray<TopicRow>,
-  chief: { readonly id: string; readonly project_ids: ReadonlyArray<string> },
-  boardOf: ReadonlyMap<string, string>,
-): { readonly handed: ReadonlyArray<TopicRow>; readonly kept: ReadonlyArray<{ readonly row: TopicRow; readonly why: "board" | "projects"; readonly chiefId?: string }> } {
-  const handed: TopicRow[] = [];
-  const kept: Array<{ row: TopicRow; why: "board" | "projects"; chiefId?: string }> = [];
-  for (const row of rows) {
-    const on = boardOf.get(row.workspace.id);
-    if (on === chief.id) continue;
-    if (on !== undefined) kept.push({ row, why: "board", chiefId: on });
-    else if (chief.project_ids.length > 0 && !chief.project_ids.includes(row.workspace.projectId ?? "")) kept.push({ row, why: "projects" });
-    else handed.push(row);
-  }
-  return { handed, kept };
-}
-
-/**
- * What renaming group `from` to `to` does with who manages them (ChiefProfile.topics; `managerOf` finds a group's
- * Chief). A rename never changes another Chief's group: a name another Chief manages is refused (`taken`), whether or
- * not `from` has a Chief. Otherwise `from`'s Chief takes the new name first, unless it already manages it (`take`), and
- * gives the old one up once every chat has moved (`release`).
- */
-export function renameGroup<C extends { readonly id: string }>(
-  from: string,
-  to: string,
-  managerOf: (topic: string) => C | undefined,
-): { readonly taken: C } | { readonly take: C | undefined; readonly release: C | undefined } {
-  const mine = managerOf(from);
-  const theirs = managerOf(to);
-  if (theirs !== undefined && theirs.id !== mine?.id) return { taken: theirs };
-  const moves = mine !== undefined && to !== from;
-  return { take: moves && theirs === undefined ? mine : undefined, release: moves ? mine : undefined };
-}
-
-/**
  * The order with `block` (a chat, or a group's key and its chats) moved just above or below `target` (below a group is
  * below its last chat: the caller names that chat). What is on screen (`shown`) and not in `order` yet goes first, where
  * topicItems puts what the order doesn't name, so the first drag keeps everything else where it was; keys the filter

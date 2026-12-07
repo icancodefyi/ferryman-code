@@ -1,13 +1,11 @@
 // Select words in an answer and a small menu opens over them, as MonoCode's TranscriptSelectionMenu
 //: quote them in the chat's
-// box, to ask about or push back on (T3 Code's AssistantSelectionToolbar; Zed's quote selection), save them as a note
-// on the Chief's Queue, or copy them. Frosted glass over the first selected line, grown out of it; nothing is sent.
+// box, to ask about or push back on (T3 Code's AssistantSelectionToolbar; Zed's quote selection), or copy them. Frosted glass over the first selected line, grown out of it; nothing is sent.
 
-import { Icon, BubbleChatAddIcon, Copy01Icon, NoteAddIcon, Tick02Icon } from "@ferryman/ui/icons/huge";
+import { Icon, BubbleChatAddIcon, Copy01Icon, Tick02Icon } from "@ferryman/ui/icons/huge";
 import { cn } from "@ferryman/ui/lib/cn";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { requestId, useRuntimeClient } from "../../state/runtime.tsx";
 
 /** The composer of `workspaceId` takes the text as a quote (Composer.tsx listens). */
 export const QUOTE_EVENT = "caveman:quote";
@@ -36,9 +34,8 @@ type At = { readonly x: number; readonly top: number; readonly bottom: number; r
 
 export function QuoteSelection({ box, workspaceId }: { box: RefObject<HTMLElement | null>; workspaceId: string }) {
   const [at, setAt] = useState<At | null>(null);
-  const [done, setDone] = useState<"note" | "copy" | null>(null);
+  const [done, setDone] = useState<"copy" | null>(null);
   const [failed, setFailed] = useState(false);
-  const { client } = useRuntimeClient();
   const held = useRef(false);
   useEffect(() => {
     let frame = 0;
@@ -88,7 +85,7 @@ export function QuoteSelection({ box, workspaceId }: { box: RefObject<HTMLElemen
   if (!at) return null;
   const below = at.top < MENU_ROOM;
   // A confirmation stays a beat, the selection kept, then the menu goes.
-  const settle = (what: "note" | "copy") => {
+  const settle = (what: "copy") => {
     held.current = true;
     setDone(what);
     setTimeout(() => {
@@ -102,13 +99,6 @@ export function QuoteSelection({ box, workspaceId }: { box: RefObject<HTMLElemen
     window.dispatchEvent(new CustomEvent<QuoteDetail>(QUOTE_EVENT, { detail: { workspaceId, text: at.text } }));
     document.getSelection()?.removeAllRanges();
     setAt(null);
-  };
-  const note = () => {
-    if (!client) return setFailed(true);
-    client.call("chief.capture", { request_id: requestId(), text: at.text, source: "capture", mode: "queue" }).then(
-      () => settle("note"),
-      () => setFailed(true),
-    );
   };
   const copy = () => {
     navigator.clipboard?.writeText(at.text).then(
@@ -129,15 +119,12 @@ export function QuoteSelection({ box, workspaceId }: { box: RefObject<HTMLElemen
       <MenuButton icon={BubbleChatAddIcon} onClick={quote}>
         Quote in chat
       </MenuButton>
-      <MenuButton icon={done === "note" ? Tick02Icon : NoteAddIcon} onClick={note} done={done === "note"}>
-        {done === "note" ? "Saved to the Queue" : "Save as a note"}
-      </MenuButton>
       <MenuButton icon={done === "copy" ? Tick02Icon : Copy01Icon} onClick={copy} done={done === "copy"}>
         {done === "copy" ? "Copied" : "Copy"}
       </MenuButton>
       {failed ? <p className="px-2.5 pb-1 pt-0.5 text-[11.5px] leading-4 text-diff-del-ink">That didn't work. Try again.</p> : null}
       <span aria-live="polite" className="sr-only">
-        {done === "note" ? "Saved to the Queue" : done === "copy" ? "Copied" : ""}
+        {done === "copy" ? "Copied" : ""}
       </span>
     </div>,
     document.body,

@@ -7,8 +7,6 @@
 // it as one Changes card (transcript/TurnChanges.tsx). Grill rounds and their
 // finish are cards (transcript/GrillCards.tsx). The message rail rides the left edge.
 import { AnsweredElsewhere } from "../state/sync/sender.ts";
-import type { ChiefAvatar } from "@ferryman/session-protocol";
-import { ChiefSprite } from "./ChiefSprite.tsx";
 import { Button } from "@ferryman/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ferryman/ui/components/tooltip";
 import { useConversation } from "@ferryman/ui/ai/conversation";
@@ -24,7 +22,7 @@ import { clock } from "../call/clock.ts";
 import { cn } from "@ferryman/ui/lib/cn";
 import { ease } from "@ferryman/ui/motion";
 import { parseThreadReferences } from "@ferryman/session-protocol/references";
-import { Icon as HugeIcon, UserGroupIcon, AlarmClockIcon, AlertCircleIcon, ArrowDown01Icon, ArrowRight01Icon, Call02Icon, CallEnd01Icon, Mic02Icon, Tick02Icon, CrownIcon, FoldVerticalIcon, RefreshCwIcon, Route01Icon, BulbIcon } from "@ferryman/ui/icons/huge";
+import { Icon as HugeIcon, UserGroupIcon, AlarmClockIcon, AlertCircleIcon, ArrowDown01Icon, ArrowRight01Icon, Tick02Icon, FoldVerticalIcon, RefreshCwIcon, Route01Icon, BulbIcon } from "@ferryman/ui/icons/huge";
 import { Component, createContext, Fragment, memo, startTransition, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useStableCallback } from "@ferryman/ui/lib/use-stable-callback";
 import { textDirection } from "@ferryman/ui/ai/text-direction";
@@ -32,7 +30,7 @@ import { flushSync } from "react-dom";
 import { Link, useNavigate } from "react-router";
 import type { AskReply } from "../state/grill.ts";
 import { extractArtifacts, turnEdits, type FileArtifact } from "../state/transcript-artifacts.ts";
-import type { Artifact, ChiefReaction, ToolItem, TranscriptItem, TurnRun } from "../state/transcript-model.ts";
+import type { Artifact, ToolItem, TranscriptItem, TurnRun } from "../state/transcript-model.ts";
 import { continueChoices } from "../state/limits-model.ts";
 import type { EngineId } from "@ferryman/session-protocol";
 import { effortLabel } from "@ferryman/ui/components/effort";
@@ -68,7 +66,7 @@ import { setLiveSteps, useLiveSteps } from "../state/live-steps.ts";
 import { SecretAskCard } from "./secrets/SecretAskCard.tsx";
 import { duration, expandHeld, foldLines, joinWatched, liveSteps, openTurn, rowItems, rows, turnHeads, turnLine, turnModel, waitLine, workedFor, workTools, type Row, type SubagentItem, type TurnHead } from "./transcript/rows.ts";
 import { HeldSteps } from "./transcript/held.ts";
-import { BubbleTail, MessengerContext, MessengerReactions, MessengerName, MessengerRow, MessengerTyping, ReactionBadge } from "./transcript/messenger.tsx";
+
 import { SeenItems, seenItems } from "./transcript/seen.ts";
 import { idleFolds, useSettledWork } from "./transcript/settled-work.ts";
 import { detailKey, hasOpenWork, WorkDisclosuresContext } from "./transcript/work-disclosures.ts";
@@ -117,8 +115,6 @@ export interface TranscriptProps {
    * never the last turn's), else the one the person's message went to.
    */
   readonly model?: string | undefined;
-  /** Who answers instead of the engine: a Chief, by its pixel character and name, on every one of its turns. */
-  readonly speaker?: { readonly name: string; readonly avatar: ChiefAvatar | null };
   /** Enables the message rail (bookmarks are per session) and publishes artifacts for the side panel. */
   readonly sessionId?: string;
   /** Artifacts open in this workspace's side panel (the "artifact" surface) unless onOpenArtifact is given. */
@@ -152,26 +148,6 @@ export interface TranscriptProps {
    * the chat. Without it the marker still says the stop came from sleep, with no button.
    */
   readonly onContinue?: ((note: string) => Promise<unknown> | void) | null;
-  /** A run of tool calls as cards of the caller's own (the Chief's); null keeps the normal tool lines. */
-  readonly toolCards?: (tools: ReadonlyArray<ToolItem>) => ReactNode;
-  /** Which of those runs stay in view once their turn ends (what needs the person); the rest fold. Absent: all of them. */
-  readonly keepCards?: (tools: ReadonlyArray<ToolItem>) => boolean;
-  /** A chat's moment as the caller's card (the Chief's); without it a moment is its notification's line, as a notice. */
-  readonly momentCards?: (moment: Extract<TranscriptItem, { kind: "moment" }>) => ReactNode;
-  /** References the caller's agent writes in its replies (the Chief's [[12]]): each match shows as `render` draws it. */
-  readonly inlineRefs?: InlineRefs;
-  /**
-   * Each finished turn of the `speaker` opens with how long it worked ("Worked 9s") in place of its mark, its steps and
-   * information lines folded under it.
-   */
-  readonly workedLines?: boolean;
-  /**
-   * The `speaker`'s conversation as a messenger draws it (components/transcript/messenger.tsx): its replies as a chat's
-   * are, its name over each run and its character beside the run's last row, three dots while it works.
-   */
-  readonly messenger?: boolean;
-  /** The `speaker`'s reactions on the person's messages (SessionView.reactions): a messenger draws each on that bubble. */
-  readonly reactions?: ReadonlyMap<string, ChiefReaction>;
   /** Between two rows, by when each began: a separator the caller draws (a new day, where you left off), or null. */
   readonly divider?: (at: string, prevAt: string | undefined) => ReactNode;
   /** A chat in several sources (sources/parts.tsx useChatSources): a turn's Changes card lists its files under their source. */
@@ -420,12 +396,6 @@ export function Transcript(props: TranscriptProps) {
       sleptEnds,
     };
   }, [sleptEnds, scope, continueTurn, continueFrom, resendOn, client, sessionId, props.running, props.onContinue, pendingKey, page, canRestore, canFork, restoreAfter, canOpen2, workspaceId, canBuild, turnChanges, canEdit, restore, fork, openWorkspace, build, editFrom, run, cardTurn, canSettle, settle, report, sources, projectId, openSurface, openFileSurface]);
-  // Only a messenger draws its speaker's reactions, each on the person's bubble it answers.
-  const speakerName = props.speaker?.name ?? null;
-  const reactions = useMemo(
-    () => (props.messenger && props.reactions && props.reactions.size > 0 ? { by: props.reactions, name: speakerName } : null),
-    [props.messenger, props.reactions, speakerName],
-  );
   return (
     <StreamView revision={props.historyVersion ?? 0}>
     <Actions.Provider value={actions}>
@@ -435,8 +405,6 @@ export function Transcript(props: TranscriptProps) {
     <FindQuery.Provider value={find.open ? find.query.trim() : ""}>
     <FindCurrent.Provider value={find.open ? find.current : null}>
     <ChatGallery artifacts={artifacts} workspaceId={props.workspaceId ?? null}>
-    <InlineRefsContext.Provider value={props.inlineRefs ?? null}>
-    <MessengerReactions.Provider value={reactions}>
     <div ref={box} className="relative">
       {find.open ? (
         // Sticky at the top right of the chat; takes no height of its own.
@@ -466,13 +434,9 @@ export function Transcript(props: TranscriptProps) {
         engineIsFerryman={props.engineIsFerryman}
         {...(props.engine !== undefined ? { engine: props.engine } : {})}
         {...(props.model !== undefined ? { model: props.model } : {})}
-        {...(props.speaker ? { speaker: props.speaker } : {})}
         running={props.running}
         {...(props.stopping ? { stopping: true } : {})}
         {...(props.model ? { model: props.model } : {})}
-        {...(props.toolCards ? { toolCards: props.toolCards } : {})}
-        {...(props.keepCards ? { keepCards: props.keepCards } : {})}
-        {...(props.momentCards ? { momentCards: props.momentCards } : {})}
         {...(props.restoreAfter !== undefined ? { restoreAfter: props.restoreAfter } : {})}
         artifacts={artifacts}
         onAnswer={onAnswer}
@@ -480,13 +444,9 @@ export function Transcript(props: TranscriptProps) {
         openArtifactId={openArtifactId}
         revealRef={revealRef}
         {...(onOpenArtifact ? { onOpenArtifact } : {})}
-        {...(props.workedLines ? { workedLines: true } : {})}
-        {...(props.messenger ? { messenger: true } : {})}
         {...(props.divider ? { divider: props.divider } : {})}
       />
     </div>
-    </MessengerReactions.Provider>
-    </InlineRefsContext.Provider>
     </ChatGallery>
     </FindCurrent.Provider>
     </FindQuery.Provider>
@@ -578,7 +538,6 @@ function Items({
   engineIsFerryman,
   engine: engineProp,
   model: modelProp,
-  speaker,
   running,
   stopping = false,
   onAnswer,
@@ -587,13 +546,8 @@ function Items({
   onOpenArtifact,
   openArtifactId,
   revealRef,
-  toolCards,
-  keepCards,
-  momentCards,
   restoreAfter = 0,
   nested = false,
-  workedLines = false,
-  messenger = false,
   divider,
   place,
 }: TranscriptProps & {
@@ -617,8 +571,6 @@ function Items({
     else ownSeen.open(items);
   }
   previousView.current = view;
-  // The caller's cards (the Chief's) stay in view, or those it keeps; the Chief's information lines fold with its steps.
-  const claims = useMemo(() => keepCards ?? (toolCards ? (tools: ReadonlyArray<ToolItem>) => toolCards(tools) != null : undefined), [keepCards, toolCards]);
   // What the person opened or closed by hand, by row id (a run of steps, a turn's "Worked" fold): it holds through the
   // turn ending, which folds its rows together. T3's MessagesTimeline keeps its disclosures by id the same way.
   const [byHand, setByHand] = useState<ReadonlyMap<string, boolean>>(() => new Map());
@@ -631,7 +583,7 @@ function Items({
   });
   const workDisclosures = useMemo(() => ({ choices: byHand, choose: disclose }), [byHand, disclose]);
   // Chief cards stay visible. A thought opened by hand remains readable after its stream ends.
-  const folded = useMemo(() => rows(items, claims, workedLines, (key) => byHand.get(key) === true), [items, claims, workedLines, byHand]);
+  const folded = useMemo(() => rows(items, (key) => byHand.get(key) === true), [items, byHand]);
   // The steps the person watched stay the rows they watched as the turn ends: at the end, they close in place and fold
   // (useSettledWork); scrolled up, they fold once out of sight. Explicit disclosure choices keep the reader's work open.
   const [watching, setWatching] = useState<ReadonlySet<string>>(() => new Set());
@@ -783,35 +735,10 @@ function Items({
   const opener = liveAt > 0 ? all[liveAt - 1] : undefined;
   const liveSince = opener?.kind === "item" && opener.item.kind === "user" ? opener.item.at : null;
   const liveWho = useMemo(() => (liveAt < 0 ? null : turnModel(all.slice(liveAt).flatMap(rowItems))), [all, liveAt]);
-  // A messenger's runs (messenger.tsx): the rows between two of the person's messages are one run of the speaker's,
-  // named over its first row, its character beside its last. While it works, the live end is the run's last row.
-  const runs = useMemo(() => {
-    if (!messenger || nested) return null;
-    const starts = new Set<string>();
-    const ends = new Set<string>();
-    let after = true;
-    let lastOwn: string | null = null;
-    for (const row of all) {
-      // Its folded steps draw nothing here (renderRow): what it did shows as its cards, its moments and its board.
-      if (row.kind === "fold") continue;
-      if (row.kind === "item" && row.item.kind === "user" && !row.item.generated) {
-        if (lastOwn !== null) ends.add(lastOwn);
-        lastOwn = null;
-        after = true;
-        continue;
-      }
-      if (after) starts.add(row.id);
-      after = false;
-      // A turn's footer (its copy and time) sits under the run: the character stands at the last thing it said.
-      if (!(row.kind === "item" && row.item.kind === "turn_end")) lastOwn = row.id;
-    }
-    if (lastOwn !== null && !running) ends.add(lastOwn);
-    return { starts, ends, open: lastOwn === null };
-  }, [messenger, nested, all, running]);
   // The open turn's steps (liveSteps): behind its "Working for" line until the person opens them; the choice holds
   // for the turns after (live-steps.ts), so someone who likes to watch sees every step and someone who doesn't, none.
   const stepsOpen = useLiveSteps();
-  const steps = useMemo(() => (liveAt < 0 || nested ? NO_ROWS : liveSteps(all.slice(liveAt), claims, workedLines)), [all, liveAt, nested, claims, workedLines]);
+  const steps = useMemo(() => (liveAt < 0 || nested ? NO_ROWS : liveSteps(all.slice(liveAt))), [all, liveAt, nested]);
   // Find in chat stepped to something behind the folded line: that step shows while it is the match, and the
   // person's choice to keep steps folded stands (as a finished turn's fold opens for a match, Fold below).
   const found = useContext(FindCurrent);
@@ -1014,7 +941,6 @@ function Items({
         <Fold
           row={row}
           head={nested ? undefined : heads.get(row.id)}
-          plain={workedLines && !nested}
           who={identity(rowItems(row)[0]?.engine)}
           opened={byHand.get(row.id) === true}
           onDisclose={disclose}
@@ -1039,16 +965,6 @@ function Items({
         />
       );
     if (row.kind === "work") {
-      const cards = toolCards?.(workTools(row.items));
-      if (cards != null) {
-        const thoughts = row.items.filter((i) => i.kind === "reasoning");
-        return (
-          <>
-            {thoughts.length ? <Work items={thoughts} artifacts={artifacts} onOpen={onOpenArtifact} openId={openArtifactId} /> : null}
-            {cards}
-          </>
-        );
-      }
       // Its screenshots show under it as they come, so none land at the turn's end; in a fold, under the fold's line.
       return (
         <Work
@@ -1066,7 +982,6 @@ function Items({
         />
       );
     }
-    if (row.item.kind === "moment" && momentCards) return momentCards(row.item);
     return (
       <Item
         item={row.item}
@@ -1088,8 +1003,6 @@ function Items({
   };
   // A fold is its turn's header; the open turn's first row carries "Working for"; any other turn's first row, the speaker mark.
   const header = (row: Row): ReactNode => {
-    // A messenger names who speaks once, over the run; its live end is the dots (below), not a working line.
-    if (runs) return runs.starts.has(row.id) && speaker ? <MessengerName name={speaker.name} /> : null;
     if (!row.speaker || nested || row.kind === "fold") return null;
     if (liveRows.has(row.id)) {
       if (row.id !== liveHead) return null;
@@ -1101,7 +1014,6 @@ function Items({
           label={who.engineLabel}
           model={liveWho?.model ?? modelProp}
           waiting={waitingOn?.askKind}
-          plain={workedLines}
           {...(steps.size
             ? {
                 open: stepsOpen,
@@ -1120,28 +1032,8 @@ function Items({
     if (holding !== undefined) {
       const head = heads.get(row.id);
       const open = !closing.has(holding);
-      return <FoldHead plain={workedLines} head={head} who={identity(rowItems(row)[0]?.engine)} ms={head?.ms ?? null} open={open} onToggle={() => disclose(holding, !open)} />;
+      return <FoldHead head={head} who={identity(rowItems(row)[0]?.engine)} ms={head?.ms ?? null} open={open} onToggle={() => disclose(holding, !open)} />;
     }
-    if (speaker && workedLines) {
-      // How long the turn worked, as its fold reads; a turn the Chief started itself (a wake) has no start to count from.
-      // A turn that spoke before its work folded says nothing here: each fold below says its own time (rows.ts).
-      const ms = heads.get(row.id)?.ms ?? null;
-      return ms === null || heads.get(row.id)?.folds ? null : (
-        <p className="mb-2.5 mt-5 text-[13.5px] text-muted-foreground">
-          <WorkedLine ms={ms} />
-        </p>
-      );
-    }
-    if (speaker)
-      return (
-        <MessageHeader>
-          {/* The 24px body in the header's 20px line, its feet on the baseline. */}
-          <span className="-my-1 -ml-1 flex">
-            <ChiefSprite avatar={speaker.avatar} pose="idle" />
-          </span>
-          <span className="font-medium text-foreground/80">{speaker.name}</span>
-        </MessageHeader>
-      );
     const first = row.kind === "item" ? row.item : row.items[0];
     const who = identity(first?.engine);
     // A finished turn opens with who ran it and for how long; one with nothing folded is the line alone.
@@ -1166,53 +1058,6 @@ function Items({
     return at;
   }, [all]);
   const renderRow = (row: Row, edge: boolean) => {
-    // A messenger keeps a finished turn's steps out of the conversation, with no "Worked" line (runs, above), unless
-    // Find in chat is on one of them, and no footer under a reply: its time stamps sit between messages instead. A turn
-    // that stopped or failed still says so, as TurnEnd's marker does.
-    if (runs && row.kind === "fold" && !(found && rowHolds(row, found))) return null;
-    if (runs && row.kind === "item" && row.item.kind === "turn_end") {
-      if (row.item.outcome === "completed") return null;
-      return (
-        <div key={row.id} data-row={row.id} data-row-kind="turn_end">
-          <Marker variant="separator" className={cn("py-2", row.item.outcome === "failed" && "text-destructive")}>
-            {row.item.outcome === "interrupted" ? "Stopped" : "The turn failed"}
-          </Marker>
-        </div>
-      );
-    }
-    // A messenger's hidden step is nothing on screen but its pictures (a screenshot, a generated image, as under a
-    // finished turn's fold), and its name over its run's first row.
-    if (runs && hidden.has(row.id)) {
-      const tools = row.kind === "work" ? workTools(row.items) : [];
-      const shots = tools.length ? runShots(tools, artifacts) : [];
-      const pictures = shots.length > 0 || tools.some((t) => isImageGeneration(t.name));
-      if (row.id !== liveHead && !pictures && !runs?.starts.has(row.id)) return null;
-      return (
-        <div key={row.id} data-row={row.id} className={cn((row.id === liveHead || runs?.starts.has(row.id)) && "pt-3")}>
-          {runs ? (
-            <MessengerRow avatar={speaker?.avatar ?? null} end={false} working={false}>
-              {header(row)}
-              {pictures ? (
-                <>
-                  <ChatImages images={shots} />
-                  <GeneratedImages tools={tools} artifacts={artifacts} />
-                </>
-              ) : null}
-            </MessengerRow>
-          ) : (
-            <>
-              {row.id === liveHead ? header(row) : null}
-              {pictures ? (
-                <>
-                  <ChatImages images={shots} />
-                  <GeneratedImages tools={tools} artifacts={artifacts} />
-                </>
-              ) : null}
-            </>
-          )}
-        </div>
-      );
-    }
     const when = startedAt.get(row.id);
     const divide = divider && when?.at && !nested ? divider(when.at, when.prev) : null;
     // A step of the running turn can sit behind its "Working for" line (liveSteps), and the steps of a turn the person
@@ -1235,17 +1080,8 @@ function Items({
           className={cn(row.speaker && "pt-3", !edge && !shut && "[content-visibility:auto] [contain-intrinsic-size:auto_96px]")}
         >
           {shut ? null : divide}
-          {runs ? (
-            <MessengerRow avatar={speaker?.avatar ?? null} end={false} working={false}>
-              {header(row)}
-              <DisclosureContent open={!shut}>{body(row, false)}</DisclosureContent>
-            </MessengerRow>
-          ) : (
-            <>
-              {header(row)}
-              <DisclosureContent open={!shut}>{body(row, false)}</DisclosureContent>
-            </>
-          )}
+          {header(row)}
+          <DisclosureContent open={!shut}>{body(row, false)}</DisclosureContent>
           {pictures ? (
             <>
               <ChatImages images={pictures.shots} />
@@ -1266,20 +1102,11 @@ function Items({
         data-row-kind={row.kind === "item" ? row.item.kind : row.kind}
         data-steering={row.kind === "item" && row.item.kind === "user" && row.item.delivery === "steer" || undefined}
         {...(row.id === anchorId ? { [TURN_ANCHOR]: "" } : {})}
-        className={cn(row.speaker && "pt-3", runs?.starts.has(row.id) && "pt-3", !edge && "[contain-intrinsic-size:auto_96px]", !edge && !settling && "[content-visibility:auto]")}
+        className={cn(row.speaker && "pt-3", !edge && "[contain-intrinsic-size:auto_96px]", !edge && !settling && "[content-visibility:auto]")}
       >
         {divide}
-        {runs && !(row.kind === "item" && row.item.kind === "user" && !row.item.generated) ? (
-          <MessengerRow avatar={speaker?.avatar ?? null} end={runs.ends.has(row.id)} working={false}>
-            {header(row)}
-            {body(row, false)}
-          </MessengerRow>
-        ) : (
-          <>
-            {header(row)}
-            {body(row, false)}
-          </>
-        )}
+        {header(row)}
+        {body(row, false)}
       </div>
     );
   };
@@ -1288,8 +1115,6 @@ function Items({
   const awaiting = !compacting && !nested && (running || (last?.kind === "user" && last.pending && last.queued === undefined)) && !busy && last?.kind === "user" ? last : null;
   const awaitingWho = identity(undefined);
   return (
-    // Its own rows only: a subagent's steps nested under them are a chat's, never a messenger's.
-    <MessengerContext.Provider value={runs !== null}>
     <SeenItems.Provider value={nested ? parentSeen : ownSeen}>
     <HeldSteps.Provider value={held}>
     <WorkDisclosuresContext.Provider value={workDisclosures}>
@@ -1306,20 +1131,12 @@ function Items({
         // A /compact turn: some engines report nothing until it is done.
         <Compaction item={PENDING_COMPACTION} />
       ) : null}
-      {awaiting && runs ? (
-        // A messenger: its name and the dots, where its first words will be.
-        <div className="pt-3">
-          <MessengerRow avatar={speaker?.avatar ?? null} end working>
-            {speaker ? <MessengerName name={speaker.name} /> : null}
-            <MessengerTyping label={stopping ? "Stopping" : "Working"} />
-          </MessengerRow>
-        </div>
-      ) : awaiting ? (
+      {awaiting ? (
         // Nothing back yet: the turn's own line, "<logo> Opus 5.5 working for 2s", laid out as the open turn's first
         // row carries it (a step's, a reply's or a fold's row: 4px over its header, styles.css), so the first step or
         // word lands under it in place and the line never moves.
         <div className="pt-1">
-          <WorkingFor since={awaiting.at} engine={awaitingWho.engine} label={awaitingWho.engineLabel} model={modelProp} plain={workedLines} />
+          <WorkingFor since={awaiting.at} engine={awaitingWho.engine} label={awaitingWho.engineLabel} model={modelProp} />
           {stopping ? (
             <div className="mt-1 flex h-7 items-center text-[13px] text-muted-foreground">
               <span className="lucy-shimmer">Stopping</span>
@@ -1327,15 +1144,7 @@ function Items({
           ) : null}
         </div>
       ) : null}
-      {compacting || awaiting ? null : running && runs ? (
-        // A messenger's live end: its character, the dots and what it is doing, under its last words.
-        <div data-live-end className={cn("min-w-0", runs.open && "pt-3")}>
-          <MessengerRow avatar={speaker?.avatar ?? null} end working>
-            {runs.open && speaker ? <MessengerName name={speaker.name} /> : null}
-            <MessengerTyping label={saying?.words ?? "Working"} />
-          </MessengerRow>
-        </div>
-      ) : running ? (
+      {compacting || awaiting ? null : running ? (
         // The header already says "Working for", often scrolled away: Codex's quiet status line keeps the live end
         // saying so, "Working" while a step runs, "Thinking" between steps. Its line stays while a reply streams, empty,
         // and is the footer's height (TurnFooter, mt-1 h-7): a reply starting, a reply ending and the turn ending swap
@@ -1365,7 +1174,6 @@ function Items({
     </WorkDisclosuresContext.Provider>
     </HeldSteps.Provider>
     </SeenItems.Provider>
-    </MessengerContext.Provider>
   );
 }
 
@@ -1405,7 +1213,6 @@ const WorkingFor = memo(function WorkingFor({
   label,
   model,
   waiting,
-  plain = false,
   open = false,
   onToggle,
 }: {
@@ -1414,8 +1221,6 @@ const WorkingFor = memo(function WorkingFor({
   label: string;
   model: string | undefined;
   waiting?: Extract<TranscriptItem, { kind: "ask" }>["askKind"] | undefined;
-  /** The Chief's quiet head, "Working 7s", where its "Worked 7s" will stand. */
-  plain?: boolean;
   /** Whether the turn's steps show under the line. */
   open?: boolean;
   /** With steps to show: the line shows or hides them, as a finished turn's fold line does. */
@@ -1429,16 +1234,9 @@ const WorkingFor = memo(function WorkingFor({
     return () => clearInterval(id);
   }, [waiting]);
   const ms = since ? now - Date.parse(since) : NaN;
-  const line = plain ? (
-    <span className="text-[13.5px]">
-      <span className="lucy-shimmer">Working</span>
-      {Number.isFinite(ms) && ms >= 0 ? <span className="tabular-nums text-[hsl(var(--subtle-foreground))]"> {duration(ms)}</span> : null}
-    </span>
-  ) : (
-    <TurnTitle engine={engine} label={label} model={model} ms={Number.isFinite(ms) && ms >= 0 ? ms : null} live waiting={waiting} />
-  );
+  const line = <TurnTitle engine={engine} label={label} model={model} ms={Number.isFinite(ms) && ms >= 0 ? ms : null} live waiting={waiting} />;
   return (
-    <div role="status" className={plain ? "mb-2.5 mt-5 flex items-center text-muted-foreground" : open ? "transcript-turn-head mb-3 flex min-h-8 items-center border-b border-border/60 pb-2" : "transcript-turn-head mb-2 flex min-h-6 items-center"}>
+    <div role="status" className={open ? "transcript-turn-head mb-3 flex min-h-8 items-center border-b border-border/60 pb-2" : "transcript-turn-head mb-2 flex min-h-6 items-center"}>
       {onToggle ? (
         <button
           type="button"
@@ -1506,15 +1304,6 @@ const TurnTitle = memo(function TurnTitle({
   );
 });
 
-/** "Worked 24s", the time quieter than the word; "Worked" with no clock. */
-function WorkedLine({ ms }: { ms: number | null }) {
-  return (
-    <>
-      Worked{ms === null ? null : <span className="text-[hsl(var(--subtle-foreground))]"> {duration(ms)}</span>}
-    </>
-  );
-}
-
 /**
  * A finished turn's work as one line over a hairline, "<logo> Grok 4.7 worked for 43s ›" at the head of its
  * turn ("Worked for 12s ›" further down), opening in place to the turn as it ran; its screenshots stay in view
@@ -1524,7 +1313,6 @@ function WorkedLine({ ms }: { ms: number | null }) {
 function Fold({
   row,
   head,
-  plain = false,
   who,
   opened,
   onDisclose,
@@ -1535,8 +1323,6 @@ function Fold({
 }: {
   row: Extract<Row, { kind: "fold" }>;
   head: TurnHead | undefined;
-  /** The Chief's quiet head, "Worked 9s", with no rule or engine under the conversation. */
-  plain?: boolean;
   who: { engine: string; engineLabel: string };
   /** Opened by hand (the transcript keeps it by the fold's id). */
   opened: boolean;
@@ -1562,7 +1348,6 @@ function Fold({
   return (
     <div data-work-disclosure="">
       <FoldHead
-        plain={plain}
         head={head}
         who={who}
         ms={row.ms}
@@ -1593,7 +1378,6 @@ function Fold({
  * folds the turn's work.
  */
 function FoldHead({
-  plain,
   head,
   who,
   ms,
@@ -1601,7 +1385,6 @@ function FoldHead({
   contentId,
   onToggle,
 }: {
-  plain: boolean;
   head: TurnHead | undefined;
   who: { engine: string; engineLabel: string };
   ms: number | null;
@@ -1610,7 +1393,7 @@ function FoldHead({
   onToggle: () => void;
 }) {
   return (
-    <div className={plain ? "mb-3 mt-4 flex items-center" : TURN_LINE}>
+    <div className={TURN_LINE}>
       <button
         type="button"
         aria-expanded={open}
@@ -1618,18 +1401,14 @@ function FoldHead({
         onClick={onToggle}
         className="group/trace-trigger flex w-fit max-w-full min-w-0 items-center gap-1 rounded-md pr-1 text-left text-muted-foreground outline-none transition-colors duration-75 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&:hover_span]:text-foreground"
       >
-        {plain ? (
-          <span className="text-[13.5px]">
-            <WorkedLine ms={head?.ms ?? ms} />
-          </span>
-        ) : head ? (
+        {head ? (
           <TurnTitle engine={who.engine} label={who.engineLabel} model={head.model} ms={head.ms} />
         ) : (
           <span className="text-[13px]">{workedFor(ms)}</span>
         )}
         <HugeIcon
           icon={ArrowRight01Icon}
-          className={cn("shrink-0 transition-transform duration-150 ease-snap group-aria-expanded/trace-trigger:rotate-90", plain ? "size-3 opacity-0 group-hover/trace-trigger:opacity-100 group-aria-expanded/trace-trigger:opacity-100" : "size-3.5")}
+          className="size-3.5 shrink-0 transition-transform duration-150 ease-snap group-aria-expanded/trace-trigger:rotate-90"
         />
       </button>
     </div>
@@ -1713,8 +1492,6 @@ const Item = memo(function Item({
       return (
         <SubagentGroup items={[item]} engine={engine} engineLabel={engineLabel} engineIsFerryman={engineIsFerryman} onAnswer={onAnswer} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} />
       );
-    case "moment":
-      return <Item item={{ kind: "notice", id: item.id, tone: "info", text: item.text }} live={live} engine={engine} engineLabel={engineLabel} engineIsFerryman={engineIsFerryman} onAnswer={onAnswer} ferrymanVersion={ferrymanVersion} artifacts={artifacts} onOpenArtifact={onOpenArtifact} openArtifactId={openArtifactId} built={built} />;
     case "notice":
       // A warning or an error is a box, something to act on; information (compression off, a model switched) is a quiet
       // line in the trace's place, so it never outranks the turn it sits in.
@@ -1757,10 +1534,6 @@ const Item = memo(function Item({
       return <Route item={item} />;
     case "switch":
       return <Switch item={item} />;
-    case "call":
-      return <CallLine item={item} />;
-    case "spoken":
-      return <Spoken item={item} />;
     case "retry":
       return <Retry item={item} live={live} />;
   }
@@ -1986,17 +1759,10 @@ function UserBubble({ item, editAt }: { item: Extract<TranscriptItem, { kind: "u
   const query = useContext(FindQuery);
   const found = useMemo(() => long && query !== "" && occurrences(item.text, query).length > 0, [long, query, item.text]);
   const folded = long && !open && !found;
-  // In a messenger (the Chief's), your words are the ink bubble at the right, the page's colour as their text, with its
-  // tail; words from elsewhere (item.from) keep the outlined bubble and the page's ink.
-  const messenger = useContext(MessengerContext);
-  // Its speaker's reaction on these words (a messenger's only): a badge over the bubble's corner, never a row.
-  const reactions = useContext(MessengerReactions);
-  const reaction = messenger ? reactions?.by.get(item.id) : undefined;
   return (
     <>
       {/* Queued in Ferryman Cloud for a computer that sleeps: the person's words as sent, dimmed until they run there. */}
-      <Bubble className={cn("relative px-4 py-3 leading-6", !messenger && item.delivery === "steer" && "max-w-[76%] bg-secondary/60 py-2.5", messenger && "max-w-[72%] rounded-[18px] px-3 py-[7px] text-[14px] leading-[19px]", messenger && !item.from && "bg-[var(--bubble-mine)] text-background", item.from && "border border-border bg-transparent", item.queued !== undefined && "opacity-60")}>
-        {messenger && !item.from ? <BubbleTail /> : null}
+      <Bubble className={cn("relative px-4 py-3 leading-6", item.delivery === "steer" && "max-w-[76%] bg-secondary/60 py-2.5", item.from && "border border-border bg-transparent", item.queued !== undefined && "opacity-60")}>
         {/* When it was sent, for screen readers: the turn's footer is where the eye finds the time, so hover pops none. */}
         <SentAt at={item.at} className="sr-only" />
         {/* Left of the bubble, on hover and on keyboard focus: Edit. No row of its own under every message. */}
@@ -2016,8 +1782,6 @@ function UserBubble({ item, editAt }: { item: Extract<TranscriptItem, { kind: "u
         <PreviewContent id={contentId} data-find-id={item.id} data-folded={folded ? "" : undefined} dir={textDirection(item.text)} collapsed={folded} collapsedRem={10} style={folded ? { maskImage: FOLDED_FADE, WebkitMaskImage: FOLDED_FADE } : undefined}>
           <ReferencedText text={item.text} />
         </PreviewContent>
-        {/* After the words, so a screen reader hears the message, then who reacted to it. */}
-        {reaction ? <ReactionBadge emoji={reaction} name={reactions?.name ?? null} /> : null}
       </Bubble>
       {item.queued !== undefined ? (
         <MessageFooter className="pr-1">
@@ -2481,46 +2245,6 @@ function Route({ item }: { item: Extract<TranscriptItem, { kind: "route" }> }) {
         </TraceTitle>
       </TraceLine>
     </Trace>
-  );
-}
-
-/** A call with the Chief starting or ending: a quiet line, as a route is. */
-function CallLine({ item }: { item: Extract<TranscriptItem, { kind: "call" }> }) {
-  return (
-    <Trace className="py-1">
-      <TraceLine>
-        <TraceIcon>
-          <HugeIcon icon={item.state === "started" ? Call02Icon : CallEnd01Icon} className="size-4" />
-        </TraceIcon>
-        <TraceTitle>{item.state === "started" ? "Call started" : "Call ended"}</TraceTitle>
-        {item.state === "ended" && item.durationMs !== null ? <TraceDescription>{clock(item.durationMs)}</TraceDescription> : null}
-      </TraceLine>
-    </Trace>
-  );
-}
-
-/** A turn of a call: the person's words in a bubble marked spoken, the voice's as the Chief's reply is set. */
-function Spoken({ item }: { item: Extract<TranscriptItem, { kind: "spoken" }> }) {
-  if (item.role === "voice")
-    return (
-      <div className="flex items-start gap-2 py-1.5 text-[14px] leading-[1.6] text-foreground">
-        <HugeIcon icon={Call02Icon} aria-label="Said on the call" className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
-        <p className="min-w-0">{item.text}</p>
-      </div>
-    );
-  return (
-    <Message from="user" className="py-2">
-      <Bubble className="flex items-start gap-2">
-        <HugeIcon icon={Mic02Icon} aria-label="Said on the call" className="mt-[3px] size-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0">{item.text}</span>
-      </Bubble>
-      {item.handoff ? (
-        <MessageFooter className="pr-1 text-[12px] text-muted-foreground">
-          <Icon icon={CrownIcon} />
-          Handed to the Chief
-        </MessageFooter>
-      ) : null}
-    </Message>
   );
 }
 

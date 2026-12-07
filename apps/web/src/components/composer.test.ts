@@ -3,7 +3,7 @@ import { effortLabel, pickEffort } from "@ferryman/ui/components/effort";
 import { favoriteAt, favoriteShortcut, homeModels, matchesQuery, modelKey, moveKey, parseModelKey, pickerGroups, resolveFavorites, type PickerEngine } from "@ferryman/ui/components/model-picker";
 import { expect, test, vi } from "vitest";
 import type { EngineDescriptor } from "@ferryman/session-protocol";
-import { atTrigger, stackWords, chatPickerEngines, chatPickerSection, chiefPlaceholder, chiefSendMode, focusWhenOpened, mergeTurnPick, modelStart, settledPick, turnModelPick, plusTyped, stepEffort, takeFocusRequest, turnOptions, withModelSources, withModelStart } from "./Composer.tsx";
+import { atTrigger, stackWords, chatPickerEngines, chatPickerSection, focusWhenOpened, mergeTurnPick, modelStart, settledPick, turnModelPick, plusTyped, stepEffort, takeFocusRequest, turnOptions, withModelSources, withModelStart } from "./Composer.tsx";
 import { instanceOf } from "../state/runner.ts";
 
 // The drag engine's store reads `window` on load; these helpers never drag.
@@ -122,27 +122,6 @@ test("permissions keep an offered choice; one not offered runs Supervised; none 
   expect(pickAccess(["ask", "auto"], undefined)).toBe("ask");
   expect(pickAccess(["full"], "ask")).toBe("full");
   expect(pickAccess([], "ask")).toBe("ask"); // empty means all four
-});
-
-test("the Chief's three send keys: Enter decides, ⌥Enter queues, ⌘Enter starts", () => {
-  const key = (over: Partial<{ altKey: boolean; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }> = {}, k = "Enter") => ({ key: k, altKey: false, metaKey: false, ctrlKey: false, shiftKey: false, ...over });
-  expect(chiefSendMode(key(), "enter")).toBe("decide");
-  expect(chiefSendMode(key({ altKey: true }), "enter")).toBe("queue");
-  expect(chiefSendMode(key({ metaKey: true }), "enter")).toBe("start");
-  expect(chiefSendMode(key({ ctrlKey: true }), undefined)).toBe("start");
-  expect(chiefSendMode(key({ shiftKey: true }), "enter")).toBeNull(); // a new line
-  expect(chiefSendMode(key({}, "a"), "enter")).toBeNull();
-  // ⌘Enter to send: every send takes ⌘, a plain Enter is a new line.
-  expect(chiefSendMode(key(), "mod_enter")).toBeNull();
-  expect(chiefSendMode(key({ metaKey: true }), "mod_enter")).toBe("decide");
-  expect(chiefSendMode(key({ metaKey: true, altKey: true }), "mod_enter")).toBe("queue");
-  expect(chiefSendMode(key({ metaKey: true, shiftKey: true }), "mod_enter")).toBe("start");
-  expect(chiefSendMode(key({ shiftKey: true }), "mod_enter")).toBeNull();
-  // The box says one plain line; the keys stay off it.
-  expect(chiefPlaceholder(false)).toBe("Message the Chief");
-  expect(chiefPlaceholder(false, "Ugg")).toBe("Message Ugg");
-  expect(chiefPlaceholder(false, "Ugg", true)).toBe("Guide Ugg while it works");
-  expect(chiefPlaceholder(true, "Ugg")).toBe("Note it for later; Ugg sorts it once it has a key");
 });
 
 test("effort steps one level from the keyboard and wraps at either end", () => {

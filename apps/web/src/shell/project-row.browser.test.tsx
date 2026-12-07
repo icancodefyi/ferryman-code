@@ -1,16 +1,15 @@
 // A project's sidebar row, in Chromium against the scripted runtime. It is the project's own;
-// Chiefs have a section of their own (chiefs-section.browser.test.tsx). A click on the row folds its chats and leaves
+// A click on the row folds its chats and leaves
 // the page where it is; its logo, else the pixel folder, sits bare in a 28px slot; hovered, the chevron tile takes the
 // mark's place and + comes over the name's end; folded, the amber dot says a chat of it waits on you; a right-click or
-// the menu key opens the project's menu, with nothing of a Chief's in it; a long name fades out instead of an
+// the menu key opens the project's menu; a long name fades out instead of an
 // ellipsis; and projects reorder by dragging their rows or with Alt+arrows.
-import type { ChiefItem, Project } from "@ferryman/session-protocol";
+import type { Project } from "@ferryman/session-protocol";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { mountApp } from "../../test/app.tsx";
 import {
   AT,
-  chief,
   PROJECT,
   runtimeFixture,
   workspace,
@@ -18,12 +17,6 @@ import {
 } from "../../test/fixtures.ts";
 
 const LIB: Project = { ...PROJECT, id: "p-lib", name: "lib", path: "/Users/test/code/lib" };
-/** A Chief made 2026-11-15 to 17, with app as its one project: it still opens from Chiefs, never from app's row. */
-const carl = chief("c-carl", "Carl", {
-  project_id: PROJECT.id,
-  project_ids: [PROJECT.id],
-  project_default: true,
-});
 
 const sidebar = () => page.getByRole("complementary", { name: "Sidebar" });
 /** A project's row: the button that folds its chats, named by the project. */
@@ -40,27 +33,15 @@ const projectMenu = (name: string) => page.getByRole("menu", { name: `${name} op
 /** The amber dot a project's row shows at rest while the project waits on you. */
 const restDot = (project: string) =>
   row(project).element().closest("[data-peek]")!.querySelector("[data-waits]");
-/** A Chief's row, in the sidebar's Chiefs. */
-const chiefRow = (name: string | RegExp) =>
-  sidebar()
-    .getByRole("region", { name: "Chiefs" })
-    .getByRole("link", { name, exact: typeof name === "string" });
-
-/**
- * The app at /new once its sidebar has settled: the Chiefs load after the projects and push them down, so a test that
- * measures a project's row waits for Carl's.
- */
+/** The app at /new, once its sidebar has settled. */
 async function mountRows(fixture: RuntimeFixture, options?: Parameters<typeof mountApp>[3]) {
-  const mounted = await mountApp("/new", fixture, {}, options);
-  await expect.element(chiefRow(/^Carl\b/)).toBeVisible();
-  return mounted;
+  return mountApp("/new", fixture, {}, options);
 }
 
 describe("a project's row", () => {
-  test("a click folds its chats and leaves the page where it is, though a Chief once had the project", async () => {
+  test("a click folds its chats and leaves the page where it is", async () => {
     await mountRows(
       runtimeFixture({
-        chiefs: [carl],
         workspaces: [workspace("ws-1", { title: "Fix the login redirect" })],
       }),
     );
@@ -80,13 +61,10 @@ describe("a project's row", () => {
     await expect.poll(shut).toBe(false);
     await expect.element(row("app")).toHaveAttribute("aria-expanded", "true");
     expect(window.location.hash).toBe("#/new");
-    // Its Chief is a row in Chiefs, not in the project's folder.
-    await expect.element(chiefRow("Carl")).toBeVisible();
-    expect(body.querySelector("a[href^='#/chief']")).toBeNull();
   });
 
   test("resting marks pass pointer hits to the row before the fold key appears", async () => {
-    await mountRows(runtimeFixture({ chiefs: [carl], projects: [PROJECT, LIB] }));
+    await mountRows(runtimeFixture({ projects: [PROJECT, LIB] }));
     await expect.element(row("app")).toBeVisible();
     // Touch and a pointer arriving before hover styles update must hit the row, not an empty key wrapper.
     for (const name of ["app", "lib"]) {
@@ -99,7 +77,7 @@ describe("a project's row", () => {
   test("shows a bare logo, else the pixel folder, in the same 28px slot", async () => {
     const svg = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" fill="#3e63dd"/></svg>')}`;
     await mountRows(
-      runtimeFixture({ chiefs: [carl], projects: [{ ...PROJECT, logo: { id: "logo-1" } }, LIB] }),
+      runtimeFixture({ projects: [{ ...PROJECT, logo: { id: "logo-1" } }, LIB] }),
       { setup: (peer) => peer.on("project.logo.read", () => ({ id: "logo-1", url: svg })) },
     );
     const mark = (name: string) => row(name).element().closest("[data-peek]")!;
@@ -109,7 +87,7 @@ describe("a project's row", () => {
     expect(img.getBoundingClientRect().width).toBe(16);
     expect(img.parentElement!.getBoundingClientRect().width).toBe(28);
     expect(getComputedStyle(img.parentElement!).backgroundColor).toBe("rgba(0, 0, 0, 0)");
-    // No logo: the pixel folder alone in the slot, no Chief in a grey square.
+    // No logo: the pixel folder alone in the slot.
     expect(mark("lib").querySelector("img")).toBeNull();
     const slot = mark("lib").querySelector<HTMLElement>(".project-mark")!;
     expect(slot.getBoundingClientRect().width).toBe(28);
@@ -121,7 +99,6 @@ describe("a project's row", () => {
   test("hovered, a chevron tile takes its logo's place and hides and shows its chats without leaving the page; so does its menu", async () => {
     await mountRows(
       runtimeFixture({
-        chiefs: [carl],
         workspaces: [workspace("ws-1", { title: "Fix the login redirect" })],
       }),
     );
@@ -177,7 +154,7 @@ describe("a project's row", () => {
   });
 
   test("its fold key and New chat key come with the hover and with keyboard focus, and + opens a chat in the project", async () => {
-    await mountRows(runtimeFixture({ chiefs: [carl] }));
+    await mountRows(runtimeFixture({}));
     // New chat takes focus on its first animation frame. Let that finish before moving focus to the row.
     await expect.element(page.getByRole("combobox", { name: "Message" })).toHaveFocus();
     const plus = sidebar().getByRole("button", { name: "New chat in app" });
@@ -199,7 +176,6 @@ describe("a project's row", () => {
   test("a folded project's working status keeps its accessible label", async () => {
     await mountRows(
       runtimeFixture({
-        chiefs: [carl],
         workspaces: [workspace("ws-working", { status: "working" })],
       }),
     );
@@ -217,7 +193,6 @@ describe("a project's row", () => {
   test("folded, it wears the amber dot while a chat of it waits on you, its pinned chats included", async () => {
     await mountRows(
       runtimeFixture({
-        chiefs: [carl],
         workspaces: [
           workspace("ws-1", { title: "Fix the login redirect" }),
           workspace("ws-2", {
@@ -237,36 +212,9 @@ describe("a project's row", () => {
     await expect.poll(() => restDot("app")).not.toBeNull();
   });
 
-  test("a Chief's item that needs you lights its Chief's row, not its project's", async () => {
-    const item: ChiefItem = {
-      id: "i-1",
-      chief_id: carl.id,
-      text: "Which palette?",
-      state: "needs_you",
-      detail: "Which palette?",
-      rank: 1,
-      pinned: false,
-      project_ids: [PROJECT.id],
-      source: "composer",
-      workspace_ids: [],
-      created_at: AT,
-      updated_at: AT,
-    };
-    await mountRows(runtimeFixture({ chiefs: [carl], board: { items: [item], change_sets: [] } }));
-    await expect.element(chiefRow("Carl, 1 need you")).toBeVisible();
-    expect(row("app").element().hasAttribute("aria-description")).toBe(false);
-    await clickRow("app");
-    await userEvent.unhover(row("app"));
-    await expect.element(row("app")).toHaveAttribute("aria-expanded", "false");
-    expect(restDot("app")).toBeNull();
-  });
-});
-
-describe("a folder that is no project", () => {
   test("a click folds it, and a right-click offers to archive its chats", async () => {
     await mountRows(
       runtimeFixture({
-        chiefs: [carl],
         workspaces: [
           workspace("ws-loose", {
             title: "Loose chat",
@@ -290,8 +238,8 @@ describe("a folder that is no project", () => {
 });
 
 describe("a project's menu", () => {
-  test("has no ⋯: a right-click opens it at the pointer, with the project's actions and nothing of a Chief's", async () => {
-    await mountRows(runtimeFixture({ chiefs: [carl], projects: [PROJECT, LIB] }));
+  test("has no ⋯: a right-click opens it at the pointer, with the project's actions", async () => {
+    await mountRows(runtimeFixture({ projects: [PROJECT, LIB] }));
     await expect.element(row("app")).toBeVisible();
     await userEvent.hover(row("app"), { position: ON_ROW });
     expect(sidebar().getByRole("button", { name: "app options" }).query()).toBeNull();
@@ -308,16 +256,14 @@ describe("a project's menu", () => {
     for (const name of ["New chat", "Hide chats", "Rename", "Logo…"])
       await expect.element(menu.getByRole("menuitem", { name, exact: true })).toBeVisible();
     await expect.element(menu.getByRole("menuitem", { name: /^Remove project/ })).toBeVisible();
-    // Its Chief's settings, board and calls are the Chief's own ⋯, in Chiefs.
     const items = menu
       .getByRole("menuitem")
       .elements()
       .map((el) => el.textContent ?? "");
-    expect(items.filter((text) => /Chief|Board|Call /.test(text))).toEqual([]);
   });
 
   test("the menu key (Shift+F10) on the focused row opens it under the row, and Escape gives focus back to the row", async () => {
-    await mountRows(runtimeFixture({ chiefs: [carl] }));
+    await mountRows(runtimeFixture({}));
     // New chat takes focus on its first animation frame. Let that finish before moving focus to the row.
     await expect
       .element(page.getByRole("combobox", { name: "Message", exact: true }))
@@ -341,7 +287,7 @@ describe("a long project name", () => {
   test("runs to the row's end and fades out instead of an ellipsis; hovered, only the overlay changes", async () => {
     const long = "a-project-whose-name-is-far-too-long-for-the-sidebar";
     const project = { ...PROJECT, name: long };
-    await mountRows(runtimeFixture({ chiefs: [carl], projects: [project] }));
+    await mountRows(runtimeFixture({ projects: [project] }));
     await expect.element(row(long)).toBeVisible();
     const rowEl = row(long).element().closest<HTMLElement>("[data-peek]")!;
     const name = rowEl.querySelector<HTMLElement>(".project-name")!;
@@ -397,7 +343,6 @@ async function overRow(name: string) {
 describe("sidebar arrangements", () => {
   const fixture = () =>
     runtimeFixture({
-      chiefs: [carl],
       projects: [PROJECT, LIB],
       workspaces: [workspace("ws-1", { title: "Keep this open" })],
     });
@@ -471,7 +416,7 @@ describe("sidebar arrangements", () => {
       name: i === 2 ? "Studio" : `Project ${i}`,
       path: `/tmp/scroll-project-${i}`,
     }));
-    await mountRows(runtimeFixture({ projects, chiefs: [carl], workspaces: [] }));
+    await mountRows(runtimeFixture({ projects, workspaces: [] }));
     await expect.element(row("Studio")).toBeVisible();
     const checklist = sidebar().getByRole("button", { name: /^Getting started/ });
     await expect.element(checklist).toBeVisible();

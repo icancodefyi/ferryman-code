@@ -11,7 +11,7 @@ import { isImageGeneration } from "./image-generation.ts";
 import { nextCacheReport, type CacheReport } from "./cache-expiry.ts";
 import { iconOf, isAction, isDesktopTool, lineOf, readCommand, readDesktop, type ToolPart } from "./tool-actions.ts";
 import { extractArtifacts, isCreateTool } from "./transcript-artifacts.ts";
-import type { AskQuestion, ChiefReaction, EditedFile, PlanStep, SessionView, ThreadNote, ToolItem, TranscriptItem, TurnRun, WebSource } from "./transcript-model.ts";
+import type { AskQuestion, EditedFile, PlanStep, SessionView, ThreadNote, ToolItem, TranscriptItem, TurnRun, WebSource } from "./transcript-model.ts";
 import { THIS_COMPUTER } from "../lib/platform.ts";
 import { generatedOf } from "./generated.ts";
 import { LID_NOTE_TITLE } from "./sleep-stop.ts";
@@ -72,13 +72,6 @@ export class SessionModel {
   /** The runtime's "Paused when the lid closed" note, seen since the turn began: the stop that follows came from sleep. */
   private lidNote = false;
   private plan: PlanStep[] = [];
-  /**
-   * Notes said on a call (voice.turn handoff) whose own message has not come yet, their text by board item: that one
-   * message is the spoken turn's, never a second bubble.
-   */
-  private handedOff = new Map<string, string>();
-  /** The cursor each call started at (voice.call): only a message that came after it can be one of its notes. */
-  private callStarts = new Map<string, number>();
   private files: FileChangeView[] = [];
   private diffVersion = 0;
   private queueVersion = 0;
@@ -110,13 +103,6 @@ export class SessionModel {
   private turnEnds = new Map<string, string>();
   /** Notices the runtime raised outside any turn (no turn_id), with when: one raised as a message went out sits under it. */
   private loose = new Map<string, number>();
-  /**
-   * A Chief's reactions on the person's messages, by message id, each with its cursor, oldest first: the last one shows.
-   * session.restored drops the later ones, so the one before them shows again.
-   */
-  private reactions = new Map<string, Array<{ readonly emoji: ChiefReaction; readonly cursor: number }>>();
-  /** The last reaction on each message, as the view reads them: a new map only when one changes, so rows re-render only then. */
-  private reacted: ReadonlyMap<string, ChiefReaction> = new Map();
   private cached: SessionView | null = null;
 
   get lastCursor(): number {
@@ -207,8 +193,6 @@ export class SessionModel {
             this.born.set(id, this.cursor);
           }
           if (known) return;
-          // A note the person said on a call: its spoken turn already shows the words, handed to the Chief.
-          if (!p.from && !p.scheduled_task && this.noteSaid(p.text)) return;
           // "Compression off: proxy unavailable" comes as the message is sent, before its turn starts: it reads under the
           // message it was raised for, not above it as if it were about the turn before.
           let at = container.length;
@@ -534,19 +518,13 @@ export class SessionModel {
         return;
       }
       case "notification": {
-        // A Chief's reaction is a badge on the person's message (the messenger's bubble), never a row of its own.
-        const moment = event.payload.moment;
-        if (moment?.kind === "reaction") {
-          if (moment.message_id && moment.emoji) this.react(moment.message_id, moment.emoji, event.cursor);
-          return;
-        }
         if (event.payload.memory) {
           this.push(container, { kind: "memory", id, action: event.payload.memory.kind, notes: event.payload.memory.notes, at: event.at });
           return;
         }
         if (event.payload.title === LID_NOTE_TITLE) this.lidNote = true;
         const text = event.payload.body ? `${event.payload.title}\n${event.payload.body}` : event.payload.title;
-        this.push(container, moment ? { kind: "moment", id, at: event.at, moment, text } : { kind: "notice", id, tone: event.payload.level, text });
+        this.push(container, { kind: "notice", id, tone: event.payload.level, text });
         if (!event.turn_id) this.loose.set(id, Date.parse(event.at));
         return;
       }
@@ -574,33 +552,6 @@ export class SessionModel {
         if (item.kind === "compaction") {
           this.replace(this.containerOf(id), { ...item, status: p.status === "completed" ? "done" : "failed", before: p.before_tokens ?? null, after: p.after_tokens ?? null, at: event.at });
         }
-        return;
-      }
-      case "voice.call":
-        if (event.payload.state === "started") this.callStarts.set(event.payload.call_id, event.cursor);
-        this.push(this.root, { kind: "call", id, state: event.payload.state, durationMs: event.payload.duration_ms ?? null, reason: event.payload.reason ?? null, at: event.at });
-        return;
-      case "voice.turn": {
-        const p = event.payload;
-        if (p.handoff) {
-          // Its note may already be here as a message of the person's, sent during this call: the spoken turn says it once.
-          const since = this.callStarts.get(p.call_id) ?? Number.POSITIVE_INFINITY;
-          const text = p.handoff.text;
-          const note = this.root.findLastIndex((i) => i.kind === "user" && i.text === text && !i.from && !i.scheduled && !i.pending && (this.born.get(i.id) ?? -1) > since);
-          if (note >= 0) {
-            const [gone] = this.root.splice(note, 1);
-            this.index.delete(gone!.id);
-            this.where.delete(gone!.id);
-            this.born.delete(gone!.id);
-          } else this.handedOff.set(p.handoff.item_id, text);
-          // Words already shown, handed off a moment later: that turn says so.
-          if (p.text === "") {
-            const said = this.root.findLastIndex((i) => i.kind === "spoken" && i.role === "person");
-            if (said >= 0) this.replace(this.root, { ...(this.root[said] as Extract<Item, { kind: "spoken" }>), handoff: true });
-            return;
-          }
-        }
-        if (p.text !== "") this.push(this.root, { kind: "spoken", id, role: p.role, text: p.text, handoff: p.handoff !== undefined, at: event.at });
         return;
       }
       case "model.routed":
@@ -631,13 +582,6 @@ export class SessionModel {
         };
         note(this.root);
         this.checkpoints = this.checkpoints.filter((c) => c.cursor <= at);
-        if ([...this.reactions.values()].some((all) => all.at(-1)!.cursor > at)) {
-          this.reactions = new Map([...this.reactions].flatMap(([message, all]) => {
-            const kept = all.filter((r) => r.cursor <= at);
-            return kept.length > 0 ? [[message, kept] as const] : [];
-          }));
-          this.showReactions();
-        }
         this.running = false;
         this.lastRun = null;
         this.push(this.root, { kind: "restored", id, branchWorkspaceId: event.payload.branch_workspace_id ?? null });
@@ -673,18 +617,6 @@ export class SessionModel {
         return;
       }
     }
-  }
-
-  /** A Chief's reaction on the person's message `message`: it takes the place of any earlier one there. */
-  private react(message: string, emoji: ChiefReaction, cursor: number): void {
-    const all = this.reactions.get(message) ?? [];
-    const was = all.at(-1)?.emoji;
-    this.reactions.set(message, [...all, { emoji, cursor }]);
-    if (was !== emoji) this.showReactions();
-  }
-
-  private showReactions(): void {
-    this.reacted = new Map([...this.reactions].map(([message, all]) => [message, all.at(-1)!.emoji]));
   }
 
   /** What a turn_end carries of its checkpoint: the id, the files the turn changed (and their total), and how they were settled. */
@@ -787,7 +719,6 @@ export class SessionModel {
       checkpoints: this.checkpoints.map((c) => ({ id: c.id, own: c.cursor > this.forkedAt })),
       movedTo: this.movedTo,
       movedFrom: this.movedFrom,
-      reactions: this.reacted,
     };
     return this.cached;
   }
@@ -815,16 +746,6 @@ export class SessionModel {
     if (!parentItemId) return this.root;
     const parent = this.index.get(parentItemId);
     return parent?.kind === "subagent" && parent.items ? parent.items : this.root;
-  }
-
-  /** A message with these words is the one a spoken note is waiting for: that note no longer waits. */
-  private noteSaid(text: string): boolean {
-    for (const [item, said] of this.handedOff) {
-      if (said !== text) continue;
-      this.handedOff.delete(item);
-      return true;
-    }
-    return false;
   }
 
   private containerOf(id: string): Item[] {

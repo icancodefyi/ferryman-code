@@ -16,8 +16,6 @@ import { registerDropTarget, useDrag, type DragPayload } from "../panes/drag.ts"
 import { planWindows } from "../routes/inbox-model.ts";
 import { pinnedRoles } from "../routes/settings/agents-model.ts";
 import { compact } from "./pane/cards/PaneCardsView.tsx";
-/** How a send reaches the Chief's capture box (its keys: decide, queue, start now). Inert: nothing sends one any more. */
-export type CaptureMode = "decide" | "queue" | "start";
 import type { WorkspaceView } from "../state/model.ts";
 import { turnMode, type SessionMode } from "../state/grill.ts";
 import { chatEngine, engineReady } from "../state/engines.ts";
@@ -31,7 +29,6 @@ import { useEnginesThere } from "./cloud/EngineSignIn.tsx";
 import { useUnlinkConfirm } from "./cloud/trust.tsx";
 import { reloadEngineCommands, reloadSkills, useEngineCommands, useSkills } from "../state/composer-sources.ts";
 import {
-  CHIEF_COMMANDS,
   COMMANDS,
   commandById,
   engineCommandsFor,
@@ -230,32 +227,6 @@ export function chatPickerSection(engines: ReadonlyArray<EngineDescriptor>, engi
 type SendKeys = Pick<KeyboardEvent, "key" | "altKey" | "metaKey" | "ctrlKey" | "shiftKey">;
 
 /**
- * The Chief's three send keys. Enter: the Chief decides; ⌥Enter: queue only;
- * ⌘Enter: start now. With ⌘Enter to send (Settings > Keyboard) each takes ⌘:
- * ⌘Enter decides, ⌥⌘Enter queues, ⇧⌘Enter starts. Null: not a send (a new line).
- */
-export function chiefSendMode(e: SendKeys, sendShortcut: "enter" | "mod_enter" | undefined): CaptureMode | null {
-  if (e.key !== "Enter") return null;
-  const mod = e.metaKey || e.ctrlKey;
-  if (sendShortcut === "mod_enter") {
-    if (!mod) return null;
-    return e.shiftKey ? (e.altKey ? null : "start") : e.altKey ? "queue" : "decide";
-  }
-  if (e.shiftKey) return null;
-  return mod ? (e.altKey ? null : "start") : e.altKey ? "queue" : "decide";
-}
-
-/**
- * What the Chief's box says before you type: one plain line, no keys (few keybinds in
- * view). Queue and start-now keep their keys (chiefSendMode). The home Chief is "the Chief".
- */
-export function chiefPlaceholder(captureOnly: boolean, name = "Chief", working = false): string {
-  const who = name === "Chief" ? "the Chief" : name;
- // A messenger's box (compact Bots): you guide it while it works.
-  return captureOnly ? `Note it for later; ${who} sorts it once it has a key` : working ? `Guide ${who} while it works` : `Message ${who}`;
-}
-
-/**
  * One box for every turn. While the engine works, Enter steers it now and
  * ⌥Enter queues a follow-up for after this turn; when idle, Enter sends.
  * The bottom bar (STYLE.md 11): "+" (also "@"), the chat's settings (where a
@@ -285,7 +256,6 @@ export const Composer = memo(function Composer({
   repo,
   engineId,
   engineLabel,
-  captureTo,
   canSteer: sessionCanSteer,
   onSubmit,
   onInterrupt,
@@ -310,12 +280,6 @@ export const Composer = memo(function Composer({
   access: sessionAccess,
   turn: latestTurn,
   accountId,
-  onCapture,
-  onAttachChat,
-  onClear,
-  captureAccessory,
-  captureCall,
-  captureSettings,
   compact = false,
   initialDraft,
   onFork,
@@ -336,8 +300,6 @@ export const Composer = memo(function Composer({
   engineId?: string;
   /** Finds the engine when engineId is not passed. */
   engineLabel: string;
-  /** Who a captured note goes to (a Chief's name), for Send's label; "the Chief" when absent. */
-  captureTo?: string;
   /** Kept for existing callers; the model picker shows the engine and model now. */
   engineIsFerryman?: boolean;
   modelLabel?: string | null;
@@ -394,22 +356,6 @@ export const Composer = memo(function Composer({
   turn?: { readonly model: string; readonly effort: string | null; readonly speed?: string | undefined } | null | undefined;
   /** The login its latest turn ran on (turn.started account_id); absent, the engine's active one. */
   accountId?: string | undefined;
-  /**
-   * The Chief's box: every send is a capture (chief.capture) in the mode its key names (chiefSendMode),
-   * and the box has no model, access or modes of its own; it takes images (pasted, dropped or picked), never files.
-   * Chat references still work (`+` opens them).
-   */
-  onCapture?: (text: string, mode: CaptureMode, attachments: Attachment[]) => Promise<void>;
-  /** With onCapture: a chat dragged from the sidebar onto the box joins this Chief's board instead of being referenced. */
-  onAttachChat?: { readonly label: string; readonly attach: (chat: DragPayload) => void };
-  /** With onCapture: /clear, the box's one command (the Chief's page starts a fresh section). A string keeps it local but unavailable; absent: "/" is plain text. */
-  onClear?: (() => void) | string;
-  /** With onCapture: what sits where a chat's model picker does (the Chief's own picker). */
-  captureAccessory?: ReactNode;
-  /** With onCapture: beside Send, the Chief's Call button. */
-  captureCall?: ReactNode;
-  /** With onCapture: after `+`, where a chat's settings sit (the Chief's own). */
-  captureSettings?: ReactNode;
   /** One line with its controls beside it, growing as you type (a review reply's box). */
   compact?: boolean;
   /** Typed in already (Try in chat): the text after a mention of the plugin. */
@@ -544,7 +490,7 @@ export const Composer = memo(function Composer({
   // Held for every composer and read before the first "/", so the menu opens full on the first keystroke.
   const allSkills = useSkills(client);
   // The chat's engine's own commands, read for its checkout when the chat opens.
-  const chatId = workspaceId !== undefined && !onCapture ? workspaceId : undefined;
+  const chatId = workspaceId;
   const ownCommands = useEngineCommands(client, chatId);
   // Signing out from /logout asks first, as Settings > Account does.
   const unlink = useUnlinkConfirm((wipe) =>
@@ -586,7 +532,7 @@ export const Composer = memo(function Composer({
   };
   const unavailable = "Not in this runtime";
   // The Chief's box offers images only: it passes them on to the chats it starts; files are a chat's.
-  const addItems: AddItem[] = onCapture ? [{ id: "images", icon: Image01Icon, label: "Images", description: "Screenshots and pictures, or paste one" }] : [
+  const addItems: AddItem[] = [
     { id: "files", icon: Attachment01Icon, label: "Files", description: "Attach files from your computer" },
     ...(engine?.capabilities.images ? [{ id: "images", icon: Image01Icon, label: "Images", description: "Screenshots and pictures, or paste one" } as const] : []),
     { id: "goal", icon: Target02Icon, label: "Goal", description: "Set a goal to keep pursuing", ...(onGoal ? {} : { unavailable }) },
@@ -601,9 +547,7 @@ export const Composer = memo(function Composer({
   ];
   const pluginSection: AddSection = {
     title: "Plugins",
-    items: onCapture
-      ? []
-      : (plugins ?? []).map((p): AddItem => {
+    items: (plugins ?? []).map((p): AddItem => {
           const i = p.interface;
           return { id: `plugin:${p.id}`, icon: PuzzleIcon, label: i.display_name ?? p.name, plugin: p, ...(i.short_description ? { description: i.short_description } : {}) };
         }),
@@ -670,17 +614,14 @@ export const Composer = memo(function Composer({
   const atSkillRows = menu?.kind === "at" && query && !goalMode ? skillRows(query).slice(0, 8).map((x) => x.row) : [];
 
   // What each command does here. No entry: not offered (a new chat has no /fork); a string: shown greyed, saying why.
-  const inChat = workspaceId !== undefined && !onCapture;
+  const inChat = workspaceId !== undefined;
   const engineName = engine?.label ?? "This engine";
   const go = (to: string) => () => navigate(to);
   const newChatPath = here ? `/new?project=${encodeURIComponent(here)}` : "/new";
   const surface = (kind: "diff" | "overview" | "agents" | "terminal" | "browser") => (inChat ? () => void openSurface(workspaceId!, kind, {}) : undefined);
   const failed = (e: unknown) => setNote(e instanceof Error ? e.message : String(e));
-  // The Chief's box: its own few commands, or none; a chat's are a chat's.
-  const commands = onCapture ? (onClear ? CHIEF_COMMANDS : []) : COMMANDS;
-  const runs: Partial<Record<CommandId, ((args: string) => void) | string | undefined>> = onCapture
-    ? { clear: typeof onClear === "function" ? () => onClear() : onClear }
-    : {
+  const commands = COMMANDS;
+  const runs: Partial<Record<CommandId, ((args: string) => void) | string | undefined>> = {
         model: engine ? (a) => (a ? pickBest("model", a) : setPicker("model")) : undefined,
         permissions: engine && access ? (a) => (a ? pickBest("permissions", a) : openAccess()) : undefined,
         review: (a) => void submitText(reviewPrompt(a)),
@@ -766,8 +707,7 @@ export const Composer = memo(function Composer({
       }),
     );
   const slashRows = (m: Extract<MenuState, { kind: "slash" }>): AddRow[] => {
-    // The Chief's box offers its commands alone: a note runs no skill and no engine's command.
-    const groups = onCapture ? [commandRows(m.query)] : [m.commands ? commandRows(m.query) : [], m.commands ? engineRows(m.query) : [], skillRows(m.query)];
+    const groups = [m.commands ? commandRows(m.query) : [], m.commands ? engineRows(m.query) : [], skillRows(m.query)];
     if (m.query === "" && m.commands) {
       // A bare "/": what you picked lately on top, then ours in order, the engine's, then the skills.
       const all = groups.flat().filter((x) => !x.row.item.unavailable);
@@ -826,8 +766,7 @@ export const Composer = memo(function Composer({
           ? [...fileRows, ...pluginRows, ...atSkillRows, ...chatRows, ...addRows]
           : [...addRows, ...pluginRows, ...chatRows];
   // A "/" later in the text (a path, "and/or") opens only when a skill answers it.
-  // In the Chief's box a "/" no command answers is just text.
-  const menuOpen = menu !== null && !(menu.kind === "slash" && (!menu.commands || onCapture) && menuRows.length === 0);
+  const menuOpen = menu !== null && !(menu.kind === "slash" && !menu.commands && menuRows.length === 0);
   // Rows the runtime cannot do show but are never the highlight; -1 when nothing can be picked.
   const pickable = (i: number) => menuRows[i] !== undefined && !menuRows[i]!.item.unavailable;
   const menuIndex = pickable(menuActive) ? menuActive : menuRows.findIndex((r) => !r.item.unavailable);
@@ -843,7 +782,6 @@ export const Composer = memo(function Composer({
     const at = atTrigger(value, caret, refs);
     if (at) return { kind: "at", ...at };
     const slash = slashTrigger(value, caret, refs);
-    if (onCapture) return slash?.commands && commands.length > 0 ? { kind: "slash", ...slash } : null;
     if (slash) return { kind: "slash", ...slash };
     const lead = leadingCommand(value, refs);
     const id = lead?.command.id;
@@ -954,7 +892,7 @@ export const Composer = memo(function Composer({
     edit(end, end, typed);
   };
   useEffect(() => {
-    if (!workspaceId || onCapture) return;
+    if (!workspaceId) return;
     const mine = () => {
       const el = box.current;
       if (!el?.checkVisibility() || !ownsFocus(el)) return false;
@@ -994,7 +932,7 @@ export const Composer = memo(function Composer({
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("paste", onPasteAnywhere);
     };
-  }, [workspaceId, onCapture]);
+  }, [workspaceId]);
 
   // Words from elsewhere (compose-event.ts): Edit on a message of the person's, after the restore, or a Chief's
   // thing to try. They come back here, above anything typed.
@@ -1038,12 +976,9 @@ export const Composer = memo(function Composer({
   }, [workspaceId]);
 
   // A sidebar thread dropped here (panes/drag.ts): a reference at the caret, or at the end when the box was not being typed in;
-  // on the Chief's box, it joins that Chief's board.
   const dropId = useId();
-  const attachLabel = onAttachChat?.label;
   const onDropChat = useRef<(p: DragPayload) => void>(() => undefined);
   onDropChat.current = (p) => {
-    if (onAttachChat) return onAttachChat.attach(p);
     const ta = ref.current;
     if (!ta) return;
     const at = document.activeElement === ta ? ta.selectionEnd : ta.value.length;
@@ -1054,8 +989,8 @@ export const Composer = memo(function Composer({
     () =>
       goalMode
         ? undefined
-        : registerDropTarget(box.current!, { kind: "composer", id: dropId, workspaceId: workspaceId ?? null, onDrop: (p) => onDropChat.current(p), ...(attachLabel ? { label: attachLabel } : {}) }),
-    [dropId, workspaceId, goalMode, attachLabel],
+        : registerDropTarget(box.current!, { kind: "composer", id: dropId, workspaceId: workspaceId ?? null, onDrop: (p) => onDropChat.current(p) }),
+    [dropId, workspaceId, goalMode],
   );
   const drag = useDrag();
   const dropHere = drag.target?.kind === "composer" && drag.target.id === dropId ? drag.payload : null;
@@ -1216,8 +1151,7 @@ export const Composer = memo(function Composer({
     const added: Attached[] = [];
     for (const file of Array.from(list)) {
       const image = sentAsImage(file);
-      if (onCapture && !image) problems.push("The Chief takes images only; attach files in a chat");
-      else if (image && !onCapture && !engine?.capabilities.images) problems.push(`${engine?.label ?? "This engine"} takes no images`);
+      if (image && !engine?.capabilities.images) problems.push(`${engine?.label ?? "This engine"} takes no images`);
       else if (file.size > MAX_ATTACHMENT_BYTES) problems.push(`${file.name} is over 10 MB`);
       // A dropped or picked .env (or any text holding a key) is caught like a paste: stored, never attached.
       else if (!image && (await secrets.interceptFile(file))) continue;
@@ -1266,16 +1200,16 @@ export const Composer = memo(function Composer({
   // One send at a time: while the mic's last words land (up to 2 s) the box still reads as idle and holds what it is
   // about to send, so a second Enter or click would send it again.
   const sending = useRef(false);
-  const send = async (kind: SubmitKind, capture: CaptureMode = "decide") => {
+  const send = async (kind: SubmitKind) => {
     if (!canSend || sending.current) return;
     sending.current = true;
     try {
-      await sendNow(kind, capture);
+      await sendNow(kind);
     } finally {
       sending.current = false;
     }
   };
-  const sendNow = async (kind: SubmitKind, capture: CaptureMode) => {
+  const sendNow = async (kind: SubmitKind) => {
     if (!sendable(draftNow.current)) return;
     // "/rename Auth fix" sent whole runs here; a "/word" no command owns goes to the engine as typed.
     const lead = goalMode ? null : leadingCommand(draftNow.current.text, draftNow.current.refs, commands);
@@ -1290,8 +1224,7 @@ export const Composer = memo(function Composer({
     setBusy(true);
     setNote(null);
     try {
-      if (onCapture) await onCapture([serializeDraft(draftNow.current).trim(), secrets.notice].filter(Boolean).join("\n\n"), capture, files.map((f) => f.attachment));
-      else if (goalMode && onGoal) {
+      if (goalMode && onGoal) {
         await onGoal(draftNow.current.text.trim());
         setGoalMode(false);
       } else {
@@ -1312,8 +1245,8 @@ export const Composer = memo(function Composer({
           throw e;
         }
       }
-      // Captures and goals empty the box once taken; a message did already (and typing since stays).
-      if (onCapture || (goalMode && onGoal)) {
+      // A goal empties the box once taken; a message did already (and typing since stays).
+      if (goalMode && onGoal) {
         setDraft(EMPTY_DRAFT);
         setFiles([]);
         setMenu(null);
@@ -1410,13 +1343,6 @@ export const Composer = memo(function Composer({
         return;
       }
     }
-    if (onCapture) {
-      const capture = chiefSendMode(e, settings?.send_shortcut);
-      if (!capture) return;
-      e.preventDefault();
-      void send("followup", capture);
-      return;
-    }
     if (e.key !== "Enter" || e.shiftKey) return;
     // Settings > Keyboard: with ⌘Enter to send, a plain Enter is a new line.
     if (settings?.send_shortcut === "mod_enter" && !(e.metaKey || e.ctrlKey)) return;
@@ -1458,12 +1384,12 @@ export const Composer = memo(function Composer({
   // A command at the start of the message is painted as one, and says what it takes until something follows it.
   const lead = goalMode ? null : leadingCommand(text, refs, commands);
   // An engine command opening the message is painted the same way; it is sent as typed.
-  const word = onCapture || goalMode || lead ? null : leadingSlash(text, refs);
+  const word = goalMode || lead ? null : leadingSlash(text, refs);
   const own = word ? engineCommands.find((c) => c.name === word.name) : undefined;
   const leadSpan = lead && runs[lead.command.id] !== undefined ? { start: lead.start, end: lead.end, command: true as const } : own && word ? { start: word.start, end: word.end, command: true as const } : null;
   // Send's word, and whether it turns into Stop with the box empty: the chat's turn, or agents it started, still at work.
-  const sendWord = leadSpan && lead ? `Run /${lead.command.names[0]}` : onCapture ? "Send" : goalMode ? "Set goal" : running ? (canSteer ? "Steer" : "Queue") : "Send";
-  const stoppable = (running || agentsWorking) && !onCapture;
+  const sendWord = leadSpan && lead ? `Run /${lead.command.names[0]}` : goalMode ? "Set goal" : running ? (canSteer ? "Steer" : "Queue") : "Send";
+  const stoppable = running || agentsWorking;
   const hintFor = lead ? lead.command.args?.hint : own?.hint;
   const argHint =
     leadSpan && hintFor && (lead ?? word)!.args === "" && caretAtEnd && (!menuOpen || (menu?.kind === "args" && menu.query === ""))
@@ -1505,7 +1431,7 @@ export const Composer = memo(function Composer({
             type="button"
             onPointerDown={(e) => e.preventDefault()}
             onClick={openPlus}
-            aria-label={onCapture ? "Add images or chats" : "Add files, folders, images or plugins"}
+            aria-label="Add files, folders, images or plugins"
             aria-haspopup="listbox"
             aria-expanded={menuOpen && menu?.kind === "at"}
             className={cn(
@@ -1516,7 +1442,7 @@ export const Composer = memo(function Composer({
           >
             <Icon icon={Add01Icon} className={cn("size-4 transition-transform duration-150 ease-snap", menuOpen && menu?.kind === "at" && "rotate-45")} />
           </button>
-          {onCapture ? (captureSettings ?? null) : chatSettings || (engine && access) ? (
+          {chatSettings || (engine && access) ? (
             <ChatSettings open={picker === "settings" || picker === "access"} onOpenChange={(o) => setPicker(o ? "settings" : null)} onClosed={() => ref.current?.focus()}>
               {chatSettings}
               {engine && access ? (
@@ -1573,8 +1499,8 @@ export const Composer = memo(function Composer({
             : menu.kind === "args"
               ? { label: menu.command === "model" ? "Models" : "Permissions", keys: menuKeys, column: true }
               : {
-                  search: onCapture ? "Images or a chat" : "Files, plugins, chats and more",
-                  ...(menu.query ? {} : { empty: onCapture ? "No chats to reference yet." : "Nothing to add here." }),
+                  search: "Files, plugins, chats and more",
+                  ...(menu.query ? {} : { empty: "Nothing to add here." }),
                 })}
         />
       ) : null}
@@ -1689,12 +1615,10 @@ export const Composer = memo(function Composer({
               suggestion !== null
                 ? ""
                 : dropHere
-                ? attachLabel
-                  ? `${attachLabel}: ${dropHere.title}`
-                  : `Reference ${dropHere.title}`
+                ? `Reference ${dropHere.title}`
                 : goalMode
                   ? "Describe the goal to keep pursuing…"
-                  : (placeholder ?? (running ? (canSteer ? `Steer, or ${formatChord("alt+enter")} to queue a follow-up…` : "Queue a follow-up…") : grill && grills ? "What should it grill you on?" : onCapture ? "Ask for a change, or @ to add…" : "Ask for a change, / for commands, @ to add…"))
+                  : (placeholder ?? (running ? (canSteer ? `Steer, or ${formatChord("alt+enter")} to queue a follow-up…` : "Queue a follow-up…") : grill && grills ? "What should it grill you on?" : "Ask for a change, / for commands, @ to add…"))
             }
             className={cn(
               "relative block max-h-60 w-full resize-none bg-transparent [field-sizing:content] placeholder:text-[hsl(var(--subtle-foreground))] focus:outline-none",
@@ -1720,7 +1644,7 @@ export const Composer = memo(function Composer({
             </span>
           ) : null}
           <span className="ml-auto" />
-          {onCapture ? (captureAccessory ?? null) : agentPicker !== undefined ? agentPicker : <ModelPicker
+          {agentPicker !== undefined ? agentPicker : <ModelPicker
             engines={chatPickerEngines(offered)}
             value={engine && model ? { engine: chatPickerSection(engines, engine, pickedAccount ?? (engine.id === sessionEngine?.id ? accountId : undefined)), model: model.id } : null}
             onChange={(r) => {
@@ -1747,12 +1671,11 @@ export const Composer = memo(function Composer({
             onManageModels={() => navigate("/settings/models")}
             className="max-w-[280px]"
           />}
-          {onCapture ? (captureCall ?? null) : null}
           {stoppable && canSend ? <StopKey onStop={() => void onInterrupt()} /> : null}
           <SendKey
             mode={canSend ? "send" : stoppable ? "stop" : "idle"}
             label={sendWord}
-            ariaLabel={onCapture && !(leadSpan && lead) ? `Send to ${captureTo ?? "the Chief"}` : sendWord}
+            ariaLabel={sendWord}
             onSend={() => void send(running ? (canSteer ? "steer" : "queue") : "followup")}
             onStop={() => void onInterrupt()}
           />

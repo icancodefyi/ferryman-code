@@ -26,7 +26,7 @@ export function DragLayer() {
           <div className="absolute h-0.5 rounded-full bg-target" style={{ left: target.box.left + 8, top: (target.place === "before" ? target.box.top : target.box.top + target.box.height) - 1, width: target.box.width - 16 }} />
         )
       ) : null}
-      {target && target.kind !== "pin" && target.kind !== "composer" && target.kind !== "chief" && target.kind !== "arrange" ? (
+      {target && target.kind !== "pin" && target.kind !== "composer" && target.kind !== "arrange" ? (
         <div
           // A new region fades in where it lands instead of morphing: no layout animates during a drag.
           // Keyed by where it lands: a corner that lands as its edge keeps the edge's region (no fade between the two).
@@ -64,7 +64,6 @@ function labels(target: DropTarget | null, moving: boolean, tab: boolean): { pil
   if (target.kind === "pin") return { pill: "Pin", hint: null };
   if (target.kind === "arrange") return { pill: target.place === "into" ? "Add to group" : null, hint: null };
   if (target.kind === "composer") return { pill: target.label ?? "Reference", hint: null };
-  if (target.kind === "chief") return { pill: `Add to ${target.name}`, hint: null };
   if (target.kind === "panel") return { pill: target.label, hint: null };
   if (target.kind === "main") return tab ? { pill: "Split view", hint: "Open in split view" } : { pill: "Open", hint: "Open here" };
   if (target.kind === "strip") return { pill: "New tab", hint: null };

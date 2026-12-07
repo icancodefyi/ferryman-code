@@ -175,11 +175,10 @@ export function resumeStep<S extends string>(saved: string | null, steps: Readon
 export type FirstRunEnd = { readonly chat: string } | { readonly project: string } | null;
 
 /**
- * Where the app opens after a first run that ended at `end`: the chat; the project's Chief at `chief` (its page, from
- * chief.get project_id), else the Chief page, which finds one itself; New chat with no project, since a Chief needs one.
+ * Where the app opens after a first run that ended at `end`: the chat, else New chat.
  */
-export function firstRunPath(end: FirstRunEnd, chief?: string): string {
+export function firstRunPath(end: FirstRunEnd): string {
   if (end === null) return "/new";
   if ("chat" in end) return `/w/${end.chat}`;
-  return chief ?? "/chief";
+  return "/new";
 }

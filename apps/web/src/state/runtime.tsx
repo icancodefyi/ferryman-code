@@ -42,6 +42,7 @@ import { unseenSessions } from "./unseen.ts";
 import { THIS_COMPUTER, thisComputer } from "../lib/platform.ts";
 import { firstSkewed, type SkewedRuntime } from "./skew.ts";
 import { filterApproved, useApprovedEngines } from "./approved-engines.ts";
+import { engineShown } from "../launch/features.ts";
 
 declare global {
   interface Window {
@@ -599,7 +600,7 @@ export function RuntimeProvider({ children }: { children: ReactNode }) {
       };
       setRaw(withPushes(new Map(list.workspaces.map((w) => [w.id, same(w)])), pushed));
     }
-    if (seenNow.engines !== lastPayload.current.engines) setEngines(eng.engines);
+    if (seenNow.engines !== lastPayload.current.engines) setEngines(eng.engines.filter((e) => engineShown(e.id)));
     // A save in flight shows its patch; an answer that may predate one (out when this poll was sent, or made while it
     // was out) waits for the next poll.
     if (seenNow.settings !== lastPayload.current.settings) {

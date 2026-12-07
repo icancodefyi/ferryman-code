@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { AGENT_LINGER_MS, agentRows, archivedProjects, chatPlace, chatStage, chatStatus, chatStatuses, filterFolders, filterProjectsLabel, storedFilterProjects, toggleFilterProject, firstStatus, folderRowsShown, folderShowMore, foldersForSidebar, type FolderCutoff, liveAndDone, openInPanes, passesFilter, pickableProjects, recentAgents, rowAge, handOverPlan, renameGroup, moveKeys, topicView, topicRowLife, carryMarks, shareMarks, type AgentRow, type ChatLife, type NativeSubagentView, type WorkspaceView } from "./model.ts";
+import { AGENT_LINGER_MS, agentRows, archivedProjects, chatPlace, chatStage, chatStatus, chatStatuses, filterFolders, filterProjectsLabel, storedFilterProjects, toggleFilterProject, firstStatus, folderRowsShown, folderShowMore, foldersForSidebar, type FolderCutoff, liveAndDone, openInPanes, passesFilter, pickableProjects, recentAgents, rowAge, moveKeys, topicView, topicRowLife, carryMarks, shareMarks, type AgentRow, type ChatLife, type NativeSubagentView, type WorkspaceView } from "./model.ts";
 
 const ws = (id: string, over: Partial<WorkspaceView> = {}): WorkspaceView => ({
   id,
@@ -446,47 +446,6 @@ test("a chat dropped on a loose one starts a group in that chat's place", () => 
   const order = ["c:a", "c:b", "c:c"];
   const placed = moveKeys(order, order, ["g:New"], "c:b", "before");
   expect(moveKeys(placed, order, ["c:c"], "c:b", "after")).toEqual(["c:a", "g:New", "c:b", "c:c"]);
-});
-
-test("handing a group to a Chief: a chat on another board and one outside its projects stay, the rest go", () => {
-  const folders = foldersForSidebar(projects, [
-    ws("free", { topic: "Ferryman" }),
-    ws("other", { topic: "Ferryman" }),
-    ws("away", { topic: "Ferryman", projectId: "p-site" }),
-    ws("mine", { topic: "Ferryman" }),
-  ]);
-  const group = topicItems(folders, [])[0]!;
-  if (group.kind !== "group") throw new Error("no group");
-  const plan = handOverPlan(group.rows, { id: "ugg", project_ids: ["p-app"] }, new Map([["other", "chief"], ["mine", "ugg"]]));
-  expect(plan.handed.map((r) => r.workspace.id)).toEqual(["free"]);
-  expect(plan.kept.map((k) => [k.row.workspace.id, k.why, k.chiefId])).toEqual([
-    ["other", "board", "chief"],
-    ["away", "projects", undefined],
-  ]);
-  // A Chief in every project (none listed) takes the one from another project too.
-  expect(handOverPlan(group.rows, { id: "ugg", project_ids: [] }, new Map()).handed).toHaveLength(4);
-});
-
-test("a rename never takes another Chief's group: its name is refused; the group's own Chief moves with it", () => {
-  const chief = { id: "chief", name: "Chief" };
-  const repro = { id: "repro", name: "Reprochief" };
-  const managers = new Map([
-    ["Group A", chief],
-    ["Group B", repro],
-    ["Also Chief's", chief],
-  ]);
-  const managerOf = (topic: string) => managers.get(topic);
-  // A, Chief's, renamed to B, Reprochief's: refused, and Reprochief keeps B.
-  expect(renameGroup("Group A", "Group B", managerOf)).toEqual({ taken: repro });
-  // An unmanaged group renamed into B is refused too: B is Reprochief's to grow.
-  expect(renameGroup("Loose", "Group B", managerOf)).toEqual({ taken: repro });
-  // To a new name: Chief takes it, then gives A up.
-  expect(renameGroup("Group A", "Group C", managerOf)).toEqual({ take: chief, release: chief });
-  // Into another group Chief manages: nothing to take, A given up.
-  expect(renameGroup("Group A", "Also Chief's", managerOf)).toEqual({ take: undefined, release: chief });
-  // No Chief on either side, or the same name: no Chief changes.
-  expect(renameGroup("Loose", "Other", managerOf)).toEqual({ take: undefined, release: undefined });
-  expect(renameGroup("Group A", "Group A", managerOf)).toEqual({ take: undefined, release: undefined });
 });
 
 test("a group dropped on one of its own chats stays where it was", () => {
