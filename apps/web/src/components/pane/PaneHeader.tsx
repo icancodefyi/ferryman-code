@@ -36,6 +36,8 @@ export interface PaneHeaderProps {
   readonly workspaceId: string;
   /** Ferryman: the decisions control (Decisions.tsx), passed in so the header itself needs no runtime. */
   readonly decisions?: ReactNode;
+  /** Ferryman: "Update from <agent>" (UpdateFromSource.tsx), for a chat that continues an agent's own session. */
+  readonly update?: ReactNode;
   readonly title: string;
   /** Who runs this chat: its model's vendor mark (VendorMark), before the title. */
   readonly mark?: ReactNode;
@@ -239,6 +241,7 @@ export function PaneHeader(p: PaneHeaderProps) {
       <InUseButton workspaceId={p.workspaceId} />
       {/* Ferryman: what this chat has settled, carried to any agent it switches to (the frame passes it in). */}
       {p.decisions}
+      {p.update}
       {/* One switch for the side panel; its views are its tabs (and More, and the panel's +). */}
       <PanelToggle workspaceId={p.workspaceId} />
 

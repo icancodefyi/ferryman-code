@@ -64,6 +64,7 @@ import { dropHandOff, handedOff } from "../../state/started-chat.ts";
 import { settleShown } from "@ferryman/ui/motion";
 import { useSyncSource } from "../../state/sync-source.ts";
 import { DecisionsButton } from "./Decisions.tsx";
+import { UpdateFromSource } from "./UpdateFromSource.tsx";
 
 const STATUS: Record<Workspace["status"], { label: string; dot: string }> = {
   starting: { label: "Starting", dot: "bg-chart-1" },
@@ -556,6 +557,7 @@ export const SessionPane = memo(function SessionPane({ pane, workspace, client, 
           {embedded ? embeddedHeader : <PaneHeader
             workspaceId={workspace.id}
             decisions={<DecisionsButton workspaceId={workspace.id} />}
+            update={workspace.engine !== "ferryman" && engine ? <UpdateFromSource workspaceId={workspace.id} label={engine.label} /> : undefined}
             title={workspace.title}
             // The account's tag ("CS") is the composer's to show; the mark still names it to a screen reader.
             mark={workspace.engine === "ferryman" ? <VendorMark engine={workspace.engine} model={turnModel ?? ""} /> : <RunnerMark runner={runner} size={18} tag="none" />}
