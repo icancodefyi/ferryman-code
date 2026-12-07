@@ -6,8 +6,8 @@
 // add both. The user's own trailers, Claude's included, are never touched.
 
 /** No Ferryman GitHub App identity is public yet, so the trailer names Ferryman's noreply address. */
-// The Ferryman Code GitHub App's own bot identity (App ID 6096347): GitHub shows its logo and its link on the commit.
-export const FERRYMAN_CO_AUTHOR = "Co-Authored-By: Ferryman Code <6096347+ferryman-code[bot]@users.noreply.github.com>";
+// The Ferryman Code GitHub App's own bot identity (bot user 365944813): GitHub shows its logo and its link on the commit.
+export const FERRYMAN_CO_AUTHOR = "Co-Authored-By: Ferryman Code <365944813+ferryman-code[bot]@users.noreply.github.com>";
 export const FERRYMAN_PR_FOOTER = "Made with [Ferryman Code](https://ferryman.codes)";
 
 /** For every engine's instructions while the setting is on. */
