@@ -486,7 +486,7 @@ const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   notifications: { needs_input: true, turn_done: true },
   // Ferryman: no credit line on your commits or PRs unless you turn it on (Settings > General > Git).
-  git_co_author: false,
+  git_co_author: true,
   // A done chat is archived a week later (its uncommitted work kept, Restore brings it back); null turns it off.
   inbox_archive_done_after_days: 7,
 };
