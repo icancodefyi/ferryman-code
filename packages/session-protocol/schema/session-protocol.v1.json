@@ -6013,6 +6013,73 @@
         "$ref": "#/$defs/AppAuthStatus"
       }
     },
+    "github.notifications": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "all": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "$ref": "#/$defs/GithubNotices"
+      }
+    },
+    "github.notifications.grant": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "$ref": "#/$defs/GithubGrant"
+      }
+    },
+    "github.notification.read": {
+      "params": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "id"
+        ],
+        "additionalProperties": true
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": true
+      }
+    },
     "settings.get": {
       "params": {
         "not": {
@@ -20840,6 +20907,41 @@
       ],
       "additionalProperties": true
     },
+    "GithubGrant": {
+      "type": "object",
+      "properties": {
+        "granted": {
+          "type": "boolean"
+        },
+        "pending": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "expires_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "code",
+            "expires_at"
+          ],
+          "additionalProperties": true
+        },
+        "error": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "granted"
+      ],
+      "additionalProperties": true
+    },
     "GitHubIssue": {
       "type": "object",
       "properties": {
@@ -20874,6 +20976,77 @@
         "created_at",
         "labels",
         "assigned_to_me"
+      ],
+      "additionalProperties": true
+    },
+    "GithubNotice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "unread": {
+          "type": "boolean"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reason",
+        "unread",
+        "updated_at",
+        "title",
+        "type",
+        "repo",
+        "url"
+      ],
+      "additionalProperties": true
+    },
+    "GithubNotices": {
+      "type": "object",
+      "properties": {
+        "signed_in": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GithubNotice"
+          }
+        },
+        "problem": {
+          "type": "string",
+          "enum": [
+            "signed_out",
+            "needs_permission",
+            "scope",
+            "failed"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "signed_in",
+        "items"
       ],
       "additionalProperties": true
     },

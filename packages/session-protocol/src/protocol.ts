@@ -4177,6 +4177,30 @@ export type TurnFact = typeof TurnFact.Type;
 export const LoginProvider = Schema.Literals(["github", "google"]).annotate({ identifier: "LoginProvider" });
 export type LoginProvider = typeof LoginProvider.Type;
 
+export const GithubNotice = S({
+  id: Schema.String,
+  reason: Schema.String,
+  unread: Schema.Boolean,
+  updated_at: Schema.String,
+  title: Schema.String,
+  type: Schema.String,
+  repo: Schema.String,
+  url: Schema.String,
+}).annotate({ identifier: "GithubNotice" });
+
+export const GithubNotices = S({
+  signed_in: Schema.Boolean,
+  items: Schema.Array(GithubNotice),
+  problem: optionalKey(Schema.Literals(["signed_out", "needs_permission", "scope", "failed"])),
+  message: optionalKey(Schema.String),
+}).annotate({ identifier: "GithubNotices" });
+
+export const GithubGrant = S({
+  granted: Schema.Boolean,
+  pending: optionalKey(S({ url: Schema.String, code: Schema.String, expires_at: Schema.String })),
+  error: optionalKey(Schema.String),
+}).annotate({ identifier: "GithubGrant" });
+
 export const AppAuthStatus = S({
   configured: Schema.Boolean,
   required: Schema.Boolean,
@@ -5218,6 +5242,18 @@ export const Methods = {
   "auth.cancel": m({ ...req }, AppAuthStatus),
   /** Signs out of Ferryman Code, here and on the sign-in server. */
   "auth.sign_out": m({ ...req }, AppAuthStatus),
+  /**
+   * The person's GitHub notifications (github.com/notifications), newest first; `all` includes read ones. Needs a GitHub
+   * sign-in: `problem` says why there are none (signed_out, scope: sign in with GitHub again, failed: try later).
+   */
+  "github.notifications": m({ ...req, all: optionalKey(Schema.Boolean) }, GithubNotices),
+  /**
+   * Asks for the notifications permission on GitHub, the first time (its device code comes back as `pending`), and says
+   * whether it is granted yet. Call it again to see whether the person has entered the code.
+   */
+  "github.notifications.grant": m({ ...req }, GithubGrant),
+  /** Marks one of those notifications read on GitHub. */
+  "github.notification.read": m({ ...req, id: Schema.String }, S({ ok: Schema.Boolean })),
   "settings.get": m({}, Settings),
   "settings.set": m({ ...req, settings: SettingsPatch }, Settings),
   /** The app's keyboard shortcuts (Settings > Keyboard), every command with its key: defaults and the user's own. */

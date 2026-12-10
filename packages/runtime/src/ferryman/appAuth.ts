@@ -35,6 +35,8 @@ export interface StoredSession {
   /** GitHub's refresh token and when the access token runs out (ISO), when GitHub gave them (expiring user tokens). */
   readonly refresh?: string;
   readonly expiresAt?: string;
+  /** GitHub only: the token for reading the person's notifications, granted later (a second sign-in for that one permission). */
+  readonly notifications?: { readonly credential: string };
 }
 
 export interface GoogleClient {
@@ -263,6 +265,23 @@ export class AppAuth {
     return this.status();
   }
 
+  /**
+   * Asks the person for the notifications permission on GitHub (a device sign-in for that one permission), once they are
+   * signed in with GitHub. Answers the code to enter there while it waits; once it is granted, nothing more is asked.
+   */
+  async beginNotifications(): Promise<AppAuthStatus> {
+    if (this.session?.provider !== "github") throw new AuthRefused("not_configured", "Sign in with GitHub first.");
+    if (this.session.notifications !== undefined || this.pending !== undefined) return this.status();
+    this.error = undefined;
+    await this.beginGithub(this.config.github!.client_id, AppAuth.GITHUB_NOTIFICATIONS_SCOPE, "notifications");
+    return this.status();
+  }
+
+  /** Whether the person has granted the notifications permission (and so the token to read them is held). */
+  notificationsToken(): string | undefined {
+    return this.session?.provider === "github" ? this.session.notifications?.credential : undefined;
+  }
+
   /** Gives up a sign-in that is waiting. */
   cancel(): void {
     const pending = this.pending;
@@ -446,8 +465,13 @@ export class AppAuth {
 
   // ---------------------------------------------------------------------------------------------------------- GitHub
 
-  private async beginGithub(clientId: string): Promise<void> {
-    const response = await this.post(this.urls.githubDeviceCode, { client_id: clientId, scope: "read:user user:email" });
+  /** The permissions a GitHub sign-in asks for: who the person is. Notifications are asked for later, on their own. */
+  private static readonly GITHUB_LOGIN_SCOPE = "read:user user:email";
+  /** The one permission the Notifications page needs, asked for when the person opens it. */
+  private static readonly GITHUB_NOTIFICATIONS_SCOPE = "notifications";
+
+  private async beginGithub(clientId: string, scope: string = AppAuth.GITHUB_LOGIN_SCOPE, grant: "login" | "notifications" = "login"): Promise<void> {
+    const response = await this.post(this.urls.githubDeviceCode, { client_id: clientId, scope });
     const body = (await response.json().catch(() => undefined)) as { device_code?: unknown; user_code?: unknown; verification_uri?: unknown; interval?: unknown } | undefined;
     const deviceCode = text(body?.device_code, 500);
     const userCode = text(body?.user_code, 40);
@@ -471,6 +495,15 @@ export class AppAuth {
         const answer = await this.post(this.urls.githubToken, { client_id: clientId, device_code: deviceCode, grant_type: "urn:ietf:params:oauth:grant-type:device_code" });
         const token = (await answer.json().catch(() => undefined)) as { access_token?: unknown; error?: unknown; refresh_token?: unknown; expires_in?: unknown } | undefined;
         const access = text(token?.access_token, 500);
+        if (access !== undefined && grant === "notifications") {
+          // Kept beside the sign-in it was asked from, never in place of it.
+          const current = this.session;
+          if (current?.provider === "github") {
+            this.error = undefined;
+            await this.keep({ ...current, notifications: { credential: access } });
+          }
+          return finish();
+        }
         if (access !== undefined) {
           const user = await this.githubUser(access);
           if (user === undefined) throw new Error("user");

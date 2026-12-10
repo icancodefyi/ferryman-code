@@ -21,6 +21,8 @@ import { BrandMark } from "@ferryman/ui/icons/brand";
 import { NavButton, NavIcon } from "@ferryman/ui/icons/NavButton";
 import { COMPUTER_KIND_ICON, type PixelIconName } from "@ferryman/ui/icons/names";
 import type { MergedView } from "../state/sync/chats-view.ts";
+import { useGithubUnreadCount } from "../state/github-unread.ts";
+import { useUnreadCount } from "../state/notification-feed.ts";
 import { StateMark } from "@ferryman/ui/icons/PixelIcon";
 import { cn } from "@ferryman/ui/lib/cn";
 import { Icon, Add01Icon, BellDotIcon, ArrowUpRight01Icon, AlarmClockIcon, AlarmClockOffIcon, Archive02Icon, ArchiveRestoreIcon, ArrowRight01Icon, ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Copy01Icon, Delete02Icon, Folder01Icon, FolderOpenIcon, GitBranchIcon, DashboardSquare01Icon, UserGroupIcon, GitForkIcon, GitPullRequestIcon, LinkSquare02Icon, ListFilterIcon, Moon02Icon, MoreHorizontalIcon, Notification01Icon, PencilEdit02Icon, PinIcon, PinOffIcon, Search01Icon, SquareTerminalIcon, Tick02Icon, Undo02Icon } from "@ferryman/ui/icons/huge";
@@ -637,6 +639,7 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
       </div>
       <SidebarTop focus={focus} onFocus={setFocus}>
         <nav data-tour="places" className="px-3 pb-2">
+          <NotificationsRow />
           <ReviewRow />
           <NavRow to="/plugins" icon="spaces" label="Plugins" />
           {SHOWN.automations ? <NavRow to="/automations" icon="automations" label="Automations" /> : null}
@@ -777,6 +780,11 @@ function SidebarPanel({ width, flyout = false }: { width?: number; flyout?: bool
   );
 }
 
+
+/** Notifications: what changed in the chats and on GitHub (the Notifications page); the count is how many are unread in both. */
+function NotificationsRow() {
+  return <NavRow to="/notifications" icon="inbox" label="Notifications" count={useUnreadCount() + useGithubUnreadCount()} />;
+}
 
 /** Review: pull requests across the projects; the amber count is how many ask for your review. */
 function ReviewRow() {

@@ -285,6 +285,70 @@ describe("GitHub: the device flow", () => {
   });
 });
 
+describe("GitHub: the notifications permission, asked for later", () => {
+  const urls = () => ({ githubDeviceCode: `${fake.url}/device/code`, githubToken: `${fake.url}/gh/token`, githubApi: fake.url });
+  const deviceScopes = () => fake.calls.filter((c) => c.path === "/device/code").map((c) => new URLSearchParams(c.body).get("scope"));
+  const signedIn = async () => {
+    fake = await fakeProviders();
+    fake.githubTokenGood = true;
+    fake.githubPolls.push({ access_token: "gho_login" });
+    const { storage, box } = memoryStorage();
+    auth = new AppAuth({ config: GITHUB, storage, githubPollMs: 20, urls: urls() });
+    await auth.begin("github");
+    await new Promise((r) => setTimeout(r, 300));
+    expect(auth.status().signed_in).toBe(true);
+    return box;
+  };
+
+  it("the sign-in asks for who the person is, and not for notifications", async () => {
+    await signedIn();
+    expect(deviceScopes()).toEqual(["read:user user:email"]);
+    expect(auth!.notificationsToken()).toBeUndefined();
+  });
+
+  it("asks for notifications on their own, shows the code, and keeps the token beside the sign-in", async () => {
+    const box = await signedIn();
+    fake.githubPolls.push({ error: "authorization_pending" }, { access_token: "gho_notifications" });
+    const waiting = await auth!.beginNotifications();
+    expect(waiting.pending).toMatchObject({ provider: "github", code: "WDJB-MJHT" });
+    expect(deviceScopes()).toEqual(["read:user user:email", "notifications"]);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(auth!.notificationsToken()).toBe("gho_notifications");
+    // The sign-in itself is untouched, and the token is held, never shown in the status.
+    expect(box.session).toMatchObject({ provider: "github", credential: "gho_login", notifications: { credential: "gho_notifications" } });
+    expect(JSON.stringify(auth!.status())).not.toContain("gho_");
+  });
+
+  it("asking again while it waits, or once it is granted, starts no second sign-in", async () => {
+    await signedIn();
+    fake.githubPolls.push({ error: "authorization_pending" }, { error: "authorization_pending" }, { access_token: "gho_notifications" });
+    await auth!.beginNotifications();
+    await auth!.beginNotifications();
+    expect(deviceScopes()).toEqual(["read:user user:email", "notifications"]);
+    await new Promise((r) => setTimeout(r, 500));
+    await auth!.beginNotifications();
+    expect(deviceScopes()).toEqual(["read:user user:email", "notifications"]);
+  });
+
+  it("needs a GitHub sign-in first", async () => {
+    fake = await fakeProviders();
+    const { storage } = memoryStorage();
+    auth = new AppAuth({ config: GITHUB, storage, githubPollMs: 20, urls: urls() });
+    await expect(auth.beginNotifications()).rejects.toMatchObject({ message: "Sign in with GitHub first." });
+  });
+
+  it("signing out clears the notifications token too", async () => {
+    const box = await signedIn();
+    fake.githubPolls.push({ access_token: "gho_notifications" });
+    await auth!.beginNotifications();
+    await new Promise((r) => setTimeout(r, 300));
+    expect(auth!.notificationsToken()).toBe("gho_notifications");
+    await auth!.signOut();
+    expect(auth!.notificationsToken()).toBeUndefined();
+    expect(box.session).toBeUndefined();
+  });
+});
+
 describe("the GitHub token the sign-in hands out", () => {
   beforeEach(async () => {
     fake = await fakeProviders();

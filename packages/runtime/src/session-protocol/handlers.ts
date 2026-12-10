@@ -126,6 +126,7 @@ import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCod
 import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
 import { loadAcpSession } from "../ferryman/acpSessions.ts";
 import { AppAuth, AuthRefused, readAuthConfig, type StoredSession } from "../ferryman/appAuth.ts";
+import { listGithubNotifications, markGithubNotificationRead } from "../ferryman/githubNotifications.ts";
 import { githubAppToken } from "../ferryman/githubAppSession.ts";
 import { listClineSessions } from "../ferryman/clineSessions.ts";
 import { newMessages } from "../ferryman/chatIngest.ts";
@@ -15059,6 +15060,63 @@ export const makeHandlers = Effect.gen(function* () {
       ),
     "auth.cancel": (_p, ctx) => ownersLogins(ctx, Effect.sync(() => (appAuth.cancel(), appAuth.status()))),
     "auth.sign_out": (_p, ctx) => ownersLogins(ctx, Effect.promise(() => appAuth.signOut())),
+    "github.notifications": (p, ctx) =>
+      ownersLogins(
+        ctx,
+        Effect.promise(async () => {
+          const signedIn = await appAuth.githubAccessToken();
+          if (signedIn === null) {
+            return { signed_in: false, items: [], problem: "signed_out" as const, message: "Sign in with GitHub to see your notifications." };
+          }
+          // The sign-in has no notifications permission until the person grants it on the Notifications page.
+          const token = appAuth.notificationsToken();
+          if (token === undefined) {
+            return { signed_in: true, items: [], problem: "needs_permission" as const, message: "Allow Ferryman Code to read your GitHub notifications." };
+          }
+          const result = await listGithubNotifications({ token, all: p.all === true });
+          if (!result.ok) {
+            // The log says what GitHub answered and which scopes the token has, never the token itself.
+            await Effect.runPromise(
+              Effect.logWarning("github.notifications: GitHub did not list them", {
+                problem: result.problem,
+                status: result.status,
+                scopes: result.scopes,
+              }),
+            );
+            return { signed_in: true, items: [], problem: result.problem, message: result.message };
+          }
+          return { signed_in: true, items: [...result.items] };
+        }),
+      ),
+    "github.notification.read": (p, ctx) =>
+      ownersLogins(
+        ctx,
+        Effect.promise(async () => {
+          const token = appAuth.notificationsToken();
+          return { ok: token !== undefined && (await markGithubNotificationRead({ token, id: p.id })) };
+        }),
+      ),
+    "github.notifications.grant": (_p, ctx) =>
+      ownersLogins(
+        ctx,
+        Effect.promise(async () => {
+          // Starts the notifications sign-in once (a code to enter on GitHub), and answers whether it is granted yet.
+          let error: string | undefined;
+          try {
+            await appAuth.beginNotifications();
+          } catch (cause) {
+            error = cause instanceof Error ? cause.message : String(cause);
+          }
+          const status = appAuth.status();
+          const granted = appAuth.notificationsToken() !== undefined;
+          const waiting = !granted && status.pending?.provider === "github" && status.pending.code !== undefined ? status.pending : undefined;
+          return {
+            granted,
+            ...(waiting ? { pending: { url: waiting.url, code: waiting.code!, expires_at: waiting.expires_at } } : {}),
+            ...(error !== undefined ? { error } : status.error !== undefined && !granted ? { error: status.error } : {}),
+          };
+        }),
+      ),
     "engine.scan": (_p, ctx) => ownersLogins(ctx, accounts.scan),
     "agent.add": (p, ctx) => ownersLogins(ctx, accounts.agentAdd(p)),
     "agent.remove": (p, ctx) => ownersLogins(ctx, accounts.agentRemove(p)),

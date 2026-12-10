@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { useChatList, useRuntimeClient, useRuntimeSelector, useSyncHub } from "./runtime.tsx";
 import { noticeable } from "./sync/chats-view.ts";
+import { recordNotices } from "./notification-feed.ts";
 
 export interface WorkspaceNotice {
   readonly title: string;
@@ -112,11 +113,10 @@ export function postNotices(
   shown: Map<string, Notification>,
   open: (path: string) => void,
 ): void {
-  post(
-    noticesBetween(before, after, settings).map(({ workspace: w, notice }) => ({ ...notice, tag: `workspace:${w.id}`, path: `/w/${w.id}`, ...(w.status === "needs_input" ? {} : { yields: true as const }) })),
-    shown,
-    open,
-  );
+  const notices = noticesBetween(before, after, settings).map(({ workspace: w, notice }) => ({ ...notice, tag: `workspace:${w.id}`, path: `/w/${w.id}`, ...(w.status === "needs_input" ? {} : { yields: true as const }) }));
+  // The Notifications page keeps every notice, also while the app is in front; the pop-ups below only show when away.
+  recordNotices(notices);
+  post(notices, shown, open);
 }
 
 /**

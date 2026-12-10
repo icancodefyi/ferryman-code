@@ -97,6 +97,7 @@ const router = createHashRouter([
           { path: "automations/agents/:projectId?/:name?", element: SHOWN.automations ? undefined : <Navigate to="/new" replace />, lazy: () => import("./routes/Automations.tsx").then((m) => ({ Component: m.AgentsRoute })) },
           { path: "review", lazy: () => import("./routes/Review.tsx").then((m) => ({ Component: m.ReviewRoute })) },
           { path: "review/:projectId/:number", lazy: () => import("./routes/Review.tsx").then((m) => ({ Component: m.PrRoute })) },
+          { path: "notifications", lazy: () => import("./routes/Notifications.tsx").then((m) => ({ Component: m.NotificationsRoute })) },
           // Customize and Spaces became Plugins.
           { path: "customize/:tab?", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.OldTabRedirect })) },
           { path: "spaces/:tab?", lazy: () => import("./routes/Plugins.tsx").then((m) => ({ Component: m.OldTabRedirect })) },
