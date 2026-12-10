@@ -161,8 +161,9 @@ export function historicalMessage(
       ].join("\n");
       break;
     case "error":
-      text = item.failure.message;
-      break;
+      // A failed turn is not something an agent said. Its message (a provider's refusal, a limit) would otherwise travel
+      // to the next agent as the previous agent's reply, and come back at every switch.
+      return null;
     case "run_interrupt_result":
       text = item.message;
       break;
