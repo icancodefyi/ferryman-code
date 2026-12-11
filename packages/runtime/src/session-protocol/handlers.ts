@@ -77,7 +77,6 @@ import type {
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { gatewayOf, readFerrymanKeys, setCreditsModels } from "@ferryman/provider-ferryman/catalog";
 import { resolveFerrymanModel } from "@ferryman/provider-ferryman/catalog";
-import { ferrymanSideText, ferrymanRunCarries, readFerrymanRun, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
 import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
 import * as HostProcess from "@ferryman/shared/HostProcess";
 import { findGitBash } from "@ferryman/shared/posixShell";
@@ -6018,9 +6017,10 @@ export const makeHandlers = Effect.gen(function* () {
       const nativeThreadId = provider?.nativeThreadRef?.nativeId;
       if (!nativeThreadId) return null;
       const head = provider.nativeConversationHeadRef?.nativeId ?? null;
-      const journal = head !== null && Option.isSome(host) ? yield* Effect.promise(() => readFerrymanRun(host.value.paths.stateDir, head)) : [];
-      // A run that has not journaled its start yet checkpoints nothing: an earlier copy's engine stands.
-      if (head !== null && !ferrymanRunCarries(journal)) return null;
+      // The hidden engine's run journal is gone with the engine: a chat whose conversation head is set has no engine
+      // journal to carry, so it checkpoints nothing here (as a run that had not journaled its start did).
+      const journal: ReadonlyArray<string> = [];
+      if (head !== null) return null;
       const { instanceId: _instance, ...selection } = projection.thread.modelSelection;
       return { native_thread_id: nativeThreadId, head_run_id: head, journal, model: JSON.stringify(selection), runtime_mode: projection.thread.runtimeMode, interaction_mode: projection.thread.interactionMode };
     });
@@ -9751,11 +9751,6 @@ export const makeHandlers = Effect.gen(function* () {
         if (cloud && ownCopy === undefined && (yield* applyCheckpoints(disk.repoPath, bundle)) > 0) clock.lap("checkpoints");
         const engine = bundle.engine;
         const engineId = bundle.record.workspace.engine;
-        if (engineId === "ferryman" && engine?.head_run_id && Option.isSome(host)) {
-          const stateDir = host.value.paths.stateDir;
-          const head = engine.head_run_id;
-          yield* Effect.promise(() => writeFerrymanRun(stateDir, head, engine.journal));
-        }
         // Back on This Mac, a Claude Agent or Codex chat whose own session is as it left it carries on in its own engine
         // thread here (K15, ownSession).
         const own =
@@ -15436,16 +15431,8 @@ export const makeHandlers = Effect.gen(function* () {
         const transcript = transcriptText(yield* store.readEvents(record.session.id, 0, record.session.head));
         if (transcript === "") return yield* fail("invalid_state", "the session has nothing to record yet");
         const writer: { readonly write: (input: { transcript: string; name?: string; note?: string }) => Effect.Effect<{ readonly text: string; readonly usage?: Extract<SessionEvent, { type: "usage" }>["payload"] | undefined }, Error> } | undefined =
-          skillWriter ??
-          (Option.isSome(host)
-            ? {
-                write: (input: { transcript: string; name?: string; note?: string }) =>
-                  ferrymanSideText({ instanceId: ProviderInstanceId.make("ferryman"), instructions: SKILL_INSTRUCTIONS, prompt: skillPrompt(input), cwd: record.internal.worktreePath ?? config.stateDir }).pipe(
-                    Effect.provideService(ProviderHost.ProviderHost, host.value),
-                  ),
-              }
-            : undefined);
-        if (!writer) return yield* fail("engine_unavailable", "Record a skill needs the Ferryman engine with an API key");
+          skillWriter;
+        if (!writer) return yield* fail("engine_unavailable", "Recording a skill needs a model connected in Settings.");
         const written = yield* writer
           .write({ transcript, ...(p.name ? { name: p.name } : {}), ...(p.note ? { note: p.note } : {}) })
           .pipe(Effect.mapError((error) => new ProtocolError({ reason: "engine_unavailable", message: error.message })));

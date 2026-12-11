@@ -7,7 +7,6 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const url = vi.hoisted(() => vi.fn<() => string | undefined>());
 const codexUrl = vi.hoisted(() => vi.fn<() => string | undefined>());
 const proxyHome = vi.hoisted(() => ({ dir: undefined as string | undefined }));
-vi.mock("@ferryman/provider-ferryman/server", () => ({ FERRYMAN_GATEWAY_URL: "http://127.0.0.1:8787" }));
 vi.mock("./proxyLauncher.ts", () => ({ APP_CLAUDE_AGENT: "ferryman-code-claude", appProxyUrl: url, codexProxyUrl: codexUrl, appProxyHome: () => proxyHome.dir }));
 
 import { claudeRoutable, claudeRoutableIn, claudeRouterEnv, claudeSettingsFilesEnv, proxySession, routerOffered, routingConfigured } from "./ferrymanRouter.ts";

@@ -1,7 +1,5 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ResourceCleanupService.ts @ ab3a3cd1.
 import { ThreadId } from "@ferryman/protocol";
-import { FERRYMAN_PROVIDER } from "@ferryman/provider-ferryman/catalog";
-import { forgetFerrymanThreads } from "@ferryman/provider-ferryman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -66,30 +64,6 @@ export class ResourceCleanupService extends Context.Reference<{
  * and while a live fork has yet to read its conversation from it. Live threads keep their native threads and the
  * native turns their conversations continue from (a fork's source run until its first turn, an adopted chat's head).
  */
-const nativeStateToForget = (references: ProjectionStore.ProjectionNativeThreadReferences) => {
-  const pendingForkSources = new Set(references.pendingForkSources);
-  const live = references.providerThreads.filter(
-    (providerThread) =>
-      !providerThread.deleted ||
-      (providerThread.threadId !== null && pendingForkSources.has(providerThread.threadId)),
-  );
-  const keep = new Set(
-    live.flatMap((providerThread) =>
-      [providerThread.nativeThreadId, providerThread.headNativeId].filter(
-        (id): id is string => id !== null,
-      ),
-    ),
-  );
-  const forget = new Set(
-    references.providerThreads.flatMap((providerThread) =>
-      providerThread.nativeThreadId === null || keep.has(providerThread.nativeThreadId)
-        ? []
-        : [providerThread.nativeThreadId],
-    ),
-  );
-  return { forget, keep };
-};
-
 export const layer = Layer.effect(
   ResourceCleanupService,
   Effect.gen(function* () {
@@ -182,19 +156,8 @@ export const layer = Layer.effect(
             { discard: true, concurrency: 4 },
           );
         }),
-      cleanupEngineState: () =>
-        Option.isNone(projections)
-          ? Effect.void
-          : projections.value.getNativeThreadReferences(FERRYMAN_PROVIDER).pipe(
-              Effect.flatMap((references) =>
-                Effect.tryPromise(() =>
-                  forgetFerrymanThreads(config.stateDir, nativeStateToForget(references)),
-                ),
-              ),
-              Effect.mapError(
-                (cause) => new ResourceCleanupError({ operation: "engine-state", cause }),
-              ),
-            ),
+      // The hidden engine's own thread files are no longer written, so there is nothing of it to forget.
+      cleanupEngineState: () => Effect.void,
     };
   }),
 );

@@ -3,7 +3,6 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ferrymanRunCarries, readFerrymanRun, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
 import type { SessionEvent } from "@ferryman/session-protocol";
 import { expect, test } from "vitest";
 
@@ -153,50 +152,6 @@ test("segments carry only what the conversation adds, and merge back to the head
   // Every work-in-progress bundle, in segment order (each builds on the one before).
   expect(merged.wip_bundles).toEqual(["b0", "b2"]);
   expect("wip_bundle" in merged).toBe(false);
-});
-
-test("a harness checkpoint travels as one line: a later copy sends only the messages it adds, and both unpack to the line the journal wrote", async () => {
-  // As readFerrymanRun gives a harness run's head: one line, its conversation the checkpoint file with its digest.
-  const checkpoint = (runId: string, messages: Array<unknown>) =>
-    JSON.stringify({
-      type: "harness_checkpoint",
-      conversation: { format: "ferryman-harness/1", runId, model: "anthropic/claude-haiku-4-5", loadout: "app-claude", messages, messagesSha256: createHash("sha256").update(JSON.stringify(messages)).digest("hex") },
-    });
-  const u1 = msg("user", "<env>\ncwd: /w\n</env>\n\nask one");
-  const a1 = { role: "assistant", content: [{ type: "toolCall", id: "c1", name: "read", arguments: { path: "a.txt" } }] };
-  const r1 = { role: "toolResult", toolCallId: "c1", toolName: "read", content: [{ type: "text", text: "hello" }], isError: false };
-  const u2 = msg("user", "ask two");
-  const a2 = msg("assistant", "heard two");
-  const first = [checkpoint("cvm-1-aaaa", [u1, a1, r1])];
-  const second = [checkpoint("cvm-1-bbbb", [u1, a1, r1, u2, a2])];
-  const one = packJournal(first, []);
-  const two = packJournal(second, one.known);
-  const packed = (journal: ReadonlyArray<string>) => (JSON.parse(journal[0]!) as { conversation: { messages_from: number; messages_tail: Array<unknown>; messages?: unknown; messagesSha256: string } }).conversation;
-  // The first copy sends the whole conversation; the second only what it adds, with the digest of the whole.
-  expect([packed(one.journal).messages_from, packed(one.journal).messages_tail.length, packed(one.journal).messages]).toEqual([0, 3, undefined]);
-  expect([packed(two.journal).messages_from, packed(two.journal).messages_tail]).toEqual([3, [u2, a2]]);
-  expect(packed(two.journal).messagesSha256).toBe((JSON.parse(second[0]!) as { conversation: { messagesSha256: string } }).conversation.messagesSha256);
-  expect(two.journal[0]!.length).toBeLessThan(second[0]!.length);
-
-  const engine = (journal: ReadonlyArray<string>, head: string) => ({ native_thread_id: "cvm-1", head_run_id: head, journal, model: "{}", runtime_mode: "full-access", interaction_mode: "default" });
-  const merged = mergeBundles([
-    segment(0, [1], { engine: engine(one.journal, "cvm-1-aaaa") }),
-    segment(1, [2], { engine: engine(two.journal, "cvm-1-bbbb") }),
-  ]);
-  expect(merged.engine?.head_run_id).toBe("cvm-1-bbbb");
-  expect(merged.engine?.journal.map((line) => JSON.parse(line))).toEqual(second.map((line) => JSON.parse(line)));
-  expect(unpackJournal(one.journal, []).journal.map((line) => JSON.parse(line))).toEqual(first.map((line) => JSON.parse(line)));
-  expect(journalKnown(merged.engine!.journal)).toEqual(two.known);
-
-  // Where it lands, the line writes the checkpoint whole (its digest checked again) and reads back as the same run.
-  const stateDir = mkdtempSync(join(tmpdir(), "moves-harness-"));
-  try {
-    expect(ferrymanRunCarries(merged.engine!.journal)).toBe(true);
-    await writeFerrymanRun(stateDir, "cvm-1-bbbb", merged.engine!.journal);
-    expect((await readFerrymanRun(stateDir, "cvm-1-bbbb")).map((line) => JSON.parse(line))).toEqual(second.map((line) => JSON.parse(line)));
-  } finally {
-    rmSync(stateDir, { recursive: true, force: true });
-  }
 });
 
 test("a conversation rewritten from the start (compaction) goes whole; a copy missing its start is refused", () => {

@@ -66,11 +66,6 @@ if (
   } else if (command === "acp-mcp-bridge" || command === "acp-mcp-call") {
     const { runAcpMcpCliFastPath } = await import("./mcp/AcpMcpStdioBridge.ts");
     await runAcpMcpCliFastPath(command, process.argv.slice(3));
-  } else if (command === "agent" && process.argv[3] === "exec") {
-    // `agent exec`: one agent headless (platform C5, the Agent SDK's local host). Only the engine and the agent
-    // loader load, never the server's graph, so its first event comes fast; stdout may be its event channel.
-    const { runAgentExecCommand } = await import("./cli/agentExec.ts");
-    await runAgentExecCommand(process.argv.slice(4));
   } else if (command === "automation" || command === "agent" || command === "apply" || command === "check" || command === "explain") {
     // `automation check|explain|list|new|run|apply`, `agent run`, and `apply`, `check`, `explain` at the top: the automation package and a Session Protocol
     // client, without the server's module graph, so a check answers in well under a second (cli/automation.ts).
