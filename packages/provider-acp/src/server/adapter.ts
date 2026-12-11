@@ -1314,11 +1314,17 @@ function selectAutoApprovedPermissionOption(
  * A turn the agent ended normally without sending anything. Some agents (Cline, with an expired login) report their
  * own failure only in their own log and answer the prompt with an empty success, so the page would show a blank turn.
  */
-const acpEmptyTurnNotice = {
-  title: "The agent finished without a reply",
-  description:
-    "If it should have answered, check that it is still signed in: sign in again with the agent's own command line, then send the message again.",
-} as const;
+function acpEmptyTurnNotice(model: string | undefined): { readonly title: string; readonly description: string } {
+  return {
+    title: "The agent finished without a reply",
+    // An agent can list a model its login cannot actually use (Cline lists every ':free' model, and answers each with an
+    // empty success), so a blank turn names the model first and the sign-in second.
+    description:
+      model === undefined
+        ? "If it should have answered, check that it is still signed in: sign in again with the agent's own command line, then send the message again."
+        : `The agent took the message but ${model} returned nothing. A model an agent lists is not always one your account can use: try another model. If one that worked before has stopped answering, sign in again with the agent's own command line.`,
+  };
+}
 
 /**
  * What the person is told when the agent ends its work early. ACP asks that a
@@ -8535,7 +8541,7 @@ export const makeAcpAdapterV2 = Effect.fn("makeAcpAdapterV2")(function* (
                     const notice =
                       status === "completed" && !context.interrupted
                         ? (acpStopReasonNotice(result.stopReason) ??
-                          (result.stopReason === "end_turn" && !context.producedOutput ? acpEmptyTurnNotice : undefined))
+                          (result.stopReason === "end_turn" && !context.producedOutput ? acpEmptyTurnNotice(context.input.modelSelection.model) : undefined))
                         : undefined;
                     if (notice !== undefined) yield* emitNotice(context, notice);
                     if (flavor.deferFinalizeForBackgroundWork === true && !context.interrupted) {

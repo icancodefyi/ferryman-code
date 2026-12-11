@@ -972,7 +972,7 @@ describe("AcpAdapterV2", () => {
           failure: null,
           notices: silent
             ? [
-                "The agent finished without a reply\n\nIf it should have answered, check that it is still signed in: sign in again with the agent's own command line, then send the message again.",
+                `The agent finished without a reply\n\nThe agent took the message but ${modelSelection.model} returned nothing. A model an agent lists is not always one your account can use: try another model. If one that worked before has stopped answering, sign in again with the agent's own command line.`,
               ]
             : [...stopReasonNotices[stopReason]],
         },
