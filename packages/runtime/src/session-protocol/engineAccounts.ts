@@ -75,6 +75,10 @@ const FERRYMAN_HEALTH = "engine.ferryman.health";
  * slot, the first one too, is never handed out again.
  */
 const FERRYMAN_SLOTS = "engine.ferryman.slots";
+/** A key account's id prefix: `caveman:openai`. Kept as stored (installs already hold these ids). */
+const KEY_ACCOUNT = "caveman:";
+/** The provider a key account's id names, from either prefix (`caveman:` is stored; `ferryman:` is its older name). */
+const accountProvider = (accountId: string) => accountId.replace(/^(?:caveman|ferryman):/, "");
 /** A key slot's number: 1 for a provider's first (`openai`), n for `openai~n`. */
 const slotNumber = (slot: string) => (slot.includes(KEY_SLOT) ? Number(slot.slice(slot.lastIndexOf(KEY_SLOT) + 1)) || 1 : 1);
 /** kv: this installation's id, which Sign in with compact sends OpenAI to tell one agent host from another. Not a secret. */
@@ -316,7 +320,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
       .map(
         // Every key is in use at once: each pays for its own provider's models.
         ([provider, credential]): EngineAccount => ({
-          id: `caveman:${provider}`,
+          id: `${KEY_ACCOUNT}${provider}`,
           label: ferrymanLabel(provider, credential),
           kind: credential.oauth !== undefined ? "login" : "api_key",
           active: true,
@@ -1727,7 +1731,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
             const id = yield* connectionOfAccount(p.engine, p.account_id);
             yield* inCloud(() => mac.remove(id));
           } else if (p.engine === "ferryman") {
-            const provider = p.account_id.replace(/^ferryman:/, "") as FerrymanKeyProvider;
+            const provider = accountProvider(p.account_id) as FerrymanKeyProvider;
             if (!(yield* ferrymanKeys)[provider]) return yield* fail("not_found", `no Ferryman engine account ${p.account_id}`);
             // Its slot is retired (keys added before slots were counted included): the next key gets a new one.
             const issued = yield* kvJson<Record<string, number>>(FERRYMAN_SLOTS, {});
@@ -1795,7 +1799,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
     test: (p: Params<"engine.account.test">) =>
       Effect.gen(function* () {
         if (p.engine !== "ferryman") return yield* fail("invalid_params", "Only the Ferryman engine's keys are tested here.");
-        const provider = p.account_id.replace(/^ferryman:/, "");
+        const provider = accountProvider(p.account_id);
         const credential = (yield* ferrymanKeys)[provider];
         if (credential === undefined) return yield* fail("not_found", `no Ferryman engine account ${p.account_id}`);
         const test = yield* testFerrymanCredential(provider, credential, yield* ferrymanSignIns);

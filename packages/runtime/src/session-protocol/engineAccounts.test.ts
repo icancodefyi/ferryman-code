@@ -112,6 +112,73 @@ describe("Ferryman engine keys over the Session Protocol", () => {
       },
     );
 
+
+  test("a key added in Settings is a Ferryman engine account; removing it frees its slot, and local endpoints and providers behave", async () => {
+    expect(await reason(client.call("engine.account.add", { request_id: "a0", engine: "ferryman", key: OPENAI_KEY }))).toBe("invalid_params");
+
+    const added = await call(client.call("engine.account.add", { request_id: "a1", engine: "ferryman", provider: "openai", key: OPENAI_KEY }));
+    expect(added.accounts).toEqual([
+      { id: "caveman:openai", label: "OpenAI API key ...k3y4", kind: "api_key", active: true, tag: "OA", provider: "openai", health: { state: "ok", checked_at: expect.any(String) } },
+    ]);
+    expect(added.test).toEqual({ ok: true, model: "stub" });
+    // A retry with the same request_id answers from the receipt, which never holds the key: its hash leaves
+    // the key out, so even a different key is the same request (not request_id_conflict) and is never stored.
+    expect(await call(client.call("engine.account.add", { request_id: "a1", engine: "ferryman", provider: "openai", key: OPENAI_KEY }))).toEqual(added);
+    expect(await call(client.call("engine.account.add", { request_id: "a1", engine: "ferryman", provider: "openai", key: OPENAI_KEY_RETRY }))).toEqual(added);
+    expect(await reason(client.call("engine.account.add", { request_id: "a1b", engine: "ferryman", provider: "openai", key: "   " }))).toBe("invalid_params");
+
+
+    expect(await reason(client.call("engine.account.activate", { request_id: "a2", engine: "ferryman", account_id: "caveman:openai" }))).toBe("invalid_params");
+    const claude = await call(client.call("engine.account.add", { request_id: "a3", engine: "claude-agent" }));
+    expect(claude.sign_in?.command).toBe("claude");
+    expect(await reason(client.call("engine.account.add", { request_id: "a4", engine: "claude-agent", key: "sk-ant-no" }))).toBe("invalid_params");
+    expect(await reason(client.call("engine.account.remove", { request_id: "a5", engine: "claude-agent", account_id: "claudeAgent:default" }))).toBe("invalid_params");
+
+    const removed = await call(client.call("engine.account.remove", { request_id: "a6", engine: "ferryman", account_id: "caveman:openai" }));
+    expect(removed.accounts).toEqual([]);
+    expect(await reason(client.call("engine.account.remove", { request_id: "a7", engine: "ferryman", account_id: "caveman:openai" }))).toBe("not_found");
+    // A short key's label shows none of it.
+    const short = await call(client.call("engine.account.add", { request_id: "a8", engine: "ferryman", provider: "google", key: "g00g" }));
+    expect(short.accounts).toMatchObject([{ id: "caveman:google", label: "Gemini API key", kind: "api_key", active: true }]);
+    await call(client.call("engine.account.remove", { request_id: "a9", engine: "ferryman", account_id: "caveman:google" }));
+    // A key the provider refuses on its test call is never kept; providers the app never offers are refused outright.
+    expect(await reason(client.call("engine.account.add", { request_id: "a10", engine: "ferryman", provider: "deepseek", key: "sk-refused-0000000000000000" }))).toBe("invalid_params");
+    expect(await reason(client.call("engine.account.add", { request_id: "a11", engine: "ferryman", provider: "github-copilot", key: "gho_0000000000000000000" }))).toBe("invalid_params");
+    expect(await reason(client.call("engine.account.add", { request_id: "a12", engine: "ferryman", provider: "ferryman", key: "credits-0000000000000000" }))).toBe("invalid_params");
+    // A local endpoint: no key, an address and model ids; a plain-http address off this network is refused.
+    const local = await call(
+      client.call("engine.account.add", { request_id: "a13", engine: "ferryman", provider: "ollama", endpoint: { name: "Ollama", base_url: "http://localhost:11434/v1", models: ["qwen3-coder"] } }),
+    );
+    expect(local.accounts).toMatchObject([{ id: "caveman:ollama", label: "Ollama at localhost:11434", provider: "ollama" }]);
+    expect(
+      await reason(client.call("engine.account.add", { request_id: "a14", engine: "ferryman", provider: "custom-far", endpoint: { name: "Far", base_url: "http://example.com/v1", models: ["m"] } })),
+    ).toBe("invalid_params");
+    const retested = await call(client.call("engine.account.test", { request_id: "a15", engine: "ferryman", account_id: "caveman:ollama" }));
+    expect(retested.test).toEqual({ ok: true, model: "stub" });
+    await call(client.call("engine.account.remove", { request_id: "a16", engine: "ferryman", account_id: "caveman:ollama" }));
+    const providers = await call(client.call("engine.providers", { engine: "ferryman" }));
+    expect(providers.providers.slice(0, 4).map((p) => p.id)).toEqual(["github-copilot", "anthropic", "openai", "xai"]);
+    expect(providers.providers.some((p) => p.id === "openai-codex")).toBe(false);
+ // Subscriptions: compact and SuperGrok beside their provider's key; Copilot only by signing in; never claude.ai.
+    const byId = new Map(providers.providers.map((p) => [p.id, p]));
+    expect(byId.get("openai")).toMatchObject({ section: "keys", sign_in: true, sign_in_label: "Sign in with ChatGPT", sign_in_plan: "ChatGPT" });
+    expect(byId.get("xai")).toMatchObject({ sign_in_plan: "SuperGrok" });
+    expect(byId.get("github-copilot")).toMatchObject({ sign_in_only: true, sign_in_plan: "GitHub Copilot" });
+    expect(byId.get("anthropic")?.sign_in).toBeUndefined();
+    expect(byId.get("opencode-go")).toMatchObject({ section: "plans", plan: true });
+    expect(byId.get("ollama-cloud")).toMatchObject({ section: "gateways", base_url: "https://ollama.com/v1" });
+    expect(
+      await reason(client.call("engine.account.add", { request_id: "a17", engine: "ferryman", provider: "github-copilot", key: "gho_pasted_0123456789abcdef" })),
+    ).toBe("invalid_params");
+
+    // The grep: no result, error or event carried the key, and nothing on disk holds it.
+    frames.push(JSON.stringify(await client.call("engine.list", {})), JSON.stringify(await client.call("settings.get", {})));
+    for (const key of [OPENAI_KEY, OPENAI_KEY_RETRY]) {
+      expect(frames.filter((f) => f.includes(key))).toEqual([]);
+      expect(filesHolding(path.dirname(config.stateDir), key)).toEqual([]);
+    }
+  });
+
   test("two OpenAI keys and two Anthropic keys are four accounts with their own tags; removing one leaves the rest", async () => {
     const add = (request_id: string, provider: string, key: string) => call(client.call("engine.account.add", { request_id, engine: "ferryman", provider, key }));
     await add("m0", "openai", "sk-engine-accounts-first-openai-0000-f1rs");
