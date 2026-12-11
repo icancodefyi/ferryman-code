@@ -65,7 +65,7 @@ describe("web search keys over the Session Protocol", () => {
     expect(await client.call("web.keys.status", {})).toEqual({ providers: none, credits: false, firecrawl_local: false });
 
     const set = await client.call("web.keys.set", { request_id: "wk1", provider: "brave", key: KEY });
-    expect(set).toEqual({ providers: [{ id: "brave", configured: true, hint: "...abcd" }, none[1], none[2], none[3]], credits: false, firecrawl_local: false });
+    expect(set).toEqual({ providers: [{ id: "brave", configured: true, hint: "...abcd" }, none[1], none[2], none[3], none[4]], credits: false, firecrawl_local: false });
 
     expect(await reason(client.call("web.keys.set", { request_id: "wk2", provider: "perplexity", key: "pplx-refused-key-000000" }))).toEqual({
       reason: "key_refused",
