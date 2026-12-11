@@ -8,7 +8,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { FERRYMAN_GATEWAY_URL } from "@ferryman/provider-ferryman/server";
+import { FERRYMAN_GATEWAY_URL } from "@ferryman/provider-ferryman/catalog";
 import type { EngineDescriptor } from "@ferryman/session-protocol";
 
 import { APP_CLAUDE_AGENT, appProxyHome, appProxyUrl, codexProxyUrl } from "./proxyLauncher.ts";

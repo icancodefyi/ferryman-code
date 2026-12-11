@@ -16,7 +16,7 @@ import type { EngineAccount, EngineProvider, KeyHealth, Params, SessionEvent } f
 import { mergeProviderInstanceEnvironment } from "@ferryman/engine-core/server/instanceEnvironment";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { CREDITS_INFO, ferrymanModels, connectedSources, FEATURED_PROVIDERS, LOCAL_PRESETS, MORE_PROVIDERS, isAddableProvider, providerInfo, KEY_SLOT, slotProvider, providerOrder, FerrymanKeyTester, classifyProviderError, readFerrymanKeys, setFerrymanKey, startProviderSignIn, storedSignIns, type FerrymanCredential, type FerrymanKeyProvider, type FerrymanKeys, type FerrymanProviderInfo, type KeyTest } from "@ferryman/provider-ferryman/catalog";
-import { resolveFerrymanModel } from "@ferryman/provider-ferryman/server";
+import { resolveFerrymanModel } from "@ferryman/provider-ferryman/catalog";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

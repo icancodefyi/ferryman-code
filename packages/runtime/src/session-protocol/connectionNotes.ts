@@ -16,7 +16,7 @@
 // Never an amount or a price: spend stays out of a session.
 import { randomUUID } from "node:crypto";
 
-import { CREDITS_DEFAULT_MODEL } from "@ferryman/provider-ferryman/server";
+import { CREDITS_DEFAULT_MODEL } from "@ferryman/provider-ferryman/catalog";
 import type { SessionEvent } from "@ferryman/session-protocol";
 import * as Effect from "effect/Effect";
 import * as Schedule from "effect/Schedule";

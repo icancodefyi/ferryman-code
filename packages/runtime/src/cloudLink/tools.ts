@@ -13,7 +13,6 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { FerrymanToolsStream } from "@ferryman/provider-ferryman/server";
 import { AgentScope, type AgentScopeShape } from "@ferryman/shared/AgentScope";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -726,55 +725,3 @@ const runBuffered = (
     });
   });
 
-/**
- * The Ferryman engine's execution backend on a Cloud computer (the SDK's ExecutionBackend):
- * shell commands, file reads and file writes all run in the tools container as its uid, so the
- * engine's tools never touch the runtime's Cloud key. Paths are the tools container's (the same
- * /workspace); what tools may reach is the containment.
- */
-export const toolsExecutionBackend = (socket: string) => ({
-  id: "ferryman-cloud-tools",
-  exec: async (request: {
-    readonly command: string;
-    readonly args: ReadonlyArray<string>;
-    readonly cwd: string;
-    readonly env: Readonly<Record<string, string>>;
-    readonly timeoutMs: number;
-    readonly maxOutputBytes: number;
-    readonly signal?: AbortSignal;
-  }) => {
-    const run = await runBuffered(socket, request.cwd, [request.command, ...request.args], {
-      env: { ...request.env },
-      timeoutMs: request.timeoutMs,
-      maxBytes: request.maxOutputBytes,
-      ...(request.signal ? { signal: request.signal } : {}),
-    });
-    return { stdout: run.stdout.toString("utf8"), stderr: run.stderr, code: run.code, timedOut: run.timedOut, truncated: run.truncated, ...(run.startFailed ? { startFailed: true } : {}) };
-  },
-  readFile: async (file: string, options?: { maxBytes?: number }) => {
-    const read = options?.maxBytes === undefined ? 'exec cat -- "$1"' : `exec head -c ${Math.max(0, Math.floor(options.maxBytes))} -- "$1"`;
-    const run = await runBuffered(socket, "/", ["sh", "-c", `test -f "$1" || exit 66; ${read}`, "sh", file]);
-    if (run.code === 66) throw Object.assign(new Error(`ENOENT: no such file or directory, open '${file}'`), { code: "ENOENT" });
-    if (run.code !== 0) throw new Error(`could not read ${file} in the tools container: ${run.stderr.trim().slice(0, 300)}`);
-    return new Uint8Array(run.stdout);
-  },
-  writeFile: async (file: string, data: Uint8Array) => {
-    const run = await runBuffered(socket, "/", ["sh", "-c", 'mkdir -p -- "$(dirname -- "$1")" && cat > "$1"', "sh", file], { stdin: data });
-    if (run.code !== 0) throw new Error(`could not write ${file} in the tools container: ${run.stderr.trim().slice(0, 300)}`);
-  },
-});
-
-/**
- * The Ferryman harness's commands on a Cloud computer (provider-ferryman toolsEnv.ts): `argv` in tools as its uid, in
- * a process group of its own, its output as it is written. stop() ends the group, as an abort of a buffered call does.
- */
-export const toolsStream =
-  (socket: string): FerrymanToolsStream =>
-  (request, io) => {
-    const run = channelRun(socket, toolsRequest(socket, request.argv[0]!, request.argv.slice(1), request.cwd, { ...request.env }, {}), {
-      stdout: io.stdout,
-      stderr: io.stderr,
-      stdin: request.stdin ?? new Uint8Array(0),
-    });
-    return { done: run.done, stop: run.stop };
-  };

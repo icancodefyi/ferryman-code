@@ -1,6 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/ResourceCleanupService.ts @ ab3a3cd1.
 import { ThreadId } from "@ferryman/protocol";
-import { FERRYMAN_PROVIDER, forgetFerrymanThreads } from "@ferryman/provider-ferryman/server";
+import { FERRYMAN_PROVIDER } from "@ferryman/provider-ferryman/catalog";
+import { forgetFerrymanThreads } from "@ferryman/provider-ferryman/server";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -12,8 +12,7 @@ import * as NodeHttp from "node:http";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { defaultInstanceIdForDriver, EnvironmentHttpApi, type RepositoryIdentity } from "@ferryman/protocol";
-import { FERRYMAN_PROVIDER, FerrymanExecutionBackend, FerrymanRuntimeToolsRef, FerrymanToolsLauncher, FerrymanToolsStreamRef, makeFerrymanRewriter } from "@ferryman/provider-ferryman/server";
+import { EnvironmentHttpApi, type RepositoryIdentity } from "@ferryman/protocol";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -153,7 +152,6 @@ import * as CursorKeychain from "@ferryman/provider-cursor/server/CursorKeychain
 import * as CursorUsageAccounts from "@ferryman/provider-cursor/server/CursorUsageAccounts";
 import * as OpenCodeRuntime from "@ferryman/provider-opencode/server/OpenCodeRuntime";
 import * as OpenCodeServerLedger from "@ferryman/provider-opencode/server/OpenCodeServerLedger";
-import { ferrymanRuntimeTools } from "./mcp/ferrymanRuntimeTools.ts";
 import * as CodexUsageHistory from "./usage/CodexUsageHistory.ts";
 import * as RuntimeLayer from "./orchestration-v2/runtimeLayer.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
@@ -748,13 +746,6 @@ const layerMakeRoutes = Layer.mergeAll(
       Layer.provide(ProviderAdapterRegistry.layerFromProviderInstanceRegistry),
       // project.* commit to the orchestrator's own event sink (the same layer value, so one instance).
       Layer.provide(RuntimeLayer.layerEventSink),
-      // message.caveman_version on the cheapest model the user's Ferryman keys allow.
-      Layer.provide(
-        Layer.effect(
-          SessionProtocol.FerrymanRewriter,
-          makeFerrymanRewriter(defaultInstanceIdForDriver(FERRYMAN_PROVIDER)),
-        ),
-      ),
       // chat.search by meaning on this computer: the model downloads once into the state dir.
       Layer.provide(
         Layer.effect(
@@ -904,16 +895,6 @@ const layerMakeServer = Layer.unwrap(
       Layer.provide(VcsProcess.layer),
       // Every agent and terminal spawn reads this, so it sits below everything.
       Layer.provideMerge(toolsSocket === undefined ? AgentScopeLive.layer : CloudTools.agentScopeLayer(toolsSocket)),
-      // The Ferryman engine's own tools (shell, file reads and writes) go to the tools container too.
-      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanExecutionBackend, CloudTools.toolsExecutionBackend(toolsSocket))),
-      // The harness's commands stream from there, so a long one keeps running under a handle while the model reads it.
-      Layer.provideMerge(toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanToolsStreamRef, CloudTools.toolsStream(toolsSocket))),
-      // and the Space stdio MCP servers it starts itself, with exactly their configured environment.
-      Layer.provideMerge(
-        toolsSocket === undefined ? Layer.empty : Layer.succeed(FerrymanToolsLauncher, (c) => CloudTools.toolsCommand(toolsSocket, c.command, c.args, c.cwd, c.env, {})),
-      ),
-      // The runtime's waiting tools and grill mode, declared to the Ferryman engine.
-      Layer.provideMerge(Layer.succeed(FerrymanRuntimeToolsRef, ferrymanRuntimeTools)),
       Layer.provideMerge(layerPlatformServices),
     );
   }),
