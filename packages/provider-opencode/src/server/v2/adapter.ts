@@ -57,6 +57,7 @@ import * as Stream from "effect/Stream";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as OpenCode2Client from "./OpenCode2Client.ts";
 import * as OpenCode2Server from "./OpenCode2Server.ts";
+import { sessionIsUnreplayable } from "./unreplayable.ts";
 import * as OpenCodeRuntime from "../OpenCodeRuntime.ts";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
 import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSessions";
@@ -3646,6 +3647,26 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
             yield* readModelsOnce(threadInput.runtimePolicy.cwd);
           }
           const native = yield* client.session.get({ sessionID: Session.ID.make(sessionId) });
+          // A session whose latest turn failed because OpenCode cannot replay its stored history fails the same way on
+          // every later turn. Failing the resume here makes the runtime start a fresh OpenCode session and hand the
+          // chat's context over as text, instead of the person retrying into the same error (unreplayable.ts).
+          const recent = yield* OpenCode2Client.paginate(
+            { sessionID: Session.ID.make(sessionId), order: "desc" as const, limit: 10 },
+            client.message.list,
+          ).pipe(
+            Stream.take(10),
+            Stream.runCollect,
+            // Not being able to read the history must not stop a resume that would have worked.
+            Effect.orElseSucceed(() => [] as ReadonlyArray<{ readonly type: string }>),
+          );
+          if (sessionIsUnreplayable(Array.from(recent))) {
+            return yield* new ProviderAdapter.ProviderAdapterResumeThreadError({
+              driver,
+              providerSessionId: input.providerSessionId,
+              providerThreadId: threadInput.providerThread.id,
+              cause: "OpenCode cannot replay this session's stored history to its model, so a new session is started.",
+            });
+          }
           const providerThread: OrchestrationV2ProviderThread = {
             ...threadInput.providerThread,
             providerSessionId: input.providerSessionId,
