@@ -188,8 +188,13 @@ export function historicalMessage(
   };
 }
 
+/**
+ * One earlier message as text a model reads without confusing it: who said it ("Person" is the person, "Agent" is an
+ * agent), then the text. The ids and statuses that identify it stay in the record; a model reading them as the message's
+ * own words was how a reply came back as the person's words.
+ */
 function renderHistoricalMessage(message: OrchestrationV2HistoricalMessage): string {
-  return `[Historical ${message.role}; ${message.kind}; thread=${message.threadId}; run=${message.runId ?? "imported"}; item=${message.itemId}; provider-thread=${message.providerThreadId ?? "none"}; status=${message.status}${message.runStatus === undefined ? "" : `; run-status=${message.runStatus}`}]\n${message.text}`;
+  return `${message.role === "user" ? "Person" : "Agent"}: ${message.text}`;
 }
 
 export function historyResponseItems(
@@ -215,7 +220,8 @@ export function renderHistory(
   messages: ReadonlyArray<OrchestrationV2HistoricalMessage>,
   context: string,
 ): string {
-  return [context, ...messages.map(renderHistoricalMessage)].join("\n\n");
+  const heading = messages.length === 0 ? "" : "Earlier messages in this chat (oldest first; Person is the person, Agent is an AI agent):";
+  return [context, heading, ...messages.map(renderHistoricalMessage)].filter((part) => part !== "").join("\n");
 }
 
 // Count the larger delivery representation, including attribution, escaping and
