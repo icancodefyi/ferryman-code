@@ -1,6 +1,6 @@
 // Which hosts a Cloud's sign-in may send to: Ferryman's hosted Cloud keeps Ferryman's gateway; any other Cloud gets
 // only the gateway it named itself, never a Ferryman host and never a fallback to one.
-import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/server";
+import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/catalog";
 import { expect, test } from "vitest";
 
 import { cloudGateway, creditsFit, creditsGatewayFor, HOSTED_CLOUD, onFerrymanHost, serviceOrigin } from "./hosted.ts";

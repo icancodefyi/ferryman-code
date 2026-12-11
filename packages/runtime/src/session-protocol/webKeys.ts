@@ -7,7 +7,7 @@
 // before the check call, so it is sent nowhere, and searches there run on credits. One an earlier run kept can still be cleared.
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { readFerrymanKeys } from "@ferryman/provider-ferryman/server";
+import { readFerrymanKeys } from "@ferryman/provider-ferryman/catalog";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 

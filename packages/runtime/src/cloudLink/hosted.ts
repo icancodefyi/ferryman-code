@@ -4,7 +4,7 @@
 // install, a local stack) gets only the hosts it names itself: its device
 // grant's gateway for credits and Auto. Nothing falls back to a Ferryman host,
 // and a Ferryman host another Cloud names is not taken.
-import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/server";
+import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/catalog";
 
 import { cloudOrigin } from "./identity.ts";
 

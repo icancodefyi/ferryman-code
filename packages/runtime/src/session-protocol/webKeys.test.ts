@@ -7,7 +7,7 @@ import * as fs from "node:fs";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import * as TestProviderHost from "@ferryman/engine-testing/TestProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { setFerrymanKey } from "@ferryman/provider-ferryman/server";
+import { setFerrymanKey } from "@ferryman/provider-ferryman/catalog";
 import { connect } from "@ferryman/session-protocol";
 import { NodeServices } from "@effect/platform-node";
 import * as Effect from "effect/Effect";

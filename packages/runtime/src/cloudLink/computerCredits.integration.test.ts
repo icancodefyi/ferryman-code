@@ -13,7 +13,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { ferrymanModels, readFerrymanKeys } from "@ferryman/provider-ferryman/server";
+import { ferrymanModels, readFerrymanKeys } from "@ferryman/provider-ferryman/catalog";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

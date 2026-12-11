@@ -9,7 +9,7 @@
 // routing key (credits first, else a paid-plan router:write key); the Code sign-in
 // and the link token carry no router scope, and v4's own login is never read. When the child ends,
 // its outcome goes back once against the answer's outcome token, to the gateway that issued it.
-import { CREDITS_GATEWAY_URL, ferrymanModels, connectedModels, isCustomProvider, readFerrymanKeys, slotProvider, type FerrymanKeys } from "@ferryman/provider-ferryman/server";
+import { CREDITS_GATEWAY_URL, ferrymanModels, connectedModels, isCustomProvider, readFerrymanKeys, slotProvider, type FerrymanKeys } from "@ferryman/provider-ferryman/catalog";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import type { RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId, type ServerProvider, type ServerProviderModel, type ServerProviderUsageWindow } from "@ferryman/protocol";

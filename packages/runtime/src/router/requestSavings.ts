@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import * as NodeSqlite from "node:sqlite";
 
-import { listPriceUsd } from "@ferryman/provider-ferryman/server";
+import { listPriceUsd } from "@ferryman/provider-ferryman/catalog";
 
 export interface RequestSavings {
   readonly session: string;

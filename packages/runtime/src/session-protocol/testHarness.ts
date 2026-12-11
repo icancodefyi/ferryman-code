@@ -15,7 +15,7 @@ import * as McpProviderSessions from "@ferryman/engine-core/server/McpProviderSe
 import type { ProviderReplayGate } from "@ferryman/engine-testing/replayGate";
 import { readProviderReplayTranscript } from "@ferryman/engine-testing/replayTranscript";
 import * as Context from "effect/Context";
-import { FerrymanKeyTester } from "@ferryman/provider-ferryman/server";
+import { FerrymanKeyTester } from "@ferryman/provider-ferryman/catalog";
 import { FirecrawlLocalBinary } from "../web/firecrawlLocal.ts";
 import { WebKeyChecker } from "../web/WebKeys.ts";
 import { AppProxyLauncher } from "../router/proxyLauncher.ts";

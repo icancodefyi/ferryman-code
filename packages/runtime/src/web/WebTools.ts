@@ -11,7 +11,7 @@ import * as path from "node:path";
 
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
 import { ProviderInstanceId } from "@ferryman/protocol";
-import { CREDITS_GATEWAY_URL, gatewayOf, readFerrymanKeys } from "@ferryman/provider-ferryman/server";
+import { CREDITS_GATEWAY_URL, gatewayOf, readFerrymanKeys } from "@ferryman/provider-ferryman/catalog";
 import { createScrubber, type Scrubber } from "@ferryman/session-protocol";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

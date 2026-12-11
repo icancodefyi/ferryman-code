@@ -75,7 +75,8 @@ import type {
   WorkspaceCheckout,
 } from "@ferryman/session-protocol";
 import * as ProviderHost from "@ferryman/engine-core/server/ProviderHost";
-import { ferrymanSideText, ferrymanRunCarries, gatewayOf, readFerrymanKeys, resolveFerrymanModel, readFerrymanRun, setCreditsModels, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
+import { gatewayOf, readFerrymanKeys, setCreditsModels } from "@ferryman/provider-ferryman/catalog";
+import { ferrymanSideText, ferrymanRunCarries, resolveFerrymanModel, readFerrymanRun, writeFerrymanRun } from "@ferryman/provider-ferryman/server";
 import { normalizeGitRemoteUrl } from "@ferryman/shared/git";
 import * as HostProcess from "@ferryman/shared/HostProcess";
 import { findGitBash } from "@ferryman/shared/posixShell";

@@ -13,7 +13,7 @@
 // account's or another person's work on it, no project, credits off, the runtime revoked) or naming no gateway it may
 // use: the key dropped and nothing asked for 15 minutes. An answer that is no key: nothing asked for a minute.
 import type { CreditsCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
-import { CREDITS_GATEWAY_OVERRIDE } from "@ferryman/provider-ferryman/server";
+import { CREDITS_GATEWAY_OVERRIDE } from "@ferryman/provider-ferryman/catalog";
 import * as Effect from "effect/Effect";
 
 import { CloudValues } from "./computerSecrets.ts";

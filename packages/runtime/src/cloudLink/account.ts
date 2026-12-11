@@ -5,7 +5,7 @@
 // never in a client, a log or a trace. A 401 refreshes it once, one refresh at
 // a time, and saves the new pair; a refused refresh forgets it, so the app asks
 // the person to sign in again.
-import { parseCreditsModels } from "@ferryman/provider-ferryman/server";
+import { parseCreditsModels } from "@ferryman/provider-ferryman/catalog";
 import { usageWindows, wholePct } from "@ferryman/session-protocol";
 
 import { CALL_TIMEOUT_MS } from "./computers.ts";

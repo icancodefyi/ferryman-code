@@ -8,7 +8,7 @@
 // there and nothing else is brought in. The policy stays in Cloud either way: an ask names what is connected and gets
 // back one model and an effort.
 import type { CreditsCredentialSource, RoutingCredentialSource } from "@ferryman/engine-core/server/ProviderHost";
-import { gatewayOf } from "@ferryman/provider-ferryman/server";
+import { gatewayOf } from "@ferryman/provider-ferryman/catalog";
 import { accountCall, freshSession, type AccountStore } from "../cloudLink/account.ts";
 import { cloudGateway } from "../cloudLink/hosted.ts";
 import { appProxyTokens } from "./proxyLauncher.ts";

@@ -1,7 +1,7 @@
 // Session Protocol v1 projection: T3 orchestration events (entity snapshots)
 // become v1 session events (deltas with a per-session cursor). Pure: the
 // daemon in store.ts runs it inside the transaction that appends the result.
-import { CREDITS_LIMIT_CODE, listPriceUsd } from "@ferryman/provider-ferryman/server";
+import { CREDITS_LIMIT_CODE, listPriceUsd } from "@ferryman/provider-ferryman/catalog";
 import type {
   OrchestrationV2DomainEvent,
   OrchestrationV2Run,
