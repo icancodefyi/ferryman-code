@@ -17,6 +17,10 @@
       "types": "./src/server.ts",
       "import": "./src/server.ts"
     },
+    "./catalog": {
+      "types": "./src/catalog.ts",
+      "import": "./src/catalog.ts"
+    },
     "./levers": {
       "types": "./src/server/levers.ts",
       "import": "./src/server/levers.ts"
