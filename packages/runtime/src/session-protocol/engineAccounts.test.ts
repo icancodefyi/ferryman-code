@@ -1032,7 +1032,11 @@ describe("engine logins and keys belong to the runtime's owner", () => {
     await until(async () => (await local.call("cloud.status", {})).state === "connected", 15_000);
     const relay = cloud.state.relays[0]!;
     await local.call("engine.account.add", { request_id: "owner-openai", engine: "ferryman", provider: "openai", key: OPENAI_KEY });
-    const owners = async () => (await local.call("engine.list", {})).engines.find((e) => e.id === "ferryman")!.auth.accounts.map((a) => [a.id, a.tag, a.health?.checked_at]);
+    // engine.list leaves the Ferryman engine out on purpose (it runs on credits). Every account call returns the
+    // full account list, so the owner reads it through a tag to its current value, a write that changes nothing.
+    let reads = 0;
+    const owners = async () =>
+      (await local.call("engine.account.tag", { request_id: `owner-read-${reads++}`, engine: "ferryman", account_id: "caveman:openai", tag: "OA" })).accounts.map((a: { id: string; tag: string; health?: { checked_at?: string } }) => [a.id, a.tag, a.health?.checked_at]);
     const before = await owners();
 
     // The screen allowed a device of user-2, in the owner's org: its calls run as cloud:user-2.
