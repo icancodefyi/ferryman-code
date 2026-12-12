@@ -532,7 +532,7 @@ export const Composer = memo(function Composer({
   };
   const unavailable = "Not in this runtime";
   // The Chief's box offers images only: it passes them on to the chats it starts; files are a chat's.
-  const addItems: AddItem[] = [
+  const allAddItems: AddItem[] = [
     { id: "files", icon: Attachment01Icon, label: "Files", description: "Attach files from your computer" },
     ...(engine?.capabilities.images ? [{ id: "images", icon: Image01Icon, label: "Images", description: "Screenshots and pictures, or paste one" } as const] : []),
     { id: "goal", icon: Target02Icon, label: "Goal", description: "Set a goal to keep pursuing", ...(onGoal ? {} : { unavailable }) },
@@ -545,6 +545,8 @@ export const Composer = memo(function Composer({
     },
     { id: "skill", icon: NoteAddIcon, label: "Record a skill", description: "Save this session as a skill", ...(onRecordSkill ? {} : { unavailable }) },
   ];
+  // Only what works here is listed: an item this runtime cannot do (Goal, Record a skill, grill mode for an engine without it) is not shown.
+  const addItems = allAddItems.filter((item) => !item.unavailable);
   const pluginSection: AddSection = {
     title: "Plugins",
     items: (plugins ?? []).map((p): AddItem => {
