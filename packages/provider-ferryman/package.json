@@ -5,18 +5,6 @@
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
-    "./client": {
-      "types": "./src/client.ts",
-      "import": "./src/client.ts"
-    },
-    "./settings": {
-      "types": "./src/settings.ts",
-      "import": "./src/settings.ts"
-    },
-    "./server": {
-      "types": "./src/server.ts",
-      "import": "./src/server.ts"
-    },
     "./catalog": {
       "types": "./src/catalog.ts",
       "import": "./src/catalog.ts"
@@ -24,14 +12,6 @@
     "./levers": {
       "types": "./src/server/levers.ts",
       "import": "./src/server/levers.ts"
-    },
-    "./exec": {
-      "types": "./src/exec.ts",
-      "import": "./src/exec.ts"
-    },
-    "./testing": {
-      "types": "./src/testing.ts",
-      "import": "./src/testing.ts"
     }
   },
   "scripts": {
@@ -39,8 +19,6 @@
     "test": "vitest run --config ../../vitest.config.ts --dir ."
   },
   "dependencies": {
-    "@caveman-ai/agent": "^1.0.0",
-    "@caveman-ai/harness": "^1.0.0",
     "@ferryman/engine-core": "workspace:*",
     "@ferryman/protocol": "workspace:*",
     "@ferryman/shared": "workspace:*",
