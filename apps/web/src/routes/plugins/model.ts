@@ -217,8 +217,16 @@ export interface Section {
 /** A category with fewer plugins than this gets no section of its own: a heading over one or two rows reads as clutter. */
 const SECTION_MIN = 4;
 
+/**
+ * Plugins the launch build does not list: Ferryman Cloud's own card. The marketplace still sends it; its code stays
+ * (the Cloud flag in launch/features.ts is off), so this only keeps the card out of the lists.
+ */
+export const hiddenPlugin = (p: Pick<PluginSummary, "name" | "interface">): boolean =>
+  displayName(p).trim().toLowerCase() === "ferryman cloud" || p.name.trim().toLowerCase() === "ferryman-cloud";
+
 /** The marketplace's picks for Recommended: the featured ids in their order, up to `n`; an id it does not list is skipped. */
-export function recommended(plugins: ReadonlyArray<PluginSummary>, featured: ReadonlyArray<string>, n: number): ReadonlyArray<PluginSummary> {
+export function recommended(allPlugins: ReadonlyArray<PluginSummary>, featured: ReadonlyArray<string>, n: number): ReadonlyArray<PluginSummary> {
+  const plugins = allPlugins.filter((p) => !hiddenPlugin(p));
   return featured
     .map((id) => plugins.find((p) => p.id === id))
     .filter((p): p is PluginSummary => p !== undefined)
@@ -231,7 +239,8 @@ export function recommended(plugins: ReadonlyArray<PluginSummary>, featured: Rea
  * catalog's own order. When More is all there is, it is "All plugins". The picks above (Recommended) are listed here
  * too, under their category: this is the whole marketplace.
  */
-export function browseSections(plugins: ReadonlyArray<PluginSummary>, categories: ReadonlyArray<string>): ReadonlyArray<Section> {
+export function browseSections(allPlugins: ReadonlyArray<PluginSummary>, categories: ReadonlyArray<string>): ReadonlyArray<Section> {
+  const plugins = allPlugins.filter((p) => !hiddenPlugin(p));
   // Claude Code's marketplaces write categories in lower case ("security"): one section per category in any case,
   // headed with a capital.
   const key = (c: string) => c.toLowerCase();
