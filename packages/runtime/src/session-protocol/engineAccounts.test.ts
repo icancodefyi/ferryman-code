@@ -1036,7 +1036,7 @@ describe("engine logins and keys belong to the runtime's owner", () => {
     // full account list, so the owner reads it through a tag to its current value, a write that changes nothing.
     let reads = 0;
     const owners = async () =>
-      (await local.call("engine.account.tag", { request_id: `owner-read-${reads++}`, engine: "ferryman", account_id: "caveman:openai", tag: "OA" })).accounts.map((a: { id: string; tag: string; health?: { checked_at?: string } }) => [a.id, a.tag, a.health?.checked_at]);
+      (await local.call("engine.account.tag", { request_id: `owner-read-${reads++}`, engine: "ferryman", account_id: "caveman:openai", tag: "OA" })).accounts.map((a: { id: string; tag?: string; health?: { checked_at?: string } }) => [a.id, a.tag, a.health?.checked_at]);
     const before = await owners();
 
     // The screen allowed a device of user-2, in the owner's org: its calls run as cloud:user-2.

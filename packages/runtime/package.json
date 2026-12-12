@@ -78,7 +78,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@caveman-ai/harness": "^1.0.0",
     "@ferryman/engine-testing": "workspace:*",
     "@ferryman/model-check": "workspace:*",
     "@ferryman/source-control-testing": "workspace:*",

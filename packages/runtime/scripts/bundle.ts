@@ -67,9 +67,6 @@ export const RUNTIME_EXTERNAL_PREFIXES = [
   "utf-8-validate",
   // undici stays external: outboundHttp.ts loads it from disk with createRequire, which the bundler never sees.
   "undici",
-  // The Ferryman engine resolves ./tool-worker.js, ./sandbox-probe-worker.js
-  // and ../package.json beside its own files.
-  "@caveman-ai/agent",
 ] as const;
 
 export const isExternalRuntimeDependency = (id: string): boolean =>
@@ -309,12 +306,6 @@ const findInlinedExternals = (source: string): Array<string> => {
  * web_fetch's HTML and PDF parsers (bundled), which only its page reader process runs (src/web/pageText.ts).
  */
 const LOADED_ON_FIRST_USE: ReadonlyArray<string> = [
-  // The Ferryman harness (bundled, one file with its own Pi packages): imported at a coding thread's first session.
-  "@caveman-ai/harness",
-  "@caveman-ai/agent",
-  "@caveman-ai/agent/code",
-  "@caveman-ai/agent/mcp",
-  "@caveman-ai/agent/plugins",
   "defuddle",
   "linkedom",
   "turndown",
