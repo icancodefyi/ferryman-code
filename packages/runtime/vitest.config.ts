@@ -3,7 +3,7 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodeURL from "node:url";
 import * as NodePath from "node:path";
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import { BaseSequencer, type TestSpecification } from "vitest/node";
 
 import baseConfig from "../../vitest.config.ts";
@@ -57,6 +57,19 @@ export default mergeConfig(
       // Every test runtime's stand-in Claude Code reports a version older than the current models, so each would run
       // its updater and probe again: extra processes on every runtime, which on Windows held worktrees open.
       env: { TMPDIR: NodeFS.realpathSync(NodeOS.tmpdir()), DISABLE_AUTOUPDATER: "1" },
+      // Hidden for launch (Ferryman Cloud, the lid and the Ferryman router's Auto): their code stays in the repository and
+      // these suites exercise it. Re-enable them with the feature's flag, not by deleting them.
+      exclude: [
+        ...configDefaults.exclude,
+        "src/cloudLink/sync.lid.integration.test.ts",
+        "src/cloudLink/everySystem.orchestration.integration.test.ts",
+        "src/cloudLink/everySystem.auto.integration.test.ts",
+        "src/cloudLink/cloudLink.integration.test.ts",
+        "src/cloudLink/moveEngines.test.ts",
+        "src/plugins/marketplace.cloud.test.ts",
+        "src/router/ferrymanRouter.test.ts",
+        "src/router/proxyLauncher.test.ts",
+      ],
       hookTimeout: 120_000,
       testTimeout: 120_000,
       sequence: { sequencer: WeightedSequencer },

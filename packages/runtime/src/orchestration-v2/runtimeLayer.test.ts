@@ -215,7 +215,7 @@ const watchedPullRequestDetail = (input: {
   projectId: input.projectId,
   projectTitle: "Watch wake",
   workspaceRoot: "/workspace/watch",
-  repository: "upstream",
+  repository: "acme/example-app",
   number: input.number,
   title: "Watched pull request",
   body: "",
@@ -1856,7 +1856,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive", (it) => {
           branch: null,
           worktreePath: process.cwd(),
         });
-        const key = { host: "github.com", repository: "upstream", number: 8 };
+        const key = { host: "github.com", repository: "acme/example-app", number: 8 };
         yield* orchestrator.dispatch({
           type: "thread.pull-request.watch",
           commandId: CommandId.make(`${threadId}:watch`),
@@ -3052,7 +3052,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const threadId = ThreadId.make("runtime-layer-linked-pull-request-thread");
       const linkedPullRequest = {
         projectId: ProjectId.make("runtime-layer-linked-pull-request-project"),
-        repository: "upstream",
+        repository: "acme/example-app",
         number: 8160,
         url: "upstream",
       } as const;
@@ -3149,9 +3149,9 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         },
         branchPullRequest: {
           projectId,
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 1,
-          url: "upstream",
+          url: "https://github.com/acme/example-app/pull/1",
         },
       });
       for (const [index, number] of [2, 2, 1, 3].entries()) {
@@ -3175,7 +3175,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         commandId: CommandId.make("branch-pr-unlink"),
         threadId,
         host: "github.com",
-        repository: "upstream",
+        repository: "acme/example-app",
         number: 1,
       });
       yield* orchestrator.dispatch({
@@ -3183,7 +3183,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         commandId: CommandId.make("branch-pr-link-after-unlink"),
         threadId,
         host: "github.com",
-        repository: "upstream",
+        repository: "acme/example-app",
         number: 4,
         url: "upstream",
         source: "manual",
@@ -3230,7 +3230,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       const linked = yield* orchestrator.getThreadShell(threadId);
       assert.deepEqual(
         linked?.pullRequests?.map(({ host, repository, number }) => ({ host, repository, number })),
-        [1, 2].map((number) => ({ host: "github.com", repository: "upstream", number })),
+        [1, 2].map((number) => ({ host: "github.com", repository: "acme/example-app", number })),
       );
       yield* orchestrator.dispatch({
         type: "thread.pull-request.unlink",
@@ -3306,7 +3306,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 7 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 7 };
       const url = "upstream";
       const watchOf = Effect.map(
         orchestrator.getThreadShell(threadId),
@@ -3401,7 +3401,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream" };
+      const key = { host: "github.com", repository: "acme/example-app" };
       for (const number of [7, 8]) {
         yield* orchestrator.dispatch({
           type: "thread.pull-request.watch",
@@ -3515,7 +3515,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         type: "thread.pull-request.watch" as const,
         threadId,
         host: "github.com",
-        repository: "upstream",
+        repository: "acme/example-app",
         number: 7,
         watching: true,
         link: { url: "upstream", source: "agent" as const },
@@ -3587,7 +3587,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
               commandId: CommandId.make(`watch:${threadId}`),
               threadId,
               host: "github.com",
-              repository: "upstream",
+              repository: "acme/example-app",
               number: 9,
               watching: true,
               link: { url: "upstream", source: "agent" },
@@ -3731,7 +3731,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           commandId: CommandId.make(`pr-watch-told-${id}`),
           threadId,
           host: "github.com",
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 12,
           watching: on,
           link: { url: "upstream", source: "agent" },
@@ -3832,7 +3832,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           commandId: CommandId.make(`pr-watch-owed-${id}`),
           threadId,
           host: "github.com",
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 12,
           watching: on,
           link: { url: "upstream", source: "agent" },
@@ -3948,7 +3948,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 13 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 13 };
       const watch = (id: string) =>
         orchestrator.dispatch({
           type: "thread.pull-request.watch",
@@ -4073,7 +4073,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 14 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 14 };
       yield* orchestrator.dispatch({
         type: "thread.pull-request.watch",
         commandId: CommandId.make("pr-watch-no-checks-start"),
@@ -4178,7 +4178,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 14 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 14 };
       yield* orchestrator.dispatch({
         type: "thread.pull-request.watch",
         commandId: CommandId.make("pr-watch-late-checks-start"),
@@ -4294,7 +4294,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           branch: null,
           worktreePath: null,
         });
-        const key = { host: "github.com", repository: "upstream", number: 14 };
+        const key = { host: "github.com", repository: "acme/example-app", number: 14 };
         yield* orchestrator.dispatch({
           type: "thread.pull-request.watch",
           commandId: CommandId.make(`pr-watch-due-start-${fingerprinted}`),
@@ -4393,7 +4393,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 14 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 14 };
       const url = "upstream";
       const watchOf = Effect.map(
         orchestrator.getThreadShell(threadId),
@@ -4468,7 +4468,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 11 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 11 };
       const watching = (on: boolean, id: string) =>
         orchestrator.dispatch({
           type: "thread.pull-request.watch",
@@ -4527,7 +4527,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
       assert.deepEqual(ended, [
         {
           threadId,
-          pullRequest: "github.com/upstream",
+          pullRequest: "github.com/acme/example-app#11",
           reason: "stopped",
           minutes: 480,
           quietMinutes: 120,
@@ -4572,7 +4572,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         commandId: CommandId.make("pr-watch-fingerprint-start"),
         threadId,
         host: "github.com",
-        repository: "upstream",
+        repository: "acme/example-app",
         number: 11,
         watching: true,
         link: { url: "upstream", source: "agent" },
@@ -4751,7 +4751,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
           commandId: CommandId.make(`pr-watch-tail-start-${mode}`),
           threadId,
           host: "github.com",
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 12,
           watching: true,
           link: { url: "upstream", source: "agent" },
@@ -4991,7 +4991,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 7 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 7 };
       const url = "upstream";
       yield* orchestrator.dispatch({
         type: "thread.pull-request.link",
@@ -5178,7 +5178,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream", number: 7 };
+      const key = { host: "github.com", repository: "acme/example-app", number: 7 };
       yield* orchestrator.dispatch({
         type: "thread.pull-request.link",
         commandId: CommandId.make(`pr-watch-${name}-link`),
@@ -5327,7 +5327,7 @@ it.layer(layerTest)("OrchestrationV2LayerLive lifecycle", (it) => {
                 provider
                   .getChangeRequestActivity({
                     cwd: "/workspace/watch",
-                    repository: "upstream",
+                    repository: "acme/example-app",
                     host: "github.com",
                     number: 7,
                   })
@@ -7991,7 +7991,7 @@ it.layer(layerTest)("pull request watch recovery", (it) => {
           commandId: CommandId.make(`pr-watch-unreadable-start-${reason}-${activityFails}`),
           threadId,
           host: "github.com",
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 8,
           watching: true,
           link: { url: "upstream", source: "agent" },
@@ -8094,7 +8094,7 @@ it.layer(layerTest)("pull request watch recovery", (it) => {
           commandId: CommandId.make(`pr-watch-unreadable-stop-${reason}-${activityFails}`),
           threadId,
           host: "github.com",
-          repository: "upstream",
+          repository: "acme/example-app",
           number: 8,
           watching: false,
         });
@@ -8617,7 +8617,7 @@ it.layer(Layer.fresh(layerSharedApplicationDataPlaneTest))("PR link events", (it
         branch: null,
         worktreePath: null,
       });
-      const key = { host: "github.com", repository: "upstream" };
+      const key = { host: "github.com", repository: "acme/example-app" };
       const repositoryWebUrl = "upstream";
       for (const number of [1, 2]) {
         yield* orchestrator.dispatch({
