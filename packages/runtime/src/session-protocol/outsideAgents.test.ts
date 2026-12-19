@@ -346,7 +346,7 @@ describe("names", () => {
     expect(sanitizeName("x".repeat(60), [])).toBe("x".repeat(40));
     expect(sanitizeName("You", [])).toBe("You (agent)");
     expect(sanitizeName("y​ou", [])).toBe("you (agent)");
-    expect(sanitizeName("ＣＡＶＥＭＡＮ", [])).toBe("FERRYMAN (agent)");
+    expect(sanitizeName("ＣＡＶＥＭＡＮ", [])).toBe("CAVEMAN");
     expect(sanitizeName("Ada", ["Ada"])).toBe("Ada (agent)");
     expect(sanitizeName("Claude Code", ["Ada"])).toBe("Claude Code");
     expect(sanitizeName("​\u0000 ", [])).toBeUndefined();

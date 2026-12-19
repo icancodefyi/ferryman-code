@@ -487,7 +487,7 @@ const DEFAULT_SETTINGS: Settings = {
   engines: {},
   theme: "system",
   notifications: { needs_input: true, turn_done: true },
-  // Ferryman: no credit line on your commits or PRs unless you turn it on (Settings > General > Git).
+  // Ferryman: the credit line on your commits and PRs is on by default; turn it off in Settings > General > Git.
   git_co_author: true,
   // A done chat is archived a week later (its uncommitted work kept, Restore brings it back); null turns it off.
   inbox_archive_done_after_days: 7,
@@ -3566,7 +3566,7 @@ export const makeHandlers = Effect.gen(function* () {
       const taskText = p.task?.text === undefined ? undefined : replaceComposerContextReferences(p.task.text, (ref) => ref.label);
       const slug = slugify(p.title ?? taskText ?? path.basename(repoPath));
       // A pull request's head branch is known once the background start has asked its host (startWorkspace).
-      const branch = inFolder ? "" : p.pull_request ? `pr-${p.pull_request.number}` : (p.branch ?? `relay/${slug}-${id.slice(0, 6)}`);
+      const branch = inFolder ? "" : p.pull_request ? `pr-${p.pull_request.number}` : (p.branch ?? `ferryman/${slug}-${id.slice(0, 6)}`);
       // On a Cloud computer: its checkout for the first chat, a worktree of it for a builder or a chat beside that
       // one; past the computer's limit it is refused before it opens. Held until the record below is written.
       // A chat in several sources gets a folder there instead, which holds a worktree of each (never the checkout itself).
@@ -12111,7 +12111,7 @@ export const makeHandlers = Effect.gen(function* () {
         const checkpoint = projection?.checkpoints.find((c) => c.id === run?.checkpointId);
         const id = randomUUID();
         const slug = opts.slug;
-        const branch = `relay/${slug}-${id.slice(0, 6)}`;
+        const branch = `ferryman/${slug}-${id.slice(0, 6)}`;
         // T3's thread.fork keeps the source thread's projectId, so the fork's record does too.
         const projectId = projectIdOf(source);
         yield* inProject(projectId, source.workspace.repo, source.internal.repoPath!, Effect.void);
@@ -16056,7 +16056,7 @@ export const makeHandlers = Effect.gen(function* () {
             // instead: a name fixed per subject, so later runs push there and Cloud edits that pull request.
             push: ({ root, branch, sha }) =>
               Effect.gen(function* () {
-                if (!branch.startsWith("relay/")) return yield* Effect.fail({ message: `Automations push relay/* branches only, not ${branch}.` });
+                if (!branch.startsWith("ferryman/") && !branch.startsWith("relay/")) return yield* Effect.fail({ message: `Automations push ferryman/* branches only, not ${branch}.` });
                 const ref = `refs/heads/${branch}`;
                 const at = yield* git(driver, root, ["rev-parse", "--verify", "--quiet", ref], { allowNonZeroExit: true });
                 if (at.stdout.trim() !== sha) return yield* Effect.fail({ message: `${branch} is no longer at the checked commit ${sha.slice(0, 12)}, so it was not pushed.` });

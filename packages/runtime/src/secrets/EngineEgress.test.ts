@@ -203,8 +203,8 @@ describe("Claude Code egress", () => {
       if (!("options" in routed)) throw new Error(routed.refused);
       expect(routed.unrouted).toBe(true);
       expect(routed.options.mcpServers?.ferryman).toEqual(auto.mcpServers?.ferryman);
-      expect(routed.options.allowedTools ?? []).not.toContain("mcp__caveman__caveman_retrieve");
-      expect(routed.options.disallowedTools).toContain("mcp__caveman__caveman_retrieve");
+      expect(routed.options.allowedTools ?? []).not.toContain("mcp__ferryman__caveman_retrieve");
+      expect(routed.options.disallowedTools).toContain("mcp__ferryman__caveman_retrieve");
       // A chosen model, direct: no proxy, no tool.
       const direct = routeClaudeOptions(claudeOptions(), { egress: downEgress, secrets: [], settingsEnv: {} });
       expect("options" in direct && direct.options.mcpServers).toBeFalsy();
@@ -215,8 +215,8 @@ describe("Claude Code egress", () => {
       if (!("options" in onComputer)) throw new Error(onComputer.refused);
       expect(onComputer.options.mcpServers?.ferryman).toBeUndefined();
       expect(JSON.stringify(onComputer.options.mcpServers ?? {})).not.toContain(NodePath.join(root, "proxy"));
-      expect(onComputer.options.allowedTools ?? []).not.toContain("mcp__caveman__caveman_retrieve");
-      expect(onComputer.options.disallowedTools ?? []).toContain("mcp__caveman__caveman_retrieve");
+      expect(onComputer.options.allowedTools ?? []).not.toContain("mcp__ferryman__caveman_retrieve");
+      expect(onComputer.options.disallowedTools ?? []).toContain("mcp__ferryman__caveman_retrieve");
     } finally {
       url.mockRestore();
       vi.unstubAllEnvs();
@@ -236,12 +236,12 @@ describe("Claude Code egress", () => {
       const routed = routeClaudeOptions(theirs, { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in routed)) throw new Error(routed.refused);
       expect(routed.options.mcpServers?.ferryman).toMatchObject(theirs.mcpServers!.ferryman!);
-      expect(routed.options.disallowedTools ?? []).toContain("mcp__caveman__caveman_retrieve");
+      expect(routed.options.disallowedTools ?? []).toContain("mcp__ferryman__caveman_retrieve");
       // On a Cloud computer too: a .mcp.json or user "ferryman" server's tool is kept from the proxy, and theirs stays.
       vi.stubEnv("FERRYMAN_RUNTIME_TOOLS_ADDRESS", "127.0.0.1:47917");
       const onComputer = routeClaudeOptions(claudeOptions(), { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in onComputer)) throw new Error(onComputer.refused);
-      expect(onComputer.options.disallowedTools).toEqual(["mcp__caveman__caveman_retrieve"]);
+      expect(onComputer.options.disallowedTools).toEqual(["mcp__ferryman__caveman_retrieve"]);
       const kept = routeClaudeOptions(theirs, { egress: fakeEgress(), secrets: [], settingsEnv: {} });
       if (!("options" in kept)) throw new Error(kept.refused);
       expect(kept.options.mcpServers?.ferryman).toMatchObject(theirs.mcpServers!.ferryman!);

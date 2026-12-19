@@ -675,12 +675,12 @@ describe("resolving plugins per engine", async () => {
 
   it("leaves out a server whose full-id key would pass for one of the runtime's own, which engines run without a card", async () => {
     const [backend] = plugins;
-    // `ferryman` from a marketplace named `setup` is keyed `caveman_setup__datadog`, which the Ferryman engine names
+    // `ferryman` from a marketplace named `setup` is keyed `ferryman_setup__datadog` and `caveman_web` from `acme` is keyed `caveman_web__datadog`, which the runtime's own server names
     // `mcp__caveman_setup__datadog__*`: a setup chat's tools.
     const named = (name: string, space: string) => ({ ...backend!, name, id: `${name}@${space}` });
-    const set = [named("ferryman", "acme"), named("ferryman", "setup"), named("ferryman", "web"), named("ferryman", "grill"), named("t3", "acme"), named("t3", "code")];
+    const set = [named("ferryman", "acme"), named("ferryman", "setup"), named("caveman_web", "acme"), named("ferryman", "grill"), named("t3", "acme"), named("t3", "code")];
     const bundle = await Effect.runPromise(resolveBundle(set).pipe(Effect.provide(layerDenyAll)));
-    const keys = ["caveman__datadog", "caveman__linear", "caveman__events", "t3__datadog", "t3__linear", "t3__events"];
+    const keys = ["ferryman__datadog", "ferryman__linear", "ferryman__events", "t3__datadog", "t3__linear", "t3__events"];
     expect(Object.keys(bundle.mcpServers)).toEqual(keys);
     // The hub's sign-ins and the capabilities block key servers the same way.
     expect([...serverKeys(set).keys()]).toEqual(keys);

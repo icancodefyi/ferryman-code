@@ -29,11 +29,11 @@ describe("withPrFooter", () => {
 });
 
 describe("coAuthorOn", () => {
-  // Ferryman: off unless the setting says true, so commits and PRs credit nobody by default.
-  it("is off unless the setting says true", () => {
-    expect(coAuthorOn(undefined)).toBe(false);
-    expect(coAuthorOn("{}")).toBe(false);
-    expect(coAuthorOn('{"git_co_author":true}')).toBe(true);
+  // Ferryman: on unless the setting says false; the credit line is the default.
+  it("is on unless the setting says false", () => {
+    expect(coAuthorOn(undefined)).toBe(true);
+    expect(coAuthorOn("{}")).toBe(true);
     expect(coAuthorOn('{"git_co_author":false}')).toBe(false);
+    expect(coAuthorOn('{"git_co_author":true}')).toBe(true);
   });
 });

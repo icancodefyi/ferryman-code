@@ -326,7 +326,7 @@ describe("automation runner", () => {
     const branch = "ferryman/issue-to-pr/acme-api-812";
     expect(record.workspace.branch).toBe(branch);
     expect(sh(repo, "log", "--format=%s", `main..${branch}`)).toBe("issue-to-pr: implement");
-    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Ferryman <noreply@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Ferryman Code <365944813+ferryman-code[bot]@users.noreply.github.com>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
     expect(implement.attempts[2]!.sha).toBe(sh(repo, "rev-parse", branch));
     expect(record.workspace.head).toBe(sh(repo, "rev-parse", branch));

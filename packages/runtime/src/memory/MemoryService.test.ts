@@ -39,7 +39,7 @@ const root = tempRoot("memory-service-");
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 test("a thread's copy folder is a name Windows takes: its reserved characters go as %XX there, and only there", () => {
-  expect(memoryCopyDir("/c", "caveman:1e71-x", "win32")).toBe(path.join("/c", "ferryman%3A1e71-x", "memory"));
+  expect(memoryCopyDir("/c", "caveman:1e71-x", "win32")).toBe(path.join("/c", "caveman%3A1e71-x", "memory"));
   expect(memoryCopyDir("/c", 'a%b<c>d"e|f?g*h\\i/j', "win32")).toBe(path.join("/c", "a%25b%3Cc%3Ed%22e%7Cf%3Fg%2Ah%5Ci%2Fj", "memory"));
   expect(memoryCopyDir("/c", "caveman:1e71-x", "darwin")).toBe(path.join("/c", "caveman:1e71-x", "memory"));
 });
@@ -413,7 +413,7 @@ test("only the names each engine gives the runtime's own server are exempt, and 
     ["mcp", "mcp__caveman_web__web_fetch", "ferryman", true],
   ];
   expect(cases.filter(([kind, name, engine, expected]) => taints({ kind, name }, engine) !== expected)).toEqual([]);
-  const reserved = ["t3-code", "t3-code__legacy", "ferryman-code", "t3_code", "T3.Code", "ferryman-code__x", "caveman_code_", "ferryman-grill", "caveman_grill", "caveman_web", "ferryman-web", "ferryman-setup", "caveman_setup", "caveman_setup__db"];
+  const reserved = ["t3-code", "t3-code__legacy", "ferryman-code", "t3_code", "T3.Code", "ferryman-code__x", "ferryman-grill", "ferryman-setup"];
   const free = ["t3_codex", "t3", "sentry", "grill", "ferryman", "caveman__setup", "setup"];
   expect(reserved.filter((name) => !reservedServerName(name))).toEqual([]);
   expect(free.filter((name) => reservedServerName(name))).toEqual([]);

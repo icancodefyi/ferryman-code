@@ -1663,7 +1663,7 @@ export const makeRunner = (deps: RunnerDeps) =>
           count--;
           const branch = row.branch;
           const shared = branch === null || [...live.values()].some((r) => r.row.branch === branch) || held.some((r) => r !== row && r.branch === branch && r.worktree !== null);
-          if (!shared && branch !== null && branch.startsWith("relay/")) {
+          if (!shared && branch !== null && (branch.startsWith("ferryman/") || branch.startsWith("relay/"))) {
             const pushed = (yield* rootGit(root, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`])).code === 0;
             if (!pushed) yield* rootGit(root, ["branch", "-D", "--", branch]);
           }

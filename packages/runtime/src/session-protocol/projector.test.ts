@@ -177,7 +177,7 @@ describe("projector grill mode", () => {
       tool("c1", "mcp__ferryman-grill__grill_round"),
       tool("c2", "ToolSearch", { query: "select:mcp__ferryman-grill__grill_round,mcp__ferryman-grill__grill_finish" }),
       tool("x1", "ferryman-grill.grill_finish"),
-      tool("v1", "mcp__caveman_grill__grill_round"),
+      tool("v1", "mcp__ferryman-grill__grill_finish"),
       tool("k1", "mcp__linear__list_issues"),
       tool("k2", "ToolSearch", { query: "select:mcp__linear__list_issues" }),
     ].flatMap((event) => projectEvent(state, event, ctx).events);

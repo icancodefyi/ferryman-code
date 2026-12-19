@@ -18,13 +18,13 @@ Keep every other trailer as it is, your own Co-Authored-By included. When you op
 
 const TRAILER = /^[A-Za-z0-9-]+: \S/;
 
-/** The setting from the stored Settings JSON. Ferryman: absent means off; your commits and PRs credit nobody unless asked. */
+/** The setting from the stored Settings JSON. Ferryman: on unless you turn it off (absent means on, the default). */
 export function coAuthorOn(settingsJson: string | undefined): boolean {
-  if (settingsJson === undefined) return false;
+  if (settingsJson === undefined) return true;
   try {
-    return (JSON.parse(settingsJson) as { git_co_author?: unknown }).git_co_author === true;
+    return (JSON.parse(settingsJson) as { git_co_author?: unknown }).git_co_author !== false;
   } catch {
-    return false;
+    return true;
   }
 }
 

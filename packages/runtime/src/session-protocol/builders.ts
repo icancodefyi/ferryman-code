@@ -78,6 +78,8 @@ export interface ScheduleControl {
 export const SCHEDULE_KEY = "schedule:";
 /** A control mail's body starts with this; the rest is a ScheduleControl as JSON. It never reaches the builder's agent. */
 export const SCHEDULE_CONTROL = "[ferryman-schedule] ";
+/** A builder's branch: the ferryman prefix, or the old relay one for branches made before the rename. */
+const isBuilderBranch = (branch: string): boolean => branch.startsWith("ferryman/") || branch.startsWith("relay/");
 
 export interface BuilderStarted {
   /** The builder's workspace: local, or Cloud's on its own computer. */
@@ -477,7 +479,7 @@ const nowIso = () => new Date().toISOString();
 const short = (text: string) => (text.length > RESULT_MAX_CHARS ? `${text.slice(0, RESULT_MAX_CHARS)}\n\n[cut: the builder's full answer is in its chat]` : text);
 /** A builder's branch, named as the app names a chat's, unique per delegation. */
 export const builderBranch = (title: string, key: string) =>
-  `relay/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "builder"}-${createHash("sha256").update(key).digest("hex").slice(0, 6)}`;
+  `ferryman/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "builder"}-${createHash("sha256").update(key).digest("hex").slice(0, 6)}`;
 
 /** How a turn of a builder ended, and what it said last: what its lead reads. */
 export function resultOf(events: ReadonlyArray<SessionEvent>, throughCursor: number) {
@@ -536,7 +538,7 @@ const wakeText = (title: string, where: string, workspaceId: string, status: str
 function pushedOf(text: string): { readonly branch: string; readonly sha: string; readonly tokens?: number } | undefined {
   try {
     const value = JSON.parse(text.trim()) as { branch?: unknown; sha?: unknown; tokens?: unknown };
-    if (typeof value.branch !== "string" || !value.branch.startsWith("relay/") || typeof value.sha !== "string" || !/^[0-9a-f]{40,64}$/.test(value.sha)) return undefined;
+    if (typeof value.branch !== "string" || !isBuilderBranch(value.branch) || typeof value.sha !== "string" || !/^[0-9a-f]{40,64}$/.test(value.sha)) return undefined;
     const tokens = typeof value.tokens === "number" && Number.isSafeInteger(value.tokens) && value.tokens >= 0 ? value.tokens : undefined;
     return { branch: value.branch, sha: value.sha, ...(tokens === undefined ? {} : { tokens }) };
   } catch {
@@ -555,7 +557,7 @@ function conflictOf(body: string): { readonly branch: string; readonly files: Re
     const value = JSON.parse(body.slice(CONFLICT_MAIL.length, end)) as { branch?: unknown; files?: unknown };
     // The files: a lead from before them names none.
     const files = Array.isArray(value.files) ? value.files.filter((file): file is string => typeof file === "string") : [];
-    return typeof value.branch === "string" && value.branch.startsWith("relay/") ? { branch: value.branch, files, text: body.slice(end + 1) } : undefined;
+    return typeof value.branch === "string" && isBuilderBranch(value.branch) ? { branch: value.branch, files, text: body.slice(end + 1) } : undefined;
   } catch {
     return undefined;
   }
