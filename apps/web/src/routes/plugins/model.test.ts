@@ -179,6 +179,14 @@ describe("marketplace browse", () => {
     ]);
   });
 
+  it("Ferryman Cloud's own card is not listed in the browse sections or Recommended", () => {
+    const cloud = listed("ferryman-cloud@ferryman", { interface: { category: "Developer tools", display_name: "Ferryman Cloud" } as PluginSummary["interface"] });
+    const ps = [cloud, listed("b1@c", { interface: { category: "Developer tools" } }), listed("b2@c", { interface: { category: "Developer tools" } })];
+    const ids = browseSections(ps, ["Developer tools"]).flatMap((s) => s.plugins.map((p) => p.id));
+    expect(ids).not.toContain("ferryman-cloud@ferryman");
+    expect(recommended(ps, ["ferryman-cloud@ferryman"], 3)).toEqual([]);
+  });
+
   it("a category under four plugins closes the page under More, in the catalog's order, before the uncategorized", () => {
     const ps = [...some("d", 6, "Development"), ...some("l", 3, "learning"), listed("e@c"), ...some("m", 2, "math"), ...some("a", 3, "automation")];
     const sections = browseSections(ps, ["Automation"]);
