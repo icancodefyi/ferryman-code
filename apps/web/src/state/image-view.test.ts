@@ -20,7 +20,7 @@ test.each(["/tmp/secret.txt", "/tmp/art.svg"])("image reads do not promote unsup
   expect(model.snapshot().artifacts).toEqual([]);
 });
 
-test("Claude Agent's Read of an image is a viewed image; a read of any other file is not", () => {
+test("Claude Code's Read of an image is a viewed image; a read of any other file is not", () => {
   const model = new SessionModel();
   const read = (id: string, file_path: string, cursor: number) => {
     model.apply({ type: "tool.started", payload: { name: "Read", title: `Read ${file_path}`, kind: "read", input: { file_path } }, cursor, at: "2026-11-07T02:22:56Z", session_id: "s", item_id: id });

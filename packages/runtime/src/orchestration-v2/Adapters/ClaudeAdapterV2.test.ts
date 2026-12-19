@@ -2958,7 +2958,7 @@ describe("ClaudeAdapterV2 resume compaction", () => {
   );
 });
 
-// A PDF whose page tree Claude Agent can count without decoding streams.
+// A PDF whose page tree Claude Code can count without decoding streams.
 const claudeTestPdf = (pages: number) =>
   Buffer.from(
     `%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Count ${pages} >> endobj\n${Array.from({ length: pages }, (_, i) => `${i + 3} 0 obj << /Type /Page /Parent 2 0 R >> endobj`).join("\n")}\n%%EOF`,
@@ -3348,7 +3348,7 @@ describe("ClaudeAdapterV2 attachments", () => {
           .pipe(Effect.flip);
 
         assert.equal(error._tag, "ProviderAdapterTurnStartError");
-        assert.include(String(error.cause), "Unsupported Claude Agent image attachment type");
+        assert.include(String(error.cause), "Unsupported Claude Code image attachment type");
         assert.equal(openCount, 0);
       }).pipe(
         Effect.provide(
@@ -3807,7 +3807,7 @@ describe("ClaudeAdapterV2 MCP credential channel", () => {
   );
 });
 
-// A Space reaches Claude Agent per session through SDK options: plugin dirs as
+// A Space reaches Claude Code per session through SDK options: plugin dirs as
 // `--plugin-dir`, broker-attached MCP servers over stdin, setting sources as a
 // flag. Nothing is written to the user's ~/.claude.
 const SPACE_PLUGIN_DIR = NodePath.resolve(
@@ -4249,7 +4249,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         id: `msg_${input.uuid}`,
         type: "message",
         role: "assistant",
-        content: [{ type: "text", text: input.text ?? "Claude Agent could not complete this request." }],
+        content: [{ type: "text", text: input.text ?? "Claude Code could not complete this request." }],
         stop_reason: null,
         stop_sequence: null,
         usage: {
@@ -5240,7 +5240,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
               ? event.turnItem.message
               : null,
           ),
-          ["Claude Agent's settings do not allow Auto mode here, so Auto runs with approval checks."],
+          ["Claude Code's settings do not allow Auto mode here, so Auto runs with approval checks."],
         );
         assert.equal(resolveSettings.mock.calls.length, 1);
 
@@ -7465,7 +7465,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       name: "ordinary assistant text",
       isError: true,
       result: "I found three files.",
-      expected: "Claude Agent gave up after repeated API errors.",
+      expected: "Claude Code gave up after repeated API errors.",
     },
     {
       name: "a listed non-diagnostic error",
@@ -7494,7 +7494,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       result: "API Error: 400 Request rejected.",
       terminalReason: "prompt_too_long" as const,
       expected:
-        "Claude Agent stopped: the conversation is longer than the model's context window. Run /compact or start a new chat.",
+        "Claude Code stopped: the conversation is longer than the model's context window. Run /compact or start a new chat.",
     },
   ])("reports terminal API error text for $name", (input) =>
     Effect.gen(function* () {
@@ -7976,7 +7976,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
 
   it.effect.each([
     { recovered: false, expected: "Claude usage limit reached" },
-    { recovered: true, expected: "Claude Agent gave up after repeated API errors" },
+    { recovered: true, expected: "Claude Code gave up after repeated API errors" },
   ])("tracks whether a rejected usage window recovered ($recovered)", ({ recovered, expected }) =>
     Effect.gen(function* () {
       const harness = yield* makeWakeHarness;
@@ -8338,7 +8338,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         terminal.failure.message,
         expectedLimit
           ? "Claude usage limit reached. Send the message again once the limit resets."
-          : "Claude Agent gave up after repeated API errors.",
+          : "Claude Code gave up after repeated API errors.",
       );
     }).pipe(
       Effect.provide(
@@ -11153,7 +11153,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     {
       windowStatus: "allowed",
       expectedClass: "provider_error",
-      expectedMessage: "Claude Agent stopped: the conversation is longer than the model's context window.",
+      expectedMessage: "Claude Code stopped: the conversation is longer than the model's context window.",
     },
   ] as const)(
     "classifies blocking_limit by its rate-limit evidence ($windowStatus window)",

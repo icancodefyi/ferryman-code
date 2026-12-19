@@ -308,7 +308,7 @@ describe("notConnected", () => {
 });
 
 describe("hookEngines", () => {
-  it("says the Ferryman engine runs the runtime's six events, Codex SessionStart only, Claude Agent all", () => {
+  it("says the Ferryman engine runs the runtime's six events, Codex SessionStart only, Claude Code all", () => {
     expect(hookEngines("UserPromptSubmit")).toEqual(["ferryman", "claude-agent"]);
     expect(hookEngines("PostToolUseFailure")).toEqual(["ferryman", "claude-agent"]);
     expect(hookEngines("SessionStart")).toEqual(["ferryman", "claude-agent", "codex"]);

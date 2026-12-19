@@ -1,5 +1,5 @@
 /**
- * The one-time, consented import of Claude Agent's own memories
+ * The one-time, consented import of Claude Code's own memories
  * (`<CLAUDE_CONFIG_DIR>/projects/<sanitized cwd>/memory/*.md`) into the
  * store (docs/memory.md "How people see it").
  * Every note comes in as a draft through the commit path (never told), so

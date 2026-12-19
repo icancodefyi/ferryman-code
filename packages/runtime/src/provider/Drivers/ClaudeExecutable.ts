@@ -105,7 +105,7 @@ export function resolvePosixClaudeExecutablePath(
 }
 
 /**
- * Resolves the configured Claude binary path into a value the Claude Agent
+ * Resolves the configured Claude binary path into a value the Claude Code
  * SDK can spawn directly via `pathToClaudeCodeExecutable`.
  *
  * The SDK spawns the given path without a shell and without Windows PATH /

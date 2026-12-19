@@ -1,4 +1,4 @@
-// The real `claude`, routed as EngineEgress routes a Claude Agent chat to the app's proxy, never sends
+// The real `claude`, routed as EngineEgress routes a Claude Code chat to the app's proxy, never sends
 // mcp__caveman__caveman_retrieve: the app hands no engine a retrieve server since compression left (README.md),
 // and v4's proxy counts a tool of that name as a way back to what it cut. Another server named ferryman
 // (a plugin's, a .mcp.json's, the person's v4) still loads on the CLI, so only the routed disallowedTools keeps its
@@ -133,7 +133,7 @@ it.skipIf(claudeBin === undefined).each(["alone", "beside another server"])(
 );
 
 it.skipIf(claudeBin === undefined)(
-  "a Claude Agent chat through the app's proxy sends no caveman_retrieve, even from a server named ferryman, with tool search on",
+  "a Claude Code chat through the app's proxy sends no caveman_retrieve, even from a server named ferryman, with tool search on",
   async () => {
     toolLists.length = 0;
     sessionHeaders.length = 0;

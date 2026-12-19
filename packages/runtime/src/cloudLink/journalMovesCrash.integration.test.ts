@@ -1,5 +1,5 @@
 // Regression for a departed journal colliding with its continuation's epoch after a crash.
-// Real runtime subprocesses, protocol clients and Claude Agent adapter; test Cloud and no-model CLI.
+// Real runtime subprocesses, protocol clients and Claude Code adapter; test Cloud and no-model CLI.
 import { expect, test } from "vitest";
 
 import { createReady, MODEL, until } from "../session-protocol/testHarness.ts";

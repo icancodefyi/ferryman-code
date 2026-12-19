@@ -21,7 +21,7 @@ export const SECRET_NAME_PATTERN = /^(?!(?:__proto__|constructor|prototype)$)[A-
  * they would change how the process itself runs (its shell, loader, git,
  * TLS trust, proxies) or collide with what the runtime sets. `engine` adds
  * the engines' own logins and config (a project's ANTHROPIC_API_KEY must not
- * become Claude Agent's login; it still reaches the project's own commands).
+ * become Claude Code's login; it still reaches the project's own commands).
  *
  * Also the names that say where an interpreter or a package manager loads
  * code from (PYTHONPATH, NODE_PATH, RUBYOPT, BUNDLE_GEMFILE, a registry or an

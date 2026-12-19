@@ -290,7 +290,7 @@ export function sdkClaude(): string {
 /**
  * The runtime alone, headless on the profile: how the seed and the token tests drive chats. `app` runs the packaged
  * app's own runtime on its own Node; "source" runs packages/runtime/src/bin.ts on this Node (what CI has). `claude`
- * pins the Claude Code that Claude Agent runs (settings.json binaryPath); without it the runtime finds one on PATH.
+ * pins the Claude Code that Claude Code runs (settings.json binaryPath); without it the runtime finds one on PATH.
  */
 export async function startRuntime(
   app: string | "source",
@@ -356,7 +356,7 @@ export async function startRuntime(
 
 type SessionEvent = { type: string; payload: Record<string, unknown> };
 
-/** A chat in the arena on Claude Agent (Opus 5.5, high, as ADEMark pins it); `prompt` is its first turn, run to its end. */
+/** A chat in the arena on Claude Code (Opus 5.5, high, as ADEMark pins it); `prompt` is its first turn, run to its end. */
 export async function chat(
   runtime: Runtime,
   arena: string,

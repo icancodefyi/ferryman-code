@@ -383,7 +383,7 @@ export function agentsFromCloud(list: CloudConnectionList): EngineDescriptor[] {
     const accounts = accountsFromCloud(list, id);
     return {
       id,
-      label: id === "codex" ? "Codex" : "Claude Agent",
+      label: id === "codex" ? "Codex" : "Claude Code",
       capabilities: RUNS_NOTHING,
       models: [],
       auth: {

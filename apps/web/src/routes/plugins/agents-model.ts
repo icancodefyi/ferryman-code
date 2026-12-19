@@ -9,9 +9,9 @@ import { displayName } from "./model.ts";
 
 export type AgentId = ImportFrom;
 export const AGENT_NAME = SETUP;
-/** What runs it here: "Claude Agent chats already use it". */
+/** What runs it here: "Claude Code chats already use it". */
 export const AGENT_CHATS: Record<AgentId, string> = {
-  claude: "Claude Agent chats",
+  claude: "Claude Code chats",
   codex: "Codex chats",
   cursor: "Cursor chats",
 };

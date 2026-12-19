@@ -778,7 +778,7 @@ export type EngineAccount = typeof EngineAccount.Type;
 
 export const EngineDescriptor = Schema.Struct({
   id: EngineId,
-  /** "Ferryman", "Claude Agent", "Codex", or the ACP agent's name. */
+  /** "Ferryman", "Claude Code", "Codex", or the ACP agent's name. */
   label: Schema.String,
   capabilities: Schema.Struct({
     structured: Schema.Boolean,
@@ -798,7 +798,7 @@ export const EngineDescriptor = Schema.Struct({
     restore: optionalKey(Schema.Boolean),
     /** `goal.set` reaches the engine's own goal (Codex); without it the runtime prepends the goal to each turn. */
     native_goal: optionalKey(Schema.Boolean),
-    /** A turn of just `/compact` compacts the engine's own context (Claude Agent's /compact, Codex's thread/compact). */
+    /** A turn of just `/compact` compacts the engine's own context (Claude Code's /compact, Codex's thread/compact). */
     compact: optionalKey(Schema.Boolean),
     /**
      * Its Anthropic and OpenAI traffic goes through the app's ferryman-proxy, compression on (OpenCode:
@@ -814,7 +814,7 @@ export const EngineDescriptor = Schema.Struct({
       efforts: Strings,
       default_effort: optionalKey(Schema.String),
       /**
-       * The speeds it offers past standard, slowest first: Claude Agent's fast mode ("fast"), Codex's service tiers
+       * The speeds it offers past standard, slowest first: Claude Code's fast mode ("fast"), Codex's service tiers
        * ("fast", "ultrafast"). Absent: standard only. A turn names one in TurnOptions.speed.
        */
       speeds: optionalKey(Strings),
@@ -853,7 +853,7 @@ export const EngineDescriptor = Schema.Struct({
      */
     no_sign_in_here: optionalKey(Schema.Literal(true)),
     /**
-     * This engine's plan can be connected once for every computer (README: Sign in once): Claude Agent's Claude plan,
+     * This engine's plan can be connected once for every computer (README: Sign in once): Claude Code's Claude plan,
      * Codex's ChatGPT plan. `available`: engine.account.add `everywhere` connects it from this computer. `off`: this
      * Ferryman Cloud switched that kind off, so the engine runs on this computer's own login. `manage`: connected and
      * removed from the person's own device (a Cloud computer takes no sign-in). Absent: this computer is not signed in
@@ -981,7 +981,7 @@ export type SecretProviderInfo = typeof SecretProviderInfo.Type;
 /**
  * A credential setting that can point at a secret manager instead of holding a pasted value.
  * engine_env: an environment variable of an engine account (its provider instance), such as CURSOR_API_KEY. Never
- * Claude Agent's: it runs on the person's own login. source_control: a source control host's credential: GitHub's
+ * Claude Code's: it runs on the person's own login. source_control: a source control host's credential: GitHub's
  * token for `server_host`, Bitbucket's `accessToken` or `apiToken`.
  */
 export const SecretSlotTarget = Schema.Union([
@@ -1105,12 +1105,12 @@ export const PluginInfo = Schema.Struct({
   unmeasured_servers: optionalKey(Strings),
   /** Per MCP server that has listed its tools through the hub: their schemas at 4 bytes a token, an estimate. */
   server_idle_tokens_estimate: optionalKey(Schema.Record(Schema.String, Count)),
-  /** Its MCP servers that speak SSE: only Claude Agent and ACP agents reach those (Codex and the Ferryman engine have no SSE). */
+  /** Its MCP servers that speak SSE: only Claude Code and ACP agents reach those (Codex and the Ferryman engine have no SSE). */
   sse_servers: optionalKey(Strings),
   /**
    * Each hook in the plugin's hooks/hooks.json and its manifest's `hooks`, as
    * declared: what runs once the plugin is trusted. Hooks in skill, command or
-   * agent frontmatter (Claude Agent only, while that item is in use) are not
+   * agent frontmatter (Claude Code only, while that item is in use) are not
    * listed. Hook types the runtime cannot contain are left out here too (they
    * are in `problems`).
    */
@@ -1442,7 +1442,7 @@ const SubagentSettings = Schema.Struct({
 });
 
 /**
- * Settings > Models & keys > Claude Agent: when an idle Claude Agent chat over 200,000 tokens of context is compacted
+ * Settings > Models & keys > Claude Code: when an idle Claude Code chat over 200,000 tokens of context is compacted
  * (T3 Code's compactIdleThreads, which the runtime's idle compaction and Claude's resume prompt read). on_return:
  * Claude offers to compact when you come back to the chat, the default. before_cache_expires (beta): the runtime sends
  * /compact as a visible turn shortly before the chat's prompt cache expires, so coming back reads the short summary
@@ -1492,7 +1492,7 @@ const InboxSettings = Schema.Struct({
 
 /** Settings > Memory. */
 const MemorySettings = Schema.Struct({
-  /** Memory for every engine and session. Absent = on. Off removes the copy, the brief and Claude Agent's own memory. */
+  /** Memory for every engine and session. Absent = on. Off removes the copy, the brief and Claude Code's own memory. */
   memory_enabled: optionalKey(Schema.Boolean),
 });
 
@@ -1600,7 +1600,7 @@ export const MemoryStatus = Schema.Struct({
   brief_tokens: Count,
   /** memory_sql works on this runtime (node:sqlite's authorizer, Node 24.15+). */
   sql: Schema.Boolean,
-  /** Claude Agent's own memories still to import once (consent), or done. */
+  /** Claude Code's own memories still to import once (consent), or done. */
   claude_import: Schema.Struct({ available: Count, imported: Schema.Boolean }),
 }).annotate({ identifier: "MemoryStatus" });
 
@@ -1650,7 +1650,7 @@ export const Settings = Schema.Struct({
   /**
    * The engine new chats, the Chief's chats and new automations start on. Until the person chooses one
    * (default_engine_chosen), the runtime's own: the Ferryman engine wherever it can run on this computer (an API key,
-   * a sign-in, Ferryman credits or an endpoint it runs on is connected), else Claude Agent.
+   * a sign-in, Ferryman credits or an endpoint it runs on is connected), else Claude Code.
    */
   default_engine: EngineId,
   /**
@@ -1703,7 +1703,7 @@ export const Settings = Schema.Struct({
    */
   cursor_keychain_usage: optionalKey(Schema.Boolean),
   /**
-   * After a completed Ferryman engine, Claude Agent or Codex turn, the engine guesses the person's next message: the empty composer
+   * After a completed Ferryman engine, Claude Code or Codex turn, the engine guesses the person's next message: the empty composer
    * shows it and Tab takes it. Each guess is one more request carrying the whole chat, on the engine's plan. Absent = off.
    */
   prompt_suggestions: optionalKey(Schema.Boolean),
@@ -1724,7 +1724,7 @@ export const Settings = Schema.Struct({
    */
   sync_chats: optionalKey(Schema.Boolean),
   /**
-   * Claude Agent and Codex chats move to a Cloud computer when the lid closes, as Ferryman chats do, running there on
+   * Claude Code and Codex chats move to a Cloud computer when the lid closes, as Ferryman chats do, running there on
    * the person's Cloud login for that engine (a key in Ferryman Cloud's vault, or a sign-in made on a Cloud computer).
    * Absent = on wherever that login exists; false keeps them on this Mac (the lid pauses them). Moving one by hand
    * (Move to) needs no setting.
@@ -1735,7 +1735,7 @@ export const Settings = Schema.Struct({
    * in the last 10 minutes or a chat it started still works. Idle sleep only, never the lid. Absent = on.
    */
   keep_awake_remote: optionalKey(Schema.Boolean),
-  /** When an idle Claude Agent chat is compacted (ClaudeIdleCompaction). Absent = on_return. */
+  /** When an idle Claude Code chat is compacted (ClaudeIdleCompaction). Absent = on_return. */
   claude_idle_compaction: optionalKey(ClaudeIdleCompaction),
   /**
    * Computer use on this Mac: agents see and use its apps in the background (the `desktop` tool), each app only once the
@@ -1781,7 +1781,7 @@ export const SettingsPatch = Schema.Struct({
   sync_chats: optionalKey(Schema.Boolean),
   move_other_engines: optionalKey(Schema.Boolean),
   keep_awake_remote: optionalKey(Schema.Boolean),
-  /** When an idle Claude Agent chat is compacted (ClaudeIdleCompaction). Absent = on_return. */
+  /** When an idle Claude Code chat is compacted (ClaudeIdleCompaction). Absent = on_return. */
   claude_idle_compaction: optionalKey(ClaudeIdleCompaction),
   computer_use: optionalKey(Schema.Boolean),
   /** Replaced whole: Settings > Computer use removes an app by sending the rest. */
@@ -2603,7 +2603,7 @@ export const AskUser = Schema.Union([
     full_access_override: optionalKey(Schema.Literals(["ask_rule", "engine_check"])),
     /**
      * A deny can carry the person's note (the response's `feedback`): the engine hands it to the tool call that asked,
-     * a subagent's included, as why it was refused and what to do instead, and the turn goes on. Claude Agent's.
+     * a subagent's included, as why it was refused and what to do instead, and the turn goes on. Claude Code's.
      */
     accepts_feedback: optionalKey(Schema.Boolean),
     options: Schema.Array(
@@ -2944,7 +2944,7 @@ export const SessionEvent = Schema.Union([
   event("goal.updated", S({ objective: Schema.NullOr(Schema.String), native: Schema.Boolean })),
   /**
    * How full the engine's context window is; drives the Context card. `compact_at_tokens`: where the engine compacts
-   * by itself when its settings put that below the window (Claude Agent's auto-compact window).
+   * by itself when its settings put that below the window (Claude Code's auto-compact window).
    */
   event("context.updated", S({ used_tokens: Count, window_tokens: Count, compact_at_tokens: optionalKey(Count) })),
   /** The engine is shrinking its context. Engines that only report the result send `compaction.done` alone. */
@@ -2982,11 +2982,11 @@ export const SessionEvent = Schema.Union([
       output_tokens: Count,
       cache_read_tokens: Count,
       cache_write_tokens: Count,
-      /** Web searches the turn ran, subagents' included, when the engine counts them (Claude Agent). Their price is already in `cost`. Settings only, never shown in a session. */
+      /** Web searches the turn ran, subagents' included, when the engine counts them (Claude Code). Their price is already in `cost`. Settings only, never shown in a session. */
       web_searches: optionalKey(Count),
       /** null when nothing is known (a subscription). list_price = computed, not billed. */
       cost: Schema.NullOr(S({ usd: Schema.Number, basis: Schema.Literals(["billed", "list_price"]) })),
-      /** Who pays: a per-token key (Ferryman engine, Codex on an API key) or a subscription plan (Claude Agent, Codex on ChatGPT). Absent on older events. */
+      /** Who pays: a per-token key (Ferryman engine, Codex on an API key) or a subscription plan (Claude Code, Codex on ChatGPT). Absent on older events. */
       billing: optionalKey(Schema.Literals(["api_key", "plan"])),
       /** From the turn's start to its first streamed text or reasoning, and to its end. Measured on this computer. */
       ttft_ms: optionalKey(Count),
@@ -4331,7 +4331,7 @@ export const Methods = {
    * The New chat page: makes a chat's worktree in this repository ahead, so the workspace.create that follows
    * runs no git worktree add. Answers at once; one per repository, gone after ten minutes unused. Never listed.
    * With the engine and options the page has picked (as workspace.create would take them; call again when they
-   * change), an engine that can (Claude Agent) also starts for that chat's first turn, so Send skips its start-up.
+   * change), an engine that can (Claude Code) also starts for that chat's first turn, so Send skips its start-up.
    * That engine stops a minute after the last call (the worktree stays): the page calls again while it is in use.
    */
   "workspace.prewarm": m({ ...req, repo: Repo, engine: optionalKey(EngineId), options: optionalKey(TurnOptions) }, S({})),
@@ -4847,7 +4847,7 @@ export const Methods = {
   /**
    * The engine's guess at the person's next message in this workspace's chat (Settings.prompt_suggestions): a
    * suggestion.live frame to this connection now and at each change, until suggestion.unwatch.
-   * The Ferryman engine, Claude Agent and Codex make one after a completed turn; it clears when the chat sends again.
+   * The Ferryman engine, Claude Code and Codex make one after a completed turn; it clears when the chat sends again.
    * Nothing of it is stored.
    */
   "suggestion.watch": m({ ...ws }, Empty),
@@ -4987,7 +4987,7 @@ export const Methods = {
 
   "engine.list": m({}, S({ engines: Schema.Array(EngineDescriptor) })),
   /**
-   * The workspace engine's own slash commands in its checkout: Claude Agent's
+   * The workspace engine's own slash commands in its checkout: Claude Code's
    * built-in and custom ones (the repository's .claude/commands too), Codex's.
    * Sent as the start of a message, the engine runs them. `pending`: the
    * engine is still reading them; ask again.
@@ -4998,7 +4998,7 @@ export const Methods = {
    * returned; the result shows labels only. Ferryman engine: one key per
    * `provider`, kept in the runtime's secret store. Codex: an OpenAI API key,
    * signed in by Codex inside the account's own app-managed CODEX_HOME.
-   * Claude Agent takes no key: `sign_in` says how to log in with the user's
+   * Claude Code takes no key: `sign_in` says how to log in with the user's
    * own `claude` in a terminal. engine.account.* is owner only, as secret.*
    * (forbidden otherwise).
    */
@@ -5011,7 +5011,7 @@ export const Methods = {
       key: optionalKey(Schema.NonEmptyString),
       /**
        * Harness engines that take a key (Cursor, Grok, ...): read the key from a secret manager instead of `key`,
-       * when the account starts, never stored. Not Claude Agent, the Ferryman engine or Codex.
+       * when the account starts, never stored. Not Claude Code, the Ferryman engine or Codex.
        */
       key_ref: optionalKey(SecretRef),
       /** Ferryman engine: the provider's other settings (EngineProvider.fields), by name. Harness engines: the new account's settings (binary path, server URL). */
@@ -5021,13 +5021,13 @@ export const Methods = {
       /** Codex: run it on the person's own ChatGPT login (their `codex login`) instead of an API key. */
       chatgpt: optionalKey(Schema.Boolean),
       /**
-       * Claude Agent, and Codex with `chatgpt`: one more login of the person's, an account of its own with a
+       * Claude Code, and Codex with `chatgpt`: one more login of the person's, an account of its own with a
        * config folder of its own, signed in with the engine's own CLI there (`sign_in`). Without it, Claude
        * Agent's add is the person's own `claude` login.
        */
       another: optionalKey(Schema.Boolean),
       /**
-       * Connect once for every computer (README: Sign in once): Claude Agent's Claude plan, or with `chatgpt` Codex's
+       * Connect once for every computer (README: Sign in once): Claude Code's Claude plan, or with `chatgpt` Codex's
        * ChatGPT plan. The runtime runs the official CLI's own sign-in (`claude setup-token`, `codex login` in a
        * private home it deletes afterwards), which opens the provider's page in the browser; `sign_in` carries that
        * page (`command` is empty: nothing is typed in a terminal). The result goes to Ferryman Cloud, sealed for the
@@ -5045,7 +5045,7 @@ export const Methods = {
        */
       connecting: optionalKey(Schema.String),
       /**
-       * With `everywhere` on Claude Agent: the line `claude setup-token` printed on another computer, for a client
+       * With `everywhere` on Claude Code: the line `claude setup-token` printed on another computer, for a client
        * with no `claude` beside it (web, phone). Sent once and never returned.
        */
       token: optionalKey(Schema.NonEmptyString),
@@ -5181,7 +5181,7 @@ export const Methods = {
   /**
    * Settings > Models & keys' "Add what's on this computer": turns on every agent installed here and already
    * signed in through its own CLI, and says what it found for each: `ready` (on, and in use), `signed_out` (on
-   * this computer but signed out: an engine.account.add signs it in) or `not_found`. Claude Agent and Codex are
+   * this computer but signed out: an engine.account.add signs it in) or `not_found`. Claude Code and Codex are
    * probed afresh. Never reads a credential: each agent's own probe says whether it is signed in.
    *
    * It also looks for the agents that speak the Agent Client Protocol (`acp:<id>`, docs/adding-agents.md): each one on
@@ -5457,7 +5457,7 @@ export const Methods = {
   "cloud.computer.delete": m({ ...req, computer_id: Id }, CloudComputerRow),
   /**
    * A chat Ferryman Cloud places on one of the person's Cloud computers for `repo` (a GitHub URL or
-   * owner/name the computer clones); it runs the Ferryman engine, Claude Agent or Codex. With `start`
+   * owner/name the computer clones); it runs the Ferryman engine, Claude Code or Codex. With `start`
    * Cloud also queues the chat's start, and the chat opens at once on any of the person's devices.
    * `open_url` is the Cloud-hosted client.
    */
@@ -5774,7 +5774,7 @@ export const Methods = {
     S({ tools: Schema.Array(S({ name: Schema.String, description: optionalKey(Schema.String) })), idle_tokens_estimate: Count }),
   ),
   /**
-   * Servers Claude Agent leaves out of new chats: Claude Code holds a chat's first turn until each server connects or
+   * Servers Claude Code leaves out of new chats: Claude Code holds a chat's first turn until each server connects or
    * gives up after 30 seconds, and these gave up at a chat's start. `server` is the key mcp.tools takes; `at`, when
    * it last did; `until`, when new chats try it again on their own (sooner if a check finds it answering). One whose
    * command, arguments or URL changed is tried again at once.
@@ -6412,7 +6412,7 @@ export const Methods = {
   "memory.keep": m({ ...req, id: Id }, MemoryNote),
   /** Erase for good: every version goes. */
   "memory.erase": m({ ...req, id: Id }, Empty),
-  /** The one-time import of Claude Agent's own memories, as drafts: none reaches a brief until the user pins or edits it. */
+  /** The one-time import of Claude Code's own memories, as drafts: none reaches a brief until the user pins or edits it. */
   "memory.import": m({ ...req, source: Schema.Literal("claude") }, S({ imported: Count, skipped: Count })),
   "spend.summary": m(
     {
@@ -6431,7 +6431,7 @@ export const Methods = {
           cache_read_tokens: Count,
           cache_write_tokens: Count,
           /**
-           * Web searches in the row; absent when none. An engine's own searches (Claude Agent) are a count only, their
+           * Web searches in the row; absent when none. An engine's own searches (Claude Code) are a count only, their
            * price already in the turn's cost; the Ferryman engine's are priced in the row: list price on the person's
            * own key (estimated), billed on Ferryman credits.
            */
@@ -6576,7 +6576,7 @@ export const Methods = {
   /**
    * Moves the chat to another computer as the same session, never a fork: `cloud` (a Cloud computer: the one it had,
    * or a new one), `this_mac` (on a Cloud computer, back to the Mac it came from; on This Mac, here), a runtime by id,
-   * or one of the person's computers by id (a Cloud computer is woken). Every engine moves: a Claude Agent or Codex
+   * or one of the person's computers by id (a Cloud computer is woken). Every engine moves: a Claude Code or Codex
    * chat carries its CLI's own session and runs there on the person's Cloud login for that engine. On the chat's own
    * computer it parks at the turn boundary, copies the last of it to Ferryman Cloud and hands it over (`lid`: the lid
    * closed). On This Mac for a chat that moved away, it asks for it back: `pending` until the chat's computer lets it
@@ -6619,7 +6619,7 @@ export const Methods = {
   ),
   /**
    * Whether the chat can move to `to`, without moving it: fails with the reason it can't (`invalid_state`; with
-   * `data.capability` `engine_login` when a Claude Agent or Codex chat has no Cloud login for its engine there, the
+   * `data.capability` `engine_login` when a Claude Code or Codex chat has no Cloud login for its engine there, the
    * fix in the message). `login`: which login its engine runs on there (a key in Ferryman Cloud's vault, a sign-in made
    * on that computer, or a sign-in that follows the person to their Cloud computers); null for the Ferryman engine, or
    * when Ferryman Cloud does not say. `preflight` (agent-continuity.md §7.11's MovePreflight, in part): `work.left`, the

@@ -68,10 +68,10 @@ describe("userFacingDispatchErrorMessage", () => {
       userFacingDispatchErrorMessage({
         message: "Failed to dispatch orchestration command message.dispatch (command-1).",
         cause: {
-          detail: "Claude Agent thread provider-thread-1 has no live query.",
+          detail: "Claude Code thread provider-thread-1 has no live query.",
         },
       }),
-      "Claude Agent thread provider-thread-1 has no live query.",
+      "Claude Code thread provider-thread-1 has no live query.",
     );
   });
 

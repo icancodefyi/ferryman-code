@@ -25,7 +25,7 @@ export type ProviderOrchestrationAdapterInfrastructure =
  * Effect layer memoization yields one shared queue.
  */
 export const layer = Layer.mergeAll(
-  // Claude Agent and Codex model traffic goes through the project-secrets egress
+  // Claude Code and Codex model traffic goes through the project-secrets egress
   // scrub; its EgressRoute stays in the output for the in-process Ferryman engine.
   EngineEgress.layerEngines,
   CursorAgentSdk.layer.pipe(Layer.provideMerge(CursorSdk.layer)),

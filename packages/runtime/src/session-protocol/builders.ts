@@ -566,13 +566,13 @@ export const RESUME_TEXT = "Continue where you left off.";
 /** A refusal that named no reset: the builders try again after this long. */
 const RETRY_UNKNOWN_RESET_MS = 60 * 60_000;
 /** An engine as a note names it. */
-const ENGINE_NAMES: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", ferryman: "Ferryman" };
+const ENGINE_NAMES: Readonly<Record<string, string>> = { "claude-agent": "Claude Code", codex: "Codex", ferryman: "Ferryman" };
 const engineName = (engine: string) => (Object.hasOwn(ENGINE_NAMES, engine) ? ENGINE_NAMES[engine]! : engine);
 /**
  * The one note a lead gets when a plan runs out under its builders: whose plan (by the engine it ran out under), and
  * when it resets. Never an amount: spend stays out of a session (CLAUDE.md), and what a plan holds is not public (PLAN §9).
  *
- * `across`: the lead's tree runs on more than one engine (a Claude Agent lead with Codex builders). One engine's plan
+ * `across`: the lead's tree runs on more than one engine (a Claude Code lead with Codex builders). One engine's plan
  * running out stops that engine's builders alone, so the note says which builders pause, that the others keep working,
  * and (when it is the lead's own plan) that their results reach the lead at the reset.
  */
@@ -593,7 +593,7 @@ export const usedUpNote = (
 };
 /**
  * A pause's key: a lead's tree and the engine whose plan ran out. A plan belongs to an engine (a Claude plan, a
- * compact plan, the Ferryman engine's own), so one running out says nothing of the others: a Claude Agent lead's Codex
+ * compact plan, the Ferryman engine's own), so one running out says nothing of the others: a Claude Code lead's Codex
  * builders go on when its Claude plan is used up. A key with no engine is a pause an earlier build kept, for them all.
  */
 const pauseKey = (leadId: string, engine: string) => `${leadId}@${engine}`;
@@ -783,7 +783,7 @@ export const makeBuilderRoute = (deps: BuilderRouteDeps) =>
             if (!CLOUD_ENGINES.has(engine))
               return yield* new BuilderError({
                 reason: "invalid_request",
-                message: `A Cloud computer runs the Ferryman engine, Claude Agent or Codex (ferryman, claude-agent, codex), not ${engine}. Pick one of those for a builder there, or run it on this computer.`,
+                message: `A Cloud computer runs the Ferryman engine, Claude Code or Codex (ferryman, claude-agent, codex), not ${engine}. Pick one of those for a builder there, or run it on this computer.`,
               });
             // A named computer Cloud just listed as one that cannot take it: Cloud would take the spawn, and its builder
             // would never start (it wakes no computer nothing pays for, mailbox.go post).

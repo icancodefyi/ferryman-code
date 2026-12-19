@@ -1,4 +1,4 @@
-// A server Claude Agent skips shows on its Plugins row as Skipped, with Retry and why (skipped-server.tsx).
+// A server Claude Code skips shows on its Plugins row as Skipped, with Retry and why (skipped-server.tsx).
 import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
@@ -16,7 +16,7 @@ test("a skipped server's row says Skipped, its sheet says why, and Retry asks to
   expect(mark(parts.note)).toContain("did not connect within 30 seconds when a chat started");
   // Until when, as the person's clock reads it, and that a check may bring it back sooner.
   const until = new Date("2026-11-12T15:41:34.000Z").toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-  expect(mark(parts.note)).toContain(`Claude Agent leaves it out of new chats until ${until}`);
+  expect(mark(parts.note)).toContain(`Claude Code leaves it out of new chats until ${until}`);
   expect(mark(parts.note)).toContain("sooner if a check finds it answering");
   expect(mark(parts.retry)).toMatch(/<button[^>]*>Retry<\/button>/);
   // What a click runs: the row's mcp.retry for this server.
@@ -24,7 +24,7 @@ test("a skipped server's row says Skipped, its sheet says why, and Retry asks to
   expect(onRetry).toHaveBeenCalledTimes(1);
 });
 
-test("rows find their server by the key Claude Agent knows it by", () => {
+test("rows find their server by the key Claude Code knows it by", () => {
   expect(serverKey("github")).toBe("github");
   expect(serverKey("my server.v2")).toBe("my_server_v2");
   expect(serverKey("unified-computer-use__cua_repl")).toBe("unified-computer-use__cua_repl");

@@ -19,7 +19,7 @@ import { toolsSocket } from "../cloudLink/tools.ts";
 export const APP_PROXY_MODE = "record";
 /** Ferryman: the app-owned proxy is never started. */
 export const RELAY_NO_PROXY = true;
-/** The one quiet line a Claude Agent or Codex chat shows while its proxy is missing or broken. */
+/** The one quiet line a Claude Code or Codex chat shows while its proxy is missing or broken. */
 export const COMPRESSION_OFF = "Compression off: proxy unavailable";
 export const COMPRESSION_OFF_RETRIEVE = "Compression off: retrieve unavailable";
 /** The proxy's agent slugs for the app's chats: Cloud holds their Auto to their vendor's models. */
@@ -322,7 +322,7 @@ export class AppProxy {
 
 // ponytail: process-wide instances; the runtime is one per computer. A SIGKILLed runtime leaves its proxies
 // running (macOS does not reap children) and the next runtime takes new ports; reap by run state if that piles up.
-/** Claude Agent's chats (and OpenCode's): compresses only what carries caveman_retrieve. */
+/** Claude Code's chats (and OpenCode's): compresses only what carries caveman_retrieve. */
 export const appProxy = new AppProxy();
 /** Codex's chats: told every request carries it (FERRYMAN_RECOVERY=mcp). */
 export const codexProxy = new AppProxy({ recovery: true });
@@ -364,7 +364,7 @@ export const ensureAppProxy = async (proxy: AppProxy, env: NodeJS.ProcessEnv = p
   return proxy.ensure();
 };
 
-/** Claude Agent's proxy URL now, for the engines' egress; undefined while it is down. */
+/** Claude Code's proxy URL now, for the engines' egress; undefined while it is down. */
 export const appProxyUrl = (): string | undefined => appProxy.url();
 /** Codex's proxy URL now; undefined while it is down. */
 export const codexProxyUrl = (): string | undefined => codexProxy.url();

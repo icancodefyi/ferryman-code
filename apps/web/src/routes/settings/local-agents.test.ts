@@ -29,7 +29,7 @@ describe("the agents on this computer", () => {
     engine("grok", "unavailable"),
   ];
 
-  test("before a scan: the ready ones first, Claude Agent signed out after them, unconnected harnesses to set up", () => {
+  test("before a scan: the ready ones first, Claude Code signed out after them, unconnected harnesses to set up", () => {
     const { here, rest } = localAgents(engines, null);
     expect(ids(here)).toEqual(["codex", "opencode", "claude-agent"]);
     expect(ids(rest)).toEqual(["cursor", "pi", "muse", "grok"]);
@@ -46,7 +46,7 @@ describe("the agents on this computer", () => {
     expect(ids(rest)).toEqual(["pi", "muse", "grok"]);
   });
 
-  test("an uninstalled Claude Agent or Codex is not here", () => {
+  test("an uninstalled Claude Code or Codex is not here", () => {
     const { here } = localAgents(
       [engine("claude-agent", "unavailable"), engine("codex", "unavailable")],
       null,
@@ -135,11 +135,11 @@ describe("what a scan says it found", () => {
     { engine: "acp:gemini", found: "not_found", label: "Gemini CLI" },
     { engine: "acp:kimi", found: "not_found", label: "Kimi CLI" },
   ] as ReadonlyArray<ScanEntry>;
-  const labelOf = (id: string) => ({ "claude-agent": "Claude Agent", codex: "Codex", cursor: "Cursor" })[id] ?? id;
+  const labelOf = (id: string) => ({ "claude-agent": "Claude Code", codex: "Codex", cursor: "Cursor" })[id] ?? id;
 
   test("names the agents in use, the ones that need a sign-in with their own line, and the ACP agents it did not find", () => {
     expect(scanSummary(entries, labelOf)).toEqual({
-      ready: ["Claude Agent", "Codex", "Goose"],
+      ready: ["Claude Code", "Codex", "Goose"],
       signIn: [{ label: "Cline", message: "Run `cline auth` in a terminal and sign in there." }],
       lookedFor: ["Gemini CLI", "Kimi CLI"],
     });

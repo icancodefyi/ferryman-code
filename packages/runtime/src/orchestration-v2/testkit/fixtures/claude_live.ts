@@ -1,7 +1,7 @@
 import { ProviderInstanceId, type ModelSelection } from "@ferryman/protocol";
 
 /**
- * Ferryman Code's own Claude Agent recordings: the cheapest model, on the
+ * Ferryman Code's own Claude Code recordings: the cheapest model, on the
  * user's installed CLI and plan login (scripts/record-claude-agent-sdk-replay-fixture.ts).
  */
 export const CLAUDE_LIVE_MODEL_SELECTION = {

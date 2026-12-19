@@ -100,7 +100,7 @@ describe("Codex text generation egress", () => {
 
 const SECRETS = [
   { name: "CANARY_SECRET", value: "cvs-canary-value-1234567890" },
-  // A project's own Anthropic key must not become Claude Agent's login.
+  // A project's own Anthropic key must not become Claude Code's login.
   { name: "ANTHROPIC_API_KEY", value: ("sk-" + "ant-project-key-not-the-engines") },
 ];
 
@@ -113,7 +113,7 @@ const claudeOptions = (extra: Partial<ClaudeAdapterV2.ClaudeAgentSdkQueryOptions
     ...extra,
   }) as ClaudeAdapterV2.ClaudeAgentSdkQueryOptions;
 
-describe("Claude Agent egress", () => {
+describe("Claude Code egress", () => {
   it("routes to api.anthropic.com through the scrub and injects the project's secrets", () => {
     const routed: string[] = [];
     const result = routeClaudeOptions(
@@ -653,7 +653,7 @@ describe("engine egress layers", () => {
     { base: "https://gateway.example", cloud: false, expected: false },
     { base: "https://api.anthropic.com", cloud: true, expected: true },
     { base: "https://api.anthropic.com", cloud: false, expected: false, missingRetrieve: true },
-  ])("opens Claude Agent with secrets and never expects retrieve, proxied or not (%j)", async ({ base, cloud, expected, missingRetrieve }) => {
+  ])("opens Claude Code with secrets and never expects retrieve, proxied or not (%j)", async ({ base, cloud, expected, missingRetrieve }) => {
     const opened: ClaudeAdapterV2.ClaudeAgentSdkQueryOpenInput[] = [];
     const replacements: Array<NonNullable<ClaudeAdapterV2.ClaudeAgentSdkQueryOptions["mcpServers"]>> = [];
     const inner = Layer.succeed(ClaudeAdapterV2.ClaudeAgentSdkQueryRunner, {

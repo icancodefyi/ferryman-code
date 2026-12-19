@@ -234,7 +234,7 @@ test("what the page offers for an engine's plan follows where the runtime stands
   ).toBe(false);
   expect(planOffer(engine("claude-agent", [own("claudeAgent:default")], "off"))).toBe("off");
   expect(planOffer(engine("codex", [], "manage"))).toBe("manage");
-  // Only Claude Agent and Codex have a plan that connects once.
+  // Only Claude Code and Codex have a plan that connects once.
   expect(planOffer(engine("cursor", [], "available"))).toBeUndefined();
   expect(planOf("ferryman")).toBeUndefined();
   expect(planOf("codex")).toMatchObject({
@@ -622,11 +622,11 @@ test("a browser window with no computer behind it lists the two agents a plan co
   const [claude, codex] = agentsFromCloud(list);
   expect([claude!.id, claude!.label, codex!.id, codex!.label]).toEqual([
     "claude-agent",
-    "Claude Agent",
+    "Claude Code",
     "codex",
     "Codex",
   ]);
-  // Claude Agent runs on the plan everywhere; Codex has nothing, and nothing is signed in from this page.
+  // Claude Code runs on the plan everywhere; Codex has nothing, and nothing is signed in from this page.
   expect(claude!.auth).toMatchObject({
     state: "signed_in",
     no_sign_in_here: true,

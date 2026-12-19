@@ -19,7 +19,7 @@ const runner = (engine: string, engineLabel: string, model?: string): Runner => 
 const ROWS: ReadonlyArray<AgentRowView> = [
   { key: "s1", title: "Find every caller of Scheduler.Next", state: SUBAGENT_STATE.running, runner: runner("ferryman", "Ferryman"), line: { text: "Reading webhook/dispatch.go", live: true }, startedAt: ago(48), finishedAt: null, depth: 1 },
   { key: "b1", title: "Breaker tests", state: WORKSPACE_STATE.working, runner: runner("codex", "Codex", "GPT-6"), line: { text: "Running go test -run Breaker", live: true }, startedAt: ago(21), finishedAt: null, depth: 1 },
-  { key: "b2", title: "Docs schedule table", state: WORKSPACE_STATE.needs_input, runner: runner("claude-agent", "Claude Agent", "Opus 5.5"), line: { text: "Keep the old table for v1 customers?", live: false }, startedAt: ago(95), finishedAt: null, depth: 1 },
+  { key: "b2", title: "Docs schedule table", state: WORKSPACE_STATE.needs_input, runner: runner("claude-agent", "Claude Code", "Opus 5.5"), line: { text: "Keep the old table for v1 customers?", live: false }, startedAt: ago(95), finishedAt: null, depth: 1 },
   { key: "s4", title: "Read the incident timeline", state: SUBAGENT_STATE.done, runner: runner("ferryman", "Ferryman"), line: { text: "Every failure lined up on :00 within 40 ms", live: false }, startedAt: ago(300), finishedAt: ago(230), depth: 1 },
 ];
 

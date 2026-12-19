@@ -145,7 +145,7 @@ toolsSide("starts git, claude and codex as the image's binaries, system director
   expect(pinnedLaunch(FAKE_CLAUDE, [], undefined, { PATH: tools })).toEqual({ command: FAKE_CLAUDE, args: [] });
   // A path the runtime resolved in its own container stays, with the system directories first all the same.
   expect(pinnedLaunch("/usr/local/bin/claude", [], { PATH: tools }, {}).args.slice(0, 3)).toEqual([`PATH=${system}`, `CLAUDE_ENV_FILE=${TOOLS_SHELL_ENV}`, "/usr/local/bin/claude"]);
-  // Claude Agent's own commands get the tools PATH back: mise's toolchains first.
+  // Claude Code's own commands get the tools PATH back: mise's toolchains first.
   const shell = execFileSync("sh", ["-c", `. "${TOOLS_SHELL_ENV}"; echo "$PATH"`], { env: { HOME: "/home/tools", PATH: system }, encoding: "utf8" }).trim();
   expect(shell).toBe(`/home/tools/.local/share/mise/shims:/home/tools/.local/bin:${system}`);
 });
@@ -340,7 +340,7 @@ toolsSide("makes every temporary git index on the tools side: commit context, re
   expect(git("status", "--porcelain")).toBe(" M a.txt\n?? b.txt\n");
 });
 
-toolsSide("probes Claude Agent where its sessions run: the version and the login, with this computer's vault key", async () => {
+toolsSide("probes Claude Code where its sessions run: the version and the login, with this computer's vault key", async () => {
   // A claude on PATH-free ground (no script extension, so the SDK runs it as a binary): the stand-in, marking where it ran.
   const dir = fs.mkdtempSync(path.join(root, "claude-"));
   const mark = path.join(dir, "ran");

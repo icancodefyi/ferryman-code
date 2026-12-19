@@ -32,7 +32,7 @@ export type Found = { readonly engine: EngineDescriptor["id"]; readonly label: s
 
 const RUNS: Record<string, string> = {
   ferryman: "Runs the Ferryman engine",
-  "claude-agent": "Runs Claude Agent",
+  "claude-agent": "Runs Claude Code",
   codex: "Runs Codex",
 };
 

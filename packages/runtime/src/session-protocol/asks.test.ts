@@ -74,7 +74,7 @@ test("a deny can carry a note: the call that asked reads it, the turn goes on, a
   await client.call("turn.submit", { request_id: "t-note", session_id: w.session_id, kind: "followup", input: { text: "ask: round 7" } });
   await until(() => events.some((e) => e.type === "ask.user"));
   const ask = events.find((e) => e.type === "ask.user")!;
-  // Claude Agent's approvals take one.
+  // Claude Code's approvals take one.
   expect(ask.payload).toMatchObject({ kind: "approval", accepts_feedback: true });
   const reason = (response: unknown) =>
     client
@@ -106,7 +106,7 @@ test("an approval takes only an option it offered: another decision is refused, 
   await until(() => events.some((e) => e.type === "ask.user"));
   const ask = events.find((e) => e.type === "ask.user")!;
   if (ask.type !== "ask.user" || ask.payload.kind !== "approval") throw new Error("not an approval");
-  // Claude Agent offers a one-time allow and a deny, never a standing grant.
+  // Claude Code offers a one-time allow and a deny, never a standing grant.
   expect(ask.payload.options.map((o) => o.id)).toEqual(["accept", "decline"]);
   const answer = (option_id: string) =>
     client

@@ -246,7 +246,7 @@ function pendingAsks(items: ReadonlyArray<TranscriptItem>, out: string[] = []): 
 function engineIdentity(recorded: string | undefined, fallback: Pick<TranscriptProps, "engine" | "engineLabel" | "engineIsFerryman">, engines: ReadonlyArray<{ readonly id: string; readonly label: string }>) {
   const engine = fallback.engine ?? (fallback.engineIsFerryman ? "ferryman" : fallback.engineLabel.toLowerCase().replace(/\s+/g, "-"));
   if (recorded === undefined) return { engine, engineLabel: fallback.engineLabel, engineIsFerryman: fallback.engineIsFerryman };
-  const label = engines.find((e) => e.id === recorded)?.label ?? (recorded === engine ? fallback.engineLabel : recorded === "claude-agent" ? "Claude Agent" : recorded === "codex" ? "Codex" : recorded === "ferryman" ? "Ferryman" : recorded);
+  const label = engines.find((e) => e.id === recorded)?.label ?? (recorded === engine ? fallback.engineLabel : recorded === "claude-agent" ? "Claude Code" : recorded === "codex" ? "Codex" : recorded === "ferryman" ? "Ferryman" : recorded);
   return { engine: recorded, engineLabel: label, engineIsFerryman: recorded === "ferryman" };
 }
 
@@ -1256,7 +1256,7 @@ const WorkingFor = memo(function WorkingFor({
 });
 
 /**
- * Who a turn's lines name: the model's short name ("Opus 5.5"), the harness's ("Claude Agent") where no model is
+ * Who a turn's lines name: the model's short name ("Opus 5.5"), the harness's ("Claude Code") where no model is
  * known. Auto is not a model: a turn the router ran without saying where reads as its harness. The turn line and
  * the turn's approval card say the same name, so one agent never reads as two.
  */

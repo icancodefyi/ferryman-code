@@ -23,7 +23,7 @@ const TITLE = "Use your Claude subscription here too?";
 /** Claude on this Mac's own login, which one approval would carry to Cloud. */
 const claude = {
   id: "claude-agent",
-  label: "Claude Agent",
+  label: "Claude Code",
   auth: {
     state: "signed_in",
     everywhere: "available",

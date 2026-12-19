@@ -392,7 +392,7 @@ const respond = (ctx: Ctx) =>
     if (p.response.kind !== "question") return yield* fail("invalid_params", "A question card takes a question response: answers, each with option ids or text.");
     yield* accessStays("answer it")(ctx);
     // Marked as the Chief marks its own, where the card takes words: the engine reads who answered. An agent the person
-    // connected answers for them, so the mark says so; "not the person" alone made Claude Agent ask again (seen live).
+    // connected answers for them, so the mark says so; "not the person" alone made Claude Code ask again (seen live).
     const questions = ask?.kind === "question" ? ask.questions : [];
     const answers = p.response.answers.map((a) => {
       const q = questions.find((q) => q.id === a.question_id);

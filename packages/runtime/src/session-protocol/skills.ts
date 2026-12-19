@@ -118,7 +118,7 @@ function rootsFor(homes: SetupHomes, home: string, codexOwnHome: boolean, onComp
   return {
     home: [
       { root: homes.claudeDir, dir: "skills", engines: ["claude-agent"] },
-      // Codex reads it itself; the runtime gives it to Claude Agent (as a plugin) and the Ferryman engine (PluginRegistry homeSkillRoots).
+      // Codex reads it itself; the runtime gives it to Claude Code (as a plugin) and the Ferryman engine (PluginRegistry homeSkillRoots).
       { root: home, dir: ".agents/skills", engines: ["codex", "claude-agent", "ferryman"] },
       ...(codexOwnHome ? [{ root: homes.codexHome, dir: "skills", engines: codex }] : []),
     ],
@@ -129,7 +129,7 @@ function rootsFor(homes: SetupHomes, home: string, codexOwnHome: boolean, onComp
   };
 }
 
-/** Plugin skills reach Claude Agent (plugin copy), Codex (skills index) and the Ferryman engine (skill roots); ACP agents get MCP only. */
+/** Plugin skills reach Claude Code (plugin copy), Codex (skills index) and the Ferryman engine (skill roots); ACP agents get MCP only. */
 const PLUGIN_ENGINES: ReadonlyArray<EngineId> = ["claude-agent", "codex", "ferryman"];
 
 /** A skill's line in the skills index, at 4 bytes a token, the same estimate plugin.list makes. */

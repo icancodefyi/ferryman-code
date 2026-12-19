@@ -232,7 +232,7 @@ test("Run on a shell block in a reply, pressed again after the run ended, runs t
   const v = model.snapshot();
   const view = createElement(Transcript, {
     items: v.items,
-    engineLabel: "Claude Agent",
+    engineLabel: "Claude Code",
     engine: "claude-agent",
     engineIsFerryman: false,
     running: false,

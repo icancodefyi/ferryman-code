@@ -1,6 +1,6 @@
 // "An agent with root finds no real credential" (cloud-computers SPEC decision 2, CONTRACT §2 to §4,
 // formal/NothingToSteal.tla): a real runtime as a Cloud computer, against a Cloud whose every credential is a canary
-// (testCloudEngine.ts, in a process of its own). A Claude Agent turn and a Codex request go through the egress scrub
+// (testCloudEngine.ts, in a process of its own). A Claude Code turn and a Codex request go through the egress scrub
 // and Cloud's data plane to a provider, which must receive the canary the data plane attached, and the answer must
 // stream back. A tool call on an MCP connector goes through the runtime's hub and Cloud's connector proxy (CONTRACT
 // §3.2) to the connector's server, which must receive the canary the proxy attached, and its answer must come back;
@@ -446,7 +446,7 @@ async function story(outside: boolean) {
     ),
   };
 
-  // A real Claude Agent turn: the stand-in claude calls its model through the base URL it was launched with.
+  // A real Claude Code turn: the stand-in claude calls its model through the base URL it was launched with.
   const workspace = await createReady(client, {
     request_id: "w1",
     repo: { url: "https://github.com/acme/widgets" },

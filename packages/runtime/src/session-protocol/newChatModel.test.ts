@@ -30,7 +30,7 @@ beforeAll(async () => {
   runtime = await startRuntime(config, "fake-claude", undefined, { provide: services });
   client = connect(runtime.url, runtime.token);
 });
-// Claude Agent's models as its provider snapshot lists them, MODEL its default; Opus and Sonnet take an effort, and Opus
+// Claude Code's models as its provider snapshot lists them, MODEL its default; Opus and Sonnet take an effort, and Opus
 // has a fast mode.
 const effort = { id: "effort", type: "select", options: [{ id: "low" }, { id: "high" }] };
 const fastMode = { id: "fastMode", label: "Fast Mode", type: "boolean" };

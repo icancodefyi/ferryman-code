@@ -29,7 +29,7 @@ test("on the page that sets an engine up, its status line drops the pointer to t
   // The runtime's own lines (handlers.ts, provider-ferryman driver.ts), as Models & keys and first run showed them.
   expect(setupHereMessage("Connect Cursor in Settings > Models & keys.")).toBe("Connect Cursor.");
   expect(setupHereMessage("Add a provider key in Settings > Models & keys to use the Ferryman engine.")).toBe("Add a provider key to use the Ferryman engine.");
-  expect(setupHereMessage("Claude Agent is not authenticated. Run `claude auth login` and try again.")).toBe("Claude Agent is not authenticated. Run `claude auth login` and try again.");
+  expect(setupHereMessage("Claude Code is not authenticated. Run `claude auth login` and try again.")).toBe("Claude Code is not authenticated. Run `claude auth login` and try again.");
 });
 
 test("a chat sent while the runtime still checks its engines starts on the picked or default one", () => {

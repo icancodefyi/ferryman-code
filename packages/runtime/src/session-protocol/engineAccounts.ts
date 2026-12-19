@@ -6,7 +6,7 @@
 //     key in the OS keychain; tested with one tiny call before it is kept.
 //   Codex: Codex's own API-key login inside the account's app-managed
 //     CODEX_HOME (ProviderAuthService), sent over the app-server's stdin.
-//   Claude Agent: never a key; the user's own `claude` login, and further logins each in a config
+//   Claude Code: never a key; the user's own `claude` login, and further logins each in a config
 //     folder of its own (CLAUDE_CONFIG_DIR), signed in there with their own `claude`.
 import { randomBytes, randomUUID } from "node:crypto";
 import * as os from "node:os";
@@ -124,7 +124,7 @@ export class EngineAccountChanges extends Context.Service<EngineAccountChanges, 
 const CONNECTED_ENGINES = new Set(["claude-agent", "codex", "ferryman"]);
 
 export const CONNECT_NOT_SIGNED_IN = "Sign in to Ferryman first, in Settings > Account.";
-export const CONNECT_ONLY_PLANS = "Only a Claude plan (Claude Agent) or a ChatGPT plan (Codex) connects for every computer.";
+export const CONNECT_ONLY_PLANS = "Only a Claude plan (Claude Code) or a ChatGPT plan (Codex) connects for every computer.";
 /** Where no sign-in can be opened: a Claude plan is added by the token its own CLI prints, a compact plan from the desktop app. */
 export const connectNoSignInHere = (engine: string) =>
   engine === "codex" ? "Connect your ChatGPT plan in the Ferryman Code desktop app." : "This computer cannot open the sign-in. Run claude setup-token on any computer and paste the token.";
@@ -132,7 +132,7 @@ export const CONNECTION_NOT_PICKED = "Plans are used in your order. To use this 
 /** What connecting says where Cloud switched the plan's kind off, in Cloud's own words for it. */
 export const connectKindOff = (engine: "claude-agent" | "codex") =>
   engine === "claude-agent"
-    ? "Your admin turned Claude plans off. Claude Agent runs on this Mac's login."
+    ? "Your admin turned Claude plans off. Claude Code runs on this Mac's login."
     : "Your admin turned ChatGPT plans off. Codex runs on this Mac's login.";
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -159,7 +159,7 @@ const ptyLogin =
 export const CLAUDE_SIGN_IN = {
   command: "claude",
   message:
-    "Run claude in a terminal and log in there (/login). Ferryman Code never sees your Claude credentials: Claude Agent runs your own claude on its own login.",
+    "Run claude in a terminal and log in there (/login). Ferryman Code never sees your Claude credentials: Claude Code runs your own claude on its own login.",
 };
 
 const fail = (reason: string, message: string) => Effect.fail(new ProtocolError({ reason, message }));
@@ -675,7 +675,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
   const claudeAccountDir = (instanceId: string) => path.join(config.stateDir, "providers", "claudeAgent", instanceId, "config");
 
   /**
-   * Claude Agent's accounts are instances of its driver: the person's own login (the default `claudeAgent`,
+   * Claude Code's accounts are instances of its driver: the person's own login (the default `claudeAgent`,
    * listed while it is signed in) and `claudeAgent-account-*` ones, each with a CLAUDE_CONFIG_DIR of its own.
    * The active one is the person's pick while it is signed in, else the first signed-in one.
    */
@@ -711,7 +711,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
   const claudeAccount = (accountId: string) =>
     claudeState.pipe(
       Effect.flatMap((state) =>
-        state.accounts.some((a) => a.id === accountId) ? Effect.succeed(ProviderInstanceId.make(instanceOfAccount(accountId, "").instanceId)) : fail("not_found", `no Claude Agent account ${accountId}`),
+        state.accounts.some((a) => a.id === accountId) ? Effect.succeed(ProviderInstanceId.make(instanceOfAccount(accountId, "").instanceId)) : fail("not_found", `no Claude Code account ${accountId}`),
       ),
     );
 
@@ -1031,7 +1031,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
 
   /**
    * engine.scan: every harness nobody connected is turned on, probed, and kept where it is on this computer
-   * and already signed in through its own CLI; the rest go back exactly as they were. Claude Agent is always
+   * and already signed in through its own CLI; the rest go back exactly as they were. Claude Code is always
    * on and probed afresh, so a login made in a terminal a moment ago counts; Codex as scanCodex says. Nothing
    * here reads a credential; each engine's own probe says whether it is signed in.
    */
@@ -1274,7 +1274,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
 
   /**
    * `engine`'s connections in the person's order, as accounts, and the one its next chat here runs on (`first`).
-   * A Cloud computer runs Claude Agent and Codex on them; a Mac does once their plan is connected, and keeps its
+   * A Cloud computer runs Claude Code and Codex on them; a Mac does once their plan is connected, and keeps its
    * Ferryman engine on its own keys. Undefined: this computer knows of no connections.
    */
   const connectionsOf = (engine: string) =>
@@ -1395,7 +1395,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
   }).pipe(Effect.orElseSucceed(() => []));
 
   /**
-   * Every signed-in Claude Agent and Codex login a Chief may run on, each engine's active login first: the Chief's
+   * Every signed-in Claude Code and Codex login a Chief may run on, each engine's active login first: the Chief's
  * prompt and tools alone there (claudeChief.ts, codexChief.ts). `plan`: a subscription (a Claude plan, a compact
    * login), else an API key or a cloud lane. A connection made from another computer is no login to pick here.
    */
@@ -1420,7 +1420,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
   }).pipe(Effect.orElseSucceed(() => []));
 
   const notHere = (engine: string) =>
-    fail("invalid_params", engine === "claude-agent" ? "Claude Agent runs on your own claude login: sign in or out with claude itself." : `Sign in to ${engine} with its own CLI.`);
+    fail("invalid_params", engine === "claude-agent" ? "Claude Code runs on your own claude login: sign in or out with claude itself." : `Sign in to ${engine} with its own CLI.`);
 
   // ------------------------------------------------------------ sign-ins that follow the person (engineLogins.ts)
 
@@ -1651,8 +1651,8 @@ export const makeEngineAccounts = Effect.gen(function* () {
         Effect.gen(function* () {
           if (p.engine === "claude-agent") {
             // On a Cloud computer an Anthropic API key goes to Ferryman Cloud's vault for this person's computers
-            // (engineKeys.ts); This Mac's Claude Agent runs on the person's own claude login only.
-            if (p.key !== undefined && !onCloudComputer) return yield* fail("invalid_params", "Claude Agent never takes a key.");
+            // (engineKeys.ts); This Mac's Claude Code runs on the person's own claude login only.
+            if (p.key !== undefined && !onCloudComputer) return yield* fail("invalid_params", "Claude Code never takes a key.");
             if (p.key !== undefined) {
               const key = p.key.trim();
               if (!key) return yield* fail("invalid_params", "Enter an Anthropic API key.");
@@ -1703,7 +1703,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
           if (!key) return yield* fail("invalid_params", "Enter an API key.");
           if (p.engine === "codex" && onCloudComputer) {
             // On a Cloud computer an OpenAI API key goes to Ferryman Cloud's vault for this person's computers, as
-            // Claude Agent's does: codex there holds a stand-in, and the egress scrub swaps the key in toward OpenAI.
+            // Claude Code's does: codex there holds a stand-in, and the egress scrub swaps the key in toward OpenAI.
             if (p.provider !== undefined && p.provider !== "openai") return yield* fail("invalid_params", "Codex runs on an OpenAI API key");
             yield* engineKeys.set("codex", key).pipe(Effect.mapError((error) => new ProtocolError({ reason: "unavailable", message: error.message })));
             yield* refreshFresh((yield* codexState).active);
@@ -1822,7 +1822,7 @@ export const makeEngineAccounts = Effect.gen(function* () {
       ),
     signin: (p: Params<"engine.account.signin">) =>
       Effect.gen(function* () {
-        // Claude Agent or Codex on a Cloud computer: the sign-in that follows the person, in the runtime container.
+        // Claude Code or Codex on a Cloud computer: the sign-in that follows the person, in the runtime container.
         if ((p.engine === "claude-agent" || p.engine === "codex") && onCloudComputer) {
           const prompt = yield* followSignIn(p.engine);
           return { message: prompt.message, ...(prompt.url ? { url: prompt.url } : {}), ...(prompt.code ? { code: prompt.code } : {}) };

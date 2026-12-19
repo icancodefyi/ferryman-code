@@ -266,7 +266,7 @@ describe("resolveReviewGuideModelSelection", () => {
     ).toEqual([chosen]);
   });
 
-  it("falls to Claude Agent's Haiku on a Mac without Codex", () => {
+  it("falls to Claude Code's Haiku on a Mac without Codex", () => {
     const selection = resolveReviewGuideModelSelection(
       DEFAULT_SERVER_SETTINGS,
       [snapshot("codex", false), snapshot("claudeAgent", true)],

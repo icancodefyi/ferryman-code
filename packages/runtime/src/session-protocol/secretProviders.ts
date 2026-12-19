@@ -8,7 +8,7 @@
 // egress scrub. Nothing here returns, logs or journals a value or a token: replies carry names, references and
 // one-sentence reasons only.
 //
-// Claude Agent's settings are never offered and never written: it runs on the person's own login (CLAUDE.md).
+// Claude Code's settings are never offered and never written: it runs on the person's own login (CLAUDE.md).
 //
 // On a Cloud computer whose person's credentials stay outside it (insideComputer.ts) no secret manager is connected
 // and no setting is pointed at one: a service account's token would be kept there, and every value it reads would
@@ -56,7 +56,7 @@ type SecretProviderMethod =
   | "secret_provider.refresh"
   | "secret_slot.set";
 
-/** Claude Agent runs on the person's own `claude` login; none of its settings take a reference. */
+/** Claude Code runs on the person's own `claude` login; none of its settings take a reference. */
 const CLAUDE_AGENT = "claudeAgent";
 const DRIVER_LABELS: Readonly<Record<string, string>> = {
   codex: "Codex",

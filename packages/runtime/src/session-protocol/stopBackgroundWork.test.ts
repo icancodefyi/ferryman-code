@@ -1,5 +1,5 @@
 // A chat whose turn ended while a shell it started in the background still runs (a dev server, a watch loop), as a
-// Claude Agent chat left one after opening its PR: the next message is taken, and Stop ends the shell. Stop used to
+// Claude Code chat left one after opening its PR: the next message is taken, and Stop ends the shell. Stop used to
 // look only for a running turn or delegated agents, find neither, and do nothing, so the shell ran on. (Its messages
 // failed because the workspace's launch config drifted meanwhile; ClaudeAdapterV2.test.ts covers that drift.)
 import * as fs from "node:fs";

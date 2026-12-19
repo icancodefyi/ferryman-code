@@ -60,7 +60,7 @@ const chat = (
   updatedAt: new Date(Date.now() - hoursAgo * HOUR).toISOString(),
   unread: false,
 });
-const CLAUDE = ["claude-agent", "Claude Agent"] as const;
+const CLAUDE = ["claude-agent", "Claude Code"] as const;
 const CODEX = ["codex", "Codex"] as const;
 const FERRYMAN = ["ferryman", "Ferryman"] as const;
 const WORKSPACES: ReadonlyArray<WorkspaceView> = [

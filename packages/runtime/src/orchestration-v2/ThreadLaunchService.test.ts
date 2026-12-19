@@ -933,7 +933,7 @@ it.effect("keeps native maintenance commands out of steering and restart message
           next: "Continue with the parser",
           mode: "steer_active",
         },
-        // Claude Agent and Pi take instructions after /compact.
+        // Claude Code and Pi take instructions after /compact.
         {
           name: "compact-instructions-steer",
           first: "Fix the parser",

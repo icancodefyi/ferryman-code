@@ -151,7 +151,7 @@ describe("the Plugins list", () => {
       ["alpha", "alpha things"],
       ["mine", "mine things"],
     ]);
-    expect(rows("rules")).toEqual([["CLAUDE.md", "Read by Claude Agent"]]);
+    expect(rows("rules")).toEqual([["CLAUDE.md", "Read by Claude Code"]]);
   });
 
   it("gives a plugin and a server a switch, locks a required one, and none to a file", () => {

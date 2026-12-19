@@ -1,4 +1,4 @@
-// How to install the two CLIs Claude Agent and Codex run on, for the computer the page is on. The app installs
+// How to install the two CLIs Claude Code and Codex run on, for the computer the page is on. The app installs
 // nothing itself (the runtime's providerInstallation.ts): it shows the command to copy and checks again.
 
 import type { Os } from "../../lib/platform.ts";
@@ -12,7 +12,7 @@ export type InstallCommand = {
 const NPM = "Needs Node.js.";
 
 /**
- * Claude Agent runs the official `claude`. Anthropic's own installer is the recommended way (it updates itself):
+ * Claude Code runs the official `claude`. Anthropic's own installer is the recommended way (it updates itself):
  * macOS, Linux and WSL run the curl line, Windows PowerShell the irm line; anywhere else, npm. The runtime's own
  * not-found message names the same commands (packages/runtime ClaudeProvider.ts claudeInstallLine).
  * Source: https://docs.claude.com/en/docs/claude-code/setup (redirects to https://code.claude.com/docs/en/setup,

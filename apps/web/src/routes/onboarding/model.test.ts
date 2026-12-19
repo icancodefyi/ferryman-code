@@ -16,14 +16,14 @@ describe("your setup", () => {
   test("offers Cloud too for each agent on this Mac's own plan login that one approval would carry there", () => {
     const own = (id: string, label: string, everywhere?: "available" | "manage") =>
       ({ id, label, auth: { state: "signed_in", ...(everywhere ? { everywhere } : {}), accounts: [{ id: PLANS[id as keyof typeof PLANS].own, active: true, label: "Plan", kind: "login" }] } }) as unknown as EngineDescriptor;
-    expect(cloudToo([own("claude-agent", "Claude Agent", "available"), own("codex", "Codex", "available"), engine("ferryman", "Ferryman", "signed_out")], 0)).toEqual([
+    expect(cloudToo([own("claude-agent", "Claude Code", "available"), own("codex", "Codex", "available"), engine("ferryman", "Ferryman", "signed_out")], 0)).toEqual([
       { engine: "claude-agent", approve: "Claude" },
       { engine: "codex", approve: "ChatGPT" },
     ]);
     // Not signed in to Ferryman (nothing says the plan can go further), or a page that cannot connect one: no row.
-    expect(cloudToo([own("claude-agent", "Claude Agent"), own("codex", "Codex", "manage")], 0)).toEqual([]);
+    expect(cloudToo([own("claude-agent", "Claude Code"), own("codex", "Codex", "manage")], 0)).toEqual([]);
     // Already everywhere: nothing to approve.
-    const everywhere = { ...own("claude-agent", "Claude Agent", "available") } as EngineDescriptor;
+    const everywhere = { ...own("claude-agent", "Claude Code", "available") } as EngineDescriptor;
     const connected = { ...everywhere, auth: { ...everywhere.auth, accounts: [{ id: "connection:1", active: true, label: "Claude plan", kind: "login", where: "everywhere", connection: { kind: "claude_plan", state: "ready" } }] } } as unknown as EngineDescriptor;
     expect(cloudToo([connected], 0)).toEqual([]);
   });
@@ -31,13 +31,13 @@ describe("your setup", () => {
   test("lists each login and key of every ready engine, and names the rest as not found", () => {
     const engines = [
       engine("ferryman", "Ferryman", "signed_out"),
-      engine("claude-agent", "Claude Agent", "signed_in", [{ label: "Claude Max 20x Subscription", kind: "login" }]),
+      engine("claude-agent", "Claude Code", "signed_in", [{ label: "Claude Max 20x Subscription", kind: "login" }]),
       engine("codex", "Codex", "api_key", [{ label: "OpenAI API key …4f2a", kind: "api_key" }]),
       engine("cursor", "Cursor", "checking"),
       engine("grok", "Grok", "signed_out"),
     ];
     expect(foundLogins(engines)).toEqual([
-      { engine: "claude-agent", label: "Claude Max 20x", detail: "Runs Claude Agent" },
+      { engine: "claude-agent", label: "Claude Max 20x", detail: "Runs Claude Code" },
       { engine: "codex", label: "OpenAI API key …4f2a", detail: "Runs Codex" },
     ]);
     // Cursor is still checking: neither found nor missing yet.

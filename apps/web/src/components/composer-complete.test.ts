@@ -55,7 +55,7 @@ test("a message that opens with a command runs it; one no command owns goes as t
   expect(leadingCommand("/rename Auth fix")).toMatchObject({ command: { id: "rename" }, args: "Auth fix", start: 0, end: 7 });
   expect(leadingCommand("/clear")).toMatchObject({ command: { id: "new" }, args: "" });
   expect(leadingCommand(" /MODEL opus")).toMatchObject({ command: { id: "model" }, args: "opus", start: 1 });
-  expect(leadingCommand("/security-review")).toBeNull(); // Claude Agent's own: sent
+  expect(leadingCommand("/security-review")).toBeNull(); // Claude Code's own: sent
   expect(leadingCommand("please /review")).toBeNull();
   expect(leadingCommand("/reviewing")).toBeNull();
   const pill = { id: 1, workspace_id: "", skill: "review", title: "review", start: 0, end: 7 };
@@ -74,7 +74,7 @@ const skill = (over: Partial<Parameters<typeof skillsFor>[0][number]>): Paramete
 });
 
 test("a skill goes by the name its engine runs it under, in characters a mention holds", () => {
-  // Claude Agent runs home and repository skills by folder; Codex by declared name.
+  // Claude Code runs home and repository skills by folder; Codex by declared name.
   const declared = skill({ name: "Commit Helper", path: "/r/.claude/skills/commit/SKILL.md", scope: "project" });
   expect(skillToken(declared, "claude-agent")).toBe("commit");
   expect(skillToken(declared, "codex")).toBe("Commit-Helper");

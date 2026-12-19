@@ -1316,7 +1316,7 @@ describe("server model preferences", () => {
 });
 
 describe("default provider instances", () => {
-  it("runs Codex, Claude Agent and the Ferryman engine before any configuration, so delegate_task can target them", () => {
+  it("runs Codex, Claude Code and the Ferryman engine before any configuration, so delegate_task can target them", () => {
     const settings = decodeServerSettings({});
     for (const id of ["codex", "claudeAgent", "ferryman"]) {
       expect(resolveProjectProviderInstanceEnabled(settings, null, ProviderInstanceId.make(id))).toBe(true);

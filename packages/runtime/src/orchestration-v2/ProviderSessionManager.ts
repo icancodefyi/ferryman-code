@@ -259,7 +259,7 @@ interface LiveSessionEntry {
   readonly scope: Scope.Closeable;
   /**
    * Completed when the entry leaves the live map. It ends the session's event
-   * pump: Claude Agent, Codex, ACP and Cursor never end their event stream
+   * pump: Claude Code, Codex, ACP and Cursor never end their event stream
    * when the session closes, so the pump would otherwise wait on it forever.
    */
   readonly released: Deferred.Deferred<void>;

@@ -31,14 +31,14 @@ const render = (items: ReadonlyArray<TranscriptItem>, props: Partial<TranscriptP
         createElement(
           RuntimeContext.Provider,
           { value: { client: null, engines, workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-          createElement(Transcript, { items, engineLabel: "Claude Agent", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, ...props }),
+          createElement(Transcript, { items, engineLabel: "Claude Code", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, ...props }),
         ),
       ),
     ),
   );
 
 // A turn's speaker: the mark's name on its "worked for" line, or the speaker mark of a turn with no line yet.
-const speakerLabels = (html: string) => [...html.matchAll(/<span>(Claude Agent|Codex|Ferryman|Muse)<\/span>|role="img" aria-label="(Claude Agent|Codex|Ferryman|Muse)"/g)].map((m) => m[1] ?? m[2]);
+const speakerLabels = (html: string) => [...html.matchAll(/<span>(Claude Code|Codex|Ferryman|Muse)<\/span>|role="img" aria-label="(Claude Code|Codex|Ferryman|Muse)"/g)].map((m) => m[1] ?? m[2]);
 
 // The same public reducer the client uses for session.attach replay and live events.
 const harnessLog = () => {
@@ -51,7 +51,7 @@ const harnessLog = () => {
 
 test.each(["streamed", "done-only"])("turn harness attribution: replayed %s replies keep Claude → Codex Luna → Codex Sol → Claude labels", (delivery) => {
   const { events, emit } = harnessLog();
-  const expected = ["Claude Agent", "Codex", "Codex", "Claude Agent"];
+  const expected = ["Claude Code", "Codex", "Codex", "Claude Code"];
   for (const [i, engine] of ["claude-agent", "codex", "codex", "claude-agent"].entries()) {
     const turn_id = `t${i}`;
     emit("message.done", { role: "user", text: `request ${i}` }, { turn_id, item_id: `u${i}` });
@@ -75,7 +75,7 @@ test.each(["streamed", "done-only"])("turn harness attribution: replayed %s repl
   }
   for (const model of [live, replay]) {
     for (const engine of ["claude-agent", "codex"]) {
-      expect(speakerLabels(render(model.snapshot().items, { engine, engineLabel: engine === "codex" ? "Codex" : "Claude Agent" }))).toEqual(expected);
+      expect(speakerLabels(render(model.snapshot().items, { engine, engineLabel: engine === "codex" ? "Codex" : "Claude Code" }))).toEqual(expected);
     }
   }
 });
@@ -92,9 +92,9 @@ test.each(["claude-agent", "codex", "ferryman"])("turn harness attribution: runn
   emit("ask.user", { kind: "question", questions: [{ id: "q1", prompt: "Ship it?", options: [], multi_select: false, allow_text: true }] }, { item_id: "ask1", parent_item_id: "sub1" });
   const model = new SessionModel();
   for (const event of events) model.apply(event);
-  const selected = engine === "claude-agent" ? "Codex" : "Claude Agent";
+  const selected = engine === "claude-agent" ? "Codex" : "Claude Code";
   const html = render(model.snapshot().items, { running: model.snapshot().running, engine: selected === "Codex" ? "codex" : "claude-agent", engineLabel: selected });
-  const label = engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : "Ferryman";
+  const label = engine === "claude-agent" ? "Claude Code" : engine === "codex" ? "Codex" : "Ferryman";
   expect(html).toContain(`>${label}</span> asks`);
   expect(html).not.toContain(`>${selected}</span>`);
   expect(html).toContain("Working");
@@ -115,7 +115,7 @@ test("turn harness attribution: catalog labels survive replay and legacy items s
   const legacy = new SessionModel();
   legacy.apply({ session_id: "s1", cursor: 1, at: events[0]!.at, type: "message.done", item_id: "old", payload: { role: "assistant", text: "Old reply." } });
   expect(legacy.snapshot().items[0]).not.toHaveProperty("engine");
-  expect(speakerLabels(render(legacy.snapshot().items))).toEqual(["Claude Agent"]);
+  expect(speakerLabels(render(legacy.snapshot().items))).toEqual(["Claude Code"]);
   expect(speakerLabels(render(legacy.snapshot().items, { engine: "codex", engineLabel: "Codex" }))).toEqual(["Codex"]);
 });
 
@@ -193,7 +193,7 @@ test("an ask ignores the click that lands as it shows or as the window comes for
 
 test("an ask that starts waiting is read out once: who asks, what for, and the keys that answer it", () => {
   const ask = { askKind: "approval" as const, prompt: "Run the webhook tests\ngo test ./webhook/...", options: [{ id: "a", label: "Allow", description: null }, { id: "d", label: "Deny", description: null }] };
-  expect(askAnnouncement(ask, "Claude Agent")).toBe("Claude Agent wants approval: Run the webhook tests. Press 1 to 2 in the card to answer.");
+  expect(askAnnouncement(ask, "Claude Code")).toBe("Claude Code wants approval: Run the webhook tests. Press 1 to 2 in the card to answer.");
   expect(askAnnouncement({ ...ask, askKind: "question", options: [] }, "Codex")).toBe("Codex asks: Run the webhook tests.");
   expect(askAnnouncement({ askKind: "secret", prompt: "to deploy", options: [], secret: { name: "FLY_TOKEN", repo: { path: "/r" } } }, "Ferryman")).toBe("Ferryman needs a secret: FLY_TOKEN.");
 });
@@ -235,7 +235,7 @@ test("the latest settled turn that changed files ends with its Changes card; any
         createElement(
           RuntimeContext.Provider,
           { value: { client: o.session ? {} : null, engines: [], workspaces: [], refresh: async () => undefined } as unknown as RuntimeContextValue },
-          createElement(TooltipProvider, null, createElement(Transcript, { items: list, engineLabel: "Claude Agent", engineIsFerryman: false, running: o.running ?? false, onAnswer: () => undefined, ferrymanVersion: null, workspaceId: "w1", restoreAfter: o.restoreAfter ?? 0, ...(o.session ? { sessionId: "s1" } : {}) })),
+          createElement(TooltipProvider, null, createElement(Transcript, { items: list, engineLabel: "Claude Code", engineIsFerryman: false, running: o.running ?? false, onAnswer: () => undefined, ferrymanVersion: null, workspaceId: "w1", restoreAfter: o.restoreAfter ?? 0, ...(o.session ? { sessionId: "s1" } : {}) })),
         ),
       ),
     );
@@ -284,7 +284,7 @@ test("a long message the person sent folds to a few lines until they open it", (
 });
 
 test("a turn that ends is read out: finished, stopped, or failed with the first line of why", () => {
-  expect(turnAnnouncement("completed", "Claude Agent", null)).toBe("Claude Agent finished.");
+  expect(turnAnnouncement("completed", "Claude Code", null)).toBe("Claude Code finished.");
   expect(turnAnnouncement("interrupted", "Codex", null)).toBe("Codex stopped.");
   expect(turnAnnouncement("failed", "Codex", "usage limit reached\nresets at 07:00")).toBe("The turn failed: usage limit reached");
   expect(turnAnnouncement("failed", "Codex", null)).toBe("The turn failed.");
@@ -315,7 +315,7 @@ test("Edit takes a message back to the finished turn before it; never the first,
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(Transcript, { items: [user("u1"), end(4), user("u2")], engineLabel: "Claude Agent", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, onEditFrom: () => undefined }),
+        createElement(Transcript, { items: [user("u1"), end(4), user("u2")], engineLabel: "Claude Code", engineIsFerryman: false, running: false, onAnswer: () => undefined, ferrymanVersion: null, onEditFrom: () => undefined }),
       ),
     ),
   );
@@ -448,7 +448,7 @@ test("a Changes card taken away by a new turn folds shut, and folded it takes no
 });
 
 test("a model switch between turns reads as a divider: the model's label and effort on each side", () => {
-  const engines = [{ id: "claude-agent", label: "Claude Agent", models: [{ id: "claude-opus-5-5", label: "Claude Opus 5.5" }, { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" }] }];
+  const engines = [{ id: "claude-agent", label: "Claude Code", models: [{ id: "claude-opus-5-5", label: "Claude Opus 5.5" }, { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" }] }];
   const html = render(
     [{ kind: "switch", id: "switch:1", from: { engine: "claude-agent", model: "claude-opus-5-5", effort: "xhigh" }, to: { engine: "claude-agent", model: "claude-sonnet-5-5", effort: "medium" } }],
     {},

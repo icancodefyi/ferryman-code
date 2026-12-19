@@ -389,7 +389,7 @@ describe("a Cloud computer's profile pull", () => {
 });
 
 describe("my ~/.agents/skills", () => {
-  it("reach Claude Agent (as a plugin, no links or key files) and the Ferryman engine; skills Claude reads already are not copied twice", async () => {
+  it("reach Claude Code (as a plugin, no links or key files) and the Ferryman engine; skills Claude reads already are not copied twice", async () => {
     const home = path.join(tmp, "skills-home");
     writeTree(home, {
       ".agents/skills/release/SKILL.md": "---\nname: release\ndescription: Cut a release\n---\nShip it.\n",

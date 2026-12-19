@@ -7,7 +7,7 @@
  * 1. the repository's instruction files (AGENTS.md, else CLAUDE.md), one per
  *    directory from the checkout root down to the session's cwd, the way
  *    Codex walks project docs, a CLAUDE.md with its `@path` imports as Claude
- *    Code reads them. Only for the Ferryman engine: Claude Agent and Codex read
+ *    Code reads them. Only for the Ferryman engine: Claude Code and Codex read
  *    their own files natively;
  * 2. team rules from the thread's spaces;
  * 3. the runtime's own text (the user's project instructions, Ferryman's

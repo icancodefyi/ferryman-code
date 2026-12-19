@@ -23,7 +23,7 @@ it("agent context matches the committed budget", () => {
   };
   expect(
     {
-      claudeSystemAppendChars: measured.instructions["Claude Agent (system prompt append)"],
+      claudeSystemAppendChars: measured.instructions["Claude Code (system prompt append)"],
       codexAdditionalContextChars: measured.instructions["Codex (turn additionalContext)"],
       acpFirstPromptChars: measured.instructions["ACP (first prompt)"],
       mcpToolsModelVisibleChars: measured.toolsList.modelVisibleChars,

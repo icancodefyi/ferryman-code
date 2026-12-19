@@ -223,7 +223,7 @@ export const OpenCodeDriver: ProviderDriver<
       const latestVersions = yield* ProviderLatestVersions.ProviderLatestVersions;
       const digest = yield* Digest.Digest;
       const host = yield* ProviderHost.ProviderHost;
-      // The host's environment, never the runtime's own variables (like Claude Agent and Codex).
+      // The host's environment, never the runtime's own variables (like Claude Code and Codex).
       const processEnv = withoutRuntimeEnv(yield* mergeProviderInstanceEnvironment(environment));
       const continuationIdentity = defaultProviderContinuationIdentity({
         driverKind: DRIVER_KIND,

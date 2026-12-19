@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { BUNDLED_CLAUDE_MODEL_CATALOG, resolveClaudeModelsForVersion, resolveClaudeUpdateRequiredModels } from "../provider/ClaudeModelCatalog.ts";
 import { autoUpdateKey, engineUpgrade, modelsNeedingUpdate, withModelsNeedingUpdate } from "./engineUpdates.ts";
 
-/** A Claude Agent snapshot as ClaudeProvider builds it for an installed `claude --version`. */
+/** A Claude Code snapshot as ClaudeProvider builds it for an installed `claude --version`. */
 const claude = (version: string, over: Partial<ServerProvider> = {}): ServerProvider =>
   ({
     instanceId: "claudeAgent",

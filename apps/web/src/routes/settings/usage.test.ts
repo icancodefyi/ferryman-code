@@ -2,14 +2,14 @@ import { expect, test } from "vitest";
 import { basisOf, usageRowLabel } from "./Usage.tsx";
 
 const engines = [
-  { id: "claude-agent", label: "Claude Agent" },
+  { id: "claude-agent", label: "Claude Code" },
   { id: "codex", label: "Codex" },
 ];
 
 test("Usage names an engine row by the engine's label, not its id", () => {
  // As spend.summary answers by engine after a Codex turn on a compact plan: key and label are both "codex".
   expect(usageRowLabel({ key: "codex", label: "codex" }, "engine", engines)).toBe("Codex");
-  expect(usageRowLabel({ key: "claude-agent", label: "claude-agent" }, "engine", engines)).toBe("Claude Agent");
+  expect(usageRowLabel({ key: "claude-agent", label: "claude-agent" }, "engine", engines)).toBe("Claude Code");
   // Buckets the runtime already names, and engines this client does not know, stay as reported.
   expect(usageRowLabel({ key: "chief", label: "Chief" }, "engine", engines)).toBe("Chief");
   expect(usageRowLabel({ key: "acp:gemini", label: "acp:gemini" }, "engine", engines)).toBe("acp:gemini");

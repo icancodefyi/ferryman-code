@@ -3,7 +3,7 @@
 // (many files, a loaded machine) landed on the computer the chat left, past the move's last copy, so the moved chat had
 // no checkpoint or diff for that turn. Both ways a turn stops for a move: the move's park stops it, or the person's Stop
 // does right before the move (chaos seed 1's order). Real runtime processes (This Mac and the Cloud computers), protocol
-// clients and Claude Agent adapter; the test Cloud and the no-model CLI. Files the turn wrote make its checkpoint slow.
+// clients and Claude Code adapter; the test Cloud and the no-model CLI. Files the turn wrote make its checkpoint slow.
 import * as fs from "node:fs";
 import * as path from "node:path";
 

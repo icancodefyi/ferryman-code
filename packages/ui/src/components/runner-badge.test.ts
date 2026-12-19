@@ -67,9 +67,9 @@ describe("runner identity", () => {
   });
 
   it("a screen reader hears a badge's model and effort once, from the mark", () => {
-    const runner = { engine: "claude-agent", engineLabel: "Claude Agent", tag: "CA", model: "claude-opus-5-5", effort: "high" };
+    const runner = { engine: "claude-agent", engineLabel: "Claude Code", tag: "CA", model: "claude-opus-5-5", effort: "high" };
     const html = renderToStaticMarkup(createElement(RunnerBadge, { runner }));
-    expect(html).toContain('aria-label="Claude Agent · CA · Opus 5.5 · high effort"');
+    expect(html).toContain('aria-label="Claude Code · CA · Opus 5.5 · high effort"');
     // The visible model and pip sit under aria-hidden, so "Opus 5.5" and "high effort" are not heard twice.
     expect(html).toMatch(/<span aria-hidden="true"[^>]*><span class="truncate">Opus 5\.5<\/span><span role="img" aria-label="high effort"/);
     // Alone (beside a mark that does not name the model), it stays readable.

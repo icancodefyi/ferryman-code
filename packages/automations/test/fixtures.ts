@@ -9,7 +9,7 @@ export const BUILTINS: ReadonlyArray<AgentInfo> = [
   { name: "scout", description: "Reads this project's memory notes and recent chat titles, and drafts automations for work the person keeps repeating; writes nothing.", role: "research", source: "builtin" },
 ];
 
-/** This Mac with the Ferryman engine on a key and Claude Agent on a subscription. */
+/** This Mac with the Ferryman engine on a key and Claude Code on a subscription. */
 export const ENV: EnvSnapshot = {
   host: "this-mac",
   defaultEngine: "ferryman",

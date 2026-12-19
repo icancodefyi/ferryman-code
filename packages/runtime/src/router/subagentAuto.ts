@@ -272,7 +272,7 @@ export const onCredits = (provider: Pick<ServerProvider, "instanceId">, slug: st
 
 /**
  * The pool Cloud picks from: one entry per harness × model, the instance that model's best billing is on
- * (BILLING_RANK, then provider order). Cloud never sees accounts; with two Claude logins it sees one Claude Agent
+ * (BILLING_RANK, then provider order). Cloud never sees accounts; with two Claude logins it sees one Claude Code
  * Opus, and the 64-entry cap is not spent on duplicates. Ids are `<instance>/<model>`, mapped back by `targets`.
  */
 export function routePool(input: PoolInput): { readonly pool: ReadonlyArray<PoolEntry>; readonly targets: ReadonlyMap<string, PoolTarget> } {

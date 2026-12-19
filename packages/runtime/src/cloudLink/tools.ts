@@ -23,7 +23,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { type ChannelRequest, channelHandle, channelable, channelRun, provesToken } from "./toolsChannel.ts";
 
 export const TOOLS_EXEC = fileURLToPath(new URL("./toolsExec.mjs", import.meta.url));
-/** What Claude Agent's shell runs before each command on a Cloud computer (CLAUDE_ENV_FILE): the tools PATH back. */
+/** What Claude Code's shell runs before each command on a Cloud computer (CLAUDE_ENV_FILE): the tools PATH back. */
 export const TOOLS_SHELL_ENV = fileURLToPath(new URL("./toolsShellEnv.sh", import.meta.url));
 
 /**

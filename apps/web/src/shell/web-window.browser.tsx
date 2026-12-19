@@ -382,7 +382,7 @@ if (picked.wait) {
 }
 const runtimes = new Map(picked.runtimes.map((r) => [r.runtime_id, r]));
 const LABEL: Record<string, string> = {
-  "claude-agent": "Claude Agent",
+  "claude-agent": "Claude Code",
   codex: "Codex",
   ferryman: "Ferryman",
 };

@@ -266,14 +266,14 @@ function Page() {
   }
   return (
     <>
-      {bar(LEAD.title, "Claude Agent")}
+      {bar(LEAD.title, "Claude Code")}
       <Conversation contentClassName="px-6 py-5">
         <Transcript
           sessionId={LEAD.session_id}
           workspaceId={LEAD.id}
           items={ITEMS}
           engine="claude-agent"
-          engineLabel="Claude Agent"
+          engineLabel="Claude Code"
           engineIsFerryman={false}
           running={false}
           onAnswer={() => {}}

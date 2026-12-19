@@ -64,7 +64,7 @@ const exclusiveCapabilities: OrchestrationV2ProviderCapabilities = {
     supportsModelSwitchInSession: false,
   },
 };
-// Like Claude Agent: one thread per process, and a permission change needs a new process.
+// Like Claude Code: one thread per process, and a permission change needs a new process.
 const fixedModeCapabilities: OrchestrationV2ProviderCapabilities = {
   ...exclusiveCapabilities,
   sessions: { ...exclusiveCapabilities.sessions, supportsRuntimeModeSwitchInSession: false },

@@ -146,7 +146,7 @@ export function SecretProvidersSettings() {
             title={group.title}
             description={
               group.title === "Engine keys"
-                ? "Engines start with the key read from 1Password. Claude Agent isn't here: it runs on your own claude login."
+                ? "Engines start with the key read from 1Password. Claude Code isn't here: it runs on your own claude login."
                 : undefined
             }
           >

@@ -7,7 +7,7 @@
 // the copy never goes backwards. A call queued for a chat the computer holds no record of takes the chat from its copy and is answered,
 // also under a Cloud from before the list (which otherwise leaves the computer with what its disk has, as before).
 //
-// Real runtime processes (three Cloud computers, git in a tools container as in production), the real Claude Agent
+// Real runtime processes (three Cloud computers, git in a tools container as in production), the real Claude Code
 // adapter and SDK on the no-model CLI, and the stand-in Cloud.
 import * as fs from "node:fs";
 import * as path from "node:path";

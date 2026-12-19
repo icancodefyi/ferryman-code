@@ -7,7 +7,7 @@ const free = { signed_in: true, role: "owner", offer, credits: {} } as unknown a
 const pro = (gifts: number) =>
   ({ signed_in: true, role: "owner", offer, credits: { subscription: { plan: "pro", seats: 1, status: "active", cancel_at_period_end: false, pending_update: false }, gifts: { open: gifts, total: 1 } } }) as unknown as AccountSummary;
 const claude = (used: number, resets_at?: string) =>
-  ({ id: "claude-agent", label: "Claude Agent", auth: { state: "signed_in", accounts: [] }, usage_limits: [{ id: "5h", label: "5 hours", kind: "session", used_percent: used, ...(resets_at ? { resets_at } : {}) }] }) as unknown as EngineDescriptor;
+  ({ id: "claude-agent", label: "Claude Code", auth: { state: "signed_in", accounts: [] }, usage_limits: [{ id: "5h", label: "5 hours", kind: "session", used_percent: used, ...(resets_at ? { resets_at } : {}) }] }) as unknown as EngineDescriptor;
 const loud = () => false;
 
 describe("the later offers", () => {

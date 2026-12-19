@@ -51,7 +51,7 @@ async function pick(id: string, saved: () => Promise<void>) {
     // The same runtime behind the client and the provider's saveSettings.
     client: { call: async () => saved() },
     settings: { default_engine: "claude-agent" },
-    engines: [engine("claude-agent", "Claude Agent"), engine("codex", "Codex")],
+    engines: [engine("claude-agent", "Claude Code"), engine("codex", "Codex")],
     workspaces: [],
     refresh: async () => undefined,
     saveSettings: async (patch: unknown) => {

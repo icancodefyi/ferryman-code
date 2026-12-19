@@ -309,8 +309,8 @@ describe("results", () => {
 
   test("engine.list: no logins and no plan limits", async () => {
     const gated = await pass(grok("read"), "engine.list", {}, deps(all));
-    const engines = { engines: [{ id: "claude-agent", label: "Claude Agent", auth: { state: "signed_in", accounts: [{ id: "a1", email: "me@example.com" }] }, usage_limits: { x: 1 }, usage_on_credits: true }] };
-    expect(await Effect.runPromise(gated.result!(engines))).toEqual({ engines: [{ id: "claude-agent", label: "Claude Agent", auth: { state: "signed_in", accounts: [] } }] });
+    const engines = { engines: [{ id: "claude-agent", label: "Claude Code", auth: { state: "signed_in", accounts: [{ id: "a1", email: "me@example.com" }] }, usage_limits: { x: 1 }, usage_on_credits: true }] };
+    expect(await Effect.runPromise(gated.result!(engines))).toEqual({ engines: [{ id: "claude-agent", label: "Claude Code", auth: { state: "signed_in", accounts: [] } }] });
     expect(enginesForAgents(engines as never)).toEqual(await Effect.runPromise(gated.result!(engines)));
   });
 

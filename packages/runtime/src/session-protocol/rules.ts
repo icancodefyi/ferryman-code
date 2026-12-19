@@ -2,7 +2,7 @@
 // reads at session start, at home and in each project, and editing them in place.
 //
 // Which engine reads which file, confirmed 2026-10-17:
-// - Claude Agent runs the `claude` CLI with settingSources user, project and local
+// - Claude Code runs the `claude` CLI with settingSources user, project and local
 //   (plugins/resolve.ts projectForClaudeAgent; the SDK loads all three when
 //   omitted). The CLI (2.1.302 and the SDK's bundled 0.3.300 binary) reads
 //   `<CLAUDE_CONFIG_DIR or ~/.claude>/CLAUDE.md` (User), `<project>/CLAUDE.md`

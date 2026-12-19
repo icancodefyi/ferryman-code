@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // For scripts/plugins-smoke.ts: the smoke `claude` stand-in (../smoke-claude.mjs)
 // behind a recorder. It appends its argv and every stdin frame to
-// $PLUGINS_SMOKE_RECORD/claude.jsonl, so the smoke can check what Claude Agent
+// $PLUGINS_SMOKE_RECORD/claude.jsonl, so the smoke can check what Claude Code
 // would have received (plugin dirs, MCP servers over stdin) without a model.
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";

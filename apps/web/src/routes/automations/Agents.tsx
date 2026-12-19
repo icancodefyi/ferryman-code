@@ -138,7 +138,7 @@ export interface AgentCardProps {
   readonly view: AgentFileView | null;
   readonly cloud: CloudReach;
   readonly selected: boolean;
-  /** The engine's name as the app shows it ("Claude Agent"); its id when the runtime doesn't list it. */
+  /** The engine's name as the app shows it ("Claude Code"); its id when the runtime doesn't list it. */
   readonly engineLabel?: string | undefined;
 }
 

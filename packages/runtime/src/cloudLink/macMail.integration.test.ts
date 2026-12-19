@@ -512,7 +512,7 @@ test("an ask's answer is its own turn's words, never a turn it queued behind; an
 test("an ask running in a chat the lid hands to a Cloud computer mid-turn: its asker hears the turn carries on there, never its stop as the answer (F-5)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
-  // Cloud runs Cloud computers, and has a Claude Agent login there (the lid's checks), from before the Macs ask.
+  // Cloud runs Cloud computers, and has a Claude Code login there (the lid's checks), from before the Macs ask.
   cloud.state.chats.engineLogins.set("user-1", { "claude-agent": { vault_key: true, signed_in_on: [] } });
   cloud.state.environments.computers = true;
   const { a, b } = await family(cloud);

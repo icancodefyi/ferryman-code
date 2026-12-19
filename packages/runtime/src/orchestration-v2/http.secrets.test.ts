@@ -119,7 +119,7 @@ const thread = (id: ThreadId, title: string, at: DateTime.Utc) =>
   }) as const;
 
 /**
- * A Claude Agent thread whose agent printed the .env in a Bash call that failed (Claude Agent reports no exit code,
+ * A Claude Code thread whose agent printed the .env in a Bash call that failed (Claude Code reports no exit code,
  * so the row keeps its error text on the wire), and a thread named after a first line that pasted the key.
  */
 const seed = Effect.gen(function* () {

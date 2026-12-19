@@ -1,6 +1,6 @@
 // propose_setup_change (docs/ D9): any engine's chat in a project with a GitHub
 // remote records a change to the repo's Cloud setup it found missing; the person applies it (the setup chat takes it
-// as its ask, and they review what it builds) or dismisses it. On the shared /mcp, so Claude Agent, Codex and the
+// as its ask, and they review what it builds) or dismisses it. On the shared /mcp, so Claude Code, Codex and the
 // Ferryman engine all see it; environments.ts refuses a chat outside such a project and the setup chat itself.
 import { OrchestratorMcpFailure } from "@ferryman/protocol";
 import * as Effect from "effect/Effect";

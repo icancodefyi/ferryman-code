@@ -321,7 +321,7 @@ test("an approval's card carries its own options, the first that allows in white
 });
 
 test("a key stays short whatever the engine calls its ask, and names that ask alone", () => {
-  // Claude Agent's ask id names its whole turn: hundreds of characters, which the desktop shell would drop.
+  // Claude Code's ask id names its whole turn: hundreds of characters, which the desktop shell would drop.
   const long = `runtime-request:provider:claudeAgent:provider-turn:${"provider-turn%3Aprovider%3AclaudeAgent%3Anative-turn".repeat(6)}:native-request:toolu_01LATVg6XmsEkuwGoNH1WLpe:29ff2e0a`;
   const a = asking("a", "2026-11-13T11:10:00Z");
   const keys = cardKeys(a, chatStatuses([a]).get("a")!, { ...approval, id: long });

@@ -64,7 +64,7 @@ const labels = (
 
 const base = [
   engine("ferryman", "Ferryman"),
-  engine("claude-agent", "Claude Agent"),
+  engine("claude-agent", "Claude Code"),
   engine("codex", "Codex"),
   engine("cursor", "Cursor"),
 ];
@@ -146,7 +146,7 @@ test("a sign-in the Ferryman engine does not offer is not a row", () => {
     ),
   ).not.toContain("SuperGrok");
   // Without the Ferryman engine there is nothing to sign in to or add a key to.
-  expect(labels([engine("claude-agent", "Claude Agent")], null)).toEqual(["Claude Pro or Max"]);
+  expect(labels([engine("claude-agent", "Claude Code")], null)).toEqual(["Claude Pro or Max"]);
 });
 
 test("a missing claude says to install it first", () => {
@@ -156,17 +156,17 @@ test("a missing claude says to install it first", () => {
   });
 });
 
-test("cliMissing: the scan decides, else the runtime's line; only Claude Agent and Codex, only while not ready", () => {
+test("cliMissing: the scan decides, else the runtime's line; only Claude Code and Codex, only while not ready", () => {
   const claude = engine(
     "claude-agent",
-    "Claude Agent",
+    "Claude Code",
     "signed_out",
     "Claude Agent CLI (`claude`) was not found on PATH.",
   );
   expect(cliMissing(claude)).toBe(true);
   expect(cliMissing(claude, "signed_out")).toBe(false);
-  expect(cliMissing(engine("claude-agent", "Claude Agent", "signed_out"), "not_found")).toBe(true);
-  expect(cliMissing(engine("claude-agent", "Claude Agent", "signed_in", "was not found"))).toBe(
+  expect(cliMissing(engine("claude-agent", "Claude Code", "signed_out"), "not_found")).toBe(true);
+  expect(cliMissing(engine("claude-agent", "Claude Code", "signed_in", "was not found"))).toBe(
     false,
   );
   expect(cliMissing(engine("cursor", "Cursor", "signed_out", "was not found"), "not_found")).toBe(

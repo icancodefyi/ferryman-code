@@ -37,6 +37,6 @@ test("a long path folds its middle folders and keeps its own", () => {
 });
 
 test("a chat an outside agent started names it beside the engine, never in its place", () => {
-  expect(engineLine(chat("a", { startedBy: "Claude Code" }), "Claude Agent")).toBe("Claude Agent · Claude Code");
+  expect(engineLine(chat("a", { startedBy: "Claude Code" }), "Claude Code")).toBe("Claude Code · Claude Code");
   expect(engineLine(chat("b"), "Codex")).toBe("Codex");
 });

@@ -25,7 +25,7 @@ This file says what that buys and, plainly, what it does not. UI text
   worktrees dir, `CLAUDE_PLUGIN_DATA` inside `<claude config>/plugins/data`,
   the `CLAUDE_ENV_FILE` dir inside `<claude config>/session-env`. A chat
   outside the worktrees dir (a plain folder, a Cloud computer's workspace)
-  names its folder in its hooks' policy instead, so their Claude Agent
+  names its folder in its hooks' policy instead, so their Claude Code
   plugin copy is that folder's own.
   - Not the user's `TMPDIR` or `/tmp`: executables there run outside the
     sandbox (a terminal's CLI shims, such as cmux's `claude` in
@@ -34,7 +34,7 @@ This file says what that buys and, plainly, what it does not. UI text
   - Never a worktree's `.git` (hooks, config, the gitdir pointer),
     `.ferryman` (`computer.toml`: the runtime runs `[setup]`, `[run]` and
     `[archive]` and hands `[env]` to the engines' commands) or `.claude`
-    (project settings, whose hooks Claude Agent runs). Never the
+    (project settings, whose hooks Claude Code runs). Never the
     repository's own git dir (it is outside every root). On Linux the
     launcher creates a missing `.ferryman` or `.claude` in the worktree,
     empty, so it can bind it read-only (git does not show an empty dir).
@@ -80,7 +80,7 @@ This file says what that buys and, plainly, what it does not. UI text
   plugin can signal any of the user's processes.
 - **Copies are re-hashed.** A marketplace checkout is hashed when made and
   re-hashed the first time a runtime uses it (hashing every checkout on every
-  read took seconds); one gone from disk is fetched again. The Claude Agent
+  read took seconds); one gone from disk is fetched again. The Claude Code
   plugin copy (`<state>/plugins/claude/<name>-<key>`) is hashed when made and
   re-hashed when its stat stamp moves. A changed one is rebuilt.
   The digest sits beside the copy, so this catches accidental change, not
@@ -130,7 +130,7 @@ This file says what that buys and, plainly, what it does not. UI text
   files. Per-plugin caches would close it.
 - **Network.** Plugin processes keep full network access (unix sockets to the
   user's launchd agents and to sockets under denied dirs are refused).
-- **Engines are not sandboxed by this.** Claude Agent and Codex run with the
+- **Engines are not sandboxed by this.** Claude Code and Codex run with the
   user's environment minus the runtime's own variables (`withoutRuntimeEnv`),
   ACP agents with an allowlisted environment and a home of their own, each
   under its own permission mode; this file covers plugin processes only.

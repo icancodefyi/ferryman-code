@@ -6,7 +6,7 @@
  *   .  empty                    #  ink (currentColor: follows the text tier)
  *   :  ink at 40% (shade)       k  --id-outline (identity glyphs)
  *   h H  hair, hair light       s S l  skin, skin shade, skin light
- *   t T  tunic, tunic shade     c p a  engine tints (Claude Agent, Codex, ACP)
+ *   t T  tunic, tunic shade     c p a  engine tints (Claude Code, Codex, ACP)
  *   w v x  --warning, --success, --destructive (state glyphs; w is also the chief's crown)
  *
  * Rules (checked by glyphs.test.ts): 16 rows of 16, at most 4 colours, a 1px

@@ -5,7 +5,7 @@
  * values never reach the provider). Always routed, secrets or not, so a
  * secret added mid-session changes nothing about routing.
  *
- * Claude Agent: `ANTHROPIC_BASE_URL`, in the process env and in the SDK's
+ * Claude Code: `ANTHROPIC_BASE_URL`, in the process env and in the SDK's
  * flag settings (which outrank `~/.claude/settings.json`, where a Ferryman
  * proxy install puts its own). Works for API keys and claude.ai logins alike:
  * the CLI sends its own credentials, the proxy only forwards them.
@@ -96,7 +96,7 @@ export const unroutableMessage = (engine: string, why: string) =>
 export const startedUnroutedMessage = (engine: string) =>
   `This project has secrets now, and this ${engine} session started without the egress scrub that keeps them from the model. Start a new session.`;
 
-// ── Claude Agent ──────────────────────────────────────────────
+// ── Claude Code ──────────────────────────────────────────────
 
 type ClaudeOptions = ClaudeAdapterV2.ClaudeAgentSdkQueryOptions;
 type SettingSource = "user" | "project" | "local";
@@ -245,7 +245,7 @@ export function routeClaudeOptions(
     if (input.secrets.length === 0 && input.mustRoute !== true) return { options: onAuto ? routeClaudeMcpOptions(options, input.secrets, true) : options, unrouted: true, ...(onAuto ? { viaProxy: true as const } : {}) };
     return {
       refused: unroutableMessage(
-        "Claude Agent",
+        "Claude Code",
         provider === undefined ? "the scrub is not running" : `${provider} requests are signed for their cloud and cannot be rewritten`,
       ),
     };
@@ -720,7 +720,7 @@ export const routeClaudeTextGeneration = (input: {
       }),
       mustRoute: yield* mustRouteAt(input.egress, input.cwd),
     });
-    if ("refused" in routed) return yield* Effect.fail(new Error(routed.refused.replace("Claude Agent", "Claude text generation")));
+    if ("refused" in routed) return yield* Effect.fail(new Error(routed.refused.replace("Claude Code", "Claude text generation")));
     return {
       env: routed.options.env ?? input.env,
       settings: (routed.options.settings ?? input.settings) as Readonly<Record<string, unknown>>,
@@ -784,7 +784,7 @@ const unroutedGuard = (
     Effect.orElseSucceed(() => true),
   );
 
-/** Claude Agent's query runner, every query routed through the scrub. Decorates the runner below it. */
+/** Claude Code's query runner, every query routed through the scrub. Decorates the runner below it. */
 export const layerClaudeEgress = Layer.effect(
   ClaudeAdapterV2.ClaudeAgentSdkQueryRunner,
   Effect.gen(function* () {
@@ -835,7 +835,7 @@ export const layerClaudeEgress = Layer.effect(
                               ? Effect.fail(
                                   new ClaudeAdapterV2.ClaudeAgentSdkQueryRunnerError({
                                     method: "offer",
-                                    cause: new Error(startedUnroutedMessage("Claude Agent")),
+                                    cause: new Error(startedUnroutedMessage("Claude Code")),
                                   }),
                                 )
                               : session.offer(message),

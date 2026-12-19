@@ -77,7 +77,7 @@ test("workspace -> turn -> events; drop mid-turn, replay a request_id, restart, 
   if (process.platform !== "win32") expect(fs.statSync(path.join(config.stateDir, SessionProtocol.TOKEN_FILE)).mode & 0o777).toBe(0o600);
 
   const engines = await client.call("engine.list", {});
-  expect(engines.engines.map((e) => [e.id, e.label])).toEqual([["claude-agent", "Claude Agent"]]);
+  expect(engines.engines.map((e) => [e.id, e.label])).toEqual([["claude-agent", "Claude Code"]]);
   // Claude asks before acting, so every access mode is open; efforts come per model.
   expect(engines.engines[0]!.access_modes).toBeUndefined();
   for (const model of engines.engines[0]!.models) expect(Array.isArray(model.efforts)).toBe(true);
@@ -161,7 +161,7 @@ test("workspace -> turn -> events; drop mid-turn, replay a request_id, restart, 
   expect((await client.call("workspace.list", {})).workspaces).toHaveLength(1);
 
   const usage = await client.call("spend.summary", { group_by: "model" });
-  // Claude Agent runs on the person's plan: tokens, no price.
+  // Claude Code runs on the person's plan: tokens, no price.
   expect(usage.rows).toEqual([expect.objectContaining({ key: MODEL, measured_usd: null, basis: "plan" })]);
   expect(usage.saved_usd).toBeNull();
   const files = await client.call("fs.read", { workspace_id: workspace.id, path: "README.md" });

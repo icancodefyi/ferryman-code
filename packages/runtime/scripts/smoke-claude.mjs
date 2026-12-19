@@ -171,7 +171,7 @@ const matches = (matcher, toolName) => {
   }
 };
 /**
- * Runs a tool's PreToolUse hooks (hook_callback) the way the real CLI does before it runs the tool: Claude Agent holds
+ * Runs a tool's PreToolUse hooks (hook_callback) the way the real CLI does before it runs the tool: Claude Code holds
  * every tool there until its turn's checkpoint baseline is kept. False when a hook denies the tool.
  */
 const preToolUse = async (toolName, toolInput, toolUseId = `toolu_${randomUUID().slice(0, 8)}`) => {

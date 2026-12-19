@@ -99,7 +99,7 @@ const engineOf = (
 const claude = (
   accounts: ReadonlyArray<EngineAccount>,
   auth: Partial<EngineDescriptor["auth"]> = { everywhere: "available" },
-) => engineOf("claude-agent", "Claude Agent", accounts, auth);
+) => engineOf("claude-agent", "Claude Code", accounts, auth);
 const codex = (
   accounts: ReadonlyArray<EngineAccount>,
   auth: Partial<EngineDescriptor["auth"]> = { everywhere: "available" },
@@ -224,8 +224,8 @@ test("a plan only this computer has: the agent's row says so, and Use everywhere
     "engine.account.complete": () => approved.promise,
   });
   const { body } = await show(agent(claude([own("claudeAgent:default")])), rt.value);
-  expect(text(body)).toContain(`Claude Agent${HERE} only`);
-  expect(buttons(body)).toEqual(["Claude Agent", "Use everywhere"]);
+  expect(text(body)).toContain(`Claude Code${HERE} only`);
+  expect(buttons(body)).toEqual(["Claude Code", "Use everywhere"]);
   await click(button(body, "Use everywhere"));
   // One click: the runtime was asked at once and nothing was confirmed first. The one field is for a code Claude's
   // page shows when it cannot hand the sign-in back; approving in the tab claude opened needs nothing typed.
@@ -250,7 +250,7 @@ test("a plan only this computer has: the agent's row says so, and Use everywhere
   ]);
   // Its link takes the app's own focus ring, never the browser's.
   expect(link.className).toContain("focus-visible:ring-2 focus-visible:ring-ring");
-  expect(buttons(body)).toEqual(["Claude Agent", "Finish", "Cancel"]);
+  expect(buttons(body)).toEqual(["Claude Code", "Finish", "Cancel"]);
   expect(rendered(button(body, "Finish")).disabled).toBe(true);
   expect(rt.sent("engine.account.complete")).toEqual([
     { engine: "claude-agent", account_id: "connecting", callback_url: "" },
@@ -357,7 +357,7 @@ test("a pasted code claude does not take says why, never 'Signing in…' and bac
   // Still open and waiting for a code, with nothing kept in the field.
   expect(text(body)).toContain(CONNECTING);
   expect(rendered(field).value).toBe("");
-  expect(buttons(body)).toEqual(["Claude Agent", "Finish", "Cancel"]);
+  expect(buttons(body)).toEqual(["Claude Code", "Finish", "Cancel"]);
   await type(field, "abcdefgh#second-try");
   await click(button(body, "Finish"));
   expect(alert()).toBe(
@@ -390,7 +390,7 @@ test("while the person has not approved yet the row asks again, and a sign-in th
   expect(body.querySelector('[role="alert"]')?.textContent).toBe(
     "Claude closed the sign-in before it was approved.",
   );
-  expect(buttons(body)).toEqual(["Claude Agent", "Try again"]);
+  expect(buttons(body)).toEqual(["Claude Code", "Try again"]);
   // No page was given: no link to a page that is not there.
   expect(body.querySelector("a")).toBeNull();
 });
@@ -445,7 +445,7 @@ test("a second window sees the wait and cannot end it: no Cancel, no link, and i
   expect(body.querySelector('[role="status"]')?.textContent).toContain(CONNECTING);
   // How long it has waited, from the runtime's own clock.
   expect(body.querySelector(".tabular-nums")?.textContent).toMatch(/^[789]s$/);
-  expect(buttons(body)).toEqual(["Claude Agent"]);
+  expect(buttons(body)).toEqual(["Claude Code"]);
   expect(body.querySelector("a")).toBeNull();
   expect(rt.calls).toEqual([]);
 });
@@ -611,15 +611,15 @@ test("an agent's closed row says what needs the person and what runs now, and re
     ),
     rt.value,
   );
-  expect(text(used.body)).toMatch(/Claude AgentUsed up until .+ · now on your Anthropic key/);
+  expect(text(used.body)).toMatch(/Claude CodeUsed up until .+ · now on your Anthropic key/);
   expect(text(used.body)).not.toMatch(/Ready|and 1 more/);
   // Nothing to press: the row only opens.
-  expect(buttons(used.body)).toEqual(["Claude Agent", "Open Claude Agent"]);
+  expect(buttons(used.body)).toEqual(["Claude Code", "Open Claude Code"]);
   await page!.unmount();
   const ended = connection("x", { status: "expired" });
   const { body } = await show(agent(claude([ended, own("claudeAgent:default")])), rt.value);
-  expect(text(body)).toContain(`Claude AgentExpired · now on ${here}'s login`);
-  expect(buttons(body)).toEqual(["Claude Agent", "Reconnect"]);
+  expect(text(body)).toContain(`Claude CodeExpired · now on ${here}'s login`);
+  expect(buttons(body)).toEqual(["Claude Code", "Reconnect"]);
   await click(button(body, "Reconnect"));
   expect(dialog(body)).toBeNull();
   expect(rt.sent("engine.account.add")).toEqual([{ engine: "claude-agent", everywhere: true }]);
@@ -674,8 +674,8 @@ test("with no Mac app behind the page: the Mac app is where a plan is connected,
     cloud.api,
   );
   // The agent's status is the sentence: no "Set up" that opens onto one.
-  expect(text(closed.body)).toContain("Claude AgentNot signed in · connect from the desktop app");
-  expect(buttons(closed.body)).toEqual(["Claude Agent", "Open Claude Agent"]);
+  expect(text(closed.body)).toContain("Claude CodeNot signed in · connect from the desktop app");
+  expect(buttons(closed.body)).toEqual(["Claude Code", "Open Claude Code"]);
   await page!.unmount();
   const { body } = await show(
     rows(claude([], { ...THERE, state: "signed_out" })),

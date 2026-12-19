@@ -11,16 +11,16 @@ import { buildCodexAdditionalContext } from "../provider/CodexDeveloperInstructi
 const bytes = (...parts: ReadonlyArray<string>) => parts.reduce((sum, part) => sum + Buffer.byteLength(part, "utf8"), 0);
 
 /**
- * Bytes (about 4 per token). Measured 2026-10-28, after the instruction cut: Claude Agent 6,411, Codex 8,392
- * (2026-10-17: 9,689 and 13,621). 2026-11-12: Claude Agent 7,661, from what agents were told since (register_preview
+ * Bytes (about 4 per token). Measured 2026-10-28, after the instruction cut: Claude Code 6,411, Codex 8,392
+ * (2026-10-17: 9,689 and 13,621). 2026-11-12: Claude Code 7,661, from what agents were told since (register_preview
  * and UI proof, request_secret, delegate_task, waiting on a deploy, and landing through a pull request, a repository's
  * own landing rule included): its budget 7,700.
  */
 const BUDGET = { "claude-agent": 7_700, codex: 9_500 } as const;
 
-test("Claude Agent's appended system prompt: the runtime's info, the orchestration tools and Ferryman's attribution", () => {
+test("Claude Code's appended system prompt: the runtime's info, the orchestration tools and Ferryman's attribution", () => {
   const appended = bytes(buildRuntimeInstructions({ harness: "Claude Code" }), FERRYMAN_CODE_ORCHESTRATION_INSTRUCTIONS, CO_AUTHOR_INSTRUCTION);
-  expect(appended, `Claude Agent's fixed prompt is ${appended} bytes; budget ${BUDGET["claude-agent"]}`).toBeLessThanOrEqual(BUDGET["claude-agent"]);
+  expect(appended, `Claude Code's fixed prompt is ${appended} bytes; budget ${BUDGET["claude-agent"]}`).toBeLessThanOrEqual(BUDGET["claude-agent"]);
 });
 
 test("Codex's turn context, every tool on, and Ferryman's attribution", () => {

@@ -1,6 +1,6 @@
 // A running command's output as it prints, under its line in the transcript: the first piece of a long
 // command's work a person can see, before the command ends. The runtime's CommandOutputHub keeps a bounded,
-// normalized tail per running command (Claude Agent's Bash, Codex's commands); `tool.watch` streams it to this
+// normalized tail per running command (Claude Code's Bash, Codex's commands); `tool.watch` streams it to this
 // connection as `tool.live` frames (a whole tail to start or after falling behind, then appends) until it
 // settles. Only a row on screen asks for it. The tail is capped like a finished row's output (64 KB), and its
 // colours follow the deck's terminal palette, .

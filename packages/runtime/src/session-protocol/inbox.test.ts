@@ -159,7 +159,7 @@ test("seen reads a chat through its updated_at and unread puts it back; the next
   await until(async () => (await client.call("workspace.get", { workspace_id: w.id })).inbox?.snoozed_until === undefined);
 });
 
-test("Claude Agent's idle compaction is T3's compactIdleThreads, on return by default", async () => {
+test("Claude Code's idle compaction is T3's compactIdleThreads, on return by default", async () => {
   expect(await client.call("settings.get", {})).toMatchObject({ claude_idle_compaction: "on_return" });
   const next = await client.call("settings.set", { request_id: "idle-compaction", settings: { claude_idle_compaction: "before_cache_expires" } });
   expect(next).toMatchObject({ claude_idle_compaction: "before_cache_expires" });

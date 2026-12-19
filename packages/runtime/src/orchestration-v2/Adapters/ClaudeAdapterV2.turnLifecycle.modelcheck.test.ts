@@ -154,7 +154,7 @@ const resultFrame = (uuid: string, kind: "success" | "aborted" | "error") =>
     uuid,
     session_id: NATIVE_SESSION,
     terminal_reason: kind === "aborted" ? "aborted_streaming" : "completed",
-    ...(kind === "error" ? { errors: ["Claude Agent hit an internal error."] } : {}),
+    ...(kind === "error" ? { errors: ["Claude Code hit an internal error."] } : {}),
   });
 
 const toolUseFrame = (cli: number) =>
@@ -773,7 +773,7 @@ const answerThroughAdapter = async (decision: ProviderApprovalDecision) => {
   }
 };
 
-describe("Claude Agent approvals: every decision the protocol allows, through the adapter that answers the SDK", () => {
+describe("Claude Code approvals: every decision the protocol allows, through the adapter that answers the SDK", () => {
   it("permissionResultFromDecision allows exactly the approving decisions, with and without feedback and suggestions", () => {
     const cases = DECISIONS.flatMap((decision) =>
       [undefined, "Use a dry run."].flatMap((feedback) =>

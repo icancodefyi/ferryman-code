@@ -13,7 +13,7 @@ export function engineStatusLabel(e: EngineDescriptor, otherwise: string): strin
 
 /**
  * The engine a first run defaults to: Ferryman when it holds a key, else
- * Claude Agent when the user's claude is signed in, else Codex, else any ready
+ * Claude Code when the user's claude is signed in, else Codex, else any ready
  * engine (an ACP agent). Undefined while nothing is ready.
  */
 export function firstReadyEngine(engines: ReadonlyArray<EngineDescriptor>): EngineDescriptor["id"] | undefined {
@@ -24,7 +24,7 @@ export function firstReadyEngine(engines: ReadonlyArray<EngineDescriptor>): Engi
 /**
  * First run's default: an engine the person chose (Settings.default_engine_chosen) stays while it is ready; else
  * the first ready engine, Ferryman first, as the runtime's own default is. A runtime from before the flag sends none:
- * there Claude Agent was the built-in default, so only another saved engine counts as chosen.
+ * there Claude Code was the built-in default, so only another saved engine counts as chosen.
  */
 export function onboardingDefault(
   engines: ReadonlyArray<EngineDescriptor>,
@@ -114,7 +114,7 @@ export const isHarness = (id: string): boolean => !["ferryman", "claude-agent", 
 export type ScanFound = "ready" | "signed_out" | "not_found";
 
 /**
- * The Claude Agent or Codex command is not on this computer. engine.scan says so (`found`); before it has run, the
+ * The Claude Code or Codex command is not on this computer. engine.scan says so (`found`); before it has run, the
  * runtime's own status line does ("... was not found on PATH", "Codex CLI (...) was not found").
  */
 export function cliMissing(e: EngineDescriptor | undefined, found?: ScanFound): boolean {

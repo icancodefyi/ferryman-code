@@ -121,7 +121,7 @@ test("in a window on a Cloud computer that keeps nothing, a server offers no Sig
   const s = await servers("needs_sign_in", [
     {
       id: "claude-agent",
-      label: "Claude Agent",
+      label: "Claude Code",
       auth: { state: "signed_in", accounts: [], no_sign_in_here: true },
     },
   ]);

@@ -54,7 +54,7 @@ export function childRunner(workspace: Workspace | undefined): WireRunner | null
 
 /**
  * Every ready engine for a picker that pins a login: an engine with several logins becomes one
- * section per login (`<engine>#<account>`, headed by the login's name), so both Claude Agent logins
+ * section per login (`<engine>#<account>`, headed by the login's name), so both Claude Code logins
  * show. `instanceOf` reads the account back from a picked section id. Only this computer's own logins
  * are sections (pickableLogins): a connection is never picked, the person's order decides which runs.
  */

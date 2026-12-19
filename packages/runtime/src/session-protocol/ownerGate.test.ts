@@ -758,7 +758,7 @@ describe("the owner's home, projects, settings and Cloud computers belong to the
         "favicon.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>',
       }),
     });
-    // The run's files share one home, and a later file's Claude Agent chats would load whatever skills were left there
+    // The run's files share one home, and a later file's Claude Code chats would load whatever skills were left there
     // (plugins/personal.test.ts counts them): this test's go when it ends, and the folders it made with them.
     const homeSkills = path.join(os.homedir(), ".agents", "skills");
     cleanups.push(() => {

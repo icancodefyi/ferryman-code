@@ -70,7 +70,7 @@ export interface ToolCallDiff {
 }
 
 /**
- * Claude Agent records an Edit or Write as its tool result, JSON: `structuredPatch` hunks with their real line
+ * Claude Code records an Edit or Write as its tool result, JSON: `structuredPatch` hunks with their real line
  * numbers, or a created file's `content`. Read as a patch here (T3 Code shows that text as it came).
  */
 export function claudeResultPatch(text: string, path: string): string | undefined {

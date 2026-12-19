@@ -38,7 +38,7 @@ export function storeTurnAttachments(attachmentsDir: string, threadId: string, a
     const name = isSvgAttachment({ name: given, mimeType }) && !/\.svg$/i.test(given) ? `${given.slice(0, NAME_MAX - 4)}.svg` : given;
     if (sent.type === "image" && !mimeType.startsWith("image/")) throw new Error(`${name} is sent as an image but is ${mimeType}.`);
     // An image no model takes as one (SVG, BMP, HEIC) goes as a file the agent opens by its path: sent as an
-    // image, Claude Agent refuses the whole turn ("Unsupported Claude Agent image attachment type").
+    // image, Claude Code refuses the whole turn ("Unsupported Claude Code image attachment type").
     const attachment = sent.type === "image" && !isProviderSendTurnSupportedImageMimeType(mimeType) ? { ...sent, type: "file" as const } : sent;
     if (attachment.type === "file" && bytes.length === 0) throw new Error(`${name} is empty.`);
     const extension = attachment.type === "image" ? inferImageExtension({ mimeType, fileName: name }) : attachmentFileExtension(name);

@@ -162,7 +162,7 @@ export function FerrymanProviders({ engine }: { engine: EngineDescriptor }) {
               );
             })}
           </ul>
-          <p className="mt-3 text-[12.5px] text-muted-foreground">Paying for Claude Pro or Max? It runs through Claude Agent, under Other agents.</p>
+          <p className="mt-3 text-[12.5px] text-muted-foreground">Paying for Claude Pro or Max? It runs through Claude Code, under Other agents.</p>
         </SettingsCardBody>
       ) : null}
 

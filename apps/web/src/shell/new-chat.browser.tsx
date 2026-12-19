@@ -190,12 +190,12 @@ const PLAN = {
   where: "everywhere",
   connection: { kind: "claude_plan", status: "ready" },
 };
-/** Claude Agent with its plan connected for every computer, and with only this Mac's own login. */
-const CLAUDE = agent("claude-agent", "Claude Agent", [["fable-5-2", "Fable 5.2"]], {
+/** Claude Code with its plan connected for every computer, and with only this Mac's own login. */
+const CLAUDE = agent("claude-agent", "Claude Code", [["fable-5-2", "Fable 5.2"]], {
   accounts: [PLAN, OWN_LOGIN],
   everywhere: "available",
 });
-const CLAUDE_HERE_ONLY = agent("claude-agent", "Claude Agent", [["fable-5-2", "Fable 5.2"]], {
+const CLAUDE_HERE_ONLY = agent("claude-agent", "Claude Code", [["fable-5-2", "Fable 5.2"]], {
   accounts: [OWN_LOGIN],
   everywhere: "available",
 });
@@ -397,7 +397,7 @@ const CASES: Record<string, Case> = {
     project: SOLO,
     engines: [CURSOR],
     does: CLOUD,
-    says: ["Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman."],
+    says: ["Cursor doesn't run in Cloud. Pick Claude Code, Codex or Ferryman."],
   },
   // Chats keep going in Cloud, and a second repository is ticked: said before Send, in the move menu's words.
   "several-stay": {
@@ -463,7 +463,7 @@ const CASES: Record<string, Case> = {
   // The Cloud side: a message that came in a link waits for the person.
   confirm: {
     kind: "confirm",
-    says: ["Start this chat?", "Agent", "Claude Agent", "Message"],
+    says: ["Start this chat?", "Agent", "Claude Code", "Message"],
     never: ["Computer", "Engine", "workspace"],
   },
   "failed-there": {
@@ -529,19 +529,19 @@ const CASES: Record<string, Case> = {
   "web-models-connect": {
     kind: "new",
     web: { repos: REPOS },
-    does: [">Model: Auto, Ferryman", ">Claude Agent"],
+    does: [">Model: Auto, Ferryman", ">Claude Code"],
     says: [
       "Default model",
-      "Connect your Claude plan to use Claude Agent in Cloud.",
+      "Connect your Claude plan to use Claude Code in Cloud.",
       "Connect Claude",
     ],
     never: WEB_NEVER,
   },
-  // Connected: Claude Agent's model picks as any other.
+  // Connected: Claude Code's model picks as any other.
   "web-models-connected": {
     kind: "new",
     web: { repos: REPOS, connections: [CLAUDE_PLAN] },
-    does: [">Model: Auto, Ferryman", ">Claude Agent"],
+    does: [">Model: Auto, Ferryman", ">Claude Code"],
     says: ["Default model"],
     never: [...WEB_NEVER, "Connect Claude"],
   },

@@ -15,7 +15,7 @@ import {
 } from "../shared.ts";
 import { TOOL_CALL_DENIED_WRITE_PROMPT } from "../tool_call_denied_write/input.ts";
 
-/** Recorded on Claude Agent 2.1.300 (haiku): one approval, accepted, one completed write. */
+/** Recorded on Claude Code 2.1.300 (haiku): one approval, accepted, one completed write. */
 export function assertClaudeLiveToolApprovalOutput(
   result: OrchestratorV2ScenarioResult,
   transcript: ProviderReplayTranscript,

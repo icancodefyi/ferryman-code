@@ -72,7 +72,7 @@ export class FakeWorld implements AgentLink {
   readonly calls: Array<{ readonly method: MethodName; readonly params: Record<string, unknown>; readonly timeoutMs?: number }> = [];
   readonly handlers = new Map<MethodName, Handler>();
   projects: Array<Project> = [project({ id: "p1", name: "app", path: "/code/app" })];
-  engines: Array<EngineDescriptor> = [engine({ id: "claude-agent", label: "Claude Agent" }), engine({ id: "codex", label: "Codex" })];
+  engines: Array<EngineDescriptor> = [engine({ id: "claude-agent", label: "Claude Code" }), engine({ id: "codex", label: "Codex" })];
   level: OutsideAgentLevel = "supervised";
   refusal: string | undefined;
   private created = 0;

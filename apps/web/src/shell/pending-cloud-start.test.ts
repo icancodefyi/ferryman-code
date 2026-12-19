@@ -211,11 +211,11 @@ test("Try again sends the first call as it was, even when the engine signed in s
   hold("claude-agent");
   const signedOut = [{ id: "claude-agent", auth: { state: "signed_out", accounts: [] } }];
   const first = await open(() => Promise.reject(new Error("The relay dropped.")), signedOut);
-  // Claude Agent was not signed in on that computer: the task was to wait in the chat's box.
+  // Claude Code was not signed in on that computer: the task was to wait in the chat's box.
   expect(first.calls[0]!.task).toBeUndefined();
   await first.unmount();
 
-  // The person signed Claude Agent in there, reloaded, and pressed Try again.
+  // The person signed Claude Code in there, reloaded, and pressed Try again.
   const reloaded = await open(
     () => Promise.resolve({ id: "w_1" }),
     [{ id: "claude-agent", auth: { state: "signed_in", accounts: [] } }],
@@ -248,7 +248,7 @@ test("a #start link's card shows what Start would run: the engine, its model, ef
   chooseRuntime(localStorage, runtime(1));
   const claude = {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_in", accounts: [] },
     models: [
       { id: "claude-opus-4-1", label: "Opus 4.1", efforts: ["high", "max"], speeds: ["fast"] },
@@ -269,7 +269,7 @@ test("a #start link's card shows what Start would run: the engine, its model, ef
   expect(rows).toEqual({
     Repository: "acme/billing",
     Branch: "release/2.1",
-    Agent: "Claude Agent",
+    Agent: "Claude Code",
     Model: "Opus 4.1, max effort, fast speed",
     Mode: "Grill",
     Runs: "4",

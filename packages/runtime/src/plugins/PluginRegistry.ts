@@ -283,7 +283,7 @@ export class PluginRegistry extends Context.Service<
      * given this one (SessionPlugins), and the MCP hub reads from it which server each of the thread's keys names.
      */
     readonly forThread: (threadId: ThreadId, worktree: string | undefined) => Effect.Effect<PluginSession, PluginRegistryError>;
-    /** Claude Agent options for a session (copies plugins into the state dir once). */
+    /** Claude Code options for a session (copies plugins into the state dir once). */
     readonly claudeAgent: (
       session: PluginSession,
     ) => Effect.Effect<ClaudeAgentPluginOptions, PluginRegistryError>;
@@ -892,8 +892,8 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
 
   /**
    * My skills in ~/.agents/skills (where skill.save me and imports write) as a
-   * plugin Claude Agent loads: Codex reads that folder itself and the Ferryman
-   * engine is given it (repoSkillRoots' sibling), but Claude Agent reads only
+   * plugin Claude Code loads: Codex reads that folder itself and the Ferryman
+   * engine is given it (repoSkillRoots' sibling), but Claude Code reads only
    * ~/.claude/skills. A copy without links or key files, made again when the
    * folder changes. Not on a Cloud computer: the profile brings them there.
    */
@@ -1634,7 +1634,7 @@ export const make = Effect.fn("PluginRegistry.make")(function* () {
           return projectForClaudeAgent(session.bundle, [...session.plugins.filter((p) => p.space !== PERSONAL_SPACE_ID), ...(mine === undefined ? [] : [mine])], projectionDir);
         },
         catch: fail,
-      }).pipe(Effect.tapError((error) => note(`Claude Agent plugin copy: ${error.message}`))),
+      }).pipe(Effect.tapError((error) => note(`Claude Code plugin copy: ${error.message}`))),
   });
   // Another computer's removal of a marketplace or server goes through the same removal as one made here, so what was
   // granted to it is revoked (cloudLink/cloudSync.ts, which cannot import this module).
@@ -1753,7 +1753,7 @@ export const layerSessionPlugins = Layer.effect(
     const registry = yield* PluginRegistry;
     // Session Protocol workspaces; a host without them adds no environment.
     const store = yield* Effect.serviceOption(SessionStore);
-    // Memory (memory/MemoryService.ts): its brief is the last instruction source; Claude Agent gets its own memory directory instead.
+    // Memory (memory/MemoryService.ts): its brief is the last instruction source; Claude Code gets its own memory directory instead.
     const memory = yield* Effect.serviceOption(Memory);
     const memorySource = Option.isSome(memory) ? [{ title: "Memory", read: (threadId: ThreadId, engine: InstructionEngine) => memory.value.brief(threadId, engine) }] : [];
     const withSources = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
@@ -1875,7 +1875,7 @@ export const layerSessionPlugins = Layer.effect(
             Effect.flatMap((record) => (record?.workspace.project_id ? readProjectPrefs(store.value, record.workspace.project_id) : Effect.succeed<ProjectPrefs>({}))),
             Effect.map((prefs) => prefs.instructions?.trim() ?? ""),
           );
-    // Every engine is told which paths are hidden; Claude Agent and the Ferryman engine also enforce them.
+    // Every engine is told which paths are hidden; Claude Code and the Ferryman engine also enforce them.
     const instructions = (threadId: ThreadId) =>
       Effect.all([attribution, hiddenPaths(threadId), projectInstructions(threadId)]).pipe(
         Effect.map(([credit, hidden, own]) =>
@@ -1890,7 +1890,7 @@ export const layerSessionPlugins = Layer.effect(
             .join("\n\n"),
         ),
       );
-    // Hub-only servers reach Claude Agent, Codex and ACP agents only as the runtime's hub endpoint, with the
+    // Hub-only servers reach Claude Code, Codex and ACP agents only as the runtime's hub endpoint, with the
     // thread's runtime MCP credential; a thread without one gets none of them.
     const mcpSessions = yield* Effect.serviceOption(McpProviderSessions);
     const hubRouted = (threadId: ThreadId, s: PluginSession) =>
@@ -1907,7 +1907,7 @@ export const layerSessionPlugins = Layer.effect(
           return hooks === undefined ? Effect.succeed({}) : Effect.promise(() => hooks.sessionStart(source).catch(() => undefined)).pipe(Effect.map((start) => ({ start, hooks })));
         }),
       );
-    // Claude Agent and Codex take one appended prompt: their projection's text, the runtime's, then the extra sources.
+    // Claude Code and Codex take one appended prompt: their projection's text, the runtime's, then the extra sources.
     const appended = (threadId: ThreadId, text: string, engine: InstructionEngine) =>
       Effect.all([instructions(threadId), withSources(extraSections(threadId, engine))]).pipe(
         Effect.map(([own, extra]) => [text, own, renderSections(extra)].filter((part) => part !== "").join("\n\n")),
@@ -2015,7 +2015,7 @@ export const layerSessionPlugins = Layer.effect(
                   ? Effect.succeed(options)
                   : Effect.tryPromise({
                       try: () => pluginDirsForTools(tools, options.plugins.map((p) => p.path), serverConfig.value.stateDir),
-                      catch: (cause) => new PluginRegistryError({ message: `Claude Agent plugin copy for the tools container: ${String(cause)}` }),
+                      catch: (cause) => new PluginRegistryError({ message: `Claude Code plugin copy for the tools container: ${String(cause)}` }),
                     }).pipe(Effect.map((dirs) => ({ ...options, plugins: options.plugins.map((p, i) => ({ ...p, path: dirs[i]! })) }))),
               ),
             ),

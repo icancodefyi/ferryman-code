@@ -55,7 +55,7 @@ const acpInstructions = ferrymanAcpPromptWithInstructions({
 });
 
 const instructions = {
-  "Claude Agent (system prompt append)": claudeAppend.length,
+  "Claude Code (system prompt append)": claudeAppend.length,
   "Codex (turn additionalContext)": codexContext.length,
   "ACP (first prompt)": acpInstructions.length,
 };

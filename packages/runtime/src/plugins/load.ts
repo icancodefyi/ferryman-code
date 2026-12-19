@@ -333,7 +333,7 @@ function mergeHooks(into: Record<string, Hooks[string]>, add: Hooks): void {
 
 /**
  * Every hook a plugin brings, as a person reviews and trusts them: its own (hooks.json, the manifest's), then those
- * in its skills', commands' and agents' frontmatter, which Claude Agent runs while that item is in use.
+ * in its skills', commands' and agents' frontmatter, which Claude Code runs while that item is in use.
  */
 export function allHooks(plugin: Pick<LoadedPlugin, "hooks" | "skills" | "commands" | "agents">): Hooks {
   const all: Record<string, Hooks[string]> = {};

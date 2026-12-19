@@ -104,7 +104,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("ModelPicker on a touch screen", () => {
   const catalog = (): PickerEngine[] => [
-    { id: "claude", label: "Claude Agent", models: [m("claude-opus", "Claude Opus")] },
+    { id: "claude", label: "Claude Code", models: [m("claude-opus", "Claude Opus")] },
     { id: "codex", label: "Codex", models: [m("gpt-5", "GPT-5")] },
   ];
 
@@ -143,7 +143,7 @@ describe("ModelPicker search with an input method", () => {
   const catalog = (): PickerEngine[] => [
     {
       id: "claude",
-      label: "Claude Agent",
+      label: "Claude Code",
       models: [m("claude-opus-4-1", "Opus 4.1"), m("claude-opus-4", "Opus 4")],
     },
   ];
@@ -208,7 +208,7 @@ describe("ModelPicker list height", () => {
     },
     {
       id: "claude",
-      label: "Claude Agent",
+      label: "Claude Code",
       models: [m("opus", "Opus"), m("sonnet", "Sonnet"), m("haiku", "Haiku")],
     },
     { id: "codex", label: "Codex", models: codex.map((id) => m(id, id.toUpperCase())) },
@@ -269,12 +269,12 @@ describe("ModelPicker list height", () => {
 describe("ModelPicker with an engine whose models cannot be picked yet", () => {
   const connect = vi.fn();
   const lock = {
-    title: "Connect your Claude plan to use Claude Agent in Cloud.",
+    title: "Connect your Claude plan to use Claude Code in Cloud.",
     action: { label: "Connect Claude", run: connect },
   };
   const catalog = (models = [m("opus", "Opus")]): PickerEngine[] => [
     { id: "ferryman", label: "Ferryman", models: [m("auto", "Auto")] },
-    { id: "claude", label: "Claude Agent", models, locked: lock },
+    { id: "claude", label: "Claude Code", models, locked: lock },
   ];
   const row = (pass: Pass, model: string) =>
     find(

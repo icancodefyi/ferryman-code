@@ -607,7 +607,7 @@ test("a delegate_task row gives way to its agent's card once both are there, in 
   delegate("d3", "node:t3", false);
   m.apply(ev("message.done", { role: "assistant", text: "Both are on it." }, { item_id: "a1" }));
   m.apply(ev("tool.started", { name: "mcp__ferryman-code__delegate_task", title: "", kind: "mcp", input: { title: "Docs", task: "Write it" } }, { item_id: "d4" }));
-  // Claude Agent keeps the MCP envelope: the task id is inside its text block.
+  // Claude Code keeps the MCP envelope: the task id is inside its text block.
   m.apply(ev("tool.done", { status: "completed", result: { content: [{ type: "text", text: JSON.stringify({ taskId: "node:t4" }) }] } }, { item_id: "d4" }));
   m.apply(ev("tool.started", { name: "Read", title: "Read a.ts", kind: "read", input: {} }, { item_id: "r1" }));
   m.apply(ev("reasoning.delta", { text: "Now the tests" }, { item_id: "th1" }));
@@ -1002,7 +1002,7 @@ test("a web call fetches an address or searches the web for words", () => {
 test("a command shown as it starts takes its command when the call's input is whole, keeping its output", () => {
   cursor = 0;
   const m = new SessionModel();
-  // Claude Agent shows a call as the model begins it, before its input is whole: a command with none yet.
+  // Claude Code shows a call as the model begins it, before its input is whole: a command with none yet.
   m.apply(ev("tool.started", { name: "command", title: "", kind: "command", input: { command: "" } }, { item_id: "t1" }));
   const [early] = m.snapshot().items;
   expect(early?.kind === "tool" && [early.verb, early.subject]).toEqual(["Running a command", ""]);

@@ -56,7 +56,7 @@ const Projects = Tool.make("projects", {
 
 const Engines = Tool.make("engines", {
   description:
-    "Connected engines (Claude Agent, Codex, Ferryman, ...): their models and efforts, the access modes each honours, the default, and which ones you can start chats on at your level.",
+    "Connected engines (Claude Code, Codex, Ferryman, ...): their models and efforts, the access modes each honours, the default, and which ones you can start chats on at your level.",
   parameters: Tool.EmptyParams,
   ...answer,
 })

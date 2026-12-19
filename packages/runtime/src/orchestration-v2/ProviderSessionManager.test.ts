@@ -3914,7 +3914,7 @@ it.effect(
           modelSelection,
           runtimePolicy,
         });
-        // Like Claude Agent, Codex, ACP and Cursor, the test adapter never ends
+        // Like Claude Code, Codex, ACP and Cursor, the test adapter never ends
         // its event queue when the session closes.
         const releasedEvents = (yield* Ref.get(state)).eventQueues.get(String(providerSessionId));
         assert.isDefined(releasedEvents);
@@ -4291,7 +4291,7 @@ it.effect.each([
         }
 
         // A new access level detaches the thread, which releases an exclusive
-        // (Claude Agent) session while its run waits on the approval.
+        // (Claude Code) session while its run waits on the approval.
         yield* manager.detach({ providerSessionId, threadId, detail: "Runtime mode changed." });
         assert.isFalse(yield* manager.isLive(providerSessionId));
 

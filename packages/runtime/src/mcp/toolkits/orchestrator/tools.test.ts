@@ -12,8 +12,8 @@ import {
 } from "./tools.ts";
 
 describe("orchestrator MCP tool guidance", () => {
-  it("asks Claude Agent to load request_secret up front, and only that tool", () => {
-    // Claude Agent defers MCP tools behind ToolSearch; an agent that never loads it asks in chat.
+  it("asks Claude Code to load request_secret up front, and only that tool", () => {
+    // Claude Code defers MCP tools behind ToolSearch; an agent that never loads it asks in chat.
     const alwaysLoad = Object.values(OrchestratorToolkit.tools)
       .map((tool) => [tool.name, Context.getOption(tool.annotations, Tool.Meta)] as const)
       .filter(([, meta]) => meta._tag === "Some")

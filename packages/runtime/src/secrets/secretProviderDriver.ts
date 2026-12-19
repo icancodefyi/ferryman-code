@@ -34,7 +34,7 @@ export type SecretReadFailure =
   | "invalid_reference"
   /** A service account provider whose token was never added. */
   | "no_token"
-  /** The secret is a Claude Agent credential, which Ferryman Code never reads. */
+  /** The secret is a Claude Code credential, which Ferryman Code never reads. */
   | "refused";
 
 export interface SecretReadOutcome {
@@ -146,6 +146,6 @@ export const secretReadFailureMessage = (
     case "no_token":
       return `${label}'s service account has no token yet. Add it in Settings > Secret providers.`;
     case "refused":
-      return "Claude Agent runs on your own claude login; Ferryman Code never reads its credentials.";
+      return "Claude Code runs on your own claude login; Ferryman Code never reads its credentials.";
   }
 };

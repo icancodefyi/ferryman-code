@@ -82,7 +82,7 @@ async function openSetup(
 ) {
   const engines = over.engines ?? [
     signedOut("ferryman", "Ferryman"),
-    signedOut("claude-agent", "Claude Agent"),
+    signedOut("claude-agent", "Claude Code"),
     signedOut("codex", "Codex"),
   ];
   const mounted = await mountApp(
@@ -164,7 +164,7 @@ test("a Cursor the scan found on this computer shows a Cursor row, which opens C
   await openSetup({
     engines: [
       signedOut("ferryman", "Ferryman"),
-      signedOut("claude-agent", "Claude Agent"),
+      signedOut("claude-agent", "Claude Code"),
       signedOut("codex", "Codex"),
       signedOut("cursor", "Cursor", "Connect Cursor in Settings > Models & keys."),
     ],
@@ -181,7 +181,7 @@ test("without a Cursor on the computer there is no Cursor row", async () => {
   await openSetup({
     engines: [
       signedOut("ferryman", "Ferryman"),
-      signedOut("claude-agent", "Claude Agent"),
+      signedOut("claude-agent", "Claude Code"),
       signedOut("codex", "Codex"),
       signedOut("cursor", "Cursor"),
     ],
@@ -196,7 +196,7 @@ test("with no codex, ChatGPT signs in through the Ferryman engine, and the codex
   await openSetup({
     engines: [
       signedOut("ferryman", "Ferryman"),
-      signedOut("claude-agent", "Claude Agent"),
+      signedOut("claude-agent", "Claude Code"),
       signedOut("codex", "Codex", "Codex CLI (`codex`) was not found."),
     ],
     scan: [{ engine: "codex", found: "not_found" }],
@@ -218,7 +218,7 @@ test("Check again scans once more, and says so when the codex command is still n
   const { peer } = await openSetup({
     engines: [
       signedOut("ferryman", "Ferryman"),
-      signedOut("claude-agent", "Claude Agent"),
+      signedOut("claude-agent", "Claude Code"),
       signedOut("codex", "Codex", "Codex CLI (`codex`) was not found."),
     ],
     scan: [{ engine: "codex", found: "not_found" }],

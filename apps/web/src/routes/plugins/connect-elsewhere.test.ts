@@ -37,12 +37,12 @@ vi.mock("@ferryman/ui/components/dialog", async () => {
 const OUTSIDE = [
   {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_in", accounts: [], no_sign_in_here: true },
   },
 ] as unknown as EngineDescriptor[];
 const MAC = [
-  { id: "claude-agent", label: "Claude Agent", auth: { state: "signed_in", accounts: [] } },
+  { id: "claude-agent", label: "Claude Code", auth: { state: "signed_in", accounts: [] } },
 ] as unknown as EngineDescriptor[];
 // What a connector's row says there when its sign-in stopped working (the runtime's connectorProxy.ts
 // RECONNECT_ELSEWHERE_TEXT), and when its Cloud does not run connectors on Cloud computers (NO_PROXY_TEXT).

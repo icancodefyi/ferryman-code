@@ -11,7 +11,7 @@ type Status = typeof MemoryStatus.Type;
 const tokens = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 const message = (e: unknown) => (e as { error?: { message?: string } })?.error?.message ?? (e instanceof Error ? e.message : String(e));
 
-/** Settings > Memory: the master switch, what is in memory, the one-time Claude Agent import, and every note. */
+/** Settings > Memory: the master switch, what is in memory, the one-time Claude Code import, and every note. */
 export function MemorySettings() {
   const { client } = useRuntimeClient();
   const settings = useRuntimeSelector((v) => v.settings);
@@ -43,7 +43,7 @@ export function MemorySettings() {
   return (
     <>
       <SettingsCard>
-        <SettingRow id="memory-on" label="Remember between chats" description="For every agent and subagent, Claude Agent's own memory included.">
+        <SettingRow id="memory-on" label="Remember between chats" description="For every agent and subagent, Claude Code's own memory included.">
           <Switch id="memory-on" disabled={!settings} checked={on} onCheckedChange={(next) => void save({ memory_enabled: next }).then(reload)} />
         </SettingRow>
         {status ? (
@@ -67,12 +67,12 @@ export function MemorySettings() {
         ) : null}
       </SettingsCard>
       {status && (status.claude_import.available > 0 || status.claude_import.imported) ? (
-        <SettingsCard title="Claude Agent's memories">
+        <SettingsCard title="Claude Code's memories">
           <SettingRow
             label={status.claude_import.imported ? "Imported" : "Import once"}
             description={
               status.claude_import.imported
-                ? "Claude Agent now saves here."
+                ? "Claude Code now saves here."
                 : `${status.claude_import.available} notes come in as drafts. Nothing is sent to a model.`
             }
           >

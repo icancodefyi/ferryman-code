@@ -355,7 +355,7 @@ export async function treeRoutes(
     const made = named === undefined && (!laptop || body.where === "cloud");
     const engine = String(body.engine || lead.engine);
     if (made && laptop && engine !== "ferryman" && engine !== "claude-agent" && engine !== "codex")
-      return refuse(400, "cave_code_engine_unavailable", "ACP agents don't run on a Cloud computer yet: their CLI isn't on the computer. Pick the Ferryman engine, Claude Agent or Codex.");
+      return refuse(400, "cave_code_engine_unavailable", "ACP agents don't run on a Cloud computer yet: their CLI isn't on the computer. Pick the Ferryman engine, Claude Code or Codex.");
     // The scheduler's part (SPEC §2 rule 6): among the project's cells, the first whose reported capacity still has
     // room for one more chat, counting the builders placed there that it may not have reported yet.
     const placedOn = (computer: string) => [...st.workspaces.values()].filter((w) => w.computer === computer && w.parent !== null && w.status === "active").length;

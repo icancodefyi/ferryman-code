@@ -38,18 +38,18 @@ const key = {
 };
 const accounts = (...list: unknown[]) => list as unknown as EngineDescriptor["auth"]["accounts"];
 
-test("Cloud runs the Ferryman engine, Claude Agent and Codex, never an ACP agent", () => {
+test("Cloud runs the Ferryman engine, Claude Code and Codex, never an ACP agent", () => {
   expect([...CLOUD_ENGINES]).toEqual(["ferryman", "claude-agent", "codex"]);
   expect(cloudStartNeed(agent("cursor", "Cursor"), NOW)).toEqual({
     kind: "unsupported",
-    line: "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.",
+    line: "Cursor doesn't run in Cloud. Pick Claude Code, Codex or Ferryman.",
   });
   expect(cloudStartNeed(agent("acp:gemini", "Gemini"), NOW)?.kind).toBe("unsupported");
 });
 
 test("a plan connected only on this Mac is not connected for Cloud: one line, and its button", () => {
   const need = cloudStartNeed(
-    agent("claude-agent", "Claude Agent", { everywhere: "available", accounts: accounts(own) }),
+    agent("claude-agent", "Claude Code", { everywhere: "available", accounts: accounts(own) }),
     NOW,
   );
   expect(need).toEqual({ kind: "connect", line: "Claude isn't connected for Cloud." });
@@ -62,14 +62,14 @@ test("a plan connected only on this Mac is not connected for Cloud: one line, an
 });
 
 test("a plan or a key that works everywhere needs nothing, and neither does a plan used up until its reset", () => {
-  const withPlan = agent("claude-agent", "Claude Agent", {
+  const withPlan = agent("claude-agent", "Claude Code", {
     everywhere: "available",
     accounts: accounts(plan({}), own),
   });
   expect(cloudStartNeed(withPlan, NOW)).toBeNull();
   expect(
     cloudStartNeed(
-      agent("claude-agent", "Claude Agent", {
+      agent("claude-agent", "Claude Code", {
         everywhere: "available",
         accounts: accounts(key, own),
       }),
@@ -79,7 +79,7 @@ test("a plan or a key that works everywhere needs nothing, and neither does a pl
   // Used up: the chat carries on by itself at the reset, so there is nothing to connect.
   expect(
     cloudStartNeed(
-      agent("claude-agent", "Claude Agent", {
+      agent("claude-agent", "Claude Code", {
         everywhere: "available",
         accounts: accounts(plan({ status: "used_up", used_up_until: "2026-11-10T23:08:00Z" })),
       }),
@@ -89,7 +89,7 @@ test("a plan or a key that works everywhere needs nothing, and neither does a pl
   // Ending within the month still works today.
   expect(
     cloudStartNeed(
-      agent("claude-agent", "Claude Agent", {
+      agent("claude-agent", "Claude Code", {
         everywhere: "available",
         accounts: accounts(plan({ expires_at: "2026-11-20T00:00:00Z" })),
       }),
@@ -99,7 +99,7 @@ test("a plan or a key that works everywhere needs nothing, and neither does a pl
 });
 
 test("a sign-in that ended asks to reconnect; plans the admin turned off, with no key, say so", () => {
-  const ended = agent("claude-agent", "Claude Agent", {
+  const ended = agent("claude-agent", "Claude Code", {
     everywhere: "available",
     accounts: accounts(plan({ status: "expired" }), own),
   });
@@ -109,7 +109,7 @@ test("a sign-in that ended asks to reconnect; plans the admin turned off, with n
     line: "Your Claude sign-in expired.",
     account: { connection: { status: "expired" } },
   });
-  const off = agent("claude-agent", "Claude Agent", { everywhere: "off", accounts: accounts(own) });
+  const off = agent("claude-agent", "Claude Code", { everywhere: "off", accounts: accounts(own) });
   expect(cloudStartNeed(off, NOW)).toEqual({
     kind: "admin_off",
     line: "Your admin turned Claude plans off. Add an Anthropic key, or run this chat on your Mac.",
@@ -117,7 +117,7 @@ test("a sign-in that ended asks to reconnect; plans the admin turned off, with n
   // With a key that works everywhere, the admin's switch needs nothing of the person.
   expect(
     cloudStartNeed(
-      agent("claude-agent", "Claude Agent", {
+      agent("claude-agent", "Claude Code", {
         everywhere: "off",
         accounts: accounts(plan({ off: true }), key),
       }),
@@ -130,16 +130,16 @@ test("nothing is asked where the client cannot know: the Ferryman engine, and a 
   expect(cloudStartNeed(agent("ferryman", "Ferryman", { state: "api_key" }), NOW)).toBeNull();
   // auth.everywhere absent: not signed in to Ferryman, or a Cloud that signs each chat in where it runs.
   expect(
-    cloudStartNeed(agent("claude-agent", "Claude Agent", { accounts: accounts(own) }), NOW),
+    cloudStartNeed(agent("claude-agent", "Claude Code", { accounts: accounts(own) }), NOW),
   ).toBeNull();
   expect(cloudStartNeed(undefined, NOW)).toBeNull();
 });
 
-test("no line says engine, connection, login or Claude Code", () => {
+test("no line says engine, connection, login or Cloud computer", () => {
   const lines = [
     cloudStartNeed(agent("cursor", "Cursor"), NOW),
-    cloudStartNeed(agent("claude-agent", "Claude Agent", { everywhere: "available" }), NOW),
-    cloudStartNeed(agent("claude-agent", "Claude Agent", { everywhere: "off" }), NOW),
+    cloudStartNeed(agent("claude-agent", "Claude Code", { everywhere: "available" }), NOW),
+    cloudStartNeed(agent("claude-agent", "Claude Code", { everywhere: "off" }), NOW),
     cloudStartNeed(
       agent("codex", "Codex", {
         everywhere: "available",
@@ -152,5 +152,5 @@ test("no line says engine, connection, login or Claude Code", () => {
     ),
   ];
   for (const need of lines)
-    expect(need?.line).not.toMatch(/engine|connection|login|Claude Code|Cloud computer/i);
+    expect(need?.line).not.toMatch(/engine|connection|login|Cloud computer/i);
 });

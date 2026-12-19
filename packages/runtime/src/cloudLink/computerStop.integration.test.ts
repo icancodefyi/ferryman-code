@@ -9,7 +9,7 @@
 // parked for an idle stop calls the stop off at once: the heartbeat that follows says the computer is in use.
 //
 // Real runtime processes (four Cloud computers, one case each, at once: a stop is heard on the 30 s heartbeat), the
-// real Claude Agent adapter and SDK on the no-model CLI, and the stand-in Cloud.
+// real Claude Code adapter and SDK on the no-model CLI, and the stand-in Cloud.
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";

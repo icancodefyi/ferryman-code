@@ -99,7 +99,7 @@ const IDENTITY = [
   ["--id-skin", "Skin"], ["--id-skin-shade", "Skin shade"], ["--id-skin-edge", "Skin edge"], ["--id-tunic", "Tunic"],
   ["--id-tunic-shade", "Tunic shade"], ["--id-bead", "Bead"], ["--id-rock-deep", "Rock deep"], ["--id-rock-dark", "Rock dark"],
   ["--id-rock-mid", "Rock mid"], ["--id-rock", "Rock"], ["--id-rock-light", "Rock light"],
-  ["--id-engine-claude", "Claude Agent tint"], ["--id-engine-codex", "Codex tint"], ["--id-engine-acp", "ACP tint"], ["--id-engine-cursor", "Cursor tint"], ["--id-engine-opencode", "OpenCode tint"], ["--id-engine-muse", "Muse Code tint"], ["--id-engine-grok", "Grok tint"], ["--id-engine-pi", "Pi tint"], ["--id-engine-antigravity", "Antigravity tint"],
+  ["--id-engine-claude", "Claude Code tint"], ["--id-engine-codex", "Codex tint"], ["--id-engine-acp", "ACP tint"], ["--id-engine-cursor", "Cursor tint"], ["--id-engine-opencode", "OpenCode tint"], ["--id-engine-muse", "Muse Code tint"], ["--id-engine-grok", "Grok tint"], ["--id-engine-pi", "Pi tint"], ["--id-engine-antigravity", "Antigravity tint"],
 ] as const;
 
 const ADD_MENU: { section: string; rows: { icon: PixelIconName; label: string; desc?: string }[] }[] = [
@@ -668,7 +668,7 @@ function PixelMotionDemo() {
 const DEMO_ENGINES: PickerEngine[] = [
   {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     models: [
       { id: "claude-opus-5-5", label: "Opus 5.5", efforts: ["low", "medium", "high", "xhigh", "max", "ultracode"], default_effort: "high" },
       { id: "claude-sonnet-5-5", label: "Sonnet 5.5", efforts: ["low", "medium", "high", "xhigh"] },
@@ -951,7 +951,7 @@ function SplitViewSection() {
               <div className="w-[240px] origin-top-left scale-95 rounded-xl border border-border bg-popover px-3 py-2.5 shadow-overlay">
                 <div className="truncate text-[13px] font-medium text-foreground">Idempotency keys on /send</div>
                 <div className="mt-0.5 truncate font-mono text-[12px] text-muted-foreground">api-gateway · ferryman/idem</div>
-                <div className="mt-0.5 truncate text-[12px] text-muted-foreground">Claude Agent · This Mac</div>
+                <div className="mt-0.5 truncate text-[12px] text-muted-foreground">Claude Code · This Mac</div>
               </div>
             </div>
           </div>
@@ -1079,7 +1079,7 @@ The contract lives in \`packages/session-protocol/src/protocol.ts:1449\`.
 > A resume older than the log's retention starts a fresh projection.
 
 > [!CAUTION]
-> Never read, store or forward the Claude Agent's credentials.
+> Never read, store or forward the Claude Code's credentials.
 
 ## Code
 

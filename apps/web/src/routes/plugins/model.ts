@@ -67,23 +67,23 @@ export const SCOPE_TITLE: Record<Scope, string> = {
 };
 
 export type EngineKey = "ferryman" | "claude-agent" | "codex" | "acp";
-export const ENGINE_LABEL: Record<EngineKey, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex", acp: "ACP agents" };
+export const ENGINE_LABEL: Record<EngineKey, string> = { ferryman: "Ferryman", "claude-agent": "Claude Code", codex: "Codex", acp: "ACP agents" };
 const ENGINE_ORDER: ReadonlyArray<EngineKey> = ["ferryman", "claude-agent", "codex", "acp"];
 const inOrder = (set: ReadonlySet<string>) => ENGINE_ORDER.filter((e) => set.has(e));
 
 /** Every engine: MCP servers reach all four (servers that sign in, through the runtime's hub). */
 export const ALL_ENGINES: ReadonlyArray<EngineKey> = ENGINE_ORDER;
-/** An SSE server: Codex and the Ferryman engine have no SSE client, so only Claude Agent and ACP agents reach it. */
+/** An SSE server: Codex and the Ferryman engine have no SSE client, so only Claude Code and ACP agents reach it. */
 export const SSE_ENGINES: ReadonlyArray<EngineKey> = ["claude-agent", "acp"];
 /** The engines one of a plugin's MCP servers reaches. */
 export const serverEngines = (plugin: PluginInfo, server: string): ReadonlyArray<EngineKey> => ((plugin.sse_servers ?? []).includes(server) ? SSE_ENGINES : ALL_ENGINES);
-/** A trusted plugin's hooks: Claude Agent runs them, the runtime runs them for the Ferryman engine, Codex gets SessionStart only. */
+/** A trusted plugin's hooks: Claude Code runs them, the runtime runs them for the Ferryman engine, Codex gets SessionStart only. */
 export const HOOK_ENGINES: ReadonlyArray<EngineKey> = ["ferryman", "claude-agent", "codex"];
 
-/** The events the runtime runs for the Ferryman engine (packages/runtime/src/plugins/hooks.ts); Claude Agent runs every event itself. */
+/** The events the runtime runs for the Ferryman engine (packages/runtime/src/plugins/hooks.ts); Claude Code runs every event itself. */
 const RUNTIME_HOOK_EVENTS: ReadonlySet<string> = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "SessionStart", "UserPromptSubmit", "Stop"]);
 
-/** The engines that run a trusted hook on `event`: Claude Agent always, the Ferryman engine for the runtime's six, Codex SessionStart only. */
+/** The engines that run a trusted hook on `event`: Claude Code always, the Ferryman engine for the runtime's six, Codex SessionStart only. */
 export function hookEngines(event: string): ReadonlyArray<EngineKey> {
   const set = new Set<string>(["claude-agent"]);
   if (RUNTIME_HOOK_EVENTS.has(event)) set.add("ferryman");
@@ -112,9 +112,9 @@ export const skillEngines = (engines: ReadonlyArray<string>): ReadonlyArray<Engi
 
 /**
  * Which engines a plugin's parts reach, as the runtime projects them
- * (plugins/resolve.ts): MCP servers everywhere (SSE ones to Claude Agent and ACP only); skills and
- * commands (their text, plugins/commands.ts) to Claude Agent, Codex and the Ferryman engine; agents,
- * language servers and monitors to Claude Agent only; hooks only once trusted.
+ * (plugins/resolve.ts): MCP servers everywhere (SSE ones to Claude Code and ACP only); skills and
+ * commands (their text, plugins/commands.ts) to Claude Code, Codex and the Ferryman engine; agents,
+ * language servers and monitors to Claude Code only; hooks only once trusted.
  */
 export function pluginEngines(plugin: PluginInfo): ReadonlyArray<EngineKey> {
   const set = new Set<EngineKey>();

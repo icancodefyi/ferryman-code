@@ -224,7 +224,7 @@ export function reviewGuideWriterRank(provider: ServerProvider, model?: string):
  * on its own; nano, lite and mini models are left out as too weak for one.
  */
 const REVIEW_GUIDE_MODELS: ReadonlyArray<{ readonly family: string; readonly match: RegExp; readonly price: number }> = [
-  // Claude Agent, Cursor, Pi, OpenCode, the Ferryman engine: $0.10 / $0.50.
+  // Claude Code, Cursor, Pi, OpenCode, the Ferryman engine: $0.10 / $0.50.
   { family: "Claude Haiku", match: /haiku/i, price: 0.6 },
   // Codex, Cursor, the Ferryman engine: $0.10 / $0.50.
   { family: "GPT Luna", match: /luna/i, price: 0.6 },

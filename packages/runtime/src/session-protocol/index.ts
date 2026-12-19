@@ -109,7 +109,7 @@ export const layerRoute = Layer.unwrap(
       Effect.catchCause((cause) => Effect.logWarning("Engine updates stopped", { cause })),
       Effect.forkScoped,
     );
-    // Claude Agent and Codex chats run through the app's own ferryman-proxies: started now, brought back when one
+    // Claude Code and Codex chats run through the app's own ferryman-proxies: started now, brought back when one
     // died (checked every 30 s), stopped with the runtime. Without one, its chats on a chosen model run direct.
     const launchProxy = yield* AppProxyLauncher;
     yield* Effect.addFinalizer(() => Effect.sync(() => (appProxy.stop(true), codexProxy.stop(true))));
@@ -117,7 +117,7 @@ export const layerRoute = Layer.unwrap(
     yield* Effect.promise(launchProxy).pipe(
       Effect.flatMap((states) =>
         Effect.forEach(
-          [["app", "Claude Agent", appProxy], ["codex", "Codex", codexProxy]] as const,
+          [["app", "Claude Code", appProxy], ["codex", "Codex", codexProxy]] as const,
           ([which, engine, proxy]) => {
             const state = states[which];
             const changed = state !== proxyStates[which] && !(state === "running" && proxyStates[which] === "started");
@@ -155,7 +155,7 @@ export const layerRoute = Layer.unwrap(
     // A Cloud computer's boot steps (bootSteps.ts): on_wake and start for each clone it holds. After the claim, as
     // everything that runs git or touches the workspace: a warm pod's runtime does neither before it.
     yield* server.bootSteps.pipe(afterClaim, Effect.forkScoped);
-    // The first Claude Agent turn's plugin pass (~/.agents/skills' digest, the plugin copies: 0.2-0.4 s), done once
+    // The first Claude Code turn's plugin pass (~/.agents/skills' digest, the plugin copies: 0.2-0.4 s), done once
     // the runtime answers and its first reads are past, so the first message after launch finds it cached.
     const plugins = yield* Effect.serviceOption(PluginRegistry);
     if (Option.isSome(plugins) && Option.isSome(startup)) {

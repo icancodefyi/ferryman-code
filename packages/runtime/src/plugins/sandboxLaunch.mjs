@@ -77,7 +77,7 @@ export function spawnTarget(command, args, env, platform = process.platform, exi
  * Entries of a write root that stay read-only: what the runtime or an engine
  * later runs outside the sandbox. A worktree's .git (hooks, config, the gitdir
  * pointer), .ferryman (computer.toml [setup]/[run]/[archive] and [env]) and
- * .claude (project settings hooks Claude Agent loads).
+ * .claude (project settings hooks Claude Code loads).
  */
 export const PROTECTED = [".git", ".ferryman", ".claude"];
 

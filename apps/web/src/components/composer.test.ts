@@ -12,7 +12,7 @@ import { addVerb, filterAddMenu, type AddSection } from "./ComposerAddMenu.tsx";
 import { Attachment01Icon, FireIcon, PuzzleIcon } from "@ferryman/ui/icons/huge";
 
 const engines: PickerEngine[] = [
-  { id: "claude-agent", label: "Claude Agent", models: [{ id: "opus", label: "Opus 5.5", efforts: ["low", "high"] }, { id: "sonnet", label: "Sonnet 5", efforts: [] }] },
+  { id: "claude-agent", label: "Claude Code", models: [{ id: "opus", label: "Opus 5.5", efforts: ["low", "high"] }, { id: "sonnet", label: "Sonnet 5", efforts: [] }] },
   { id: "acp:router", label: "Router", models: [{ id: "openrouter/qwen", label: "Qwen", efforts: [] }] },
 ];
 
@@ -175,7 +175,7 @@ test("Ferryman stays first; its models sit under their keys, and a search names 
 test("Home lists Ferryman's own models, favorites and each other harness's first two, in the person's order behind the default", () => {
   const m = (id: string, legacy?: boolean) => ({ id, label: id, efforts: [], ...(legacy ? { legacy } : {}) });
   const ferryman = { id: "ferryman", label: "Ferryman", models: [m("auto"), m("ferryman/anthropic/claude-opus-5-5"), m("ferryman/deepseek/deepseek-v4", true), m("anthropic/claude-sonnet-5-5")] };
-  const claude = { id: "claude-agent", label: "Claude Agent", models: [m("claude-fable-5-1"), m("claude-opus-5-5"), m("claude-sonnet-5-5")] };
+  const claude = { id: "claude-agent", label: "Claude Code", models: [m("claude-fable-5-1"), m("claude-opus-5-5"), m("claude-sonnet-5-5")] };
   const codex = { id: "codex", label: "Codex", models: [m("gpt-6.1-sol")] };
   const engines: PickerEngine[] = [ferryman, claude, codex];
   const key = (e: { engine: PickerEngine; model: { id: string } }) => modelKey({ engine: e.engine.id, model: e.model.id });
@@ -269,7 +269,7 @@ test("two Claude logins and two ChatGPT logins are four picker sections, each un
       auth: { state: "signed_in", accounts: accounts.map(([account, tag, active]) => ({ id: account, label: `${tag} login`, kind: "login", active, tag })) },
     }) as unknown as EngineDescriptor;
   const list = [
-    engine("claude-agent", "Claude Agent", ["claude-opus-5-5", "auto"], [["claudeAgent:default", "CA", true], ["claudeAgent-account-1a2b3c4d", "CM", false]]),
+    engine("claude-agent", "Claude Code", ["claude-opus-5-5", "auto"], [["claudeAgent:default", "CA", true], ["claudeAgent-account-1a2b3c4d", "CM", false]]),
     engine("codex", "Codex", ["gpt-6-astra"], [["codex-account-chatgpt", "CA", false], ["codex-account-chatgpt-5e6f7a8b", "CM", true]]),
     engine("cursor", "Cursor", ["composer-2"], [["cursor:default", "CU", true]]),
   ];

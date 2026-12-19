@@ -239,7 +239,7 @@ const STATES: ReadonlyArray<{ label: string; running: boolean; items: () => Read
       },
     ],
   },
- // Claude Agent's approvals take a note with the deny, which the call that asked reads (upstream #23657).
+ // Claude Code's approvals take a note with the deny, which the call that asked reads (upstream #23657).
   {
     label: "Approval that takes a note",
     running: true,

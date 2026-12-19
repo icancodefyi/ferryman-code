@@ -33,7 +33,7 @@ function chips(
   } as unknown as SessionEvent);
   const transcript = createElement(Transcript, {
     items: model.snapshot().items,
-    engineLabel: "Claude Agent",
+    engineLabel: "Claude Code",
     engine: "claude-agent",
     engineIsFerryman: false,
     running: false,

@@ -1,4 +1,4 @@
-// The token edge, held on every pull request (ADEMark B1 and B3, TESTS.md §3): what a new Claude Agent chat sends the
+// The token edge, held on every pull request (ADEMark B1 and B3, TESTS.md §3): what a new Claude Code chat sends the
 // model for "hi" and for ADEMark's read-only real prompt, against what bare Claude Code sends for "hi". No app build,
 // no login, no model: the runtime from source, the Claude Code the Agent SDK pins (the same CLI everywhere), and
 // fakeModel.ts keeping every request. Bytes are exact; tokens are estimated (trackB.ts BYTES_PER_TOKEN).

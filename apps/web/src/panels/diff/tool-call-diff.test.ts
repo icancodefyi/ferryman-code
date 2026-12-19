@@ -97,7 +97,7 @@ describe("toolCallDiff", () => {
   });
 });
 
-describe("Claude Agent's recorded results", () => {
+describe("Claude Code's recorded results", () => {
   test("an Edit's structured hunks keep their line numbers", () => {
     const result = {
       filePath: "/repo/wt/src/price.ts",

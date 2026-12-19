@@ -162,7 +162,7 @@ test("a conversation rewritten from the start (compaction) goes whole; a copy mi
   expect(() => unpackJournal(later.journal, [])).toThrow("missing part");
 });
 
-test("a Claude Agent chat's session file merges across segments; an engine switch starts it over", () => {
+test("a Claude Code chat's session file merges across segments; an engine switch starts it over", () => {
   const native = (from: number, lines: Array<string>, id = "3f2c1a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c") => ({ kind: "claude" as const, id, head: lines.at(-1) ?? null, cwd: "/w", files: [{ path: `${id}.jsonl`, from, lines }] });
   const engine = (n: ReturnType<typeof native> | undefined) =>
     ({ engine: { native_thread_id: "3f2c1a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c", head_run_id: null, journal: [], model: "{}", runtime_mode: "full-access", interaction_mode: "default", ...(n ? { native: n } : {}) } }) as Partial<MoveBundle>;

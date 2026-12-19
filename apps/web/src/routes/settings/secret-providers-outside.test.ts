@@ -15,12 +15,12 @@ type View = Result<"secret_provider.list">;
 const OUTSIDE = [
   {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_in", accounts: [], no_sign_in_here: true },
   },
 ] as unknown as EngineDescriptor[];
 const MAC = [
-  { id: "claude-agent", label: "Claude Agent", auth: { state: "signed_in", accounts: [] } },
+  { id: "claude-agent", label: "Claude Code", auth: { state: "signed_in", accounts: [] } },
 ] as unknown as EngineDescriptor[];
 
 const github = {

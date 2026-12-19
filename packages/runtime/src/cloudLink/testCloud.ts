@@ -942,7 +942,7 @@ function parityRoutes(
         server_keys: { names: [...(keys?.keys() ?? [])].sort(), ...(keys ? { updated_at: at } : {}) },
         connections: rows.map((r) => ({ connection_id: r.connection_id, resource: r.resource ?? "", provider: "mcp", status: r.status, updated_at: r.updated_at })),
         github_linked: github,
-        // The person's Cloud logins for Claude Agent and Codex (engine_logins.go), names and computers only, once set.
+        // The person's Cloud logins for Claude Code and Codex (engine_logins.go), names and computers only, once set.
         ...(engineLogins ? { engine_logins: engineLogins } : {}),
       }),
       true
@@ -1996,7 +1996,7 @@ export function chatsState() {
     /** Persons by bearer. */
     persons: new Map<string, string>(),
     /**
-     * Each person's Cloud logins for Claude Agent and Codex (A4): a key in the vault, and the computers signed in to the
+     * Each person's Cloud logins for Claude Code and Codex (A4): a key in the vault, and the computers signed in to the
      * engine. A chat of those engines moves to a computer only with one (cave_code_engine_login_needed otherwise).
      */
     engineLogins: new Map<string, Partial<Record<"claude-agent" | "codex", { vault_key: boolean; signed_in_on: Array<string> }>>>(),
@@ -2938,7 +2938,7 @@ async function chatRoutes(
       bump(st, sessionId);
       return reply(200, index(session));
     }
-    // Which login pays for a Claude Agent or Codex chat on a Cloud computer `computerId`, or the refusal (C1 targetComputer). As Cloud's
+    // Which login pays for a Claude Code or Codex chat on a Cloud computer `computerId`, or the refusal (C1 targetComputer). As Cloud's
     // engineLogin: the person's lane (here only a vault key) before a sign-in made on that computer, since the
     // runtime there launches on the lane and its stand-in wins over the CLI's own login (agent-continuity.md §7.4).
     const engineLogin = (session: TestChatSession, computerId: string): { login: "vault_key" | "computer_sign_in" | null } | { code: string; message: string } => {

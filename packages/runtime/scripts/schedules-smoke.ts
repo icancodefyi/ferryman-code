@@ -4,7 +4,7 @@
 // schedules work there. A one-time task fires at its time, launching a chat on the engine, and then has no next run; repeats (the last day of the month, weekday cron in another
 // zone, every other Monday, an interval with a run count) report next runs that read right on their own wall clock; a
 // time in the past and a cron croner cannot read are refused. A Me automation file with `once` fires once too. The
-// engine is Claude Agent pointed at scripts/smoke-claude.mjs, so no model is called and no login is read.
+// engine is Claude Code pointed at scripts/smoke-claude.mjs, so no model is called and no login is read.
 //
 //   node packages/runtime/scripts/schedules-smoke.ts [--port <runtime>] [--keep]
 //

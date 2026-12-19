@@ -17,7 +17,7 @@ const ProjectSecrets: (props: {
 const claude = (auth: Partial<EngineDescriptor["auth"]>) =>
   ({
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_in", accounts: [], ...auth },
   }) as unknown as EngineDescriptor;
 

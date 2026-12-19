@@ -1967,7 +1967,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     }).pipe(Effect.provide(layerServerSettings())),
   );
   // T3 ran these on Antigravity with a config apiKey too. No shipped driver
-  // (Codex, Claude Agent, ACP registry, Ferryman) declares a secret config
+  // (Codex, Claude Code, ACP registry, Ferryman) declares a secret config
   // field, so the per-instance secret here is the sensitive environment entry.
   it.effect("rolls back provider secret changes when the settings file commit fails", () =>
     Effect.gen(function* () {

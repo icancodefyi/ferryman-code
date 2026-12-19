@@ -23,7 +23,7 @@ export interface LidFacts {
   readonly signedIn: boolean;
   /** Moves follow sync (S12): on, off, or not answered yet. */
   readonly moves: "on" | "off" | "ask";
-  /** Settings, Computers: the lid moves chats (move_to_cloud), and Claude Agent and Codex chats too (move_other_engines). */
+  /** Settings, Computers: the lid moves chats (move_to_cloud), and Claude Code and Codex chats too (move_other_engines). */
   readonly moveToCloud: boolean;
   readonly moveOtherEngines: boolean;
   readonly gitHubRepo: boolean;
@@ -39,7 +39,7 @@ export interface LidFacts {
    * plan with room, or credits it spends). Undefined when Cloud does not say (a lab, an older Cloud): it runs them.
    */
   readonly ferrymanPaid?: boolean | undefined;
-  /** A Cloud login for a Claude Agent or Codex chat (moves hasCloudLogin); undefined when Cloud could not be asked. */
+  /** A Cloud login for a Claude Code or Codex chat (moves hasCloudLogin); undefined when Cloud could not be asked. */
   readonly cloudLogin: boolean | undefined;
   /** The chat's copy in Cloud: caught up, owed (the lid's last copy carries it), failing to land, or none yet. */
   readonly copy: "current" | "behind" | "failing" | "none";
@@ -52,7 +52,7 @@ export interface LidFacts {
   readonly copyFull?: boolean;
   /** Why they did not: their snapshot failed (what git said); the copy is made again by itself. */
   readonly wipFailed?: string;
-  /** A Claude Agent or Codex chat whose own session file no longer travels (too big): it continues from its transcript. */
+  /** A Claude Code or Codex chat whose own session file no longer travels (too big): it continues from its transcript. */
   readonly nativeOff: boolean;
   /** The secret-shaped files git does not ignore that its copy left on this Mac (decision 24), as its last copy found them. */
   readonly left?: ReadonlyArray<string>;
@@ -91,7 +91,7 @@ export const COPY_FULL = `its copy with Ferryman holds as many large files as on
 export const wipNotCarried = (detail: string) => `Its uncommitted changes didn't go into its copy: ${detail.replace(/\.$/, "")}`;
 export const WIP_NOT_CARRIED_FIX = "It tries again by itself, within a minute at most; until a copy carries them, it stays on this Mac.";
 
-/** A Claude Agent or Codex chat with no Cloud login for its engine (handlers LOGIN_FIX opens with this). */
+/** A Claude Code or Codex chat with no Cloud login for its engine (handlers LOGIN_FIX opens with this). */
 export const noCloudLogin = (engine: "claude-agent" | "codex") => `${ENGINE_LABEL[engine]} needs a login on Cloud computers`;
 
 /**
@@ -121,7 +121,7 @@ export function lidPlan(facts: LidFacts): LidPlan {
   const pauses = (reason: string, fix: string): LidPlan => ({ outcome: "pauses", reason, fix, gaps: [] });
   const stays = (reason: string, fix: string): LidPlan => ({ outcome: "stays", reason, fix, gaps: [] });
   const label = ENGINE_LABEL[facts.engine];
-  if (label === undefined) return stays("This engine's chats stay on the computer they started on", "Start the work in a Ferryman, Claude Agent or Codex chat to have it continue on Cloud.");
+  if (label === undefined) return stays("This engine's chats stay on the computer they started on", "Start the work in a Ferryman, Claude Code or Codex chat to have it continue on Cloud.");
   if (facts.kind !== "chat")
     return stays("This chat stays here: the Chief, setup chats and delegated agents don't move", "Keep this Mac awake while it works, or start the work in a chat of its own.");
   if (!facts.gitHubRepo) return stays("This chat's repository isn't on GitHub, so a Cloud computer can't check it out", "Push the repository to GitHub to have its chats continue on Cloud.");

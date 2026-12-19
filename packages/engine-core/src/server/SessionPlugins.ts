@@ -8,7 +8,7 @@
  * Every stdio server here already starts through the runtime's containing
  * launcher, and credentials in `env`/`headers` came from the broker. Pass
  * them to the engine over its config channel (stdin, RPC), never argv. For
- * Claude Agent that is `query.setMcpServers` (the Claude query runner does
+ * Claude Code that is `query.setMcpServers` (the Claude query runner does
  * it): the SDK's `mcpServers` option would become a `--mcp-config` argument.
  *
  * @module engine-core/server/SessionPlugins

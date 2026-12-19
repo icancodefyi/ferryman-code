@@ -1,5 +1,5 @@
-// Claude Agent's and Codex's API keys on a Cloud computer (cloud parity R1, environments lane G; fix round R-f;
-// platform 2026-10-21 for Codex). A person who runs Claude Agent on an Anthropic API key, or Codex on an OpenAI
+// Claude Code's and Codex's API keys on a Cloud computer (cloud parity R1, environments lane G; fix round R-f;
+// platform 2026-10-21 for Codex). A person who runs Claude Code on an Anthropic API key, or Codex on an OpenAI
 // one, types it once for their Cloud computers. Ferryman Cloud keeps it sealed in the vault under the reserved
 // `caveman:servers` key, as a personal MCP server's keys are. Each computer reads it into the runtime's memory
 // only (every read is in the access log) and joins it to the scrubber. The claude or codex it starts, which runs
@@ -68,7 +68,7 @@ export const CODEX_VAULT_KEY_STAND_IN = `ferryman-vault-openai-${randomBytes(24)
 const STAND_IN: Record<KeyedEngine, string> = { "claude-agent": VAULT_KEY_STAND_IN, codex: CODEX_VAULT_KEY_STAND_IN };
 const vaultKeys = new Map<KeyedEngine, string>();
 /**
- * The vault key behind `standIn`, for the egress scrub: only `engine`'s own stand-in (default Claude Agent's) opens
+ * The vault key behind `standIn`, for the egress scrub: only `engine`'s own stand-in (default Claude Code's) opens
  * it, so a stand-in sent toward another engine's API stays a stand-in. Undefined for any other value.
  */
 export const vaultKeyFor = (standIn: string, engine: KeyedEngine = "claude-agent"): string | undefined => (standIn === STAND_IN[engine] ? vaultKeys.get(engine) : undefined);
@@ -76,7 +76,7 @@ export const vaultKeyFor = (standIn: string, engine: KeyedEngine = "claude-agent
 /** Whether this runtime holds the engine's vault key now (read for a chat it started); asks Cloud nothing. */
 export const holdsVaultKey = (engine: KeyedEngine): boolean => vaultKeys.has(engine);
 
-/** A launch of a Claude Agent or Codex the lane its person chose can't serve now: nothing starts, and this says why. */
+/** A launch of a Claude Code or Codex the lane its person chose can't serve now: nothing starts, and this says why. */
 export class EngineLoginUnavailable extends Schema.TaggedError<EngineLoginUnavailable>()("EngineLoginUnavailable", {
   engine: Schema.Literals(["claude-agent", "codex"]),
   /** `connection`: one of the person's connections (modelConnections.ts), where credentials stay outside the computer. */

@@ -603,7 +603,7 @@ const makeMacSync = Effect.gen(function* () {
       for (const r of held.repositories ?? []) items.push({ kind: "repository_secrets", id: r.repository, label: `Secrets of ${r.repository}`, names: [...r.names], ...(r.updated_at ? { updated_at: r.updated_at } : {}) });
       if (held.server_keys && held.server_keys.names.length > 0) {
         const engineKey = held.server_keys.names.some((n) => isEngineKeyName(n));
-        items.push({ kind: "server_keys", id: CLOUD_SERVERS_REPOSITORY, label: engineKey ? "Keys of your MCP servers, and Claude Agent's API key" : "Keys of your MCP servers", names: held.server_keys.names.map((n) => n.replace(/^[0-9a-f]{16}\./, "")), ...(held.server_keys.updated_at ? { updated_at: held.server_keys.updated_at } : {}) });
+        items.push({ kind: "server_keys", id: CLOUD_SERVERS_REPOSITORY, label: engineKey ? "Keys of your MCP servers, and Claude Code's API key" : "Keys of your MCP servers", names: held.server_keys.names.map((n) => n.replace(/^[0-9a-f]{16}\./, "")), ...(held.server_keys.updated_at ? { updated_at: held.server_keys.updated_at } : {}) });
       }
       const connections = [...(held.connections ?? [])];
       if (held.github_linked === true && !connections.some((c) => c.connection_id === "github")) connections.push({ connection_id: "github", provider: "github" });
@@ -628,14 +628,14 @@ const makeMacSync = Effect.gen(function* () {
       const names = yield* run(() => listNames(id, link, repository));
       items.push({ kind: "repository_secrets", id: repository, label: `Secrets of ${repository}`, names: names.map((n) => n.name) });
     }
-    // Server keys go from This Mac; Claude Agent's API key from a Cloud computer, so it is always asked about.
+    // Server keys go from This Mac; Claude Code's API key from a Cloud computer, so it is always asked about.
     const keyNames = yield* run(() => listNames(id, link, CLOUD_SERVERS_REPOSITORY));
     if (keyNames.length > 0 || choices.serverKeys) {
       const engineKey = keyNames.some((n) => isEngineKeyName(n.name));
       items.push({
         kind: "server_keys",
         id: CLOUD_SERVERS_REPOSITORY,
-        label: engineKey ? "Keys of your MCP servers, and Claude Agent's API key" : "Keys of your MCP servers",
+        label: engineKey ? "Keys of your MCP servers, and Claude Code's API key" : "Keys of your MCP servers",
         names: keyNames.map((n) => n.name.replace(/^[0-9a-f]{16}\./, "")),
       });
     }

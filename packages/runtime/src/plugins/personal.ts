@@ -171,7 +171,7 @@ export async function settleSignIn(server: PluginServer, probe: (url: string) =>
 /**
  * The enabled personal servers as one plugin, or undefined when there are
  * none. `root` only anchors `${CLAUDE_PLUGIN_ROOT}`; nothing is read from it,
- * and Claude Agent gets no plugin copy of it (only its MCP servers).
+ * and Claude Code gets no plugin copy of it (only its MCP servers).
  */
 export function personalPlugin(servers: ReadonlyArray<PluginServer>, root: string): LoadedPlugin | undefined {
   const enabled = servers.filter((server) => server.enabled && serverProblem(server) === undefined);

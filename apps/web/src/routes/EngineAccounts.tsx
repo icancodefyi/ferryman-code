@@ -68,7 +68,7 @@ type Steps = {
  *
  * `form`: a harness's connect form opens at once, without its status lines (a way in that was already chosen).
  * `found`, `rescan`: what engine.scan found for this engine, and a way to look again (state/engine-scan.ts), where the
- * page has scanned; a Claude Agent or Codex whose command is missing shows its install command and Check again.
+ * page has scanned; a Claude Code or Codex whose command is missing shows its install command and Check again.
  */
 export function EngineAccounts({
   engine,
@@ -217,7 +217,7 @@ export function EngineAccounts({
             </SettingRow>
           );
         })}
-        {/* Claude Agent with no login of its own here: its own `claude`, signed in on this computer alone. */}
+        {/* Claude Code with no login of its own here: its own `claude`, signed in on this computer alone. */}
         {here && !missing && id === "claude-agent" && !own.some((a) => a.id === CLAUDE_OWN) ? (
           <SettingRow label={`${THIS_COMPUTER}'s Claude sign-in`} description="Not signed in">
             <Button size="sm" variant="outline" disabled={busy} onClick={() => signInWith({})}>
@@ -701,7 +701,7 @@ function KeyForm(props: { busy: boolean; onAdd: (key: string) => Promise<void>; 
 }
 
 /**
- * The Claude Agent or Codex command is not on this computer: the command that installs it here, to copy and run in
+ * The Claude Code or Codex command is not on this computer: the command that installs it here, to copy and run in
  * a terminal, and Check again (engine.scan looks afresh). The app installs nothing itself (providerInstallation.ts).
  * `rescan`: the page's own scan, so the rest of the page reads the answer too; else one is made here.
  */
@@ -715,7 +715,7 @@ export function InstallHelp(props: {
   const [copied, setCopied] = useState(false);
   const [checking, setChecking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  // Anthropic's own installer for Claude Agent, per computer (routes/engines/install-commands.ts, which cites
+  // Anthropic's own installer for Claude Code, per computer (routes/engines/install-commands.ts, which cites
   // https://docs.claude.com/en/docs/claude-code/setup); the runtime's not-found line names the same command.
   const install = installFor(props.engine, OS);
   const check = async () => {
@@ -740,7 +740,7 @@ export function InstallHelp(props: {
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-secondary/40 px-3 py-2.5">
       <p className="text-[12.5px] leading-5 text-muted-foreground">
-        {props.engine === "claude-agent" ? "Claude Agent runs the claude app, and it isn't on this computer yet." : "Codex isn't on this computer yet."} Install it in a terminal, then check again.
+        {props.engine === "claude-agent" ? "Claude Code runs the claude app, and it isn't on this computer yet." : "Codex isn't on this computer yet."} Install it in a terminal, then check again.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <code className="min-w-0 break-all rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[12px]">{install.command}</code>
@@ -773,7 +773,7 @@ export function InstallHelp(props: {
   );
 }
 
-/** Claude Agent never takes a credential: sign-in is the user's own `claude`, in a terminal. */
+/** Claude Code never takes a credential: sign-in is the user's own `claude`, in a terminal. */
 function ClaudeSignIn(props: { engine: EngineDescriptor; busy: boolean; run: (action: (c: Client) => Promise<unknown>) => Promise<void>; row?: boolean }) {
   const { client } = useRuntimeClient();
   const workspaces = useRuntimeSelector((v) => v.workspaces);

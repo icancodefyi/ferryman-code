@@ -236,7 +236,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
 
           yield* TestClock.adjust("180 seconds");
           yield* probe.exited;
-          expect((yield* Fiber.join(fiber)).detail).toBe("Claude Agent request timed out.");
+          expect((yield* Fiber.join(fiber)).detail).toBe("Claude Code request timed out.");
         }),
       );
     }),
@@ -707,7 +707,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
           }),
         );
 
-        expect(error.detail).toBe(`Claude Agent command failed: ${expected}`);
+        expect(error.detail).toBe(`Claude Code command failed: ${expected}`);
       }),
     ),
   );

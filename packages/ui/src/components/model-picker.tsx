@@ -94,7 +94,7 @@ export function providerName(slot: string): string {
 }
 
 /**
- * The vendor whose model this is, for its mark: Claude Agent runs Claude, Codex OpenAI, Cursor its own;
+ * The vendor whose model this is, for its mark: Claude Code runs Claude, Codex OpenAI, Cursor its own;
  * a Ferryman engine model is `provider/model` (credits `ferryman/provider/model`, a gateway `external tools/vendor/model`):
  * the first slot with a mark.
  */

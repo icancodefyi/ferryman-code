@@ -11,7 +11,7 @@ import * as ServerConfig from "../config.ts";
 /**
  * The rest of the state dir that holds this runtime's own credentials: the Session Protocol
  * token (session-protocol/server.ts), the app proxy's sign-in (router/proxyLauncher.ts), the
- * Cloud link identity (cloudLink), a Claude Agent sign-in made on a Cloud computer
+ * Cloud link identity (cloudLink), a Claude Code sign-in made on a Cloud computer
  * (ClaudeAdapterV2), and what the broker attaches to plugins (plugins/PluginRegistry.ts).
  */
 const CREDENTIAL_ENTRIES = [

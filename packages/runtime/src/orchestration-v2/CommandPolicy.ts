@@ -126,7 +126,7 @@ type NativeCommandMessage = {
   readonly context?: import("@ferryman/protocol").OrchestrationMessageContext | undefined;
 };
 
-/** A native /compact turn. Claude Agent and Pi take instructions after it ("/compact keep the API decisions"). */
+/** A native /compact turn. Claude Code and Pi take instructions after it ("/compact keep the API decisions"). */
 export function isNativeCompactCommand(message: NativeCommandMessage): boolean {
   return message.attachments.length === 0 && /^\/compact(?:\s|$)/i.test(message.text.trim());
 }

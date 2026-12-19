@@ -1,5 +1,5 @@
 /**
- * What a Claude Agent session loads beyond the user's own setup: Space plugins
+ * What a Claude Code session loads beyond the user's own setup: Space plugins
  * (skills, commands, agents, hooks), the MCP servers the credential broker
  * attached, which settings files the CLI reads, and the Spaces' instructions.
  * They reach the CLI as SDK options for that one session (`--plugin-dir`

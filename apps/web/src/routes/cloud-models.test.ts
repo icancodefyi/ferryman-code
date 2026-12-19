@@ -79,7 +79,7 @@ test("with no computer to ask: Ferryman's Auto over the plan's models, and each 
   const engines = cloudPickerEngines({ live: [], plan: planModels(answer), locks: {} });
   expect(engines.map((e) => [e.id, e.label, e.models.length, e.locked])).toEqual([
     ["ferryman", "Ferryman", 10, undefined],
-    ["claude-agent", "Claude Agent", 1, undefined],
+    ["claude-agent", "Claude Code", 1, undefined],
     ["codex", "Codex", 1, undefined],
   ]);
   expect(shownModel(engines, "ferryman")).toBe(AUTO_MODEL);
@@ -94,7 +94,7 @@ test("a Cloud computer's own list of an agent's models takes the place of what t
   const live = [
     {
       id: "claude-agent",
-      label: "Claude Agent",
+      label: "Claude Code",
       models: [
         {
           id: "claude-fable-5-2",
@@ -119,7 +119,7 @@ test("a Cloud computer's own list of an agent's models takes the place of what t
 
 test("what cannot be picked yet is still listed, with why and the way to it", () => {
   const lock = {
-    title: "Connect your Claude plan to use Claude Agent in Cloud.",
+    title: "Connect your Claude plan to use Claude Code in Cloud.",
     action: { label: "Connect Claude", run: () => undefined },
   };
   const engines = cloudPickerEngines({
@@ -145,7 +145,7 @@ test("with nothing picked the box shows what the chat will start on: a Cloud com
   const live = [
     {
       id: "claude-agent",
-      label: "Claude Agent",
+      label: "Claude Code",
       default_model: "sonnet",
       models: [
         { id: "opus", label: "Opus", efforts: [] },

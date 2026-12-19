@@ -1,4 +1,4 @@
-// Claude Agent and Codex in Cloud: a chat whose agent has nothing to run on there shows one line with its button.
+// Claude Code and Codex in Cloud: a chat whose agent has nothing to run on there shows one line with its button.
 // A plan is connected once, on the person's Mac, and then works in Cloud too; nothing is signed in on a Cloud
 // computer (EngineDescriptor.auth.no_sign_in_here). So the line says what is missing ("Claude isn't connected for
 // Cloud.") and its button starts the same sign-in Settings > Models & keys does, on this window's own Mac. When it
@@ -61,7 +61,7 @@ const enginesSaid = new WeakMap<object, ReadonlyArray<EngineDescriptor>>();
  * The engines of the computer this surface's chat runs on, for its model picker. In a window whose runtime is another
  * computer (the desktop app's is This Mac) a Cloud chat asks its own computer (engine.list, again on engine.changed
  * and on a reconnect): the window's list is This Mac's, whose models, Auto and logins that computer does not have. A
- * model picked from This Mac's list (Auto, which a Cloud computer does not run for Claude Agent or Codex) was sent
+ * model picked from This Mac's list (Auto, which a Cloud computer does not run for Claude Code or Codex) was sent
  * and refused. Until that computer answers: what it last said, else none, so nothing is offered that may not run there.
  */
 export function useEnginesThere(): ReadonlyArray<EngineDescriptor> {
@@ -93,7 +93,7 @@ export function useEnginesThere(): ReadonlyArray<EngineDescriptor> {
 const NO_ENGINES: ReadonlyArray<EngineDescriptor> = [];
 
 /**
- * The chat needs the card: its engine is Claude Agent or Codex, on a Cloud computer, with nothing to run on there.
+ * The chat needs the card: its engine is Claude Code or Codex, on a Cloud computer, with nothing to run on there.
  * A plan or key that is connected and can run it now means no card, whatever the agent's own CLI says of itself.
  */
 export function needsEngineSignIn(workspace: Pick<Workspace, "engine" | "computer">, engine: EngineDescriptor | undefined, now = Date.now()): engine is EngineDescriptor & { id: SignInEngine } {

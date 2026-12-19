@@ -24,7 +24,7 @@ import { DiffRows } from "../../panels/diff/FileDiff.tsx";
 import { parsePatch, type DiffFile } from "../../panels/diff/parsePatch.ts";
 
 // Moves (Ferryman Cloud the spec, amended 2026-10-21): a chat moves between This Mac, the person's other Macs and Cloud
-// computers as one session, whatever its engine: Ferryman, and Claude Agent and Codex with their CLI's own session.
+// computers as one session, whatever its engine: Ferryman, and Claude Code and Codex with their CLI's own session.
 
 /** The engines whose chats move between computers. */
 export const MOVABLE_ENGINES: ReadonlySet<string> = new Set(["ferryman", "claude-agent", "codex"]);
@@ -872,7 +872,7 @@ export const cloudLoginFix = (once: boolean): { readonly label: string; readonly
   once ? { label: "Models & keys", to: "/settings/models" } : { label: "Cloud computers", to: "/settings/computers" };
 
 /**
- * Once, in a Claude Agent or Codex chat on This Mac while its chats copy to Cloud: with nothing connected that runs
+ * Once, in a Claude Code or Codex chat on This Mac while its chats copy to Cloud: with nothing connected that runs
  * the engine on a Cloud computer (a plan or a key, kept in Ferryman Cloud), closing the lid would pause the chat
  * instead of moving it. Asked before the first lid close, never after.
  */

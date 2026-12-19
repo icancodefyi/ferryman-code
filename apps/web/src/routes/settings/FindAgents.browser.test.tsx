@@ -21,7 +21,7 @@ const agent = (id: string, label: string, state: EngineDescriptor["auth"]["state
 const CLINE = agent("acp:cline", "Cline");
 
 test("Find agents turns on Cline, says what else it looked for, and Remove takes it away again", async () => {
-  const engines: EngineDescriptor[] = [ENGINE, agent("claude-agent", "Claude Agent"), agent("codex", "Codex")];
+  const engines: EngineDescriptor[] = [ENGINE, agent("claude-agent", "Claude Code"), agent("codex", "Codex")];
   const { peer } = await mountApp("/settings/models", runtimeFixture({ engines }), {}, {
     setup: (p) => {
       p.on("engine.list", () => ({ engines: [...engines] }));
@@ -51,7 +51,7 @@ test("Find agents turns on Cline, says what else it looked for, and Remove takes
   await commands.saveProof("relay-find-agents-before");
 
   await userEvent.click(page.getByRole("button", { name: "Find agents" }));
-  await expect.element(page.getByText(/In use: Claude Agent, Codex and Cline\./)).toBeVisible();
+  await expect.element(page.getByText(/In use: Claude Code, Codex and Cline\./)).toBeVisible();
   await expect.element(page.getByText(/Also looked for Gemini CLI and Goose: not installed\./)).toBeVisible();
   expect(peer.callsOf("engine.scan")).toHaveLength(1);
   // Cline is a row of its own now.
@@ -67,7 +67,7 @@ test("Find agents turns on Cline, says what else it looked for, and Remove takes
 });
 
 test("Add by command is folded away, adds an agent from its command, and a bad command says why", async () => {
-  const engines: EngineDescriptor[] = [ENGINE, agent("claude-agent", "Claude Agent")];
+  const engines: EngineDescriptor[] = [ENGINE, agent("claude-agent", "Claude Code")];
   const { peer } = await mountApp("/settings/models", runtimeFixture({ engines }), {}, {
     setup: (p) => {
       p.on("engine.list", () => ({ engines: [...engines] }));

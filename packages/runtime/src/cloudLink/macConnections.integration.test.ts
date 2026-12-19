@@ -164,7 +164,7 @@ test("not signed in to Ferryman: nothing is connected, nothing is asked of Cloud
   expect((await cloud.report()).asked.length).toBe(before);
 });
 
-test("a Claude plan connected on one Mac runs Claude Agent there on a stand-in, and on the person's second Mac with no sign-in", async () => {
+test("a Claude plan connected on one Mac runs Claude Code there on a stand-in, and on the person's second Mac with no sign-in", async () => {
   const bearer = person();
   const first = await mac(bearer);
   const token = await signIn("claude");

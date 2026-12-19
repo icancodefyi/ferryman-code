@@ -385,7 +385,7 @@ test("@plugin: a mentioned plugin's capabilities reach the engine with the turn;
   expect(texts(events, "assistant")[1]).toBe("smoke ok: [@Other](plugin://other@nowhere) hi");
 });
 
-test("engine.commands: a Claude Agent chat lists its plugins' commands as /plugin:command", async () => {
+test("engine.commands: a Claude Code chat lists its plugins' commands as /plugin:command", async () => {
   const folder = path.join(root, "command-plugins");
   fs.mkdirSync(path.join(folder, ".claude-plugin"), { recursive: true });
   fs.writeFileSync(path.join(folder, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "kit" }));

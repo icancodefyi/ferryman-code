@@ -20,7 +20,7 @@ const BASIS: Record<Row["basis"], { label: string; title: string }> = {
   none: { label: "Tokens", title: "Older usage that recorded no price" },
 };
 
-/** A row's name: by engine, the engine's own label ("Claude Agent", not "claude-agent"); anything else as reported. Its web searches go in their column. */
+/** A row's name: by engine, the engine's own label ("Claude Code", not "claude-agent"); anything else as reported. Its web searches go in their column. */
 export function usageRowLabel(row: Pick<Row, "key" | "label">, groupBy: (typeof GROUPS)[number], engines: ReadonlyArray<{ readonly id: string; readonly label: string }>): string {
   return groupBy === "engine" ? (engines.find((e) => e.id === row.key)?.label ?? row.label) : row.label;
 }
@@ -60,7 +60,7 @@ export function UsageSettings() {
   const measured = data?.rows.reduce((sum, r) => sum + (r.measured_usd ?? 0), 0) ?? 0;
   const anyMeasured = data?.rows.some((r) => r.measured_usd !== null) ?? false;
   const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(n));
-  // Web searches (Claude Agent counts them): a column only once some row has one.
+  // Web searches (Claude Code counts them): a column only once some row has one.
   const searched = data?.rows.some((r) => (r.web_searches ?? 0) > 0) ?? false;
 
   return (

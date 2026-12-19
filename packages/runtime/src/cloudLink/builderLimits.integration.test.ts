@@ -123,7 +123,7 @@ const start = (
 /**
  * delegate_task as a chat's agent calls it: the real OrchestratorMcpService over this runtime's own orchestrator and
  * builders' route (as server.ts wires them), with Settings > Agents as that service reads them: eight agents at once
- * until `agentsAtOnce` says otherwise. Only what picks a child's harness is stood in: one Claude Agent, the stand-in CLI.
+ * until `agentsAtOnce` says otherwise. Only what picks a child's harness is stood in: one Claude Code, the stand-in CLI.
  * `shared`: the Settings the runtime reads too (roomyComputer), so one Settings > Agents holds both; without, its own.
  */
 async function agentOf(runtime: { readonly context: unknown }, shared?: Settings) {

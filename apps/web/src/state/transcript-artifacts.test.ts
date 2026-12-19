@@ -82,7 +82,7 @@ test("tools: edits carry a mini diff, writes are creates, commands keep output, 
 test("html_render: a finished page is a page artifact; a running, failed or imitated one is not", () => {
   cursor = 0;
   const m = new SessionModel();
-  // As a real Claude Agent turn journals it (the tool's MCP name, its result the runtime's page reference).
+  // As a real Claude Code turn journals it (the tool's MCP name, its result the runtime's page reference).
   const page = { attachmentId: "ferryman-d4f4d5c1-91ed-4b56-9ac5-af0363294e52-3220b046-bb3d-4d78-ba76-430474aba72a-html", title: "Model picker foot", height: 750, heights: [[320, 797], [728, 745], [1144, 710]] };
   for (const e of [
     ev("tool.started", { name: "mcp__t3-code__html_render", title: "mcp__t3-code__html_render", kind: "mcp", input: { title: "Model picker foot", height: 750, html: "<!doctype html><p>x</p>" } }, { item_id: "h1" }),

@@ -65,7 +65,7 @@ const DEFAULT_CLAUDE_MODEL_CAPABILITIES: ModelCapabilities = createModelCapabili
 });
 
 const CLAUDE_PRESENTATION = {
-  displayName: "Claude Agent",
+  displayName: "Claude Code",
   showInteractionModeToggle: true,
   reportsContextWindow: true,
 } as const;
@@ -613,7 +613,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Claude Agent is disabled in Ferryman Code settings.",
+        message: "Claude Code is disabled in Ferryman Code settings.",
       },
     });
   }
@@ -745,9 +745,9 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         auth: { status: "unknown" },
         message: probeFailure
           ? Cause.isTimeoutError(probeFailure)
-            ? `Timed out after ${CAPABILITIES_PROBE_TIMEOUT_MS / 1_000}s while checking Claude Agent account status.`
+            ? `Timed out after ${CAPABILITIES_PROBE_TIMEOUT_MS / 1_000}s while checking Claude Code account status.`
             : "Claude Agent CLI failed while checking account status."
-          : "Could not verify Claude Agent authentication status from initialization result.",
+          : "Could not verify Claude Code authentication status from initialization result.",
       },
     });
   }
@@ -782,7 +782,7 @@ export const checkClaudeProviderStatus = Effect.fn("checkClaudeProviderStatus")(
         version: parsedVersion,
         status: "error",
         auth: { status: "unauthenticated" },
-        message: "Claude Agent is not authenticated. Run `claude auth login` and try again.",
+        message: "Claude Code is not authenticated. Run `claude auth login` and try again.",
       },
     });
   }
@@ -857,7 +857,7 @@ export const makePendingClaudeProvider = (
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Claude Agent is disabled in Ferryman Code settings.",
+          message: "Claude Code is disabled in Ferryman Code settings.",
         },
       });
     }
@@ -873,7 +873,7 @@ export const makePendingClaudeProvider = (
           version: null,
           status: "warning",
           auth: { status: "unknown" },
-          message: "Claude Agent status has not been checked in this session yet.",
+          message: "Claude Code status has not been checked in this session yet.",
         },
       }),
       // Ferryman Code: a placeholder, not a probe result (engine.list reads "checking").

@@ -37,7 +37,7 @@ export const PIXEL_ICONS = {
 
   // Engines: our own tiles. Never a vendor logo, never a robot.
   "engine-ferryman": { group: "engine", label: "Ferryman" }, // the mascot bust
-  "engine-claude-agent": { group: "engine", label: "Claude Agent" }, // clay monogram tile
+  "engine-claude-agent": { group: "engine", label: "Claude Code" }, // clay monogram tile
   "engine-codex": { group: "engine", label: "Codex" }, // paper monogram tile
   "engine-acp": { group: "engine", label: "ACP agent" }, // sky monogram tile
 

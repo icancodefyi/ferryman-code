@@ -67,7 +67,7 @@ test("Auto is configured by this app's own Ferryman sign-in in its proxies' home
   expect(routingConfigured("claude-agent", env)).toBe(false);
 });
 
-test("Claude Agent gets Auto only while Claude Code talks to Anthropic or the proxy, on no cloud lane", () => {
+test("Claude Code gets Auto only while Claude Code talks to Anthropic or the proxy, on no cloud lane", () => {
   const env = { CLAUDE_CONFIG_DIR: claudeDir };
   cloud(SIGNED_IN);
 

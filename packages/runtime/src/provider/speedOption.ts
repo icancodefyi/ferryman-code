@@ -1,5 +1,5 @@
 /**
- * Speed: how fast a model answers, under each engine's own option: Claude Agent's `fastMode` (a boolean; on is
+ * Speed: how fast a model answers, under each engine's own option: Claude Code's `fastMode` (a boolean; on is
  * "fast") and Codex's `serviceTier` (a select whose "default" is standard). The Session Protocol shows one list per
  * model, the speeds past standard (EngineDescriptor model `speeds`), and a turn names one (TurnOptions.speed), so
  * engine.list, a turn's options and turn.started read and write it the same way here.

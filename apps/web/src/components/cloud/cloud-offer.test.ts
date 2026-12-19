@@ -94,7 +94,7 @@ afterEach(() => {
 });
 
 test("the first Cloud start asks once, with a Yes and a No, and starts nothing by itself", async () => {
-  const offer = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const offer = await mountOffer([own("claude-agent", "Claude Code")]);
   expect(offer.text()).toContain(TITLE);
   expect(buttons(offer.host, "Yes")).toHaveLength(1);
   expect(buttons(offer.host, "No")).toHaveLength(1);
@@ -104,7 +104,7 @@ test("the first Cloud start asks once, with a Yes and a No, and starts nothing b
 });
 
 test("Yes starts the browser approval for the plan and is remembered", async () => {
-  const offer = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const offer = await mountOffer([own("claude-agent", "Claude Code")]);
   await click(buttons(offer.host, "Yes")[0]);
   expect(offer.calls.find((c) => c.method === "engine.account.add")?.params).toMatchObject({
     engine: "claude-agent",
@@ -115,25 +115,25 @@ test("Yes starts the browser approval for the plan and is remembered", async () 
   expect(offer.text()).toContain("Approve it in your browser");
   await offer.unmount();
   // The next Cloud start does not ask again.
-  const next = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const next = await mountOffer([own("claude-agent", "Claude Code")]);
   expect(next.text()).toBe("");
   await next.unmount();
 });
 
 test("No asks nothing of the runtime, says where to turn it on, and is remembered", async () => {
-  const offer = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const offer = await mountOffer([own("claude-agent", "Claude Code")]);
   await click(buttons(offer.host, "No")[0]);
   expect(offer.calls).toEqual([]);
   expect(saved()?.answer).toBe("no");
   expect(offer.text()).toContain("Settings > Models & keys");
   await offer.unmount();
-  const next = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const next = await mountOffer([own("claude-agent", "Claude Code")]);
   expect(next.text()).toBe("");
   await next.unmount();
 });
 
 test("two plans are one question, and Yes approves each", async () => {
-  const offer = await mountOffer([own("claude-agent", "Claude Agent"), own("codex", "Codex")]);
+  const offer = await mountOffer([own("claude-agent", "Claude Code"), own("codex", "Codex")]);
   expect(offer.text()).toContain("Use your Claude and ChatGPT subscriptions here too?");
   await click(buttons(offer.host, "Yes")[0]);
   expect(
@@ -146,19 +146,19 @@ test("nothing is shown, or counted, where there is no plan login here or it is c
   const none = await mountOffer([]);
   expect(none.text()).toBe("");
   await none.unmount();
-  const done = await mountOffer([connected("claude-agent", "Claude Agent")]);
+  const done = await mountOffer([connected("claude-agent", "Claude Code")]);
   expect(done.text()).toBe("");
   expect(saved()).toBeNull();
   await done.unmount();
 });
 
 test("an offer left unanswered shows the first time only, then is left to Settings (D2)", async () => {
-  const first = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const first = await mountOffer([own("claude-agent", "Claude Code")]);
   expect(first.text()).toContain(TITLE);
   await first.unmount();
   resetCloudOffer();
   expect(saved()).toEqual({ answer: null, shown: 1 });
-  const second = await mountOffer([own("claude-agent", "Claude Agent")]);
+  const second = await mountOffer([own("claude-agent", "Claude Code")]);
   expect(second.text()).toBe("");
   await second.unmount();
 });
@@ -179,7 +179,7 @@ test("a device whose storage refuses still shows it and answers it", async () =>
   });
   try {
     resetCloudOffer();
-    const offer = await mountOffer([own("claude-agent", "Claude Agent")]);
+    const offer = await mountOffer([own("claude-agent", "Claude Code")]);
     expect(offer.text()).toContain(TITLE);
     await click(buttons(offer.host, "No")[0]);
     expect(offer.text()).toContain("Settings > Models & keys");

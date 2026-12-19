@@ -1,7 +1,7 @@
 /**
  * A Chief's engine profile (Ferryman Code's coordinators; runtime chief/). A
  * runtime has one or more Chiefs, each its own thread. A Chief runs on the
- * Ferryman engine, on Claude Agent or on Codex,
+ * Ferryman engine, on Claude Code or on Codex,
  * with only its own tools: in-process functions the runtime hands the engine
  * here (declared directly to the Ferryman engine, an in-process MCP server under
  * Claude Code, dynamic tools under Codex), and no file, shell or browser tools.
@@ -56,7 +56,7 @@ export interface ChiefProfile {
 /**
  * A Chief's system text, cache-stable by construction: its own constant text, then its
  * sections (its soul, its projects, the memory brief) as `# title` blocks, in order. The
- * same on every engine it runs on (the Ferryman engine, Claude Agent, Codex).
+ * same on every engine it runs on (the Ferryman engine, Claude Code, Codex).
  */
 export const chiefInstructions = (profile: Pick<ChiefProfile, "instructions" | "sections">) =>
   [profile.instructions.trim(), ...profile.sections.flatMap((s) => (s.text.trim() === "" ? [] : [`# ${s.title}\n\n${s.text.trim()}`]))].join("\n\n");
@@ -73,7 +73,7 @@ export class ChiefSessions extends Context.Service<
 >()("@ferryman/engine-core/server/ChiefSessions") {}
 
 /** Why an engine with no Chief mode refuses a Chief's thread. */
-export const CHIEF_ENGINE_REFUSAL = "A Chief runs only on the Ferryman engine, Claude Agent or Codex: this engine has its own shell and file tools.";
+export const CHIEF_ENGINE_REFUSAL = "A Chief runs only on the Ferryman engine, Claude Code or Codex: this engine has its own shell and file tools.";
 
 /**
  * For an adapter with no Chief mode, before a session opens: a Chief's thread fails here, so it never opens as a

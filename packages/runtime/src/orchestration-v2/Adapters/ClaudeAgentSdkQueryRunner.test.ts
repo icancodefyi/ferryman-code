@@ -290,7 +290,7 @@ it.effect("stops retrying MCP registration after two timeouts and reports the ca
         makeProviderFailure({
           cause: { _tag: "ProviderAdapterTurnStartError", cause: result.failure },
         }).message,
-        "Claude Agent timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude Agent and the runtime logs.",
+        "Claude Code timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude Code and the runtime logs.",
       );
     }).pipe(Effect.provide(realQueryRunner)),
   ),

@@ -60,7 +60,7 @@ const agent = (id: string, label: string, auth: Record<string, unknown> = {}) =>
     access_modes: ["ask", "auto"],
     models: model,
   }) as unknown as EngineDescriptor;
-const CLAUDE = agent("claude-agent", "Claude Agent");
+const CLAUDE = agent("claude-agent", "Claude Code");
 
 async function newChat({
   project = solo,
@@ -286,7 +286,7 @@ test("Cloud for an agent with no plan connected there: one line with its button 
     where: "this_mac",
   };
   const chat = await newChat({
-    engines: [agent("claude-agent", "Claude Agent", { everywhere: "available", accounts: [own] })],
+    engines: [agent("claude-agent", "Claude Code", { everywhere: "available", accounts: [own] })],
   });
   // On this Mac its own login runs it: nothing to say.
   expect(chat.said()).not.toContain("isn't connected");
@@ -315,7 +315,7 @@ test("Cloud for an agent that does not run there says so before Send, and a send
   const chat = await newChat({ engines: [agent("cursor", "Cursor")] });
   await chat.runOn("cloud");
   expect(chat.said()).toContain(
-    "Cursor doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.",
+    "Cursor doesn't run in Cloud. Pick Claude Code, Codex or Ferryman.",
   );
   await chat.send();
   expect(chat.sent("cloud.workspace.create")).toEqual([]);

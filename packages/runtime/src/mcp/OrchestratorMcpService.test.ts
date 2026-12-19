@@ -2465,7 +2465,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       const box = { id: "cc-2", name: "Box", kind: "cloud" as const, os: "linux" as const, state: "asleep" as const, driverKinds: ["ferryman", "claudeAgent", "codex"], canRunBuilder: true };
       let listing: BuilderComputers = { computers: [box] };
       let linked: string | undefined = "cc-this";
-      // Claude Agent has no adapter here: a child task cannot run on it, so it is not this computer's.
+      // Claude Code has no adapter here: a child task cannot run on it, so it is not this computer's.
       const providers = [
         providerSnapshot({ instanceId: codexInstanceId, driver: ProviderDriverKind.make("codex"), model: "gpt-5.4" }),
         providerSnapshot({ instanceId: ProviderInstanceId.make("claudeAgent"), driver: ProviderDriverKind.make("claudeAgent"), model: "claude-sonnet-4-6" }),
@@ -3374,7 +3374,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         key = "cave_test";
         asked.length = 0;
 
-        // The role's pin (Settings > Agents): a Codex lead's review builder runs on Claude Agent, on the pinned model.
+        // The role's pin (Settings > Agents): a Codex lead's review builder runs on Claude Code, on the pinned model.
         yield* settings.updateSettings({ subagents: { defaultModel: "auto", rolePins: { review: { instanceId: claudeInstanceId, model: "claude-sonnet-5-5" } } } });
         yield* build("builder-pin", { role: "review" });
         assert.deepEqual(lastBuilder(), ["claude-agent", "claude-sonnet-5-5"]);

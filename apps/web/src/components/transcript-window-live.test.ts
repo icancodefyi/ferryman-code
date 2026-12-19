@@ -69,7 +69,7 @@ function mountTranscript(sessionId: string, props: Partial<TranscriptProps>) {
               createElement(Transcript, {
                 items,
                 sessionId,
-                engineLabel: "Claude Agent",
+                engineLabel: "Claude Code",
                 engineIsFerryman: false,
                 running: false,
                 onAnswer: () => undefined,

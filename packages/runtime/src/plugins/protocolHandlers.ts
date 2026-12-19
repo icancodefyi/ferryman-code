@@ -143,7 +143,7 @@ function enginesOf(plugin: LoadedPlugin | undefined): Array<{ engine: "claude-ag
   const servers = Object.values(plugin.mcpServers);
   const sse = servers.some((s) => s.type === "sse");
   const hooks = Object.keys(plugin.hooks);
-  // Hooks in skill, command and agent frontmatter run in Claude Agent alone: only its plugin copy carries them.
+  // Hooks in skill, command and agent frontmatter run in Claude Code alone: only its plugin copy carries them.
   const itemHooks = [...plugin.skills, ...plugin.commands, ...plugin.agents].some((item) => item.hooks !== undefined);
   const parts = {
     skills: plugin.skills.length > 0,
@@ -174,7 +174,7 @@ export const makePluginHandlersWith = (deps: {
   const registry = yield* Effect.serviceOption(PluginRegistry);
   const hub = yield* Effect.serviceOption(McpHub);
   const connectors = yield* Effect.serviceOption(Connectors);
-  // Servers Claude Agent leaves out of new chats; a host without the store skips none.
+  // Servers Claude Code leaves out of new chats; a host without the store skips none.
   const stalled = yield* Effect.serviceOption(StalledMcpServers);
   const account = yield* makeAccountStore;
   /** Whether a plugin's or server's key may be kept on this computer. */

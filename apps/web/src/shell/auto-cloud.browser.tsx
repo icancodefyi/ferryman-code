@@ -1,9 +1,9 @@
 // Auto offered on a chat in Cloud, through the production composer on scripted state: no runtime and no
 // Cloud. The chat's own computer answers engine.list as a Cloud computer's runtime does: with Auto at the head of
-// Claude Agent's and Codex's models where its Cloud routes Auto in its data plane, without it where that Cloud is
+// Claude Code's and Codex's models where its Cloud routes Auto in its data plane, without it where that Cloud is
 // older or has the switch off. It checks what it draws, and prints PASS or what is missing.
 // /src/shell/auto-cloud.browser.html?view=<state> (?light for the light theme). States:
-//   routed   a chat in Cloud on Claude Agent, its model picker open: Auto first, and the chat starts on it
+//   routed   a chat in Cloud on Claude Code, its model picker open: Auto first, and the chat starts on it
 //   older    the same chat where Cloud does not route Auto: the agent's own models only
 import type { EngineDescriptor, Workspace } from "@ferryman/session-protocol";
 import { TooltipProvider } from "@ferryman/ui/components/tooltip";
@@ -69,7 +69,7 @@ const agent = (
 const engines = (routed: boolean) => [
   agent(
     "claude-agent",
-    "Claude Agent",
+    "Claude Code",
     [
       { id: "claude-opus-5-5", label: "Opus 5.5", efforts },
       { id: "claude-sonnet-5-5", label: "Sonnet 5.5", efforts },
@@ -130,10 +130,10 @@ function Page() {
           canSteer
           workspaceId={CHAT.id}
           engineId="claude-agent"
-          engineLabel="Claude Agent"
+          engineLabel="Claude Code"
           onSubmit={async () => undefined}
           onInterrupt={async () => undefined}
-          placeholder="Ask Claude Agent"
+          placeholder="Ask Claude Code"
         />
       </div>
     </div>
@@ -204,7 +204,7 @@ async function run() {
     /^Auto/.test((row.textContent ?? "").trim()),
   ).length;
   if (view === "routed" && autos < 2)
-    problems.push(`Auto is offered for ${autos} agents, want Claude Agent and Codex`);
+    problems.push(`Auto is offered for ${autos} agents, want Claude Code and Codex`);
   result.textContent =
     problems.length === 0 ? `PASS ${view}${heard}` : `FAIL ${view}\n${problems.join("\n")}`;
   document.documentElement.dataset.result = problems.length === 0 ? "passed" : "failed";

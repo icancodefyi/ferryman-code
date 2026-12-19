@@ -186,7 +186,7 @@ test.skipIf(process.platform === "win32")("Cloud computer: the snapshot checkout
 }, 120_000);
 
 // Skipped on Windows: a Cloud computer is Linux, and its tools channel is a Unix socket.
-test.skipIf(process.platform === "win32")("Cloud computer with a tools container: setup, archive, park's index and Claude Agent's turns run there; pull requests go through Cloud", async () => {
+test.skipIf(process.platform === "win32")("Cloud computer with a tools container: setup, archive, park's index and Claude Code's turns run there; pull requests go through Cloud", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const linkDir = path.join(tempRoot("cloud-tools-link-"), "link");
@@ -233,7 +233,7 @@ test.skipIf(process.platform === "win32")("Cloud computer with a tools container
   await until(() => notes.some((title) => /Setup finished/.test(title)), 15_000);
   expect(fs.readFileSync(path.join(checkout, "setup-side.txt"), "utf8").trim()).toBe("yes");
 
-  // A Claude Agent turn: its claude runs in the tools container, as every session CLI there does.
+  // A Claude Code turn: its claude runs in the tools container, as every session CLI there does.
   await client.call("turn.submit", { request_id: "t1", session_id: workspace.session_id, kind: "followup", input: { text: "hello from the computer" } });
   await until(() => done, 60_000);
   expect(said).toContain("hello from the computer");

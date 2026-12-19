@@ -1,11 +1,11 @@
 // Auto (the Ferryman router) wherever a chat runs: This Mac, and a Cloud computer whose person's credentials stay
-// outside it (cloud-computers CONTRACT §2). The same real runtime in both places, the stand-in CLI as Claude Agent,
+// outside it (cloud-computers CONTRACT §2). The same real runtime in both places, the stand-in CLI as Claude Code,
 // Codex and the Ferryman engine, a stand-in gateway as Cloud's router. What it settles:
 //
-// - On a Mac, Claude Agent's and Codex's Auto is the app's own proxy asking Cloud with the sign-in's routing key.
+// - On a Mac, Claude Code's and Codex's Auto is the app's own proxy asking Cloud with the sign-in's routing key.
 // - A Cloud computer keeps no Ferryman sign-in, so that key is never there, and under the rule the engines' requests
 //   leave through Cloud's data plane, past the app's proxies. Where Cloud says its data plane routes Auto
-//   (`routes_auto`, the spec), Auto is offered for Claude Agent and Codex there: the engine sends Auto's model, the
+//   (`routes_auto`, the spec), Auto is offered for Claude Code and Codex there: the engine sends Auto's model, the
 //   data plane asks Cloud's router and sends the request on with the model it chose. A Cloud that says nothing (older)
 //   or names neither (its switch off) keeps today's sentence, in words that are true there (never "buy a plan").
 // - The Ferryman engine's Auto, a subagent's Auto and the Chief's ask Cloud's router themselves. On a Cloud computer
@@ -121,7 +121,7 @@ const engineOf = async (client: Awaited<ReturnType<typeof mac>>["client"], id: s
   (await client.call("engine.list", {})).engines.find((engine) => engine.id === id)!;
 
 test.skipIf(process.platform === "win32")(
-  "This Mac: Claude Agent's and Codex's Auto is offered while the sign-in holds a routing key, and is a new chat's default",
+  "This Mac: Claude Code's and Codex's Auto is offered while the sign-in holds a routing key, and is a new chat's default",
   async () => {
     proxyHome.dir = tempRoot("every-system-proxy-home-");
     const here = await mac({ alsoAs: ["ferryman", "codex"], provide: providers });
@@ -171,7 +171,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Cloud computer whose Cloud routes Auto in its data plane: Claude Agent and Codex offer Auto, and a chat on it runs on the model Cloud's router chose",
+  "a Cloud computer whose Cloud routes Auto in its data plane: Claude Code and Codex offer Auto, and a chat on it runs on the model Cloud's router chose",
   async () => {
     proxyHome.dir = tempRoot("every-system-proxy-home-");
     const there = await computer({
@@ -194,7 +194,7 @@ test.skipIf(process.platform === "win32")(
     expect(codex.models[0]?.id).toBe("ferryman-auto");
     expect(codex.default_model).toBe("ferryman-auto");
 
-    // ---- A Claude Agent chat on Auto: the engine sends Auto's model to the data plane, which asks the router and sends
+    // ---- A Claude Code chat on Auto: the engine sends Auto's model to the data plane, which asks the router and sends
     // the request on with the model it chose; the provider answered as that model, and the chat goes on.
     const chat = await there.client.call("workspace.create", {
       request_id: "auto-claude",
@@ -262,7 +262,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Cloud computer whose Cloud routes no Auto (older, or its switch off): no Auto for Claude Agent or Codex, said plainly; the Ferryman engine's Auto asks Cloud's router with the credits key Cloud mints the runtime",
+  "a Cloud computer whose Cloud routes no Auto (older, or its switch off): no Auto for Claude Code or Codex, said plainly; the Ferryman engine's Auto asks Cloud's router with the credits key Cloud mints the runtime",
   async () => {
     proxyHome.dir = tempRoot("every-system-proxy-home-");
     const gateway = await router();
@@ -275,14 +275,14 @@ test.skipIf(process.platform === "win32")(
     there.inner.state.environments.credits.gateway = gateway.url;
     const minted = there.inner.state.environments.credits.minted;
 
-    // ---- Claude Agent and Codex: not offered, though the app's proxies are up. Nothing a person could do on the
+    // ---- Claude Code and Codex: not offered, though the app's proxies are up. Nothing a person could do on the
     // computer would change that (no sign-in is kept there), so the words say what is so, and what does work.
     const claude = await engineOf(there.client, "claude-agent");
     expect(claude.models.map((m) => m.id)).toEqual([MODEL]);
     expect(claude.default_model).toBe(MODEL);
     expect((await engineOf(there.client, "codex")).models.map((m) => m.id)).toEqual(["gpt-5.5"]);
     const claudeSays =
-      "invalid_params: Auto doesn't run Claude Agent in Cloud yet. Pick a model, or use Ferryman's Auto.";
+      "invalid_params: Auto doesn't run Claude Code in Cloud yet. Pick a model, or use Ferryman's Auto.";
     expect(`invalid_params: ${routerUnavailableOnComputer("claude-agent")}`).toBe(claudeSays);
     expect(
       await refusalOf(
@@ -422,7 +422,7 @@ test.skipIf(process.platform === "win32")(
         }),
       ),
     ).toBe(
-      "invalid_params: Auto doesn't run Claude Agent in Cloud yet. Pick a model, or use Ferryman's Auto.",
+      "invalid_params: Auto doesn't run Claude Code in Cloud yet. Pick a model, or use Ferryman's Auto.",
     );
     const chat = await there.client.call("workspace.create", {
       request_id: "plain-off",

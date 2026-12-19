@@ -321,7 +321,7 @@ export function makeCursorAgentOptions(input: {
   return {
     model: cursorSdkModelSelection(input.modelSelection),
     name: `Ferryman Code ${input.threadId}`,
-    // Ferryman Code has no plan mode (grill mode is Claude Agent, Codex and Ferryman only).
+    // Ferryman Code has no plan mode (grill mode is Claude Code, Codex and Ferryman only).
     mode: "agent",
     ...(input.apiKey === undefined ? {} : { apiKey: input.apiKey }),
     local: {

@@ -159,7 +159,7 @@ function fromTool(tool: ToolItem): Artifact[] {
   // A page shown with html_render: its result names the stored page, never a file of the workspace.
   const page = pageOf(tool);
   if (page) return [{ kind: "page", id: `${tool.id}:page`, itemId: tool.id, title: page.title, meta: "Page", page }];
-  // An image an agent looked at: Codex's view_image, or a read of an image file (Claude Agent's Read), whose
+  // An image an agent looked at: Codex's view_image, or a read of an image file (Claude Code's Read), whose
   // result carries no image of its own; the chat shows the file it read.
   if (tool.name === "view_image" || (tool.icon === "read" && tool.command === null && VIEWED_IMAGE.test(str(input.file_path) ?? str(input.path) ?? ""))) {
     const path = str(input.path) ?? str(input.file_path);

@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import type { OrchestratorFixtureInput } from "../shared.ts";
 
-/** The plugin directory a Space hands Claude Agent for one session. */
+/** The plugin directory a Space hands Claude Code for one session. */
 export const CLAUDE_SPACE_PLUGIN_DIR = fileURLToPath(new URL("./plugin", import.meta.url));
 
 /** The plugin's namespaced command; the CLI expands it from commands/space-ping.md. */

@@ -1,4 +1,4 @@
-// The one-time import of Claude Agent's own memories: drafts through the commit path, matched to opened repositories.
+// The one-time import of Claude Code's own memories: drafts through the commit path, matched to opened repositories.
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";

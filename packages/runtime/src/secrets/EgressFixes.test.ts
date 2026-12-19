@@ -237,7 +237,7 @@ describe("M1: an engine that started unrouted", () => {
       secretEnv: () => Effect.sync(env),
     });
 
-  it("Claude Agent: refuses the next turn once the repository has secrets", async () => {
+  it("Claude Code: refuses the next turn once the repository has secrets", async () => {
     let secrets: Record<string, string> = {};
     const offered: unknown[] = [];
     const inner = Layer.succeed(ClaudeAdapterV2.ClaudeAgentSdkQueryRunner, {

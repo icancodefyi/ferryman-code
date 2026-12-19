@@ -307,7 +307,7 @@ const IDLE_COMPACTION: ReadonlyArray<{ readonly value: ClaudeIdleCompaction; rea
   { value: "off", label: "Never" },
 ];
 
-/** Claude Agent: when a long idle chat is compacted (Settings' claude_idle_compaction). */
+/** Claude Code: when a long idle chat is compacted (Settings' claude_idle_compaction). */
 function ClaudeIdleCompactionRow() {
   const settings = useRuntimeSelector((v) => v.settings);
   const save = useSaveSettings();
@@ -322,7 +322,7 @@ function ClaudeIdleCompactionRow() {
         value={settings?.claude_idle_compaction ?? "on_return"}
         onValueChange={(mode) => void save({ claude_idle_compaction: mode as ClaudeIdleCompaction })}
       >
-        <SelectTrigger id={id} aria-label="Compact idle Claude Agent chats" className="h-8 w-[220px]">
+        <SelectTrigger id={id} aria-label="Compact idle Claude Code chats" className="h-8 w-[220px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -428,11 +428,11 @@ function Compare({ engines }: { engines: ReadonlyArray<EngineDescriptor> }) {
         <Icon icon={SquareLock02Icon} className="size-3.5 shrink-0" />
         {connectsOnce(engines) ? (
           <span>
-            Claude Agent runs the official <code className="font-mono">claude</code> on your plan's limits. Ferryman never reads {thisComputer}'s own Claude login.
+            Claude Code runs the official <code className="font-mono">claude</code> on your plan's limits. Ferryman never reads {thisComputer}'s own Claude login.
           </span>
         ) : (
           <span>
-            Claude Agent runs your installed <code className="font-mono">claude</code> on its own login and your plan's limits. Ferryman never reads the token.
+            Claude Code runs your installed <code className="font-mono">claude</code> on its own login and your plan's limits. Ferryman never reads the token.
           </span>
         )}
       </p>

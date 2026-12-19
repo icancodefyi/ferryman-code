@@ -1,4 +1,4 @@
-// Claude Agent and Codex on a chosen model, on the wire: the request leaves the
+// Claude Code and Codex on a chosen model, on the wire: the request leaves the
 // engine's egress scrub for the app's own ferryman-proxies (the real binaries, record mode, one home), which pass it
 // through whole, keep the model, decide no route and record its usage, never a saving. Compression left the app on
 // 2026-10-27, so no request is shortened and no chat is handed caveman_retrieve. Hermetic: the provider is a
@@ -79,7 +79,7 @@ const rows = (home: string): Array<Row> => {
   }
 };
 
-describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent and Codex through the app's ferryman-proxy", () => {
+describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Code and Codex through the app's ferryman-proxy", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "app-proxy-wire-"));
   const seen: Array<Seen> = [];
   let upstream: http.Server;
@@ -152,7 +152,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     }
   }, 30_000);
 
-  it("Claude Agent on a chosen model: through the proxy, model kept, no route, the tool result preserved whole", async () => {
+  it("Claude Code on a chosen model: through the proxy, model kept, no route, the tool result preserved whole", async () => {
     const routed = routeClaudeOptions({ model: "claude-sonnet-5-5", tools: [], permissionMode: "default", env: { HOME: home, FERRYMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
       egress,
       secrets: [],
@@ -218,7 +218,7 @@ describe.skipIf(proxyBin === undefined || mcpBin === undefined)("Claude Agent an
     expect(row.recovery_handle ?? "").toBe("");
   }, 60_000);
 
-  it("Claude Agent on a Claude login (subscription): preserved whole, rows tokens-only", async () => {
+  it("Claude Code on a Claude login (subscription): preserved whole, rows tokens-only", async () => {
     const routed = routeClaudeOptions({ model: "claude-opus-5-5", tools: [], permissionMode: "default", env: { HOME: home, FERRYMAN_HOME: home, PATH: process.env.PATH } } as unknown as ClaudeAgentSdkQueryOptions, {
       egress,
       secrets: [],

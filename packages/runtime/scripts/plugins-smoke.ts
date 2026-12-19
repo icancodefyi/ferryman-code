@@ -1,8 +1,8 @@
 // Plugins end to end on a running `node packages/runtime/src/bin.ts` (scratch
 // home), driven over Session Protocol v1, with no model call and no login:
 //   marketplace.add (a local git repo) -> plugin.install -> credential.grant ->
-//   a Claude Agent workspace and a Codex workspace start a turn.
-// Claude Agent is scripts/plugins-smoke/fake-claude.mjs and Codex is
+//   a Claude Code workspace and a Codex workspace start a turn.
+// Claude Code is scripts/plugins-smoke/fake-claude.mjs and Codex is
 // scripts/plugins-smoke/fake-codex.mjs; both record what the runtime sent them.
 // The smoke checks the plugin's MCP server reached Claude over stdin
 // (mcp_set_servers, never --mcp-config) and Codex in thread/start's
@@ -183,11 +183,11 @@ try {
   log(`plugin.install linear@${CATALOG_NAME} -> needs_connect ${JSON.stringify(linear.needs_connect)}`);
   if (linear.needs_connect[0]?.server !== "linear") fail("Linear did not ask to connect");
 
-  // Claude Agent.
+  // Claude Code.
   const claudeWs = await client.call("workspace.create", {
     request_id: "ps-claude",
     repo: { path: repo },
-    title: "Plugins smoke (Claude Agent)",
+    title: "Plugins smoke (Claude Code)",
     engine: "claude-agent",
     options: { model: "claude-sonnet-4-6" },
     // The composer's skill pill: Claude publishes the plugin's skill as /ops:triage.

@@ -4,7 +4,7 @@ import { cn } from "../lib/cn";
 
 /*
  * Speed: how fast the model answers. A bolt at the end of the model
- * picker's foot, only on a model with a faster tier than standard: Claude Agent's fast mode, Codex's Fast and
+ * picker's foot, only on a model with a faster tier than standard: Claude Code's fast mode, Codex's Fast and
  * Ultrafast. A click goes to the next speed, back to standard after the fastest. Off, the bolt is a grey outline; on,
  * it is filled in amber (`--speed`), with a second bolt behind it at the fastest of two or more. The model chip shows
  * the same mark while a faster speed is on, and nothing at standard.

@@ -1,6 +1,6 @@
 // The model picker of a chat started in Cloud from a browser window (routes/NewChat.tsx). The window has no computer
 // to list models for it, so it lists what Cloud itself says: the models the Ferryman plan serves (GET
-// /api/v1/code/credits/models), and Claude Agent and Codex, which run in Cloud on a plan or key connected once. What
+// /api/v1/code/credits/models), and Claude Code and Codex, which run in Cloud on a plan or key connected once. What
 // the person cannot pick yet is still listed, greyed, with the way to it (a plan, a sign-in, their Mac): founder
 // 2026-11-12, "im subscribed but i cant even use the ferryman model picker in the cloud chats", "connect your claude or
 // connect your codex just like greyed out options". When the window is on a Cloud computer, that computer's own list
@@ -14,7 +14,7 @@ import { CLOUD_AGENTS } from "./cloud-need.ts";
 
 /** The Ferryman engine's pick of its own (provider-ferryman autoModel.ts): on a plan, a model the plan serves. */
 export const AUTO_MODEL = "auto";
-/** Claude Agent's or Codex's own model, where no computer has listed theirs: the chat's box picks from there. */
+/** Claude Code's or Codex's own model, where no computer has listed theirs: the chat's box picks from there. */
 export const AGENT_DEFAULT = "default";
 
 const AUTO: PickerModel = {

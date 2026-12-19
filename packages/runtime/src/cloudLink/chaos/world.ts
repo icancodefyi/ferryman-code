@@ -899,7 +899,7 @@ export class World {
     const root = tempRoot("chaos-");
     this.cloud = await startTestCloud();
     this.cleanups.push(() => this.cloud.close());
-    // Cloud computers on; the person's Claude Agent chats may run on any of their computers (a key in the vault).
+    // Cloud computers on; the person's Claude Code chats may run on any of their computers (a key in the vault).
     this.cloud.state.environments.computers = true;
     this.cloud.state.chats.engineLogins.set(PERSON, { "claude-agent": { vault_key: true, signed_in_on: [] } });
     this.relay = await relayFront(this.cloud, this.trace);

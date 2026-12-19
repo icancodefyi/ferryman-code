@@ -111,7 +111,7 @@ function curatedCauseMessages(cause: unknown): {
         case "AcpModelSelectionError":
         case "ClaudeBackgroundWorkBlocksQueryReplacementError":
         case "HookBlockedPrompt":
-        // The login its person chose for Claude Agent or Codex on a Cloud computer can't serve (cloudLink/engineKeys.ts).
+        // The login its person chose for Claude Code or Codex on a Cloud computer can't serve (cloudLink/engineKeys.ts).
         case "EngineLoginUnavailable":
         case "ClaudeAppendSystemPromptFileError":
         case "ClaudeAppendSystemPromptMissingValueError":

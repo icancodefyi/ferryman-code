@@ -1567,7 +1567,7 @@ export class CodexAppServerClientFactory extends Context.Service<
  * on their plan's quota.
  *   `generate_memories` false starts the thread with memory mode "disabled".
  * - Repository instructions are AGENTS.md, else CLAUDE.md, per directory, as
- *   the Ferryman engine and Claude Agent read them. Codex
+ *   the Ferryman engine and Claude Code read them. Codex
  *   reads only AGENTS.override.md and AGENTS.md unless told a fallback, so a
  *   repo with only a CLAUDE.md gave Codex no instructions. Checked on codex
  *   0.161.0: the fallback is read only in a directory with neither AGENTS file,
@@ -2115,7 +2115,7 @@ export const layerAppServerClientFactory: Layer.Layer<
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const { native: nativeEventLogger } = yield* ProviderEventLoggers.ProviderEventLoggers;
     const agentScope = yield* AgentScope;
-    // As for Claude Agent (ClaudeAdapterV2 layerQueryRunner), present wherever the runtime runs.
+    // As for Claude Code (ClaudeAdapterV2 layerQueryRunner), present wherever the runtime runs.
     const portDiscovery = Option.getOrUndefined(yield* Effect.serviceOption(PortScanner.PortDiscovery));
 
     return CodexAppServerClientFactory.of({

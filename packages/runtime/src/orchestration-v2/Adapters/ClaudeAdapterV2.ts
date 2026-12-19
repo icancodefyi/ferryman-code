@@ -684,7 +684,7 @@ export class ClaudeCodeRootRefusalError extends Schema.TaggedError<ClaudeCodeRoo
   },
 ) {
   override get message(): string {
-    return `Claude Agent exited before it started: ${CLAUDE_ROOT_REFUSAL}`;
+    return `Claude Code exited before it started: ${CLAUDE_ROOT_REFUSAL}`;
   }
 }
 
@@ -693,7 +693,7 @@ class ClaudeMcpRegistrationTimeoutError extends Schema.TaggedError<ClaudeMcpRegi
   {},
 ) {
   override get message(): string {
-    return "Claude Agent timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude Agent and the runtime logs.";
+    return "Claude Code timed out while registering its MCP tools. Retry the turn; if it keeps failing, check Claude Code and the runtime logs.";
   }
 }
 
@@ -702,7 +702,7 @@ export class ClaudeBackgroundWorkBlocksQueryReplacementError extends Schema.Tagg
   {},
 ) {
   override get message(): string {
-    return "Claude Agent is still running background agents or commands, and this model or setting change would end them. Wait for them to finish, or press Stop, then send the message again.";
+    return "Claude Code is still running background agents or commands, and this model or setting change would end them. Wait for them to finish, or press Stop, then send the message again.";
   }
 }
 
@@ -714,7 +714,7 @@ export class ClaudeAppendSystemPromptFileError extends Schema.TaggedError<Claude
   },
 ) {
   override get message(): string {
-    return `Claude Agent could not read the --append-system-prompt-file launch argument at ${this.path}. Fix the path in Claude Agent's launch arguments, then send the message again.`;
+    return `Claude Code could not read the --append-system-prompt-file launch argument at ${this.path}. Fix the path in Claude Code's launch arguments, then send the message again.`;
   }
 }
 
@@ -723,7 +723,7 @@ export class ClaudeAppendSystemPromptMissingValueError extends Schema.TaggedErro
   { flag: Schema.Literals(["--append-system-prompt", "--append-system-prompt-file"]) },
 ) {
   override get message(): string {
-    return `The ${this.flag} launch argument has no ${this.flag === "--append-system-prompt" ? "text" : "file path"}. Add it after the flag in Claude Agent's launch arguments, then send the message again.`;
+    return `The ${this.flag} launch argument has no ${this.flag === "--append-system-prompt" ? "text" : "file path"}. Add it after the flag in Claude Code's launch arguments, then send the message again.`;
   }
 }
 
@@ -735,7 +735,7 @@ export class ClaudeSettingsLaunchArgError extends Schema.TaggedError<ClaudeSetti
   },
 ) {
   override get message(): string {
-    return `Claude Agent could not read the --settings launch argument${this.path === undefined ? "" : ` at ${this.path}`} as a JSON object. Fix it in Claude Agent's launch arguments, then send the message again.`;
+    return `Claude Code could not read the --settings launch argument${this.path === undefined ? "" : ` at ${this.path}`} as a JSON object. Fix it in Claude Code's launch arguments, then send the message again.`;
   }
 }
 
@@ -2649,7 +2649,7 @@ const makeClaudeUserMessageWithAttachments = Effect.fnUntraced(function* (input:
     if (!isSupportedClaudeImageMimeType(attachment.mimeType)) {
       return yield* new ProviderAdapter.ProviderAdapterProtocolError({
         driver: CLAUDE_PROVIDER,
-        detail: `Unsupported Claude Agent image attachment type '${attachment.mimeType}'`,
+        detail: `Unsupported Claude Code image attachment type '${attachment.mimeType}'`,
       });
     }
     const attachmentPath = resolveAttachmentPath({
@@ -3984,7 +3984,7 @@ function resultUserFacingError(result: SDKResultMessage): string | undefined {
 }
 
 const CONTEXT_WINDOW_FULL_ERROR =
-  "Claude Agent stopped: the conversation is longer than the model's context window. Run /compact or start a new chat.";
+  "Claude Code stopped: the conversation is longer than the model's context window. Run /compact or start a new chat.";
 
 function terminalResultError(
   reason: SDKResultMessage["terminal_reason"],
@@ -3992,17 +3992,17 @@ function terminalResultError(
 ): string | undefined {
   switch (reason) {
     case "api_error":
-      return failureHint ?? "Claude Agent gave up after repeated API errors.";
+      return failureHint ?? "Claude Code gave up after repeated API errors.";
     case "malformed_tool_use_exhausted":
-      return "Claude Agent gave up after repeated malformed tool calls.";
+      return "Claude Code gave up after repeated malformed tool calls.";
     case "budget_exhausted":
-      return "Claude Agent stopped: the turn's token budget was exhausted.";
+      return "Claude Code stopped: the turn's token budget was exhausted.";
     case "structured_output_retry_exhausted":
-      return "Claude Agent could not produce the requested structured output.";
+      return "Claude Code could not produce the requested structured output.";
     case "tool_deferred_unavailable":
-      return "Claude Agent could not resume a deferred tool call: the tool is no longer available.";
+      return "Claude Code could not resume a deferred tool call: the tool is no longer available.";
     case "turn_setup_failed":
-      return "Claude Agent could not start the turn.";
+      return "Claude Code could not start the turn.";
     // The CLI reports a full context window as blocking_limit (it refuses the
     // request before calling the API, with auto-compact off or failed) and
     // files it with prompt_too_long under one "context_limit" cause. A usage
@@ -4013,11 +4013,11 @@ function terminalResultError(
     case "prompt_too_long":
       return CONTEXT_WINDOW_FULL_ERROR;
     case "rapid_refill_breaker":
-      return "Claude Agent stopped: the context refilled too quickly after compaction. Start a new chat.";
+      return "Claude Code stopped: the context refilled too quickly after compaction. Start a new chat.";
     case "image_error":
-      return "Claude Agent stopped: an image in the conversation could not be processed.";
+      return "Claude Code stopped: an image in the conversation could not be processed.";
     case "model_error":
-      return "Claude Agent stopped: the model returned an error.";
+      return "Claude Code stopped: the model returned an error.";
     default:
       return undefined;
   }
@@ -5604,7 +5604,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
         const registered = yield* (session.setMcpServers?.(mcpServers) ?? Effect.fail(queryRunnerError("no setMcpServers", "setMcpServers"))).pipe(
           Effect.timeoutOrElse({
             duration: CLAUDE_MCP_REGISTRATION_TIMEOUT,
-            orElse: () => Effect.fail(queryRunnerError("Claude Agent did not answer the MCP server registration.", "setMcpServers")),
+            orElse: () => Effect.fail(queryRunnerError("Claude Code did not answer the MCP server registration.", "setMcpServers")),
           }),
           Effect.as(true),
           Effect.orElseSucceed(() => false),
@@ -11345,7 +11345,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 completedAt: yield* DateTime.now,
                 failure: makeProviderFailure({
                   class: "provider_error",
-                  message: "Claude Agent acknowledged the message but never started a turn for it.",
+                  message: "Claude Code acknowledged the message but never started a turn for it.",
                 }),
               });
               return;
@@ -11456,7 +11456,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           if (context === null) {
             return {
               behavior: "deny",
-              message: "Claude Agent has no active turn for this tool request.",
+              message: "Claude Code has no active turn for this tool request.",
               toolUseID: callbackOptions.toolUseID,
             } satisfies PermissionResult;
           }
@@ -12394,7 +12394,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (currentTurn !== null) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: `Claude Agent turn ${currentTurn.providerTurnId} is still active.`,
+                detail: `Claude Code turn ${currentTurn.providerTurnId} is still active.`,
                 reason: "previous_turn_active",
               });
             }
@@ -12511,8 +12511,8 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                     : `bypass-policy-downgrade:${context.providerTurnId}`;
                 const notice =
                   requestedMode === "auto"
-                    ? "Claude Agent's settings do not allow Auto mode here, so Auto runs with approval checks."
-                    : "Claude Agent's settings do not allow bypassing permissions here (or could not be read), so Full access runs with approval checks.";
+                    ? "Claude Code's settings do not allow Auto mode here, so Auto runs with approval checks."
+                    : "Claude Code's settings do not allow bypassing permissions here (or could not be read), so Full access runs with approval checks.";
                 yield* emitProviderEvent({
                   type: "turn_item.updated",
                   driver: CLAUDE_PROVIDER,
@@ -12585,7 +12585,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 ) {
                   return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                     driver: CLAUDE_PROVIDER,
-                    detail: "Claude Agent query ended before the continuation could start.",
+                    detail: "Claude Code query ended before the continuation could start.",
                   });
                 }
                 // Live frames can finish while this continuation waits for the permit.
@@ -12762,13 +12762,13 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (existing === null) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: `Claude Agent thread ${turnInput.providerThread.id} has no live query.`,
+                detail: `Claude Code thread ${turnInput.providerThread.id} has no live query.`,
               });
             }
             if (currentTurn?.providerTurnId !== turnInput.providerTurnId) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: `Claude Agent turn ${turnInput.providerTurnId} is not the active turn.`,
+                detail: `Claude Code turn ${turnInput.providerTurnId} is not the active turn.`,
               });
             }
             yield* Ref.update(interruptedTurns, (current) => {
@@ -12908,14 +12908,14 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (existing === null) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: `Claude Agent thread ${turnInput.providerThread.id} has no live query.`,
+                detail: `Claude Code thread ${turnInput.providerThread.id} has no live query.`,
               });
             }
             const currentTurn = yield* Ref.get(activeTurn);
             if (currentTurn?.providerTurnId !== turnInput.providerTurnId) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: `Claude Agent turn ${turnInput.providerTurnId} is not the active turn.`,
+                detail: `Claude Code turn ${turnInput.providerTurnId} is not the active turn.`,
               });
             }
             const pdfReservation = yield* reserveClaudePdfBudget(
@@ -13288,7 +13288,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             if (subagent?.task.threadId !== input.providerThread.appThreadId) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: "Claude Agent subagent has no known owning task to confirm its outcome.",
+                detail: "Claude Code subagent has no known owning task to confirm its outcome.",
               });
             }
             if (
@@ -13308,7 +13308,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             ) {
               return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                 driver: CLAUDE_PROVIDER,
-                detail: "Claude Agent subagent has no live owning query with task stopping support.",
+                detail: "Claude Code subagent has no live owning query with task stopping support.",
               });
             }
             const outcome =
@@ -13331,7 +13331,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 (cause) =>
                   new ProviderAdapter.ProviderAdapterProtocolError({
                     driver: CLAUDE_PROVIDER,
-                    detail: "Claude Agent subagent Stop was not confirmed by a native outcome.",
+                    detail: "Claude Code subagent Stop was not confirmed by a native outcome.",
                     cause,
                   }),
               ),
@@ -13372,7 +13372,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                   requestId: requestInput.requestId,
                   cause: new ProviderAdapter.ProviderAdapterProtocolError({
                     driver: CLAUDE_PROVIDER,
-                    detail: `Claude Agent ${pending.requestKind} request ${requestInput.requestId} requires an approval decision.`,
+                    detail: `Claude Code ${pending.requestKind} request ${requestInput.requestId} requires an approval decision.`,
                   }),
                 });
               }
@@ -13399,7 +13399,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               new ProviderAdapter.ProviderAdapterReadThreadSnapshotError({
                 driver: CLAUDE_PROVIDER,
                 providerThreadId: snapshotInput.providerThread.id,
-                cause: "Claude Agent does not implement snapshots.",
+                cause: "Claude Code does not implement snapshots.",
               }),
             ),
           rollbackThread: Effect.fn("ClaudeAdapterV2.rollbackThread")(
@@ -13408,7 +13408,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               if (currentTurn !== null) {
                 return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                   driver: CLAUDE_PROVIDER,
-                  detail: `Cannot roll back Claude Agent thread ${rollbackInput.providerThread.id} while provider turn ${currentTurn.providerTurnId} is active.`,
+                  detail: `Cannot roll back Claude Code thread ${rollbackInput.providerThread.id} while provider turn ${currentTurn.providerTurnId} is active.`,
                 });
               }
 
@@ -13483,7 +13483,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               if (currentTurn !== null) {
                 return yield* new ProviderAdapter.ProviderAdapterProtocolError({
                   driver: CLAUDE_PROVIDER,
-                  detail: `Cannot fork Claude Agent thread ${forkInput.sourceProviderThread.id} while provider turn ${currentTurn.providerTurnId} is active.`,
+                  detail: `Cannot fork Claude Code thread ${forkInput.sourceProviderThread.id} while provider turn ${currentTurn.providerTurnId} is active.`,
                 });
               }
 

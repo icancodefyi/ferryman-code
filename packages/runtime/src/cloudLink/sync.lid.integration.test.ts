@@ -150,7 +150,7 @@ test("a working chat the lid keeps here goes to Cloud as idle within the lid's b
   ).toBeUndefined();
 }, 120_000);
 
-test("a Claude Agent chat the person keeps on this Mac at the lid stays, though its move lock is held past the lid's budget: paused at once, never parked or handed to Cloud once the lock is free (F-3)", async () => {
+test("a Claude Code chat the person keeps on this Mac at the lid stays, though its move lock is held past the lid's budget: paused at once, never parked or handed to Cloud once the lock is free (F-3)", async () => {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);
   const mac = await syncedMac(cloud, await makeConfig());
@@ -161,7 +161,7 @@ test("a Claude Agent chat the person keeps on this Mac at the lid stays, though 
     token: cloud.state.personToken,
     name: "Test Mac",
   });
-  // The lid moves chats, but Claude Agent and Codex chats stay on this Mac.
+  // The lid moves chats, but Claude Code and Codex chats stay on this Mac.
   await mac.client.call("settings.set", {
     request_id: "s1",
     settings: { sync_chats: true, move_to_cloud: true, move_other_engines: false },
@@ -222,7 +222,7 @@ test("a Claude Agent chat the person keeps on this Mac at the lid stays, though 
     events
       .filter((e) => e.type === "notification" && e.payload.title === "Paused when the lid closed")
       .map((e) => (e.payload as { body?: string }).body),
-  ).toEqual(["Claude Agent chats stay on this Mac when the lid closes (Settings, Computers)"]);
+  ).toEqual(["Claude Code chats stay on this Mac when the lid closes (Settings, Computers)"]);
 }, 120_000);
 
 test("the lid's pause of a chat it keeps holds the follow-up queued behind its turn: nothing starts as the lid closes (m-b)", async () => {
@@ -1429,7 +1429,7 @@ test("every chat the lid keeps here says why in the chat, once: by its kind, its
   expect(lid.said.get(lidOff.session_id)).toEqual([
     "Moving chats to Cloud when the lid closes is off on this Mac (Settings, Computers)",
   ]);
-  // Claude Agent chats kept here by the setting.
+  // Claude Code chats kept here by the setting.
   await mac.client.call("settings.set", {
     request_id: "s3",
     settings: { move_to_cloud: true, move_other_engines: false },
@@ -1437,7 +1437,7 @@ test("every chat the lid keeps here says why in the chat, once: by its kind, its
   const kept = await chat("kept");
   lid = await lidNotes(mac, [kept]);
   expect(lid.said.get(kept.session_id)).toEqual([
-    "Claude Agent chats stay on this Mac when the lid closes (Settings, Computers)",
+    "Claude Code chats stay on this Mac when the lid closes (Settings, Computers)",
   ]);
   // No network as the lid closes: nothing moves, and the chat says Cloud could not be reached.
   await mac.client.call("settings.set", {

@@ -9,7 +9,7 @@ export interface WaitingApproval {
   readonly askId: string;
   /** Its Deny option; null when the engine offered none, so there is nothing to decline with. */
   readonly denyId: string | null;
-  /** Its deny takes a note to the agent that asked (ask.user `accepts_feedback`, Claude Agent's). */
+  /** Its deny takes a note to the agent that asked (ask.user `accepts_feedback`, Claude Code's). */
   readonly feedback: boolean;
 }
 

@@ -861,7 +861,7 @@ test("the lid flushes every synced chat and hands a working one to Cloud, which 
     token: cloud.state.personToken,
     name: "Test Mac",
   });
-  // The lid moves chats only with moves on, where Cloud runs Cloud computers, and a Claude Agent chat only with a Cloud
+  // The lid moves chats only with moves on, where Cloud runs Cloud computers, and a Claude Code chat only with a Cloud
   // login for it (the lid's checks, handlers moveCheck).
   await mac.client.call("settings.set", {
     request_id: "s1",

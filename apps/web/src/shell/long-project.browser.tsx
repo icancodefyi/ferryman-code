@@ -122,7 +122,7 @@ const runtime = (): RuntimeContextValue =>
       engines: {},
       model_defaults: {},
     },
-    workspaces: CHATS.map((w) => workspaceView(w, "Claude Agent")),
+    workspaces: CHATS.map((w) => workspaceView(w, "Claude Code")),
     raw: new Map(CHATS.map((w) => [w.id, w])),
     projects: [APP],
     refresh: async () => undefined,

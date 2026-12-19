@@ -1,4 +1,4 @@
-// K10: how long a Cloud computer takes to adopt a chat moved onto it, step by step. A Claude Agent chat on This Mac
+// K10: how long a Cloud computer takes to adopt a chat moved onto it, step by step. A Claude Code chat on This Mac
 // (in this process) runs TURNS turns, each changing a file, so its copy in the test Cloud holds a segment per turn,
 // each with its own work-in-progress bundle. The person moves it to a Cloud computer: a runtime process of its own
 // (chaos.runtime.ts) with git and the CLI in a tools container (a tools exec server over a socket), Cloud's git
@@ -170,7 +170,7 @@ async function world(options: { readonly turns: number; readonly emptyCheckout?:
   };
   if (!options.warm) await until(async () => (await computer.call("cloud.status", {})).state === "connected", 60_000);
 
-  // This Mac: a Claude Agent chat whose turns each change a file, each copied to Cloud.
+  // This Mac: a Claude Code chat whose turns each change a file, each copied to Cloud.
   const runtime = await startRuntime(await makeConfig(), "fake-claude");
   cleanups.push(runtime.close);
   const mac = connect(runtime.url, runtime.token);

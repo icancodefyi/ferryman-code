@@ -15,5 +15,5 @@ export const CLIENT_TOOL_TIMEOUT_MS = 24 * 60 * 60 * 1_000;
 /** Threads with custom tools, and the tools: kept by ClientTools.setTools and reloaded from the store at start. */
 export const clientToolThreads = new Map<string, ReadonlyArray<CustomTool>>();
 
-/** The tools' names as Claude Agent's allow rules spell them: they ask the session's driver, so never also the engine's approval. */
+/** The tools' names as Claude Code's allow rules spell them: they ask the session's driver, so never also the engine's approval. */
 export const claudeClientToolRules = (tools: ReadonlyArray<CustomTool>) => tools.map((tool) => `mcp__${CLIENT_MCP_SERVER}__${tool.name}`);

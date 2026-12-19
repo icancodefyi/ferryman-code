@@ -176,7 +176,7 @@ export type TranscriptItem = TurnAttribution & (
       readonly reason?: string;
       /** An approval in full access: why it reached the person anyway (an ask rule, or the engine's own check). */
       readonly fullAccessOverride?: "ask_rule" | "engine_check";
-      /** An approval whose deny can carry a note to the agent that asked (Claude Agent's): the card offers one. */
+      /** An approval whose deny can carry a note to the agent that asked (Claude Code's): the card offers one. */
       readonly acceptsFeedback?: true;
       readonly prompt: string;
       /** An approval's options, or the first question's. */

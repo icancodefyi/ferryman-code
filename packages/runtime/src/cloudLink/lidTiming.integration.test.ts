@@ -1,4 +1,4 @@
-// S12: where the Mac's side of a lid move goes, call by call. A Claude Agent chat (the stand-in claude) is mid-turn on
+// S12: where the Mac's side of a lid move goes, call by call. A Claude Code chat (the stand-in claude) is mid-turn on
 // This Mac, in this process; the lid closes (`cloud.suspend`, the one word the desktop's onLidClose says); and the
 // stand-in Cloud, a round trip away (FAR_MS), says when each of the Mac's calls reached it and how long it held it:
 // the move check, the last copy's segment and its journal, the handoff. What lies between two calls is this Mac's own

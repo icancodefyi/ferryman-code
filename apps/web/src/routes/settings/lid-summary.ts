@@ -11,7 +11,7 @@ export type LidFix =
   | { readonly kind: "sign_in" }
   /** The plan is used up: Settings > Plan. */
   | { readonly kind: "plan" }
-  /** Claude Agent and Codex chats were once set to stay here (Settings.move_other_engines false): turned back on. */
+  /** Claude Code and Codex chats were once set to stay here (Settings.move_other_engines false): turned back on. */
   | { readonly kind: "agents_on" };
 
 /** One chat that does not carry on in Cloud when this Mac sleeps: what happens to it, why in a few words, and its fix. */
@@ -38,7 +38,7 @@ export interface LidChatFacts {
   readonly folder?: boolean | undefined;
 }
 
-/** "Claude" for Claude Agent, "compact" for Codex: the plan an agent runs on, as its line and button name it. */
+/** "Claude" for Claude Code, "compact" for Codex: the plan an agent runs on, as its line and button name it. */
 const PLAN_OF: Record<string, string> = { "claude-agent": "Claude", codex: "ChatGPT" };
 
 /**

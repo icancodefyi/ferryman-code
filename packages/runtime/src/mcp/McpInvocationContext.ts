@@ -24,7 +24,7 @@ const ALL_MCP_CAPABILITIES = [
 ] as const;
 export type McpCapability = (typeof ALL_MCP_CAPABILITIES)[number];
 
-/** The `web` capability goes to the engine we own; Claude Agent and Codex keep their own web tools (they bill the person's account). */
+/** The `web` capability goes to the engine we own; Claude Code and Codex keep their own web tools (they bill the person's account). */
 export const grantsWebTools = (driver: string) => driver === "ferryman";
 
 /** A provider session Ferryman Code launched for one thread. */

@@ -12,7 +12,7 @@ import { scanSummary, type ScanEntry } from "./local-agents.ts";
 // ModelsAndKeys.tsx reaches the composer, whose drag engine reads `window` on load; nothing here drags.
 vi.mock("../../panes/drag.ts", () => ({}));
 
-const labelOf = (id: string) => ({ "claude-agent": "Claude Agent", codex: "Codex" })[id] ?? id;
+const labelOf = (id: string) => ({ "claude-agent": "Claude Code", codex: "Codex" })[id] ?? id;
 const line = (entries: ReadonlyArray<unknown>) => scanLine(scanSummary(entries as ReadonlyArray<ScanEntry>, labelOf), "this Mac");
 
 test("says what is in use, how to sign in to an agent that needs it, and what it looked for in vain", () => {
@@ -24,7 +24,7 @@ test("says what is in use, how to sign in to an agent that needs it, and what it
       { engine: "acp:gemini", found: "not_found", label: "Gemini CLI" },
       { engine: "acp:goose", found: "not_found", label: "Goose" },
     ]),
-  ).toBe("In use: Claude Agent and Codex. Sign in to use Cline: Run `cline auth` in a terminal and sign in there. Also looked for Gemini CLI and Goose: not installed.");
+  ).toBe("In use: Claude Code and Codex. Sign in to use Cline: Run `cline auth` in a terminal and sign in there. Also looked for Gemini CLI and Goose: not installed.");
 });
 
 test("says so when nothing is signed in, and keeps quiet about what it did not look for", () => {

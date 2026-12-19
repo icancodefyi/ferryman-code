@@ -87,7 +87,7 @@ const engine = (
   }) as unknown as EngineDescriptor;
 type Auth = Partial<EngineDescriptor["auth"]>;
 const claude = (accounts: ReadonlyArray<EngineAccount>, auth: Auth = { everywhere: "available" }) =>
-  engine("claude-agent", "Claude Agent", ["Fable 5.2", "Opus 5.5", "Sonnet 5.5"], accounts, auth);
+  engine("claude-agent", "Claude Code", ["Fable 5.2", "Opus 5.5", "Sonnet 5.5"], accounts, auth);
 const codex = (accounts: ReadonlyArray<EngineAccount>, auth: Auth = { everywhere: "available" }) =>
   engine("codex", "Codex", ["GPT-6 Luna", "GPT-6 Sol"], accounts, auth);
 const cursor = (auth: Auth = {}) => engine("cursor", "Cursor", [], [], auth);
@@ -100,7 +100,7 @@ const ANTHROPIC_KEY = connection("k1", "Anthropic key", { kind: "api_key" }, { k
 const aside = (a: EngineAccount): EngineAccount => ({ ...a, active: false });
 const THERE = { everywhere: "manage", no_sign_in_here: true } as const;
 
-/** A press: a button by its name, on an agent's row when one is named ("Claude Agent > Use everywhere"). */
+/** A press: a button by its name, on an agent's row when one is named ("Claude Code > Use everywhere"). */
 type Press = string;
 
 interface Case {
@@ -158,7 +158,7 @@ const CASES: Record<string, Case> = {
   // the line, the field for the code Claude's page shows when it cannot hand the sign-in back to this Mac.
   waiting: {
     engines: [claude([CLAUDE_OWN]), codex([CHATGPT_OWN]), cursor()],
-    press: ["Claude Agent > Use everywhere"],
+    press: ["Claude Code > Use everywhere"],
     says: [
       "Connecting… approve in the browser on this Mac",
       "Open the sign-in page",
@@ -206,7 +206,7 @@ const CASES: Record<string, Case> = {
       codex([CHATGPT_PLAN, aside(CHATGPT_OWN)]),
       cursor(),
     ],
-    press: ["Claude Agent"],
+    press: ["Claude Code"],
     says: [
       "Claude plan",
       "Anthropic key",
@@ -287,7 +287,7 @@ const CASES: Record<string, Case> = {
       cursor(),
     ],
     start: "claude-agent",
-    says: ["Claude Agent isn't set up. Pick another.", "Not signed in"],
+    says: ["Claude Code isn't set up. Pick another.", "Not signed in"],
     never: NEVER,
   },
   // Attached to Cloud, with the person's own Cloud session on this device: no sign-in is made here.
@@ -346,7 +346,7 @@ const CASES: Record<string, Case> = {
       codex([], { ...THERE, state: "signed_out" }),
       cursor({ no_sign_in_here: true }),
     ],
-    press: ["Claude Agent", MANAGE.noMac],
+    press: ["Claude Code", MANAGE.noMac],
     cloud: [],
     says: [
       MANAGE.fromMac,
@@ -365,7 +365,7 @@ const CASES: Record<string, Case> = {
       codex([CHATGPT_PLAN], THERE),
       cursor({ no_sign_in_here: true }),
     ],
-    press: ["Claude Agent"],
+    press: ["Claude Code"],
     start: "codex",
     cloud: null,
     says: ["Expired · reconnect from the desktop app", "Claude plan", "Everywhere · Expired"],

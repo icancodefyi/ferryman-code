@@ -30,7 +30,7 @@ const render = (events: ReadonlyArray<SessionEvent>) => {
       createElement(
         RuntimeContext.Provider,
         { value: { client: null, engines: [], workspaces: [], raw: new Map(), refresh: async () => undefined } as unknown as RuntimeContextValue },
-        createElement(TooltipProvider, null, createElement(Transcript, { items: v.items, engineLabel: "Claude Agent", engine: "claude-agent", engineIsFerryman: false, running: v.running, onAnswer: () => undefined, ferrymanVersion: null })),
+        createElement(TooltipProvider, null, createElement(Transcript, { items: v.items, engineLabel: "Claude Code", engine: "claude-agent", engineIsFerryman: false, running: v.running, onAnswer: () => undefined, ferrymanVersion: null })),
       ),
     ),
   );
@@ -67,7 +67,7 @@ test("before anything of the turn is back, the turn's own working line stands wh
   cursor = 0;
   const html = render([ev("message.done", { role: "user", text: "update the docs" }, { item_id: "u1" }), ev("turn.started", { engine: "claude-agent" })]);
   expect(html).toContain('role="status"');
-  expect(html).toMatch(/Claude Agent working/);
+  expect(html).toMatch(/Claude Code working/);
   expect(html).not.toContain("mascot");
 });
 
@@ -79,7 +79,7 @@ test("with its steps hidden, a running turn is its line: the steps stay behind i
   expect(html.match(/webhooks\.md/g)).toHaveLength(1);
   // The line says who is working and opens the steps; under it, the kind of work running now (step-line.ts), with
   // the file beside it.
-  expect(html).toMatch(/Claude Agent working/);
+  expect(html).toMatch(/Claude Code working/);
   expect(liveEnd(html)).toBe("Editing files");
   expect(html).toMatch(/stream-detail[^>]*>webhooks\.md</);
   expect(html).toMatch(/aria-expanded="false"[^>]*title="Show the steps"/);
@@ -97,7 +97,7 @@ test("sent and nothing back yet: the turn's line at once, never the ferryman", (
   setLiveSteps(false);
   cursor = 0;
   const html = render([ev("message.done", { role: "user", text: "update the docs" }, { item_id: "u1" }), ev("turn.started", { engine: "claude-agent" })]);
-  expect(liveEnd(html)).toMatch(/^Claude Agent working/);
+  expect(liveEnd(html)).toMatch(/^Claude Code working/);
   expect(html).not.toContain("px-strip");
   expect(html).not.toMatch(/>Working</);
 });

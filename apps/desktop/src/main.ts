@@ -1764,7 +1764,7 @@ if (!app.requestSingleInstanceLock()) {
     // quit comes. A quit can't say what asked for it: after a cancelled logout the next one goes without the question,
     // as Chromium's does.
     let shuttingDown = false;
-    // The lid closes: working chats move to Cloud; one that cannot go (no Cloud login for Claude Agent or Codex) stops its turn (src/lid.ts).
+    // The lid closes: working chats move to Cloud; one that cannot go (no Cloud login for Claude Code or Codex) stops its turn (src/lid.ts).
     // On wake the runtime sees which of its chats Cloud took meanwhile and shows them there, and the page hears what
     // the lid did (ferrymanDesktop.onLidOutcome) when a chat moved or stopped.
     const lid = lidReport((outcome) => {

@@ -1,7 +1,7 @@
 // Smoke test against a running `node packages/runtime/src/bin.ts`: starts the
 // runtime in a scratch home, drives Session Protocol v1 with the bundled
 // client over a TCP hop it can cut, and restarts the runtime. The engine is
-// Claude Agent pointed at scripts/smoke-claude.mjs (a deterministic stand-in
+// Claude Code pointed at scripts/smoke-claude.mjs (a deterministic stand-in
 // for the claude CLI), so no model is called and no login is read.
 //
 // The browser part runs T3's headless shell; a copy installed by the browser

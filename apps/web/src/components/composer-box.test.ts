@@ -37,7 +37,7 @@ type Props = Record<string, unknown>;
 const box = (props: Props) =>
   createElement(Composer, {
     running: false,
-    engineLabel: "Claude Agent",
+    engineLabel: "Claude Code",
     canSteer: false,
     onInterrupt: async () => undefined,
     onSubmit: async () => undefined,

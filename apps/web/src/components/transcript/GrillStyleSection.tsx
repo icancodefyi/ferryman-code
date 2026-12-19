@@ -195,15 +195,15 @@ function SampleConversation() {
   };
   return (
     <Demo label="A whole grill (answer Round 2, then Build it)" action={answers ? () => { setAnswers(null); setBuilt(false); setRun(run + 1); } : undefined}>
-      <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} workspaceId="style-grill-convo" onBuild={() => setBuilt(true)} />
+      <Transcript items={items} engine="claude-agent" engineLabel="Claude Code" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} workspaceId="style-grill-convo" onBuild={() => setBuilt(true)} />
     </Demo>
   );
 }
 
-/** Claude Agent with grill mode on, for the composer. */
+/** Claude Code with grill mode on, for the composer. */
 const ENGINE = {
   id: "claude-agent",
-  label: "Claude Agent",
+  label: "Claude Code",
   capabilities: { structured: true, fork: true, steer: true, interrupt: true, tool_hooks: true, resume_across_machines: false, approvals: true, plans: true, subagents: true, images: true, mcp: true, grill_mode: true },
   models: [{ id: "opus", label: "Opus 5.5", efforts: ["low", "medium", "high", "xhigh", "max"], default_effort: "high" }],
   auth: { state: "signed_in", accounts: [] },
@@ -230,17 +230,17 @@ export function GrillStyleSection() {
       <div className="mt-5 flex flex-col gap-8">
         <SampleConversation />
         <Demo label={answers ? "A round, answered here (Reset to ask again)" : "A round, waiting"} action={answers ? () => setAnswers(null) : undefined}>
-          <Transcript items={[ASKED, round(answers)]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} />
+          <Transcript items={[ASKED, round(answers)]} engine="claude-agent" engineLabel="Claude Code" engineIsFerryman={false} running={false} onAnswer={answer} ferrymanVersion={null} />
         </Demo>
         <Demo label="The same round, answered">
-          <Transcript items={[round(ANSWERS)]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} />
+          <Transcript items={[round(ANSWERS)]} engine="claude-agent" engineLabel="Claude Code" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} />
         </Demo>
         <Demo label="Finished: the decisions doc and Build it">
-          <Transcript items={[FINISHED]} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId="style-grill" onBuild={noop} />
+          <Transcript items={[FINISHED]} engine="claude-agent" engineLabel="Claude Code" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId="style-grill" onBuild={noop} />
         </Demo>
         <Demo label="The composer, Grill on">
           <RuntimeFixture value={withEngine}>
-            <Composer running={false} engineId="claude-agent" engineLabel="Claude Agent" canSteer onSubmit={noopAsync} onInterrupt={noopAsync} mode="grill" />
+            <Composer running={false} engineId="claude-agent" engineLabel="Claude Code" canSteer onSubmit={noopAsync} onInterrupt={noopAsync} mode="grill" />
           </RuntimeFixture>
         </Demo>
       </div>

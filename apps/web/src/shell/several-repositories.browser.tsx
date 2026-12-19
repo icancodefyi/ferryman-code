@@ -436,7 +436,7 @@ const CAPABILITIES = {
 const ENGINES = [
   {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     capabilities: CAPABILITIES,
     access_modes: ["ask", "auto"],
     models: [
@@ -585,7 +585,7 @@ function runtime(): RuntimeContextValue {
     },
     engines: ENGINES,
     settings: { default_engine: "claude-agent", engines: {}, model_defaults: {} },
-    workspaces: [...raw.values()].map((w) => workspaceView(w, "Claude Agent")),
+    workspaces: [...raw.values()].map((w) => workspaceView(w, "Claude Code")),
     raw,
     projects: [project, SOLO],
     refresh: async () => draw(),

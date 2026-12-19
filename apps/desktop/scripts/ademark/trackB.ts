@@ -1,4 +1,4 @@
-// ADEMark Track B (tokens, TESTS.md §3) through the packaged app's runtime: a new Claude Agent chat in the arena sends
+// ADEMark Track B (tokens, TESTS.md §3) through the packaged app's runtime: a new Claude Code chat in the arena sends
 // the B1 prompt (`hi`) and the B3 prompt to fakeModel.ts, which keeps every request body. B1 and B3 total what the model
 // is sent and sends back; B2 splits the first request by what it carries; B4 asks whether the arena's AGENTS.md canary
 // reached the model. With --real the requests go on to the real API through the stand-in and its reported usage is the

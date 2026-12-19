@@ -9,7 +9,7 @@ import { connectionsOf, connectionState } from "./settings/connections-model.ts"
 /** The agents that run in Cloud, by the names the app gives them: its image carries claude and codex beside the Ferryman engine; ACP agents have no CLI there. */
 export const CLOUD_AGENTS: ReadonlyArray<{ readonly id: string; readonly label: string }> = [
   { id: "ferryman", label: "Ferryman" },
-  { id: "claude-agent", label: "Claude Agent" },
+  { id: "claude-agent", label: "Claude Code" },
   { id: "codex", label: "Codex" },
 ];
 export const CLOUD_ENGINES: ReadonlySet<string> = new Set(CLOUD_AGENTS.map((a) => a.id));
@@ -26,7 +26,7 @@ export interface CloudStartNeed {
 }
 
 /**
- * What picking Cloud for this agent still needs, or null when a chat there runs. Only Claude Agent and Codex are
+ * What picking Cloud for this agent still needs, or null when a chat there runs. Only Claude Code and Codex are
  * asked about, and only where plans connect once for every computer (auth.everywhere): the Ferryman engine runs in
  * Cloud on the Ferryman plan, and before plans connected once a chat signs in where it runs. The words are the chat's
  * own line's (cloudNeed), said here before Send.
@@ -39,7 +39,7 @@ export function cloudStartNeed(
   if (!CLOUD_ENGINES.has(engine.id))
     return {
       kind: "unsupported",
-      line: `${engine.label} doesn't run in Cloud. Pick Claude Agent, Codex or Ferryman.`,
+      line: `${engine.label} doesn't run in Cloud. Pick Claude Code, Codex or Ferryman.`,
     };
   if (
     (engine.id !== "claude-agent" && engine.id !== "codex") ||

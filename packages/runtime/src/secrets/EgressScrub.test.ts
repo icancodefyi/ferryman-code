@@ -264,7 +264,7 @@ describe("egress scrub proxy", () => {
     }
   });
 
-  it("Claude Agent's vault key goes in here, only on the way to Anthropic through the app's proxy; claude holds a stand-in", async () => {
+  it("Claude Code's vault key goes in here, only on the way to Anthropic through the app's proxy; claude holds a stand-in", async () => {
     const origin = new URL(upstreamUrl).origin;
     const app = vi.spyOn(appProxy, "url").mockReturnValue(`${origin}/app-proxy`);
     try {
@@ -304,7 +304,7 @@ describe("egress scrub proxy", () => {
         fetch(`${proxy.route(upstream)}/responses`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` }, body: "{}" });
       captured.length = 0;
       expect((await send(CODEX_VIA_PROXY, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
-      // Elsewhere it stays a stand-in, and Claude Agent's stand-in never opens Codex's key.
+      // Elsewhere it stays a stand-in, and Claude Code's stand-in never opens Codex's key.
       expect((await send(upstreamUrl, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
       expect((await send(CODEX_VIA_PROXY, VAULT_KEY_STAND_IN)).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers.authorization])).toEqual([
@@ -330,7 +330,7 @@ describe("egress scrub proxy", () => {
       captured.length = 0;
       // routeCodexTextGeneration's route (EngineEgress.ts): the app proxy's Codex route, not the Codex proxy's.
       expect((await send(OPENAI_VIA_PROXY, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
-      // Claude Agent's stand-in never opens Codex's key there either.
+      // Claude Code's stand-in never opens Codex's key there either.
       expect((await send(OPENAI_VIA_PROXY, VAULT_KEY_STAND_IN)).status).toBe(200);
       // The app proxy's Claude route is not OpenAI's.
       expect((await send(ANTHROPIC_VIA_PROXY, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);

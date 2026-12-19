@@ -546,7 +546,7 @@ describe("several Claude logins and ChatGPT logins", () => {
   });
 
   // Skipped on Windows: a Cloud computer is Linux.
-  test.skipIf(process.platform === "win32")("on a Cloud computer: Claude Agent's API key goes to the vault, and each engine signs in in the runtime container, never in a terminal in tools", async () => {
+  test.skipIf(process.platform === "win32")("on a Cloud computer: Claude Code's API key goes to the vault, and each engine signs in in the runtime container, never in a terminal in tools", async () => {
     const kept: Array<[string, string | null]> = [];
     const keys: EngineCloudKeysShape = { get: () => Effect.succeed(undefined), set: (engine, key) => Effect.sync(() => void kept.push([engine, key])) };
     const started: Array<{ shell: string; args: ReadonlyArray<string>; cwd: string; env: NodeJS.ProcessEnv }> = [];

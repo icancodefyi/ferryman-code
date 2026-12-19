@@ -8,7 +8,7 @@
  * quote verified), when it is a team note, or when the user pinned it; what an
  * agent saves on its own stays a draft.
  *
- * - Claude Agent: its own auto-memory pointed at the session's copy
+ * - Claude Code: its own auto-memory pointed at the session's copy
  *   (`autoMemoryDirectory`, its own `autoDreamEnabled` off), writes ingested from its
  *   PostToolUse hook, subagent writes refused in PreToolUse.
  * - Codex: the copy as a writable root and the brief after its instructions;
@@ -18,7 +18,7 @@
  * - Every engine: the turn-end sweep commits anything else in the copy as
  *   quarantined drafts. Subagent sessions get a read-only pointer.
  * - Pushes (memory/MemoryPush.ts): notes reach the agent when they matter,
- *   matched without a model. Claude Agent: PostToolUse (reads, edits, shell
+ *   matched without a model. Claude Code: PostToolUse (reads, edits, shell
  *   reads), PostToolUseFailure (a failed command) and SessionStart after a
  *   compaction, beside its own per-turn recall. Codex: steered into its turn
  *   from its command and file-change items, put back into its history after a
@@ -114,9 +114,9 @@ export class Memory extends Context.Service<
     readonly settings: Effect.Effect<MemorySettings>;
     /** The thread's memory, set up at its first engine session; undefined when memory is off or it has no workspace. */
     readonly thread: (threadId: string) => Effect.Effect<ThreadMemory | undefined>;
-    /** The brief (or a subagent's pointer) for engines that take it as text; "" for Claude Agent, which loads its copy natively. */
+    /** The brief (or a subagent's pointer) for engines that take it as text; "" for Claude Code, which loads its copy natively. */
     readonly brief: (threadId: string, engine: InstructionEngine) => Effect.Effect<string>;
-    /** Claude Agent's auto-memory settings and hooks for the thread. */
+    /** Claude Code's auto-memory settings and hooks for the thread. */
     readonly claude: (threadId: string) => Effect.Effect<{ readonly settings: Record<string, unknown>; readonly hooks: Record<string, ReadonlyArray<unknown>> }>;
     /** Codex: the copy as a writable root, and its file changes ingested. */
     readonly codex: (threadId: string) => Effect.Effect<CodexMemory | undefined>;
@@ -187,12 +187,12 @@ export interface MemoryApi {
   readonly pin: (id: string, pinned: boolean) => Effect.Effect<MemoryNote, Error>;
   readonly keep: (id: string) => Effect.Effect<MemoryNote, Error>;
   readonly erase: (id: string) => Effect.Effect<void, Error>;
-  /** The one-time import of Claude Agent's own memories: every note comes in as a draft. */
+  /** The one-time import of Claude Code's own memories: every note comes in as a draft. */
   readonly importClaude: Effect.Effect<{ readonly imported: number; readonly skipped: number }, Error>;
 }
 
 /**
- * How each engine names the runtime's own server's tools: Claude Agent `mcp__ferryman-code__<tool>`, Codex
+ * How each engine names the runtime's own server's tools: Claude Code `mcp__ferryman-code__<tool>`, Codex
  * `ferryman-code.<tool>`, the Ferryman engine `mcp__caveman_code__<tool>` (non-word characters as `_`); any other engine,
  * any of them. Plugins and personal servers can't take those names (plugins/load.ts reservedServerName). A
  * runtime toolkit an engine reaches by name (the Chief's) joins here.
@@ -228,7 +228,7 @@ const threadIdsIn = (result: unknown) => [...(JSON.stringify(result ?? null) ?? 
 /**
  * Does a tool call bring outside content into the session (docs/memory.md "What
  * taints a session")? Web and browser tools; every MCP server's tools, named
- * `mcp__<server>__<tool>` (Claude Agent, the Ferryman engine) or
+ * `mcp__<server>__<tool>` (Claude Code, the Ferryman engine) or
  * `<server>.<tool>` (Codex), but the runtime's own (RUNTIME_TOOL_PREFIXES).
  */
 export const taints = (tool: { readonly kind: string; readonly name: string }, engine?: string): boolean => {

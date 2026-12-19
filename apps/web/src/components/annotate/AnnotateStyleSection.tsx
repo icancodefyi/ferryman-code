@@ -17,7 +17,7 @@ const CHAT = "style-annotate";
 const CLIP_PATH = "/tmp/checkout-run.mp4";
 const ENGINE = {
   id: "claude-agent",
-  label: "Claude Agent",
+  label: "Claude Code",
   capabilities: { structured: true, fork: true, steer: true, interrupt: true, tool_hooks: true, resume_across_machines: false, approvals: true, plans: true, subagents: true, images: true, mcp: true, grill_mode: false },
   models: [{ id: "opus", label: "Opus 5.5", efforts: ["low", "medium", "high", "xhigh", "max"], default_effort: "high" }],
   auth: { state: "signed_in", accounts: [] },
@@ -147,7 +147,7 @@ export function AnnotateStyleSection() {
       { kind: "assistant", id: "annotate-reply", text: media.clip ? `Recorded it. The bar fills, then the total sits under its button:\n\n![checkout run](${CLIP_PATH})` : "Recorded it.", streaming: false, at },
     ];
   }, [media]);
-  const transcript = <Transcript items={items} engine="claude-agent" engineLabel="Claude Agent" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId={CHAT} />;
+  const transcript = <Transcript items={items} engine="claude-agent" engineLabel="Claude Code" engineIsFerryman={false} running={false} onAnswer={noop} ferrymanVersion={null} workspaceId={CHAT} />;
   return (
     <section id="annotate" aria-labelledby="annotate-h" className="border-t border-border py-10">
       <h2 id="annotate-h" className="text-[14px] font-medium">Marking up a picture</h2>
@@ -158,7 +158,7 @@ export function AnnotateStyleSection() {
         {computer ? <ChatClientScope client={computer}>{transcript}</ChatClientScope> : transcript}
         <div className="mt-4">
           <RuntimeFixture value={box}>
-            <Composer draftKey={CHAT} running={false} engineId="claude-agent" engineLabel="Claude Agent" canSteer onSubmit={noopAsync} onInterrupt={noopAsync} placeholder="Say what to do about it" />
+            <Composer draftKey={CHAT} running={false} engineId="claude-agent" engineLabel="Claude Code" canSteer onSubmit={noopAsync} onInterrupt={noopAsync} placeholder="Say what to do about it" />
           </RuntimeFixture>
         </div>
       </div>

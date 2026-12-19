@@ -230,14 +230,14 @@ test("what a return to This Mac holds back: agent and tool config, instructions,
   expect(["", "/etc/hooks", "~/hooks", "C:/hooks", "../hooks", ".", "a/../.."].map(hooksDirInTree)).toEqual([undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
 });
 
-test("a Mac takes a Claude Agent or Codex chat only where that engine is signed in, on the account it runs on, and says the provider's own fix", () => {
+test("a Mac takes a Claude Code or Codex chat only where that engine is signed in, on the account it runs on, and says the provider's own fix", () => {
   const claude = { active: "claudeAgent", own: "claudeAgent" };
   const codex = { active: "codex", own: "codex" };
   type Snapshot = Parameters<typeof engineLoginRefusal>[1][number];
   const snapshot = (instanceId: string, extra: Partial<Snapshot>): Snapshot => ({ instanceId, installed: true, auth: { status: "authenticated" }, ...extra });
-  const claudeOut = snapshot("claudeAgent", { auth: { status: "unauthenticated" }, message: "Claude Agent is not authenticated. Run `claude auth login` and try again." });
+  const claudeOut = snapshot("claudeAgent", { auth: { status: "unauthenticated" }, message: "Claude Code is not authenticated. Run `claude auth login` and try again." });
   const codexOut = snapshot("codex", { auth: { status: "unauthenticated" }, message: "Codex CLI is not authenticated. Run `codex login` and try again." });
-  expect(engineLoginRefusal("claude-agent", [claudeOut], claude)).toBe("Claude Agent is not authenticated. Run `claude auth login` and try again.");
+  expect(engineLoginRefusal("claude-agent", [claudeOut], claude)).toBe("Claude Code is not authenticated. Run `claude auth login` and try again.");
   expect(engineLoginRefusal("codex", [codexOut], codex)).toBe("Codex CLI is not authenticated. Run `codex login` and try again.");
   // Not installed there: refused with what the provider says.
   expect(engineLoginRefusal("claude-agent", [snapshot("claudeAgent", { installed: false, auth: { status: "unknown" }, message: "Claude Agent CLI (`claude`) was not found on PATH." })], claude)).toBe(

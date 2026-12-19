@@ -222,14 +222,14 @@ const summary: LidSummary = {
     { session_id: "s-moves", outcome: "continues", reason: "It continues on a Cloud computer", gaps: [] },
     { session_id: "s-gaps", outcome: "continues_with_gaps", reason: "It continues on a Cloud computer", gaps: ["leaves .env on this Mac"] },
     { session_id: "s-big", outcome: "pauses", reason: "Its uncommitted changes are 12 MiB, more than a move carries", fix: "Commit and push the large files, or keep it on this Mac.", gaps: [] },
-    { session_id: "s-claude", outcome: "pauses", reason: "Claude Agent needs a login on Cloud computers", fix: "Connect your Claude plan or an Anthropic API key in Settings > Models & keys.", gaps: [] },
+    { session_id: "s-claude", outcome: "pauses", reason: "Claude Code needs a login on Cloud computers", fix: "Connect your Claude plan or an Anthropic API key in Settings > Models & keys.", gaps: [] },
     { session_id: "s-codex", outcome: "pauses", reason: "Codex chats stay on this Mac when the lid closes (Settings, Computers)", fix: "Turn on moving Codex chats when the lid closes (Settings, Computers).", gaps: [] },
     { session_id: "s-folder", outcome: "stays", reason: "This chat's repository isn't on GitHub, so a Cloud computer can't check it out", fix: "Push the repository to GitHub to have its chats continue on Cloud.", gaps: [] },
     { session_id: "s-two", outcome: "continues", reason: "It continues on a Cloud computer", gaps: [] },
     { session_id: "s-new", outcome: "pauses", reason: "Something the page has never heard of", gaps: [] },
   ],
 };
-const CLAUDE = { id: "claude-agent", label: "Claude Agent" };
+const CLAUDE = { id: "claude-agent", label: "Claude Code" };
 const facts: Record<string, LidChatFacts> = {
   "s-moves": { title: "Fix login", engine: { id: "ferryman", label: "Ferryman" } },
   "s-gaps": { title: "Env chat", engine: { id: "ferryman", label: "Ferryman" } },
@@ -276,7 +276,7 @@ test("the lid setting is one dropdown, off until chosen: no all-clear, no except
     expect(html).toContain(`When ${thisComputer} sleeps`);
     expect(html).toContain("Pause them");
     expect(html).not.toContain("Keep chats going in Cloud<");
-    for (const never of ["Tidy docs", "Every chat here continues", "Keep on", "Turn off", "Not set up", "Move Claude Agent and Codex chats too", "sealed with", "copy"]) expect(html).not.toContain(never);
+    for (const never of ["Tidy docs", "Every chat here continues", "Keep on", "Turn off", "Not set up", "Move Claude Code and Codex chats too", "sealed with", "copy"]) expect(html).not.toContain(never);
   }
 });
 
@@ -289,7 +289,7 @@ test("on, it lists the exceptions with their buttons; with none it says nothing 
   // The choice that was a switch: said only where it was once turned off, with the button that turns it back on.
   expect(html).toContain("Pauses · Codex chats turned off");
   expect(html).toContain(">Turn on<");
-  expect(html).not.toContain("Move Claude Agent and Codex chats too");
+  expect(html).not.toContain("Move Claude Code and Codex chats too");
   // Where this window can't start a plan's sign-in, the button goes to where it is made, never to a dead end.
   expect(lid({ sync_chats: true }, undefined, [engineOf("claude-agent")])).toContain('href="/settings/models"');
   const none = lid({ sync_chats: true }, []);

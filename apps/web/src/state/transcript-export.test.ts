@@ -26,13 +26,13 @@ test("a chat as Markdown: messages in full, tools one line each, plans as checkl
     { kind: "turn_end", id: "e1", outcome: "completed", at: "", cursor: 9 },
     { kind: "user", id: "u2", text: "Thanks", at: "", delivery: "message" },
   ] as unknown as TranscriptItem[];
-  expect(transcriptMarkdown("Fix auth", "Claude Agent", items, new Date("2026-10-17T12:00:00Z"))).toBe(
+  expect(transcriptMarkdown("Fix auth", "Claude Code", items, new Date("2026-10-17T12:00:00Z"))).toBe(
     [
       "# Fix auth",
-      "_Exported from Ferryman on 2026-10-17. Engine: Claude Agent._",
+      "_Exported from Ferryman on 2026-10-17. Engine: Claude Code._",
       "## You",
       "Fix it like @Auth flow did",
-      "## Claude Agent",
+      "## Claude Code",
       "- Read `src/auth.ts`\n- Edited `src/auth.ts` (+3 −1)\n- Ran `pnpm 'test'` (failed)",
       "- [x] Patch\n- [ ] Ship",
       "Done.",

@@ -197,7 +197,7 @@ export const makeCloudSigninHandlers = (deps: CloudSigninDeps) => {
                 capabilities: {
                   // A Cloud computer opens them through Cloud as the repository's App; This Mac with its source-control sign-in.
                   pull_requests: cloud ? true : pullRequests,
-                  // Claude Agent and Codex traffic shortened by the app's proxies, with caveman_retrieve reachable (on a
+                  // Claude Code and Codex traffic shortened by the app's proxies, with caveman_retrieve reachable (on a
                   // Cloud computer, served from the runtime container).
                   compression: false,
                 },

@@ -1,7 +1,7 @@
 // A send This Mac took in as the person moved the chat (chaos seed 1 at load 110: a send, a Stop, then session.move on
 // the Mac). The send passed every check before the move began, but T3 took it in only after the move had parked the
 // chat and made its last copy: its turn ran on the parked chat, past that copy, so the person's message was nowhere the
-// chat went. Real runtime processes (This Mac and a Cloud computer), protocol clients and Claude Agent adapter; the test
+// chat went. Real runtime processes (This Mac and a Cloud computer), protocol clients and Claude Code adapter; the test
 // Cloud and the no-model CLI. The send waits between its checks and T3 (CHAOS_HOLD_SEND, chaos.runtime.ts) as that busy
 // machine kept it waiting, 3.7 s.
 import * as fs from "node:fs";

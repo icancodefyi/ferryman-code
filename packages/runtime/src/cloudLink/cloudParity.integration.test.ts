@@ -353,7 +353,7 @@ test.skipIf(process.platform === "win32")("a Mac profile runs on a Cloud compute
     expect(holding(computerState, canary)).toEqual([]);
     expect(holding(toolsRoot, canary)).toEqual([]);
   }
-  // Claude Agent's API key, typed on the computer: kept in the vault beside the server keys, read back into memory
+  // Claude Code's API key, typed on the computer: kept in the vault beside the server keys, read back into memory
   // only and scrubbed, never on the computer's disk. This Mac's server-key mirror leaves it, and What Cloud holds names it.
   const ENGINE_CANARY = `canary-engine-${randomBytes(12).toString("hex")}`;
   const engine = await runIn(
@@ -372,7 +372,7 @@ test.skipIf(process.platform === "win32")("a Mac profile runs on a Cloud compute
   await runIn(mac, side.syncServerKeys(true));
   expect(cloud.state.parity.secrets.get("caveman:servers")?.get(engineKeyName("claude-agent"))).toBe(ENGINE_CANARY);
   const heldKeys = (await runIn(mac, side.holdings)).find((h) => h.kind === "server_keys");
-  expect(heldKeys).toMatchObject({ label: "Keys of your MCP servers, and Claude Agent's API key", names: expect.arrayContaining(["ANTHROPIC_API_KEY", "ECHO_KEY"]) });
+  expect(heldKeys).toMatchObject({ label: "Keys of your MCP servers, and Claude Code's API key", names: expect.arrayContaining(["ANTHROPIC_API_KEY", "ECHO_KEY"]) });
   expect(JSON.stringify(heldKeys)).not.toContain(ENGINE_CANARY);
 
   // Every read by the computer is in the access log the Mac can show.

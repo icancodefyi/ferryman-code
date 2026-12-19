@@ -132,19 +132,19 @@ const CASES: Record<string, Case> = {
     says: ["Pro", "58%", "47%", "12% of this month", "Open billing"],
     never: [...NEVER, "Use credits", "Not signed in", "Give a free month"],
   },
-  // Models & keys: what Cloud holds, by agent. Claude Agent runs everywhere; Codex says where it is connected.
+  // Models & keys: what Cloud holds, by agent. Claude Code runs everywhere; Codex says where it is connected.
   models: {
     path: "/settings/models",
     connections: [CLAUDE_PLAN, ANTHROPIC_KEY],
     lands: "/settings/models",
-    says: ["Claude Agent", "Everywhere", "Codex", "Not signed in · connect from the desktop app"],
+    says: ["Claude Code", "Everywhere", "Codex", "Not signed in · connect from the desktop app"],
     never: [...NEVER, "Sign in", "Set up", "Use everywhere", "Ferryman"],
   },
   // The agent's row opened: its plans and keys in the order they are tried, each with its one menu.
   "models-open": {
     path: "/settings/models",
     connections: [{ ...CLAUDE_PLAN, status: "used_up", used_up_until: tonight() }, ANTHROPIC_KEY],
-    press: ["Claude Agent"],
+    press: ["Claude Code"],
     lands: "/settings/models",
     says: ["Used up until", "now on your Anthropic key", "Claude plan", "Anthropic key"],
     never: [...NEVER, "Compact idle chats", "Use everywhere"],
@@ -153,7 +153,7 @@ const CASES: Record<string, Case> = {
   "models-empty": {
     path: "/settings/models",
     connections: [],
-    press: ["Claude Agent", "No Mac?"],
+    press: ["Claude Code", "No Mac?"],
     lands: "/settings/models",
     says: [
       "Not signed in · connect from the desktop app",
@@ -191,7 +191,7 @@ const chat = (id: string, title: string, computer: WorkspaceView["computer"]): W
     state: "idle",
     asleep: true,
     detail: null,
-    engine: { id: "claude-agent", label: "Claude Agent" },
+    engine: { id: "claude-agent", label: "Claude Code" },
     computer,
     parentId: null,
     sessionId: `s-${id}`,

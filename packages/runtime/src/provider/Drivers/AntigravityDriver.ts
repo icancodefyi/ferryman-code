@@ -132,7 +132,7 @@ export const AntigravityDriver: ProviderDriver<
       // for a registry agent (provider-acp-registry adapter.ts), they never replace what the agent
       // owns: the variables set on this instance in Settings and the host's PATH and other
       // variables a process needs to run. The rest of the host's env, which a registry agent never
-      // sees, sits under them, as it does for the commands Claude Agent and Codex run.
+      // sees, sits under them, as it does for the commands Claude Code and Codex run.
       const agentOwnedNames = new Set(
         [
           ...(environment ?? []).map((variable) => variable.name),

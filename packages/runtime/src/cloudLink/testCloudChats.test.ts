@@ -392,7 +392,7 @@ describe("test Cloud chat sync", () => {
 
   // As Cloud's LidHandoff: a move its move-check did not reserve goes through moveLocked, whose targetComputer refuses a
   // Cloud computer without a login for the chat's engine there. The lid leaves a check its budget cut to this refusal.
-  it("the lid's handoff of a working Claude Agent chat its check did not reserve is refused without a Cloud login, as the move-check refuses it", async () => {
+  it("the lid's handoff of a working Claude Code chat its check did not reserve is refused without a Cloud login, as the move-check refuses it", async () => {
     const mac = cloud.enrollRuntime();
     cloud.enrollRuntime({ kind: "cloud" });
     await call(mac.token, "PUT", "runtime/chats/s1", summary("s1", { engine: "claude-agent", status: "working" }));
@@ -407,7 +407,7 @@ describe("test Cloud chat sync", () => {
     expect((await call(mac.token, "POST", "runtime/sessions/s1/handoff", { through: 2, reason: "lid" })).body).toMatchObject({ moved: true });
   });
 
-  it("a Claude Agent chat's move to another of the person's Macs asks no Cloud login (chats_offers.go: a laptop target skips the login lane)", async () => {
+  it("a Claude Code chat's move to another of the person's Macs asks no Cloud login (chats_offers.go: a laptop target skips the login lane)", async () => {
     const mac = cloud.enrollRuntime({ name: "Mac A" });
     const other = cloud.enrollRuntime({ name: "Mac B" });
     const box = cloud.enrollRuntime({ kind: "cloud" });

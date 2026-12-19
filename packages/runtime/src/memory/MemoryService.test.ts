@@ -1,5 +1,5 @@
 // Memory on the runtime's Session Protocol route: a session's copy and brief,
-// a Claude Agent write ingested from its hook, the turn-end sweep, a draft kept
+// a Claude Code write ingested from its hook, the turn-end sweep, a draft kept
 // out of the next session's brief until the person edits it, and the memory.*
 // methods the Memory panel uses.
 import type { ChildProcess } from "node:child_process";
@@ -67,7 +67,7 @@ test("a note an agent saves on its own stays a draft out of the next chat's brie
     expect(empty).toMatchObject({ enabled: true, notes: 0, drafts: 0 });
     expect(Object.keys(empty).filter((k) => k.includes("dream"))).toEqual([]);
 
-    // Chat 1: the user states a preference; Claude Agent saves it in its memory directory.
+    // Chat 1: the user states a preference; Claude Code saves it in its memory directory.
     const w1 = await createReady(client, { request_id: "w1", repo: { path: repo }, title: "Teach", engine: "claude-agent", options: { model: MODEL } });
     const events: Array<SessionEvent> = [];
     await client.attach(w1.session_id, 0, (e) => events.push(e));
@@ -182,7 +182,7 @@ test("what the person says to keep is told on any engine; the agent's own notes 
     return record!.internal.worktreePath ?? record!.internal.repoPath!;
   };
   try {
-    // Chat 1, Claude Agent: the person says what to keep, and Claude saves it and two notes of its own.
+    // Chat 1, Claude Code: the person says what to keep, and Claude saves it and two notes of its own.
     const w1 = await createReady(client, { request_id: "w1", repo: { path: repo }, title: "Teach", engine: "claude-agent", options: { model: MODEL } });
     const events: Array<SessionEvent> = [];
     await client.attach(w1.session_id, 0, (e) => events.push(e));
@@ -242,7 +242,7 @@ test("what the person says to keep is told on any engine; the agent's own notes 
     expect(compacted).toContain("test/day.test.js fails near midnight");
     expect(compacted).toContain("SQLITE_BUSY");
 
-    // Chat 3, Claude Agent: a shell read, a subagent of its own, a failed command, and a compaction.
+    // Chat 3, Claude Code: a shell read, a subagent of its own, a failed command, and a compaction.
     const w3 = await createReady(client, { request_id: "w3", repo: { path: repo }, title: "Again", engine: "claude-agent", options: { model: MODEL } });
     const t3 = `caveman:${w3.id}`;
     const claude3 = await run(memory.claude(t3));
@@ -314,7 +314,7 @@ test("after a compaction, a note the chat was shown comes back as it is now: not
   const client = connect(runtime.url, runtime.token);
   const run = <A>(effect: Effect.Effect<A>) => Effect.runPromise(effect);
   try {
-    // Chat 1, Claude Agent: three notes of its own, each about one file.
+    // Chat 1, Claude Code: three notes of its own, each about one file.
     const w1 = await createReady(client, { request_id: "w1", repo: { path: repo }, title: "Teach", engine: "claude-agent", options: { model: MODEL } });
     const events: Array<SessionEvent> = [];
     await client.attach(w1.session_id, 0, (e) => events.push(e));
@@ -399,7 +399,7 @@ test("only the names each engine gives the runtime's own server are exempt, and 
     ["mcp", "mcp__t3_code__t3_preview_list", "ferryman", true],
     ["other", "ferryman-code.thread_list", "codex", false],
     ["mcp", "mcp__caveman_code__thread_list", "ferryman", false],
-    // Claude Agent never names the runtime's server t3_code: that is some other server (a repo's .mcp.json).
+    // Claude Code never names the runtime's server t3_code: that is some other server (a repo's .mcp.json).
     ["mcp", "mcp__caveman_code__x", "claude-agent", true],
     ["mcp", "mcp__ferryman-code__x", "ferryman", true],
     // No engine names it `t3_code.`.
@@ -787,7 +787,7 @@ async function memoryRuntime(name: string, asyncReads = false) {
     }
   };
   const note = (file: string, text: string) => `---\nname: "${file}"\ndescription: "from ${file}"\nmetadata:\n  type: feedback\n---\n\n${text}\n`;
-  /** Writes a note through Claude Agent's own hook, as Claude does; returns what the hook told Claude. */
+  /** Writes a note through Claude Code's own hook, as Claude does; returns what the hook told Claude. */
   const writeNote = async (m: Memory["Service"], threadId: string, file: string, text = `A note from ${file}.`) => {
     const claude = await run(m.claude(threadId));
     const target = path.join(claude.settings.autoMemoryDirectory as string, `${file}.md`);
@@ -917,7 +917,7 @@ test("an agent hears when memory refuses its write: Claude in the tool result, t
   const rt = await memoryRuntime("refusals");
   const long = Array.from({ length: 120 }, (_, i) => `word${i}`).join(" ");
   try {
-    // Claude Agent: the hook's additionalContext; a saved write says nothing; the quarantine still happens at the turn's end.
+    // Claude Code: the hook's additionalContext; a saved write says nothing; the quarantine still happens at the turn's end.
     const told = await rt.client.call("memory.put", { request_id: "told", text: "Answer in British English spelling.", scope: "me" });
     const claude = await rt.chat("claude", "hello");
     const hooks = await rt.run(rt.memory().claude(claude.threadId));
@@ -1099,7 +1099,7 @@ test("every writer's note has the broker's secrets redacted: the person's own in
     await client.call("secret.set", { request_id: "s1", repo: { path: repo }, secrets: [{ name: "STAGING_DEPLOY_TOKEN", value: secret }] });
     // The person types the value into a note of their own.
     await client.call("memory.put", { request_id: "p1", text: `Staging deploys authenticate with ${secret}.`, scope: "me" });
-    // Claude Agent noted it in its own memory before the app, and the person imports that.
+    // Claude Code noted it in its own memory before the app, and the person imports that.
     const claudeMemory = path.join(claudeHome, "projects", "-Users-me-elsewhere", "memory");
     fs.mkdirSync(claudeMemory, { recursive: true });
     fs.writeFileSync(path.join(claudeMemory, "feedback_staging.md"), `---\nname: "Staging token ${secret}"\ndescription: staging\nmetadata:\n  type: feedback\n---\n\nThe staging token is ${secret}.\n`);
@@ -1177,13 +1177,13 @@ test("a credential granted to a plugin or a server of the person's is redacted f
   }
 }, 90_000);
 
-test("an agent's edit to a note that mentions a project secret is saved: it matches the file as the agent sees it, on Claude Agent and the Ferryman engine", async () => {
+test("an agent's edit to a note that mentions a project secret is saved: it matches the file as the agent sees it, on Claude Code and the Ferryman engine", async () => {
   const rt = await memoryRuntime("secret-edit");
   // A bare value: only the project's scrubber knows it.
   const secret = "Zq8vR2mXw7LpT4nB9cKd";
   try {
     await rt.client.call("secret.set", { request_id: "s1", repo: { path: rt.repo }, secrets: [{ name: "STAGING_DEPLOY_TOKEN", value: secret }] });
-    // Claude Agent: its Write is saved scrubbed while the disk keeps the value; its Edit later in the turn quotes the disk.
+    // Claude Code: its Write is saved scrubbed while the disk keeps the value; its Edit later in the turn quotes the disk.
     const claude = await rt.chat("claude", "hello");
     const written = await rt.writeNote(rt.memory(), claude.threadId, "feedback_deploy", `Staging deploys send ${secret} as the token.`);
     expect(written.said).toEqual({});

@@ -59,7 +59,7 @@ export function PendingCloudStart() {
       live = false;
     };
   }, [elsewhere]);
-  // Claude Agent and Codex sign in on this computer: until they are, the task waits in the chat's box, not in a turn that fails.
+  // Claude Code and Codex sign in on this computer: until they are, the task waits in the chat's box, not in a turn that fails.
   const engine = engines.find((e) => e.id === start?.engine);
   const signInFirst = (start?.engine === "claude-agent" || start?.engine === "codex") && engine !== undefined && !engineReady(engine);
   const engineKnown = !(start?.engine === "claude-agent" || start?.engine === "codex") || (engine !== undefined && engine.auth.state !== "checking");

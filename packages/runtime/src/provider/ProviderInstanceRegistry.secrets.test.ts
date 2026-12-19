@@ -1,6 +1,6 @@
 // An engine account's environment variable that names a secret provider reference: read when the instance is built
 // (after the registry is up, so a vault prompt never holds the runtime's start), the driver gets the value, an
-// unreadable one leaves the instance unavailable with why, Claude Agent never reads one, and a refresh rebuilds only
+// unreadable one leaves the instance unavailable with why, Claude Code never reads one, and a refresh rebuilds only
 // the instances whose values changed.
 import {
   ProviderDriverKind,
@@ -160,7 +160,7 @@ describe("ProviderInstanceRegistry with secret references", () => {
       ).pipe(Effect.provide(layerResolver)),
   );
 
-  it.live("Claude Agent never reads a reference: its credentials are the person's own login", () =>
+  it.live("Claude Code never reads a reference: its credentials are the person's own login", () =>
     Effect.scoped(
       Effect.gen(function* () {
         created.length = 0;

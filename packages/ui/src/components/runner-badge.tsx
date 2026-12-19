@@ -31,7 +31,7 @@ export type RunnerPick = {
 
 export type Runner = {
   readonly engine: string;
-  /** The harness's name: "Claude Agent", "Codex". */
+  /** The harness's name: "Claude Code", "Codex". */
   readonly engineLabel?: string | undefined;
   readonly model?: string | undefined;
   /** The model's own label where known ("Claude Opus 5.5"); shortened for display. */

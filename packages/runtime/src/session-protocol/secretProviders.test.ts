@@ -259,7 +259,7 @@ it.effect(
       // The pasted key is gone with it.
       assert.isFalse(cursorSlot.has_value);
 
-      // Claude Agent's settings never take one.
+      // Claude Code's settings never take one.
       yield* settings.updateProviderInstance({
         operation: "upsert",
         instanceId: ProviderInstanceId.make("claudeAgent"),

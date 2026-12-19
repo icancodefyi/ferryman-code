@@ -114,7 +114,7 @@ export interface LaunchPolicy {
   readonly cache?: string;
   /**
    * The runtime's worktrees dir: a hook's CLAUDE_PROJECT_DIR inside it is
-   * writable, so the shared Claude Agent plugin copy needs no per-session policy.
+   * writable, so the shared Claude Code plugin copy needs no per-session policy.
    */
   readonly worktrees?: string;
   /** How `deny` is enforced; absent means sandbox-exec on macOS, nothing elsewhere. */
@@ -517,7 +517,7 @@ export const resolveBundle = Effect.fn("plugins.resolveBundle")(function* (
   const worktreeWrite =
     contain.write === undefined || options.worktree === undefined ? {} : { write: [...contain.write, options.worktree] };
   const serverPolicy: LaunchPolicy = { keep: allowlist, ...contain, ...worktreeWrite };
-  // Baked into the Claude Agent plugin copy. Worktree chats share it: the launcher opens their worktree from
+  // Baked into the Claude Code plugin copy. Worktree chats share it: the launcher opens their worktree from
   // CLAUDE_PROJECT_DIR, which it trusts only inside `worktrees`. A chat elsewhere (a plain folder, a Cloud
   // computer's workspace) names its own, so its copy is its own.
   const inWorktrees =
@@ -591,7 +591,7 @@ export const resolveBundle = Effect.fn("plugins.resolveBundle")(function* (
       }
     }
   }
-  // An item's frontmatter hooks are the loader's, uncontained: only the Claude Agent copy runs them, contained.
+  // An item's frontmatter hooks are the loader's, uncontained: only the Claude Code copy runs them, contained.
   const items = (pick: (p: LoadedPlugin) => ReadonlyArray<PluginItem>) =>
     plugins.flatMap((plugin) => pick(plugin).map(({ hooks: _hooks, ...item }) => ({ ...item, plugin: plugin.id })));
   return {
@@ -703,7 +703,7 @@ export function containMonitor(monitor: Monitor, root: string, policy: LaunchPol
   return { ...monitor, command: [...launcherArgv(policy), hookShell(), "-c", command].map(shellQuote).join(" ") };
 }
 
-/** A plugin's monitors as the Claude Agent copy offers them: contained, minus refused ones, by name. */
+/** A plugin's monitors as the Claude Code copy offers them: contained, minus refused ones, by name. */
 export function monitorsOffered(
   plugin: Pick<LoadedPlugin, "monitors" | "root">,
   policy: LaunchPolicy,
@@ -997,7 +997,7 @@ export async function projectForClaudeAgent(
   };
 }
 
-/** A plugin's LSP servers as the Claude Agent copy offers them: contained, minus refused ones. */
+/** A plugin's LSP servers as the Claude Code copy offers them: contained, minus refused ones. */
 export function lspServersOffered(
   plugin: Pick<LoadedPlugin, "lspServers" | "root">,
   policy: LaunchPolicy,

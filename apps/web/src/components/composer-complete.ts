@@ -264,7 +264,7 @@ export function leadingSlash(text: string, refs: ReadonlyArray<ThreadRef> = []):
 /**
  * The engine's own commands the "/" menu lists under it: not ones ours
  * answer to (our /compact, /review and /init run here) and not its skills,
- * which Claude Agent reports as commands too and Skills already lists.
+ * which Claude Code reports as commands too and Skills already lists.
  */
 export function engineCommandsFor(commands: ReadonlyArray<EngineCommand>, skillTokens: ReadonlySet<string>): EngineCommand[] {
   const ours = new Set(COMMANDS.flatMap((c) => c.names));

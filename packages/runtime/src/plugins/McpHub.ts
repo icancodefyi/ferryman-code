@@ -11,7 +11,7 @@
  * hook set for the Ferryman engine) and each server's tool schemas, which give
  * the idle token estimate.
  *
- * The Ferryman engine reaches every server through the hub. Claude Agent,
+ * The Ferryman engine reaches every server through the hub. Claude Code,
  * Codex and ACP agents keep their native projections and reach only the
  * servers that sign in through it (`hubRoute.ts`).
  *

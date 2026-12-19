@@ -173,7 +173,7 @@ export const laneOf = (engine: ServedEngine, provider: string) =>
       : `key/${encodeURIComponent(provider)}`;
 
 /**
- * Whether `connection` can stand behind a launch of `engine` here: Claude Agent on a Claude plan or an Anthropic key,
+ * Whether `connection` can stand behind a launch of `engine` here: Claude Code on a Claude plan or an Anthropic key,
  * Codex on a compact plan or an OpenAI key, the Ferryman engine on a provider's key (`provider`: that provider's
  * only). Kinds the data plane has no lane for from this engine are passed over.
  */
@@ -887,7 +887,7 @@ export class OutsideConnections {
   }
 
   /**
-   * A launch of Claude Agent or Codex on the first connection that serves it: the engine's environment with that
+   * A launch of Claude Code or Codex on the first connection that serves it: the engine's environment with that
    * connection's stand-in, shaped as the CLI expects its kind (a plan's token, an API key, codex's auth.json), and no
    * credential `env` carried. With nothing to run on it says why, and `session`'s chat hears it.
    */

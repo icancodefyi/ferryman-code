@@ -8,7 +8,7 @@ import { cloudNeed, needsEngineSignIn, signsInThere } from "../components/cloud/
 const engine = (id: string, state: EngineDescriptor["auth"]["state"]) => ({ id, label: id, auth: { state, accounts: [] } }) as unknown as EngineDescriptor;
 const on = (kind: Workspace["computer"]["kind"], engineId: string) => ({ engine: engineId, computer: { id: "c", kind, label: "c", status: "online" } }) as unknown as Workspace;
 
-test("a Cloud chat shows the sign-in card only while its Claude Agent or Codex isn't signed in there", () => {
+test("a Cloud chat shows the sign-in card only while its Claude Code or Codex isn't signed in there", () => {
   for (const id of ["claude-agent", "codex"]) {
     expect(needsEngineSignIn(on("caveman_cloud", id), engine(id, "signed_out"))).toBe(true);
     expect(needsEngineSignIn(on("caveman_cloud", id), engine(id, "unavailable"))).toBe(true);
@@ -25,7 +25,7 @@ test("where nothing is signed in on a Cloud computer the line offers no sign-in 
   const there = engine("claude-agent", "signed_out");
   expect(signsInThere(there)).toBe(true);
   // What the agent's own CLI says there asks for a key the person does not need: it is never shown.
-  const outside = { ...there, auth: { ...there.auth, message: "Add an Anthropic API key to use Claude Agent.", no_sign_in_here: true } } as EngineDescriptor;
+  const outside = { ...there, auth: { ...there.auth, message: "Add an Anthropic API key to use Claude Code.", no_sign_in_here: true } } as EngineDescriptor;
   expect(needsEngineSignIn(on("caveman_cloud", "claude-agent"), outside)).toBe(true);
   expect(signsInThere(outside)).toBe(false);
   expect(cloudNeed(outside, Date.now())).toEqual({ kind: "connect", line: "Claude isn't connected for Cloud." });

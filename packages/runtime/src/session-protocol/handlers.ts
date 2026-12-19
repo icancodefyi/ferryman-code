@@ -714,11 +714,11 @@ export const stopwatch = (clock: () => number = Date.now) => {
 const filesTimeOf = (cloud: boolean) => (iso: string) =>
   `${new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...(cloud ? { timeZone: "UTC" } : {}) })}${cloud ? " UTC" : ""}`;
 const MOVED_MID_TURN = "[Ferryman Code] This chat moved to another computer in the middle of your last turn. Carry on with it from where it stopped.";
-/** The engines whose chats move between computers: Ferryman's own, and Claude Agent and Codex with their CLI's own session. */
+/** The engines whose chats move between computers: Ferryman's own, and Claude Code and Codex with their CLI's own session. */
 const MOVABLE_ENGINES = new Set(["ferryman", "claude-agent", "codex"]);
-/** A Claude Agent or Codex chat with no Cloud login for its engine: what makes it move next time (Cloud's own words when it says). */
+/** A Claude Code or Codex chat with no Cloud login for its engine: what makes it move next time (Cloud's own words when it says). */
 const LOGIN_FIX: Record<NativeEngine, string> = {
-  "claude-agent": "Claude Agent needs a login on Cloud computers: connect your Claude plan or an Anthropic API key in Settings > Models & keys. Its chats then continue on Cloud.",
+  "claude-agent": "Claude Code needs a login on Cloud computers: connect your Claude plan or an Anthropic API key in Settings > Models & keys. Its chats then continue on Cloud.",
   codex: "Codex needs a login on Cloud computers: connect your ChatGPT plan or an OpenAI API key in Settings > Models & keys. Its chats then continue on Cloud.",
 };
 const MAX_READ_BYTES = 1024 * 1024;
@@ -1748,7 +1748,7 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * The default engine nobody chose (Settings.default_engine_chosen): the Ferryman engine wherever it can run here,
    * meaning it is installed and a credential it uses is stored (an API key, a plan sign-in, Ferryman credits or an
-   * endpoint: what makes it ready in engine.list), else Claude Agent. Read each time, so a key added or removed moves
+   * endpoint: what makes it ready in engine.list), else Claude Code. Read each time, so a key added or removed moves
    * it; a default the person chose never moves.
    */
   const initialEngine = Effect.gen(function* () {
@@ -1796,7 +1796,7 @@ export const makeHandlers = Effect.gen(function* () {
             inbox_snooze_options: server.snoozePresets,
           }
         : {}),
-      // When an idle Claude Agent chat compacts: T3's compactIdleThreads, which its IdleCompactionService reads.
+      // When an idle Claude Code chat compacts: T3's compactIdleThreads, which its IdleCompactionService reads.
       ...(server ? { claude_idle_compaction: claudeIdleCompactionWire(server.compactIdleThreads) } : {}),
       // Suggested next messages: T3's promptSuggestionsEnabled, which the engines' session manager reads.
       ...(server ? { prompt_suggestions: server.promptSuggestionsEnabled } : {}),
@@ -1855,7 +1855,7 @@ export const makeHandlers = Effect.gen(function* () {
   });
 
   // Before default_engine_chosen (2026-10-19), every Settings save wrote default_engine, so a runtime cannot tell a
-  // chosen Claude Agent from the initial one. Saved Settings holding the old initial value count as not chosen (the
+  // chosen Claude Code from the initial one. Saved Settings holding the old initial value count as not chosen (the
   // default then follows what is connected); any other saved engine was a choice and stays. A new install has none.
   yield* Effect.gen(function* () {
     if ((yield* store.kvGet(DEFAULT_ENGINE_MARKED)) !== undefined) return;
@@ -1987,7 +1987,7 @@ export const makeHandlers = Effect.gen(function* () {
 
   /**
    * Auto only while the router is there: a chat left on it fails plainly instead of running elsewhere. With
-   * `cwd`, Claude Agent's project and local settings count too, as its launch reads them.
+   * `cwd`, Claude Code's project and local settings count too, as its launch reads them.
    */
   const requireRouter = (engine: string, cwd?: string) =>
     autoRefusal(engine, cwd).pipe(Effect.flatMap((refusal) => (refusal === undefined ? Effect.void : fail("invalid_params", refusal))));
@@ -2050,7 +2050,7 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * The selection a turn's picks name on its chat's own engine (turn.submit, turn.prewarm): its model, else the chat's,
    * else the default. A chat's speed stays when the turn names none and keeps its model and login, since a selection
-   * is built whole and Claude Agent's fast mode would otherwise go off.
+   * is built whole and Claude Code's fast mode would otherwise go off.
    */
   const pickedSelection = (
     engine: string,
@@ -3148,7 +3148,7 @@ export const makeHandlers = Effect.gen(function* () {
   /**
    * A chat in the spare for the engine and options the New chat page has picked: a record that is never listed and
    * its engine's process started for the first turn (prewarmThread), so Send skips the engine's start-up. The
-   * thread is made when workspace.create takes it. Only engines that start ahead (Claude Agent, Codex) get one.
+   * thread is made when workspace.create takes it. Only engines that start ahead (Claude Code, Codex) get one.
    */
   const makeSpareChat = (spare: Spare) =>
     Effect.gen(function* () {
@@ -4261,13 +4261,13 @@ export const makeHandlers = Effect.gen(function* () {
       // Auto must still be offered for the selected engine.
       if (isRouterModel((modelSelection ?? projection?.thread.modelSelection)?.model)) yield* requireRouter(engine, record.internal.worktreePath ?? record.internal.repoPath ?? undefined);
       // Compression was removed; do not emit outage notices.
-      // Auto runs Claude Agent and Codex through the proxy: crossing that line restarts the engine's session.
+      // Auto runs Claude Code and Codex through the proxy: crossing that line restarts the engine's session.
       const before_ = projection?.thread.modelSelection?.model;
       if (modelSelection && before_ && (engine === "claude-agent" || engine === "codex") && engineIdForInstance(current!.instanceId) === engine && isRouterModel(before_) !== isRouterModel(modelSelection.model)) {
         yield* note(
           record,
           "info",
-          `${isRouterModel(modelSelection.model) ? "Switching to Auto" : "Leaving Auto"} restarts ${engine === "codex" ? "Codex" : "Claude Agent"}'s session`,
+          `${isRouterModel(modelSelection.model) ? "Switching to Auto" : "Leaving Auto"} restarts ${engine === "codex" ? "Codex" : "Claude Code"}'s session`,
           "The conversation carries on. Commands it left running in the background stop.",
         );
       }
@@ -4341,7 +4341,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (notice) p = { ...p, instructions: `${notice}\n\n${p.instructions ?? p.input.text}` };
       }
       // A plugin's command (`/plugin:command args`) on an engine without plugin commands: its text, filled in.
-      // Claude Agent runs them itself. Never on a steer.
+      // Claude Code runs them itself. Never on a steer.
       if (disposition !== "steered" && engine !== "claude-agent" && p.instructions === undefined && Option.isSome(pluginRegistry) && /^\s*\/\S+:/.test(p.input.text)) {
         const commands = yield* pluginRegistry.value.session(record.internal.worktreePath || undefined).pipe(
           Effect.map(pluginCommandsOf),
@@ -4351,7 +4351,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (expanded !== undefined) p = { ...p, instructions: expanded };
       }
       // Notes the person's message names, in front of it, for engines without their own per-turn recall
-      // (Claude Agent has its own). The transcript keeps what they typed, so a note never passes for their words.
+      // (Claude Code has its own). The transcript keeps what they typed, so a note never passes for their words.
       if ((engine === "codex" || engine === "ferryman") && Option.isSome(memory) && !(p.instructions ?? p.input.text).trimStart().startsWith("/")) {
         const notes = yield* memory.value.prompt(record.internal.threadId, p.input.text);
         if (notes) p = { ...p, instructions: `${notes}\n\n${p.instructions ?? p.input.text}` };
@@ -5655,7 +5655,7 @@ export const makeHandlers = Effect.gen(function* () {
       return { ...first, pull_requests: opened };
     });
 
-  // The heartbeat's engines_signed_in (cloudLink/engineSignins.ts): Claude Agent or Codex counts when the CLI says it is
+  // The heartbeat's engines_signed_in (cloudLink/engineSignins.ts): Claude Code or Codex counts when the CLI says it is
   // signed in here (its own auth status, never its credential file), when this runtime holds the person's vault key
   // for it (read for a chat; Cloud also counts vault keys itself, so nothing is read from the vault for this), or when
   // a sign-in made on another of their computers follows them. Asked whenever the providers change and every 5 minutes.
@@ -5732,7 +5732,7 @@ export const makeHandlers = Effect.gen(function* () {
     /** The engine's head run as the last copy carried it (`<run>:<lines>`), and its last conversation checkpoint's message hashes (packJournal). */
     readonly engineAt?: string;
     readonly known?: ReadonlyArray<string>;
-    /** Claude Agent or Codex: its session file as the copies so far carried it (nativeSessions.ts), for the session it names. */
+    /** Claude Code or Codex: its session file as the copies so far carried it (nativeSessions.ts), for the session it names. */
     readonly nativeAt?: { readonly id: string; readonly known: NativeKnown };
     /** Its session file grew past what a copy carries: this chat hands over its context where it lands instead. */
     readonly nativeOff?: true;
@@ -5993,7 +5993,7 @@ export const makeHandlers = Effect.gen(function* () {
       Effect.map((link) => (link?.host === "github.com" ? link.full_name : undefined)),
     );
   /**
-   * Chats that copy themselves to Cloud: Ferryman, Claude Agent and Codex chats of a repository, never the Chief, a
+   * Chats that copy themselves to Cloud: Ferryman, Claude Code and Codex chats of a repository, never the Chief, a
    * setup chat or a delegated agent.
    */
   const followable = (record: WorkspaceRecord) =>
@@ -6040,7 +6040,7 @@ export const makeHandlers = Effect.gen(function* () {
     }
     return toolsEnv;
   };
-  /** The config dir (Claude Agent) or CODEX_HOME (Codex) an engine instance's CLI runs with on this computer. */
+  /** The config dir (Claude Code) or CODEX_HOME (Codex) an engine instance's CLI runs with on this computer. */
   const nativeHome = (engine: NativeEngine, instanceId: string) =>
     Effect.gen(function* () {
       const settings = Option.isSome(serverSettings) ? yield* serverSettings.value.getSettings.pipe(Effect.orElseSucceed(() => undefined)) : undefined;
@@ -6058,7 +6058,7 @@ export const makeHandlers = Effect.gen(function* () {
 
   /**
    * The chat's engine as one more copy carries it, with what the copy records of it: the Ferryman engine's head run
-   * (its conversation packed against the last one sent), or a Claude Agent or Codex chat's selection and its CLI's own
+   * (its conversation packed against the last one sent), or a Claude Code or Codex chat's selection and its CLI's own
    * session file as what it adds to the one sent (native, scrubbed line by line). undefined when nothing changed.
    */
   const engineForCopy = (record: WorkspaceRecord, copy: MoveCopy) =>
@@ -7084,7 +7084,7 @@ export const makeHandlers = Effect.gen(function* () {
 
   /**
    * A boundary's engine conversation (packed against the last one sent) and work in progress (a bundle of what the last
-   * copy lacks), and the copy state they leave. The moves lanes add engines here (A4: a Claude Agent or Codex session file).
+   * copy lacks), and the copy state they leave. The moves lanes add engines here (A4: a Claude Code or Codex session file).
    */
   const boundaryParts = (record: WorkspaceRecord, copy: MoveCopy, through: number, final: boolean) =>
     Effect.gen(function* () {
@@ -7112,7 +7112,7 @@ export const makeHandlers = Effect.gen(function* () {
       // progress that did not go: they build on it).
       const checkpoints = cloud && work.failed === undefined ? yield* checkpointsForCopy(record, copy, through, work.wip) : undefined;
       const partsWith = (native: NativeCopy | undefined, dropped: boolean) => ({
-        // Claude Agent's or Codex's session file: scrubbed line by line already (its signed and sealed parts kept apart).
+        // Claude Code's or Codex's session file: scrubbed line by line already (its signed and sealed parts kept apart).
         engine: base === null ? null : { ...base, ...(native !== undefined ? { native } : {}), ...(dropped ? { native_dropped: true as const } : {}) },
         wip: work.wip,
         // Git's packed objects, not text: sealed as they are.
@@ -7523,7 +7523,7 @@ export const makeHandlers = Effect.gen(function* () {
       const records = (yield* store.listWorkspaces()).filter((r) => syncsHere(r));
       const working = records.filter((r) => BUSY_STATUSES.has(r.workspace.status));
       // Only a chat registered to move goes to Cloud (M-4): one Cloud could not adopt would strand there. The person's
-      // own word comes first, at once and whole (F-3): a chat their settings keep here (the lid's switch, Claude Agent
+      // own word comes first, at once and whole (F-3): a chat their settings keep here (the lid's switch, Claude Code
       // and Codex kept on this Mac) never waits behind a move lock, a Cloud call or the budget, where a timeout would
       // read as a go-ahead. It pauses here like any chat that stays.
       const candidates = working.filter((r) => followable(r) && r.session.follow === true);
@@ -7618,7 +7618,7 @@ export const makeHandlers = Effect.gen(function* () {
       const current = yield* store.getBySession(sessionId);
       if (current === undefined || !syncsHere(current)) return { moved: false, copied: false };
       // The person's own word once more, now that this move holds the chat's lock (moveRefusal: moves off on this Mac,
-      // the lid's switch, Claude Agent and Codex kept here), whole and never cut by the budget (F-3): handOff read it
+      // the lid's switch, Claude Code and Codex kept here), whole and never cut by the budget (F-3): handOff read it
       // already, so only a setting changed meanwhile refuses here. Then the lid's other checks before anything parks
       // (moveCheck): no GitHub repository, no Cloud login for the engine there (the chat says how to fix that). A refused
       // chat stops its turn and stays. Only a check that waits on git or Cloud is cut by the budget, and one that does
@@ -8682,7 +8682,7 @@ export const makeHandlers = Effect.gen(function* () {
 
   /**
    * The checks that can refuse a move of the chat to `to` from this runtime's own word alone: sign-in, which chats move,
-   * moves on, and the person's lid settings (the lid's switch, and Claude Agent and Codex kept here). No git and no
+   * moves on, and the person's lid settings (the lid's switch, and Claude Code and Codex kept here). No git and no
    * Cloud call stands in front of any of them, so a slow Cloud or a budget run out never skips one (F-3).
    */
   const moveRefusal = (record: WorkspaceRecord, to: Params<"session.move">["to"], reason: "lid" | "user") =>
@@ -8845,7 +8845,7 @@ export const makeHandlers = Effect.gen(function* () {
       if (to === "this_mac" && !cloud) return { session: record.session, pending: false };
       if (reason === "lid" && !cloud) yield* yield* markSuspending(identity);
       const { target, moveId, toKind } = yield* moveCheck(record, to, reason, { reserve: true, ...(asked ? { asked } : {}) }).pipe(
-        // The lid keeps a Claude Agent or Codex chat here without a Cloud login: the chat says how to make it go next time.
+        // The lid keeps a Claude Code or Codex chat here without a Cloud login: the chat says how to make it go next time.
         Effect.tapError((error) => (reason === "lid" && error.capability === "engine_login" ? note(record, "info", "Paused when the lid closed", error.message).pipe(Effect.ignore) : Effect.void)),
       );
       const projection = yield* orchestrator.getThreadProjection(ThreadId.make(record.internal.threadId)).pipe(Effect.orElseSucceed(() => undefined));
@@ -9425,7 +9425,7 @@ export const makeHandlers = Effect.gen(function* () {
     });
 
   /**
-   * A Claude Agent or Codex chat's own session, placed where this computer's CLI for `instanceId` looks for it (as the
+   * A Claude Code or Codex chat's own session, placed where this computer's CLI for `instanceId` looks for it (as the
    * tools user on a Cloud computer): what its thread resumes from, or undefined when it has none or it could not be
    * placed (the chat then hands over its context).
    */
@@ -9448,10 +9448,10 @@ export const makeHandlers = Effect.gen(function* () {
         ...(native.kind === "claude" && native.head ? { headNativeId: native.head } : {}),
       };
     });
-  /** Set while an adopted Claude Agent or Codex chat has not completed a turn on its resumed session here: its thread, and the copy's last cursor. */
+  /** Set while an adopted Claude Code or Codex chat has not completed a turn on its resumed session here: its thread, and the copy's last cursor. */
   const nativeMarker = (sessionId: string) => `moves:${sessionId}:native`;
   /**
-   * A Claude Agent or Codex chat whose own engine session carried on without the turns that ran on another computer
+   * A Claude Code or Codex chat whose own engine session carried on without the turns that ran on another computer
    * (K15): the cursor through which that session heard the conversation. Its next message tells it the rest
    * (elsewhereContext), and that clears it.
    */
@@ -9464,7 +9464,7 @@ export const makeHandlers = Effect.gen(function* () {
       : store.kvSet(heardKey(sessionId), JSON.stringify({ through }));
 
   /**
-   * On This Mac (K15), for a Claude Agent or Codex chat coming back: whether it carries on in its own engine thread here,
+   * On This Mac (K15), for a Claude Code or Codex chat coming back: whether it carries on in its own engine thread here,
    * resuming its own session natively (prompt cache and tool state kept), and through which cursor that session heard the
    * conversation. Yes when nothing ran elsewhere since it left (a move that did not land, a chat Cloud only held). Yes too
    * when what ran elsewhere ran on that same session, continued from this Mac's last copy of it, and this Mac's file is
@@ -9751,7 +9751,7 @@ export const makeHandlers = Effect.gen(function* () {
         if (cloud && ownCopy === undefined && (yield* applyCheckpoints(disk.repoPath, bundle)) > 0) clock.lap("checkpoints");
         const engine = bundle.engine;
         const engineId = bundle.record.workspace.engine;
-        // Back on This Mac, a Claude Agent or Codex chat whose own session is as it left it carries on in its own engine
+        // Back on This Mac, a Claude Code or Codex chat whose own session is as it left it carries on in its own engine
         // thread here (K15, ownSession).
         const own =
           !cloud && existing !== undefined && isNativeEngine(engineId) && existing.workspace.engine === engineId && existing.internal.worktreePath === disk.worktreePath
@@ -9823,11 +9823,11 @@ export const makeHandlers = Effect.gen(function* () {
         // takes the agent's own model instead and says so once (autoLeft, below), never silently.
         const autoLeft = isRouterModel(movedModel) && (yield* autoRefusal(engineId)) !== undefined;
         const model = autoLeft ? yield* engineDefaultModel(engineId) : movedModel;
-        // The engine's account on this computer (Claude Agent and Codex: the person's Cloud login for it here).
+        // The engine's account on this computer (Claude Code and Codex: the person's Cloud login for it here).
         const instanceId = ProviderInstanceId.make(yield* accounts.instanceOf(engineId, instanceForEngine(engineId)));
         const modelSelection = { ...rest, model, instanceId } as ModelSelection;
         clock.lap("account");
-        // Claude Agent or Codex: its CLI's own session placed where this computer's CLI looks, resumed natively; or,
+        // Claude Code or Codex: its CLI's own session placed where this computer's CLI looks, resumed natively; or,
         // without one, its conversation handed to the engine as context on the next turn.
         // Only on a Cloud computer from the copy: a return to This Mac never resumes from a session file Cloud wrote (S-R2);
         // it resumes its own session when nothing ran elsewhere, else hands over the transcript. And only the chat's own
@@ -10513,7 +10513,7 @@ export const makeHandlers = Effect.gen(function* () {
           if (signed === "spent") return yield* refuse("cave_code_not_asked", MAC_MOVE_REFUSALS.spent());
           if (signed === "expired") return yield* refuse("cave_code_not_asked", MAC_MOVE_REFUSALS.expired());
           if (signed !== "ok") return yield* refuse("cave_code_not_asked", MAC_MOVE_REFUSALS.notAllowed(yield* thisMacName(), mail.device?.device_id));
-          // Pushed here on a device's word: a Claude Agent or Codex chat runs on this Mac's own sign-in for its engine, and
+          // Pushed here on a device's word: a Claude Code or Codex chat runs on this Mac's own sign-in for its engine, and
           // without one it stays where it is. Named as the source shows it ("On Studio: …"), asked of Cloud only for a
           // refusal. A chat this Mac asked for (its lid's return, Continue on This Mac) comes home whatever the sign-in.
           const login = yield* engineLoginHere(mail.engine ?? "");
@@ -10813,7 +10813,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.flatMap((event) =>
           wanted
             ? copies.mark(event.session_id, urgent(event)).pipe(
-                // A natively resumed Claude Agent or Codex chat whose resume failed hands its context over (moveEngines.ts).
+                // A natively resumed Claude Code or Codex chat whose resume failed hands its context over (moveEngines.ts).
                 Effect.andThen(event.type === "turn.done" ? handOverIfResumeFailed(event.session_id, event).pipe(Effect.catchCause((cause) => Effect.logWarning(`moves: after the turn of ${event.session_id}`, cause)), Effect.forkIn(scope)) : Effect.void),
               )
             : event.type === "turn.done"
@@ -11143,7 +11143,7 @@ export const makeHandlers = Effect.gen(function* () {
       const response = p.response;
       if (response.kind === "approval") {
         // What this ask offered, never any decision there is: the answer is recorded as the option picked, and an engine
-        // that never offered it hears something else (Claude Agent takes an unoffered standing grant as a deny).
+        // that never offered it hears something else (Claude Code takes an unoffered standing grant as a deny).
         const ask = yield* askEventOf(record, p.ask_id);
         const offered = ask?.kind === "approval" ? ask.options.map((o) => o.id) : [];
         if (!offered.includes(response.option_id)) return yield* fail("invalid_params", `option_id must be one of the ask's options (${offered.join(", ")})`);
@@ -11233,7 +11233,7 @@ export const makeHandlers = Effect.gen(function* () {
         const copy = yield* copyOf(record.session.id);
         const left = copy?.left ?? [];
         // Whether its engine's own session goes on there (decision 28): one it has, that its copies still carry, to a
-        // computer that resumes it. Where it lands matters only to a Claude Agent or Codex chat's (a Ferryman chat's
+        // computer that resumes it. Where it lands matters only to a Claude Code or Codex chat's (a Ferryman chat's
         // journal goes on anywhere), so only theirs asks Cloud more.
         const native = isNativeEngine(record.workspace.engine);
         const session = native
@@ -12932,14 +12932,14 @@ export const makeHandlers = Effect.gen(function* () {
     readonly accountInstanceId?: string | undefined;
     /** The Claude Code or Codex session file it came from: their scanner owns the transcript handoff (nativeMarker). */
     readonly source?: AgentSessionImportSource | undefined;
-    /** Where a Claude Agent session resumes: its last message that leaves nothing open. */
+    /** Where a Claude Code session resumes: its last message that leaves nothing open. */
     readonly headNativeId?: string | undefined;
   }
 
   /**
    * One past session as a chat in its project's folder (no worktree or branch: the session ran there, on what is
    * there), with its own title and times and its messages journaled at theirs, continuing its own session natively:
-   * Claude Agent from its last settled message, Codex by its thread, an ACP agent by its session. Like a moved chat
+   * Claude Code from its last settled message, Codex by its thread, an ACP agent by its session. Like a moved chat
    * (adopt), it hands its transcript over instead should that resume fail on its first turn (nativeMarker). It
    * arrives seen: nothing new happened in it. Answers the new chat's workspace id.
    */
@@ -13846,7 +13846,7 @@ export const makeHandlers = Effect.gen(function* () {
 
     // A chat whose engine stopped (the app restarted, or it idled out of the most recent three): as the person types
     // in it, its engine starts for the next turn the way that turn would launch it, so Send skips the start-up. Only
-    // engines that start ahead (Claude Agent, Codex); the adapter keeps its few spares and drops a launch that no longer fits.
+    // engines that start ahead (Claude Code, Codex); the adapter keeps its few spares and drops a launch that no longer fits.
     "turn.prewarm": (p) =>
       Effect.gen(function* () {
         if (Option.isNone(adapters) || Option.isNone(providerSessions)) return;
@@ -14928,7 +14928,7 @@ export const makeHandlers = Effect.gen(function* () {
           const shown = yield* accounts.instanceOf(engine, id);
           const provider = known.find((p) => p.instanceId === shown);
           const owned = yield* accounts.accountsOf(engine);
-          // Claude Agent and ACP engines: the provider's own login, tagged like every other account.
+          // Claude Code and ACP engines: the provider's own login, tagged like every other account.
           const listed = owned ?? (yield* accounts.withTags(provider?.auth.label || provider?.auth.email
             ? [{ id: `${id}:default`, label: provider.auth.email ?? provider.auth.label!, kind: provider.auth.type === "apiKey" ? "api_key" : "login", active: true }]
             : []));
@@ -14947,7 +14947,7 @@ export const makeHandlers = Effect.gen(function* () {
           const defaultModel = yield* newChatDefaultModel(engine).pipe(Effect.orElseSucceed(() => undefined));
           engines.push({
             id: engine as EngineDescriptor["id"],
-            label: engine === "claude-agent" ? "Claude Agent" : engine === "codex" ? "Codex" : engine === "ferryman" ? "Ferryman" : (provider?.displayName ?? id),
+            label: engine === "claude-agent" ? "Claude Code" : engine === "codex" ? "Codex" : engine === "ferryman" ? "Ferryman" : (provider?.displayName ?? id),
             capabilities: {
               structured: true,
               fork: caps?.threads.canForkFromTurn ?? false,
@@ -14967,7 +14967,7 @@ export const makeHandlers = Effect.gen(function* () {
               restore: caps ? caps.threads.canRollbackThread && caps.threads.canForkFromTurn && caps.checkpointing.appCanCheckpointFilesystem : false,
               native_goal: NATIVE_GOAL_ENGINES.has(engine),
               compact: COMPACT_ENGINES.has(engine),
-              // Claude Agent and Codex go through the app's ferryman-proxy (EngineEgress); a harness says
+              // Claude Code and Codex go through the app's ferryman-proxy (EngineEgress); a harness says
               // whether its active account can (its version, its settings, the scrub being up).
               ...(engine === "claude-agent" || engine === "codex"
                 ? { proxy: true }
@@ -15256,7 +15256,7 @@ export const makeHandlers = Effect.gen(function* () {
             .pipe(Effect.mapError((error) => new ProtocolError({ reason: "internal", message: error.message })));
         }
         if (claudeIdleCompaction !== undefined) {
-          if (Option.isNone(serverSettings)) return yield* fail("unsupported", "this runtime has no orchestrator settings for Claude Agent");
+          if (Option.isNone(serverSettings)) return yield* fail("unsupported", "this runtime has no orchestrator settings for Claude Code");
           yield* serverSettings.value
             .updateSettings({ compactIdleThreads: IDLE_COMPACTION_FROM_WIRE[claudeIdleCompaction] })
             .pipe(Effect.mapError((error) => new ProtocolError({ reason: "internal", message: error.message })));
@@ -15922,7 +15922,7 @@ export const makeHandlers = Effect.gen(function* () {
             groups.set(groupKey, g);
             continue;
           }
-          // An engine's own searches (Claude Agent) are a count only: their price is in the turn's cost.
+          // An engine's own searches (Claude Code) are a count only: their price is in the turn's cost.
           g.searches += searches + (event.payload.web_searches ?? 0);
           if (event.payload.ttft_ms !== undefined) g.ttft.push(event.payload.ttft_ms);
           if (event.payload.duration_ms !== undefined) g.turn.push(event.payload.duration_ms);

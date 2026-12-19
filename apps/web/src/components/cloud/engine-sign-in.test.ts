@@ -28,12 +28,12 @@ import {
 } from "./EngineSignIn.tsx";
 
 // What the agent's own CLI says of itself on a Cloud computer: it asks for a key the person does not need.
-const CLI = "Add an Anthropic API key to use Claude Agent.";
+const CLI = "Add an Anthropic API key to use Claude Code.";
 const MISSING = "Claude isn't connected for Cloud.";
 const claude = (auth: Partial<EngineDescriptor["auth"]>) =>
   ({
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_out", accounts: [], ...auth },
   }) as unknown as EngineDescriptor;
 const cloudChat = {
@@ -360,7 +360,7 @@ const withModels = (id: string, models: ReadonlyArray<string>, defaultModel = mo
   }) as unknown as EngineDescriptor;
 
 test("a Cloud chat's model picker lists what its own computer runs, never This Mac's Auto", async () => {
-  // This Mac routes Claude Agent with Auto; the Cloud computer does not, and has a model This Mac lacks.
+  // This Mac routes Claude Code with Auto; the Cloud computer does not, and has a model This Mac lacks.
   const mac = withModels("claude-agent", ["ferryman-auto", "claude-sonnet-4-6"]);
   const answer = deferred<{ engines: EngineDescriptor[] }>();
   // What the Cloud computer answers engine.list with: held until the test says, then whatever it last listed.
@@ -436,7 +436,7 @@ test("a Cloud chat's model picker lists what its own computer runs, never This M
   expect(calls.filter((call) => call === "cloud:engine.list")).toHaveLength(2);
 });
 
-/** A Cloud chat's composer on Claude Agent: the model it starts on and the picker's rows, with their labels. */
+/** A Cloud chat's composer on Claude Code: the model it starts on and the picker's rows, with their labels. */
 function Picker() {
   const turn = useTurnChoice("claude-agent");
   const rows = chatPickerEngines(useEnginesThere()).flatMap((e) =>
@@ -465,7 +465,7 @@ test("Auto on a Cloud chat: offered when its own computer lists it, as its Cloud
   ) =>
     ({
       id: "claude-agent",
-      label: "Claude Agent",
+      label: "Claude Code",
       auth: { state: "signed_in", accounts: [] },
       models,
       default_model: models[0]!.id,

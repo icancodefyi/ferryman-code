@@ -1,4 +1,4 @@
-// A Claude Agent chat whose turn starts native subagents (Claude's Agent tool), replayed from the
+// A Claude Code chat whose turn starts native subagents (Claude's Agent tool), replayed from the
 // recorded `subagent` fixture through the real runtime: T3 keeps each subagent's steps in a
 // provider-native child thread, and the chat's session journals them under the subagent's row
 // (parent_item_id), so its tool calls and result show inside it. The chat lists its native

@@ -434,7 +434,7 @@ export const ferrymanModels = (keys: FerrymanKeys, stored?: StoredSignIns): Effe
     }
  // Keys and the registry's plan sign-ins only (compact, GitHub Copilot, SuperGrok): every other pi-ai OAuth is
  // stripped, so pi-ai's Claude Pro/Max OAuth (Claude Code's client id) and the legacy compact Codex login are
-    // unreachable from any turn or the Chief. A Claude plan runs only through Claude Code itself (Claude Agent).
+    // unreachable from any turn or the Chief. A Claude plan runs only through Claude Code itself (Claude Code).
     for (const provider of models.getProviders()) {
       if (provider.auth.oauth === undefined || signInOf(provider.id)?.plan !== undefined) continue;
       const { oauth: _subscription, ...keyOnly } = provider.auth;

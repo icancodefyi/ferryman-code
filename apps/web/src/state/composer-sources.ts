@@ -68,6 +68,6 @@ export const reloadSkills = (client: Client) => skills.reload(client, "");
 const commands = cachedList<EngineCommand>((client, workspaceId) =>
   client.call("engine.commands", { workspace_id: workspaceId }).then((r) => ({ value: r.commands, again: r.pending === true })),
 );
-/** The chat's engine's own slash commands (Claude Agent's /security-review, a repository's .claude/commands). None without a chat. */
+/** The chat's engine's own slash commands (Claude Code's /security-review, a repository's .claude/commands). None without a chat. */
 export const useEngineCommands = (client: Client | null, workspaceId: string | undefined) => commands.use(client, workspaceId);
 export const reloadEngineCommands = (client: Client, workspaceId: string) => commands.reload(client, workspaceId);

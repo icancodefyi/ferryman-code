@@ -453,7 +453,7 @@ describe("projector usage pricing and timing", () => {
     expect(events.find((e) => e.type === "usage")).toMatchObject({ payload: { engine: "claude-agent", billing: "api_key", cost: { usd: 6.6, basis: "list_price" } } });
   });
 
-  test("a turn whose usage the engine never reported (a Claude Agent turn stopped mid-way) records no usage, never a measured $0", () => {
+  test("a turn whose usage the engine never reported (a Claude Code turn stopped mid-way) records no usage, never a measured $0", () => {
     const state = emptyThreadState();
     const context = { ...ctx, billing: () => "api_key" as const };
     const claude = { type: "run.created", payload: { id: "r1", status: "running", modelSelection: { model: "claude-opus-5-5" }, providerInstanceId: "claudeAgent", rootNodeId: "n1" } } as never;
@@ -476,7 +476,7 @@ describe("projector usage pricing and timing", () => {
 
   test("the web searches of a turn whose tokens the engine never said still reach Settings, on the chat's next usage from that engine", () => {
     const state = emptyThreadState();
-    // The Claude Agent adapter's own counting: modelUsage is cumulative per CLI process, WebSearch's searches land on the side model.
+    // The Claude Code adapter's own counting: modelUsage is cumulative per CLI process, WebSearch's searches land on the side model.
     let processSearches = 0;
     const claudeTurn = (id: string, nodeId: string, status: "completed" | "interrupted", result: { subtype: "success" | "error_during_execution"; usage: unknown; modelUsage: unknown }) => {
       const searched = claudeTurnWebSearches(result, processSearches);
@@ -914,7 +914,7 @@ test("a chat whose last turn failed lists as failed until its next turn starts; 
   expect(threadActivity(state)).toBe("idle");
   run("r1", "running");
   expect(threadActivity(state)).toBe("working");
-  // As a Claude Agent chat on a signed-out claude saw it: "Not logged in", then the turn failed.
+  // As a Claude Code chat on a signed-out claude saw it: "Not logged in", then the turn failed.
   run("r1", "failed");
   expect(threadActivity(state)).toBe("failed");
   run("r2", "running");

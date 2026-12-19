@@ -6,7 +6,7 @@
 // already sent) and the work in progress as a git bundle of the objects the
 // last segments and origin lack. Segments are append-only; the computer it
 // moves to reads them all, in order, and rebuilds the chat as the same session.
-// The work in progress travels only there, sealed, never to GitHub. A Claude Agent or Codex chat carries its CLI's
+// The work in progress travels only there, sealed, never to GitHub. A Claude Code or Codex chat carries its CLI's
 // own session file instead of a run journal (nativeSessions.ts), and resumes it natively where it lands.
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
@@ -56,7 +56,7 @@ export interface MoveMail {
   readonly session_id: string;
   /** The chat's title (accept mail), for where it would go on the target. */
   readonly title?: string;
-  /** The chat's engine (accept mail): a Mac takes a Claude Agent or Codex chat only where that engine is signed in. */
+  /** The chat's engine (accept mail): a Mac takes a Claude Code or Codex chat only where that engine is signed in. */
   readonly engine?: string;
   /** The chat's repository on GitHub, owner/name (accept mail): a Mac takes a chat it has no worktree for only into a checkout it already has. */
   readonly repo?: string;
@@ -129,7 +129,7 @@ export interface MoveBundle {
     readonly runtime_mode: string;
     readonly interaction_mode: string;
     /**
-     * Claude Agent and Codex: the CLI's own session file, as what this segment adds to the ones before it (merged
+     * Claude Code and Codex: the CLI's own session file, as what this segment adds to the ones before it (merged
      * whole by mergeBundles). Absent for the Ferryman engine, and for a chat whose session file could not be read:
      * that chat hands over its context where it lands.
      */
@@ -139,7 +139,7 @@ export interface MoveBundle {
     /** Merged copies only: the segments carry parts of a session file that do not make it whole; the chat hands over its context. */
     readonly native_incomplete?: true;
     /**
-     * Claude Agent and Codex: the session file heard the conversation only through this cursor (turns after it ran on
+     * Claude Code and Codex: the session file heard the conversation only through this cursor (turns after it ran on
      * another computer, K15). Where it resumes, its next message tells it the rest.
      */
     readonly heard?: number;
@@ -293,7 +293,7 @@ export function mergeBundles(
   // A copy made before the running turn's engine run had journaled its start carries none: the last one that did stands.
   let engine: MoveBundle["engine"] = null;
   let known: ReadonlyArray<unknown> = [];
-  // Claude Agent's or Codex's session file, a part per segment that changed it.
+  // Claude Code's or Codex's session file, a part per segment that changed it.
   const natives: Array<NativeCopy> = [];
   let wipAt: number | undefined;
   let wipDropped = false;
@@ -558,7 +558,7 @@ export const answerMove = (
   ).then(() => undefined);
 
 /**
- * Which login pays for a Claude Agent or Codex chat where it would land: a key in Cloud's vault, a sign-in made on that
+ * Which login pays for a Claude Code or Codex chat where it would land: a key in Cloud's vault, a sign-in made on that
  * computer, or a sign-in that follows the person to all their Cloud computers (Ferryman Cloud the spec).
  */
 export type TargetLogin = "vault_key" | "computer_sign_in" | "followed_sign_in";
@@ -584,7 +584,7 @@ export const checkMove = (identity: Identity, state: LinkState, sessionId: strin
 export type EngineLogins = Partial<Record<KeyedEngine, { readonly vault_key: boolean; readonly signed_in_on: ReadonlyArray<string> }>>;
 
 /**
- * The Cloud logins this runtime's person has for Claude Agent and Codex (Cloud's holdings: names only, never a value).
+ * The Cloud logins this runtime's person has for Claude Code and Codex (Cloud's holdings: names only, never a value).
  * A Cloud from before `engine_logins` answers with its vault keys alone. undefined when Cloud can't be asked, or does
  * not answer within CALL_TIMEOUT_MS.
  */
@@ -600,7 +600,7 @@ export async function engineLogins(identity: Identity, state: LinkState, fetchIm
   return Object.fromEntries(engines.map((engine) => [engine, { vault_key: names.includes(engineKeyName(engine)), signed_in_on: [] }]));
 }
 
-/** Whether `engine` has a Cloud login to run on (any engine but Claude Agent and Codex needs none of the person's). */
+/** Whether `engine` has a Cloud login to run on (any engine but Claude Code and Codex needs none of the person's). */
 export const hasCloudLogin = (logins: EngineLogins | undefined, engine: string) =>
   engine !== "claude-agent" && engine !== "codex" ? true : logins?.[engine]?.vault_key === true || (logins?.[engine]?.signed_in_on.length ?? 0) > 0;
 

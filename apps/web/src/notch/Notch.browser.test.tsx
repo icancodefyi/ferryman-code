@@ -31,7 +31,7 @@ const ASKS: NotchCard = {
   id: "c2",
   title: "Clean up the build cache",
   status: status("approve", "Approve", true),
-  line: "Allow Claude Agent to use Finder?",
+  line: "Allow Claude Code to use Finder?",
   command: null,
   image: null,
   ask: "a1",

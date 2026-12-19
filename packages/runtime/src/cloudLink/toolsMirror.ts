@@ -2,7 +2,7 @@
 // home and, read-only at the same paths, the runtime's space checkouts and
 // profile skills (the pod mounts them). Nothing they run is copied into a home
 // the agent can write: a stdio server starts from the checkout itself. The one
-// thing still copied is Claude Agent's plugin copy (`<state>/plugins/claude/
+// thing still copied is Claude Code's plugin copy (`<state>/plugins/claude/
 // <copy>`), and only where the pod does not mount it: then it is copied afresh
 // once per runtime run, never trusting what a home already holds, under a name
 // that changes with its content.
@@ -104,7 +104,7 @@ export async function forTools(socket: string, server: Extract<PluginMcpServer, 
 }
 
 /**
- * Claude Agent's plugin copies (`<state>/plugins/claude/<name>-<key>`, the key a digest of the plugin's
+ * Claude Code's plugin copies (`<state>/plugins/claude/<name>-<key>`, the key a digest of the plugin's
  * root, which for profile skills is their content generation) where Claude runs: as they are when the pod
  * mounts them read-only, else copied into the tools home afresh.
  */

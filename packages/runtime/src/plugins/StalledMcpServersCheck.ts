@@ -1,5 +1,5 @@
 /**
- * Checks a server that stalled at a Claude Agent start a little later, outside Claude Code, through the runtime's MCP
+ * Checks a server that stalled at a Claude Code start a little later, outside Claude Code, through the runtime's MCP
  * hub (the check mcp.tools runs). One that answers within the 30 s Claude Code gives it was a passing slow start (a
  * first npx or uvx download, a loaded machine, a network blip): starts have it again (StalledMcpServers.answered).
  * One that does not waits out its skip. The hub's own bound ends the check (PROBE_MS), which also closes a server

@@ -469,7 +469,7 @@ export async function lidNotes(
   return { ...lid, said };
 }
 
-/** This Mac, enrolled, sync and moves on, with Claude Agent chats that move (`chat`), as the decision 26 tests use them. */
+/** This Mac, enrolled, sync and moves on, with Claude Code chats that move (`chat`), as the decision 26 tests use them. */
 export async function offlineMac(provide?: Layer.Layer<any, never, any>) {
   const cloud = await startTestCloud();
   cleanups.push(cloud.close);

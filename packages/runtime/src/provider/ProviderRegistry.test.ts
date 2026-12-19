@@ -6070,7 +6070,7 @@ it.layer(
         assert.strictEqual(status.auth.status, "unknown");
         assert.strictEqual(
           status.message,
-          "Could not verify Claude Agent authentication status from initialization result.",
+          "Could not verify Claude Code authentication status from initialization result.",
         );
 
         const timedOut = yield* checkClaudeProviderStatus(defaultClaudeSettings, () =>
@@ -6080,7 +6080,7 @@ it.layer(
         assert.strictEqual(timedOut.auth.status, "unknown");
         assert.strictEqual(
           timedOut.message,
-          "Timed out after 25s while checking Claude Agent account status.",
+          "Timed out after 25s while checking Claude Code account status.",
         );
       }).pipe(
         Effect.provide(

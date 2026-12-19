@@ -100,7 +100,7 @@ let listed: ClaudeModelCatalog | undefined;
 let live: { readonly facts: unknown; readonly catalog: ClaudeModelCatalog } | undefined;
 
 /**
- * Keeps the catalog Claude Agent's provider resolved last (ClaudeDriver): the
+ * Keeps the catalog Claude Code's provider resolved last (ClaudeDriver): the
  * current manifest, a remote one included, with models.dev's releases. The
  * manifest and models.dev are one per process, so every instance resolves
  * the same catalog.
@@ -112,7 +112,7 @@ export function rememberClaudeModelCatalog(catalog: ClaudeModelCatalog | undefin
 /**
  * What a session compiles a model selection against: the catalog the picker
  * was built from, so a model found on models.dev runs with the effort levels,
- * Ultracode and fast mode it was listed with. Before Claude Agent resolves
+ * Ultracode and fast mode it was listed with. Before Claude Code resolves
  * one, the bundled catalog with what Anthropic released since.
  */
 export function claudeModelCatalogNow(): ClaudeModelCatalog {
@@ -629,7 +629,7 @@ export function formatClaudeVersionUpgradeMessage(
     )[0];
   if (!unavailable?.compatibility.minVersion) return undefined;
   const versionLabel = version ? `v${version}` : "the installed version";
-  return `Claude Agent ${versionLabel} is too old for ${unavailable.model.name}. Upgrade to v${unavailable.compatibility.minVersion} or newer to access it.`;
+  return `Claude Code ${versionLabel} is too old for ${unavailable.model.name}. Upgrade to v${unavailable.compatibility.minVersion} or newer to access it.`;
 }
 
 export function resolveClaudeCatalogEffort(

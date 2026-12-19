@@ -336,7 +336,7 @@ describe("schemas round-trip", () => {
     roundTrip(Session, { ...session, mode: "grill" });
     roundTrip(EngineDescriptor, {
       id: "claude-agent",
-      label: "Claude Agent",
+      label: "Claude Code",
       capabilities: {
         structured: true,
         fork: true,

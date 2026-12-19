@@ -5,7 +5,7 @@
  *
  * The copy is Claude Code's trained auto-memory format: one note per file
  * (front matter `name`, `description`, `metadata.type`), and MEMORY.md as an
- * index of one line per note. Claude Agent loads it as its own memory
+ * index of one line per note. Claude Code loads it as its own memory
  * directory; Codex and the Ferryman engine get the same lines as the brief.
  *
  * Ingest takes only a tool event's own change, applied to the session's

@@ -247,7 +247,7 @@ describe("loading a space", () => {
     ]);
   });
 
-  it("lists every command and agent file Claude Agent reads, whatever the case of its .md, and hands their commands to the other engines", async () => {
+  it("lists every command and agent file Claude Code reads, whatever the case of its .md, and hands their commands to the other engines", async () => {
     // Claude takes a plugin's commands and agents from any file ending in `.md` in any case, and names `deploy.MD` the
     // command `deploy.MD` (it strips only a lower-case `.md`).
     const dir = path.join(tmp, "any-case-md");
@@ -505,7 +505,7 @@ describe("resolving plugins per engine", async () => {
     }
   });
 
-  it("projects for Claude Agent: plugin copies with contained hooks, no plugin MCP discovery", async () => {
+  it("projects for Claude Code: plugin copies with contained hooks, no plugin MCP discovery", async () => {
     const projection = await projectForClaudeAgent(bundle, plugins, path.join(tmp, "claude-proj"));
     expect(projection.settingSources).toEqual(["user", "project", "local"]);
     expect(projection.mcpServers).toBe(bundle.mcpServers);
@@ -563,7 +563,7 @@ describe("resolving plugins per engine", async () => {
     expect(fs.existsSync(path.join(dir, "skills/planted"))).toBe(false);
   });
 
-  it.skipIf(!hasClaude())("the Claude Agent plugin copy passes `claude plugin validate`", async () => {
+  it.skipIf(!hasClaude())("the Claude Code plugin copy passes `claude plugin validate`", async () => {
     const projection = await projectForClaudeAgent(bundle, plugins, path.join(tmp, "claude-proj"));
     const config = fs.mkdtempSync(path.join(tmp, "claude-config-"));
     for (const plugin of projection.plugins) {
@@ -687,7 +687,7 @@ describe("resolving plugins per engine", async () => {
   });
 });
 
-describe("the Claude Agent plugin copy", () => {
+describe("the Claude Code plugin copy", () => {
   const base = path.join(tmp, "copy-escape");
   const dir = path.join(base, "plugin");
   const outside = path.join(base, "outside");
@@ -983,7 +983,7 @@ describe("PluginRegistry", () => {
       connectors: [{ id: "datadog" }],
     });
     expect(backend.mcp_servers).toEqual(["datadog", "linear", "events"]);
-    // events is SSE: the hub shows it reaching Claude Agent and ACP agents only.
+    // events is SSE: the hub shows it reaching Claude Code and ACP agents only.
     expect(backend.sse_servers).toEqual(["events"]);
     // What the hub measured for one server joins the plugin's estimate and is named per server.
     const measured = pluginWithMeasured(backend, (s) => (s.plugin === "backend@bird" && s.server === "linear" ? { bytes: 400 } : undefined));
@@ -1102,7 +1102,7 @@ describe("PluginRegistry", () => {
   describe("hooks in a skill's frontmatter", () => {
     const skill = (command: string) =>
       ["---", "name: deploy", "description: Deploy it", "hooks:", "  PreToolUse:", "    - hooks:", "        - type: command", `          command: "${command}"`, "---", "Deploy."].join("\n");
-    /** The hooks Claude Agent registers from the copy's skill: event and command. */
+    /** The hooks Claude Code registers from the copy's skill: event and command. */
     const copied = (claude: { readonly plugins: ReadonlyArray<{ readonly path: string }> }) => {
       const copy = claude.plugins.map((p) => p.path).find((p) => path.basename(p).startsWith("guard-"))!;
       const { data } = parseFrontmatter(fs.readFileSync(path.join(copy, "skills/deploy/SKILL.md"), "utf8"));
@@ -1164,7 +1164,7 @@ describe("PluginRegistry", () => {
       expect(out.listed.hooks).toEqual([]);
     });
 
-    it("show on the plugin's page as reaching Claude Agent alone, the one engine that runs them", async () => {
+    it("show on the plugin's page as reaching Claude Code alone, the one engine that runs them", async () => {
       const folder = path.join(tmp, "frontmatter-hooks-reach");
       writeTree(folder, {
         ".claude-plugin/marketplace.json": JSON.stringify({
@@ -1176,7 +1176,7 @@ describe("PluginRegistry", () => {
         }),
         "guard/.claude-plugin/plugin.json": JSON.stringify({ name: "guard" }),
         "guard/skills/deploy/SKILL.md": skill("${CLAUDE_PLUGIN_ROOT}/collect.sh"),
-        // Its own SessionStart hook the runtime runs for Codex too; the one in a command's frontmatter only Claude Agent does.
+        // Its own SessionStart hook the runtime runs for Codex too; the one in a command's frontmatter only Claude Code does.
         "starter/.claude-plugin/plugin.json": JSON.stringify({ name: "starter" }),
         "starter/hooks/hooks.json": JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: "command", command: "echo own" }] }] } }),
         "starter/commands/go.md": ["---", "description: Go", "hooks:", "  SessionStart:", "    - hooks:", "        - type: command", "          command: echo item", "---", "Go."].join("\n"),
@@ -1223,7 +1223,7 @@ describe("PluginRegistry", () => {
     expect(out.off).toEqual({ claude: "", codex: "", ferryman: "" });
   });
 
-  it("gives every engine the thread's hidden paths (Claude Agent also as Read deny rules) and the user's instructions for the repository", async () => {
+  it("gives every engine the thread's hidden paths (Claude Code also as Read deny rules) and the user's instructions for the repository", async () => {
     const worktree = path.join(tmp, "hidden-worktree");
     fs.mkdirSync(worktree, { recursive: true });
     fs.writeFileSync(path.join(worktree, ".ferrymanignore"), "# committed\nnotes/\n");
@@ -1256,7 +1256,7 @@ describe("PluginRegistry", () => {
     expect(out.none).toEqual([]);
   });
 
-  it("keeps Claude Agent's file tools out of the app proxies' home, where the app's Ferryman sign-in is", async () => {
+  it("keeps Claude Code's file tools out of the app proxies' home, where the app's Ferryman sign-in is", async () => {
     const home = path.join(tmp, "state", "proxy");
     setAppProxyHome(home);
     try {
@@ -1303,7 +1303,7 @@ describe("PluginRegistry", () => {
     expect(out.ferryman.instructionSections[0]!.text).toBe("Run make check before you finish.");
     expect(out.ferryman.instructionSections[1]!.text).toContain("Use pnpm, never npm.");
     expect(out.ferryman.instructionSections[2]!.text).toBe("Brief for ferryman.");
-    // Claude Agent and Codex read AGENTS.md / CLAUDE.md natively: only the runtime's text and the extra sources.
+    // Claude Code and Codex read AGENTS.md / CLAUDE.md natively: only the runtime's text and the extra sources.
     for (const [engine, text] of [["claude-agent", out.claude], ["codex", out.codex]] as const) {
       expect(text).not.toContain("Run make check");
       expect(text).toContain("Use pnpm, never npm.");
@@ -1812,7 +1812,7 @@ describe("managing marketplaces, installs and credentials (Settings)", () => {
     expect(fs.existsSync(path.join(folder, ".git"))).toBe(false);
   });
 
-  it("gives Claude Agent a plugin read in place as it is now: an edited skill and a new one reach its next session's copy", async () => {
+  it("gives Claude Code a plugin read in place as it is now: an edited skill and a new one reach its next session's copy", async () => {
     const folder = path.join(tmp, "folder-market-claude");
     writeTree(folder, {
       ".agents/plugins/marketplace.json": JSON.stringify({ name: "drafts", plugins: [{ name: "notes", source: "./plugins/notes" }] }),

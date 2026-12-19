@@ -84,7 +84,7 @@ export function compileIgnore(lines: ReadonlyArray<string>): IgnoreMatcher {
 }
 
 /**
- * Claude Agent permission deny rules for the same lines (Claude's Read rules
+ * Claude Code permission deny rules for the same lines (Claude's Read rules
  * follow the gitignore spec, relative to the session's directory, and cover
  * Grep and Glob). Negated lines cannot be expressed as a deny and are left out.
  */

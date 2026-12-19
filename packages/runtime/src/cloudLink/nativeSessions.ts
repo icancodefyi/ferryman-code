@@ -1,4 +1,4 @@
-// Moves for Claude Agent and Codex chats (Ferryman Cloud the spec, amended 2026-10-21): the chat travels with the
+// Moves for Claude Code and Codex chats (Ferryman Cloud the spec, amended 2026-10-21): the chat travels with the
 // file its CLI keeps the conversation in, so the computer it lands on resumes that conversation natively.
 //
 // Only named files are read, at paths derived here from the engine's config dir, the chat's working directory and
@@ -373,7 +373,7 @@ export async function writeNativeCopy(
   let base: string;
   if (copy.kind === "claude") {
     const key = claudeProjectKey(cwd);
-    if (key === undefined) throw new Error("this checkout's path is too long for Claude Agent to keep its session under");
+    if (key === undefined) throw new Error("this checkout's path is too long for Claude Code to keep its session under");
     base = path.join(target.home, "projects", key);
   } else base = path.join(target.home, "sessions");
   let main: string | undefined;

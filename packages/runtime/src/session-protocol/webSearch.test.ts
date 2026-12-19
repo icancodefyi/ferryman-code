@@ -1,4 +1,4 @@
-// A Claude Agent chat that searches the web, replayed from the recorded `web_search` fixture through the
+// A Claude Code chat that searches the web, replayed from the recorded `web_search` fixture through the
 // real runtime: the search reaches the client as one web_search row titled by its query, and its sources
 // as `{ title, url }` (docs/ "In the transcript").
 import * as fs from "node:fs";

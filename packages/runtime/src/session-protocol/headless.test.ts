@@ -44,7 +44,7 @@ test("a deny's note reaches the turn that asked: with the refusal where the engi
     return { feedback: response.kind === "approval" ? response.feedback : undefined, steered: steeredNote(ask, answer, response) };
   };
   const deny = { ask_id: "a", decision: "deny" as const, message: " Not the build folder. " };
-  // Claude Agent: the tool call that asked reads it as why it was refused.
+  // Claude Code: the tool call that asked reads it as why it was refused.
   expect(reach(takesNote, deny)).toEqual({ feedback: "Not the build folder.", steered: undefined });
   // An engine that takes no note with its deny (Codex, the Ferryman engine): steered into its running turn.
   expect(reach(takesNone, deny)).toEqual({ feedback: undefined, steered: "Not the build folder." });

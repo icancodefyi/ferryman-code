@@ -5,7 +5,7 @@ import type { EngineDescriptor, EngineProvider } from "@ferryman/session-protoco
 import { cliMissing, engineReady, isHarness, type ScanFound } from "../../state/engines.ts";
 
 export type Way =
-  /** Claude Agent, Codex or a scanned harness: its own panel (EngineAccounts) opens in place. */
+  /** Claude Code, Codex or a scanned harness: its own panel (EngineAccounts) opens in place. */
   | {
       readonly kind: "agent";
       readonly key: string;

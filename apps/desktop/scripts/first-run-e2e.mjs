@@ -241,9 +241,9 @@ const steps = async () => {
   await until("Your setup to finish looking", () => page.getByRole("heading", { name: /Here's what you already have|Nothing to run on yet/ }).isVisible(), 90_000);
   const setupTitle = await page.getByRole("heading", { name: /Here's what you already have|Nothing to run on yet/ }).textContent();
   const setupText = await page.evaluate(() => document.body.innerText);
-  step("your setup", { title: setupTitle, claude_found: /Runs Claude Agent/.test(setupText) });
+  step("your setup", { title: setupTitle, claude_found: /Runs Claude Code/.test(setupText) });
   await shot("5-your-setup");
-  if (!/Runs Claude Agent/.test(setupText)) fail("Your setup did not find Claude Code on this computer");
+  if (!/Runs Claude Code/.test(setupText)) fail("Your setup did not find Claude Code on this computer");
   if (withoutGit) {
     // Your setup says git is missing and offers Apple's installer; the project step says it again, and adding a folder
     // fails with that reason, not "is not a git repository".

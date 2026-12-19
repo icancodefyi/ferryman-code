@@ -1,4 +1,4 @@
-// What a client is sent for two Claude Agent turns from a Windows install's report, through the real
+// What a client is sent for two Claude Code turns from a Windows install's report, through the real
 // runtime, Claude adapter and Agent SDK, with the stand-in CLI (scripts/smoke-claude.mjs) streaming text as the real one
 // does: a turn that answers, runs three tool calls, then signs off sends both replies whole, in their place around the
 // calls; and a reply a steer cuts off mid-stream is withdrawn (finished empty) rather than kept as a half line.

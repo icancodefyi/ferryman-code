@@ -16,7 +16,7 @@ const old = { id: "haiku-3", label: "Haiku 3", efforts: [], legacy: true };
 const claude = (models = [auto, opus, sonnet], default_model: string | undefined = "ferryman-auto") =>
   ({
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     models,
     ...(default_model ? { default_model } : {}),
     capabilities: {},

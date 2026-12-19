@@ -18,14 +18,14 @@ import { applyProviderCompatibility } from "../provider/providerCompatibility.ts
 import * as ServerSettings from "../serverSettings.ts";
 import { makeConfig, makeRepo, MODEL, startRuntime, tempRoot } from "./testHarness.ts";
 
-// What the managed provider publishes for Claude Agent before its first probe.
+// What the managed provider publishes for Claude Code before its first probe.
 const pending: ServerProvider = {
   ...Effect.runSync(makePendingClaudeProvider(Schema.decodeSync(ClaudeSettings)({}))),
   instanceId: ClaudeAdapterV2.CLAUDE_DEFAULT_INSTANCE_ID,
   driver: ClaudeAdapterV2.CLAUDE_PROVIDER,
 };
 
-test("the Claude Agent and Codex placeholders are marked pending; a disabled engine's is not", () => {
+test("the Claude Code and Codex placeholders are marked pending; a disabled engine's is not", () => {
   expect(pending.probePending).toBe(true);
   expect(Effect.runSync(makePendingCodexProvider(Schema.decodeSync(CodexSettings)({}))).probePending).toBe(true);
   expect(Effect.runSync(makePendingClaudeProvider(Schema.decodeSync(ClaudeSettings)({ enabled: false }))).probePending).toBeUndefined();
@@ -112,7 +112,7 @@ test("a Codex too old for this release reads Ready with the update it needs; a s
   }
 });
 
-test("a Claude Agent login carries a tag the person can change, like every other account", async () => {
+test("a Claude Code login carries a tag the person can change, like every other account", async () => {
   const { probePending: _pending, ...probed } = pending;
   const current: ServerProvider = { ...probed, installed: true, status: "ready", auth: { status: "authenticated", email: "julius@caveman.so" } };
   const registry = Layer.succeed(ProviderRegistry.ProviderRegistry, {

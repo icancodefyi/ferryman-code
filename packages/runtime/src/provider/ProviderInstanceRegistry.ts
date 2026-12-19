@@ -1,7 +1,7 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ProviderInstanceRegistry.ts @ ab3a3cd1.
 // Ports T3 Code 97e35bcf23 (#27115): an environment variable may name a secret provider reference,
-// read when the instance is built. Ferryman: a Claude Agent instance never reads one (CLAUDE.md:
-// Ferryman Code never reads, stores or forwards Claude Agent's credentials).
+// read when the instance is built. Ferryman: a Claude Code instance never reads one (CLAUDE.md:
+// Ferryman Code never reads, stores or forwards Claude Code's credentials).
 /**
  * ProviderInstanceRegistry — the single Effect service in the new model.
  *
@@ -172,7 +172,7 @@ interface RegistryState {
 const entryEqual = (a: ProviderInstanceConfig, b: ProviderInstanceConfig): boolean =>
   Equal.equals(a, b);
 
-/** Claude Agent runs on the person's own `claude` login: its credentials are never read from anywhere. */
+/** Claude Code runs on the person's own `claude` login: its credentials are never read from anywhere. */
 const CLAUDE_AGENT_DRIVER = "claudeAgent";
 
 const secretReferencesIn = (environment: ProviderInstanceEnvironment): Array<SecretReference> =>

@@ -163,7 +163,7 @@ test("a failed turn says the engine's class and code, and a usage limit marks it
   add(0, "turn.started", { engine: "claude-agent", model: "claude-opus-5-5", effort: "max" }, { turn: "t1" });
   add(100, "error", { reason: "engine_unavailable", retry: { attempt: 1 }, failure: { class: "usage_limit", code: "api_error_429" } }, { turn: "t1" });
   add(200, "error", { reason: "engine_unavailable", retry: { attempt: 2 }, failure: { class: "usage_limit", code: "api_error_429" } }, { turn: "t1" });
-  add(9_000, "turn.done", { status: "failed", error: "Claude Agent gave up after repeated API errors.", failure: { class: "provider_error", code: "api_error" } }, { turn: "t1" });
+  add(9_000, "turn.done", { status: "failed", error: "Claude Code gave up after repeated API errors.", failure: { class: "provider_error", code: "api_error" } }, { turn: "t1" });
   const state = emptyFoldState();
   run(state, events);
   const [fact] = settleQuiet(state, T0 + 9_000 + SETTLE_MS);

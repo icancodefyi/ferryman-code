@@ -48,7 +48,7 @@ const searches = (id: Provider) => id !== "firecrawl";
 
 /**
  * Settings > Models & keys > Web search: the Ferryman engine's web_search, and the Firecrawl key its web_fetch reads
- * hard pages with. Search runs on Ferryman credits, at cost, unless the person adds a key of their own; Claude Agent
+ * hard pages with. Search runs on Ferryman credits, at cost, unless the person adds a key of their own; Claude Code
  * and Codex search with their own tools.
  */
 export function WebSearchKeys() {
@@ -80,10 +80,10 @@ export function WebSearchKeys() {
 }
 
 const DESCRIPTION =
-  "How the Ferryman engine searches and reads the web. Search runs on Ferryman credits, at cost, unless you add a key of your own; your key is used first. A key is checked once, then stored encrypted on this computer. Claude Agent and Codex use their own web search.";
+  "How the Ferryman engine searches and reads the web. Search runs on Ferryman credits, at cost, unless you add a key of your own; your key is used first. A key is checked once, then stored encrypted on this computer. Claude Code and Codex use their own web search.";
 /** On a company's own Cloud that sells no credits. */
 const OWN_KEYS_DESCRIPTION =
-  "How the Ferryman engine searches and reads the web, on a key of your own. A key is checked once, then stored encrypted on this computer. Claude Agent and Codex use their own web search.";
+  "How the Ferryman engine searches and reads the web, on a key of your own. A key is checked once, then stored encrypted on this computer. Claude Code and Codex use their own web search.";
 /**
  * In a window on a Cloud computer that keeps nothing of its person's (state/engines.ts credentialsOutside): the
  * runtime there takes no key (web.keys.set is refused), so the card offers no field for one. A key an earlier

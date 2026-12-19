@@ -117,7 +117,7 @@ describe("import handlers on a real registry", () => {
     expect(JSON.stringify(result)).not.toContain(CANARY);
   });
 
-  it("previews a folder's hooks from skill, command and agent frontmatter too, which Claude Agent runs", async () => {
+  it("previews a folder's hooks from skill, command and agent frontmatter too, which Claude Code runs", async () => {
     const hooked = (event: string, command: string) =>
       ["---", "name: x", "description: x", "hooks:", `  ${event}:`, "    - hooks:", "        - type: command", `          command: ${command}`, "---", "x"].join("\n");
     const folder = path.join(tmp, "frontmatter-hooks");

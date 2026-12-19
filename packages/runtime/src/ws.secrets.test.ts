@@ -92,7 +92,7 @@ const commandOutput = Layer.unwrap(
   }),
 );
 
-/** A thread with one running command row, as Codex's or Claude Agent's adapter projects it. */
+/** A thread with one running command row, as Codex's or Claude Code's adapter projects it. */
 const seedRunningCommand = (itemId: TurnItemId) =>
   Effect.gen(function* () {
     const ids = yield* IdAllocator.IdAllocatorV2;
@@ -272,8 +272,8 @@ const commandItem = (
 });
 
 /**
- * A Claude Agent thread whose agent printed the .env twice: once in a command that exited 0, once in a Bash call that
- * failed (Claude Agent reports no exit code, so the row keeps its error text on the wire).
+ * A Claude Code thread whose agent printed the .env twice: once in a command that exited 0, once in a Bash call that
+ * failed (Claude Code reports no exit code, so the row keeps its error text on the wire).
  */
 const seedLeakyThread = Effect.gen(function* () {
   const projections = yield* ProjectionStore.ProjectionStoreV2;

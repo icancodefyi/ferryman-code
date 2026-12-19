@@ -1,6 +1,6 @@
 // The `client` MCP server (platform CONTRACT §3.5): the custom tools a thread's agent file declares, served at
 // /mcp/client to that thread only, on its runtime MCP credential. Every engine attaches it like the runtime's own
-// server, so Claude Agent, Codex and the Ferryman engine see the same tools. A call is a ClientTools ask the
+// server, so Claude Code, Codex and the Ferryman engine see the same tools. A call is a ClientTools ask the
 // session's driver answers (the person here, an `answer` mail on a Cloud computer); the answer is the tool's result.
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -57,7 +57,7 @@ test("the one note names the plan that is used up and when it resets, never an a
       across: { stops: true, lead: true },
     }).body,
   ).toBe(
-    "Your agents on Claude Agent pause and carry on then. The others keep working and report back then.",
+    "Your agents on Claude Code pause and carry on then. The others keep working and report back then.",
   );
   expect(
     usedUpNote(null, now, "UTC", { engine: "claude-agent", across: { stops: false, lead: true } })

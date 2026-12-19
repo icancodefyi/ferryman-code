@@ -19,7 +19,7 @@ const render = (element: ReactElement) =>
 const chat = (engine: string, extra: Partial<Workspace> = {}) =>
   ({ id: "w", session_id: "s", engine, status: "idle", title: "Chat", repo: { path: "/Users/ada/code/handbook" }, computer: { id: "mac", kind: "this_mac", label: "This Mac", status: "online" }, ...extra }) as Workspace;
 
-test("the move card says which login pays where a Claude Agent or Codex chat lands; nothing for the Ferryman engine", () => {
+test("the move card says which login pays where a Claude Code or Codex chat lands; nothing for the Ferryman engine", () => {
   expect(loginLine("claude-agent", "vault_key")).toBe("It runs there on your Anthropic API key, kept by Ferryman.");
   expect(loginLine("codex", "vault_key")).toBe("It runs there on your OpenAI API key, kept by Ferryman.");
   expect(loginLine("claude-agent", "computer_sign_in")).toBe("It runs there on the Claude sign-in made on that computer.");

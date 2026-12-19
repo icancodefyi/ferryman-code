@@ -269,7 +269,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
     const plans = (id: PlanEngine): PickerLock | undefined => {
       const needs = cloudStartNeed(cloudAgents.find((a) => a.id === id), now);
       if (!needs || needs.kind === "unsupported") return undefined;
-      const title = needs.kind === "connect" ? `Connect your ${planOf(id)!.name} to use ${id === "codex" ? "Codex" : "Claude Agent"} in Cloud.` : needs.line;
+      const title = needs.kind === "connect" ? `Connect your ${planOf(id)!.name} to use ${id === "codex" ? "Codex" : "Claude Code"} in Cloud.` : needs.line;
       return { title, action: needs.kind === "admin_off" ? undefined : { label: needs.kind === "reconnect" ? "Reconnect" : connectLabel(id), run: () => navigate("/settings/models") } };
     };
     // A Cloud computer this window is on lists the same agents with their real names, efforts and speeds.
@@ -379,7 +379,7 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
         // Only a model the person picked is named: with none, the Cloud computer starts on its own default.
         const model = startModel(cloudPicker?.picked ?? null);
         const picked = { ...(model ? { model } : {}), ...(webChat.effort ? { effort: webChat.effort } : {}) };
-        // Claude Agent and Codex start from Cloud's queue only once a plan or key of theirs works on every Cloud
+        // Claude Code and Codex start from Cloud's queue only once a plan or key of theirs works on every Cloud
         // computer: until then the start waits in this tab, which keeps the message in the chat's box for the sign-in.
         const connected = webChat.agent === "ferryman" || (need === null && cloudAgent?.auth.everywhere !== undefined);
         const first = dock(text, attachments, model ?? undefined);

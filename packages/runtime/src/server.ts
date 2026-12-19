@@ -600,7 +600,7 @@ const layerRuntimeCoreDependencies = layerRuntimeCoreDependenciesBase.pipe(
       ResetCreditCoordinator.layer,
       ProviderLatestVersions.layer,
       McpProviderSessions.layer,
-      // MCP servers that timed out connecting at a Claude Agent start: left out of later starts, retried in Plugins.
+      // MCP servers that timed out connecting at a Claude Code start: left out of later starts, retried in Plugins.
       StalledMcpServers.layer.pipe(Layer.provide(SessionProtocolStore.layer)),
       // Plugins from the spaces in Settings: PluginRegistry for plugin.list,
       // SessionPlugins for adapters. The broker serves credentials granted to a space in Settings.
@@ -735,7 +735,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerBrowserStream.routeLayer,
     // /mcp/hub/<server>: plugin, personal and connector MCP servers, with the runtime as their client.
     McpHub.layerRoute.pipe(Layer.provide(layerMcpHub)),
-    // A server that stalled at a Claude Agent start, checked through the same hub a little later.
+    // A server that stalled at a Claude Code start, checked through the same hub a little later.
     StalledMcpServersCheck.layer.pipe(Layer.provide(layerMcpHub)),
     // /mcp/client: a thread's custom tools (its agent file's), answered by whoever drives the session.
     ClientToolsEndpoint.layerRoute.pipe(Layer.provide(SessionProtocol.layerClientTools)),

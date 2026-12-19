@@ -122,12 +122,12 @@ export interface ThreadState {
    */
   openTools?: Record<string, string>;
   /**
-   * A digest of the name and input a running tool last went out with. Claude Agent shows a call as the model
+   * A digest of the name and input a running tool last went out with. Claude Code shows a call as the model
    * begins it, before its input is whole; tool.started goes out again for it once the input arrives.
    */
   shapes?: Record<string, string>;
   /**
-   * Approvals whose engine takes a note with a deny (T3's supportsFeedback, Claude Agent's), by request id: the
+   * Approvals whose engine takes a note with a deny (T3's supportsFeedback, Claude Code's), by request id: the
    * runtime request comes just before its turn item, whose ask.user then says so. Dropped once it is answered.
    */
   feedback?: Record<string, true>;
@@ -209,7 +209,7 @@ export interface ProjectionContext {
 
 /**
  * The daemon's `billing`, from the server settings' provider instances: the Ferryman engine pays per token (its turns on a plan say so themselves),
- * Claude Agent's login metadata distinguishes keys from plans; Codex's compact toggle names its plan instance.
+ * Claude Code's login metadata distinguishes keys from plans; Codex's compact toggle names its plan instance.
  */
 export const usageBilling =
   (providerInstances: Readonly<Record<string, { readonly config?: unknown } | undefined>>, providers: ReadonlyArray<Pick<ServerProvider, "instanceId" | "auth">> = []) =>
@@ -1048,7 +1048,7 @@ export function projectEvent(
       const total = turn.turnTokenUsage;
       // A turn still going carries its total so far (Muse updates it after every call): the turn's is the one it ends with.
       const ended = turn.status !== "pending" && turn.status !== "running";
-      // `unavailable`, or a count left out: the engine never said what the turn spent (a Claude Agent turn stopped
+      // `unavailable`, or a count left out: the engine never said what the turn spent (a Claude Code turn stopped
       // mid-way); its counts are absent, not zero, so it is no measurement to record. Its web searches were measured all
       // the same, and the engine counts its next turn's from after them: they wait for the next record (searchesOwed).
       const inputTokens = total?.usageStatus === "unavailable" ? undefined : total?.inputTokens;

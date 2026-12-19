@@ -117,7 +117,7 @@ export type ClaudeDriverEnv =
 export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.Path> = {
   driverKind: DRIVER_KIND,
   metadata: {
-    displayName: "Claude Agent",
+    displayName: "Claude Code",
     supportsMultipleInstances: true,
   },
   configSchema: ClaudeSettings,
@@ -195,7 +195,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
             new ProviderDriverError({
               driver: DRIVER_KIND,
               instanceId,
-              detail: "Failed to build Claude Agent orchestration adapter.",
+              detail: "Failed to build Claude Code orchestration adapter.",
               cause,
             }),
         ),

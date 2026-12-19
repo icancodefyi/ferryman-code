@@ -204,7 +204,7 @@ async function webNewChat({
           workspaces: [],
           raw: new Map(),
           projects: [THEIRS],
-          engines: [agent("claude-agent", "Claude Agent", "signed_out")],
+          engines: [agent("claude-agent", "Claude Code", "signed_out")],
           settings: { default_engine: "claude-agent", engines: {}, model_defaults: {} },
           refresh: async () => undefined,
           markSeen: () => undefined,
@@ -464,10 +464,10 @@ test("a model picked in the picker is the chat's: Cloud's start names it by the 
 
 test("a window on a Cloud computer names no model the person did not pick: the box shows the one the chat starts on", async () => {
   localStorage.setItem("ferryman.new-chat.agent", "claude-agent");
-  // Kept from a window with no computer: the stand-in for Claude Agent's own model, which this computer's list replaces.
+  // Kept from a window with no computer: the stand-in for Claude Code's own model, which this computer's list replaces.
   localStorage.setItem("ferryman.new-chat.model", "default");
   const chat = await webNewChat({ home: true });
-  expect(named(chat.shown.host, "Model: Model One, Claude Agent")).toHaveLength(1);
+  expect(named(chat.shown.host, "Model: Model One, Claude Code")).toHaveLength(1);
   await chat.send();
   // The computer starts on its own default (its project's, its Settings'); a model named here would override it.
   const start = pendingStart(sessionStorage)!;

@@ -1,9 +1,9 @@
 // Orchestrating across models on a Cloud computer whose person's credentials stay outside it (cloud-computers
 // CONTRACT §2 to §4, SPEC §8): a lead on one engine with builders on others. A real runtime as the computer, its git
-// in a tools container, GitHub behind Cloud's git proxy, the stand-in CLI as Claude Agent, Codex and the Ferryman
+// in a tools container, GitHub behind Cloud's git proxy, the stand-in CLI as Claude Code, Codex and the Ferryman
 // engine, and the stand-in Cloud's data plane. What it settles:
 //
-// - Each engine's launch stands on a connection of its own: Claude Agent's requests leave on the Claude plan, Codex's
+// - Each engine's launch stands on a connection of its own: Claude Code's requests leave on the Claude plan, Codex's
 // on the compact plan, the Ferryman engine's on a provider's key, each named to the data plane
 //   (`x-ferryman-connection`). One running out says nothing of the others.
 // - A plan belongs to an engine. One engine's plan running out stops that engine's builders alone, with one note
@@ -71,7 +71,7 @@ const providers = Layer.succeed(ProviderRegistry.ProviderRegistry, {
   ]),
 } as unknown as ProviderRegistry.ProviderRegistry["Service"]);
 
-/** One project computer under the rule, big enough to hold a lead and its builders, with a lead chat on Claude Agent. */
+/** One project computer under the rule, big enough to hold a lead and its builders, with a lead chat on Claude Code. */
 async function projectComputer(
   connections = [CLAUDE_PLAN, CHATGPT_PLAN, ANTHROPIC_KEY, OPENAI_KEY],
   options: {
@@ -278,7 +278,7 @@ test.skipIf(process.platform === "win32")(
       ANTHROPIC_KEY.id,
     ]);
 
-    // The Claude plan runs out: Claude Agent carries on with the next connection that serves it, and what serves Codex
+    // The Claude plan runs out: Claude Code carries on with the next connection that serves it, and what serves Codex
     // and the Ferryman engine's OpenAI models is what it was.
     await tree.cloud.configure({
       usedUpOnUse: { [CLAUDE_PLAN.id]: new Date(Date.now() + 3_600_000).toISOString() },
@@ -311,7 +311,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Claude Agent lead with Codex and Ferryman-engine builders ends in one pull request, whichever engine wrote which branch",
+  "a Claude Code lead with Codex and Ferryman-engine builders ends in one pull request, whichever engine wrote which branch",
   async () => {
     const tree = await projectComputer();
     const work = (name: string) =>
@@ -491,7 +491,7 @@ test.skipIf(process.platform === "win32")(
 );
 
 test.skipIf(process.platform === "win32")(
-  "a Claude Agent lead with a Codex builder on a cell of its own and a Ferryman-engine builder beside it: both computers under the rule, one pull request",
+  "a Claude Code lead with a Codex builder on a cell of its own and a Ferryman-engine builder beside it: both computers under the rule, one pull request",
   async () => {
     const tree = await projectComputer();
     // A cell: another computer of the same project at the same Cloud, under the same rule, with the same connections.
@@ -604,7 +604,7 @@ test.skipIf(process.platform === "win32")(
   async () => {
     const tree = await projectComputer();
     const RESET_S = 14;
-    // A Claude Agent builder at work for a while, a Codex builder thinking, and a Codex builder whose plan refuses it.
+    // A Claude Code builder at work for a while, a Codex builder thinking, and a Codex builder whose plan refuses it.
     const claude = await tree.chatOf(
       (await tree.delegate(
         "k-claude",
@@ -643,7 +643,7 @@ test.skipIf(process.platform === "win32")(
       failure: { class: "usage_limit" },
     });
     expect(done(thinking)[0]!.payload).toMatchObject({ status: "interrupted" });
-    // ---- the Claude Agent builder was never stopped: it finishes its turn, and its result reaches the lead well
+    // ---- the Claude Code builder was never stopped: it finishes its turn, and its result reaches the lead well
     // before Codex's window resets.
     await until(() => done(claude).length >= 1, 60_000);
     expect(done(claude)[0]!.payload).toMatchObject({ status: "completed" });
@@ -766,7 +766,7 @@ test.skipIf(process.platform === "win32")(
 test.skipIf(process.platform === "win32")(
   "a builder whose engine nothing connected can run tells its lead so; nothing waits for it forever",
   async () => {
- // The person connected compact only: Codex runs here, Claude Agent does not.
+ // The person connected compact only: Codex runs here, Claude Code does not.
     const tree = await projectComputer([CHATGPT_PLAN]);
     const started = await tree.delegate(
       "k-claude",
@@ -833,7 +833,7 @@ test.skipIf(process.platform === "win32")(
     expect(leadSeen.find((event) => event.type === "turn.started")?.payload).toMatchObject({
       model: "ferryman-auto",
     });
-    // Builders on Auto, a Claude Agent one and a Codex one: each a chat of its own on Auto.
+    // Builders on Auto, a Claude Code one and a Codex one: each a chat of its own on Auto.
     const started = [
       await tree.delegate(
         "k-auto-claude",

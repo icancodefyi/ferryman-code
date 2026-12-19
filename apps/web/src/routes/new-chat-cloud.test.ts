@@ -34,7 +34,7 @@ const project = {
 const engines = [
   {
     id: "claude-agent",
-    label: "Claude Agent",
+    label: "Claude Code",
     auth: { state: "signed_in", accounts: [] },
     capabilities: { images: true },
     access_modes: ["ask", "auto"],

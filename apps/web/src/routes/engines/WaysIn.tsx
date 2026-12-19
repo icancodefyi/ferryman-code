@@ -1,6 +1,6 @@
 // The ways in: one row per way to get an engine running, each set up in place, with no trip to Settings. Your setup
 // lists them when nothing is found; New chat's "Set up an agent" can list the same ones (docs/).
-// Claude Agent and Codex open their own panel (with an install command where the command is missing), the Ferryman
+// Claude Code and Codex open their own panel (with an install command where the command is missing), the Ferryman
 // engine signs in to compact, GitHub Copilot, SuperGrok and external tools in one click, every harness engine.scan found
 // (Cursor and the rest) opens its connect form, "An API key" opens the Ferryman engine's source picker, and a plan is
 // last, where this person may buy one.

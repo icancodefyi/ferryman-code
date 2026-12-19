@@ -1,5 +1,5 @@
 /**
- * MCP servers that did not connect when Claude Agent started them. Claude Code holds a session's first turn until
+ * MCP servers that did not connect when Claude Code started them. Claude Code holds a session's first turn until
  * each of its servers connects or gives up after 30 s, so one that never answers (a server that needs another app
  * running, a command waiting on input) would cost every chat's start those 30 s. A start that times out on one
  * records it here, and the chat that waited says why. Later starts leave it out, each chat saying so once, until the

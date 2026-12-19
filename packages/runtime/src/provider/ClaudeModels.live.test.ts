@@ -16,7 +16,7 @@ import { checkClaudeProviderStatus, probeClaudeCapabilities } from "./ClaudeProv
 const live = process.env.FERRYMAN_LIVE_CLAUDE === "1";
 const settings = Schema.decodeSync(ClaudeSettings)({});
 
-it.layer(NodeServices.layer)("Claude Agent's live model list", (it) => {
+it.layer(NodeServices.layer)("Claude Code's live model list", (it) => {
   it.effect.skipIf(!live)(
     "lists every model the installed claude lists",
     () =>

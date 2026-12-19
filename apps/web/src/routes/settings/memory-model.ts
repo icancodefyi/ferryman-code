@@ -8,7 +8,7 @@ export const repoLabel = (repo: string | null) => (repo === null ? "This project
 
 /** What each authority means to the person reading the panel. */
 export const AUTHORITY: Record<MemoryNote["authority"], { label: string; hint: string }> = {
-  told: { label: "Told", hint: "Your words: Claude Agent, Codex and the Ferryman engine follow it." },
+  told: { label: "Told", hint: "Your words: Claude Code, Codex and the Ferryman engine follow it." },
   team: { label: "Team", hint: "Reviewed by your team." },
   learned: { label: "Learned", hint: "Kept from past chats by an earlier version of memory. It loads in chats only if you pin it." },
   draft: { label: "Draft", hint: "Saved by an agent on its own. It loads in chats only if you pin it or edit it." },

@@ -338,8 +338,8 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
             operation,
             detail:
               detail.length > 0
-                ? `Claude Agent command failed: ${detail}`
-                : `Claude Agent command failed with code ${exitCode}.`,
+                ? `Claude Code command failed: ${detail}`
+                : `Claude Code command failed with code ${exitCode}.`,
           }),
         );
       }),
@@ -349,7 +349,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
         Option.match({
           onNone: () =>
             Effect.fail(
-              new TextGenerationError({ operation, detail: "Claude Agent request timed out." }),
+              new TextGenerationError({ operation, detail: "Claude Code request timed out." }),
             ),
           onSome: (value) => Effect.succeed(value),
         }),
@@ -362,7 +362,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
           Effect.fail(
             new TextGenerationError({
               operation,
-              detail: "Claude Agent returned unexpected output format.",
+              detail: "Claude Code returned unexpected output format.",
               cause,
             }),
           ),
@@ -388,7 +388,7 @@ export const makeClaudeTextGeneration = Effect.fn("makeClaudeTextGeneration")(fu
           Effect.fail(
             new TextGenerationError({
               operation,
-              detail: "Claude Agent returned invalid structured output.",
+              detail: "Claude Code returned invalid structured output.",
               cause,
             }),
           ),

@@ -156,7 +156,7 @@ describe("on the runtime", () => {
     await until(() => asks().length === 1);
     const ask = asks()[0]!;
     expect(ask.item_id).toMatch(/^computer:/);
-    expect(ask.payload).toMatchObject({ kind: "approval", title: "Allow Claude Agent to use TextEdit?" });
+    expect(ask.payload).toMatchObject({ kind: "approval", title: "Allow Claude Code to use TextEdit?" });
     expect(ask.payload.kind === "approval" && ask.payload.options.map((o) => o.id)).toEqual(["always", "chat", "deny"]);
     await answer(w.session_id, ask.item_id!, "chat");
     const done = await snapshot;
@@ -289,7 +289,7 @@ describe("on the runtime", () => {
       expect(first._tag === "Failure" && first.failure.message).toMatch(/PERM_DENIED/);
       const second = use(thread, { app: "Maps", command: "screenshot" });
       await until(() => asks().length === 2);
-      expect(asks()[1]!.payload).toMatchObject({ title: "Let Claude Agent see app windows on this Mac?" });
+      expect(asks()[1]!.payload).toMatchObject({ title: "Let Claude Code see app windows on this Mac?" });
       await answer(w.session_id, asks()[1]!.item_id!, "open");
       await until(() => asks().length === 3);
       const waiting = asks()[2]!;

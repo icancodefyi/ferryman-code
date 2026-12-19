@@ -152,7 +152,7 @@ describe("provider compatibility", () => {
     assert.strictEqual(status("codex", "0.148.0"), "broken");
     assert.strictEqual(status("claudeAgent", "2.1.281"), "supported");
     // Before 2.1.281 some sessions (Bedrock, telemetry off) read CLAUDE.md only, so a repo with just an
-    // AGENTS.md gave Claude Agent no instructions: it still works, and the app recommends the update.
+    // AGENTS.md gave Claude Code no instructions: it still works, and the app recommends the update.
     assert.strictEqual(status("claudeAgent", "2.1.280"), "graceful");
     assert.strictEqual(status("claudeAgent", "2.1.200"), "graceful");
     assert.strictEqual(status("claudeAgent", "2.1.110"), "unsupported");

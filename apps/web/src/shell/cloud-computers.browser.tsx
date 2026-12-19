@@ -76,7 +76,7 @@ const chat = (
     unread: false,
     ...over,
   }) as WorkspaceView;
-const CLAUDE = ["claude-agent", "Claude Agent"] as const;
+const CLAUDE = ["claude-agent", "Claude Code"] as const;
 const CODEX = ["codex", "Codex"] as const;
 const FERRYMAN = ["ferryman", "Ferryman"] as const;
 const HERE = { kind: "this_mac", label: "This Mac" } as const;
@@ -321,7 +321,7 @@ const CASES: Record<string, Case> = {
     computers: RUNNING,
     settings: { sync_chats: true, move_to_cloud: true },
     lid: [
-      lid("1", "pauses", "Claude Agent needs a login on Cloud"),
+      lid("1", "pauses", "Claude Code needs a login on Cloud"),
       lid("2", "pauses", "Codex chats stay on this Mac when the lid closes"),
       lid("3", "continues"),
       lid("9", "pauses", "Neither your plan nor your credits: neither can pay now"),
@@ -340,7 +340,7 @@ const CASES: Record<string, Case> = {
   "lid-off": {
     computers: RUNNING,
     settings: { sync_chats: true, move_to_cloud: false },
-    lid: [lid("1", "pauses", "Claude Agent needs a login on Cloud")],
+    lid: [lid("1", "pauses", "Claude Code needs a login on Cloud")],
     says: [["Pause them", 1]],
     never: [...NEVER, "Pauses ·", "Connect Claude"],
   },
@@ -387,9 +387,9 @@ const engine = (
     })),
     auth: { state: "signed_in", accounts: [], ...auth },
   }) as unknown as EngineDescriptor;
-// Claude Agent runs on this Mac's own login, which one approval carries to Cloud: what the lid's Connect Claude starts.
+// Claude Code runs on this Mac's own login, which one approval carries to Cloud: what the lid's Connect Claude starts.
 const ENGINES = [
-  engine("claude-agent", "Claude Agent", ["Fable 5.2", "Opus 5.5"], {
+  engine("claude-agent", "Claude Code", ["Fable 5.2", "Opus 5.5"], {
     everywhere: "available",
     accounts: [
       {

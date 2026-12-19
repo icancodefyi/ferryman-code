@@ -13,11 +13,11 @@ const win = (used: number, resetsInMin = 120, kind: Window["kind"] = "session"):
 });
 const engine = (id: string, label: string, windows: Window[], accounts: Array<{ id: string; label: string; usage_limits?: Window[] }> = []) =>
   ({ id, label, usage_limits: windows, auth: { state: "signed_in", accounts: accounts.map((a) => ({ kind: "login", active: true, ...a })) } }) as unknown as EngineDescriptor;
-const row = (w: Window, engineId = "claude-agent", engineLabel = "Claude Agent"): LimitRow => ({ key: `${engineId}:${w.id}`, engineId, engineLabel, account: undefined, window: w });
+const row = (w: Window, engineId = "claude-agent", engineLabel = "Claude Code"): LimitRow => ({ key: `${engineId}:${w.id}`, engineId, engineLabel, account: undefined, window: w });
 
 test("rows: one per window, per login when an engine has several, unused monthly windows left out", () => {
   const rows = limitRows([
-    engine("claude-agent", "Claude Agent", [win(40), { ...win(0, 600, "monthly"), id: "monthly_spend" }]),
+    engine("claude-agent", "Claude Code", [win(40), { ...win(0, 600, "monthly"), id: "monthly_spend" }]),
     engine("codex", "Codex", [], [
       { id: "a", label: "work", usage_limits: [win(10)] },
       { id: "b", label: "personal", usage_limits: [win(70)] },
@@ -68,7 +68,7 @@ test("notices: 80%, running out within 15 minutes and out, each once per reset",
   const out = row(win(100), "codex", "Codex");
   const history: History = { [warn.key]: [0, 5, 10].map((m) => ({ t: T0 + m * MIN, pct: 60 + 2.4 * m })) };
   const now = T0 + 10 * MIN;
-  const first = noticesFor([warn, out], history, new Set(), now, (r) => (r.engineId === "codex" ? "Claude Agent" : "Codex"));
+  const first = noticesFor([warn, out], history, new Set(), now, (r) => (r.engineId === "codex" ? "Claude Code" : "Codex"));
   expect(first.map((n) => n.kind)).toEqual(["soon", "out"]);
   expect(first[0]!.body).toContain("Codex has room");
   const again = noticesFor([warn, out], history, new Set(first.map((n) => n.tag)), now, () => undefined);
@@ -84,7 +84,7 @@ test("roomiest: the ready engine whose tightest window has the most room, never 
 });
 
 test("back again: the agent left for its limit is offered once its window resets and it has room", () => {
-  const left = [{ engineId: "claude-agent", engineLabel: "Claude Agent", resetsAt: new Date(T0 + 30 * MIN).toISOString(), at: T0 }];
+  const left = [{ engineId: "claude-agent", engineLabel: "Claude Code", resetsAt: new Date(T0 + 30 * MIN).toISOString(), at: T0 }];
   const busy = [row(win(100))];
   const fresh = [row(win(3))];
   expect(backAgain(left, busy, "codex", T0 + 10 * MIN)).toBeUndefined();
@@ -95,7 +95,7 @@ test("back again: the agent left for its limit is offered once its window resets
 test("a window past its reset time reads 0% until the agent reports the new one", () => {
   const past = { ...win(100), resets_at: new Date(T0 - 5 * MIN).toISOString() };
   const later = { ...win(100), resets_at: new Date(T0 + 5 * MIN).toISOString() };
-  const engines = [engine("claude-agent", "Claude Agent", [past, later])];
+  const engines = [engine("claude-agent", "Claude Code", [past, later])];
   const rows = limitRows(engines, T0);
   expect(rows.map((r) => r.window.used_percent)).toEqual([0, 100]);
   expect(rows[0]!.window.resets_at).toBeUndefined();

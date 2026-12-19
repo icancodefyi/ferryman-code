@@ -1,6 +1,6 @@
 // Actions smoke (docs/computer-config.md "Actions") against a real `node packages/runtime/src/bin.ts`
 // in a scratch home, with real terminals: a repo with [run], .ferryman/actions.toml and package.json
-// scripts, one chat in it on Claude Agent's stand-in CLI (scripts/smoke-claude.mjs, no login read),
+// scripts, one chat in it on Claude Code's stand-in CLI (scripts/smoke-claude.mjs, no login read),
 // then actions.list, a personal action saved and read back, and commands run in terminals whose
 // term.exit carries the command's own exit code. Nothing leaves the machine.
 //

@@ -309,7 +309,7 @@ export class MacConnections {
 
   /**
    * Whether `engine`'s chats on this Mac run on the person's connections: they connected its plan (a Claude plan for
- * Claude Agent, a compact plan for Codex), it has not ended, and Cloud has its kind switched on. A key alone never
+ * Claude Code, a compact plan for Codex), it has not ended, and Cloud has its kind switched on. A key alone never
    * takes an engine off this Mac's own login: it serves their Cloud computers.
    */
   async runsOn(engine: "claude-agent" | "codex"): Promise<boolean> {

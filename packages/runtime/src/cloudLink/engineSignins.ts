@@ -1,5 +1,5 @@
 // Which engines this runtime runs on a login of its person's own (CONTRACT 2026-10-21 §3, the heartbeat's
-// `engines_signed_in`): Cloud moves a Claude Agent or Codex chat to a computer only when that engine can run there.
+// `engines_signed_in`): Cloud moves a Claude Code or Codex chat to a computer only when that engine can run there.
 // An engine counts when the person keeps its key in Cloud's vault for their computers, when it is signed in on this
 // computer (the CLI's own auth status, never its credential file), or when a sign-in the person made on another of
 // their computers follows them here (engineLogins.ts). Computed by the session protocol (handlers.ts), read by the

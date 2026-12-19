@@ -1,4 +1,4 @@
-// The notes in Settings › Memory: what Claude Agent, Codex and the Ferryman engine remember between chats.
+// The notes in Settings › Memory: what Claude Code, Codex and the Ferryman engine remember between chats.
 // Notes for you (every repository) and for one project; search, edit (an edit is Told), pin, forget with Undo,
 // and where each was learned. The chat shows memory when it acts; this is where to find a note later. Spend
 // never shows here.

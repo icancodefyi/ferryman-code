@@ -13,7 +13,7 @@ export const STAYS_CODE_FORM = /^[a-z][a-z0-9_]{0,39}$/;
 
 /** Every code a runtime sends, and what it stands for. */
 export const STAYS = {
-  /** Its agent's chats stay where they started (not Ferryman, Claude Agent or Codex). */
+  /** Its agent's chats stay where they started (not Ferryman, Claude Code or Codex). */
   agent: "agent",
   /** It works in a folder itself, with no branch of its own to carry. */
   folder: "folder",
@@ -70,7 +70,7 @@ export type ChatPlace =
 
 /** What `placeOf` reads: the chat's own nature, and on a Mac what the lid's plan says with the lid's own two switches on. */
 export interface PlaceFacts {
-  /** Ferryman, Claude Agent or Codex: the agents whose chats move. */
+  /** Ferryman, Claude Code or Codex: the agents whose chats move. */
   readonly agentMoves: boolean;
   /** It runs in its project's folder itself. */
   readonly folder: boolean;
@@ -80,7 +80,7 @@ export interface PlaceFacts {
   readonly topLevel: boolean;
   /**
    * On a Mac: the lid's plan for the chat (lidPlan), read as "could it run in Cloud at all": with the lid's own
-   * settings (move when the lid closes, Claude Agent and Codex chats too) taken as on, since a person's own move
+   * settings (move when the lid closes, Claude Code and Codex chats too) taken as on, since a person's own move
    * goes whatever they are. `code`: the reason's code, where the plan gives one. Absent on a Cloud computer, whose
    * chats go back to a Mac on that Mac's word.
    */

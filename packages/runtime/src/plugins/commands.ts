@@ -1,5 +1,5 @@
 /**
- * A plugin's commands (`commands/*.md`) on every engine. Claude Agent runs
+ * A plugin's commands (`commands/*.md`) on every engine. Claude Code runs
  * them itself from the plugin copy, as `/<plugin>:<command>` (subfolders
  * become `plugin:dir:name`, verified on the CLI). Codex and the Ferryman engine
  * have no plugin commands, so a message that starts with one is sent to them

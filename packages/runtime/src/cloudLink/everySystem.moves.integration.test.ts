@@ -1,5 +1,5 @@
 // Every system after a chat moves, both ways (This Mac to Cloud, and back): real runtime processes for This Mac and
-// the Cloud computer, the stand-in Cloud between them, the stand-in CLI as Claude Agent. What it settles:
+// the Cloud computer, the stand-in Cloud between them, the stand-in CLI as Claude Code. What it settles:
 //
 // - A chat keeps its model where it moves: a chat on a model that is not the agent's default there still runs on it
 //   after the move, and after the move back. Nothing says "this chat runs on … now", which is only said where a chat
@@ -30,7 +30,7 @@ test.skipIf(process.platform === "win32")(
       await world.start();
       const mac = world.mac;
       const box = world.boxA;
-      // A model that is not Claude Agent's default: a chat that fell to the default would start its next turn on another.
+      // A model that is not Claude Code's default: a chat that fell to the default would start its next turn on another.
       const w = await createReady(mac.admin! as Parameters<typeof createReady>[0], {
         request_id: "moves-chat",
         repo: { path: world.macRepo },

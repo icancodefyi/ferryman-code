@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { parse as parseYaml } from "yaml";
 import { skillMarkdown } from "./Create.tsx";
 
-// Engines read a SKILL.md's front matter as YAML (the runtime's parseFrontmatter, Claude Agent), so what the person
+// Engines read a SKILL.md's front matter as YAML (the runtime's parseFrontmatter, Claude Code), so what the person
 // typed in "When to use it" has to come back from a YAML read exactly as typed.
 const frontMatter = (markdown: string): unknown =>
   parseYaml(/^---\n([\s\S]*?)\n---\n/.exec(markdown)![1]!);

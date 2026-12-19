@@ -154,7 +154,7 @@ const verdict = (engine: string, reply: string, sinceUpstream: number) => {
 };
 
 describe.skipIf(!live)("egress scrub, live canary", () => {
-  it("Claude Agent: the canary never reaches Anthropic", async () => {
+  it("Claude Code: the canary never reaches Anthropic", async () => {
     const sinceUpstream = upstreamSaw.length;
     const env = hostEnv();
     const base = {

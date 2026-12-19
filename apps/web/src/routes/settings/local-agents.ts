@@ -79,7 +79,7 @@ export type ScanEntry = Result<"engine.scan">["engines"][number];
 /**
  * What a scan found, in the words the page says: the agents now in use, the ones that need a sign-in (with the agent's own
  * line for it when it gave one), and the agents it looked for and did not find (the ACP ones, which it names itself).
- * `labelOf` names an engine the scan did not (Claude Agent, Codex and the other agents of their own).
+ * `labelOf` names an engine the scan did not (Claude Code, Codex and the other agents of their own).
  */
 export function scanSummary(
   entries: ReadonlyArray<ScanEntry>,

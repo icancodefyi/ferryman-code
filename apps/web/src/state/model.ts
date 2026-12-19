@@ -66,7 +66,7 @@ export interface WorkspaceView {
 
 /**
  * Who runs a chat, as its meta says it: the engine's label, then the outside agent that started it beside it, never in
- * its place ("Claude Agent · Claude Code"), so an agent's name never stands where the engine's does.
+ * its place ("Claude Code · Claude Code"), so an agent's name never stands where the engine's does.
  */
 export function engineLine(w: Pick<WorkspaceView, "startedBy">, engineLabel: string): string {
   return w.startedBy ? `${engineLabel} · ${w.startedBy}` : engineLabel;

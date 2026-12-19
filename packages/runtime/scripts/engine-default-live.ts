@@ -5,7 +5,7 @@
 // (the gateway's routes: OpenAI models on the Responses API) and New chats' model set to `ferryman/openai/<model>`. A recording relay in front of the endpoint
 // keeps every request body (never its authorization header), so the evidence shows what the engine sent: the tools it
 // declared, the then_run and edits[] calls it made, and whether turn 2's first request continues turn 1's last one
-// byte for byte. Claude Agent is scripts/smoke-claude.mjs, so no login is read; the key is read from a file and only
+// byte for byte. Claude Code is scripts/smoke-claude.mjs, so no login is read; the key is read from a file and only
 // ever goes to the endpoint.
 //
 //   node packages/runtime/scripts/engine-default-live.ts --base-url <OpenAI-compatible /v1> --key-file <file>

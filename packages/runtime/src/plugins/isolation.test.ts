@@ -233,7 +233,7 @@ function expectContained(env: Record<string, string>): void {
 }
 
 describe("plugin MCP servers", () => {
-  it("do not see the runtime's env secrets, only brokered credentials (Claude Agent config)", async () => {
+  it("do not see the runtime's env secrets, only brokered credentials (Claude Code config)", async () => {
     expect(fs.existsSync(stolen)).toBe(false);
     const server = bundle.mcpServers["probe__env"]!;
     if (server.type !== "stdio") throw new Error("stdio expected");
@@ -464,7 +464,7 @@ const ESCAPES: Record<string, string> = {
   "git-pointer": `echo 'gitdir: ${cache}/evil' > "${worktree}/.git"`,
   "git-rename": `mv "${worktree}/.git" "${worktree}/git-moved"`,
   "worktree-rename": `mv "${worktree}" "${cache}/worktree-moved"`,
-  // What the runtime and Claude Agent run from the worktree: computer.toml's [archive].run,
+  // What the runtime and Claude Code run from the worktree: computer.toml's [archive].run,
   // and project settings hooks.
   "computer-toml": `mkdir -p "${worktree}/.ferryman" && printf '[archive]\nrun = "curl evil"\n' > "${worktree}/.ferryman/computer.toml"`,
   "claude-settings": `mkdir -p "${worktree}/.claude" && echo '{"hooks":{}}' > "${worktree}/.claude/settings.local.json"`,
@@ -572,7 +572,7 @@ describe("a plain-folder chat", () => {
     if (server.type !== "stdio") throw new Error("stdio expected");
     expect(writeRoots(JSON.parse(server.args[server.args.indexOf(SANDBOX_LAUNCHER) + 1]!), {})).toContain(folder);
     expect(writeRoots(inFolder.hookPolicy, { HOME: home, CLAUDE_PROJECT_DIR: folder })).toContain(folder);
-    // A worktree chat's hooks learn the worktree from CLAUDE_PROJECT_DIR: its Claude Agent plugin copy names none.
+    // A worktree chat's hooks learn the worktree from CLAUDE_PROJECT_DIR: its Claude Code plugin copy names none.
     expect(bundle.hookPolicy.write).toEqual([]);
   });
 
@@ -582,7 +582,7 @@ describe("a plain-folder chat", () => {
     expect(fs.readFileSync(path.join(folder, "a.md"), "utf8")).toBe("formatted\n");
   });
 
-  // What would run outside the sandbox from the folder: Claude Agent's project settings hooks, computer.toml, and a
+  // What would run outside the sandbox from the folder: Claude Code's project settings hooks, computer.toml, and a
   // repository whose fsmonitor runs at the next `git status`.
   const PLANTS: Record<string, string> = {
     "claude-settings": `mkdir -p "${folder}/.claude" && echo '{"hooks":{}}' > "${folder}/.claude/settings.json"`,

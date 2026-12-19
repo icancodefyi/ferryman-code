@@ -50,7 +50,7 @@ const claudeTurn = (cwd: string) => [
   { type: "assistant", uuid: "a1", parentUuid: "t1", cwd, sessionId: ID, message: { id: "m1", role: "assistant", content: [{ type: "redacted_thinking", data: "opaque" }, { type: "text", text: "Deployed." }] } },
 ];
 
-test("a Claude Agent chat's copy: its own session file and subagents only, thinking dropped, children re-pointed, secrets scrubbed", async () => {
+test("a Claude Code chat's copy: its own session file and subagents only, thinking dropped, children re-pointed, secrets scrubbed", async () => {
   const cwd = temp("native-cwd-");
   const { home, main, subagent } = claudeHome(cwd);
   fs.writeFileSync(main, jsonl(claudeTurn(cwd)));

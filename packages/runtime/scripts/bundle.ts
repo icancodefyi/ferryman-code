@@ -6,7 +6,7 @@
 //   bin.mjs (+ chunks)   the runtime, every JS dependency inlined
 //   sandboxLaunch.mjs    the plugin launcher src/plugins/resolve.ts runs beside the bundle
 //   toolsExec.mjs        a Cloud computer's exec channel between its runtime and tools containers
-//   toolsShellEnv.sh     what Claude Agent's shell sources there before each command (the tools PATH)
+//   toolsShellEnv.sh     what Claude Code's shell sources there before each command (the tools PATH)
 //   grill-plugin/        grill mode's skill (src/grill/grill.ts)
 //   automations-plugin/  the automations skill (src/automations/skill.ts)
 //   catalog/             the Ferryman plugin catalog, marketplace `ferryman` (src/plugins/marketplaces.ts catalogDir)
@@ -468,7 +468,7 @@ export async function bundleRuntime(
   fs.copyFileSync(path.join(runtimeDir, "src/plugins/sandboxLaunch.mjs"), path.join(outDir, "sandboxLaunch.mjs"));
   // A Cloud computer's exec channel (src/cloudLink/tools.ts): the runtime's client, the tools container's server.
   fs.copyFileSync(path.join(runtimeDir, "src/cloudLink/toolsExec.mjs"), path.join(outDir, "toolsExec.mjs"));
-  // What Claude Agent's shell sources there before each command (CLAUDE_ENV_FILE): the tools PATH back.
+  // What Claude Code's shell sources there before each command (CLAUDE_ENV_FILE): the tools PATH back.
   fs.copyFileSync(path.join(runtimeDir, "src/cloudLink/toolsShellEnv.sh"), path.join(outDir, "toolsShellEnv.sh"));
   // The memory SQL sandbox (src/memory/MemorySandbox.ts): a child process the runtime can SIGKILL.
   fs.copyFileSync(path.join(runtimeDir, "src/memory/memorySandbox.mjs"), path.join(outDir, "memorySandbox.mjs"));

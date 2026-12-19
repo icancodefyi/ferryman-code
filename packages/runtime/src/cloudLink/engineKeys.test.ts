@@ -1,4 +1,4 @@
-// Who pays for Claude Agent and Codex on a Cloud computer (withEngineKey; agent-continuity.md §7.4): a launch
+// Who pays for Claude Code and Codex on a Cloud computer (withEngineKey; agent-continuity.md §7.4): a launch
 // runs only on the lane the person chose, as Cloud names it, and a lane that can't serve fails the launch. Against a
 // pretend Cloud in memory (its lanes, followed sign-ins and person tag), a counting vault, and temp directories as
 // the computer's Codex home. Mock providers only: no model is called and no real credential exists here.
@@ -317,7 +317,7 @@ describe("the launch entrypoints", () => {
   // The runtime's own followed sign-ins, joined to a pretend Cloud as computerSecrets.ts joins them on a computer.
   const join = (cloud: LaneCloud) => computer(cloud, Date.now, followedLogins);
 
-  it("Claude Agent's launch (scopeClaudeLaunch, sessions and the account probe) fails on a plan lane that can't serve, without the key", async () => {
+  it("Claude Code's launch (scopeClaudeLaunch, sessions and the account probe) fails on a plan lane that can't serve, without the key", async () => {
     const cloud = new LaneCloud();
     cloud.person = "entry-claude";
     cloud.signIn("claude-agent");
@@ -339,7 +339,7 @@ describe("the launch entrypoints", () => {
     noVaultKey(c);
   });
 
-  it("Claude Agent's account probe: a plan lane that can't serve reads as signed out with the fix, and no claude session starts on the key", { timeout: 60_000 }, async () => {
+  it("Claude Code's account probe: a plan lane that can't serve reads as signed out with the fix, and no claude session starts on the key", { timeout: 60_000 }, async () => {
     const cloud = new LaneCloud();
     cloud.person = "entry-probe";
     cloud.bound = { "claude-agent": "followed_login" };

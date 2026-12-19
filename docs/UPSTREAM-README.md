@@ -14,7 +14,7 @@ The download runs on Apple silicon and Intel, on macOS 13.5 or later. Pick Stabl
 2. In Settings → Models & keys, connect an agent or add a provider key. Supported engines can reuse an existing CLI sign-in.
 3. Start a chat in a worktree. Start another chat in a different worktree to try a second approach without touching the first chat's working files.
 
-Pick an engine per chat: Claude Agent, Codex, Cursor, OpenCode, Pi, Grok, Muse Code, Antigravity, an ACP agent, or [Caveman Harness](https://github.com/caveman-ai/agent-sdk). The app puts tool calls and changes in the transcript. For a split view, drag a second chat onto one side of the open pane.
+Pick an engine per chat: Claude Code, Codex, Cursor, OpenCode, Pi, Grok, Muse Code, Antigravity, an ACP agent, or [Caveman Harness](https://github.com/caveman-ai/agent-sdk). The app puts tool calls and changes in the transcript. For a split view, drag a second chat onto one side of the open pane.
 
 Approval options depend on the engine. Where supported, you can require approval before tools run, let the agent apply edits while holding other actions for review, or give it full access. Git checkpoints let you rewind repo changes; they can't take back a tool call that already changed something outside the repo.
 

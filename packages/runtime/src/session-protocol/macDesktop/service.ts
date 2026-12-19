@@ -86,7 +86,7 @@ const GRANT_WAIT_MS = 180_000;
 /** Frames: JPEG at most this wide. An agent's screenshot: PNG at most this on its long side. */
 const FRAME_WIDTH = 1600;
 const SHOT_EDGE = 1366;
-const ENGINE_LABELS: Readonly<Record<string, string>> = { "claude-agent": "Claude Agent", codex: "Codex", ferryman: "Ferryman" };
+const ENGINE_LABELS: Readonly<Record<string, string>> = { "claude-agent": "Claude Code", codex: "Codex", ferryman: "Ferryman" };
 
 type Permission = ComputerAccess["accessibility"];
 interface Permissions {

@@ -120,7 +120,7 @@ const WorkflowStopTool = Tool.make("workflow_stop", {
 
 const BackgroundWaitTool = Tool.make("background_wait", {
   description:
-    "Mark background work you will act on when it ends: the thread is not settled while it runs, and a restart wakes you. Pass its task ID after starting it. Not for work left running (dev server, watcher). `waiting=false` clears. Does not stop the task. Claude Agent only.",
+    "Mark background work you will act on when it ends: the thread is not settled while it runs, and a restart wakes you. Pass its task ID after starting it. Not for work left running (dev server, watcher). `waiting=false` clears. Does not stop the task. Claude Code only.",
   parameters: Schema.Struct({
     taskIds: Schema.Array(TrimmedNonEmptyString).check(
       Schema.isMinLength(1),
@@ -187,7 +187,7 @@ const RequestSecretTool = Tool.make("request_secret", {
 })
   .annotate(Tool.Title, "Request a secret from the user")
   .annotate(Tool.Destructive, false)
-  // Claude Agent defers MCP tools behind ToolSearch; agents that never load this one ask in chat.
+  // Claude Code defers MCP tools behind ToolSearch; agents that never load this one ask in chat.
   .annotate(Tool.Meta, { "anthropic/alwaysLoad": true });
 
 export const CreateThreadsTool = Tool.make("create_threads", {

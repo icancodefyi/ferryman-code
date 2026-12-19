@@ -466,7 +466,7 @@ onComputer("an approval's note reaches the agent only with a deny, in the turn t
   st.post({ verb: "task", authority: "api", to_workspace_id: workspaceId, body: "ask: wipe" });
   await until(() => asks().length === 2, 60_000);
   await answer("deny", "Not the build folder.", "done?");
-  // Claude Agent takes a note with its deny: the tool call that asked reads it, and the turn goes on with it. The
+  // Claude Code takes a note with its deny: the tool call that asked reads it, and the turn goes on with it. The
   // transcript shows the note as the caller's words, in that turn.
   expect(events("sesn_note").some((e) => e.type === "agent.message" && String(e.data.text).includes("denied (Not the build folder.) wipe"))).toBe(true);
   expect(said()).toEqual(["cat: README.md", "ask: deploy", "next?", "ask: wipe", "Not the build folder.", "done?"]);
@@ -539,7 +539,7 @@ onComputer("a deny whose note holds a secret still refuses the call, without the
   st.post({ verb: "task", authority: "api", to_workspace_id: workspaceId, body: "ask: wipe" });
   await until(() => asks().length === 1, 60_000);
 
-  // Claude Agent takes a note with its deny: this one would carry a token to it.
+  // Claude Code takes a note with its deny: this one would carry a token to it.
   const mail = st.post({ verb: "answer", authority: "api", to_workspace_id: workspaceId, payload: { ask_id: asks()[0]!.data.ask_id, decision: "deny", message: `Not with ${TYPED_TOKEN}.` } });
   await until(() => st.mail.find((m) => m.id === mail)?.delivered === true, 30_000);
   await until(() => events("sesn_held").some((e) => e.type === "session.error"), 30_000);

@@ -11,7 +11,7 @@ Scope for launch: macOS only, and the features in docs/launch-scope.md. Everythi
 ## Phase 1: Switching feels instant
 
 - [x] 1. Time both kinds of switch on real chats: within a provider (Sonnet to Haiku) and across providers (Claude to OpenCode). Record the delay before the first word and the tokens the handoff used.
-- [x] 2. Never interrupt a chat. On a limit, show what is left on each agent and ask. No automatic switching; typing is never blocked. Done and seen in the real app on 6 December 2026: the user hit OpenCode's free limit and the error offered "Send your message again on" Claude Agent (60% used) and Antigravity, and continuing on Gemini worked.
+- [x] 2. Never interrupt a chat. On a limit, show what is left on each agent and ask. No automatic switching; typing is never blocked. Done and seen in the real app on 6 December 2026: the user hit OpenCode's free limit and the error offered "Send your message again on" Claude Code (60% used) and Antigravity, and continuing on Gemini worked.
 - [x] 3. Start the target session in the background when a model from another provider is picked. Decided against, 6 December 2026: the measured gain is at most about 1 s (a cold Claude start took 1.9 s to the first word against 1.0 s warm), and the existing prewarm only covers the chat's own agent; warming another provider means creating its native thread and handoff before anything is sent. Revisit only if the p95 switch times in the benchmark are bad.
 - [x] 4. Check on screen: done through the user's own limit test and the Chromium screenshots.
 

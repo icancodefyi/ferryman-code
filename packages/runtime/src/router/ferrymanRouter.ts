@@ -43,14 +43,14 @@ export const ROUTER_MODEL_ENTRY: EngineDescriptor["models"][number] = {
 
 export const ROUTER_UNAVAILABLE = "Auto needs Ferryman credits or a paid Ferryman plan, and Ferryman Code's proxy running. Pick another model.";
 /**
- * Why Auto can't run Claude Agent or Codex on a Cloud computer whose Cloud does not route it there (an older Cloud, or
+ * Why Auto can't run Claude Code or Codex on a Cloud computer whose Cloud does not route it there (an older Cloud, or
  * its switch off: `routes_auto` names neither): their Auto is the app's proxy asking Ferryman with the person's
  * sign-in, which a Cloud computer never keeps, and under the credential rule their requests leave through Cloud's data
  * plane. Where Cloud names the agent, its data plane routes Auto. The Ferryman engine's Auto does run there
  * either way (routerKey.ts).
  */
 export const routerUnavailableOnComputer = (engine: string) =>
-  `Auto doesn't run ${engine === "codex" ? "Codex" : "Claude Agent"} in Cloud yet. Pick a model, or use Ferryman's Auto.`;
+  `Auto doesn't run ${engine === "codex" ? "Codex" : "Claude Code"} in Cloud yet. Pick a model, or use Ferryman's Auto.`;
 /** What a chat that moved here on Auto says once, where Auto does not run for its agent: the model it runs on now. */
 export const autoLeftNote = (model: string) => `This chat runs on ${model} now. Auto isn't available here.`;
 export const ROUTER_UNAVAILABLE_HERE =
@@ -132,7 +132,7 @@ export function claudeRoutable(env: Readonly<Record<string, string | undefined>>
 /**
  * Whether Auto can route `engine`: writeProxyCloud enables routing only
  * with this app's paid routing credential. Never the person's own ferryman sign-in. For
- * Claude Agent, Claude Code itself must be routable too (claudeRoutable, with
+ * Claude Code, Claude Code itself must be routable too (claudeRoutable, with
  * the user's settings file).
  */
 export function routingConfigured(engine: string, env: NodeJS.ProcessEnv = process.env): boolean {
@@ -190,7 +190,7 @@ export function claudeRouterEnv(session: string, env: Readonly<Record<string, st
 
 /**
  * Settings env that runs Claude Code on Auto where Cloud's data plane routes it (a Cloud computer whose Cloud names
- * Claude Agent in `routes_auto`, the spec): Auto as Claude Code's custom model, so it keeps effort and thinking and
+ * Claude Code in `routes_auto`, the spec): Auto as Claude Code's custom model, so it keeps effort and thinking and
  * sends `ferryman-auto`, and nothing else. Its requests already leave through the egress scrub to the data plane, which
  * picks the model and sends them on to api.anthropic.com, so the first-party claim that keeps the 1M window is true.
  */

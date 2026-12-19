@@ -1,6 +1,6 @@
 /**
  * EgressScrub - the loopback proxy every engine's model traffic goes through,
- * so a project secret never reaches a model provider. Claude Agent and Codex
+ * so a project secret never reaches a model provider. Claude Code and Codex
  * run their tool loop in their own process: `cat .env` output goes straight
  * into their next model request, past every scrub the runtime does on events.
  * This is the one place that sees those requests.
@@ -188,7 +188,7 @@ export async function encodeForUpstream(
   return { body: await gzip(body), encoding: "gzip" };
 }
 
-/** Anthropic's API, or the app's proxy route for Claude Agent, which forwards to it. */
+/** Anthropic's API, or the app's proxy route for Claude Code, which forwards to it. */
 const toAnthropic = (target: URL) => {
   const proxy = appProxyUrl();
   return target.origin === ANTHROPIC_API || (proxy !== undefined && target.href.startsWith(`${proxy}/w/${APP_CLAUDE_AGENT}/`));
@@ -422,8 +422,8 @@ export function startEgressProxy(input: {
       if (value !== undefined && !REQUEST_DROP.has(name) && (toAppProxy || !name.startsWith("x-cave-"))) headers[name] = value;
     }
     if (sent.encoding !== undefined) headers["content-encoding"] = sent.encoding;
-    // Claude Agent on a Cloud computer holds a stand-in for the person's vault key (cloudLink/engineKeys.ts): the
-    // key goes in here, and only on its way to Anthropic, directly or through the app's proxy for Claude Agent.
+    // Claude Code on a Cloud computer holds a stand-in for the person's vault key (cloudLink/engineKeys.ts): the
+    // key goes in here, and only on its way to Anthropic, directly or through the app's proxy for Claude Code.
     const apiKey = headers["x-api-key"];
     const vaulted = typeof apiKey === "string" ? vaultKeyFor(apiKey) : undefined;
     if (!tokenExchange && vaulted !== undefined && toAnthropic(target)) headers["x-api-key"] = vaulted;

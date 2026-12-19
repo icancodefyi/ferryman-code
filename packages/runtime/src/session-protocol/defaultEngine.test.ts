@@ -1,5 +1,5 @@
 // The default engine (2026-10-19): a new chat starts on the Ferryman engine wherever it can run on this computer
-// (something it runs on is connected), else on Claude Agent, until the person chooses a default; a chosen default
+// (something it runs on is connected), else on Claude Code, until the person chooses a default; a chosen default
 // never moves. Settings saved before the flag count as chosen unless they hold the old initial value.
 import * as fs from "node:fs";
 
@@ -51,7 +51,7 @@ afterAll(async () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("nothing connected: Claude Agent; a connected endpoint makes the Ferryman engine the default, and a chat with no engine starts on it", async () => {
+test("nothing connected: Claude Code; a connected endpoint makes the Ferryman engine the default, and a chat with no engine starts on it", async () => {
   expect(await settings()).toMatchObject({ default_engine: "claude-agent", default_engine_chosen: false });
 
   await connectEndpoint("a1");
@@ -64,7 +64,7 @@ test("nothing connected: Claude Agent; a connected endpoint makes the Ferryman e
   await client.call("settings.set", { request_id: "s1", settings: { theme: "dark" } });
   expect(await settings()).toMatchObject({ default_engine: "ferryman", default_engine_chosen: false, theme: "dark" });
 
-  // Nothing left to run on: back to Claude Agent.
+  // Nothing left to run on: back to Claude Code.
   await client.call("engine.account.remove", { request_id: "r1", engine: "ferryman", account_id: "caveman:custom-local" });
   expect(await settings()).toMatchObject({ default_engine: "claude-agent", default_engine_chosen: false });
 });
@@ -80,7 +80,7 @@ test("a default the person chose stays, whatever is connected, across a restart"
   expect(await settings()).toMatchObject({ default_engine: "claude-agent", default_engine_chosen: true, theme: "light" });
 });
 
-test("on upgrade, saved Settings holding the old initial Claude Agent are not a choice; any other saved engine is", async () => {
+test("on upgrade, saved Settings holding the old initial Claude Code are not a choice; any other saved engine is", async () => {
   savedByOlderRuntime({ default_engine: "claude-agent", theme: "dark" });
   await restart();
   expect(await settings()).toMatchObject({ default_engine: "claude-agent", default_engine_chosen: false });

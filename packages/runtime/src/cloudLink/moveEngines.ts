@@ -1,5 +1,5 @@
 // What a moved chat needs where it lands, beyond its copy (moves.ts) and its engine's own session (nativeSessions.ts):
-// the turn a move cut short, told to the engine instead of re-run blind; for a Claude Agent or Codex chat whose own
+// the turn a move cut short, told to the engine instead of re-run blind; for a Claude Code or Codex chat whose own
 // session missed turns that ran on another computer, those turns told to it with its next message (K15); and, for one
 // whose own session could not come along or would not resume, its conversation handed to the engine as context (upstream
 // context handoff of an imported thread: ContextHandoffService.prepareLegacyImport, the `create_with_handoff`
@@ -35,12 +35,12 @@ export type NativeEngine = keyof typeof NATIVE_KIND;
 export const isNativeEngine = (engine: string): engine is NativeEngine => engine === "claude-agent" || engine === "codex";
 /** T3's driver for each (the provider thread an adopted chat resumes on). */
 export const NATIVE_DRIVER: Record<NativeEngine, string> = { "claude-agent": "claudeAgent", codex: "codex" };
-export const ENGINE_LABEL: Record<string, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex" };
+export const ENGINE_LABEL: Record<string, string> = { ferryman: "Ferryman", "claude-agent": "Claude Code", codex: "Codex" };
 
 /**
- * Why This Mac cannot take a Claude Agent or Codex chat moved onto it, from the provider snapshot of the engine's
+ * Why This Mac cannot take a Claude Code or Codex chat moved onto it, from the provider snapshot of the engine's
  * account a chat runs on here (the active one, else the engine's own instance): the CLI is not installed, or not
- * signed in, in the provider's own words with the fix ("Claude Agent is not authenticated. Run `claude auth login` and
+ * signed in, in the provider's own words with the fix ("Claude Code is not authenticated. Run `claude auth login` and
  * try again."). Undefined when it can, or when nothing says it can't (no snapshot, a probe still running, a login it
  * could not read): the chat then comes, and its turn says what failed.
  */

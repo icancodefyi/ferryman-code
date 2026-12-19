@@ -1,9 +1,9 @@
 // Ported from T3 Code (MIT), apps/server/src/orchestration-v2/AcpRegistryOrchestratorV2.live.test.ts @ ab3a3cd1.
 // @effect-diagnostics nodeBuiltinImport:off
 /**
- * Claude Agent against the user's own installed `claude` and its own login,
+ * Claude Code against the user's own installed `claude` and its own login,
  * through the production V2 harness: provider status (version, sign-in, the
- * "Claude Agent" label), a Space plugin loaded for the session through SDK
+ * "Claude Code" label), a Space plugin loaded for the session through SDK
  * options, two turns on one session, and usage recorded as events.
  *
  * Opt-in, and plan login only (no API key): it runs two short turns on the
@@ -164,7 +164,7 @@ const layerProviderInstanceRegistry = ProviderInstanceRegistryHydration.layer.pi
           EnvironmentId.make("00000000-0000-4000-8000-000000000001"),
         ),
       }),
-      // What the Spaces registry hands every Claude Agent session.
+      // What the Spaces registry hands every Claude Code session.
       Layer.succeed(SessionPlugins.SessionPlugins, {
         acp: () => Effect.succeed([]),
         codex: () => Effect.succeed({ config: { mcp_servers: {} }, developerInstructions: "" }),
@@ -214,7 +214,7 @@ const waitForIdle = Effect.fn("ClaudeAgentOrchestratorV2Live.waitForIdle")(funct
   const projection = yield* orchestrator.getThreadProjection(threadId);
   return yield* Effect.die(
     new Error(
-      `Timed out waiting for Claude Agent thread ${threadId}: runs ${JSON.stringify(
+      `Timed out waiting for Claude Code thread ${threadId}: runs ${JSON.stringify(
         projection.runs.map((run) => run.status),
       )}, provider turns ${JSON.stringify(projection.providerTurns.map((turn) => turn.status))}, items ${JSON.stringify(
         projection.turnItems.map((item) => item.type),
@@ -223,7 +223,7 @@ const waitForIdle = Effect.fn("ClaudeAgentOrchestratorV2Live.waitForIdle")(funct
   );
 });
 
-describe.runIf(live)("Claude Agent V2 live orchestrator", () => {
+describe.runIf(live)("Claude Code V2 live orchestrator", () => {
   it.live(
     "runs the user's own claude with a Space plugin through the production V2 harness",
     () =>
@@ -237,7 +237,7 @@ describe.runIf(live)("Claude Agent V2 live orchestrator", () => {
         yield* Console.log(
           `provider: ${status.displayName} ${status.version} ${status.status} auth=${status.auth.status} (${status.auth.label ?? "no label"})`,
         );
-        assert.equal(status.displayName, "Claude Agent");
+        assert.equal(status.displayName, "Claude Code");
         assert.equal(status.status, "ready");
         assert.equal(status.auth.status, "authenticated");
         assert.match(status.version ?? "", /^\d+\.\d+\.\d+/);
@@ -255,7 +255,7 @@ describe.runIf(live)("Claude Agent V2 live orchestrator", () => {
           commandId: CommandId.make("command:claude-agent-live:create"),
           threadId,
           projectId,
-          title: "Claude Agent live",
+          title: "Claude Code live",
           modelSelection,
           // The prompts need no tool; any tool the model picks would ask.
           runtimeMode: "approval-required",

@@ -1561,10 +1561,10 @@ export const ServerSettings = Schema.Struct({
   ),
   enableProviderUpdateChecks: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
-   * After a completed Ferryman engine, Claude Agent or Codex turn, the engine predicts the person's next message; the empty
+   * After a completed Ferryman engine, Claude Code or Codex turn, the engine predicts the person's next message; the empty
    * composer shows it and Tab takes it (T3 Code's #28047). Codex follows a change at once; an open Claude
    * Agent chat once its engine restarts. Off by default: each guess is one more request carrying the whole chat, after
-   * every turn (on ADEMark's read-only prompt, a third of what Claude Agent sent).
+   * every turn (on ADEMark's read-only prompt, a third of what Claude Code sent).
    */
   promptSuggestionsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   subagents: SubagentSettings.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
@@ -1864,7 +1864,7 @@ const DEFAULT_ENABLED_DEFAULT_INSTANCES: ReadonlySet<ProviderInstanceId> = new S
 
 /**
  * Whether the built-in default instance at `instanceId` is enabled while
- * settings have no `providerInstances` entry for it. Codex, Claude Agent and
+ * settings have no `providerInstances` entry for it. Codex, Claude Code and
  * the Ferryman engine start on (so delegate_task can target any of them); any
  * other id without an entry has no running instance.
  */

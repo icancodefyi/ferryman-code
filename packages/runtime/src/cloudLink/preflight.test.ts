@@ -60,7 +60,7 @@ describe("the lid's preflight", () => {
   test("a Ferryman chat stays on this Mac where Cloud computers cannot run it (no Ferryman credits reach them)", () => {
     expect(lidPlan({ ...ready, ferrymanOnCloud: false })).toMatchObject({ outcome: "pauses", reason: FERRYMAN_NOT_ON_CLOUD, fix: expect.stringMatching(/\S/) });
     expect(lidPlan({ ...ready, ferrymanOnCloud: true }).outcome).toBe("continues");
-    // Claude Agent and Codex chats run on their own logins there: the word is about Ferryman's only.
+    // Claude Code and Codex chats run on their own logins there: the word is about Ferryman's only.
     expect(lidPlan({ ...ready, engine: "codex", ferrymanOnCloud: false }).outcome).toBe("continues");
     // A setup issue says its own fix first.
     expect(lidPlan({ ...ready, ferrymanOnCloud: false, moves: "off" }).reason).toBe("Moving chats to Cloud is off on this Mac (Settings, Computers)");
@@ -74,7 +74,7 @@ describe("the lid's preflight", () => {
     // A Cloud that does not say (a lab on a computer's own key, an older Cloud) is taken at its word: it runs them.
     expect(lidPlan({ ...ready, ferrymanPaid: undefined }).outcome).toBe("continues");
     expect(lidPlan({ ...ready, ferrymanPaid: true }).outcome).toBe("continues");
-    // Claude Agent and Codex chats pay on their own logins.
+    // Claude Code and Codex chats pay on their own logins.
     expect(lidPlan({ ...ready, engine: "claude-agent", ferrymanPaid: false }).outcome).toBe("continues");
     // Where Ferryman chats run on no Cloud computer, that says why first.
     expect(lidPlan({ ...ready, ferrymanOnCloud: false, ferrymanPaid: false }).reason).toBe(FERRYMAN_NOT_ON_CLOUD);
@@ -133,7 +133,7 @@ describe("a move's context (decision 28)", () => {
   test("the Ferryman engine always continues natively: its conversation travels in its journal", () => {
     for (const to of ["cloud", "computer", "mac"] as const) expect(moveContext({ engine: "ferryman", to, session: false, nativeOff: true })).toEqual({ mode: "native" });
   });
-  test("Claude Agent and Codex resume their own session on a Cloud computer, unless it is too big to copy or there is none yet", () => {
+  test("Claude Code and Codex resume their own session on a Cloud computer, unless it is too big to copy or there is none yet", () => {
     for (const engine of ["claude-agent", "codex"] as const) {
       expect(moveContext({ engine, to: "cloud", session: true, nativeOff: false })).toEqual({ mode: "native" });
       expect(moveContext({ engine, to: "computer", session: true, nativeOff: false })).toEqual({ mode: "native" });

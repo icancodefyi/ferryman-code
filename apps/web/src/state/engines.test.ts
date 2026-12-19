@@ -5,7 +5,7 @@ import { ferrymanVersionReady, connectsOnce, credentialsOutside, enginesChecking
 const engine = (id: string, state: EngineDescriptor["auth"]["state"], accounts: Array<{ id: string }> = []) =>
   ({ id, label: id, auth: { state, accounts: accounts.map((a) => ({ ...a, label: a.id, kind: "api_key", active: true })) } }) as unknown as EngineDescriptor;
 
-test("a first run defaults to Ferryman with a key, then Claude Agent, then Codex", () => {
+test("a first run defaults to Ferryman with a key, then Claude Code, then Codex", () => {
   const ferryman = engine("ferryman", "api_key", [{ id: "caveman:openai" }]);
   const claude = engine("claude-agent", "signed_in");
   const codex = engine("codex", "api_key");
@@ -16,7 +16,7 @@ test("a first run defaults to Ferryman with a key, then Claude Agent, then Codex
   expect(firstReadyEngine([engine("claude-agent", "signed_out"), engine("codex", "checking")])).toBeUndefined();
 });
 
-test("a returning user's ready choice stays; an unready one or the built-in Claude Agent yields to the first ready", () => {
+test("a returning user's ready choice stays; an unready one or the built-in Claude Code yields to the first ready", () => {
   const ferryman = engine("ferryman", "api_key", [{ id: "caveman:openai" }]);
   const claude = engine("claude-agent", "signed_in");
   const codex = engine("codex", "api_key");
@@ -28,7 +28,7 @@ test("a returning user's ready choice stays; an unready one or the built-in Clau
   expect(onboardingDefault([ferryman], undefined)).toBe("ferryman");
 });
 
-test("a chosen Claude Agent stays even with Ferryman ready; one nobody chose follows the runtime's default", () => {
+test("a chosen Claude Code stays even with Ferryman ready; one nobody chose follows the runtime's default", () => {
   const ferryman = engine("ferryman", "api_key", [{ id: "caveman:openai" }]);
   const claude = engine("claude-agent", "signed_in");
   expect(onboardingDefault([ferryman, claude], "claude-agent", true)).toBe("claude-agent");

@@ -984,7 +984,7 @@ const BASE_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixture> = [
       },
     ],
   },
-  // Recorded by Ferryman Code on Claude Agent 2.1.300 + Agent SDK 0.3.300.
+  // Recorded by Ferryman Code on Claude Code 2.1.300 + Agent SDK 0.3.300.
   {
     name: "claude_live_simple",
     buildInput: simpleInput,

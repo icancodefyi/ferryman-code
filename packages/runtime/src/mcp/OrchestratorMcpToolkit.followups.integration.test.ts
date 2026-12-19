@@ -330,7 +330,7 @@ describe("thread_send to a delegated agent", () => {
               capabilities: CodexProviderCapabilitiesV2,
               shouldComplete: (turn) => turn.threadId !== parentThreadId,
             }),
-            // Delegates on Claude Agent: finish at once unless told to keep working.
+            // Delegates on Claude Code: finish at once unless told to keep working.
             makeDeterministicAdapter({
               instanceId: claudeInstanceId,
               driver: ProviderDriverKind.make("claudeAgent"),

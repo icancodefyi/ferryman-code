@@ -61,7 +61,7 @@ export const beforeTool = async (call: ToolCall): Promise<string | undefined> =>
   return undefined;
 };
 
-/** Claude Code's tools that only read (Claude Agent's names): everything else it runs is a command or an outside tool. */
+/** Claude Code's tools that only read (Claude Code's names): everything else it runs is a command or an outside tool. */
 const CLAUDE_READS: ReadonlySet<string> = new Set([
   "Read",
   "Grep",
@@ -84,6 +84,6 @@ const CLAUDE_READS: ReadonlySet<string> = new Set([
 ]);
 const CLAUDE_WRITES: ReadonlySet<string> = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 
-/** A Claude Agent tool's effect, by its name. A tool it does not know (an MCP tool, Bash, a subagent) is an outside one. */
+/** A Claude Code tool's effect, by its name. A tool it does not know (an MCP tool, Bash, a subagent) is an outside one. */
 export const claudeToolEffect = (name: string): ToolEffect =>
   CLAUDE_READS.has(name) ? "read" : CLAUDE_WRITES.has(name) ? "write" : "external";
