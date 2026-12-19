@@ -218,9 +218,23 @@ export function ReviewQueue() {
             ))
           )}
           {queue.value && queue.value.errors.length > 0 ? (
-            <p className="px-3 pt-6 text-[12.5px] text-muted-foreground">
-              Could not read {queue.value.errors.map((e) => e.repo ?? projects.find((p) => p.id === e.project_id)?.name ?? e.project_id).join(", ")}: {queue.value.errors[0]!.message}
-            </p>
+            <section role="status" className="mx-3 mt-6 rounded-lg border border-border bg-card px-4 py-3">
+              <h2 className="text-[13px] font-medium text-foreground">
+                {queue.value.errors.length === 1 ? "One repository couldn't be read" : `${queue.value.errors.length} repositories couldn't be read`}
+              </h2>
+              <ul className="mt-2 space-y-1.5">
+                {queue.value.errors.map((e, i) => (
+                  <li key={`${e.project_id}-${i}`} className="text-[12.5px] text-muted-foreground">
+                    <span className="font-medium text-foreground">{e.repo ?? projects.find((p) => p.id === e.project_id)?.name ?? e.project_id}</span>
+                    {" "}
+                    <span>{e.message}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[12px] text-muted-foreground">
+                Their pull requests are not in this list. Check that each repository still exists and that your GitHub sign-in can read it.
+              </p>
+            </section>
           ) : null}
         </div>
       </div>

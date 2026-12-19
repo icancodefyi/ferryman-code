@@ -111,7 +111,7 @@ test("a browser window with no Mac reads the queue from Cloud, never the Cloud c
   expect(runtimeAsked).not.toContain("pr.list");
   expect(text(page.host)).toContain("Fix the login loop");
   expect(text(page.host)).toContain(
-    "Could not read acme/web: Connect GitHub to see its pull requests.",
+    "acme/web Connect GitHub to see its pull requests.",
   );
   expect(text(page.host)).not.toContain("on your Mac (Review)");
   await page.unmount();
