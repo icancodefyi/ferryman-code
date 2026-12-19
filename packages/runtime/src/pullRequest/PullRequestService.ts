@@ -921,6 +921,8 @@ export const make = Effect.gen(function* () {
         const seen = new Set<string>();
         for (const project of projects) {
           if (filter.projectId !== undefined && project.id !== filter.projectId) continue;
+          // A project the app made under its old name (caveman-repo:<id>) has no repository behind it: it is not one to read.
+          if (project.id.startsWith("caveman-repo:")) continue;
           if (filter.projectIds !== undefined && !filter.projectIds.includes(project.id)) continue;
           const identity = project.repositoryIdentity;
           let kind = identity?.provider as SourceControlProviderKind | undefined;
