@@ -4,7 +4,7 @@
   "description": "Test schema migrations on a Neon branch before they reach the main database, and run queries against your Neon projects.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://github.com/icancodefyi/ferryman-code"
   },
   "homepage": "https://neon.com/",
   "keywords": [

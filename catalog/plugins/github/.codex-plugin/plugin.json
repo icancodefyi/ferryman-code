@@ -4,7 +4,7 @@
   "description": "Read and review pull requests, triage issues, and read GitHub Actions logs through GitHub's MCP server. Signs in with this computer's GitHub login.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://github.com/icancodefyi/ferryman-code"
   },
   "homepage": "https://github.com/",
   "keywords": [

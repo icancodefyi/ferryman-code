@@ -4,7 +4,7 @@
   "description": "Open a Sentry issue, read its stack trace and events, reproduce it here and fix it with a test.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://github.com/icancodefyi/ferryman-code"
   },
   "homepage": "https://sentry.io/",
   "keywords": [

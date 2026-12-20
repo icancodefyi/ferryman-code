@@ -4,9 +4,9 @@
   "description": "Read traces, evals and LLM spend for the agents and apps you build from Ferryman Cloud, and find what to fix. Needs a Ferryman Cloud sign-in on this computer (cvm setup).",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://github.com/icancodefyi/ferryman-code"
   },
-  "homepage": "https://caveman.so/",
+  "homepage": "https://github.com/icancodefyi/ferryman-code",
   "keywords": [
     "observability",
     "evals",

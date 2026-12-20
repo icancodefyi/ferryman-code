@@ -4,7 +4,7 @@
   "description": "Check how a feature is used, read errors and insights, and manage the feature flags this code depends on.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://github.com/icancodefyi/ferryman-code"
   },
   "homepage": "https://posthog.com/",
   "keywords": [
