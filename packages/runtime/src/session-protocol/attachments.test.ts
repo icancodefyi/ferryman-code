@@ -29,7 +29,7 @@ describe("storeTurnAttachments", () => {
       ["file", "notes.md", "text/markdown", 5],
     ]);
     for (const attachment of stored.attachments) {
-      expect(attachment.id).toMatch(/^ferryman-abc-[0-9a-f-]{36}-(png|md)$/);
+      expect(attachment.id).toMatch(/^caveman-abc-[0-9a-f-]{36}-(png|md)$/);
       expect(fs.existsSync(resolveAttachmentPath({ attachmentsDir: dir, attachment })!)).toBe(true);
     }
     expect(stored.paths).toHaveLength(2);
