@@ -343,7 +343,7 @@ export function shareWithTools(dir: string): void {
 }
 
 /** Who a Cloud computer's run commits as (the archive commits' author in handlers.ts). */
-export const CLOUD_COMMIT_IDENTITY: CommitIdentity = { name: "Ferryman Code", email: "code@caveman.so" };
+export const CLOUD_COMMIT_IDENTITY: CommitIdentity = { name: "Ferryman Code", email: "365944813+ferryman-code[bot]@users.noreply.github.com" };
 
 const flightKey = (step: string, n: number) => `${step}.${n}`;
 

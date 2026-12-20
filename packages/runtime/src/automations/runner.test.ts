@@ -1279,12 +1279,12 @@ describe("a Cloud computer's git has no identity", () => {
         return { code: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
       });
     const fake = fakeEngine(() => ({ text: "Changed the answer.", write: { "answer.txt": "42\n" } }));
-    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Ferryman Code", email: "code@caveman.so" } });
+    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Ferryman Code", email: "365944813+ferryman-code[bot]@users.noreply.github.com" } });
     const revision = inline("who", "steps:\n  fix:\n    prompt: Fix it.\n    computer: full\n");
     const done = await t.wait(idOf(await t.admit({ projectId: "p1", revision, trigger: github(401, "who"), apply: true })));
     expect(done.status).toBe("succeeded");
     const branch = done.workspace.branch;
-    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Ferryman Code <code@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Ferryman Code <365944813+ferryman-code[bot]@users.noreply.github.com>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
   });
 });

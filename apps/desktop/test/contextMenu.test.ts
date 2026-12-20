@@ -60,10 +60,10 @@ describe("context menu", () => {
     expect(labels(link)).toEqual(["Copy Link"]);
     link[0]!.click!();
     expect(a.copyText).toHaveBeenCalledWith("https://caveman.so/x");
-    const mail = contextMenuTemplate({ ...base, linkURL: "mailto:hi@caveman.so" }, a);
+    const mail = contextMenuTemplate({ ...base, linkURL: "mailto:hi@example.com" }, a);
     expect(labels(mail)).toEqual(["Copy Email Address"]);
     mail[0]!.click!();
-    expect(a.copyText).toHaveBeenLastCalledWith("hi@caveman.so");
+    expect(a.copyText).toHaveBeenLastCalledWith("hi@example.com");
     expect(contextMenuTemplate({ ...base, linkURL: "javascript:alert(1)" }, a)).toEqual([]);
     expect(contextMenuTemplate({ ...base, linkURL: "file:///etc/passwd" }, a)).toEqual([]);
     expect(isOpenableLink("ferryman-code://app/")).toBe(false);

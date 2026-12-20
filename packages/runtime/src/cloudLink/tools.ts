@@ -216,7 +216,7 @@ export const agentScopeLayer = (socket: string) => Layer.succeed(AgentScope, age
  * /etc/hosts and no resolver answering: `git checkout -q -B x HEAD` takes 10 028 ms, 5 ms with EMAIL set.
  * A fallback, never an override: a person's or an agent's commit is by their own settings, as before.
  */
-export const RUNTIME_GIT_EMAIL = "code@caveman.so";
+export const RUNTIME_GIT_EMAIL = "365944813+ferryman-code[bot]@users.noreply.github.com";
 
 /**
  * The fallback as a tools command's env, which goes on top of tools' own environment. There it does replace an `EMAIL`

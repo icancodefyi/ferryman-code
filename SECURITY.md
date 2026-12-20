@@ -2,7 +2,8 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately to `security@caveman.so` rather
+Please report security vulnerabilities privately, using GitHub's private vulnerability
+reporting (the Security tab of this repository, then "Report a vulnerability"), rather
 than opening a public GitHub issue. Include the affected surface (Desktop, CLI,
 Web, Mobile, or runtime), version, reproduction steps, and impact.
 

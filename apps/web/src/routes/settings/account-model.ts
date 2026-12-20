@@ -114,7 +114,7 @@ export type AutoTopup = NonNullable<NonNullable<AccountSummary["credits"]>["auto
 export type AutoTopupCatalog = NonNullable<CodeOffer["auto_topup"]>;
 
 /** Where Ferryman answers, as Cloud's own app names it (cloud/web SUPPORT_EMAIL): the Code app had no address of its own. */
-export const SUPPORT_EMAIL = "contact@caveman.so";
+export const SUPPORT_EMAIL = "";
 
 /** Stripe's card brands as people write them. */
 const CARD_BRANDS: Record<string, string> = {

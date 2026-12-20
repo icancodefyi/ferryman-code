@@ -26,7 +26,7 @@ const repo = (name: string, files: Record<string, string>) => {
   }
   execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
   execFileSync("git", ["add", "-A"], { cwd: dir });
-  execFileSync("git", ["-c", "user.email=eval@caveman.so", "-c", "user.name=eval", "commit", "-qm", "fixture"], { cwd: dir });
+  execFileSync("git", ["-c", "user.email=eval@example.com", "-c", "user.name=eval", "commit", "-qm", "fixture"], { cwd: dir });
   return dir;
 };
 

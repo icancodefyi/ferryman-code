@@ -11952,7 +11952,7 @@ export const makeHandlers = Effect.gen(function* () {
    * (most of a chat's work) is kept as a commit on this hidden ref until workspace.restore puts it back.
    */
   const archivedRef = (record: WorkspaceRecord) => `refs/ferryman/archived/${record.workspace.id}`;
-  const ARCHIVE_AUTHOR = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "code@caveman.so", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "code@caveman.so" };
+  const ARCHIVE_AUTHOR = { GIT_AUTHOR_NAME: "Ferryman Code", GIT_AUTHOR_EMAIL: "365944813+ferryman-code[bot]@users.noreply.github.com", GIT_COMMITTER_NAME: "Ferryman Code", GIT_COMMITTER_EMAIL: "365944813+ferryman-code[bot]@users.noreply.github.com" };
   /** Keeps it; answers what puts the ref back as it was, for an archive that does not go through after all. */
   const keepUncommitted = (record: WorkspaceRecord, worktree: string, repoPath: string = record.internal.repoPath ?? worktree) =>
     Effect.gen(function* () {
