@@ -95,7 +95,7 @@ export class PreviewBrowserRootError extends Schema.TaggedError<PreviewBrowserRo
 ) {
   override get message(): string {
     // Under 500 characters, so the agent gets all of it (PreviewAutomationBroker MAX_REASON_CHARS).
-    return "Chrome will not start its sandbox as root, and the Ferryman Code runtime runs as root. Run it as a nonroot user (`User=` in a systemd service). Or set `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` in the runtime's environment and restart it; this disables Chrome's sandbox. By hand: `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0 ferryman-runtime serve`. Systemd: add `Environment=FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, then `systemctl daemon-reload` and restart. Browser setup cannot fix this.";
+    return "Chrome will not start its sandbox as root, and the runtime runs as root. Run it as a nonroot user (`User=` in a systemd service). Or set `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` in the runtime's environment and restart it; this disables Chrome's sandbox. By hand: `FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0 ferryman-runtime serve`. Systemd: add `Environment=FERRYMAN_CODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, then `systemctl daemon-reload` and restart. Browser setup cannot fix this.";
   }
 }
 
