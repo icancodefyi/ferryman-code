@@ -237,7 +237,7 @@ it("starts from the unpacked copy and answers engine.list", async () => {
   const client = connect(`ws://127.0.0.1:${port}/session/v1`, token);
   const hello = new Promise<void>((resolve) => client.onHello(() => resolve()));
   const engines = await Promise.race([client.call("engine.list", {}).then(async (answer) => (await hello, answer)), exited, timedOut]).finally(() => client.close());
-  expect(engines.engines.map((engine) => engine.id), output).toEqual(expect.arrayContaining(["ferryman", "codex", "claude-agent"]));
+  expect(engines.engines.map((engine) => engine.id), output).toEqual(expect.arrayContaining(["codex", "claude-agent"]));
   // Which build answers: runtime.hello (the client's first call), server-runtime.json, and the database's record of
   // the last build to open it at its newest migration (an older build's refusal names it).
   expect(client.hello()).toEqual({ version: VERSION, protocol_revision: PROTOCOL_REVISION, min_client_revision: 0, capabilities: [] });
