@@ -1045,9 +1045,9 @@ export const makeHandlers = Effect.gen(function* () {
     await refreshAccountLinks();
     await writeAppProxyCloud();
   });
-  // Problem reports (docs/): the outbox under the state dir, sent on the kept sign-in.
+  // Problem reports (docs/): the outbox under the state dir, sent to the website's feedback intake.
   const bugReportOutbox = new BugReportOutbox(outboxDir(config.stateDir));
-  const bugReportSender = makeBugReportSender({ outbox: bugReportOutbox, store: accountStore, log: (line) => void runRouting(Effect.logInfo(line)) });
+  const bugReportSender = makeBugReportSender({ outbox: bugReportOutbox, log: (line) => void runRouting(Effect.logInfo(line)) });
   const textGeneration = yield* Effect.serviceOption(TextGeneration.TextGeneration);
   const generateBugReport = Option.isSome(textGeneration) ? textGeneration.value.generateBugReport : undefined;
   const bugReportHandlers = makeBugReportHandlers({

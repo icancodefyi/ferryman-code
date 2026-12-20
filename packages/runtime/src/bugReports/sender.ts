@@ -1,15 +1,33 @@
-// Sends what the outbox holds to Ferryman Cloud (docs/):
-// POST /api/v1/code/bug-reports on the kept Ferryman sign-in, multipart with the
-// `report` part first (Cloud checks idempotency and rate limits before it reads
-// an attachment, and refuses another order with 400). A report waits through
-// being offline, signed out or rate limited and is tried again with backoff; a
-// report Cloud refuses for good (too large, malformed) says why. Only over
-// HTTPS, or to a Cloud on this computer (a local Ferryman Cloud in development).
-// Once Cloud has it, the logs and screenshot leave this computer's outbox.
-import { BUG_REPORT_ROUTE, BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
+// Sends what the outbox holds to the Ferryman website's feedback intake (src/app/api/feedback in the website repository):
+// a JSON POST of the person's description and a short diagnostics summary, as a `bug` report. No sign-in is needed. A
+// report waits through being offline or rate limited and is tried again with backoff; a report the intake refuses for
+// good (too short, malformed) says why. Only over HTTPS, or to a local intake in development. Logs and screenshots do
+// not leave this computer yet: the intake takes a few kilobytes, and the logs are up to 4 MB. A sent report is kept
+// on the server until we remove it there, so the app cannot delete it; it says so when it is removed here.
+import { BUG_REPORTS_UNAVAILABLE } from "@ferryman/bug-report";
 import type { BugReportOutbox, OutboxRecord } from "@ferryman/bug-report/node";
 
-import { accountCall, SignedOut, type AccountStore } from "../cloudLink/account.ts";
+/** The website's feedback intake (src/app/api/feedback). Set FERRYMAN_FEEDBACK_URL to point a development build elsewhere. */
+export const FEEDBACK_URL = process.env.FERRYMAN_FEEDBACK_URL ?? "https://tryferryman.com/api/feedback";
+
+const clip = (text: string, max: number): string => (text.length <= max ? text : `${text.slice(0, max - 1)}…`);
+
+/** The intake's body: the report as a `bug`. Its details hold the person's words and the diagnostics, within its limits. */
+export function feedbackBody(payload: { title: string; agentSummary: string; userNote?: string; appVersion: string; platform: string; osVersion: string; arch: string; errorSignature: string; buildChannel: string; reportId: string; context: { surface: string; providerId?: string } }) {
+  const diagnostics = `Diagnostics: ${payload.platform} ${payload.osVersion} ${payload.arch}; app ${payload.appVersion} (${payload.buildChannel}); signature ${payload.errorSignature}; report ${payload.reportId}`;
+  const words = [payload.agentSummary, payload.userNote ?? ""].filter((part) => part.trim() !== "").join("\n\n");
+  return {
+    type: "bug",
+    title: clip(payload.title.trim() || "Problem report", 120),
+    details: clip(`${words}\n\n${diagnostics}`, 2000),
+    agent: clip(payload.context.providerId ?? "", 80),
+    email: "",
+    page: clip(payload.context.surface, 300),
+    source: "desktop",
+    app_version: clip(payload.appVersion, 40),
+    website: "",
+  };
+}
 
 /** The first retry's wait; it doubles per attempt up to MAX_BACKOFF_MS. */
 export const MIN_BACKOFF_MS = 30_000;
@@ -53,7 +71,6 @@ async function reason(response: Response): Promise<string> {
 
 export interface SenderDeps {
   readonly outbox: BugReportOutbox;
-  readonly store: AccountStore;
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
   readonly random?: () => number;
@@ -63,7 +80,7 @@ export interface SenderDeps {
 export type BugReportSender = ReturnType<typeof makeBugReportSender>;
 
 export function makeBugReportSender(deps: SenderDeps) {
-  const { outbox, store } = deps;
+  const { outbox } = deps;
   const fetchImpl = deps.fetch ?? fetch;
   const now = deps.now ?? Date.now;
   const log = deps.log ?? (() => undefined);
@@ -104,57 +121,22 @@ export function makeBugReportSender(deps: SenderDeps) {
         lastError: "The report's files are missing from this computer.",
         nextAttemptAt: undefined,
       });
-    const session = await store.load();
-    if (!session) {
-      // Not counted towards giving up quickly: signing in is the person's to do.
-      return outbox.update(id, {
-        state: "queued",
-        lastError: "Sign in to Ferryman to send it.",
-        nextAttemptAt: iso(now() + SIGNED_OUT_WAIT_MS),
-      });
-    }
-    if (!secureCloudUrl(session.cloud_url)) {
+    if (!secureCloudUrl(FEEDBACK_URL)) {
       return outbox.update(id, {
         state: "failed",
-        lastError: "Not sent: the Ferryman server you're signed in to isn't on HTTPS.",
+        lastError: "Not sent: the feedback address isn't on HTTPS.",
         nextAttemptAt: undefined,
       });
     }
     outbox.update(id, { state: "sending" });
-    const form = new FormData();
-    // The contract's order: report first, then the attachments.
-    form.append(
-      "report",
-      new Blob([JSON.stringify(parts.payload)], { type: "application/json" }),
-      "report.json",
-    );
-    if (parts.logs)
-      form.append(
-        "logs",
-        new Blob([new Uint8Array(parts.logs)], { type: "application/gzip" }),
-        "logs.tar.gz",
-      );
-    if (parts.screenshot)
-      form.append(
-        "screenshot",
-        new Blob([new Uint8Array(parts.screenshot)], { type: "image/png" }),
-        "screenshot.png",
-      );
     let response: Response;
     try {
-      response = await accountCall(
-        store,
-        BUG_REPORT_ROUTE,
-        { method: "POST", body: form },
-        fetchImpl,
-      );
+      response = await fetchImpl(FEEDBACK_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(feedbackBody(parts.payload)),
+      });
     } catch (error) {
-      if (error instanceof SignedOut)
-        return outbox.update(id, {
-          state: "queued",
-          lastError: "Sign in to Ferryman to send it.",
-          nextAttemptAt: iso(now() + SIGNED_OUT_WAIT_MS),
-        });
       log(
         `bug report ${id}: not sent (${error instanceof Error ? error.message : String(error)}); will retry`,
       );
@@ -244,48 +226,16 @@ export function makeBugReportSender(deps: SenderDeps) {
           outbox.update(record.reportId, { state: "queued", nextAttemptAt: undefined });
     },
 
-    /** What Cloud says of a sent report now (GET /api/v1/code/bug-reports/{id}). */
-    refresh: async (id: string): Promise<OutboxRecord | undefined> => {
-      const record = outbox.get(id);
-      if (!record || record.state !== "sent") return record;
-      const response = await accountCall(
-        store,
-        `${BUG_REPORT_ROUTE}/${encodeURIComponent(id)}`,
-        {},
-        fetchImpl,
-      );
-      if (response.status === 404)
-        return outbox.update(id, {
-          lastError: "Ferryman no longer holds this report (deleted, or past 90 days).",
-        });
-      if (!response.ok) return record;
-      const body = (await response.json()) as { status?: string; fixedInVersion?: string };
-      return outbox.update(id, {
-        ...(SERVER_STATUSES.has(body.status ?? "")
-          ? { serverStatus: body.status as OutboxRecord["serverStatus"] }
-          : {}),
-        ...(body.fixedInVersion ? { fixedInVersion: body.fixedInVersion } : {}),
-      });
-    },
+    /** The intake keeps no status for a sent report, so a sent one stays as it is here. */
+    refresh: async (id: string): Promise<OutboxRecord | undefined> => outbox.get(id),
 
     /**
-     * Deletes a report: from Cloud first when it was sent (DELETE …/{id}; one Cloud no longer holds counts
-     * as deleted), then from this computer. A report not sent yet only leaves the outbox.
+     * Deletes a report from this computer. A sent report stays on the website's intake, which the app cannot reach to
+     * delete it: a request to remove it there goes to the team.
      */
     remove: async (id: string): Promise<void> => {
       await inflight.get(id)?.catch(() => undefined);
-      const record = outbox.get(id);
-      if (!record) return;
-      if (record.state === "sent") {
-        const response = await accountCall(
-          store,
-          `${BUG_REPORT_ROUTE}/${encodeURIComponent(id)}`,
-          { method: "DELETE" },
-          fetchImpl,
-        );
-        if (!response.ok && response.status !== 404)
-          throw new Error(`Ferryman couldn't delete it: ${await reason(response)}`);
-      }
+      if (!outbox.get(id)) return;
       outbox.remove(id);
     },
   };
