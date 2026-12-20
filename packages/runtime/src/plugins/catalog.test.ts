@@ -29,8 +29,7 @@ describe("Ferryman catalog", () => {
   });
 
   it("lists every plugin folder once, in its own folder", () => {
-    // caveman-cloud is Ferryman Cloud's own plugin: it stays in the folder, hidden with the cloud features for launch.
-    const folders = fs.readdirSync(path.join(ROOT, "plugins")).filter((name) => name !== "caveman-cloud").sort();
+    const folders = fs.readdirSync(path.join(ROOT, "plugins")).sort();
     expect(entries.map((e) => e.name).sort()).toEqual(folders);
     for (const entry of entries) {
       expect(entry.source).toBe(`./plugins/${entry.name}`);

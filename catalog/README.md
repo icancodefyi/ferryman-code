@@ -27,7 +27,7 @@ under `mcpServers.<server>`:
   dynamically; Connect turns on once Ferryman's own app client id exists.
 - `note`: Figma and Vercel admit only clients they have approved.
 
-Local servers are pinned: `@playwright/mcp@0.0.83`, `@caveman-ai/cloud@0.1.0-rc.28`.
+Local servers are pinned: `@playwright/mcp@0.0.83`.
 
 ## Logos
 

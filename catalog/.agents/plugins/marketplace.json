@@ -52,16 +52,6 @@
       }
     },
     {
-      "name": "ferryman-cloud",
-      "source": "./plugins/ferryman-cloud",
-      "description": "Traces, evals and LLM spend",
-      "category": "Developer tools",
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      }
-    },
-    {
       "name": "sentry",
       "source": "./plugins/sentry",
       "description": "Errors, stack traces and releases",
