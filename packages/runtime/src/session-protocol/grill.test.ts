@@ -168,17 +168,17 @@ test("a round asks, one ask.respond answers it, a second is refused; cancel, fin
   expect(await failure(grill.round(threadId, [{ ...questions[0]!, recommended: 4 }]))).toMatch(/recommended must be an option index/);
 
   // Finish: the doc the engine wrote, relative on the wire, whichever form of the worktree path names it.
-  expect(await failure(grill.finish(threadId, { doc_path: "docs/", summary: "not written yet" }))).toMatch(/the decisions doc you wrote/);
+  expect(await failure(grill.finish(threadId, { doc_path: "docs/decisions/grill.md", summary: "not written yet" }))).toMatch(/the decisions doc you wrote/);
   fs.mkdirSync(path.join(w.root_path!, "docs/decisions"), { recursive: true });
-  fs.writeFileSync(path.join(w.root_path!, "docs/"), "# Decisions\n");
+  fs.writeFileSync(path.join(w.root_path!, "docs/decisions/grill.md"), "# Decisions\n");
   const real = fs.realpathSync(w.root_path!);
   // macOS: the temp worktree is /var/... to the runtime and /private/var/... to an engine that resolved it.
   const other = real.startsWith("/private/") ? real.slice("/private".length) : real;
-  for (const form of [path.join(w.root_path!, "docs/"), path.join(real, "docs/"), path.join(other, "docs/")]) {
-    expect(await Effect.runPromise(grill.finish(threadId, { doc_path: form, summary: "Postgres; passkeys." }))).toEqual({ doc_path: "docs/" });
+  for (const form of [path.join(w.root_path!, "docs/decisions/grill.md"), path.join(real, "docs/decisions/grill.md"), path.join(other, "docs/decisions/grill.md")]) {
+    expect(await Effect.runPromise(grill.finish(threadId, { doc_path: form, summary: "Postgres; passkeys." }))).toEqual({ doc_path: "docs/decisions/grill.md" });
   }
   await until(() => events.some((e) => e.type === "grill.finished"));
-  expect(events.find((e) => e.type === "grill.finished")?.payload).toEqual({ doc_path: "docs/", summary: "Postgres; passkeys." });
+  expect(events.find((e) => e.type === "grill.finished")?.payload).toEqual({ doc_path: "docs/decisions/grill.md", summary: "Postgres; passkeys." });
   // The decisions doc waits to be built, and the row says so.
   await until(() => latest()?.activity?.ready_to_build === true);
   expect(await failure(grill.finish(threadId, { doc_path: "/etc/passwd", summary: "x" }))).toMatch(/inside the workspace/);
@@ -407,7 +407,7 @@ test("a handoff to another grill engine starts a new engine session: the user's 
   expect(events.flatMap((e) => (e.type === "turn.started" ? [e.payload.mode] : []))).toEqual(["grill", "grill", "grill", "grill"]);
   const replies = texts(events, "assistant");
   // T3 hands the conversation to a new engine session (create_with_handoff): its first turn, the brief, loads the skill.
-  expect(replies[1]).toMatch(/^smoke ok: skill=ferryman-grill:grill Context handoff/);
+  expect(replies[1]).toMatch(/^smoke ok: skill=ferryman-grill:grill Where this chat is \(handoff note\):[\s\S]*\nContext handoff \(/);
   expect(replies[1]).toMatch(/User message:\ncarry on$/);
   expect(replies[2]).toBe("smoke ok: next");
   expect(replies[3]).toBe("smoke ok: again");
