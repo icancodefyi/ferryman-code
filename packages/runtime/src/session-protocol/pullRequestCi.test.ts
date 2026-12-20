@@ -73,8 +73,8 @@ describe("compareWithBase", () => {
   });
 
   test("a pull request is GitHub's when its url says so, and an Actions run is read from its check's page", () => {
-    expect(githubRepoOf("https://github.com/caveman-ai/caveman-code")).toBe(
-      "caveman-ai/caveman-code",
+    expect(githubRepoOf("https://github.com/acme/widgets/pull/12")).toBe(
+      "acme/widgets",
     );
     expect(githubRepoOf("https://gitlab.com/a/b/-/merge_requests/3")).toBeUndefined();
     expect(actionsRunOf("https://github.com/o/r/actions/runs/42071020228/job/9")).toBe(

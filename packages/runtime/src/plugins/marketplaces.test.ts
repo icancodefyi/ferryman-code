@@ -47,8 +47,8 @@ describe("marketplace sources", () => {
     expect(repoKeyFrom("acme/web")).toBe("github.com/acme/web");
     expect(repoKeyFrom("GitHub.com/acme/web")).toBe("github.com/acme/web");
     // Cloud keeps repository keys lower-case: owner and name too.
-    expect(repoKeyFrom("JuliusBrussee/Caveman Cloud")).toBe("github.com/juliusbrussee/ferryman-cloud");
-    expect(repoKeyFrom("https://GitHub.com/JuliusBrussee/Caveman Cloud.git")).toBe("github.com/juliusbrussee/ferryman-cloud");
+    expect(repoKeyFrom("Acme/Widgets")).toBe("github.com/acme/widgets");
+    expect(repoKeyFrom("https://GitHub.com/Acme/Widgets.git")).toBe("github.com/acme/widgets");
     expect(repoKeyFrom("git@github.com:acme/web.git")).toBe("github.com/acme/web");
     expect(repoKeyFrom("https://gitlab.com/acme/web.git")).toBe("gitlab.com/acme/web");
     expect(repoKeyFrom("not a repo")).toBeUndefined();

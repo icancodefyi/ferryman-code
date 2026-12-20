@@ -7795,7 +7795,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
             headRepositoryOwnerLogin: "binbandit",
           },
           repositoryCloneUrls: {
-            "binbandit/t3code": {
+            "binbandit/example-app": {
               url: forkDir,
               sshUrl: forkDir,
             },

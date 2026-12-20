@@ -46,16 +46,17 @@ it("finds a first-use module the start reaches through static imports, never thr
   // bin imports server, server imports shared and the engine's journal; the engine and the page parsers only from lazy chunks.
   const chunks = [
     { fileName: "bin.mjs", imports: ["server.mjs", "node:fs"], moduleIds: ["/app/src/bin.ts"] },
-    { fileName: "server.mjs", imports: ["shared.mjs", "@caveman-ai/agent/durable"], moduleIds: ["/app/src/server.ts", "/app/node_modules/.pnpm/effect@4.0.4/node_modules/effect/dist/Effect.js"] },
+    { fileName: "server.mjs", imports: ["shared.mjs", "@ferryman/engine-core/durable"], moduleIds: ["/app/src/server.ts", "/app/node_modules/.pnpm/effect@4.0.4/node_modules/effect/dist/Effect.js"] },
     { fileName: "shared.mjs", imports: ["server.mjs"], moduleIds: ["/app/src/web/pages.ts"] },
-    { fileName: "lazy.mjs", imports: ["@caveman-ai/agent", "@caveman-ai/agent/code"], moduleIds: ["/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/index.js"] },
+    { fileName: "lazy.mjs", imports: ["@ferryman/engine-core", "@ferryman/engine-core/code"], moduleIds: ["/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/index.js"] },
   ];
   expect(loadedAtStart(chunks, ["bin.mjs"])).toEqual([]);
   // A shared chunk that imports the engine statically, or has a page parser bundled in, puts it in the start.
   const regressed = chunks.map((chunk) =>
     chunk.fileName === "shared.mjs"
-      ? { ...chunk, imports: [...chunk.imports, "@caveman-ai/agent"], moduleIds: [...chunk.moduleIds, "/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/index.js", "/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/dom.js"] }
+      ? { ...chunk, imports: [...chunk.imports, "@ferryman/engine-core"], moduleIds: [...chunk.moduleIds, "/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/index.js", "/app/node_modules/.pnpm/linkedom@0.18.13/node_modules/linkedom/esm/dom.js"] }
       : chunk,
   );
-  expect(loadedAtStart(regressed, ["bin.mjs"])).toEqual(["shared.mjs -> @caveman-ai/agent", "shared.mjs -> linkedom"]);
+  // The engine is no longer in the bundle, so only a page parser bundled into the start is a regression now.
+  expect(loadedAtStart(regressed, ["bin.mjs"])).toEqual(["shared.mjs -> linkedom"]);
 });

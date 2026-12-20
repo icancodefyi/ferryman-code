@@ -322,8 +322,10 @@ export function accountIdOf(instanceId: string, model: string): string {
 
 /** accountIdOf's inverse: the instance and its model id (a Ferryman model under its key's slot). */
 export function instanceOfAccount(accountId: string, model: string): { readonly instanceId: string; readonly model: string } {
-  if (accountId.startsWith("ferryman:")) {
-    const source = accountId.slice("ferryman:".length);
+  // A Ferryman key account is stored as `caveman:<vendor>` (accountIdOf); `ferryman:` is its older name.
+  const keyPrefix = ["caveman:", "ferryman:"].find((prefix) => accountId.startsWith(prefix));
+  if (keyPrefix !== undefined) {
+    const source = accountId.slice(keyPrefix.length);
     return { instanceId: "ferryman", model: source === "" || model.startsWith(`${source}/`) ? model : `${source}/${model}` };
   }
   return { instanceId: accountId.endsWith(":default") ? accountId.slice(0, -":default".length) : accountId, model };
