@@ -2,7 +2,7 @@
 import { expect, test } from "vitest";
 import type { ChatStatus, ChatStatusId } from "../state/model.ts";
 import type { NotchAgent, NotchState } from "./model.ts";
-import { earMark, earPose, notchBoxes } from "./Notch.tsx";
+import { earMark, earPose, notchBoxes, shortAgentName } from "./Notch.tsx";
 
 const status = (id: ChatStatusId, action = false): ChatStatus => ({
   id,
@@ -69,4 +69,12 @@ test("the right ear shows the most pressing chat's mark and how many chats share
     agent: { id: "d" },
     count: 1,
   });
+});
+
+test("an agent's name under its rings drops the trailing Code, CLI or Agent", () => {
+  expect(shortAgentName("Claude Code")).toBe("Claude");
+  expect(shortAgentName("Codex CLI")).toBe("Codex");
+  expect(shortAgentName("OpenCode")).toBe("OpenCode");
+  expect(shortAgentName("Antigravity")).toBe("Antigravity");
+  expect(shortAgentName("Code")).toBe("Code");
 });

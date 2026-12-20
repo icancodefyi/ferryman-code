@@ -654,6 +654,12 @@ function LimitRings({ limit, size, now }: { limit: NotchLimit; size: number; now
   );
 }
 
+/** An agent's name short enough for its column under the rings: "Claude Code" is "Claude"; the tooltip has it whole. */
+export function shortAgentName(label: string): string {
+  const short = label.replace(/\s+(code|cli|agent)$/i, "").trim();
+  return short || label;
+}
+
 /** Re-reads the clock while the glance is up, so a turn's time moves. */
 function useClock(everyMs: number): number {
   const [now, setNow] = useState(() => Date.now());
@@ -724,12 +730,12 @@ function Glance({ glance, onOpen }: { glance: NotchGlance; onOpen: (id: string, 
       {glance.limits.length > 0 ? (
         <div className={cn(busy && "mt-2.5 border-t border-white/[0.08] pt-2.5")}>
           <p className="mb-2 text-[11.5px] text-muted-foreground">{busy ? "Limits" : "Nothing at work. Limits"}</p>
-          <div className="flex flex-wrap gap-x-3 gap-y-2">
+          <div className="flex flex-wrap gap-x-2.5 gap-y-2">
             {glance.limits.map((l) => (
-              <div key={l.key} className="flex w-[60px] flex-col items-center gap-1">
+              <div key={l.key} className="flex w-[62px] flex-col items-center gap-1">
                 <LimitRings limit={l} size={38} now={now} />
                 <span className={cn("w-full truncate text-center text-[11px] leading-4", l.inUse ? "text-foreground" : "text-muted-foreground")}>
-                  {l.engine.label}
+                  {shortAgentName(l.engine.label)}
                 </span>
                 <span className="text-[10.5px] leading-3 tabular-nums text-muted-foreground">
                   {l.rings.map((r) => `${r.used}%`).join(" · ")}
