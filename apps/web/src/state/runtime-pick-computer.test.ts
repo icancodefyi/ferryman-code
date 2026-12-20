@@ -221,7 +221,8 @@ test("while a computer picked in place connects, nothing on screen is the last c
   });
   await settle();
   expect(now().settings).toEqual(B_SETTINGS);
-  expect(now().engines).toEqual([{ id: "ferryman", label: "Ferryman on web-box" }]);
+  // The Ferryman engine is hidden for this release (launch/features.ts), so it is not listed.
+  expect(now().engines).toEqual([]);
 });
 
 test("a save still out on the last computer when another is picked does not hold back the new computer's Settings", async () => {

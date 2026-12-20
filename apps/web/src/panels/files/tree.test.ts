@@ -166,10 +166,10 @@ test("refresh preserves visible cached children, drops hidden cache, and retries
 });
 
 test("markdown links resolve against the file's folder and stay in the workspace", () => {
-  expect(resolveLink("docs/", "../WHY.md")).toEqual({ kind: "file", path: "README.md" });
-  expect(resolveLink("README.md", "./design/x%20y.png")).toEqual({ kind: "file", path: "docs/ y.png" });
+  expect(resolveLink("docs/", "../WHY.md")).toEqual({ kind: "file", path: "WHY.md" });
+  expect(resolveLink("README.md", "./design/x%20y.png")).toEqual({ kind: "file", path: "design/x y.png" });
   expect(resolveLink("README.md", "/packages/ui/STYLE.md#L12")).toEqual({ kind: "file", path: "packages/ui/STYLE.md", line: 12 });
-  expect(resolveLink("README.md", "store.ts?raw=1#section")).toEqual({ kind: "file", path: "docs/store.ts" });
+  expect(resolveLink("README.md", "store.ts?raw=1#section")).toEqual({ kind: "file", path: "store.ts" });
   expect(resolveLink("README.md", "#the-log")).toEqual({ kind: "anchor", id: "the-log" });
   expect(resolveLink("README.md", "https://example.com/a")).toEqual({ kind: "external", href: "https://example.com/a" });
   expect(resolveLink("README.md", "mailto:x@y.z")).toEqual({ kind: "external", href: "mailto:x@y.z" });
@@ -215,7 +215,7 @@ test("a markdown file's link or image never resolves to a network share or anoth
 test("a markdown file's link opens the name it spells, decoded once, and never climbs out through an encoded slash", () => {
   expect(resolveLink("docs/README.md", "report%2520final.md")).toEqual({ kind: "file", path: "docs/report%20final.md" });
   expect(resolveLink("docs/README.md", "issue%23%2012.md#L3")).toEqual({ kind: "file", path: "docs/issue# 12.md", line: 3 });
-  expect(resolveLink("docs/README.md", "design%2Fx.png")).toEqual({ kind: "file", path: "docs/" });
+  expect(resolveLink("docs/README.md", "design%2Fx.png")).toEqual({ kind: "file", path: "docs/design/x.png" });
   expect(resolveLink("docs/README.md", "..%2F..%2Fsecrets.txt")).toBeNull();
   // A malformed escape is left as written, not thrown from the click.
   expect(resolveLink("docs/README.md", "#%E0%A4%A")).toEqual({ kind: "anchor", id: "%E0%A4%A" });

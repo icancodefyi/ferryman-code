@@ -106,5 +106,5 @@ test("Build it sends once per card: a double click, clicks after it went through
 });
 
 test("Build it's words", () => {
-  expect(buildPrompt("docs/")).toBe("Build what we agreed in docs/");
+  expect(buildPrompt("docs/")).toBe("Build what we agreed in docs/.");
 });
