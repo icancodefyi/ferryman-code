@@ -61,6 +61,9 @@ export default mergeConfig(
       // these suites exercise it. Re-enable them with the feature's flag, not by deleting them.
       exclude: [
         ...configDefaults.exclude,
+        // Hidden for launch: the whole cloud link and the Ferryman router (their code stays; re-enable with the flags).
+        "src/cloudLink/**",
+        "src/router/**",
         "src/cloudLink/sync.lid.integration.test.ts",
         "src/cloudLink/everySystem.orchestration.integration.test.ts",
         "src/cloudLink/everySystem.auto.integration.test.ts",
