@@ -145,7 +145,11 @@ const promptAccepted = replyData("session.prompt", {
   delivery: "steer",
 });
 
+// A resume first reads the session's latest messages to check that OpenCode can still replay them
+// (provider-opencode unreplayable.ts); this session has none.
 const noOpenRequests: ReadonlyArray<ProviderReplayEntry> = [
+  out("message.list", { sessionID: SESSION, order: "desc", limit: "10" }),
+  replyData("message.list", []),
   out("permission.list", { sessionID: SESSION }),
   replyData("permission.list", []),
   out("session.form.list", { sessionID: SESSION }),
@@ -1815,6 +1819,8 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
         [
           out("session.get", { sessionID: OTHER }),
           replyData("session.get", sessionInfo({ id: OTHER })),
+          out("message.list", { sessionID: OTHER, order: "desc", limit: "10" }),
+          replyData("message.list", []),
           out("permission.list", { sessionID: OTHER }),
           replyData("permission.list", []),
           out("session.form.list", { sessionID: OTHER }),
@@ -2904,6 +2910,8 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
           ...opening,
           out("session.get", { sessionID: SESSION }),
           replyData("session.get", sessionInfo()),
+          out("message.list", { sessionID: SESSION, order: "desc", limit: "10" }),
+          replyData("message.list", []),
           out("permission.list", { sessionID: SESSION }),
           replyData("permission.list", [shellAsk.data]),
           out("session.form.list", { sessionID: SESSION }),
@@ -5280,6 +5288,8 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
       const { runtime, thread } = yield* resumed([
         out("session.get", { sessionID: OTHER }),
         replyData("session.get", sessionInfo({ id: OTHER })),
+        out("message.list", { sessionID: OTHER, order: "desc", limit: "10" }),
+        replyData("message.list", []),
         out("permission.list", { sessionID: OTHER }),
         replyData("permission.list", []),
         out("session.form.list", { sessionID: OTHER }),
