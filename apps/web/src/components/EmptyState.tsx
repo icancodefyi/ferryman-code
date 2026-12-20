@@ -16,9 +16,13 @@ const POP_MS = 720;
  * The mascot standing on a dithered floor (STYLE.md sections 6 and 10). The body sprite is 24 px wide.
  * Click him and he gets bonked: a whole-pixel squash and a retro word that pops up and blinks out.
  */
-export function MascotOnFloor({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
-  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size.
-  if (RELAY_MARK) return <div className="flex flex-col items-center"><RelayMark size={24 * scale} /></div>;
+export function MascotOnFloor(props: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
+  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size. Hooks live in MascotOnFloorSprite.
+  if (RELAY_MARK) return <div className="flex flex-col items-center"><RelayMark size={24 * props.scale} /></div>;
+  return <MascotOnFloorSprite {...props} />;
+}
+
+function MascotOnFloorSprite({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
   const body = useRef<HTMLSpanElement>(null);
   const next = useRef(0);
   const [pops, setPops] = useState<{ id: number; word: string; dx: number }[]>([]);

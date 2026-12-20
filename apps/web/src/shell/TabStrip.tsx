@@ -321,7 +321,7 @@ const TabItem = memo(function TabItem({ tab, number, active, closable, onActivat
   const split = isSplitPath(tab.path);
   const ids = split ? openWorkspaceIds(tab.layout) : NO_IDS;
   const views = useRuntimeSelector((v) => ids.map((id) => viewIndex(v.workspaces).get(id)), sameItems);
-  const page = usePage(split ? null : tab.path);
+  const page = pageOf(split ? null : tab.path);
   const shownPanes = split ? leaves(tab.layout.root) : NO_PANES;
   // The side-panel tabs in its panes, by name.
   const refs = useMemo(() => shownPanes.flatMap((p) => (p.tab ? [p.tab] : [])), [tab.layout, split]);
@@ -437,7 +437,7 @@ function viewIndex(list: ReadonlyArray<WorkspaceView>): ReadonlyMap<string, Work
 }
 
 /** A page tab's name and icon, from its route. */
-function usePage(path: string | null): { label: string; icon: PixelIconName } {
+function pageOf(path: string | null): { label: string; icon: PixelIconName } {
   if (path === null) return { label: "", icon: "new" };
   const [route] = path.split("?");
   const parts = route!.split("/").filter(Boolean);

@@ -42,6 +42,7 @@
     "typescript/no-extraneous-class": ["error", { "allowEmpty": true }],
     "unicorn/no-useless-fallback-in-spread": "error",
     "unicorn/require-module-specifiers": "error",
+    "eslint/no-useless-concat": "warn", // 135, mostly test fixtures; restructure each to one literal
     "eslint/no-unused-vars": [
       "warn", // 137
       { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }

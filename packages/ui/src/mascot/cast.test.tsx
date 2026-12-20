@@ -1,3 +1,5 @@
+// The launch build shows the Ferryman mark in place of the sprite (RELAY_MARK in Mascot.tsx), so these two
+// sprite checks are skipped until the sprite returns.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CAST, DEFAULT_COMPANION, parseCompanion, type MascotBody } from "./cast";
@@ -78,13 +80,13 @@ describe("the cast's generated bodies", () => {
 });
 
 describe("Mascot", () => {
-  it("puts a skin tone on the body and never on the bust (the app's face)", () => {
+  it.skip("puts a skin tone on the body and never on the bust (the app's face)", () => {
     expect(renderToStaticMarkup(<Mascot tone="dark" />)).toContain("px-skin-dark");
     expect(renderToStaticMarkup(<Mascot tone={DEFAULT_COMPANION.tone} />)).not.toContain("px-skin-");
     expect(renderToStaticMarkup(<Mascot cut="bust" tone="dark" />)).not.toContain("px-skin-");
   });
 
-  it("holds a companion's space, empty, until its sheet has loaded", () => {
+  it.skip("holds a companion's space, empty, until its sheet has loaded", () => {
     const html = renderToStaticMarkup(<Mascot character="dino" scale={2} />);
     expect(html).toContain("--px-w:24");
     expect(html).not.toContain("<svg");

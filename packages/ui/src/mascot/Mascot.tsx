@@ -29,9 +29,14 @@ function Paths({ paths }: { paths: readonly MascotPath[] }) {
  * unless `character` or `tone` say otherwise (cast.ts). While a companion's
  * sheet loads, the strip keeps its size and stays empty.
  */
-export function Mascot({ pose = "idle", cut = "body", scale = 1, animate = true, label, className, character, tone }: MascotProps) {
-  // Ferryman: the ferryman sprite is replaced by Ferryman's mark, at the same footprint.
-  if (RELAY_MARK) return <RelayMark size={MASCOT_GRID[cut].w * scale} label={label} className={className} />;
+export function Mascot(props: MascotProps) {
+  // Ferryman: the ferryman sprite is replaced by Ferryman's mark, at the same footprint. Hooks live in MascotSprite, so
+  // this choice is made before any hook runs.
+  if (RELAY_MARK) return <RelayMark size={MASCOT_GRID[props.cut ?? "body"].w * (props.scale ?? 1)} label={props.label} className={props.className} />;
+  return <MascotSprite {...props} />;
+}
+
+function MascotSprite({ pose = "idle", cut = "body", scale = 1, animate = true, label, className, character, tone }: MascotProps) {
   const mine = useCompanion();
   const isBody = cut === "body";
   const who = isBody ? (character ?? mine.character) : "ferryman";

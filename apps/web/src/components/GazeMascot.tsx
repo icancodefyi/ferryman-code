@@ -26,8 +26,12 @@ const WAKE_MS = 500; // the wave (4 frames at 8 fps), then back to watching
  * only when the pose changes. Reduced motion: it holds still, looking ahead.
  */
 export function GazeMascot({ scale, perched = false }: { scale: 2 | 3 | 4; /** It stands on something: no floor of its own. */ perched?: boolean }) {
-  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size.
+  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size. Hooks live in GazeMascotSprite.
   if (RELAY_MARK) return perched ? null : <div className="flex flex-col items-center"><RelayMark size={24 * scale} /></div>;
+  return <GazeMascotSprite scale={scale} perched={perched} />;
+}
+
+function GazeMascotSprite({ scale, perched }: { scale: 2 | 3 | 4; perched: boolean }) {
   const unit = useRef<HTMLDivElement>(null);
   const [pose, setPose] = useState<MascotPose>("look");
 
