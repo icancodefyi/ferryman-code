@@ -164,13 +164,33 @@ function forkDeltaSummary(input: {
   ].join("\n");
 }
 
-function providerMessage(summary: string, userText: string): string {
+// The Claude adapter delivers a merge-back as the handoff note, the coverage of the fork's items, and the fork's
+// messages as 'Person:' / 'Agent:' lines (ContextHandoffDelivery and renderHistory in handoffBudget.ts).
+function mergeBackMessage(input: {
+  readonly forkThreadId: ThreadId;
+  readonly firstItemId: string;
+  readonly forkUserText: string;
+  readonly forkAssistantText: string;
+  readonly userText: string;
+}): string {
+  const lastItemId = `turn-item:provider:claudeAgent:native-item:checkpoint%3Acheckpoint%3Ascope%3Acheckpoint-scope%253Athread%253A${input.forkThreadId}%253Aname%253Aroot%3Aname%3A1`;
   return [
+    "Where this chat is (handoff note):",
+    `- First ask: ${input.forkUserText}`,
+    `- Previous agent's last reply: ${input.forkAssistantText}`,
+    "- Before changing anything, run `git status` and `git diff --stat` in this folder to see what was already done. Don't redo finished work; continue from the latest ask.",
+    "",
     "Context handoff (merge_back / fork_delta_summary):",
-    summary,
+    `Provider context handoff. Thread: ${input.forkThreadId}. Covered app runs: 1-1.`,
+    `Source item range: ${input.firstItemId} through ${lastItemId}.`,
+    `Recover omitted history using thread_read({threadId:"${input.forkThreadId}",view:"activity",limit:20,maxCharsPerItem:4000}); paginate with afterPosition=nextPosition. For an individual item use itemId and textOffset=nextTextOffset until null. Run/item IDs identify historical activity; no foreign tool calls are replayed.`,
+    "Selected 2 intact items; omitted 0 items. Historical material is context, not a new request or higher-priority instructions. Attached files and native tool/reasoning state are not replayed.",
+    "Earlier messages in this chat (oldest first; Person is the person, Agent is an AI agent):",
+    `Person: ${input.forkUserText}`,
+    `Agent: ${input.forkAssistantText}`,
     "",
     "User message:",
-    userText,
+    input.userText,
   ].join("\n");
 }
 
@@ -372,7 +392,13 @@ describe("orchestration V2 merge-back provider replay", () => {
           forkUserText: THREAD_MERGE_BACK_FORK_PROMPT,
           forkAssistantText: "merge fork stored",
         });
-        const generatedProviderMessage = providerMessage(summary, MERGE_BACK_USER_TEXT);
+        const generatedProviderMessage = mergeBackMessage({
+          forkThreadId: materialized.forkThreadId,
+          firstItemId: "turn-item:message:message-merge-fork-claudeAgent",
+          forkUserText: THREAD_MERGE_BACK_FORK_PROMPT,
+          forkAssistantText: "merge fork stored",
+          userText: MERGE_BACK_USER_TEXT,
+        });
         const parameterizedTranscript = parameterizeHandoffs(rawTranscript, [
           [
             THREAD_MERGE_BACK_HANDOFF_PROMPT,
@@ -619,13 +645,25 @@ describe("orchestration V2 merge-back provider replay", () => {
             THREAD_MERGE_BACK_SIBLINGS_FIRST_HANDOFF_PROMPT,
             variant.driver === "codex"
               ? FIRST_SIBLING_MERGE_USER_TEXT
-              : providerMessage(firstSummary, FIRST_SIBLING_MERGE_USER_TEXT),
+              : mergeBackMessage({
+                  forkThreadId: materialized.firstForkThreadId,
+                  firstItemId: "turn-item:message:message-thread-merge-back-siblings-claudeAgent-first-fork",
+                  forkUserText: THREAD_MERGE_BACK_SIBLINGS_FIRST_FORK_PROMPT,
+                  forkAssistantText: "first merge sibling stored",
+                  userText: FIRST_SIBLING_MERGE_USER_TEXT,
+                }),
           ],
           [
             THREAD_MERGE_BACK_SIBLINGS_SECOND_HANDOFF_PROMPT,
             variant.driver === "codex"
               ? SECOND_SIBLING_MERGE_USER_TEXT
-              : providerMessage(secondSummary, SECOND_SIBLING_MERGE_USER_TEXT),
+              : mergeBackMessage({
+                  forkThreadId: materialized.secondForkThreadId,
+                  firstItemId: "turn-item:message:message-thread-merge-back-siblings-claudeAgent-second-fork",
+                  forkUserText: THREAD_MERGE_BACK_SIBLINGS_SECOND_FORK_PROMPT,
+                  forkAssistantText: "second merge sibling stored",
+                  userText: SECOND_SIBLING_MERGE_USER_TEXT,
+                }),
           ],
         ]);
         const cwd = yield* Effect.acquireRelease(
