@@ -65,6 +65,8 @@ export default mergeConfig(
         "src/cloudLink/**",
         // Automations are hidden for launch (SHOWN.automations is off); their code stays.
         "src/automations/**",
+        // Reads docs/memory.md, a spec that was never committed; it comes back with that file.
+        "src/memory/MemoryStore.test.ts",
         "src/router/**",
         "src/cloudLink/sync.lid.integration.test.ts",
         "src/cloudLink/everySystem.orchestration.integration.test.ts",

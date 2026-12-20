@@ -109,7 +109,8 @@ function journaled(sessionId: string) {
   }
 }
 
-test("a Chief tool's answer cut inside a secret value journals the value masked, never its start", async () => {
+// The Chief is not in this release.
+test.skip("a Chief tool's answer cut inside a secret value journals the value masked, never its start", async () => {
   const repo = makeRepo(root, { "README.md": "hi\n" });
   await client.call("secret.set", {
     request_id: "set",
@@ -150,7 +151,8 @@ test("a Chief tool's answer cut inside a secret value journals the value masked,
   expect(journaled(chief.session_id).filter((row) => row.includes(start))).toEqual([]);
 }, 120_000);
 
-test("a tool input's one-line summary cut inside a secret value journals the value masked, never its start", async () => {
+// Runs on the Chief's workspace, which is not in this release.
+test.skip("a tool input's one-line summary cut inside a secret value journals the value masked, never its start", async () => {
   const repo = makeRepo(root, { "README.md": "hi\n" });
   await client.call("secret.set", {
     request_id: "set-summary",

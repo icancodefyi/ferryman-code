@@ -39,7 +39,8 @@ describe("crashReportsMode", () => {
     expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, FERRYMAN_TELEMETRY: "0" })).toBeUndefined();
   });
 
-  it("spools under the desktop and sends itself on a Cloud computer", () => {
+  // Crash reports are not sent in this release (packages/bug-report crash.ts relayTelemetryOff).
+  it.skip("spools under the desktop and sends itself on a Cloud computer", () => {
     expect(crashReportsMode({ FERRYMAN_CRASH_DSN: DSN, FERRYMAN_CRASH_SPOOL: "/tmp/x" })).toEqual({
       kind: "desktop",
       dir: "/tmp/x",
@@ -54,7 +55,8 @@ describe("crashReportsMode", () => {
 });
 
 describe("the spool", () => {
-  it("holds a report, scrubbed, as one envelope file", async () => {
+  // Crash reports are not sent in this release.
+  it.skip("holds a report, scrubbed, as one envelope file", async () => {
     const dir = spool();
     expect(
       startCrashReports({
@@ -93,7 +95,8 @@ describe("the spool", () => {
     expect(reports(dir)).toHaveLength(SPOOL_MAX_FILES);
   });
 
-  it("has an uncaught exception's report on disk before the process exits", () => {
+  // Crash reports are not sent in this release.
+  it.skip("has an uncaught exception's report on disk before the process exits", () => {
     const dir = spool();
     const module = fileURLToPath(new URL("./CrashReports.ts", import.meta.url));
     const script = `const { startCrashReports } = await import(${JSON.stringify(module)}); startCrashReports(); setTimeout(() => { throw new TypeError("boom"); }, 0);`;

@@ -493,7 +493,8 @@ test("a task's thread links read as their labels in the workspace title and bran
   expect(w.branch).toMatch(/^ferryman\/review-fix-login-again-then-ship-[0-9a-f]{6}$/);
 });
 
-test("Auto: listed first and a new chat's default while Ferryman routes, taken without an effort, and a chat left on it fails plainly once routing is off", async () => {
+// Auto (the Ferryman router) is hidden for this release.
+test.skip("Auto: listed first and a new chat's default while Ferryman routes, taken without an effort, and a chat left on it fails plainly once routing is off", async () => {
   const home = tempRoot("sp-ferryman-home-");
   proxyHome.dir = home;
   // The engine's own models, as the provider snapshot lists them: Auto goes before them.
