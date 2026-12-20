@@ -10,6 +10,7 @@ import { rowLine } from "../routes/inbox-model.ts";
 import { useNow } from "../routes/settings/Connections.tsx";
 import { announce, chatPath } from "../panes/store.ts";
 import { useImage } from "../state/media.ts";
+import { limitRows } from "../state/limits-model.ts";
 import { chatStatuses } from "../state/model.ts";
 import {
   chatClientFor,
@@ -26,6 +27,8 @@ import {
   cardChat,
   heldChats,
   cardKeys,
+  glanceLimits,
+  glanceWork,
   LATER_MS,
   SETTLE_MS,
   settledWaits,
@@ -82,6 +85,10 @@ function Feed() {
   // Read again each minute, so a turn that ended long enough ago leaves the notch without waiting for another event.
   const now = useNow();
   const chats = useMemo(() => notchChats(workspaces, statuses, now), [workspaces, statuses, now]);
+  // The agents' quota windows, for the glance's rings. Read here, not through useLimits: that one posts the limit
+  // notices, and the sidebar already does.
+  const engines = useRuntimeSelector((v) => v.engines);
+  const limits = useMemo(() => limitRows(engines, now), [engines, now]);
 
   // A wait that comes while the app is in front marks the notch and never opens it: the person is in the app, where
   // the chat list shows it. The notch speaks up only for what comes while they are in another app.
@@ -200,6 +207,8 @@ function Feed() {
             next: place.next,
           }
         : null;
+    // What the notch shows under a resting pointer when nothing waits: the chats at work and the agents' limits.
+    const working = glanceWork(shownChats.marked);
     return {
       agents: shownChats.marked.map((c) => ({
         id: c.workspace.id,
@@ -209,8 +218,9 @@ function Feed() {
       card,
       unseen,
       made,
+      glance: { working, limits: glanceLimits(limits, new Set(working.map((w) => w.engine.id))) },
     };
-  }, [shownChats, place, top, view, ask, image, unseen, made, trouble]);
+  }, [shownChats, place, top, view, ask, image, unseen, made, trouble, limits]);
 
   const sent = useRef<NotchState | null>(null);
   useEffect(() => {

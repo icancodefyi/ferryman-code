@@ -4,7 +4,7 @@
 // by itself, holds, and folds back), and &plain for a display with no notch of its own. The stand-in desktop behind
 // it is this page's alone; the app's notch has none.
 import type { ChatStatus, ChatStatusId } from "../state/model.ts";
-import type { NotchAgent, NotchCard, NotchState } from "./model.ts";
+import type { NotchAgent, NotchCard, NotchGlance, NotchLimit, NotchState } from "./model.ts";
 import type { NotchBridge } from "./Notch.tsx";
 
 const status = (id: ChatStatusId, label: string, more: Partial<ChatStatus> = {}): ChatStatus => ({
@@ -33,6 +33,64 @@ const AT_WORK: NotchAgent[] = [
     status: status("agents", "Waiting on agents", { agents: 3 }),
   },
 ];
+
+const minutesFromNow = (n: number) => new Date(Date.now() + n * 60_000).toISOString();
+
+/** The agents' limits the glance draws as rings: the five hours outside, the week inside. */
+const LIMITS: NotchLimit[] = [
+  {
+    key: "claude-agent#",
+    engine: { id: "claude-agent", label: "Claude Code" },
+    account: null,
+    rings: [
+      { label: "5-hour", used: 62, resetsAt: minutesFromNow(95) },
+      { label: "Weekly", used: 31, resetsAt: minutesFromNow(3 * 24 * 60) },
+    ],
+    inUse: true,
+  },
+  {
+    key: "codex#",
+    engine: { id: "codex", label: "Codex" },
+    account: null,
+    rings: [
+      { label: "5-hour", used: 86, resetsAt: minutesFromNow(40) },
+      { label: "Weekly", used: 54, resetsAt: minutesFromNow(5 * 24 * 60) },
+    ],
+    inUse: true,
+  },
+  {
+    key: "antigravity#",
+    engine: { id: "antigravity", label: "Antigravity" },
+    account: null,
+    rings: [
+      { label: "5-hour", used: 100, resetsAt: minutesFromNow(18) },
+      { label: "Weekly", used: 71, resetsAt: minutesFromNow(2 * 24 * 60) },
+    ],
+    inUse: false,
+  },
+  {
+    key: "opencode#",
+    engine: { id: "opencode", label: "OpenCode" },
+    account: null,
+    rings: [{ label: "Monthly", used: 12, resetsAt: minutesFromNow(20 * 24 * 60) }],
+    inUse: false,
+  },
+];
+
+/** The glance for the chats at work: each on its agent, with what it is doing. */
+const glanceFor = (agents: ReadonlyArray<NotchAgent>, limits = LIMITS): NotchGlance => {
+  const engines = [
+    { id: "claude-agent", label: "Claude Code" },
+    { id: "codex", label: "Codex" },
+  ];
+  const doing = ["Editing src/theme/page.tsx", "Running the relay test suite", null];
+  return {
+    working: agents
+      .filter((a) => !a.status.action && a.status.id !== "done" && a.status.id !== "failed")
+      .map((a, i) => ({ id: a.id, title: a.title, engine: engines[i % 2]!, status: a.status, doing: doing[i % 3] ?? null })),
+    limits,
+  };
+};
 
 /** A stand-in screenshot: a settings page in the deck's colours, as the data URL a chat's proof arrives as. */
 const SHOT = `data:image/svg+xml,${encodeURIComponent(
@@ -138,7 +196,7 @@ function fixture(name: string): NotchState {
       card: waiting,
       unseen: [`${waiting.id}:1`],
     };
-  if (name === "working") return { agents: AT_WORK, card: null, unseen: [] };
+  if (name === "working") return { agents: AT_WORK, card: null, unseen: [], glance: glanceFor(AT_WORK) };
   if (name === "many")
     return {
       agents: Array.from({ length: 11 }, (_, i) =>
@@ -147,7 +205,8 @@ function fixture(name: string): NotchState {
       card: null,
       unseen: [],
     };
-  return { agents: [], card: null, unseen: [] };
+  // Nothing at work: the glance shows the agents' limits alone.
+  return { agents: [], card: null, unseen: [], glance: glanceFor([]) };
 }
 
 /** A 440x560 window against the top of a stand-in desktop with a menu bar, as apps/desktop src/notch.ts makes it. */

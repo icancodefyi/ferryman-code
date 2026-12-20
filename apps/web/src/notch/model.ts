@@ -13,6 +13,7 @@ import {
 } from "../state/model.ts";
 import type { MascotSheet } from "@ferryman/ui/mascot/sprites";
 import type { SessionView, TranscriptItem } from "../state/transcript-model.ts";
+import type { LimitRow } from "../state/limits-model.ts";
 
 /** A chat the notch marks: the right ear's mark and count are drawn from these. */
 export interface NotchAgent {
@@ -73,6 +74,41 @@ export interface NotchState {
     readonly id: string;
     readonly body: Readonly<Record<string, MascotSheet>>;
   } | null;
+  /** What the notch shows when the pointer rests on it and no chat waits: the chats at work and the agents' limits. */
+  readonly glance?: NotchGlance;
+}
+
+/** A chat at work, as the glance lists it: its agent, what it is doing now, and its turn's clock (status.since). */
+export interface NotchWork {
+  readonly id: string;
+  readonly title: string;
+  readonly engine: { readonly id: string; readonly label: string };
+  readonly status: ChatStatus;
+  /** One line on what it is doing: the runtime's line for it ("running tests"), else its status's. Null: just working. */
+  readonly doing: string | null;
+}
+
+/** One quota window, drawn as a ring: how much of it is used (0 to 100) and when it starts again. */
+export interface NotchRing {
+  readonly label: string;
+  readonly used: number;
+  readonly resetsAt: string | null;
+}
+
+/** An agent's limits: its logo inside up to two rings, the short window (five hours) outside and the long one inside. */
+export interface NotchLimit {
+  readonly key: string;
+  readonly engine: { readonly id: string; readonly label: string };
+  /** The login's own label when the agent has several, else null. */
+  readonly account: string | null;
+  readonly rings: ReadonlyArray<NotchRing>;
+  /** A chat at work runs on it now. */
+  readonly inUse: boolean;
+}
+
+export interface NotchGlance {
+  readonly working: ReadonlyArray<NotchWork>;
+  readonly limits: ReadonlyArray<NotchLimit>;
 }
 
 const ASKS: ReadonlySet<ChatStatusId> = new Set(["approve", "secret", "answer"]);
@@ -462,3 +498,67 @@ export function previewOf(view: Pick<SessionView, "items" | "artifacts"> | null)
 /** The state as one comparable string: the feed sends only when it changes. */
 export const sameState = (a: NotchState | null, b: NotchState | null): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
+
+// ---------------------------------------------------------------------- glance
+
+/** At most this many agents' rings in the glance: those in use first, then the fullest. */
+export const GLANCE_LIMITS = 5;
+/** Rings per agent: the short window outside, the long one inside. */
+export const GLANCE_RINGS = 2;
+
+/** The chats at work among those the notch marks, in its order, with what each is doing. */
+export function glanceWork(marked: ReadonlyArray<NotchChat>): NotchWork[] {
+  return marked
+    .filter((c) => WORKS.has(c.status.id))
+    .map((c) => ({
+      id: c.workspace.id,
+      title: c.workspace.title,
+      engine: { id: c.workspace.engine.id, label: c.workspace.engine.label },
+      status: c.status,
+      doing: c.workspace.detail ?? c.status.detail ?? null,
+    }));
+}
+
+const RING_ORDER: Record<string, number> = { session: 0, weekly: 1, monthly: 2, other: 3 };
+
+/**
+ * Each agent's limits as rings, one agent (and login) per entry: its two shortest windows, the short one first. The
+ * agents a chat at work runs on come first, then the fullest; at most GLANCE_LIMITS.
+ */
+export function glanceLimits(rows: ReadonlyArray<LimitRow>, inUse: ReadonlySet<string>): NotchLimit[] {
+  const byAgent = new Map<string, { engine: NotchLimit["engine"]; account: string | null; rows: LimitRow[] }>();
+  for (const row of rows) {
+    const key = `${row.engineId}#${row.account ?? ""}`;
+    const entry = byAgent.get(key) ?? { engine: { id: row.engineId, label: row.engineLabel }, account: row.account ?? null, rows: [] };
+    entry.rows.push(row);
+    byAgent.set(key, entry);
+  }
+  const limits = [...byAgent].map(([key, entry]): NotchLimit => ({
+    key,
+    engine: entry.engine,
+    account: entry.account,
+    rings: [...entry.rows]
+      .sort((a, b) => (RING_ORDER[a.window.kind] ?? 9) - (RING_ORDER[b.window.kind] ?? 9))
+      .slice(0, GLANCE_RINGS)
+      .map((r) => ({
+        label: r.window.label,
+        used: Math.round(Math.max(0, Math.min(100, r.window.used_percent))),
+        resetsAt: r.window.resets_at ?? null,
+      })),
+    inUse: inUse.has(entry.engine.id),
+  }));
+  const fullest = (l: NotchLimit) => Math.max(0, ...l.rings.map((r) => r.used));
+  return limits
+    .sort((a, b) => Number(b.inUse) - Number(a.inUse) || fullest(b) - fullest(a) || a.engine.label.localeCompare(b.engine.label))
+    .slice(0, GLANCE_LIMITS);
+}
+
+/** How long a turn has run, as the glance says it: "<1m", "12m", "1h 05m". Null without a start. */
+export function turnClock(since: string | null, now: number): string | null {
+  if (!since) return null;
+  const minutes = Math.floor(Math.max(0, now - Date.parse(since)) / 60_000);
+  if (!Number.isFinite(minutes)) return null;
+  if (minutes < 1) return "<1m";
+  if (minutes < 60) return `${minutes}m`;
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+}

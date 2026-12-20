@@ -9,6 +9,7 @@
 // one clip-path travels between the two boxes, with the two inverse corners that join it to the top edge riding along.
 
 import { Button } from "@ferryman/ui/components/button";
+import { EngineLogo } from "@ferryman/ui/components/runner-badge";
 import { ArrowLeft01Icon, ArrowRight01Icon, Icon } from "@ferryman/ui/icons/huge";
 import { cn } from "@ferryman/ui/lib/cn";
 import { setMadeCompanions } from "@ferryman/ui/mascot/cast";
@@ -24,8 +25,17 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { StatusMark } from "../components/StatusMark.tsx";
+import { levelOf, type Level } from "../state/limits-model.ts";
 import { ARM_MS, ARMED, armed, disarmed, pointed, settled, type Guard } from "./guard.ts";
-import { OPEN_KEY, type NotchAgent, type NotchCard, type NotchState } from "./model.ts";
+import {
+  OPEN_KEY,
+  turnClock,
+  type NotchAgent,
+  type NotchCard,
+  type NotchGlance,
+  type NotchLimit,
+  type NotchState,
+} from "./model.ts";
 
 /** What the desktop shell gives the notch's page (apps/desktop src/notch-preload.ts). */
 export interface NotchBridge {
@@ -160,8 +170,10 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
   const arming = useRef(0);
 
   const state = feed?.state ?? NOTHING;
-  // The open notch is the card alone: with no chat waiting there is nothing to open to.
-  const open = wants && state.card !== null;
+  // The open notch is the card when a chat waits; with none, a resting pointer opens the glance (the chats at work and
+  // the agents' limits), when there is something in it. With neither, it stays folded.
+  const glance = state.glance && (state.glance.working.length > 0 || state.glance.limits.length > 0) ? state.glance : null;
+  const open = wants && (state.card !== null || glance !== null);
   const mark = earMark(state.agents);
   const boxes = notchBoxes(feed?.hardware ?? null, feed?.bar ?? 0, mark !== null, size.body);
   const box = open ? boxes.open : boxes.rest;
@@ -437,6 +449,8 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
                   : act({ type: "press", id: card.id, key }, e)
               }
             />
+          ) : glance ? (
+            <Glance glance={glance} onOpen={(id, e) => openChat(e, id)} />
           ) : null}
         </div>
       </div>
@@ -564,5 +578,167 @@ function Pager({
     >
       <Icon icon={side === "prev" ? ArrowLeft01Icon : ArrowRight01Icon} className="size-4" />
     </Button>
+  );
+}
+
+/** Chats at work listed in the glance before the rest are counted. */
+const GLANCE_ROWS = 4;
+
+/** The ring's ink: plain while there is room, amber near the end, red once it is out (limits-model.ts levelOf). */
+const RING_TONE: Record<Level, string> = {
+  ok: "text-foreground/85",
+  warn: "text-warning",
+  critical: "text-warning",
+  out: "text-destructive",
+};
+
+/** "resets 3:10 pm", or the day for a window that starts again after today. */
+function resetsText(at: string | null, now: number): string {
+  if (!at) return "";
+  const when = new Date(at);
+  if (Number.isNaN(when.getTime())) return "";
+  const today = new Date(now).toDateString() === when.toDateString();
+  const text = today
+    ? when.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : when.toLocaleDateString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+  return `, resets ${text}`;
+}
+
+/** What the rings say in words, for the tooltip and a screen reader. */
+function limitWords(limit: NotchLimit, now: number): string {
+  const name = limit.account ? `${limit.engine.label} (${limit.account})` : limit.engine.label;
+  const rings = limit.rings.map((r) => `${r.label} ${r.used}% used${resetsText(r.resetsAt, now)}`);
+  return rings.length > 0 ? `${name}: ${rings.join("; ")}` : name;
+}
+
+/** An agent's logo inside its limit rings: the short window outside, the long one inside, each filled as far as used. */
+function LimitRings({ limit, size, now }: { limit: NotchLimit; size: number; now: number }) {
+  const stroke = size >= 34 ? 2.5 : 2;
+  const gap = 1.5;
+  const centre = size / 2;
+  const radii = [centre - stroke / 2, centre - stroke * 1.5 - gap];
+  const words = limitWords(limit, now);
+  return (
+    <span
+      role="img"
+      aria-label={words}
+      title={words}
+      className="relative inline-grid shrink-0 place-items-center"
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden>
+        {limit.rings.map((ring, i) => {
+          const r = radii[i]!;
+          const length = 2 * Math.PI * r;
+          return (
+            <g key={ring.label + i} className={RING_TONE[levelOf(ring.used)]}>
+              <circle cx={centre} cy={centre} r={r} fill="none" strokeWidth={stroke} stroke="rgb(255 255 255 / 0.12)" />
+              {ring.used > 0 ? (
+                <circle
+                  cx={centre}
+                  cy={centre}
+                  r={r}
+                  fill="none"
+                  strokeWidth={stroke}
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(length * ring.used) / 100} ${length}`}
+                />
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+      <EngineLogo engine={limit.engine.id} size={16} />
+    </span>
+  );
+}
+
+/** Re-reads the clock while the glance is up, so a turn's time moves. */
+function useClock(everyMs: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), everyMs);
+    return () => window.clearInterval(id);
+  }, [everyMs]);
+  return now;
+}
+
+/**
+ * The glance: what the notch shows under a resting pointer when no chat waits. The chats at work, each with its
+ * agent in its limit rings, what it is doing and for how long; then every agent's limits, those in use first.
+ */
+function Glance({ glance, onOpen }: { glance: NotchGlance; onOpen: (id: string, e: ReactMouseEvent) => void }) {
+  const now = useClock(20_000);
+  const ringsOf = (engineId: string) => glance.limits.find((l) => l.engine.id === engineId) ?? null;
+  const rows = glance.working.slice(0, GLANCE_ROWS);
+  const more = glance.working.length - rows.length;
+  const busy = glance.working.length > 0;
+  return (
+    <section className="px-3.5 pb-3.5 pt-1.5">
+      {busy ? (
+        <>
+          <p className="mb-1 text-[11.5px] text-muted-foreground">
+            {glance.working.length === 1 ? "1 chat at work" : `${glance.working.length} chats at work`}
+          </p>
+          <ul className="space-y-0.5">
+            {rows.map((w) => {
+              const limit = ringsOf(w.engine.id);
+              const clock = turnClock(w.status.since, now);
+              const steps = w.status.progress ? `${w.status.progress.done}/${w.status.progress.total}` : null;
+              return (
+                <li key={w.id}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={(e) => onOpen(w.id, e)}
+                    className="flex w-full items-center gap-2.5 rounded-md px-1 py-1 text-left outline-none transition-colors duration-75 hover:bg-white/[0.06]"
+                  >
+                    <span className="notch-glance-working">
+                      {limit ? (
+                        <LimitRings limit={limit} size={30} now={now} />
+                      ) : (
+                        <span className="inline-grid size-[30px] place-items-center">
+                          <EngineLogo engine={w.engine.id} size={16} label={w.engine.label} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{w.title}</span>
+                      <span className="block truncate text-[12px] leading-4 text-muted-foreground">
+                        {w.engine.label} · {w.doing ?? w.status.label}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-[11px] leading-4 tabular-nums text-muted-foreground">
+                      {steps ? <span className="block">{steps}</span> : null}
+                      {clock ? <span className="block">{clock}</span> : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {more > 0 ? <p className="mt-1 px-1 text-[11.5px] text-muted-foreground">and {more} more</p> : null}
+        </>
+      ) : null}
+      {glance.limits.length > 0 ? (
+        <div className={cn(busy && "mt-2.5 border-t border-white/[0.08] pt-2.5")}>
+          <p className="mb-2 text-[11.5px] text-muted-foreground">{busy ? "Limits" : "Nothing at work. Limits"}</p>
+          <div className="flex flex-wrap gap-x-3 gap-y-2">
+            {glance.limits.map((l) => (
+              <div key={l.key} className="flex w-[60px] flex-col items-center gap-1">
+                <LimitRings limit={l} size={38} now={now} />
+                <span className={cn("w-full truncate text-center text-[11px] leading-4", l.inUse ? "text-foreground" : "text-muted-foreground")}>
+                  {l.engine.label}
+                </span>
+                <span className="text-[10.5px] leading-3 tabular-nums text-muted-foreground">
+                  {l.rings.map((r) => `${r.used}%`).join(" · ")}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </section>
   );
 }

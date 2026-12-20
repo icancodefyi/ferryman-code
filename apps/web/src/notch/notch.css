@@ -109,3 +109,16 @@ html[data-notch] body {
     transition: none !important;
   }
 }
+
+/* The glance (Notch.tsx Glance): a chat at work shows its agent's rings breathing, slowly; still under reduced motion. */
+.notch-glance-working {
+  display: inline-grid;
+  animation: notch-breathe 2.4s ease-in-out infinite;
+}
+@keyframes notch-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notch-glance-working { animation: none; }
+}

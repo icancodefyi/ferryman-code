@@ -7,13 +7,18 @@ import {
   type WorkspaceView,
 } from "../state/model.ts";
 import type { SessionView } from "../state/transcript-model.ts";
+import type { LimitRow } from "../state/limits-model.ts";
 import {
   askToken,
   cardChat,
   heldChats,
   answerOf,
   cardKeys,
+  glanceLimits,
+  glanceWork,
+  GLANCE_LIMITS,
   notchChats,
+  turnClock,
   pressLedger,
   pressOf,
   previewOf,
@@ -521,4 +526,59 @@ test("a failure from a press the person has since pressed again is stale; presse
   expect(first()).toBe(false);
   expect(retry()).toBe(true);
   expect(other()).toBe(true);
+});
+
+// ---------------------------------------------------------------------- glance
+
+test("the glance lists the chats at work, on their agent, with what each is doing", () => {
+  const list = [
+    w("build", { state: "working", engine: { id: "codex", label: "Codex" }, detail: "running tests", activity: activity({ turnStartedAt: "2026-11-13T11:50:00Z" }) }),
+    w("plan", { state: "working", engine: { id: "claude-agent", label: "Claude Code" }, detail: null, activity: activity({ turnStartedAt: "2026-11-13T11:58:00Z" }) }),
+    w("ask", { state: "needs_input", engine: { id: "codex", label: "Codex" }, activity: activity({ ask: { kind: "question", prompt: "Which table?" } }) }),
+  ];
+  const work = glanceWork(chats(list).marked);
+  expect(work.map((x) => x.id).sort()).toEqual(["build", "plan"]);
+  const build = work.find((x) => x.id === "build")!;
+  expect(build.engine).toEqual({ id: "codex", label: "Codex" });
+  expect(build.doing).toBe("running tests");
+  // A chat that only works says nothing more than its status does.
+  expect(work.find((x) => x.id === "plan")!.doing).toBe(null);
+});
+
+const row = (engineId: string, kind: "session" | "weekly" | "monthly" | "other", used: number, account?: string): LimitRow => ({
+  key: `${engineId}${account ? `#${account}` : ""}:${kind}`,
+  engineId,
+  engineLabel: engineId,
+  account,
+  window: { id: kind, label: kind, kind, used_percent: used, resets_at: "2026-11-13T15:00:00Z" },
+});
+
+test("each agent's limits are two rings, the short window outside, the agents in use first", () => {
+  const limits = glanceLimits(
+    [row("codex", "weekly", 40), row("codex", "session", 91.6), row("claude-agent", "session", 20), row("claude-agent", "weekly", 10), row("claude-agent", "monthly", 5)],
+    new Set(["claude-agent"]),
+  );
+  expect(limits.map((l) => l.engine.id)).toEqual(["claude-agent", "codex"]);
+  expect(limits[0]!.inUse).toBe(true);
+  // Two rings at most, session then weekly; the monthly one is left out.
+  expect(limits[0]!.rings.map((r) => r.label)).toEqual(["session", "weekly"]);
+  // Rounded and kept within 0 to 100.
+  expect(limits[1]!.rings.map((r) => r.used)).toEqual([92, 40]);
+});
+
+test("not in use, the fullest agent comes first; each login is its own entry; at most GLANCE_LIMITS", () => {
+  const rows = [row("a", "session", 10), row("b", "session", 120), row("c", "session", 50, "work"), row("c", "session", 60, "home"), row("d", "session", 1), row("e", "session", 2), row("f", "session", 3)];
+  const limits = glanceLimits(rows, new Set());
+  expect(limits).toHaveLength(GLANCE_LIMITS);
+  expect(limits[0]!.engine.id).toBe("b");
+  expect(limits[0]!.rings[0]!.used).toBe(100);
+  expect(limits.filter((l) => l.engine.id === "c").map((l) => l.account)).toEqual(["home", "work"]);
+});
+
+test("a turn's clock reads in minutes, then hours", () => {
+  expect(turnClock(null, NOW)).toBe(null);
+  expect(turnClock("2026-11-13T11:59:40Z", NOW)).toBe("<1m");
+  expect(turnClock("2026-11-13T11:48:00Z", NOW)).toBe("12m");
+  expect(turnClock("2026-11-13T10:55:00Z", NOW)).toBe("1h 05m");
+  expect(turnClock("not a time", NOW)).toBe(null);
 });
