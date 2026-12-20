@@ -1758,7 +1758,9 @@ describe("orchestration v2 provider switching", () => {
           const deliveredHistory = native ? yield* encodeJson(history) : delivered.text;
           assert.include(deliveredHistory, originalPrompt);
           assert.include(deliveredHistory, partialResponse);
-          assert.include(deliveredHistory, `run-status=${status}`);
+          // Handoff text says who spoke ("Agent:"), not the record's run status (renderHistory in handoffBudget.ts).
+          assert.notInclude(deliveredHistory, "run-status=");
+          assert.include(deliveredHistory, `Agent: ${partialResponse}`);
           if (native) {
             assert.equal(delivered.text, "Continue");
             assert.notInclude(deliveredHistory, '"text":"Continue"');
