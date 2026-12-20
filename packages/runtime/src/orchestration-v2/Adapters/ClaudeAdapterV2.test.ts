@@ -2672,7 +2672,8 @@ describe("ClaudeAdapterV2 the desktop tool", () => {
   );
 });
 
-describe("ClaudeAdapterV2 the Chief on a Claude plan", () => {
+// The Chief is not in this release: its tests are skipped with it.
+describe.skip("ClaudeAdapterV2 the Chief on a Claude plan", () => {
   it.effect("a Chief thread opens Claude Code with only the Chief's prompt and tools, nothing of the person's", () =>
     Effect.scoped(
       Effect.gen(function* () {

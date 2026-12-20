@@ -63,6 +63,8 @@ export default mergeConfig(
         ...configDefaults.exclude,
         // Hidden for launch: the whole cloud link and the Ferryman router (their code stays; re-enable with the flags).
         "src/cloudLink/**",
+        // Automations are hidden for launch (SHOWN.automations is off); their code stays.
+        "src/automations/**",
         "src/router/**",
         "src/cloudLink/sync.lid.integration.test.ts",
         "src/cloudLink/everySystem.orchestration.integration.test.ts",
