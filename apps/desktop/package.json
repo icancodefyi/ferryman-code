@@ -21,7 +21,7 @@
     "ademark": "node scripts/ademark/run.ts",
     "ademark:tokens": "node scripts/ademark/tokens-check.ts",
     "package": "node scripts/package.mjs",
-    "icon": "python3 scripts/make-icon.py",
+    "icon": "python3 ../../design/logo/make-icon.py",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
