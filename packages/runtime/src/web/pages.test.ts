@@ -67,7 +67,7 @@ describe("toPage", () => {
     const body = new Uint8Array(readFileSync(new URL("./fixtures/sample.pdf", import.meta.url)));
     const page = await toPage({ url: "https://example.com/sample.pdf", bodyKind: "pdf", charset: undefined, body });
     expect(page.title).toBe("Web tools sample");
-    expect(page.markdown).toMatch(/^## Page 1\n\nFerryman web fetch reads PDFs through unpdf\./);
+    expect(page.markdown).toMatch(/^## Page 1\n\nCaveman web fetch reads PDFs through unpdf\./);
     expect(page.markdown).toMatch(/## Page 2\n\nSecond page: see https:\/\/example\.com\/pdf-link for more\./);
     expect(linksIn(page.markdown, page.url)).toEqual(["https://example.com/pdf-link"]);
   });
