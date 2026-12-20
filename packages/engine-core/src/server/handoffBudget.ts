@@ -194,7 +194,10 @@ export function historicalMessage(
  * own words was how a reply came back as the person's words.
  */
 function renderHistoricalMessage(message: OrchestrationV2HistoricalMessage): string {
-  return `${message.role === "user" ? "Person" : "Agent"}: ${message.text}`;
+  // A reply whose run did not finish says so ("Agent (interrupted):"), so the next agent knows it may be incomplete.
+  const unfinished = message.role === "assistant" && message.runStatus !== undefined && message.runStatus !== "completed";
+  const speaker = message.role === "user" ? "Person" : unfinished ? `Agent (${message.runStatus})` : "Agent";
+  return `${speaker}: ${message.text}`;
 }
 
 export function historyResponseItems(
