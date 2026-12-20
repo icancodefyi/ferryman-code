@@ -1,4 +1,4 @@
-// Ferryman's mark: The Portal, the app's own icon (apps/desktop/scripts/make-icon.py, the web's icon-512.png). It stands in
+// Ferryman's mark: the paper icon, the app's own (design/logo, written out by its make-icon.py as the web's icon-512.png). It stands in
 // wherever a character stood (the notch's ear, the empty states, the mascot's places), at the same size, crisp at 2x.
 import { cn } from "../lib/cn";
 
