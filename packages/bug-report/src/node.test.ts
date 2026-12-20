@@ -188,6 +188,7 @@ describe("prepareReport and finalizeReport", () => {
         surface: "chat",
         error: {
           name: "Error",
+          // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
           message: ("Turn failed: OPENAI key sk-" + "proj-AbCdEfGhIjKlMnOpQrStUvWx0123456789 refused"),
           stack: "Error: x\n    at run (/Users/ada/app/run.js:1:1)",
         },

@@ -25,6 +25,7 @@ import * as ServerSettingsModule from "../serverSettings.ts";
 import { resolveSourceControlHostSecrets } from "../sourceControl/sourceControlHostSecrets.ts";
 import { makeSecretProviderHandlers, secretProviderIdFromName } from "./secretProviders.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const GITHUB_TOKEN = ("gh" + "p_resolvedFrom1PasswordToken0123456789");
 const CURSOR_KEY = "crsr_resolvedFrom1PasswordKey0123456789";
 const SERVICE_TOKEN = "ops_eyJ0b2tlbiI6InNlcnZpY2UtYWNjb3VudC0wMTIzNDU2Nzg5In0.fake";

@@ -262,6 +262,7 @@ describe("web_search", () => {
 
   it("never sends a query holding a stored secret, a person's key or a token shape", async () => {
     const web = setup();
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     for (const query of [`why does ${STORED_SECRET} fail`, "is brave-key-0123456789 valid", ("sk-" + "ant-api03-abcdefghijklmnopqrstuvwxyz0123456789")]) {
       expect(refusal(await web.search({ query })).message).toMatch(/holds a secret/);
     }

@@ -42,6 +42,7 @@ import {
 } from "./EngineEgress.ts";
 import { ProjectSecrets, ProjectSecretsError } from "./ProjectSecrets.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const CANARY = ("sk_" + "live_canaryvalue0123456789abcdef");
 const PROXY = "http://127.0.0.1:4100/tok";
 const up: Egress = { route: (u) => `${PROXY}/${Buffer.from(u).toString("hex").slice(0, 12)}`, owns: (u) => u.startsWith(PROXY) };
@@ -213,6 +214,7 @@ describe("H4 and L11: secretEnv", () => {
           { name: "STRIPE_SECRET_KEY", value: CANARY },
           { name: "BASH_ENV", value: "/tmp/evil.sh" },
           { name: "GIT_SSH_COMMAND", value: "ssh -o ProxyCommand=evil" },
+          // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
           { name: "ANTHROPIC_API_KEY", value: ("sk-" + "ant-project-key") },
         ],
       }),

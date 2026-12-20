@@ -1265,6 +1265,7 @@ test("a credential out on the channel never lands in the durable outbox, and goe
   const { runtime, client, rtc, outbox } = await setup();
   await until(() => client.path() === "direct");
   runtime.state.silentDirect = true; // answers lost, so each call stays out
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
   const set = client.call("secret.set", { request_id: "r-secret", repo: { path: "/w" }, secrets: [{ name: "API_TOKEN", value: ("sk-" + "proj-SECRET-VALUE") }] });
   const sent = client.call("turn.submit", { request_id: "r-submit", session_id: "s1", kind: "followup", input: { text: "hi" } } as never);
   await until(() => outbox.entries.has("r-submit"));

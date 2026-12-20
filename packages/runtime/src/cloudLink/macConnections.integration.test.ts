@@ -158,6 +158,7 @@ test("not signed in to Ferryman: nothing is connected, nothing is asked of Cloud
   expect(await m.connections.ready("codex")).toBeUndefined();
   expect(await m.connections.launch("claude-agent", { PATH: "/usr/bin" }, "s1")).toBeUndefined();
   expect(m.connections.plane()).toBeUndefined();
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   await expect(m.connections.connectClaude(("sk-" + "ant-oat01-never-sent"))).rejects.toBeInstanceOf(
     CloudError,
   );
@@ -280,6 +281,7 @@ test("a key alone never takes an engine off this Mac's own login; once the plan 
     body: JSON.stringify({
       kind: "api_key",
       provider: "anthropic",
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       key: ("sk-" + "ant-api03-made-up-for-this-test"),
     }),
   });
@@ -294,6 +296,7 @@ test("a key alone never takes an engine off this Mac's own login; once the plan 
   // The key is first in the person's order, so it is what a chat here runs on now.
   expect((await m.connections.ready("claude-agent"))?.id).toBe(key.id);
   expect(await m.connections.credential(key)).toEqual({
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     "x-api-key": ("sk-" + "ant-api03-made-up-for-this-test"),
   });
   // "Use first", for every computer.
@@ -538,6 +541,7 @@ test("with every connection used up a new chat starts on this Mac's own login an
     body: JSON.stringify({
       kind: "api_key",
       provider: "anthropic",
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       key: ("sk-" + "ant-api03-made-up-for-this-test"),
     }),
   });

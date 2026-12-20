@@ -88,6 +88,7 @@ test("a saved secret whose answer does not reach the agent says so", async () =>
   const input = card.host.querySelector("input")!;
   const setValue = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!;
   await act(async () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     setValue.call(input, ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3"));
     fire(input, "input");
   });
@@ -111,6 +112,7 @@ test("a saved secret whose answer does not reach the agent goes again without pa
   const input = card.host.querySelector("input")!;
   const setValue = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!;
   await act(async () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     setValue.call(input, ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3"));
     fire(input, "input");
   });

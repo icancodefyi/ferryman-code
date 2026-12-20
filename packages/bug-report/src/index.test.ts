@@ -21,14 +21,22 @@ describe("redaction rules", () => {
   });
 
   it.each([
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["anthropic_key", ("key sk-" + "ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abc")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["openai_key", ("using sk-" + "proj-AbCdEfGhIjKlMnOpQrStUvWx0123456789")],
     ["openai_key", "using sk-AbCdEfGhIjKlMnOpQrStUvWx0123456789"],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["github_token", ("push with gh" + "p_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["github_token", ("token github_" + "pat_11AAAAAAA0abcdefghijklmnopqrstuv")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["aws_access_key", ("id AK" + "IAIOSFODNN7EXAMPLE here")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["google_api_key", ("AI" + "zaSyA-1234567890abcdefghijklmnopqrstu")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["slack_token", ("xox" + "b-1234567890-abcdefghij")],
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     ["stripe_key", ("sk_" + "live_4eC39HqLyjWDarjtT1zdp7dc")],
     [
       "jwt",
@@ -129,6 +137,7 @@ describe("redaction rules", () => {
 
   it("is idempotent", () => {
     const text =
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
       ("Bearer abcdef123456 sk-" + "ant-xxxxxxxxxxxxxxx ada@x.io /Users/ada/a TOKEN=1 ```\ncode\n```");
     const once = clean(text);
     expect(clean(once)).toBe(once);

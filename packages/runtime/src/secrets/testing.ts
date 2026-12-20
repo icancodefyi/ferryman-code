@@ -15,6 +15,7 @@ export const PROJECT: ReadonlyArray<SecretEntry> = [
 ];
 /** The egress layer's token scrubber (EgressScrub.layer): provider keys, leases, the proxy's path token. */
 export const TOKENS: ReadonlyArray<SecretEntry> = [
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   { name: "PROVIDER_API_KEY", value: "sk-" + "ant-Zq81xWv0" },
 ];
 export const ALL: ReadonlyArray<SecretEntry> = [...PROJECT, ...TOKENS];

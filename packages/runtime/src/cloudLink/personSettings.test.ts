@@ -217,6 +217,7 @@ test("an edit made while Cloud had a later one loses to it; the next edit here w
 test("a value Cloud refuses is not sent again until it changes, and the others still go", async () => {
   const { cloud, on } = await setup();
   cloud.refuse.add("favorite_models");
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   on("mac", { theme: "dark", favorite_models: [("ferryman/sk-" + "ant-api03-xxxxxxxxxxxxxxxxxxxx")] } as Partial<Settings>);
   await until(() => cloud.rows.get("theme")?.value === "dark");
   await new Promise((resolve) => setTimeout(resolve, 300));

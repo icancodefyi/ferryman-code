@@ -971,6 +971,7 @@ test("an outbox entry older than the runtime remembers request ids is not resent
 test("a credential or typed text an earlier version left in the outbox is deleted at load and never sent again", async () => {
   // Versions from before outboxKeeps wrote every mutating call to the device's IndexedDB, in plain text.
   const outbox = memoryOutbox();
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
   await outbox.put({ request_id: "old-secret", method: "secret.set", params: { request_id: "old-secret", repo: { path: "/w" }, secrets: [{ name: "API_TOKEN", value: ("sk-" + "proj-SECRET-VALUE") }] }, at: Date.now() - 2_000 });
   await outbox.put({ request_id: "old-keys", method: "term.write", params: { request_id: "old-keys", terminal_id: "t1", data: "hunter2-sudo-password\r" }, at: Date.now() - 1_000 });
   await outbox.put({ request_id: "r1", method: "turn.submit", params: submit("r1", "hello"), at: Date.now() });
@@ -1008,7 +1009,9 @@ test("a call carrying a credential or typed text never lands in the durable outb
   await client.call("engine.list", {});
   await server.stop();
   const secrets = {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     project: ("sk-" + "proj-SECRET-VALUE-1"),
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     apiKey: ("sk-" + "ant-api03-PROVIDER-KEY-2"),
     grant: "ghp_MCP_CREDENTIAL_3",
     enroll: "cloud-access-token-4",

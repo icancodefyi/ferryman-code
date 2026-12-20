@@ -174,12 +174,14 @@ describe("OnePasswordSecretProvider", () => {
     () =>
       Effect.gen(function* () {
         const op = fakeOp({
+          // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
           secrets: { "op://CI/GitHub/token": ("gh" + "p_0123456789abcdefghijklmnop") },
         });
         const driver = makeDriver({ binary: op.binary });
         const outcomes = yield* driver.read(serviceAccount, ["op://CI/GitHub/token"], {
           serviceAccountToken: SERVICE_TOKEN,
         });
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         assert.deepStrictEqual(outcomes, [{ value: ("gh" + "p_0123456789abcdefghijklmnop") }]);
         const [call] = op.calls();
         assert.strictEqual(call!.token, "expected");

@@ -183,9 +183,12 @@ describe("Ferryman engine keys over the Session Protocol", () => {
     const add = (request_id: string, provider: string, key: string) => call(client.call("engine.account.add", { request_id, engine: "ferryman", provider, key }));
     await add("m0", "openai", "sk-engine-accounts-first-openai-0000-f1rs");
     await add("m1", "openai", "sk-engine-accounts-second-openai-0000-s2nd");
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     await add("m2", "anthropic", ("sk-" + "ant-engine-accounts-first-0000-ant1"));
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     await add("m3", "anthropic", ("sk-" + "ant-engine-accounts-second-0000-ant2"));
     // The same key again replaces itself: no third Anthropic account.
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const all = await add("m4", "anthropic", ("sk-" + "ant-engine-accounts-second-0000-ant2"));
     const keyed = all.accounts.filter((a) => a.provider === "openai" || a.provider === "anthropic");
     // OpenAI's first slot went with the key the first test removed: these two get slots of their own.
@@ -556,7 +559,9 @@ describe("several Claude logins and ChatGPT logins", () => {
       await withLogins(
         (accounts, _login, stateDir) =>
           Effect.gen(function* () {
+            // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
             expect(yield* accounts.add({ request_id: "c1", engine: "claude-agent", key: (" sk-" + "ant-cloud-key ") })).not.toHaveProperty("sign_in");
+            // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
             expect(kept).toEqual([["claude-agent", ("sk-" + "ant-cloud-key")]]);
             expect(yield* Effect.flip(accounts.add({ request_id: "c2", engine: "claude-agent", key: "  " }))).toMatchObject({ reason: "invalid_params" });
             // No command to run in a terminal (that would be the tools container): the page to open.
@@ -598,6 +603,7 @@ describe("several Claude logins and ChatGPT logins", () => {
         (accounts) =>
           Effect.gen(function* () {
             // A key is not a sign-in: no CLI starts.
+            // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
             yield* accounts.add({ request_id: "f0", engine: "claude-agent", key: ("sk-" + "ant-cloud-key") });
             expect(started).toHaveLength(0);
             yield* accounts.remove({ request_id: "f3", engine: "claude-agent", account_id: "claudeAgent:default" });
@@ -996,6 +1002,7 @@ describe("Harness accounts", () => {
   }, 30_000);
 
   test("settings the harness's own schema refuses are invalid_params, and the value never comes back", async () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const pasted = ("AI" + "zaSy-pasted-into-the-wrong-field-0000");
     await run(
       withHarnesses(({ accounts, instances }) =>
@@ -1042,6 +1049,7 @@ describe("engine logins and keys belong to the runtime's owner", () => {
     // The screen allowed a device of user-2, in the owner's org: its calls run as cloud:user-2.
     const other = await allowedStream(relay, local, undefined, relay.open({ user_id: "user-2", organization_id: cloud.state.organizationId }));
     const tried = {
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       add: reasonIn(await other.call("engine.account.add", { request_id: "o-add", engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-other-person-0000") })),
       tag: reasonIn(await other.call("engine.account.tag", { request_id: "o-tag", engine: "ferryman", account_id: "caveman:openai", tag: "XX" })),
       test: reasonIn(await other.call("engine.account.test", { request_id: "o-test", engine: "ferryman", account_id: "caveman:openai" })),

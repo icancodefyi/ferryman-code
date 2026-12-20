@@ -96,12 +96,14 @@ async function mountComposer() {
 const env = () =>
   new File(
     [
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
       ("DATABASE_URL=postgres://u:p4ssw0rd@db.internal:5432/app\nSTRIPE_SECRET_KEY=sk_" + "live_51HxQwErTyUiOp1234567890abcdef\n"),
     ],
     ".env",
     { type: "" },
   );
 const envLocal = () =>
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   new File([("OPENAI_API_KEY=sk-" + "proj-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcd\n")], ".env.local", {
     type: "",
   });
@@ -147,6 +149,7 @@ test("Escape on the first caught file drops only its keys: the next file's sheet
 test("sending the same draft again while its sheet waits asks about its keys once", async () => {
   const box = await mountComposer();
   const message = box.host.querySelector("textarea[aria-label='Message']");
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   await type(message, ("deploy with sk_" + "live_51HxQwErTyUiOp1234567890abcdef please"));
   const enter = () =>
     act(
@@ -171,6 +174,7 @@ test("sending the same draft again while its sheet waits asks about its keys onc
 test("a file dropped while a caught draft's sheet is open waits: the draft still gets its $NAME back", async () => {
   const box = await mountComposer();
   const message = box.host.querySelector<HTMLTextAreaElement>("textarea[aria-label='Message']")!;
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   await type(message, ("deploy with sk_" + "live_51HxQwErTyUiOp1234567890abcdef please"));
   await act(
     async () =>

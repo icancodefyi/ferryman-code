@@ -168,6 +168,7 @@ test("Fix it: refused without a Ferryman engine key; the setup chat builds, prop
   expect(refused.fix).toEqual({ ok: false, reason: expect.stringContaining("Models & keys") });
   expect(await reason(client.call("environment.fix", { request_id: "fix-0", project_id: api.id }))).toContain("invalid_state");
 
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   await client.call("engine.account.add", { request_id: "key", engine: "ferryman", provider: "anthropic", key: ("sk-" + "ant-api03-test-key-0000000000000000000000") });
   expect((await client.call("environment.get", { project_id: api.id })).fix).toEqual({ ok: true });
   // The stand-in CLI serves "ferryman" as a Claude model.
@@ -595,6 +596,7 @@ const filesUnder = (dir: string): string[] =>
   });
 
 test("build secrets: names only ever come back; the value is in no answer, request log or file under the runtime's state dir", async () => {
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   const VALUE = ("np" + "m_9f3Kq2LxVb7TzR4wPmN8sYcD1eHjU6oA");
   const pkg = await project("pkg", PNPM_APP);
   const answers: unknown[] = [];

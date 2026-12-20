@@ -269,6 +269,7 @@ describe("egress scrub proxy", () => {
     const app = vi.spyOn(appProxy, "url").mockReturnValue(`${origin}/app-proxy`);
     try {
       const env = await Effect.runPromise(
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         withEngineKey("claude-agent", { KEEP: "1" }).pipe(Effect.provideService(EngineCloudKeys, { get: () => Effect.succeed(("sk-" + "ant-vault-canary")), set: () => Effect.void })),
       );
       // What the agent can read (claude's environment) is the stand-in, never the key.
@@ -282,6 +283,7 @@ describe("egress scrub proxy", () => {
       // A key that is not the stand-in passes through untouched.
       expect((await send(ANTHROPIC_VIA_PROXY, "sk-ant-own-key")).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers["x-api-key"]])).toEqual([
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         ["/app-proxy/w/ferryman-code-claude/v1/messages", ("sk-" + "ant-vault-canary")],
         ["/base/v1/messages", VAULT_KEY_STAND_IN],
         ["/app-proxy/w/ferryman-code-claude/v1/messages", "sk-ant-own-key"],
@@ -308,6 +310,7 @@ describe("egress scrub proxy", () => {
       expect((await send(upstreamUrl, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
       expect((await send(CODEX_VIA_PROXY, VAULT_KEY_STAND_IN)).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers.authorization])).toEqual([
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         ["/codex-proxy/w/ferryman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
         ["/base/responses", `Bearer ${CODEX_VAULT_KEY_STAND_IN}`],
         ["/codex-proxy/w/ferryman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
@@ -335,6 +338,7 @@ describe("egress scrub proxy", () => {
       // The app proxy's Claude route is not OpenAI's.
       expect((await send(ANTHROPIC_VIA_PROXY, CODEX_VAULT_KEY_STAND_IN)).status).toBe(200);
       expect(captured.map((c) => [c.url, c.headers.authorization])).toEqual([
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         ["/app-proxy/w/ferryman-code-codex/v1/responses", ("Bearer sk-" + "proj-vault-canary")],
         ["/app-proxy/w/ferryman-code-codex/v1/responses", `Bearer ${VAULT_KEY_STAND_IN}`],
         ["/app-proxy/w/ferryman-code-claude/responses", `Bearer ${CODEX_VAULT_KEY_STAND_IN}`],
@@ -347,6 +351,7 @@ describe("egress scrub proxy", () => {
 
   it("a service account's host-bound variable goes in here only toward one of its hosts; anywhere else it stays a stand-in", async () => {
     const [local, stripe] = accountVault.take(
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       [{ name: "LOCAL_KEY", value: "local-bound-value-0123456789", hosts: ["127.0.0.1"] }, { name: "STRIPE_KEY", value: ("sk_" + "live_bound_value_0123456789"), hosts: ["api.stripe.com"] }],
       [],
     );
@@ -361,6 +366,7 @@ describe("egress scrub proxy", () => {
       await response.text();
       // 127.0.0.1 is LOCAL_KEY's host: its value goes; STRIPE_KEY's host is not, so its stand-in goes as it came.
       expect(captured.map((c) => [c.headers.authorization, c.headers["x-stripe"]])).toEqual([["Bearer local-bound-value-0123456789", stripe!.value]]);
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       expect(JSON.stringify(captured)).not.toContain(("sk_" + "live_bound_value_0123456789"));
       // Withdrawn (a disabled account, a shared computer): the stand-in goes as it came, toward its own host too.
       accountVault.clear();

@@ -32,6 +32,7 @@ import { leakIn, productionScrubber, SECRET } from "../secrets/testing.ts";
 import { git, makeConfig, makeRepo, MODEL, startRuntime, tempRoot, until } from "./testHarness.ts";
 
 const CANARY = "cnry-7Qx9vL2mZp4tR8wY";
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3");
 const forms = (value: string) => [value, Buffer.from(value).toString("base64").slice(0, 24)];
 

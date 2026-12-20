@@ -40,7 +40,9 @@ vi.mock("node:https", async (importOriginal) => {
 
 const unsigned = (claims: Record<string, unknown>) => `${Buffer.from('{"alg":"RS256"}').toString("base64url")}.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.fixture-signature`;
 const REAL = {
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   claudeAccess: ("sk-" + "ant-oat01-REALFIXTURE-claude-access-0123456789abcdef"),
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   claudeRefresh: ("sk-" + "ant-ort01-REALFIXTURE-claude-refresh-0123456789abcdef"),
   codexAccess: unsigned({ sub: "REALFIXTURE-codex-access", exp: Math.floor(Date.now() / 1000) + 3600 }),
   codexRefresh: "rt_REALFIXTURE-codex-refresh-0123456789abcdef",
@@ -474,6 +476,7 @@ describe("sign-ins that follow the person", () => {
     expect(answered.status).toBe(200);
     expect(body).toMatchObject({ token_type: "Bearer", access_token: a.logins.claudeStandIn.access, refresh_token: a.logins.claudeStandIn.refresh });
     expect(seen).toHaveLength(0);
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const own = JSON.stringify({ grant_type: "refresh_token", refresh_token: ("sk-" + "ant-ort01-someone-elses") });
     expect((await fetch(`${a.proxy.route(ANTHROPIC_VIA_PROXY)}/v1/oauth/token`, { method: "POST", headers: { "content-type": "application/json" }, body: own })).status).toBe(200);
     expect(seen.map((s) => [s.url, s.body])).toEqual([["/v1/oauth/token", own]]);

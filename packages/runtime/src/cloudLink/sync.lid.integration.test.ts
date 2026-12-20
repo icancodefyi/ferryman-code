@@ -1244,6 +1244,7 @@ test("a Ferryman chat stays on this Mac where Cloud computers cannot run it: the
     request_id: "key",
     engine: "ferryman",
     provider: "anthropic",
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     key: ("sk-" + "ant-lid-test-0123456789abcdef"),
   });
   // Cloud runs Cloud computers, but nothing carries Ferryman credentials to them: it says so (caveman_on_computers false).
@@ -1300,6 +1301,7 @@ test("a Ferryman chat whose person's plan and credits can't pay on a Cloud compu
     request_id: "key",
     engine: "ferryman",
     provider: "anthropic",
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     key: ("sk-" + "ant-lid-test-0123456789abcdef"),
   });
   // Cloud's computers run Ferryman chats on the person's credits, and nothing can pay now (caveman_paid false).

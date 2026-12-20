@@ -40,8 +40,10 @@ describe("AcpStderr", () => {
   it("redacts hyphenated OpenAI project keys and header credentials", () => {
     const excerpt = sanitizeAcpStderrExcerpt(
       [
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
         ("openai=sk-" + "proj-abcdefghijklmnopqrstuvwxyz012345"),
         "svc=sk-svcacct-abcdefghijklmnopqrstuvwxyz012345",
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
         ("anthropic=sk-" + "ant-api03-abcdefghijklmnopqrstuvwxyz012345"),
         "Authorization: Basic dXNlcjpwYXNz",
         "x-api-key: ant-api-key-value",
@@ -64,7 +66,9 @@ describe("AcpStderr", () => {
   it("redacts the whole key when its body contains underscores", () => {
     const excerpt = sanitizeAcpStderrExcerpt(
       [
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
         ("anthropic=sk-" + "ant-api03-AbCdEf_GhIjKlMnOpQr-StUvWx_yz0123456789-AA"),
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
         ("openai=sk-" + "proj-AbCdEfGhIj_KlMnOpQrStUv-WxYz_0123456789"),
       ].join("\n"),
       "/Users/ada",

@@ -13,6 +13,7 @@ import * as Store from "../session-protocol/store.ts";
 import { ChatSearch, layer as chatSearchLayer, make as makeChatSearch } from "./ChatSearch.ts";
 import { Embedder, type EmbedderService } from "./Embedder.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const SECRET = ("sk_" + "live_51HxYzAbCdEfGhIjKlMnOpQr");
 
 /** A repository's secrets as ProjectSecretsLive hands them out: a new scrubber each time one is saved. */

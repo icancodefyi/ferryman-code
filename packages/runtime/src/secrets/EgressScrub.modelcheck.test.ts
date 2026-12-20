@@ -263,6 +263,7 @@ describe("followedEndpoint: a followed sign-in's token goes only to its provider
 });
 
 describe("accountVault: a stand-in becomes its real value only toward that value's own target", () => {
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   const REAL = ("rk_" + "live_REALhostbound42");
   const TOKEN = "bearer-REAL-static-77";
   const HOSTS = ["api.stripe.com", "*.example.com"];

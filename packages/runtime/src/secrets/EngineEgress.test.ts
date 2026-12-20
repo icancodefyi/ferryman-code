@@ -101,6 +101,7 @@ describe("Codex text generation egress", () => {
 const SECRETS = [
   { name: "CANARY_SECRET", value: "cvs-canary-value-1234567890" },
   // A project's own Anthropic key must not become Claude Code's login.
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   { name: "ANTHROPIC_API_KEY", value: ("sk-" + "ant-project-key-not-the-engines") },
 ];
 
@@ -534,6 +535,7 @@ describe("Codex thread env", () => {
         { name: "DEPLOY_TOKEN", value: "cvs-live-4f9a2b7c1d8e6a3f" },
         { name: "NEXT_PUBLIC_URL", value: "https://app.example.com/very/long/path" },
         { name: "MODE", value: "development" },
+        // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
         { name: "ANTHROPIC_API_KEY", value: ("sk-" + "ant-not-for-the-engine-000000000000") },
       ]),
     ).toEqual({

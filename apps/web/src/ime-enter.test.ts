@@ -83,6 +83,7 @@ test("Enter that commits an IME candidate in a caught secret's name does not sav
   const onSave = vi.fn();
   const host = await mount(
     createElement(SecretSheet, {
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
       entries: [{ name: "STRIPE_KEY", value: ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3") }],
       existing: new Set<string>(),
       repoLabel: "acme/app",
@@ -108,6 +109,7 @@ test("Enter that commits an IME candidate in a caught secret's name does not sav
       }),
   );
   expect(onSave.mock.calls).toEqual([
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     [[{ name: "STRIPE_KEY", value: ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3") }]],
   ]);
 });

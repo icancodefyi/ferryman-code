@@ -12,7 +12,9 @@ import { FollowedLogins, type FollowedCloud, type LoginProfile } from "./engineL
 import { pageCode, SIGN_INS_DIR, SignInsHere, type SpawnLogin } from "./signInHere.ts";
 
 const REAL = {
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   claudeAccess: ("sk-" + "ant-oat01-REALFIXTURE-signin-access"),
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   claudeRefresh: ("sk-" + "ant-ort01-REALFIXTURE-signin-refresh"),
   codexAccess: "eyJhbGciOiJub25lIn0.eyJzdWIiOiJSRUFMRklYVFVSRSJ9.REALFIXTURE-codex-access",
   codexRefresh: "rt_REALFIXTURE-codex-signin-refresh",

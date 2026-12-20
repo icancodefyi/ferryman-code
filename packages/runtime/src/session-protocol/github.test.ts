@@ -17,6 +17,7 @@ import type { ProjectRef } from "./environments.ts";
 import { issueLimit, LOGIN_TTL_MS, makeGitHubHandlers, OUTSIDE_RECONNECT_TEXT, OUTSIDE_SCOPE_TEXT } from "./github.ts";
 import { ProtocolError } from "./handlers.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const CLOUD_TOKEN = ("gh" + "o_cloudlease0123456789");
 const GH_TOKEN = "gho_thismacgh0123456789";
 const ctx = { connectionId: "c1", principal: "local" };

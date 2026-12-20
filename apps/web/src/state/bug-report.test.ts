@@ -88,6 +88,7 @@ const tarNames = (gz: Buffer) => {
 describe("the preview shows exactly what Send sends", () => {
   const draft = {
     title: "  Chat   crashed  ",
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     summary: ("What happened\nIt broke. Key sk-" + "ant-api03-zzzzzzzzzzzzzzzzzzzz"),
     note: "me: ada@x.io",
   };
@@ -140,6 +141,7 @@ describe("the preview shows exactly what Send sends", () => {
 
   it("warns when the person types a secret", () => {
     expect(
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
       typed(("my key is gh" + "p_abcdefghijklmnopqrstuvwxyz0123456789"), { code: false }),
     ).toMatchObject({ removed: 1 });
     expect(typed("it crashed twice", { code: false }).removed).toBe(0);

@@ -3,7 +3,9 @@ import { describe, expect, test } from "vitest";
 import { mask } from "./SecretSheet.tsx";
 import { settle } from "./useSecretCatch.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
 const A = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3");
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
 const B = ("sk_" + "live_99Hx9QaZ8bYc7dWe6fVg5hUi4jTk");
 
 describe("settle", () => {

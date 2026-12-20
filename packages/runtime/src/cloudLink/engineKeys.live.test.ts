@@ -41,6 +41,7 @@ it.skipIf(!live)("codex reads the plan lane's stand-in as its ChatGPT login, and
     };
     const logins = new FollowedLogins();
     logins.connect({ cloud, files: toolsLoginFiles(undefined), paths: { claude: async () => path.join(home, ".claude", ".credentials.json"), codex: async () => path.join(codexHome, "auth.json") } });
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const keys = { get: () => Effect.succeed(("sk-" + "proj-fixture-not-a-key")), set: () => Effect.void };
     const launch = async () => (await Effect.runPromise(withEngineKey("codex", { CODEX_HOME: codexHome }, logins).pipe(Effect.provideService(EngineCloudKeys, keys)))) ?? {};
     // What `codex login status` says (it writes to stderr), with only the launch's env.

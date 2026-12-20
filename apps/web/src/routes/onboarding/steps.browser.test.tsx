@@ -139,11 +139,13 @@ test("An API key opens the Ferryman engine's key field in place, and a key typed
   await userEvent.click(page.getByRole("button", { name: "Add key", exact: true }));
   const field = page.getByLabelText("Anthropic API key");
   await expect.element(field).toBeVisible();
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   await userEvent.fill(field, ("sk-" + "ant-test-key"));
   await userEvent.click(page.getByRole("button", { name: "Add", exact: true }));
   expect(await added.promise).toMatchObject({
     engine: "ferryman",
     provider: "anthropic",
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     key: ("sk-" + "ant-test-key"),
   });
 });

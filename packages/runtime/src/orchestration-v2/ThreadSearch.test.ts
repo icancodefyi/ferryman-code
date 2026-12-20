@@ -28,6 +28,7 @@ import * as ProjectStore from "./ProjectStore.ts";
 import * as ThreadSearch from "./ThreadSearch.ts";
 
 /** A value pasted into a chat before it was stored as a secret. */
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE_KEY = ("sk_" + "live_51NcQ7xZ9wTqLm3Rb8KvYp2Hd");
 const secrets = Layer.mock(ProjectSecrets)({
   scrubber: Effect.succeed(createScrubber([{ name: "STRIPE_SECRET_KEY", value: STRIPE_KEY }])),

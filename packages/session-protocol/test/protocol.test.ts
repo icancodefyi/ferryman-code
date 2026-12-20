@@ -419,6 +419,7 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["engine.account.activate"].params, { request_id: "r5", engine: "codex", account_id: "codex" });
     // Sign in once: a plan connected for every computer, by the CLI's own sign-in or the line it printed elsewhere.
     roundTrip(Methods["engine.account.add"].params, { request_id: "r4", engine: "claude-agent", everywhere: true });
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     roundTrip(Methods["engine.account.add"].params, { request_id: "r4", engine: "claude-agent", everywhere: true, token: ("sk-" + "ant-oat01-only-a-test-value") });
     roundTrip(Methods["engine.account.add"].params, { request_id: "r4", engine: "codex", chatgpt: true, everywhere: true, device_code: true });
     roundTrip(Methods["engine.account.add"].result, {

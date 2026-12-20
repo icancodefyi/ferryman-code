@@ -21,6 +21,7 @@ import {
   sharedTerminalEvents,
 } from "./ClientScrub.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const SECRET = ("sk_" + "live_51NcQ7xZ9wTqLm3Rb8KvYp2Hd");
 const scrubber = createScrubber([{ name: "STRIPE_SECRET_KEY", value: SECRET }]);
 
@@ -129,6 +130,7 @@ describe("a read sent to a client", () => {
 
   it("keeps every string within the length it had, losing mask names before any text", () => {
     const password = "Pw9x!secr3tZ";
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const long = ("sk_" + "test_51NzQx2LkP0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0u");
     const short = createScrubber([
       { name: "POSTGRES_PASSWORD", value: password },

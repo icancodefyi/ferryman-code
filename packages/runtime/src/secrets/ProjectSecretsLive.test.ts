@@ -23,6 +23,7 @@ import * as ProjectSecretsLive from "./ProjectSecretsLive.ts";
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-project-secrets-"));
 afterAll(() => fs.rmSync(base, { recursive: true, force: true }));
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3");
 /** A fresh service on a state dir (`base` unless named) each run: what a restarted runtime sees. */
 const runIn = <A, E>(
@@ -215,6 +216,7 @@ const unscrubbed = (secrets: ProjectSecrets["Service"], repository: string) =>
     const scrubber = yield* secrets.scrubber;
     return (yield* secrets.resolve(repository)).filter((e) => scrubber.scrub(`env ${e.value}`) === `env ${e.value}`).map((e) => e.name);
   });
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const GITHUB = ("gh" + "p_Zx8Yw7Vu6Ts5Rq4Po3Nm2Lk1Jh0GfEdCbA9");
 
 test("a save the disk refuses partway leaves no value a process can get unscrubbed, and only what a restart reads", async () => {

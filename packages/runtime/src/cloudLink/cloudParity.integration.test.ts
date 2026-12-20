@@ -154,6 +154,7 @@ test.skipIf(process.platform === "win32")("a Mac profile runs on a Cloud compute
           servers: [
             { name: "echo", command: "node", args: ["-e", SERVER], env: ["ECHO_KEY"], source: "manual", enabled: true },
             { name: "notes", command: "osascript", args: ["notes.scpt"], source: "manual", enabled: true },
+            // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
             { name: "leaky", command: "npx", args: ["some-mcp", "--api-key", ("sk_" + "live_abcdefghijklmnop123456")], source: "manual", enabled: true },
             // C4: shares ECHO_KEY with echo (one grant here, one name in Cloud) and needs a name Cloud cannot keep.
             { name: "echo2", command: "node", args: ["-e", SERVER], env: ["ECHO_KEY", "lower_key"], source: "manual", enabled: true },

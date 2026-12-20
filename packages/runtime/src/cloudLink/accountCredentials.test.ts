@@ -17,6 +17,7 @@ import { CloudComputer, CloudLinkState } from "./index.ts";
 import { startTestCloud, type TestCloud } from "./testCloud.ts";
 
 const TOKEN = "sat_live_7f3a9c2e5b8d1f4a6c0e3b7d9f2a5c8e";
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE = ("sk_" + "live_51HxQ2c3d4e5f6g7h8i9j0kLmNoPqRsTuV");
 
 afterEach(() => accountVault.clear());

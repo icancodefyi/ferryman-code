@@ -60,10 +60,12 @@ import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import { serveWs, stubService, wsClient } from "./testkit/wsServer.ts";
 
 // A repository with a few ordinary hideable secrets.
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE_KEY = ("sk_" + "test_51NzQx2LkP0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0u");
 /** Shorter than its mask, `[secret:POSTGRES_PASSWORD]`. */
 const PASSWORD = "Pw9x!secr3tZ";
 const scrubber = createScrubber([
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   { name: "OPENAI_API_KEY", value: ("sk-" + "proj-7Qx9vL2mZp4tR8wYbN3kD6fH1jS5aC0e") },
   { name: "DATABASE_URL", value: "postgres://app:Xk3pQ9zL2mW8vR4t@db.internal:5432/app" },
   { name: "STRIPE_SECRET_KEY", value: STRIPE_KEY },

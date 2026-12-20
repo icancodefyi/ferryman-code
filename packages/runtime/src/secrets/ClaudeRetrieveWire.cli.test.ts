@@ -104,6 +104,7 @@ it.skipIf(claudeBin === undefined).each(["alone", "beside another server"])(
           options: {
             model: "claude-opus-5-5", sessionId: randomUUID(), tools: { type: "preset", preset: "claude_code" }, permissionMode: "default",
             ...(claudeBin === undefined ? {} : { pathToClaudeCodeExecutable: claudeBin }),
+            // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
             env: { PATH: process.env.PATH ?? "/usr/bin", HOME: root, CLAUDE_CONFIG_DIR: configDir, ANTHROPIC_API_KEY: ("sk-" + "ant-wire-probe") },
           },
         });
@@ -148,6 +149,7 @@ it.skipIf(claudeBin === undefined)(
       tools: { type: "preset", preset: "claude_code" },
       permissionMode: "default",
       ...(claudeBin === undefined ? {} : { pathToClaudeCodeExecutable: claudeBin }),
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
       env: { PATH: process.env.PATH ?? "/usr/bin", HOME: root, CLAUDE_CONFIG_DIR: configDir, ANTHROPIC_API_KEY: ("sk-" + "ant-wire-probe") },
       mcpServers: { [RETRIEVE_MCP_SERVER]: foreignServer },
     };

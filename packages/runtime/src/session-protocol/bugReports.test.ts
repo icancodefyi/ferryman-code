@@ -31,9 +31,12 @@ const env: ReportEnvironment = {
   userName: "ada",
 };
 const SECRETS = [
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   ("sk-" + "ant-api03-SECRETSECRETSECRET0123456789"),
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   ("gh" + "p_SECRETsecretSECRETsecret0123456789ab"),
   "ada.lovelace@example.com",
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   ("AK" + "IAIOSFODNN7SECRET1"),
   "hunter2-db-password",
   "/Users/ada/",

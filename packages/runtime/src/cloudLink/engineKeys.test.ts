@@ -46,7 +46,9 @@ import {
 } from "./engineLogins.ts";
 import { CloudError } from "./identity.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const VAULT: Record<KeyedEngine, string> = { "claude-agent": ("sk-" + "ant-api03-VAULTFIXTURE-0123"), codex: ("sk-" + "proj-VAULTFIXTURE-0123") };
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const PLAN: Record<KeyedEngine, string> = { "claude-agent": ("sk-" + "ant-oat01-PLANFIXTURE-0123"), codex: "eyJPLANFIXTURE.codex.access" };
 const ENGINES: ReadonlyArray<KeyedEngine> = ["claude-agent", "codex"];
 

@@ -169,6 +169,7 @@ const refusal = (asked: Promise<unknown>) =>
 
 test("a Cloud from before connections: the list and adding to it say it needs an update, never 'No route matches this path.'", async () => {
   const older = cloudConnections(auth, answering(NO_ROUTE));
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   for (const asked of [older.list(), older.addClaudePlan(("sk-" + "ant-oat01-pasted"))]) {
     const error = await refusal(asked);
     expect(error).toBeInstanceOf(CloudError);

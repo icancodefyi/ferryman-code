@@ -70,6 +70,7 @@ export async function homeChief(mac: Awaited<ReturnType<typeof syncedMac>>) {
     request_id: "chief-key",
     engine: "ferryman",
     provider: "anthropic",
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     key: "sk-" + "ant-lid-test-0123456789abcdef",
   });
   const project = await mac.client.call("project.create", {

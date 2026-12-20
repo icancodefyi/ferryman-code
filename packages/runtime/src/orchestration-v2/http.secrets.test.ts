@@ -43,8 +43,10 @@ import * as ProjectStore from "./ProjectStore.ts";
 import { encodeThreadHistoryCursor } from "./threadHistoryPaging.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const STRIPE_KEY = ("sk_" + "test_51NzQx2LkP0aB9cD8eF7gH6iJ5kL4mN3oP2qR1sT0u");
 const scrubber = createScrubber([
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   { name: "OPENAI_API_KEY", value: ("sk-" + "proj-7Qx9vL2mZp4tR8wYbN3kD6fH1jS5aC0e") },
   { name: "STRIPE_SECRET_KEY", value: STRIPE_KEY },
 ]);

@@ -59,6 +59,7 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 `;
 
 const SECRETS = {
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   ANTHROPIC_API_KEY: ("sk-" + "ant-runtime-secret"),
   OPENAI_API_KEY: "sk-openai-runtime-secret",
   AWS_SECRET_ACCESS_KEY: "aws-runtime-secret",

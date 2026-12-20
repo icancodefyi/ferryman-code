@@ -20,6 +20,7 @@ const event = {
   request: { url: "file:///Users/ada/app/index.html", headers: { "User-Agent": "x" } },
   modules: { effect: "4.1.2" },
   tags: { process: "main", where: "/Users/ada/work/secret-project" },
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
   extra: { env: ("OPENAI_API_KEY=sk-" + "proj-AbCdEfGhIjKlMnOpQrStUvWx0123456789") },
   debug_meta: {
     images: [

@@ -32,6 +32,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-personal-"));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 /** Values that must never come out of an import. */
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
 const SECRETS = [("gh" + "p_1234567890abcdefABCDEF"), "Bearer sk-live-abc", "hunter2", "codex-token-value"];
 
 function homes() {

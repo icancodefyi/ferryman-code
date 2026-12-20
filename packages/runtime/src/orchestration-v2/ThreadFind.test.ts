@@ -969,6 +969,7 @@ describe("V2 thread find", () => {
   );
 
   /** A key pasted into a chat and repeated in a plan, then stored as a secret. */
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
   const KEY = ("sk_" + "live_51NcQ7xZ9wTqLm3Rb8KvYp2Hd");
   const MASK = "[secret:STRIPE_SECRET_KEY]";
   const masked = textForClient(createScrubber([{ name: "STRIPE_SECRET_KEY", value: KEY }]));

@@ -64,7 +64,9 @@ it.effect("reads a blob from before sealing as it is, and says to seal it", () =
 
 it.effect("a v1 blob from before W4 (provider id -> key string) puts its keys in the egress scrub on open", () =>
   Effect.gen(function* () {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const openai = ("sk-" + "proj-v1-blob-openai-0123456789abcdefghij");
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: fake credential fixture, keep secret scanners from flagging the literal
     const anthropic = ("sk-" + "ant-api03-v1-blob-anthropic-0123456789abcdef");
     const v1 = new TextEncoder().encode(JSON.stringify({ version: 1, keys: { openai, anthropic } }));
     assert.deepEqual(ProviderKeySeal.keyValuesOf(v1), [openai, anthropic]);

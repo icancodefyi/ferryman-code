@@ -127,6 +127,7 @@ test("the switch names what Cloud holds after a value sent one by one is deleted
   expect(caption(container).text).not.toContain("STRIPE_KEY");
 
   // Stored again, it goes back to Cloud: it is still opted in.
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   await paste(container, ("STRIPE_KEY=sk_" + "live_51HxAbCdEfGhIjKlMnOpQrStUv"));
   expect(caption(container)).toEqual({
     on: false,
@@ -142,6 +143,7 @@ test("a value sent one by one and deleted before the page opened is named once i
     on: false,
     text: expect.stringContaining(`Off: the values stay on ${thisComputer}.`),
   });
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
   await paste(container, ("STRIPE_KEY=sk_" + "live_51HxAbCdEfGhIjKlMnOpQrStUv"));
   expect(caption(container)).toEqual({
     on: false,

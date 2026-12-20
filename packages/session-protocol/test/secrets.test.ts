@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { containsKnownSecret, createScrubber, detectSecrets, extractKnownSecrets, isHideable, isReservedEnvName, parseDotenv, repositoryKey, SECRET_NAME_PATTERN, secretsNotice } from "../src/secrets.ts";
 
+// oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
 const STRIPE = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3");
 const DB = "postgres://app:Zq8vR2mW9xLp4tNs@db.internal:5432/app";
 
@@ -27,6 +28,7 @@ describe("detectSecrets", () => {
 
   test("a bare known key is a token with a suggested name", () => {
     expect(detectSecrets(`  ${STRIPE}\n`)).toEqual({ kind: "token", entries: [{ name: "STRIPE_SECRET_KEY", value: STRIPE }] });
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     expect(detectSecrets(("sk-" + "ant-api03-abcdefghijklmnopqrstuvwxyz012345"))).toMatchObject({
       kind: "token",
       entries: [{ name: "ANTHROPIC_API_KEY" }],
@@ -128,6 +130,7 @@ describe("detectSecrets", () => {
       "https://github.com/acme/mask-detection-model-training-pipeline",
       "the notes are in task-2024-11-06-weekly-sync-notes",
       "compare flask-or-django-for-the-admin-backend",
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: prose fixture split so it does not match the sk-ant key pattern
       ("read kiosk-" + "ant-colony-routing-experiment-notes first"),
       "scripts/sk-rotation-script-for-production.sh",
     ]) {
@@ -141,7 +144,9 @@ describe("detectSecrets", () => {
 
   test("OpenAI, Anthropic and OpenRouter keys are still caught wherever they sit", () => {
     const keys = {
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
       OPENAI_API_KEY: ["sk-Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4zAb3dEf6hIj9kLm2n", ("sk-" + "proj-Ab3dEf6hIj9_kLm2nOp5qRs8-tUv1wXy4z")],
+      // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
       ANTHROPIC_API_KEY: [("sk-" + "ant-api03-Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z-AA")],
       OPENROUTER_API_KEY: ["sk-or-v1-0123456789abcdef0123456789abcdef"],
     };
@@ -158,6 +163,7 @@ describe("detectSecrets", () => {
 
 describe("extractKnownSecrets", () => {
   test("keys inside prose become $NAME; a repeated value keeps one name", () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     const other = ("sk_" + "live_99Hx9QaZ8bYc7dWe6fVg5hUi4jTk");
     const r = extractKnownSecrets(`use ${STRIPE} here, ${STRIPE} again and ${other} there`);
     expect(r.text).toBe("use $STRIPE_SECRET_KEY here, $STRIPE_SECRET_KEY again and $STRIPE_SECRET_KEY_2 there");
@@ -236,6 +242,7 @@ describe("createScrubber", () => {
   test("mayChangeJson is true for JSON whenever scrubDeep of its value would change it", () => {
     // Its lines are too short to be scrubbed alone, so only its escaped forms can match.
     const quoted = 'p"a\\s\ns"w\\d-Zq8vR2"m';
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     const wrapped = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3QaZ8bYc7dWe6");
     const sc = createScrubber([
       { name: "STRIPE_SECRET_KEY", value: STRIPE },
@@ -298,6 +305,7 @@ describe("review fixes", () => {
   });
 
   test("base64 wrapped at 64 or 76 columns is scrubbed, raw or inside JSON", () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     const value = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3QaZ8bYc7dWe6");
     const sc = createScrubber([{ name: "K", value }]);
     for (const width of [64, 76]) {
@@ -368,6 +376,7 @@ describe("review fixes", () => {
   });
 
   test("a wrapped base64 value split across stream chunks is still caught", () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     const value = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3QaZ8bYc7dWe6");
     const sc = createScrubber([{ name: "K", value }]);
     const wrapped = btoa(value).match(/.{1,20}/g)!.join("\n");
@@ -380,6 +389,7 @@ describe("review fixes", () => {
   });
 
   test("wrapped base64 inside a JSON string is caught at every stream cut, inside an escaped line break too", () => {
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     const value = ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3QaZ8bYc7dWe6fVg5hUi4jTk3Xy");
     const b64 = btoa(value);
     const sc = createScrubber([{ name: "K", value }]);
@@ -413,8 +423,10 @@ describe("review fixes", () => {
 test("public-by-design names are stored but never scrubbed", () => {
   const s = createScrubber([
     { name: "NEXT_PUBLIC_APP_URL", value: "http://localhost:3000/app" },
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
     { name: "STRIPE_SECRET_KEY", value: ("sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3") },
   ]);
+  // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: credential-like test fixture, split so secret scanners do not flag the literal
   expect(s.scrub(("open http://localhost:3000/app and use sk_" + "live_51Hx9QaZ8bYc7dWe6fVg5hUi4jTk3"))).toBe(
     "open http://localhost:3000/app and use [secret:STRIPE_SECRET_KEY]",
   );

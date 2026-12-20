@@ -171,6 +171,7 @@ it.layer(NodeServices.layer)("@ferryman/codex-app-server client", (it) => {
       const handle = yield* spawner.spawn(
         ChildProcess.make(process.execPath, [
           "-e",
+          // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
           ("process.stderr.write('x'.repeat(5000) + '\\n\\x1b[31mError\\x1b[0m: spawn /opt/homebrew/lib/codex ENOENT\\nauth sk-" + "proj-FAKEKEY_0123456789\\n'); process.exit(1)"),
         ]),
       );

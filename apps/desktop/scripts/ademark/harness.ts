@@ -165,6 +165,7 @@ export function runEnv(
     LANG: "en_US.UTF-8",
     TMPDIR: os.tmpdir(),
     ANTHROPIC_BASE_URL: modelUrl,
+    // oxlint-disable-next-line eslint/no-useless-concat -- split on purpose: keeps a fake secret literal out of secret scanners
     ANTHROPIC_API_KEY: "sk-" + "ant-api03-ademark-replay",
     // The stand-in answers in place of api.anthropic.com, so Claude Code treats it as Anthropic's own API, as the app
     // tells it to on that route (EngineEgress.ts routeClaudeOptions): otherwise a local URL reads as a gateway and Claude
