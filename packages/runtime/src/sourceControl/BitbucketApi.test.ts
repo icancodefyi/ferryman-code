@@ -288,7 +288,7 @@ it.effect(
       yield* bitbucket.checkoutPullRequest({ cwd: "/repo", reference: "#42" });
       assert.deepStrictEqual(git.ensureRemote.mock.calls[0]?.[0], {
         cwd: "/repo",
-        preferredName: "pingdotgg",
+        preferredName: "acme",
         url: "git@bitbucket.org:acme/example-app.git",
       });
     }).pipe(Effect.provide(layer));
@@ -615,7 +615,7 @@ it.effect("creates pull requests using the official REST payload shape", () => {
       description: "PR body",
       source: {
         branch: { name: "feature/provider" },
-        repository: { full_name: "owner/t3code" },
+        repository: { full_name: "owner/example-app" },
       },
       destination: {
         branch: { name: "main" },
