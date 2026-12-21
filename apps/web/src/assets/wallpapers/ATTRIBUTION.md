@@ -17,3 +17,9 @@ Original image hashes and checksums appear in sources.json.
 CC BY 4.0 permits sharing and adaptation, including commercial use, with
 appropriate credit, a license link, and indication of changes. No additional
 restrictions are imposed on the artwork by Ferryman's software license.
+
+## Adapted for the sign-in screen
+
+`apps/web/src/routes/login/login-art.webp` adapts **Blue Silk** by Ahmed Hassan (Super Visuals), licensed CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes: cropped, enlarged, blurred and darkened, with Ferryman's
+agent tiles and an illustrative agents card drawn over it.

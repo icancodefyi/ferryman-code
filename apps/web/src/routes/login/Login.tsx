@@ -19,57 +19,62 @@ export function Login({ auth }: { auth: AppAuth }) {
   const way = (provider: LoginProvider) => void auth.begin(provider);
 
   return (
-    <div className="dashboard-scope flex h-full min-h-0 flex-col bg-background text-foreground">
+    <div className="dashboard-scope relative flex h-full min-h-0 flex-col bg-background text-foreground">
+      {/* The window's own bar: it drags the window, and the traffic lights keep their row above the name. */}
+      <div aria-hidden className="window-drag absolute inset-x-0 top-0 z-10 h-11" />
       <div className="flex min-h-0 flex-1 gap-3 p-3">
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-7 pb-6 pt-6 md:max-w-[540px] lg:px-11">
-          <div className="flex items-center gap-2.5 text-foreground">
-            <img src="./icon-192.png" alt="" width={24} height={24} className="size-6 rounded-md" />
-            <span className="text-[20px] font-medium tracking-[-0.02em]">Ferryman Code</span>
+        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto px-8 pb-6 pt-12 md:max-w-[500px] lg:px-12">
+          <div className="flex items-center gap-2.5">
+            <img src="./icon-192.png" alt="" width={28} height={28} className="size-7 rounded-[7px]" />
+            <span className="text-[17px] font-medium tracking-[-0.01em]">Ferryman Code</span>
           </div>
-          <div key={words.title} className="mt-12 animate-in fade-in duration-200 ease-snap">
-            <h1 tabIndex={-1} className="max-w-[440px] text-balance text-[44px] font-medium leading-[1.06] tracking-[-0.03em] outline-none">
-              {words.title}
-            </h1>
-            <p className="mt-4 max-w-[400px] text-balance text-[15px] leading-6 text-muted-foreground">{words.desc}</p>
-            {waiting?.code ? (
-              <p className="mt-6 select-all font-mono text-[28px] font-medium tracking-[0.18em] text-foreground" aria-label={`Your code: ${waiting.code}`}>
-                {waiting.code}
-              </p>
-            ) : null}
+          {/* The words and the ways in, together in the middle of the column. */}
+          <div className="my-auto w-full max-w-[380px] py-12">
+            <div key={words.title} className="animate-in fade-in duration-200 ease-snap">
+              <h1 tabIndex={-1} className="text-balance text-[38px] font-medium leading-[1.1] tracking-[-0.025em] outline-none">
+                {words.title}
+              </h1>
+              <p className="mt-4 text-pretty text-[15px] leading-6 text-muted-foreground">{words.desc}</p>
+              {waiting?.code ? (
+                <p className="mt-6 select-all font-mono text-[28px] font-medium tracking-[0.18em] text-foreground" aria-label={`Your code: ${waiting.code}`}>
+                  {waiting.code}
+                </p>
+              ) : null}
+            </div>
+            <div className="mt-9">
+              {view === "waiting" ? (
+                <div className="-ml-3 flex gap-1">
+                  <Button variant="ghost" onClick={auth.reopen}>
+                    Open it again
+                  </Button>
+                  <Button variant="ghost" onClick={() => void auth.cancel()}>
+                    Use another way
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex w-full flex-col gap-2.5">
+                  <Button size="lg" className="w-full" disabled={off} onClick={() => way("github")}>
+                    <BrandMark name="github" size={16} />
+                    Continue with {PROVIDER_LABEL.github}
+                  </Button>
+                  <Button size="lg" variant="secondary" className="w-full" disabled={off} onClick={() => way("google")}>
+                    <GoogleMark />
+                    Continue with {PROVIDER_LABEL.google}
+                  </Button>
+                </div>
+              )}
+              {view === "starting" ? (
+                <p role="status" className="mt-3 text-[12.5px] text-muted-foreground">
+                  Starting Ferryman…
+                </p>
+              ) : null}
+              {problem ? <Problem text={problem} /> : null}
+            </div>
           </div>
-          <div className="mt-auto w-full max-w-[400px] pt-10">
-            {view === "waiting" ? (
-              <div className="-ml-3 flex gap-1">
-                <Button variant="ghost" onClick={auth.reopen}>
-                  Open it again
-                </Button>
-                <Button variant="ghost" onClick={() => void auth.cancel()}>
-                  Use another way
-                </Button>
-              </div>
-            ) : (
-              <div className="flex w-full flex-col gap-2">
-                <Button size="lg" className="w-full" disabled={off} onClick={() => way("github")}>
-                  <BrandMark name="github" size={16} />
-                  Continue with {PROVIDER_LABEL.github}
-                </Button>
-                <Button size="lg" variant="secondary" className="w-full" disabled={off} onClick={() => way("google")}>
-                  <GoogleMark />
-                  Continue with {PROVIDER_LABEL.google}
-                </Button>
-              </div>
-            )}
-            {view === "starting" ? (
-              <p role="status" className="mt-3 text-[12.5px] text-muted-foreground">
-                Starting Ferryman…
-              </p>
-            ) : null}
-            {problem ? <Problem text={problem} /> : null}
-            <p className="mt-5 text-[12px] leading-[18px] text-[hsl(var(--subtle-foreground))]">{KEEPS_LINE}</p>
-          </div>
+          <p className="max-w-[380px] text-[12px] leading-[18px] text-[hsl(var(--subtle-foreground))]">{KEEPS_LINE}</p>
         </div>
-        <div aria-hidden className="relative hidden min-w-0 flex-[1.25] overflow-hidden rounded-2xl bg-[#0c0d0f] md:block">
-          <img src={art} alt="" className="size-full object-cover" />
+        <div aria-hidden className="relative hidden min-w-0 flex-[1.3] overflow-hidden rounded-2xl bg-[#0a0d18] md:block">
+          <img src={art} alt="" className="size-full object-cover object-center" />
         </div>
       </div>
     </div>

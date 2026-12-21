@@ -33,7 +33,8 @@ export function loginWords(view: LoginView, provider?: LoginProvider): LoginWord
 }
 
 /** The line under the buttons: what a sign-in keeps, said plainly. */
-export const KEEPS_LINE = "We keep your name, email and avatar from GitHub or Google, to know who is using Ferryman Code.";
+/** Where the sign-in lives: on this computer only (docs/login.md); Ferryman has no account server. */
+export const KEEPS_LINE = "Your name, email and picture from GitHub or Google stay on this computer. Ferryman has no account server.";
 
 /** A runtime message made fit to show: its own words, or a plain line when it said nothing readable. */
 export const problemLine = (problem: string | null, status: AppAuthStatus | null): string | null => problem ?? status?.error ?? null;
