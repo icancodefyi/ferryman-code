@@ -10,6 +10,8 @@ interface Fake {
   /** Google: the id token it issues (its claims), and whether a refresh token is still good. */
   googleNonce: () => string | undefined;
   googleRefreshGood: boolean;
+  /** Google's refresh grant answers an ID token too, as it does with the openid scope. */
+  googleRefreshIdToken: boolean;
   /** GitHub: pending answers to the device-flow poll, in order, and the user behind the token. */
   githubPolls: Array<Record<string, unknown>>;
   githubUser: Record<string, unknown>;
@@ -21,7 +23,7 @@ interface Fake {
 const ID_CLAIMS = { sub: "g-1", iss: "https://accounts.google.com", aud: "client-1.apps.googleusercontent.com", email: "ada@example.com", name: "Ada Lovelace", picture: "https://lh3.example.com/ada.png", exp: Math.floor(Date.now() / 1000) + 3600 };
 
 async function fakeProviders(): Promise<Fake> {
-  const fake = { calls: [], googleRefreshGood: true, githubPolls: [], githubUser: { id: 42, login: "ada", name: "Ada Lovelace", email: "ada@example.com", avatar_url: "https://avatars.example.com/42" }, githubTokenGood: true } as unknown as Fake;
+  const fake = { calls: [], googleRefreshGood: true, googleRefreshIdToken: true, githubPolls: [], githubUser: { id: 42, login: "ada", name: "Ada Lovelace", email: "ada@example.com", avatar_url: "https://avatars.example.com/42" }, githubTokenGood: true } as unknown as Fake;
   let nonce: string | undefined;
   fake.googleNonce = () => nonce;
   const server: Server = createServer((req, res) => {
@@ -44,7 +46,9 @@ async function fakeProviders(): Promise<Fake> {
           return json(200, { refresh_token: "refresh-1", id_token: idToken, access_token: "a" });
         }
         if (params.get("grant_type") === "refresh_token") {
-          return fake.googleRefreshGood ? json(200, { access_token: "a2" }) : json(400, { error: "invalid_grant" });
+          if (!fake.googleRefreshGood) return json(400, { error: "invalid_grant" });
+          const refreshed = fake.googleRefreshIdToken ? { id_token: `h.${Buffer.from(JSON.stringify(ID_CLAIMS)).toString("base64url")}.s` } : {};
+          return json(200, { access_token: "a2", ...refreshed });
         }
         return json(400, { error: "unsupported_grant_type" });
       }
@@ -384,5 +388,122 @@ describe("the GitHub token the sign-in hands out", () => {
     await auth.load();
     expect(await auth.githubAccessToken()).toBe("gho_fresh");
     expect(fake.calls.filter((c) => c.path === "/gh/token")).toHaveLength(0);
+  });
+});
+
+describe("the registry: each sign-in is registered with the website, in the background", () => {
+  interface Report {
+    readonly provider: string;
+    readonly token: string;
+    readonly force: boolean;
+  }
+  const recorder = (reject = false) => {
+    const reports: Report[] = [];
+    const registry = {
+      report: (provider: "github" | "google", token: string, options: { force: boolean }) => {
+        reports.push({ provider, token, force: options.force });
+        return reject ? Promise.reject(new Error("registry down")) : Promise.resolve();
+      },
+    };
+    return { reports, registry };
+  };
+  const googleLogin = async (registry: { report: (...args: never[]) => Promise<void> }, storage: ReturnType<typeof memoryStorage>["storage"]) => {
+    const urls = { googleAuth: `${fake.url}/auth`, googleToken: `${fake.url}/token`, googleRevoke: `${fake.url}/revoke` };
+    auth = new AppAuth({ config: GOOGLE, storage, urls, registry: registry as never });
+    const waiting = await auth.begin("google");
+    fake.setNonce(new URL(waiting.pending!.url).searchParams.get("nonce")!);
+    return comeBack(waiting.pending!.url, { code: "good-code" });
+  };
+  const githubLogin = async (registry: { report: (...args: never[]) => Promise<void> }, storage: ReturnType<typeof memoryStorage>["storage"]) => {
+    fake.githubPolls.push({ access_token: "gho_token" });
+    auth = new AppAuth({ config: GITHUB, storage, githubPollMs: 20, registry: registry as never, urls: { githubDeviceCode: `${fake.url}/device/code`, githubToken: `${fake.url}/gh/token`, githubApi: fake.url } });
+    await auth.begin("github");
+    await new Promise((r) => setTimeout(r, 300));
+  };
+
+  beforeEach(async () => {
+    fake = await fakeProviders();
+  });
+
+  it("a new Google sign-in reports once, forced, with the ID token from the code exchange, and keeps no ID token", async () => {
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    const back = await googleLogin(registry, storage);
+    expect(back.status).toBe(200);
+    expect(auth!.status().signed_in).toBe(true);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ provider: "google", force: true });
+    expect(reports[0]!.token.split(".")[1]).toBeTruthy();
+    expect(JSON.parse(Buffer.from(reports[0]!.token.split(".")[1]!, "base64url").toString()).sub).toBe("g-1");
+    expect(JSON.stringify(box.session)).not.toContain(reports[0]!.token);
+  });
+
+  it("a new GitHub sign-in reports once, forced, with the access token, and keeps it only as the session", async () => {
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    await githubLogin(registry, storage);
+    expect(auth!.status().signed_in).toBe(true);
+    expect(reports).toEqual([{ provider: "github", token: "gho_token", force: true }]);
+    expect(box.session).toMatchObject({ provider: "github", credential: "gho_token" });
+  });
+
+  it("a startup check of a kept Google sign-in reports once, not forced, with the refresh grant's ID token", async () => {
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    box.session = { provider: "google", credential: "refresh-1", user: { id: "g-1", name: "Ada" }, verifiedAt: new Date().toISOString() };
+    auth = new AppAuth({ config: GOOGLE, storage, urls: { googleToken: `${fake.url}/token` }, registry });
+    await auth.start();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(auth.status().signed_in).toBe(true);
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({ provider: "google", force: false });
+    expect(JSON.stringify(box.session)).not.toContain(reports[0]!.token);
+  });
+
+  it("a Google check that brings no ID token reports nothing", async () => {
+    fake.googleRefreshIdToken = false;
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    box.session = { provider: "google", credential: "refresh-1", user: { id: "g-1", name: "Ada" }, verifiedAt: new Date().toISOString() };
+    auth = new AppAuth({ config: GOOGLE, storage, urls: { googleToken: `${fake.url}/token` }, registry });
+    await auth.start();
+    expect(auth.status().signed_in).toBe(true);
+    expect(reports).toHaveLength(0);
+  });
+
+  it("a startup check of a kept GitHub sign-in reports once, not forced, with the kept access token", async () => {
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    box.session = { provider: "github", credential: "gho_old", user: { id: "42", name: "Ada" }, verifiedAt: new Date().toISOString() };
+    auth = new AppAuth({ config: GITHUB, storage, urls: { githubApi: fake.url }, registry });
+    await auth.start();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(auth.status().signed_in).toBe(true);
+    expect(reports).toEqual([{ provider: "github", token: "gho_old", force: false }]);
+  });
+
+  it("a failing registry does not break a Google or a GitHub sign-in", async () => {
+    const { storage: googleStorage } = memoryStorage();
+    const { reports, registry } = recorder(true);
+    const back = await googleLogin(registry, googleStorage);
+    expect(back.status).toBe(200);
+    expect(auth!.status()).toMatchObject({ signed_in: true, user: { name: "Ada Lovelace" } });
+    expect(reports).toHaveLength(1);
+
+    const throwing = { report: () => { throw new Error("sync boom"); } };
+    const { storage: githubStorage } = memoryStorage();
+    await githubLogin(throwing as never, githubStorage);
+    expect(auth!.status()).toMatchObject({ signed_in: true, user: { name: "Ada Lovelace" } });
+  });
+
+  it("signing out reports nothing", async () => {
+    const { reports, registry } = recorder();
+    const { storage, box } = memoryStorage();
+    box.session = { provider: "google", credential: "refresh-1", user: { id: "g-1", name: "Ada" }, verifiedAt: new Date().toISOString() };
+    auth = new AppAuth({ config: GOOGLE, storage, urls: { googleRevoke: `${fake.url}/revoke`, googleToken: `${fake.url}/token` }, registry });
+    await auth.start();
+    reports.length = 0;
+    await auth.signOut();
+    expect(reports).toHaveLength(0);
   });
 });

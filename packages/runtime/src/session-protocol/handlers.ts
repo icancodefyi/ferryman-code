@@ -127,6 +127,7 @@ import { exportOpenCodeSession, listOpenCodeSessions } from "../ferryman/openCod
 import { findAgy, inFolder, listAgySessions } from "../ferryman/agySessions.ts";
 import { loadAcpSession } from "../ferryman/acpSessions.ts";
 import { AppAuth, AuthRefused, readAuthConfig, type StoredSession } from "../ferryman/appAuth.ts";
+import { makeSigninRegistry } from "../ferryman/signinRegistry.ts";
 import { listGithubNotifications, markGithubNotificationRead } from "../ferryman/githubNotifications.ts";
 import { githubAppToken } from "../ferryman/githubAppSession.ts";
 import { listClineSessions } from "../ferryman/clineSessions.ts";
@@ -12843,6 +12844,17 @@ export const makeHandlers = Effect.gen(function* () {
    * auth file (FERRYMAN_AUTH_FILE). The sign-in is kept in the store; nothing of ours is in the middle.
    */
   const APP_SESSION_KEY = "app.auth.session";
+  /** When a sign-in was last registered with the website (signinRegistry.ts): at most once a day unless it is a new sign-in. */
+  const APP_REGISTERED_AT_KEY = "app.auth.registeredAt";
+  const signinRegistry = makeSigninRegistry({
+    appVersion: RUNTIME_VERSION,
+    platform: `${process.platform}-${process.arch}`,
+    log: (line) => void runRouting(Effect.logInfo(line)),
+    lastSent: {
+      get: () => Effect.runPromise(store.kvGet(APP_REGISTERED_AT_KEY)).then((raw) => (raw === undefined || raw === "" ? undefined : raw)),
+      set: (iso) => Effect.runPromise(store.kvSet(APP_REGISTERED_AT_KEY, iso)),
+    },
+  });
   const appAuth = new AppAuth({
     config: readAuthConfig(process.env.FERRYMAN_AUTH_FILE),
     storage: {
@@ -12850,6 +12862,7 @@ export const makeHandlers = Effect.gen(function* () {
         Effect.runPromise(store.kvGet(APP_SESSION_KEY)).then((raw) => (raw === undefined || raw === "" ? undefined : (JSON.parse(raw) as StoredSession))),
       save: (session) => Effect.runPromise(store.kvSet(APP_SESSION_KEY, session === undefined ? "" : JSON.stringify(session))),
     },
+    registry: signinRegistry,
   });
   // The kept sign-in is read before the first answer; the provider is asked after, in the background.
   // The GitHub credential layer reads the sign-in's GitHub token (ferryman/githubAppSession.ts), refreshed when it runs out.

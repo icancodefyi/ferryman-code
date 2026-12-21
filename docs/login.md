@@ -1,7 +1,8 @@
 # Signing in to Ferryman Code
 
 Ferryman Code asks people to sign in with Google or GitHub before it opens, on every launch. Each provider is signed in to
-directly: there is no server of ours in between, and no account database to run.
+directly. Each sign-in is then registered with Ferryman's website, so we know who uses Ferryman Code (see
+[How it works](#how-it-works)).
 
 ## What a person sees
 
@@ -50,19 +51,29 @@ resources (scripts/package.mjs). `auth.example.json` shows the shape:
   nonce, audience and issuer. The refresh token is what the sign-in is kept and checked with.
 - **GitHub**: the device flow. The app asks GitHub for a code, shows it, and polls GitHub until the person has entered it (or
   refuses, or time runs out). The access token is kept and checked against `/user`.
+- **Registration**: each sign-in is registered with the website. The app POSTs the provider (`github` or `google`), the credential
+  (GitHub's access token, or Google's ID token from the code exchange), the app version and the platform to the website's
+  `/api/signins`. The website checks the credential with the provider once, takes the name, email, picture and account id from
+  it, and keeps those with the app version and platform. It never keeps the credential. A new sign-in is registered at once; a
+  start check that finds the sign-in still good registers it again only if the last registration was more than 24 hours ago, so
+  active people are counted about once a day. Sign-out registers nothing. A registration that does not go through (offline, or the
+  website says no) is dropped: it is not retried, and it never holds up or undoes a sign-in. `FERRYMAN_SIGNINS_URL` points the app
+  at another address, for development; only HTTPS is used, or a loopback address.
 
-The credential is kept in the runtime's own store on this computer. It is never logged, never put in a URL the app builds, and sent
-only to its own provider. `auth.status` carries no credential.
+The credential is kept in the runtime's own store on this computer. It is never logged and never put in a URL the app builds. It
+goes to its own provider, and once per registration to the website above, which checks it and does not keep it. `auth.status`
+carries no credential.
 
 ## What is not here
 
-- **Telemetry** (how many people use it) is not done. Packaged builds send nothing until a receiver is named; the Caveman AI
+- **Telemetry** (how many people use it, beyond the sign-in registration above) is not done. Packaged builds send nothing until a receiver is named; the Caveman AI
   address that was there is removed.
 - Email sign-in, and any plan check: the login only says who the person is.
 - The credential is not in the macOS Keychain yet.
 
 ## Where it lives
 
-`packages/runtime/src/ferryman/appAuth.ts` (both providers, tested against stand-in endpoints in `appAuth.test.ts`), the `auth.*`
+`packages/runtime/src/ferryman/appAuth.ts` (both providers, tested against stand-in endpoints in `appAuth.test.ts`), `packages/runtime/src/ferryman/signinRegistry.ts` (the
+registration, tested in `signinRegistry.test.ts`), the `auth.*`
 methods of the Session Protocol, `apps/web/src/routes/login/` (the screen and its words), the gate at the top of `FirstRunGate`
 (`routes/FirstRun.tsx`), and `apps/desktop/src/authConfig.ts` (where the file is).

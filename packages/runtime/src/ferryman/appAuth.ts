@@ -10,7 +10,9 @@
 // set up nothing here runs and no sign-in is asked for (a fork, a development build).
 //
 // What is kept is the provider's long-lived credential (Google's refresh token, GitHub's access token), in the runtime's own
-// store. It is never logged, never put in a URL the app builds, and never sent anywhere but to its own provider.
+// store. It is never logged and never put in a URL the app builds. Besides its own provider, it goes to one place: each sign-in
+// is registered with the Ferryman website (signinRegistry.ts), which gets the GitHub access token or a Google ID token once to
+// check with the provider, and does not store it.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer, type Server, type ServerResponse } from "node:http";
@@ -90,12 +92,19 @@ export const DEFAULT_URLS: AuthUrls = {
   githubApi: "https://api.github.com",
 };
 
+/** Registers a sign-in with the Ferryman website (signinRegistry.ts). Never rejects; a sign-in does not wait on it. */
+export interface SignInReporter {
+  report(provider: LoginProvider, token: string, options: { force: boolean }): Promise<void>;
+}
+
 export interface AppAuthOptions {
   readonly config: AuthConfig;
   readonly storage: AppAuthStorage;
   readonly urls?: Partial<AuthUrls>;
   readonly fetch?: typeof fetch;
   readonly now?: () => number;
+  /** Told of each sign-in (forced) and each good check (not forced), in the background. */
+  readonly registry?: SignInReporter;
   /** How long a sign-in stays good while its provider cannot be reached. */
   readonly offlineGraceMs?: number;
   /** How long a sign-in waits for the browser. */
@@ -179,6 +188,11 @@ export function readIdToken(idToken: unknown, clientId: string, nonce: string, n
   return { id, name: text(claims.name, 200) ?? email ?? "Signed in", ...(email ? { email } : {}), ...(image ? { image } : {}) };
 }
 
+/** A kept sign-in the provider still accepts: Google's refresh grant also answers an ID token, held for the registry only. */
+interface GoodCheck {
+  readonly idToken?: string | undefined;
+}
+
 interface Pending {
   readonly provider: LoginProvider;
   readonly url: string;
@@ -202,6 +216,7 @@ export class AppAuth {
   private readonly graceMs: number;
   private readonly waitMs: number;
   private readonly githubPollMs: number | undefined;
+  private readonly registry: SignInReporter | undefined;
   private session: StoredSession | undefined;
   private pending: Pending | undefined;
   private error: string | undefined;
@@ -210,6 +225,7 @@ export class AppAuth {
   constructor(options: AppAuthOptions) {
     this.config = options.config;
     this.storage = options.storage;
+    this.registry = options.registry;
     this.urls = {
       ...DEFAULT_URLS,
       ...(options.config.google?.auth_uri ? { googleAuth: options.config.google.auth_uri } : {}),
@@ -312,7 +328,7 @@ export class AppAuth {
   async check(): Promise<void> {
     const session = this.session;
     if (session === undefined) return;
-    let verdict: "good" | "ended";
+    let verdict: "ended" | GoodCheck;
     try {
       verdict = session.provider === "google" ? await this.checkGoogle(session) : await this.checkGithub(session);
     } catch {
@@ -323,24 +339,41 @@ export class AppAuth {
     if (verdict === "ended") return void (await this.drop("Your sign-in ended. Sign in again."));
     this.error = undefined;
     await this.keep({ ...session, verifiedAt: new Date(this.now()).toISOString() });
+    // Counted about once a day: the website's registry takes it unless one went within 24 hours.
+    if (session.provider === "google") {
+      if (verdict.idToken !== undefined) this.report("google", verdict.idToken, false);
+    } else this.report("github", session.credential, false);
   }
 
-  private async checkGoogle(session: StoredSession): Promise<"good" | "ended"> {
+  /** The refresh grant's ID token (Google includes one with the openid scope) is handed on to the registry, never kept. */
+  private async checkGoogle(session: StoredSession): Promise<"ended" | GoodCheck> {
     const google = this.config.google;
     if (google === undefined) return "ended";
     const response = await this.post(this.urls.googleToken, { client_id: google.client_id, client_secret: google.client_secret, grant_type: "refresh_token", refresh_token: session.credential });
-    if (response.ok) return "good";
+    if (response.ok) {
+      const tokens = (await response.json().catch(() => undefined)) as { id_token?: unknown } | undefined;
+      return { idToken: text(tokens?.id_token, 8192) };
+    }
     const body = (await response.json().catch(() => undefined)) as { error?: unknown } | undefined;
     // Google says the credential is no good (revoked, or expired: an app still in testing loses it after seven days).
     if (response.status === 400 && body?.error === "invalid_grant") return "ended";
     throw new Error("google unreachable");
   }
 
-  private async checkGithub(session: StoredSession): Promise<"good" | "ended"> {
+  private async checkGithub(session: StoredSession): Promise<"ended" | GoodCheck> {
     const response = await this.fetcher(`${this.urls.githubApi}/user`, { headers: { authorization: `Bearer ${session.credential}`, accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(REQUEST_MS) });
-    if (response.ok) return "good";
+    if (response.ok) return {};
     if (response.status === 401) return "ended";
     throw new Error("github unreachable");
+  }
+
+  /** Registers a sign-in in the background: never awaited, and a failure here never reaches the sign-in. */
+  private report(provider: LoginProvider, token: string, force: boolean): void {
+    try {
+      this.registry?.report(provider, token, { force }).catch(() => undefined);
+    } catch {
+      // ignored: registering is not signing in
+    }
   }
 
   private async drop(why: string): Promise<void> {
@@ -456,6 +489,8 @@ export class AppAuth {
       if (user === undefined || refresh === undefined) throw new Error("tokens");
       this.error = undefined;
       await this.keep({ provider: "google", credential: refresh, user, verifiedAt: new Date(this.now()).toISOString() });
+      // Registered in the background with the ID token this exchange returned (readIdToken took it from here); not kept.
+      this.report("google", tokens?.id_token as string, true);
       send(200, DONE_PAGE);
     } catch {
       this.error = "Ferryman Code couldn't finish signing you in. Try again.";
@@ -509,6 +544,7 @@ export class AppAuth {
           if (user === undefined) throw new Error("user");
           this.error = undefined;
           await this.keep({ provider: "github", credential: access, user, verifiedAt: new Date(this.now()).toISOString(), ...this.githubExpiry(token) });
+          this.report("github", access, true);
           return finish();
         }
         const why = token?.error;
