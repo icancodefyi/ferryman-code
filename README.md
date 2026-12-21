@@ -63,6 +63,10 @@ separate from an installed copy.
 | `catalog/` | The plugin catalog shipped with the app |
 | `design/` | Logos and design assets |
 
+## Releases
+
+Version 0.1.0 is the first release. See [CHANGELOG.md](CHANGELOG.md) and the notes in [releases/](releases).
+
 ## Contributing
 
 We welcome contributions. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and how to open a pull request,

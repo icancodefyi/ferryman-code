@@ -80,8 +80,7 @@ describe("versions", () => {
   });
 });
 
-// No release notes are written yet (the releases/ folder comes with the first release); this checks them once they exist.
-describe.skip("releases/", () => {
+describe("releases/", () => {
   const dir = new URL("../../../../releases/", import.meta.url);
   it("every notes file parses", () => {
     for (const name of readdirSync(dir).filter((n) => n.endsWith(".md") && n !== "README.md")) {
