@@ -1,6 +1,8 @@
 # Ferryman Code logo
 
-- `ferryman-logo-1024.png`: the master, the paper icon: a 1024px macOS icon already on its plate (rounded corners, transparent outside).
+- `ferryman-logo-1024.png`: the master, the paper icon: its rounded square fills the whole 1024px canvas. The Mac app
+  icon is made from it on Apple's icon grid (824px square, centred, with a soft shadow) so it matches other apps in the
+  Dock; Windows and the web use the square edge to edge.
 - `ferryman-logo.svg`: the paper icon as vector art.
 - `ferryman-logo-sizes.png`: the master at 16, 24, 32, 48, 64, 128, 256 and 512px.
 - `make-icon.py`: writes the app's icon files from the master. Run it from this folder:
