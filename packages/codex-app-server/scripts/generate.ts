@@ -136,6 +136,20 @@ const ManualSchemas: Record<string, Schema.Json> = {
 // Codex adds plan slugs between our protocol refreshes (0.159 added `promax`).
 // T3 Code only uses the plan for labels, so an unknown slug must not fail the
 // whole `account/read` decode and take the provider down with it.
+// Fields a newer Codex added that an older one (still installed on many Macs) does not send: required in the newest
+// schema, optional here, so a thread from an older app-server still decodes. Codex 0.139 sends no thread projectId.
+const OlderCodexOptional: Record<string, ReadonlyArray<string>> = {
+  Thread: ["projectId"],
+};
+
+const relaxRequired = (definitionName: string, schema: Schema.Json): Schema.Json => {
+  const optional = OlderCodexOptional[definitionName];
+  if (!optional || typeof schema !== "object" || schema === null || Array.isArray(schema)) return schema;
+  const required = (schema as { required?: unknown }).required;
+  if (!Array.isArray(required)) return schema;
+  return { ...schema, required: required.filter((name) => !optional.includes(String(name))) };
+};
+
 const DefinitionOverrides: Record<string, Schema.Json> = {
   PlanType: { type: "string" },
   // Newer custom Codex binaries emit partial answers before additional tools or text.
@@ -713,7 +727,7 @@ const generateFiles = Effect.fn("generateFiles")(function* () {
             DefinitionOverrides[definitionName] ??
               (OpenStringEnumDefinitions.has(definitionName)
                 ? openStringEnum(definitionSchema)
-                : definitionSchema),
+                : relaxRequired(definitionName, definitionSchema)),
             localDefinitionNames,
             file.namespace,
             exportNameByQualifiedName,

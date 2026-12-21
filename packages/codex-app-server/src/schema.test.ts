@@ -392,3 +392,33 @@ it("decodes a Codex account signed in through Vertex AI", () => {
     { account: { type: "gcp" }, requiresOpenaiAuth: false },
   );
 });
+
+it("accepts a thread from an older Codex that sends no projectId (Codex 0.139)", () => {
+  const thread = {
+    cliVersion: "0.139.0",
+    createdAt: 0,
+    cwd: "/tmp/project",
+    ephemeral: false,
+    id: "thread-1",
+    modelProvider: "openai",
+    preview: "",
+    sessionId: "session-1",
+    source: "cli",
+    status: { type: "idle" },
+    turns: [],
+    updatedAt: 0,
+  };
+  assert.equal(isThreadReadResponse({ thread }), true);
+  assert.equal(
+    isThreadResumeResponse({
+      approvalPolicy: "never",
+      approvalsReviewer: "user",
+      cwd: "/tmp/project",
+      model: "gpt-5.6-sol",
+      modelProvider: "openai",
+      sandbox: { type: "dangerFullAccess" },
+      thread,
+    }),
+    true,
+  );
+});
