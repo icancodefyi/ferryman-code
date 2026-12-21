@@ -99,19 +99,12 @@ describe("the startup recovery offer", () => {
     expect(recoveryOffer(refused, ready, null)).toEqual({ kind: "download" });
   });
 
-  it("links the channel's newest installer, or one version's", () => {
-    expect(downloadUrl("stable", "darwin", "arm64")).toBe(
-      "https://download.caveman.so/code/mac/Ferryman-Code-arm64.dmg",
-    );
-    expect(downloadUrl("nightly", "darwin", "x64")).toBe(
-      "https://download.caveman.so/code/nightly/mac/Ferryman-Code-x64.dmg",
-    );
-    expect(downloadUrl("stable", "darwin", "arm64", "0.4.1")).toBe(
-      "https://download.caveman.so/code/mac/Ferryman-Code-0.4.1-arm64.dmg",
-    );
-    expect(downloadUrl("stable", "win32", "x64", "0.4.1")).toBe(
-      "https://download.caveman.so/code/win/Ferryman-Code-Setup-0.4.1-x64.exe",
-    );
+  it("links Ferryman's newest release page, or one version's, and never Caveman's download server", () => {
+    expect(downloadUrl("stable", "darwin", "arm64")).toBe("https://github.com/icancodefyi/ferryman-code/releases/latest");
+    expect(downloadUrl("nightly", "darwin", "x64")).toBe("https://github.com/icancodefyi/ferryman-code/releases/latest");
+    expect(downloadUrl("stable", "darwin", "arm64", "0.4.1")).toBe("https://github.com/icancodefyi/ferryman-code/releases/tag/v0.4.1");
+    expect(downloadUrl("stable", "win32", "x64", "0.4.1")).toBe("https://github.com/icancodefyi/ferryman-code/releases/tag/v0.4.1");
+    expect(downloadUrl("stable", "darwin", "arm64")).not.toContain("caveman");
   });
 
   it("shows what the runtime said, escaped, says nothing was deleted, and offers no Try again for newer data", () => {
@@ -228,7 +221,7 @@ describe("the startup recovery window", () => {
     recovery.show(keeps);
     click("download");
     expect(fake.shell.openExternal).toHaveBeenLastCalledWith(
-      "https://download.caveman.so/code/nightly/mac/Ferryman-Code-arm64.dmg",
+      "https://github.com/icancodefyi/ferryman-code/releases/latest",
     );
   });
 
@@ -237,7 +230,7 @@ describe("the startup recovery window", () => {
     recovery.show(keeps);
     click("download");
     expect(fake.shell.openExternal).toHaveBeenLastCalledWith(
-      "https://download.caveman.so/code/mac/Ferryman-Code-0.4.3-arm64.dmg",
+      "https://github.com/icancodefyi/ferryman-code/releases/tag/v0.4.3",
     );
     click("logs");
     expect(fake.shell.openPath).toHaveBeenCalledWith("/tmp/logs");

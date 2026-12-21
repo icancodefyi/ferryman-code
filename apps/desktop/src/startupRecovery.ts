@@ -86,19 +86,20 @@ export const recoveryOffer = (
   return { kind: "download" };
 };
 
-/** A build's installer on download.caveman.so: the newest on the channel, or one version's. */
+/** Where Ferryman Code's builds are published until its own download site exists: the repository's releases. */
+export const RELEASES_URL = "https://github.com/icancodefyi/ferryman-code/releases";
+
+/**
+ * The page to download a build from: the newest release, or one version's. Ferryman has no download server of its own
+ * yet (never Caveman's), so the person picks their installer on the release page; channel, platform and arch are kept
+ * for the day it does.
+ */
 export const downloadUrl = (
-  channel: UpdateChannel,
-  platform: NodeJS.Platform,
-  arch: string,
+  _channel: UpdateChannel,
+  _platform: NodeJS.Platform,
+  _arch: string,
   version?: string,
-): string => {
-  const at = version === undefined ? "" : `${version}-`;
-  const root = `https://download.caveman.so/code/${channel === "nightly" ? "nightly/" : ""}`;
-  return platform === "win32"
-    ? `${root}win/Ferryman-Code-Setup-${at}x64.exe`
-    : `${root}mac/Ferryman-Code-${at}${arch === "x64" ? "x64" : "arm64"}.dmg`;
-};
+): string => (version === undefined ? `${RELEASES_URL}/latest` : `${RELEASES_URL}/tag/v${version}`);
 
 const escapeHtml = (value: string) =>
   value.replace(
