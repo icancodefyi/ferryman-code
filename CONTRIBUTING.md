@@ -35,7 +35,8 @@ pnpm test:changed                       # tests for the files you changed
 node scripts/verify-clean-room.mjs      # required: keeps the clean-room boundary
 ```
 
-Run the full `pnpm test` when a change reaches more than one package. CI runs the same checks, plus the full suite.
+Run the full `pnpm test` when a change reaches more than one package. There is no CI: these checks are how a pull
+request shows it is ready, so say in it which ones you ran.
 
 ## Writing a change
 
