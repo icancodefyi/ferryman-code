@@ -21,6 +21,7 @@ import {
   RunId,
   ThreadId,
 } from "@ferryman/protocol";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -41,6 +42,9 @@ import { makeProviderFailureTurnItem } from "@ferryman/engine-core/server/failur
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { stripUnservedToolOutputImageBytes } from "./toolOutputImageBytes.ts";
 import { boundFileChangeForStorage } from "./WireProjection.ts";
+
+/** A provider's usage is read again after a turn ends at most this often (a turn that hits a limit always reads it). */
+export const USAGE_AFTER_TURN_MS = 60_000;
 
 export class ProviderEventNormalizeError extends Schema.TaggedError<ProviderEventNormalizeError>()(
   "ProviderEventNormalizeError",
@@ -336,6 +340,8 @@ export const layer: Layer.Layer<
     const agentScope = yield* AgentScope;
     const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     const scope = yield* Effect.scope;
+    /** When each provider's usage was last refreshed after a turn ended (USAGE_AFTER_TURN_MS). */
+    const usageRefreshedAt = new Map<string, number>();
     const completedTurnAnalytics = new Set<string>();
 
     const makeDomainEvent = (
@@ -813,17 +819,17 @@ export const layer: Layer.Layer<
             .pipe(retryLockTimeout, Effect.mapError(mapWriteError));
           return result.storedEvents;
         }).pipe(
-          // A turn that ended on a usage limit refreshes that provider's usage, so
-          // Settings shows the limit without waiting for the next probe.
+          // A turn that ended refreshes that provider's usage, so the limits bar and the notch show what the turn
+          // used without waiting for the next probe (every few minutes). At most once a USAGE_AFTER_TURN_MS per
+          // provider, so a burst of turns does not start a probe each; a turn that ended on a usage limit always does.
           Effect.tap((storedEvents) =>
             Effect.gen(function* () {
-              if (
-                storedEvents.length === 0 ||
-                input.event.type !== "turn.terminal" ||
-                input.event.status !== "failed" ||
-                input.event.failure.class !== "usage_limit"
-              )
-                return;
+              if (storedEvents.length === 0 || input.event.type !== "turn.terminal") return;
+              const hitLimit = input.event.status === "failed" && input.event.failure.class === "usage_limit";
+              const now = yield* Clock.currentTimeMillis;
+              const last = usageRefreshedAt.get(input.providerInstanceId);
+              if (!hitLimit && last !== undefined && now - last < USAGE_AFTER_TURN_MS) return;
+              usageRefreshedAt.set(input.providerInstanceId, now);
               const instance = yield* instances.getInstance(input.providerInstanceId);
               if (!instance?.snapshot.refreshUsage) return;
               yield* instance.snapshot.refreshUsage.pipe(

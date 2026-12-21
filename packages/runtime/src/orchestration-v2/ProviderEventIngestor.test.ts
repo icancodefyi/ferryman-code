@@ -235,7 +235,7 @@ function threadCreatedEvent(
 
 const layer = it.layer(layerTest);
 
-it.effect("refreshes the failing instance snapshot after a committed usage_limit terminal", () =>
+it.effect("reads the provider's usage again after a turn ends, once a minute, and always after a usage limit", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const refreshed = yield* Deferred.make<void>();
@@ -297,7 +297,10 @@ it.effect("refreshes the failing instance snapshot after a committed usage_limit
           providerInstanceId: instance.instanceId,
           threadId: threadEvent.threadId,
         };
-        for (const failureClass of ["validation_error", "usage_limit"] as const) {
+        // The first turn that ends reads the provider's usage again; another within the minute does not; one that
+        // ended on a usage limit always does.
+        const ends = ["validation_error", "validation_error", "usage_limit"] as const;
+        for (const [index, failureClass] of ends.entries()) {
           const stored = yield* ingestor.ingestNormalized({
             ...input,
             event: {
@@ -309,7 +312,7 @@ it.effect("refreshes the failing instance snapshot after a committed usage_limit
               }),
               providerTurnId: idAllocator.derive.providerTurn({
                 driver: instance.driverKind,
-                nativeTurnId: failureClass,
+                nativeTurnId: `${failureClass}-${index}`,
               }),
               runOrdinal: 1,
               failureItemOrdinal: 1,
@@ -322,9 +325,9 @@ it.effect("refreshes the failing instance snapshot after a committed usage_limit
             },
           });
           assert.equal(stored.length, 1);
-          if (failureClass === "validation_error") assert.deepEqual(lookups, []);
+          if (index < 2) assert.deepEqual(lookups, [instance.instanceId]);
         }
-        assert.deepEqual(lookups, [instance.instanceId]);
+        assert.deepEqual(lookups, [instance.instanceId, instance.instanceId]);
         yield* Deferred.await(refreshed);
       }).pipe(Effect.provide(makeLayerTest(layerTestEventSink, instances)));
     }),
