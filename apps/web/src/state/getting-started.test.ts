@@ -37,26 +37,26 @@ test("a step that waits on the person keeps an untouched card open, and never un
 });
 
 test("the setup steps alone, where nothing was put off", () => {
-  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: null, syncAsk: null, devices: [] }))).toEqual(["engine", "connections", "task", "automation"]);
+  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: null, syncAsk: null, devices: [] }))).toEqual(["engine", "connections", "task"]);
   // The runtime has not said what is set up: nothing to list.
   expect(cardSteps({ card: null, progress: null, sync: null, syncAsk: null, devices: [] })).toEqual([]);
   // Sync offered and not turned on: a step to open when the person wants it (the prompt never opens by itself), not an urgency.
-  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "ask", syncAsk: null, devices: [] }))).toEqual(["engine", "sync", "connections", "task", "automation"]);
+  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "ask", syncAsk: null, devices: [] }))).toEqual(["engine", "sync", "connections", "task"]);
 });
 
 test("a sync step put off earlier on this device stays here, after the engine and marked", () => {
   const steps = cardSteps({ card: null, progress: { ...NOTHING, engine: true }, sync: "ask", syncAsk: "later", devices: [] });
-  expect(ids(steps)).toEqual(["engine:done", "sync!", "connections", "task", "automation"]);
+  expect(ids(steps)).toEqual(["engine:done", "sync!", "connections", "task"]);
   expect(steps[1]!.label).toBe(SYNC_LABEL);
   // Turned on: ticked with the rest.
-  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "on", syncAsk: "later", devices: [] }))).toEqual(["engine", "sync:done", "connections", "task", "automation"]);
+  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "on", syncAsk: "later", devices: [] }))).toEqual(["engine", "sync:done", "connections", "task"]);
   // Hidden from here too: not offered again.
-  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "ask", syncAsk: "never", devices: [] }))).toEqual(["engine", "connections", "task", "automation"]);
+  expect(ids(cardSteps({ card: null, progress: NOTHING, sync: "ask", syncAsk: "never", devices: [] }))).toEqual(["engine", "connections", "task"]);
 });
 
 test("a device whose question was closed leads the card, by its name", () => {
   const steps = cardSteps({ card: null, progress: NOTHING, sync: "ask", syncAsk: "later", devices: [{ id: "d1", name: "Chrome on Mac" }] });
-  expect(ids(steps)).toEqual(["device:d1!", "engine", "sync!", "connections", "task", "automation"]);
+  expect(ids(steps)).toEqual(["device:d1!", "engine", "sync!", "connections", "task"]);
   expect(steps[0]!.label).toBe("Allow Chrome on Mac");
 });
 
@@ -68,6 +68,7 @@ test("setup hidden or done, the card keeps only what still waits on the person",
     expect(cardSteps({ card, progress: ALL, sync: null, syncAsk: null, devices: [] })).toEqual([]);
   }
   expect(setupDone(ALL)).toBe(true);
-  expect(setupDone({ ...ALL, automation: false })).toBe(false);
+  // Automations are hidden in this release: their step is not offered, so it never holds setup back.
+  expect(setupDone({ ...ALL, automation: false })).toBe(true);
   expect(setupDone(null)).toBe(false);
 });

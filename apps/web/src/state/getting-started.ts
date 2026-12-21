@@ -4,15 +4,17 @@
 // and a device still waiting to be allowed.
 
 import type { PluginSummary } from "@ferryman/session-protocol";
+import { SHOWN } from "../launch/features.ts";
 
 export type StepId = "engine" | "connections" | "task" | "automation";
 
 /** In order: an engine first (nothing runs without one), then connections, the step every person is nudged to. */
+// Automations are hidden in this release (launch/features.ts), so their step is not offered.
 export const STEPS: ReadonlyArray<{ readonly id: StepId; readonly label: string }> = [
   { id: "engine", label: "Set up an engine" },
   { id: "connections", label: "Add connections" },
   { id: "task", label: "Start your first task" },
-  { id: "automation", label: "Add an automation" },
+  ...(SHOWN.automations ? [{ id: "automation" as const, label: "Add an automation" }] : []),
 ];
 
 export type Progress = Readonly<Record<StepId, boolean>>;
