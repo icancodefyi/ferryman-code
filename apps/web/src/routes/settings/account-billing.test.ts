@@ -288,7 +288,7 @@ test("Pay as you go off: one line, the limit at $1,000 or the ceiling with what 
   expect(html).toContain(">Turn on<");
   expect(html).toContain("Up to $500 a month to start. $2,000 after $100 paid for 7 days.");
   // Ask for more: an email to Ferryman naming the organization, a plain link the desktop hands to the mail app.
-  expect(html).toMatch(/<a href="mailto:contact@caveman\.so\?subject=Higher%20Pay%20as%20you%20go%20limit%20for%20Analytical%20Engines[^"]*"[^>]*>Ask for a higher limit<\/a>/);
+  expect(html).toMatch(/<a href="mailto:impic\.tech@gmail\.com\?subject=Higher%20Pay%20as%20you%20go%20limit%20for%20Analytical%20Engines[^"]*"[^>]*>Ask for a higher limit<\/a>/);
   expect(html).not.toContain('target="_blank"');
   // What one charge adds, Cloud's default from the limit, behind Change.
   expect(html).toContain("Adds $50 when credits fall below $25.");
@@ -327,7 +327,7 @@ test("Pay as you go paused: amber, why in plain words, one fix, and Turn off whi
   expect(held).not.toContain("Change card");
   const disputed = payg(render({ ...free, auto_topup: { ...ON, paused: "disputed" } }, { offer: withPayg }));
   expect(disputed).toContain("A payment was disputed. Contact us to turn it back on.");
-  expect(disputed).toMatch(/<a [^>]*href="mailto:contact@caveman\.so\?subject=Pay%20as%20you%20go%20paused%20for%20a%20dispute%3A%20Analytical%20Engines[^"]*"[^>]*>Contact us<\/a>/);
+  expect(disputed).toMatch(/<a [^>]*href="mailto:impic\.tech@gmail\.com\?subject=Pay%20as%20you%20go%20paused%20for%20a%20dispute%3A%20Analytical%20Engines[^"]*"[^>]*>Contact us<\/a>/);
   expect(disputed.match(/<button/g)).toHaveLength(1);
   expect(disputed).toContain(">Turn off<");
   // Turned off during a dispute: it stays paused until Ferryman clears it, with nothing left to turn off.

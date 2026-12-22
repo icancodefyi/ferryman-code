@@ -287,7 +287,7 @@ describe("account model", () => {
     // Never set: the catalog's starting ceiling and the next one; Cloud says the rest once it is set.
     expect(ceilingLine(undefined, CATALOG)).toBe("Up to $500 a month to start. $2,000 after $100 paid for 7 days.");
     const mail = higherLimitMail("Analytical Engines", ON, CATALOG);
-    expect(mail.startsWith("mailto:?subject=")).toBe(true);
+    expect(mail.startsWith("mailto:impic.tech@gmail.com?subject=")).toBe(true);
     expect(decodeURIComponent(mail)).toContain("Higher Pay as you go limit for Analytical Engines");
     expect(decodeURIComponent(mail)).toContain("Up to now: $10,000 a month");
     expect(decodeURIComponent(disputeMail("Analytical Engines"))).toContain("Pay as you go paused for a dispute: Analytical Engines");
