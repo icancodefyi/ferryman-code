@@ -278,6 +278,17 @@ describe("ClaudeAdapterV2 runtime query policy", () => {
     assert.include(options.settings, { showThinkingSummaries: true });
   });
 
+  it.each([false, true])("turns Claude Code's own commit and PR attribution off, so only Ferryman is credited (thinking summaries %s)", (summaries) => {
+    const options = ClaudeAdapterV2.makeClaudeQueryOptions({
+      modelSelection: CLAUDE_TEST_MODEL_SELECTION,
+      nativeThreadId: "attribution-thread",
+      resume: false,
+      cwd: "/workspace",
+      ...(summaries ? {} : { settings: { ...DEFAULT_CLAUDE_SETTINGS, launchArgs: "--thinking-display omitted" } }),
+    });
+    assert.deepInclude(options.settings as object, { attribution: { commit: "", pr: "" } });
+  });
+
   it("preserves an explicit omitted thinking display", () => {
     const options = ClaudeAdapterV2.makeClaudeQueryOptions({
       modelSelection: CLAUDE_TEST_MODEL_SELECTION,
@@ -10561,7 +10572,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
                 permissionMode: "bypassPermissions",
                 allowDangerouslySkipPermissions: true,
                 disallowedTools: ["EnterPlanMode", "ExitPlanMode"],
-                settings: { showThinkingSummaries: true },
+                settings: { attribution: { commit: "", pr: "" }, showThinkingSummaries: true },
                 sessionId: WAKE_NATIVE_SESSION,
               },
             },

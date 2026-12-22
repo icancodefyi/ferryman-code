@@ -1742,6 +1742,12 @@ export function makeClaudeQueryOptions(input: {
             ...(auto ? claudeRouterEnv(input.routerSession ?? input.nativeThreadId, claudeEnv, routerProxy!) : claudeCloudAutoEnv(claudeEnv!)),
           },
         } as ClaudeSdkSettings);
+  // Ferryman credits itself on commits it helps make (its commit-msg hook adds the Co-authored-by line); Claude Code's own
+  // attribution is turned off for the chats Ferryman runs, so a commit names Ferryman and not also Claude.
+  const sessionSettings: typeof effectiveQuerySettings =
+    typeof effectiveQuerySettings === "string"
+      ? effectiveQuerySettings
+      : { ...effectiveQuerySettings, attribution: { commit: "", pr: "" } };
   const options: ClaudeAgentSdkQueryOptions = {
     model: auto || cloudAuto ? CLAUDE_ROUTER_MODEL : isRouterModel(compiledSelection.apiModelId) ? CLAUDE_CODE_DEFAULT_MODEL : compiledSelection.apiModelId,
     // Ferryman Code names chats; a supplied title skips Claude's redundant naming request.
@@ -1772,16 +1778,14 @@ export function makeClaudeQueryOptions(input: {
       ? {
           thinking: { type: "adaptive" as const, display: "summarized" as const },
           settings:
-            typeof effectiveQuerySettings === "string"
-              ? effectiveQuerySettings
+            typeof sessionSettings === "string"
+              ? sessionSettings
               : {
-                  ...effectiveQuerySettings,
+                  ...sessionSettings,
                   showThinkingSummaries: true,
                 },
         }
-      : effectiveQuerySettings === undefined
-        ? {}
-        : { settings: effectiveQuerySettings }),
+      : { settings: sessionSettings }),
     ...(input.onUserDialog === undefined ? {} : { onUserDialog: input.onUserDialog }),
     ...(input.onElicitation === undefined ? {} : { onElicitation: input.onElicitation }),
     ...(input.supportedDialogKinds === undefined
