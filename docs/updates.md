@@ -57,7 +57,7 @@ Caddy (`/etc/caddy/Caddyfile`, the `tryferryman.com` block):
    cd apps/desktop
    FERRYMAN_APP_VERSION=<version> node scripts/package.mjs --public
    ```
-   `--public` is the build for people without a Developer ID: the public feed and no test overrides (a build without it is a test build, which `release.mjs` refuses). With a Developer ID, use `--release` instead. This writes the DMG, the ZIP and `latest-mac.yml` (with the notes from `releases/<version>.md`) to `apps/desktop/release/`.
+   `--public` is the build for people without a Developer ID: the public feed and no test overrides (a build without it is a test build, which `release.mjs` refuses). With a Developer ID, use `--release` instead; for a stable identity without one, see "Stable signing without a Developer ID". This writes the DMG, the ZIP and `latest-mac.yml` (with the notes from `releases/<version>.md`) to `apps/desktop/release/`.
 4. Smoke test: `node scripts/smoke-test.mjs --app "release/mac-arm64/Ferryman Code.app/Contents/MacOS/Ferryman Code"`.
 5. Dry run, then publish:
    ```
@@ -94,9 +94,36 @@ These switches work only in test builds (not `--release`):
 
 The log (`updates:` lines) shows each step, including `install requested by the window` when **Update now** is clicked.
 
+## Stable signing without a Developer ID
+
+A `--public` Mac build can be signed with a self-signed code-signing certificate instead of a Developer ID.
+
+**What it fixes:** macOS ties the "Ferryman Safe Storage" keychain item to the app's code identity. An ad-hoc build's identity changes with every build, so people are asked for the keychain item after each update. A self-signed build keeps the same certificate in every release, so the identity stays the same and that prompt stops. It does not make a download open without a prompt: the build is not notarized, so Gatekeeper still needs right-click → Open (or the `xattr` line below) on a downloaded copy, as with an ad-hoc build.
+
+**One-time setup** (on the Mac that builds releases):
+
+1. Keychain Access → Certificate Assistant → Create a Certificate…
+2. Name: `Ferryman Code Self-Signed`. Identity Type: Self Signed Root. Certificate Type: Code Signing. Create.
+3. In the login keychain, open the certificate's Get Info → Trust → Code Signing: Always Trust.
+
+**Build:**
+
+```
+cd apps/desktop
+FERRYMAN_MAC_SIGN_IDENTITY="Ferryman Code Self-Signed" FERRYMAN_APP_VERSION=<version> node scripts/package.mjs --public
+```
+
+`release.mjs --dry-run` then prints `signing: self-signed: Ferryman Code Self-Signed` for the app. An ad-hoc build prints a warning instead; it is still published.
+
+**What the build checks:** before it builds, the certificate must be listed as a valid code-signing identity (`security find-identity -v -p codesigning`), or it stops. electron-builder signs with that identity and fails rather than skipping. Afterwards the app's designated requirement must name `in.impiclabs.ferrymancode` and a `certificate leaf`, must not name a cdhash, and `codesign -dv` must show `Authority=Ferryman Code Self-Signed`. Any failure stops the build. This path never notarizes, and it does not combine with `--release`, `CSC_LINK` or `CSC_NAME`.
+
+**Backup:** in Keychain Access, select the certificate (with its private key), then File → Export Items… as a `.p12` with a strong password. Keep the file and the password somewhere off this Mac (a password manager, not the repo). To use it on another Mac, double-click the `.p12`, then set the trust again.
+
+**If it is lost:** a new certificate with the same name has a different hash, so the next release has a new identity. Users see one keychain prompt on that update (Always Allow), and nothing else breaks. The first update from an ad-hoc build to a self-signed one also prompts once; after that, updates do not.
+
 ## Known issues and limits
 
-- **Keychain prompt after an update (unsigned builds):** each ad-hoc signed build has a new code identity, so macOS may ask once after an update to let Ferryman use its "Ferryman Safe Storage" keychain item. A stable signing identity removes this: an Apple Developer ID, or a self-signed certificate kept for every release (under study).
+- **Keychain prompt after an update (unsigned builds):** each ad-hoc signed build has a new code identity, so macOS may ask once after an update to let Ferryman use its "Ferryman Safe Storage" keychain item. A stable identity removes this: an Apple Developer ID, or the self-signed certificate above, kept for every release.
 - **First open:** an unsigned app needs right-click → Open the first time it is installed by hand.
 - **undici and large downloads:** `fetch` stalled at 75% of a 225 MB zip with `assert(!this.paused)` when the server closed the connection. The download uses Node's http/https client for this reason; `macUpdate.test.ts` covers a large download over a closing connection.
 

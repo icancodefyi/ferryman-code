@@ -25,7 +25,10 @@
 //                                       opens on another Mac only once its quarantine is lifted (it says how)
 //   node scripts/package.mjs --dir      the app only
 //   node scripts/package.mjs --release  signed (and notarized), or it fails
-//   node scripts/package.mjs --public   for people, without a Developer ID: the public feed, no test overrides
+//   node scripts/package.mjs --public   for people, without a Developer ID: the public feed, no test overrides.
+//                                       FERRYMAN_MAC_SIGN_IDENTITY="Ferryman Code Self-Signed" signs the Mac app with
+//                                       that self-signed certificate instead (one code identity for every release,
+//                                       so no keychain prompt after an update; docs/updates.md), or it fails
 //   node scripts/package.mjs --local    the app only, with no update feed: a build from source for this
 //                                       computer (scripts/install-app.sh), which the updater would otherwise
 //                                       replace with the last published release
@@ -51,6 +54,7 @@ import { Arch, build, Platform } from "electron-builder";
 
 import { installAgentDesktop } from "../../../packages/runtime/scripts/agentDesktopBinary.ts";
 import { hostCommand } from "../../../packages/runtime/scripts/hostCommand.ts";
+import { APP_IDENTIFIER, hasTrustedIdentity, readMacSignature, SELF_SIGNED_IDENTITY, selfSignedProblems } from "./macSignature.mjs";
 
 const desktopDir = fileURLToPath(new URL("..", import.meta.url));
 // pnpm is pnpm.cmd on Windows, which runs only through cmd.exe (hostCommand.ts).
@@ -149,6 +153,25 @@ const release = process.argv.includes("--release");
 // from the public feed like a release, but is not a test build: no test-build marker, so none of the test overrides.
 const publicBuild = process.argv.includes("--public");
 if (publicBuild && release) throw new Error("--public is the unsigned release; with a signing identity use --release alone");
+// FERRYMAN_MAC_SIGN_IDENTITY: a --public Mac build signed with a self-signed code-signing certificate (Keychain Access:
+// "Self Signed Root", "Code Signing", trusted for Code Signing). Every release carries the same certificate, so the
+// app's code identity (its designated requirement, `certificate leaf`) stays the same across updates, and macOS stops
+// asking for the "Ferryman Safe Storage" keychain item after each one. It is never notarized (there is no Apple
+// account behind it), and it is not a Developer ID: Gatekeeper still blocks a downloaded copy until its quarantine
+// is lifted. A missing or untrusted certificate fails the build (forceCodeSigning), instead of a silent ad-hoc build.
+const selfSignIdentity = win ? undefined : env.FERRYMAN_MAC_SIGN_IDENTITY?.trim() || undefined;
+if (win && env.FERRYMAN_MAC_SIGN_IDENTITY) console.warn("FERRYMAN_MAC_SIGN_IDENTITY is ignored on Windows.");
+const selfSigned = selfSignIdentity !== undefined;
+if (selfSigned && !publicBuild) throw new Error("FERRYMAN_MAC_SIGN_IDENTITY goes with --public: a self-signed build is the public one (--release needs a Developer ID)");
+if (selfSigned && sign) throw new Error("FERRYMAN_MAC_SIGN_IDENTITY and CSC_LINK/CSC_NAME are both set: use one signing identity");
+// Read-only: the identities security lists as valid for code signing, which is what electron-builder looks at.
+const trustedIdentities = selfSigned ? spawnSync("security", ["find-identity", "-v", "-p", "codesigning"], { encoding: "utf8" }).stdout ?? "" : "";
+if (selfSigned && !hasTrustedIdentity(trustedIdentities, selfSignIdentity))
+  throw new Error(
+    `no trusted code-signing identity named "${selfSignIdentity}" in the keychain (security find-identity -v -p codesigning does not list it). ` +
+      "Check that the certificate exists in your login keychain and is trusted for Code Signing (Keychain Access: its Get Info > Trust > Code Signing: Always Trust), then build again.",
+  );
+if (selfSigned && notary) console.warn("notarytool credentials are ignored: a self-signed build is never notarized.");
 if (release && win && !sign) {
   throw new Error(`--release needs Azure Artifact Signing; unset: ${AZURE.filter((name) => !env[name]).join(", ")}`);
 }
@@ -162,8 +185,6 @@ const entitlements = join(desktopDir, "resources/entitlements.mac.plist");
 const local = process.argv.includes("--local");
 if (local && (release || publicBuild)) throw new Error("--local does not go with --release or --public");
 const dir = local || process.argv.includes("--dir");
-/** A Mac build with no Developer ID: it runs here, and on another Mac only once its quarantine is lifted. */
-const adHocMac = !win && !sign;
 
 /** Every file under `root` electron-builder would Authenticode-sign: executables and the signExts. */
 const signable = (root) =>
@@ -488,7 +509,7 @@ const artifacts = await build({
       grantFileProtocolExtraPrivileges: false, // pages load from ferryman-code://, never file://
       // Flipping fuses breaks the ad-hoc signature; arm64 kills such a binary.
       // A signed build is re-signed by electron-builder instead.
-      resetAdHocDarwinSignature: !win && !sign,
+      resetAdHocDarwinSignature: !win && !sign && !selfSigned,
     },
     mac: {
       category: "public.app-category.developer-tools",
@@ -505,15 +526,21 @@ const artifacts = await build({
       // ffi-rs, libfff) with the app's team, so library validation stays on.
       // Ad-hoc signatures carry no team, and the hardened runtime (needed only
       // for notarization) refuses such natives, so ad-hoc builds go without it.
+      // Hardened runtime only with a Developer ID (notarization needs it). With the self-signed identity it would turn on
+      // library validation, which needs one Team ID across the app and its frameworks; a self-signed certificate has
+      // none, so the app could not load Electron Framework and would not start.
       hardenedRuntime: sign,
       entitlements,
       entitlementsInherit: entitlements,
-      // "-" signs ad-hoc; undefined lets electron-builder use the CSC_* identity.
-      identity: sign ? undefined : "-",
+      // "-" signs ad-hoc; the self-signed certificate's name signs with it (forceCodeSigning: a missing one fails);
+      // undefined lets electron-builder use the CSC_* identity.
+      identity: sign ? undefined : selfSigned ? selfSignIdentity : "-",
+      // The self-signed build fails rather than skip signing when its identity is missing or untrusted.
+      forceCodeSigning: selfSigned,
       // notarize (afterSign below) notarizes and staples instead, with retries.
       notarize: false,
     },
-    // After signing, before the .dmg and .zip: they carry the stapled app.
+    // After signing, before the .dmg and .zip: they carry the stapled app. Never for a self-signed build (no Apple account).
     afterSign: ({ appOutDir, packager, electronPlatformName }) =>
       electronPlatformName === "darwin" && sign && notary ? notarize(join(appOutDir, `${packager.appInfo.productFilename}.app`)) : undefined,
     // The installer window: scripts/make-dmg-background.py draws its background (1x and 2x) around these spots.
@@ -565,22 +592,29 @@ const artifacts = await build({
     },
   },
 });
-console.log(`signed: ${win ? (sign ? "Azure Artifact Signing" : "no (unsigned)") : sign ? "identity" : "ad-hoc"}`);
+console.log(`signed: ${win ? (sign ? "Azure Artifact Signing" : "no (unsigned)") : selfSigned ? `self-signed: ${selfSignIdentity}` : sign ? "identity" : "ad-hoc"}`);
 const dmgs = artifacts.filter((file) => file.endsWith(".dmg"));
 for (const artifact of artifacts) console.log(artifact);
 // An ad-hoc .dmg opens on this Mac, but on another one macOS says the app "is damaged and can't be opened" (Apple
 // silicon), or that it can't verify it (Intel): a download is quarantined, and only a notarized Developer ID app
 // passes Gatekeeper with it. Say so here, where the build is made, with what the person receiving it must do.
-const adHocDmgs = adHocMac ? artifacts.filter((file) => file.endsWith(".dmg")) : [];
+const adHocDmgs = !win && !sign ? artifacts.filter((file) => file.endsWith(".dmg")) : [];
 if (adHocDmgs.length > 0)
   console.warn(
     [
       "",
-      `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
-      "release (.github/workflows/desktop-release.yml). If they must run this build, after dragging it to Applications:",
+      selfSigned
+        ? `Self-signed (not notarized): ${adHocDmgs.map((file) => basename(file)).join(", ")} is signed with "${SELF_SIGNED_IDENTITY}", not a Developer ID.`
+        : `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
+      ...(selfSigned ? [] : ["release (.github/workflows/desktop-release.yml)."]),
+      "If they must run this build, after dragging it to Applications, Gatekeeper still blocks a downloaded copy until:",
       `  xattr -dr com.apple.quarantine "/Applications/Ferryman Code.app"`,
-      "Its updates come from inside the app (Update now), and on a Mac that has another Ferryman, macOS asks once to let it",
-      "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
+      ...(selfSigned
+        ? ["Its updates come from inside the app (Update now). Later updates keep the same identity, so no keychain prompt."]
+        : [
+            "Its updates come from inside the app (Update now), and on a Mac that has another Ferryman, macOS asks once to let it",
+            "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
+          ]),
       "",
     ].join("\n"),
   );
@@ -595,6 +629,18 @@ if (!/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse
 const runtimeDir = win ? join(appDir, "resources/runtime") : join(appPath, "Contents/Resources/runtime");
 if (!win) {
   run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appPath]);
+  if (selfSigned) {
+    // The identity must be the stable one: the designated requirement names the certificate and the identifier, never
+    // the build's cdhash (which would change with every release and bring the keychain prompt back).
+    const signature = readMacSignature(appPath);
+    const problems = selfSignedProblems(signature);
+    if (problems.length > 0)
+      throw new Error(
+        `${appPath} is not signed with the stable identity "${SELF_SIGNED_IDENTITY}" (${APP_IDENTIFIER}):\n  ${problems.join("\n  ")}\n` +
+          `Check that the certificate "${SELF_SIGNED_IDENTITY}" exists in your login keychain and is trusted for Code Signing, then build again.`,
+      );
+    console.log(`self-signed check: ${signature.kind}, ${signature.authority}; designated requirement: ${signature.requirement}`);
+  }
   if (release) {
     // Gatekeeper's own verdict: a notarized Developer ID app, with the ticket stapled, so it opens offline too. It
     // throws rather than exits, so a mounted .dmg below is still detached.

@@ -5,7 +5,8 @@
 // It refuses when a file is missing, when latest*.yml does not describe the files (version, sha512, size), when a
 // or when the VPS already
 // has a versioned file. It never removes anything. The VPS password is read from SSHPASS (sshpass -e); nothing here
-// writes it down. --dry-run checks the files and prints the uploads without making them (the signing check is skipped).
+// writes it down. --dry-run checks the files and prints the uploads without making them. For a Mac build it also prints
+// which signature the app carries (self-signed, ad-hoc or Developer ID), read with codesign; it never refuses for that.
 // Layout: updates/code/[nightly/]<platform>/ gets the feed yml, the updater's zip or exe and its blockmap; a stable
 // release's download (the .dmg, or the installer) also goes to releases/.
 import { spawnSync } from "node:child_process";
@@ -23,6 +24,7 @@ import {
   parseReleaseArgs,
   parseUpdateYml,
 } from "./releaseFeed.mjs";
+import { describeMacSignature, readMacSignature } from "./macSignature.mjs";
 
 const desktopDir = fileURLToPath(new URL("..", import.meta.url));
 const releaseDir = join(desktopDir, "release");
@@ -66,7 +68,13 @@ console.log(`ok: ${names.yml} matches ${needed.filter((name) => name !== names.y
 
 // c. A Mac build needs no Developer ID: the app installs its own Mac updates (macUpdate.ts) and checks the
 // SHA-512 in latest-mac.yml first. It is noted here so the release is not mistaken for a signed one.
-if (isMac) console.log("note: this Mac build is not signed with a Developer ID; its updates are installed by the app itself (Update now).");
+// The signature, from codesign: a self-signed build keeps one code identity across releases (no keychain prompt after an
+// update); an ad-hoc one changes identity every build, so users get the prompt. Both are published; only noted here.
+if (isMac) {
+  const app = ["mac-arm64", "mac"].map((dir) => join(releaseDir, dir, "Ferryman Code.app")).find((path) => existsSync(path));
+  console.log(app === undefined ? "signing: no Ferryman Code.app in release/ to read the signature of" : `signing: ${describeMacSignature(readMacSignature(app))}`);
+  console.log("note: this Mac build's updates are installed by the app itself (Update now), with or without a Developer ID.");
+}
 // A test build (made without --public or --release) takes the test overrides and reports itself as "test": never one
 // to publish.
 {
