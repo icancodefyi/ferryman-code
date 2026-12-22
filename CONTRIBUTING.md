@@ -49,13 +49,13 @@ request shows it is ready, so say in it which ones you ran.
 
 ## Commits and branches
 
-- Branch from `relay` (the release branch): `git switch -c fix/short-description relay`.
+- Branch from `main`: `git switch -c fix/short-description main`.
 - Use Conventional Commits with a scope: `feat(web): add ...`, `fix(runtime): ...`, `test(runtime): ...`, `docs: ...`.
 - Write the summary in the imperative, under 72 characters. Explain the why in the body.
 
 ## Opening a pull request
 
-1. Push your branch to your fork and open a pull request against `relay`.
+1. Push your branch to your fork and open a pull request against `main`.
 2. Fill in the pull request template: what changed, why, how you tested it, and any screenshots for interface changes.
 3. Link the issue the change addresses.
 4. Keep the pull request in draft until the checks pass.
