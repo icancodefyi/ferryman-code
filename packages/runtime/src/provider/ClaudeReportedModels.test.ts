@@ -165,6 +165,35 @@ describe("the installed claude's own model list", () => {
     assert.strictEqual(model(live, "claude-sonnet-5-5").model.isLegacy, undefined);
   });
 
+  it("marks a reported model models.dev dates as new for a week, and any reported model discovered", () => {
+    const rows = parseClaudeReportedModels([
+      { value: "opus", resolvedModel: "claude-opus-6", supportedEffortLevels: EFFORTS },
+    ]);
+    const releases = [{ slug: "claude-opus-6", name: "Claude Opus 6", releasedAt: "2026-12-21" }];
+    const day = Date.parse("2026-12-22");
+    const week = 7 * 24 * 60 * 60 * 1000;
+
+    const fresh = withReportedClaudeModels(catalog, rows, releases, day);
+    assert.strictEqual(model(fresh, "claude-opus-6").model.badge, "new");
+    assert.isTrue(model(fresh, "claude-opus-6").discovered);
+    // The curated entries are not discovered.
+    assert.isUndefined(model(fresh, "claude-opus-5-5").discovered);
+
+    const stale = withReportedClaudeModels(catalog, rows, releases, day + week);
+    assert.isUndefined(model(stale, "claude-opus-6").model.badge);
+    assert.isTrue(model(stale, "claude-opus-6").discovered);
+
+    // No release day known: discovered, but never badged.
+    const unknown = withReportedClaudeModels(catalog, rows, [], day);
+    assert.isUndefined(model(unknown, "claude-opus-6").model.badge);
+    assert.isTrue(model(unknown, "claude-opus-6").discovered);
+  });
+
+  it("returns the catalog itself when the CLI reports no models", () => {
+    assert.strictEqual(withReportedClaudeModels(catalog, parseClaudeReportedModels(undefined)), catalog);
+    assert.strictEqual(withReportedClaudeModels(catalog, parseClaudeReportedModels([])), catalog);
+  });
+
   it("keeps the model the CLI still calls opus current when it also lists a newer one by id", () => {
     // `claude` 2.1.318 with ANTHROPIC_CUSTOM_MODEL_OPTION=claude-opus-6 answered this way.
     const live = withReportedClaudeModels(

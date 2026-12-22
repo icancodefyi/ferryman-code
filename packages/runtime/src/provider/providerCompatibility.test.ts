@@ -316,6 +316,8 @@ it.effect("a remote policy refresh preserves a newer health result on the regist
         refresh,
         forceRefresh: refresh,
         refreshInBackground: Effect.void,
+        refreshModelsDev: Effect.void,
+        modelsDevReplaced: Effect.flatMap(PubSub.unbounded<void>(), PubSub.subscribe),
       }),
       Layer.succeed(ProviderInstanceRegistry.ProviderInstanceRegistry, {
         getInstance: (id) => Effect.succeed(id === instance.instanceId ? instance : undefined),

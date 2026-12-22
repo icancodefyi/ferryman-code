@@ -388,7 +388,7 @@ describe("buildThreadTitlePrompt", () => {
   });
 
   it("keeps a topic to one clean line, in an existing topic's own spelling", () => {
-    expect(cleanThreadTopic('  "relay   reliability."  ', [{ name: "Ferryman Reliability" }])).toBe("Ferryman Reliability");
+    expect(cleanThreadTopic('  "ferryman   reliability."  ', [{ name: "Ferryman Reliability" }])).toBe("Ferryman Reliability");
     expect(cleanThreadTopic("Sidebar Grouping", [])).toBe("Sidebar Grouping");
     expect(cleanThreadTopic("  ", [])).toBeUndefined();
     expect(cleanThreadTopic(null, [])).toBeUndefined();

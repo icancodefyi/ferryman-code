@@ -240,6 +240,8 @@ const makeTestRunner = (
               refresh: Effect.succeed(manifest),
               forceRefresh: Effect.succeed(manifest),
               refreshInBackground: Effect.void,
+              refreshModelsDev: Effect.void,
+              modelsDevReplaced: Effect.die("Not used by the maintenance runner"),
             }),
             // Fresh per runner so a version cached by one test cannot leak into another.
             ProviderLatestVersions.layer,

@@ -1,15 +1,20 @@
 // Ported from T3 Code (MIT), apps/server/src/provider/ModelManifest.test.ts @ ab3a3cd1.
 import { afterAll, assert, beforeAll, describe, it } from "@effect/vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProviderDriverKind } from "@ferryman/protocol";
 import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
+import { setModelsDevFacts } from "@ferryman/engine-core/server/modelsDev";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import * as PubSub from "effect/PubSub";
+import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
+import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as ModelManifest from "./ModelManifest.ts";
@@ -151,6 +156,8 @@ describe("resolveProviderCatalog", () => {
               refresh: Effect.die("Catalog reads must not refresh the manifest"),
               forceRefresh: Effect.die("Catalog reads must not refresh the manifest"),
               refreshInBackground: Effect.die("Catalog reads must not refresh the manifest"),
+              refreshModelsDev: Effect.die("Catalog reads must not refresh the manifest"),
+              modelsDevReplaced: Effect.die("Catalog reads must not refresh the manifest"),
             }),
           ),
         ),
@@ -637,4 +644,117 @@ it.effect("caches valid compatibility policies and keeps them after a malformed 
       }),
     ),
   );
+});
+
+// models.dev rides the manifest service: a changed copy is announced, and the layer checks it every 15 minutes with
+// no window in focus. The fetch is stubbed globally (models.dev is read with `fetch`), and the clock is a TestClock.
+describe("models.dev in the ModelManifest service", () => {
+  const MODELS_DEV_URL = "https://models.test/api.json";
+  const MODELS_DEV_BODY = {
+    anthropic: {
+      models: {
+        "claude-test-9": {
+          name: "Claude Test 9",
+          tool_call: true,
+          modalities: { input: ["text"], output: ["text"] },
+        },
+      },
+    },
+  };
+  const previousModelsDevUrl = process.env.FERRYMAN_MODELS_DEV_URL;
+  beforeAll(() => {
+    process.env.FERRYMAN_MODELS_DEV_URL = MODELS_DEV_URL;
+  });
+  afterAll(() => {
+    if (previousModelsDevUrl === undefined) delete process.env.FERRYMAN_MODELS_DEV_URL;
+    else process.env.FERRYMAN_MODELS_DEV_URL = previousModelsDevUrl;
+  });
+  beforeEach(() => {
+    setModelsDevFacts(undefined);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    setModelsDevFacts(undefined);
+  });
+
+  /** First answer carries the facts with an ETag; every later one is 304 Not Modified. */
+  const stubModelsDevFetch = () => {
+    const seen = { count: 0 };
+    vi.stubGlobal("fetch", async () => {
+      seen.count++;
+      return seen.count === 1
+        ? new Response(JSON.stringify(MODELS_DEV_BODY), { headers: { etag: '"v1"' } })
+        : new Response(null, { status: 304 });
+    });
+    return seen;
+  };
+
+  /** Waits, in real time, until the loop's real I/O has landed what the test expects. */
+  const settleUntil = (done: () => boolean) =>
+    Effect.promise(async () => {
+      for (let attempt = 0; attempt < 400 && !done(); attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    });
+
+  // The stateDir is a fresh one per test, so no disk copy from an earlier run is read.
+  const layerModelsDevService = (prefix: string) =>
+    layerService({ prefix, response: () => new Response(null, { status: 500 }) });
+
+  it.effect("announces a changed models.dev copy once, and checks again only after 15 minutes", () => {
+    const fetches = stubModelsDevFetch();
+    return Effect.gen(function* () {
+      // The TestClock starts at 0, which the "last attempt" gate would read as just now: move it on first.
+      yield* TestClock.adjust("1 hour");
+      const service = yield* ModelManifest.make;
+      const replaced = yield* service.modelsDevReplaced;
+
+      yield* service.refreshModelsDev;
+      assert.strictEqual(fetches.count, 1);
+      assert.strictEqual((yield* PubSub.takeUpTo(replaced, 10)).length, 1);
+
+      // Fresh facts: asking again fetches nothing and announces nothing.
+      yield* service.refreshModelsDev;
+      assert.strictEqual(fetches.count, 1);
+      assert.strictEqual((yield* PubSub.takeUpTo(replaced, 10)).length, 0);
+
+      // Fifteen minutes on, the server answers 304: nothing changed, so nothing is announced.
+      yield* TestClock.adjust("15 minutes");
+      yield* service.refreshModelsDev;
+      assert.strictEqual(fetches.count, 2);
+      assert.strictEqual((yield* PubSub.takeUpTo(replaced, 10)).length, 0);
+    }).pipe(Effect.scoped, Effect.provide(layerModelsDevService("model-manifest-models-dev-announce")));
+  });
+
+  it.effect("checks models.dev every 15 minutes with no window in focus", () => {
+    const fetches = stubModelsDevFetch();
+    // Nothing is focused and no lease ever changes: only the layer's own clock can cause a check.
+    const quietPolicy = BackgroundPolicy.BackgroundPolicy.of({
+      subscribe: Effect.succeed({ latest: { leases: [] }, changes: Stream.empty }),
+    } as unknown as BackgroundPolicy.BackgroundPolicy["Service"]);
+    // The layer is built when the effect is provided, so the clock moves on before that.
+    return TestClock.adjust("1 hour").pipe(
+      Effect.andThen(
+        Effect.gen(function* () {
+          yield* ModelManifest.ModelManifest;
+          // The loop's first check runs as the layer starts. Its real I/O settles before the clock moves, so
+          // the loop has already parked its 15-minute sleep when the clock is advanced.
+          yield* settleUntil(() => fetches.count === 1);
+          yield* Effect.promise(() => new Promise((resolve) => setTimeout(resolve, 100)));
+          assert.strictEqual(fetches.count, 1);
+          yield* TestClock.adjust("15 minutes");
+          yield* settleUntil(() => fetches.count === 2);
+          assert.strictEqual(fetches.count, 2);
+        }).pipe(
+          Effect.provide(
+            ModelManifest.layer.pipe(
+              Layer.provide(Layer.succeed(BackgroundPolicy.BackgroundPolicy, quietPolicy)),
+              Layer.provideMerge(layerModelsDevService("model-manifest-models-dev-loop")),
+            ),
+          ),
+          Effect.scoped,
+        ),
+      ),
+    );
+  });
 });

@@ -2492,6 +2492,8 @@ it.layer(
                   Effect.as(manifest),
                 ),
                 refreshInBackground: Effect.void,
+                refreshModelsDev: Effect.void,
+                modelsDevReplaced: Effect.flatMap(PubSub.unbounded<void>(), PubSub.subscribe),
               }),
             ),
             Layer.provideMerge(

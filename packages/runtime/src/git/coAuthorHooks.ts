@@ -4,7 +4,9 @@
 // the trailer while Settings > General > Git says so (the flag file, read at commit time), then
 // every hook runs the repository's own one (its configured core.hooksPath, else
 // <common-dir>/hooks) with the same arguments, stdin and exit code. The user's own git is never
-// given this environment, so their commits are untouched; other trailers are kept as they are.
+// given this environment, so their commits are untouched. Before adding anything, the same hook removes an
+// agent's own Co-authored-by line (AGENT_TRAILER: Claude's, Codex's, OpenCode's, Cline's, Antigravity's), so an
+// engine's commit credits Ferryman alone; people's trailers are kept as they are.
 // Engines' tools see the directory as the repository's hooks directory (`git config core.hooksPath`,
 // `git rev-parse --git-path hooks`): its hooks are read-only, so an installer run there fails instead
 // of replacing them (pre-commit refuses any core.hooksPath), and every session start rewrites any
@@ -33,6 +35,13 @@ const HOOK_NAMES = [
   "sendemail-validate", "p4-changelist", "p4-prepare-changelist", "p4-post-changelist", "p4-pre-submit",
 ];
 const FLAG = "co-author-on";
+/**
+ * A Co-authored-by line an agent adds for itself: by name (Claude Code or a Claude model, Codex, OpenCode, Cline,
+ * Antigravity, Gemini) or by its noreply address at Anthropic or OpenAI. A person's trailer does not match: a person
+ * called Claude has no model name after it, and a person's address is not noreply@.
+ * For `sed -E` with the I flag (the hook); no backslash but the escaped dot, which the JS string keeps as `\.`.
+ */
+const AGENT_TRAILER = "^co-authored-by:[[:space:]]*(claude[[:space:]]+(code|opus|sonnet|haiku|fable|mythos)|codex|opencode|cline|antigravity|gemini)([^a-z]|$)|^co-authored-by:.*<noreply@(anthropic|openai)\\.com>";
 /** The repository's hidden secrets' names, space-separated, in an engine's environment beside their values (EngineEgress engineSecretEnv). */
 export const SECRET_NAMES_ENV = "FERRYMAN_SECRET_NAMES";
 
@@ -64,6 +73,11 @@ hook=\${0##*/}
 here=\${0%/*}
 replay=
 input=
+# An agent's own trailer (Claude's, Codex's ...) names the agent, not the work: removed whatever the setting says. A person's trailers stay.
+if [ "$hook" = commit-msg ] && grep -E -i -q "${AGENT_TRAILER}" "$1" 2>/dev/null; then
+  sed -E "/${AGENT_TRAILER}/Id" "$1" > "$1.ferryman-tmp" && cat "$1.ferryman-tmp" > "$1"
+  rm -f "$1.ferryman-tmp"
+fi
 # Only on a message with words in it: an empty one still aborts the commit, as git means it to.
 if [ "$hook" = commit-msg ] && [ -f "$here/${FLAG}" ] && [ -n "$(git stripspace --strip-comments <"$1" 2>/dev/null)" ]; then
   git interpret-trailers --in-place --where end --if-exists addIfDifferent --if-missing add --trailer '${FERRYMAN_CO_AUTHOR}' "$1" </dev/null || :

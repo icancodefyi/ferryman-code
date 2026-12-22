@@ -240,6 +240,8 @@ const EFFORT_LABELS: Readonly<Record<string, string>> = {
 function reportedCatalogModel(
   row: ClaudeReportedModel,
   template: ClaudeCatalogModel | undefined,
+  release: ModelCatalog.Release | undefined,
+  nowMs: number,
 ): ClaudeCatalogModel {
   const effortMap = template?.runtime.effortMap ?? {};
   const supportsEffort = (id: string) =>
@@ -281,15 +283,20 @@ function reportedCatalogModel(
           : []),
         ...(row.fastMode ? [fastMode] : []),
       ];
+  // Found on models.dev with a release day: new for a week, as withSuccessors marks its own.
+  const releasedAt = release?.releasedAt === undefined ? NaN : Date.parse(release.releasedAt);
+  const isNew = nowMs >= releasedAt && nowMs - releasedAt < ModelCatalog.NEW_BADGE_MS;
   return {
     model: {
       slug: row.slug,
       name: claudeModelName(row.slug),
       isCustom: false,
+      ...(isNew ? { badge: "new" as const } : {}),
       capabilities: { optionDescriptors },
     },
     runtime: template?.runtime ?? {},
     compatibility: {},
+    discovered: true,
   };
 }
 
@@ -307,12 +314,15 @@ function reportedCatalogModel(
 export function withReportedClaudeModels(
   catalog: ClaudeModelCatalog,
   reported: ReadonlyArray<ClaudeReportedModel>,
+  releases: ReadonlyArray<ModelCatalog.Release> = releasesOf(CLAUDE_MAKER),
+  nowMs: number = Date.now(),
 ): ClaudeModelCatalog {
   if (reported.length === 0) return catalog;
 
   const models = [...catalog.models];
   for (const row of reported) {
     if (resolveClaudeCatalogModel({ models }, row.slug)) continue;
+    const release = releases.find((candidate) => candidate.slug === row.slug);
     const line = claudeLine(row.slug);
     const family = line
       ? models.filter(
@@ -326,7 +336,7 @@ export function withReportedClaudeModels(
     models.splice(
       family[0] ? models.indexOf(family[0]) : 0,
       0,
-      reportedCatalogModel(row, template),
+      reportedCatalogModel(row, template, release, nowMs),
     );
   }
 
@@ -387,6 +397,7 @@ export function withReportedClaudeModels(
         runtime: entry.runtime,
         // A model the CLI lists runs on it, whatever minimum version the manifest names.
         compatibility: listedSlugs.has(slug) ? {} : entry.compatibility,
+        ...(entry.discovered ? { discovered: true as const } : {}),
       };
     }),
   };

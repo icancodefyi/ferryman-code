@@ -50,9 +50,9 @@ afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
 const shims = () => Object.fromEntries(fs.readdirSync(hooks).map((name) => [name, fs.readFileSync(path.join(hooks, name), "utf8")]));
 
 describe("the runtime's commit-msg hook", () => {
-  it("adds Ferryman's trailer to an agent's commit once, keeping its other trailers", () => {
+  it("adds Ferryman's trailer to an agent's commit once, dropping the agent's own Claude trailer", () => {
     expect(commit(repo, `feat: a\n\n${CLAUDE}`).status).toBe(0);
-    expect(lastMessage(repo)).toBe(`feat: a\n\n${CLAUDE}\n${FERRYMAN_CO_AUTHOR}`);
+    expect(lastMessage(repo)).toBe(`feat: a\n\n${FERRYMAN_CO_AUTHOR}`);
     // Already there (any case): not added again.
     expect(commit(repo, `feat: b\n\n${FERRYMAN_CO_AUTHOR.toLowerCase()}`).status).toBe(0);
     expect(lastMessage(repo)).toBe(`feat: b\n\n${FERRYMAN_CO_AUTHOR.toLowerCase()}`);
@@ -61,14 +61,43 @@ describe("the runtime's commit-msg hook", () => {
   });
 
   it("leaves the user's own commits alone, and follows the setting at commit time", () => {
-    expect(commit(repo, "feat: mine", userEnv()).status).toBe(0);
-    expect(lastMessage(repo)).toBe("feat: mine");
+    expect(commit(repo, `feat: mine\n\n${CLAUDE}`, userEnv()).status).toBe(0);
+    expect(lastMessage(repo)).toBe(`feat: mine\n\n${CLAUDE}`);
     setCoAuthorFlag(hooks, false);
     expect(commit(repo, "feat: off").status).toBe(0);
     expect(lastMessage(repo)).toBe("feat: off");
     setCoAuthorFlag(hooks, true);
     expect(commit(repo, "feat: on").status).toBe(0);
     expect(lastMessage(repo)).toBe(`feat: on\n\n${FERRYMAN_CO_AUTHOR}`);
+  });
+
+  it("removes every other agent's own Co-authored-by line, whatever the setting, and keeps people's trailers", () => {
+    const agents = [
+      "Co-authored-by: Codex <noreply@openai.com>",
+      "Co-authored-by: OpenCode <noreply@opencode.ai>",
+      "Co-authored-by: Cline <noreply@cline.bot>",
+      "co-authored-by: antigravity <agent@example.com>",
+      "Co-Authored-By: Gemini <gemini@example.com>",
+      "Co-authored-by: Claude <noreply@anthropic.com>",
+      "Co-authored-by: Claude Code <claude@example.com>",
+      "Co-authored-by: Claude Sonnet 5.6 <bot@example.com>",
+    ];
+    const people = [
+      "Co-authored-by: Jane Doe <jane@example.com>",
+      "Co-authored-by: Sam <sam@openai.com>",
+      // A person called Claude is not Claude Code.
+      "Co-authored-by: Claude Martin <claude@martin.fr>",
+      "Signed-off-by: U <u@example.com>",
+    ];
+    const message = `feat: many\n\nWhy.\n\n${agents.join("\n")}\n${people.join("\n")}`;
+    expect(commit(repo, message).status).toBe(0);
+    // Ferryman's line is added once at the end; the people's trailers are kept in their order.
+    expect(lastMessage(repo)).toBe(`feat: many\n\nWhy.\n\n${people.join("\n")}\n${FERRYMAN_CO_AUTHOR}`);
+
+    setCoAuthorFlag(hooks, false);
+    expect(commit(repo, `feat: off\n\n${CLAUDE}\n${people[0]}`).status).toBe(0);
+    expect(lastMessage(repo)).toBe(`feat: off\n\n${people[0]}`);
+    setCoAuthorFlag(hooks, true);
   });
 
   it("runs the repository's own hooks with their exit codes, from .git/hooks or its core.hooksPath", () => {

@@ -11,9 +11,11 @@
  * fetch never fails a provider check.
  *
  * It also keeps models.dev (engine-core modelsDev.ts) current: the copy on
- * disk loads with the manifest, and every provider check refreshes it in the
- * background, so a maker's new release joins its engine's catalog within a
- * quarter of an hour of models.dev listing it (ClaudeModelCatalog.ts).
+ * disk loads with the manifest. The layer checks it every 15 minutes and when
+ * a window gains focus, whether or not a window is in focus; a changed copy
+ * makes the provider registry probe again, so a maker's new release joins its
+ * engine's catalog within a quarter of an hour of models.dev listing it
+ * (ClaudeModelCatalog.ts).
  *
  * Providers with authoritative discovery can use only the classification
  * overlay. Providers with static catalogs can resolve presentation and
@@ -32,18 +34,27 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import * as PubSub from "effect/PubSub";
+import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
+import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
 import { writeFileStringAtomically } from "@ferryman/shared/atomicWrite";
 import { ServerConfig } from "../config.ts";
+import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { hasValidClaudeManifestAdapters } from "./ClaudeModelManifest.ts";
 import bundledManifestJson from "./model-manifest.json" with { type: "json" };
 import { ProviderCompatibilityPolicy } from "./providerCompatibility.ts";
 import * as ModelCatalog from "@ferryman/engine-core/server/ModelCatalog";
-import { loadModelsDevCache, refreshModelsDev } from "@ferryman/engine-core/server/modelsDev";
+import {
+  loadModelsDevCache,
+  MODELS_DEV_CHECK_EVERY_MS,
+  refreshModelsDev,
+} from "@ferryman/engine-core/server/modelsDev";
 
 /**
  * Where a newer model manifest may be fetched from. Ferryman Code ships its
@@ -226,6 +237,13 @@ export class ModelManifest extends Context.Service<
      * provider checks: the fetch is process-shared state, so it must survive
      * the teardown of whichever instance happened to trigger it. */
     readonly refreshInBackground: Effect.Effect<void>;
+    /** models.dev alone, on its own 15-minute clock (no-op while fresh or with update checks off). */
+    readonly refreshModelsDev: Effect.Effect<void>;
+    /**
+     * Subscribes to "models.dev facts were replaced". The provider registry uses it to probe again,
+     * so a new model reaches the picker at once. Subscribe before the first refresh you need to see.
+     */
+    readonly modelsDevReplaced: Effect.Effect<PubSub.Subscription<void>, never, Scope.Scope>;
   }
 >()("t3/provider/ModelManifest") {}
 
@@ -235,6 +253,9 @@ const BundledOnlyModelManifest: ModelManifest["Service"] = {
   refresh: Effect.succeed(BUNDLED_MODEL_MANIFEST),
   forceRefresh: Effect.succeed(BUNDLED_MODEL_MANIFEST),
   refreshInBackground: Effect.void,
+  refreshModelsDev: Effect.void,
+  // Nothing is replaced in the bundled-only layer, so the subscription never receives anything.
+  modelsDevReplaced: Effect.flatMap(PubSub.unbounded<void>(), PubSub.subscribe),
 };
 
 const layerBundledOnly = Layer.succeed(ModelManifest, BundledOnlyModelManifest);
@@ -328,18 +349,28 @@ export const make = Effect.gen(function* () {
   const guardedRefresh = refreshSemaphore.withPermits(1)(refresh());
 
   // models.dev keeps its own clock (every 15 minutes, with its ETag) and the
-  // same switch as the manifest: update checks off fetches nothing.
-  const refreshMakers = Effect.gen(function* () {
+  // same switch as the manifest: update checks off fetches nothing. A copy
+  // that changed is announced, so the registry probes again and the picker
+  // shows the new model at once.
+  const modelsDevReplacedPubSub = yield* Effect.acquireRelease(
+    PubSub.unbounded<void>(),
+    PubSub.shutdown,
+  );
+  const refreshModelsDevService = Effect.gen(function* () {
     yield* ensureDiskCacheLoaded;
     const settings = yield* settingsService.getSettings.pipe(
       Effect.catchCause(() => Effect.succeed(null)),
     );
-    yield* Effect.promise(() =>
+    // The Effect clock, so tests can run the 15-minute schedule on a TestClock.
+    const now = yield* Clock.currentTimeMillis;
+    const replaced = yield* Effect.promise(() =>
       refreshModelsDev({
         stateDir: config.stateDir,
         allowNetwork: settings === null || settings.enableProviderUpdateChecks,
+        now,
       }),
     );
+    if (replaced) yield* PubSub.publish(modelsDevReplacedPubSub, undefined);
   });
 
   return ModelManifest.of({
@@ -347,13 +378,51 @@ export const make = Effect.gen(function* () {
     refresh: guardedRefresh,
     forceRefresh: refreshSemaphore.withPermits(1)(refresh(true)),
     refreshInBackground: Effect.forkIn(
-      Effect.all([guardedRefresh, refreshMakers], { concurrency: "unbounded", discard: true }),
+      Effect.all([guardedRefresh, refreshModelsDevService], {
+        concurrency: "unbounded",
+        discard: true,
+      }),
       serviceScope,
     ).pipe(Effect.asVoid),
+    refreshModelsDev: refreshModelsDevService,
+    modelsDevReplaced: PubSub.subscribe(modelsDevReplacedPubSub),
   });
 });
 
-export const layer = Layer.effect(ModelManifest, make);
+/**
+ * The live service. Besides the shared service it keeps models.dev current with no window in focus: a check every
+ * 15 minutes, and another whenever a client window gains focus (a copy older than 15 minutes is fetched at once;
+ * a fresh one costs nothing).
+ */
+export const layer = Layer.effect(
+  ModelManifest,
+  Effect.gen(function* () {
+    const service = yield* make;
+    const backgroundPolicy = yield* BackgroundPolicy.BackgroundPolicy;
+
+    // Keeps running for the life of the runtime. A failed check is logged and the next one runs on time.
+    yield* Effect.forever(
+      service.refreshModelsDev.pipe(
+        Effect.ignoreCause({ log: true }),
+        Effect.andThen(Effect.sleep(MODELS_DEV_CHECK_EVERY_MS)),
+      ),
+    ).pipe(Effect.forkScoped);
+
+    // A window that gains focus checks now, instead of waiting for the next 15-minute tick.
+    const { latest, changes } = yield* backgroundPolicy.subscribe;
+    const lastFocused = yield* Ref.make(latest.leases.some((lease) => lease.focused));
+    yield* Stream.runForEach(changes, (snapshot) => {
+      const focused = snapshot.leases.some((lease) => lease.focused);
+      return Ref.getAndSet(lastFocused, focused).pipe(
+        Effect.flatMap((wasFocused) =>
+          focused && !wasFocused ? service.refreshModelsDev : Effect.void,
+        ),
+      );
+    }).pipe(Effect.ignoreCause({ log: true }), Effect.forkScoped);
+
+    return service;
+  }),
+);
 
 /** Bundled data only, with the provider catalog port drivers read; for tests. */
 export const layerTest = Layer.suspend(() =>

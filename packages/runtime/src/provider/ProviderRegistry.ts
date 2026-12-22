@@ -1307,6 +1307,14 @@ export const layer = Layer.effect(
       return yield* Fiber.join(claim.scan);
     });
 
+    // models.dev's facts changed: probe every instance once, so the picker shows the new model now rather than at
+    // the next check. Subscribed here, before any change can land, so none is missed. This is a normal refresh, so
+    // a window's focus does not gate it.
+    const modelsDevReplaced = yield* manifestService.modelsDevReplaced;
+    yield* Stream.runForEach(Stream.fromSubscription(modelsDevReplaced), () =>
+      refresh().pipe(Effect.ignoreCause({ log: true })),
+    ).pipe(Effect.forkIn(serviceScope));
+
     return {
       getProviders: Ref.get(providersRef),
       refresh: (provider?: ProviderDriverKind) =>

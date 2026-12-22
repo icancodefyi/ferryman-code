@@ -16,7 +16,8 @@ import * as NodePath from "node:path";
 
 export const MODELS_DEV_URL = "https://models.dev/api.json";
 /** How long an answer stays fresh, and how long a failed fetch waits before the next. */
-const CHECK_EVERY_MS = 15 * 60 * 1000;
+export const MODELS_DEV_CHECK_EVERY_MS = 15 * 60 * 1000;
+const CHECK_EVERY_MS = MODELS_DEV_CHECK_EVERY_MS;
 const FETCH_TIMEOUT_MS = 20_000;
 const CACHE_FILE = "models-dev.json";
 /** The Ferryman engine's copy before this one, keyed by pi-ai's provider ids: read when there is no other. */
