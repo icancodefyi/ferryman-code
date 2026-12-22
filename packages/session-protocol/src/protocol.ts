@@ -1679,7 +1679,7 @@ export const Settings = Schema.Struct({
   model_defaults: optionalKey(Schema.Record(Schema.String, ModelStart)),
   /** Remote control: this runtime keeps its Cloud link open so the user's other devices reach it. Absent = off. */
   remote_control: optionalKey(Schema.Boolean),
-  /** Ferryman Cloud's app origin for Remote control's sign-in. Absent = https://app.caveman.so; a local stack sets http://127.0.0.1:<port>. */
+  /** Ferryman Cloud's app origin for Remote control's sign-in. Absent = https://tryferryman.com; a local stack sets http://127.0.0.1:<port>. */
   cloud_url: optionalKey(Schema.String),
   /** True when FERRYMAN_CLOUD_URL pins cloud_url (an IT team's choice): Settings shows it, settings.set cannot change it. Absent = not pinned. */
   cloud_url_managed: optionalKey(Schema.Boolean),

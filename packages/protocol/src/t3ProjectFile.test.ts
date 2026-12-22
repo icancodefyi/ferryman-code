@@ -11,7 +11,7 @@ const decode = Schema.decodeUnknownSync(T3ProjectFile as never) as (
 describe("T3ProjectFile", () => {
   it("decodes a full project file", () => {
     const decoded = decode({
-      $schema: "https://caveman.so/schema/t3.json",
+      $schema: "https://tryferryman.com/schema/t3.json",
       iconPath: "assets/logo.svg",
       scripts: [
         {

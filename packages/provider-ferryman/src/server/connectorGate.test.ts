@@ -163,7 +163,7 @@ const rejection = async (promise: Promise<unknown>): Promise<string> => {
 describe("FERRYMAN_CONNECTORS_URL", () => {
   it("is https, or http only on loopback, with no credentials, query or fragment", () => {
     for (const good of [
-      "https://relay.caveman.so/relay/v1/sessions/0199e2a0/mcp",
+      "https://tryferryman.com/relay/v1/sessions/0199e2a0/mcp",
       "http://127.0.0.1:8080/relay/v1/sessions/x/mcp",
       "http://localhost:8080/mcp",
       "http://[::1]:8080/mcp",
@@ -174,16 +174,16 @@ describe("FERRYMAN_CONNECTORS_URL", () => {
     for (const [bad, why] of [
       ["", /is empty/],
       ["   ", /is empty/],
-      ["relay.caveman.so/mcp", /is not a URL/],
-      ["http://relay.caveman.so/mcp", /https URL \(http only on loopback/],
+      ["tryferryman.com/mcp", /is not a URL/],
+      ["http://tryferryman.com/mcp", /https URL \(http only on loopback/],
       ["http://10.0.0.7/mcp", /https URL/],
-      ["ftp://relay.caveman.so/mcp", /https URL/],
-      [`https://user:${KEY}@relay.caveman.so/mcp`, /must not carry credentials/],
-      ["https://user@relay.caveman.so/mcp", /must not carry credentials/],
-      ["https://relay.caveman.so/mcp?key=1", /query or a fragment/],
-      ["https://relay.caveman.so/mcp?", /query or a fragment/],
-      ["https://relay.caveman.so/mcp#x", /query or a fragment/],
-      ["https://relay.caveman.so/mcp#", /query or a fragment/],
+      ["ftp://tryferryman.com/mcp", /https URL/],
+      [`https://user:${KEY}@tryferryman.com/mcp`, /must not carry credentials/],
+      ["https://user@tryferryman.com/mcp", /must not carry credentials/],
+      ["https://tryferryman.com/mcp?key=1", /query or a fragment/],
+      ["https://tryferryman.com/mcp?", /query or a fragment/],
+      ["https://tryferryman.com/mcp#x", /query or a fragment/],
+      ["https://tryferryman.com/mcp#", /query or a fragment/],
     ] as const) {
       const said = parseConnectorsUrl(bad);
       expect(typeof said, bad).toBe("string");

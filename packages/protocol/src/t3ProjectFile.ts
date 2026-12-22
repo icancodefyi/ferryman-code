@@ -10,7 +10,7 @@ import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.t
 export const T3_PROJECT_FILE_NAME = "t3.json";
 
 /** Public URL of the published JSON Schema for {@link T3ProjectFile}. */
-export const T3_PROJECT_FILE_SCHEMA_URL = "https://caveman.so/schema/t3.json";
+export const T3_PROJECT_FILE_SCHEMA_URL = "https://tryferryman.com/schema/t3.json";
 
 const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const T3_PROJECT_FILE_MAX_SCRIPTS = 50;

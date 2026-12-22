@@ -15,7 +15,7 @@ describe("buildT3ProjectFileJsonSchema", () => {
     const schema = buildT3ProjectFileJsonSchema();
 
     expect(schema.$schema).toBe("https://json-schema.org/draft/2020-12/schema");
-    expect(schema.$id).toBe("https://caveman.so/schema/t3.json");
+    expect(schema.$id).toBe("https://tryferryman.com/schema/t3.json");
     expect(schema.type).toBe("object");
     expect(schema.additionalProperties).toBe(false);
   });

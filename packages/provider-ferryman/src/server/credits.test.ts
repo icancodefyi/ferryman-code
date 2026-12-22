@@ -178,10 +178,10 @@ describe("Ferryman credits", () => {
     const own = await Effect.runPromise(ferrymanModels({ ferryman: { key: KEY, gateway: "https://gateway.customer.example" } }));
     expect(own.getModel("ferryman", "anthropic/claude-opus-5-5")!.baseUrl).toBe("https://gateway.customer.example");
     expect(own.getModel("ferryman", "openai/gpt-6.1-sol")!.baseUrl).toBe("https://gateway.customer.example/v1");
-    expect(own.getModels("ferryman").every((m) => !m.baseUrl.includes("caveman.so"))).toBe(true);
+    expect(own.getModels("ferryman").every((m) => !m.baseUrl.includes("tryferryman.com"))).toBe(true);
     // The hosted Cloud's key, as every build stored it: unchanged.
     const hosted = await Effect.runPromise(ferrymanModels({ ferryman: { key: KEY } }));
-    expect(hosted.getModel("ferryman", "anthropic/claude-opus-5-5")!.baseUrl).toBe("https://gateway.caveman.so");
+    expect(hosted.getModel("ferryman", "anthropic/claude-opus-5-5")!.baseUrl).toBe("https://tryferryman.com");
   });
 });
 

@@ -439,7 +439,7 @@ describe("schemas round-trip", () => {
     roundTrip(Methods["cloud.signin"].params, { request_id: "r6", provider: "github" });
     roundTrip(Methods["cloud.signin"].params, { request_id: "r6", email: "ada@example.com" });
     roundTrip(Methods["github.connect"].params, { request_id: "r7" });
-    roundTrip(Methods["github.connect"].result, { url: "https://caveman.so/connect/github" });
+    roundTrip(Methods["github.connect"].result, { url: "https://tryferryman.com/connect/github" });
     expect(() => Schema.decodeUnknownSync(Methods["cloud.signin"].params)({ request_id: "r6", provider: "gitlab" })).toThrow();
     // The push a pull request's patches were read at, handed back when one of their files is opened whole.
     roundTrip(Methods["pr.diff"].result, { head_sha: "abc", revision: "3", files: [{ path: "src/a.ts", status: "modified", additions: 1, deletions: 1, patch: "@@ -1 +1 @@\n-a\n+b\n" }], omitted: [] });

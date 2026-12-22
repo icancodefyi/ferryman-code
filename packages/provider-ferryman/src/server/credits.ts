@@ -36,7 +36,7 @@ export const CREDITS_PROVIDER = "ferryman";
 export const CHATGPT_PLAN_PROVIDER = "chatgpt";
 
 /** Ferryman's hosted gateway, where the hosted Cloud's credits keys run. */
-export const HOSTED_GATEWAY_URL = "https://gateway.caveman.so";
+export const HOSTED_GATEWAY_URL = "https://tryferryman.com";
 
 /** FERRYMAN_CREDITS_GATEWAY_URL points a dev build or a test at a gateway of its own, whichever Cloud minted the key. */
 export const CREDITS_GATEWAY_OVERRIDE = process.env.FERRYMAN_CREDITS_GATEWAY_URL?.replace(/\/+$/, "") || undefined;
