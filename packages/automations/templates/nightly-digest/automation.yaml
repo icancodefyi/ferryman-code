@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 host: cloud
 description: Every night, what changed in this repository today, posted to a Slack channel

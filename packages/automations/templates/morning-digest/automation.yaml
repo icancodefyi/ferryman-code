@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: Weekday mornings, a short digest of what changed in this repo since the last working day
 

@@ -11,7 +11,7 @@ import * as Schema from "effect/Schema";
 
 const { optionalKey } = Schema;
 
-export const AUTOMATION_SCHEMA_URL = "https://caveman.so/schemas/automation-v1.json";
+export const AUTOMATION_SCHEMA_URL = "https://tryferryman.com/schemas/automation-v1.json";
 
 /** One naming rule for automations (the file name), steps and decisions: `fix-tests`, `needs_info`. */
 // No "__": Cloud labels a step `<automation>__<step>`, and that split must stay unambiguous.
@@ -343,7 +343,7 @@ export const AutomationFile = Schema.Struct({
     description: "Steps run one at a time in file order; once any step has needs, they run as a graph, each when its needs are done.",
   }),
   outputs: optionalKey(Outputs),
-}).annotate({ title: "Ferryman automation", description: "A Ferryman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations" });
+}).annotate({ title: "Ferryman automation", description: "A Ferryman automation: steps, triggers, checks and outputs. https://tryferryman.com/docs/automations" });
 export type AutomationFile = typeof AutomationFile.Type;
 
 /** Keys that parse but mean nothing yet, each with what to do in v1. */

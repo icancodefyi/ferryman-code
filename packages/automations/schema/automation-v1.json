@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://caveman.so/schemas/automation-v1.json",
+  "$id": "https://tryferryman.com/schemas/automation-v1.json",
   "type": "object",
   "properties": {
     "version": {
@@ -798,5 +798,5 @@
   ],
   "additionalProperties": false,
   "title": "Ferryman automation",
-  "description": "A Ferryman automation: steps, triggers, checks and outputs. https://caveman.so/docs/automations"
+  "description": "A Ferryman automation: steps, triggers, checks and outputs. https://tryferryman.com/docs/automations"
 }

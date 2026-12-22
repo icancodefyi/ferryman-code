@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: On the last day of each month, review what shipped, what is stuck and what CI kept failing on
 

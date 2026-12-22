@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: A security review on pull requests that touch sensitive code
 

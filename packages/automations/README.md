@@ -34,7 +34,7 @@ merges. Running by hand always works, in either.
 `.ferryman/automations/pr-review.yaml`:
 
 ```yaml
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: Review every pull request that changes code and keep one comment up to date
 
@@ -90,7 +90,7 @@ wanders.
 `.ferryman/automations/issue-to-pr.yaml`:
 
 ```yaml
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 host: cloud
 description: Turn issues labelled ferryman into reviewed draft pull requests

@@ -9,7 +9,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/answer-mentions.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Answer questions people ask @ferryman in issue and pull request comments\n\non:\n  github: { event: issue_comment.created, mention: true }\n\nbudget: $1\n\nsteps:\n  answer:\n    agent: answerer\n    model: base\n\noutputs:\n  github.comment: answer.summary\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Answer questions people ask @ferryman in issue and pull request comments\n\non:\n  github: { event: issue_comment.created, mention: true }\n\nbudget: $1\n\nsteps:\n  answer:\n    agent: answerer\n    model: base\n\noutputs:\n  github.comment: answer.summary\n"
       },
       {
         "path": ".ferryman/agents/answerer.md",
@@ -26,7 +26,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/catch-bugs-merged.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Read every change merged to the default branch and speak up only about real bugs\n\non:\n  github: { event: push }\n\nbudget: $2\n\nsteps:\n  hunt:\n    agent: bug-hunter             # decides bug or clean\n    model: base\n  report:\n    if: { hunt: bug }\n    prompt: >-\n      Write a short comment for the author of the merged change from hunt's result:\n      each bug with its file:line, what breaks, and the fix. No preamble.\n    model: fast\n    computer: none\n\noutputs:\n  github.comment: report.summary  # posted only when hunt found a bug\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Read every change merged to the default branch and speak up only about real bugs\n\non:\n  github: { event: push }\n\nbudget: $2\n\nsteps:\n  hunt:\n    agent: bug-hunter             # decides bug or clean\n    model: base\n  report:\n    if: { hunt: bug }\n    prompt: >-\n      Write a short comment for the author of the merged change from hunt's result:\n      each bug with its file:line, what breaks, and the fix. No preamble.\n    model: fast\n    computer: none\n\noutputs:\n  github.comment: report.summary  # posted only when hunt found a bug\n"
       },
       {
         "path": ".ferryman/agents/bug-hunter.md",
@@ -43,7 +43,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/dependency-update.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Every Monday, update dependencies within their ranges and open a draft PR the reviewer approved\n\non:\n  schedule: { at: \"07:00\", timezone: Europe/Amsterdam, weekdays: [mon] }   # your time zone\n\nbudget: $4\n\nsteps:\n  update:\n    agent: dependency-updater\n    model: base\n    escalate: frontier\n    computer: full\n    checks:\n      # Add your install and test commands here, so an update must pass them before the reviewer reads it:\n      # - pnpm install --frozen-lockfile\n      # - pnpm test\n      - agent: reviewer\n    retries: 1\n    timeout: 45m\n\noutputs:\n  github.pull_request: { from: update, draft: true }\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Every Monday, update dependencies within their ranges and open a draft PR the reviewer approved\n\non:\n  schedule: { at: \"07:00\", timezone: Europe/Amsterdam, weekdays: [mon] }   # your time zone\n\nbudget: $4\n\nsteps:\n  update:\n    agent: dependency-updater\n    model: base\n    escalate: frontier\n    computer: full\n    checks:\n      # Add your install and test commands here, so an update must pass them before the reviewer reads it:\n      # - pnpm install --frozen-lockfile\n      # - pnpm test\n      - agent: reviewer\n    retries: 1\n    timeout: 45m\n\noutputs:\n  github.pull_request: { from: update, draft: true }\n"
       },
       {
         "path": ".ferryman/agents/dependency-updater.md",
@@ -60,7 +60,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/fix-failing-ci.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: When CI fails on the default branch, find the cause and open a draft fix\n\non:\n  github:\n    event: workflow_run.completed\n    conclusion: failure\n\nbudget: $4\n\nsteps:\n  diagnose:\n    agent: ci-triage              # decides fix, flaky or skip\n    model: fast\n  fix:\n    if: { diagnose: fix }\n    agent: builder\n    model: base\n    escalate: frontier\n    computer: full\n    checks:\n      # Add the command that failed in CI here, so the fix must pass it before the reviewer reads it:\n      # - pnpm test\n      - agent: reviewer\n    retries: 1\n\noutputs:\n  github.pull_request: { from: fix, draft: true }\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: When CI fails on the default branch, find the cause and open a draft fix\n\non:\n  github:\n    event: workflow_run.completed\n    conclusion: failure\n\nbudget: $4\n\nsteps:\n  diagnose:\n    agent: ci-triage              # decides fix, flaky or skip\n    model: fast\n  fix:\n    if: { diagnose: fix }\n    agent: builder\n    model: base\n    escalate: frontier\n    computer: full\n    checks:\n      # Add the command that failed in CI here, so the fix must pass it before the reviewer reads it:\n      # - pnpm test\n      - agent: reviewer\n    retries: 1\n\noutputs:\n  github.pull_request: { from: fix, draft: true }\n"
       },
       {
         "path": ".ferryman/agents/ci-triage.md",
@@ -77,7 +77,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/issue-to-pr.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Turn issues labelled ferryman into reviewed draft pull requests\n\non:\n  github: { event: issues.labeled, label: ferryman }\n\nbudget: $6\n\nsteps:\n  triage:\n    agent: issue-triage           # decides implement or needs_info\n    model: fast\n  implement:\n    if: { triage: implement }\n    agent: builder\n    model: base                   # cheap first\n    escalate:                     # a failed check moves the next attempt up a rung\n      - model: frontier\n      - { engine: codex, model: frontier }\n    computer: full\n    checks:\n      # Add your test command here, so a change must pass it before the reviewer reads it:\n      # - pnpm test\n      - agent: reviewer           # request_changes fails the attempt; its findings go to the next one\n    retries: 2\n  ask:\n    if: { triage: needs_info }\n    agent: clarifier\n    model: fast\n\noutputs:\n  github.pull_request: { from: implement, draft: true }\n  github.comment: ask.summary\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Turn issues labelled ferryman into reviewed draft pull requests\n\non:\n  github: { event: issues.labeled, label: ferryman }\n\nbudget: $6\n\nsteps:\n  triage:\n    agent: issue-triage           # decides implement or needs_info\n    model: fast\n  implement:\n    if: { triage: implement }\n    agent: builder\n    model: base                   # cheap first\n    escalate:                     # a failed check moves the next attempt up a rung\n      - model: frontier\n      - { engine: codex, model: frontier }\n    computer: full\n    checks:\n      # Add your test command here, so a change must pass it before the reviewer reads it:\n      # - pnpm test\n      - agent: reviewer           # request_changes fails the attempt; its findings go to the next one\n    retries: 2\n  ask:\n    if: { triage: needs_info }\n    agent: clarifier\n    model: fast\n\noutputs:\n  github.pull_request: { from: implement, draft: true }\n  github.comment: ask.summary\n"
       },
       {
         "path": ".ferryman/agents/clarifier.md",
@@ -98,7 +98,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/local/automations/month-end-review.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: On the last day of each month, review what shipped, what is stuck and what CI kept failing on\n\non:\n  schedule: { at: \"17:00\", timezone: Europe/Amsterdam, monthdays: [last] }   # your time zone; last is the 28th to the 31st\n\nbudget: $1\n\nsteps:\n  review:\n    prompt: >-\n      Review this repository's month, from the first of the month until now: pull requests merged\n      (grouped by area), pull requests and issues open for more than two weeks with no activity,\n      and checks that failed more than once on the default branch, with the likely cause of each.\n      End with the three things most worth doing next month.\n    model: base\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: On the last day of each month, review what shipped, what is stuck and what CI kept failing on\n\non:\n  schedule: { at: \"17:00\", timezone: Europe/Amsterdam, monthdays: [last] }   # your time zone; last is the 28th to the 31st\n\nbudget: $1\n\nsteps:\n  review:\n    prompt: >-\n      Review this repository's month, from the first of the month until now: pull requests merged\n      (grouped by area), pull requests and issues open for more than two weeks with no activity,\n      and checks that failed more than once on the default branch, with the likely cause of each.\n      End with the three things most worth doing next month.\n    model: base\n"
       }
     ]
   },
@@ -111,7 +111,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/local/automations/morning-digest.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Weekday mornings, a short digest of what changed in this repo since the last working day\n\non:\n  schedule: { at: \"09:00\", timezone: Europe/Amsterdam, weekdays: [mon, tue, wed, thu, fri] }   # your time zone\n\nbudget: $0.50\n\nsteps:\n  digest:\n    prompt: >-\n      Summarise what changed in this repository since the start of the last working day\n      (on a Monday, since Friday morning): pull requests merged and opened, issues opened\n      and closed, and CI runs that failed on the default branch. Lead with anything that\n      needs me today, then the rest in a few bullets.\n    model: fast\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Weekday mornings, a short digest of what changed in this repo since the last working day\n\non:\n  schedule: { at: \"09:00\", timezone: Europe/Amsterdam, weekdays: [mon, tue, wed, thu, fri] }   # your time zone\n\nbudget: $0.50\n\nsteps:\n  digest:\n    prompt: >-\n      Summarise what changed in this repository since the start of the last working day\n      (on a Monday, since Friday morning): pull requests merged and opened, issues opened\n      and closed, and CI runs that failed on the default branch. Lead with anything that\n      needs me today, then the rest in a few bullets.\n    model: fast\n"
       }
     ]
   },
@@ -124,7 +124,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/nightly-digest.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Every night, what changed in this repository today, posted to a Slack channel\n\non:\n  schedule: { at: \"22:00\", timezone: Europe/Amsterdam }   # your time zone\n\nbudget: $0.50\n\nsteps:\n  log:\n    run: git log --since=24.hours --no-merges --pretty=format:'%h %an %s'\n  digest:\n    needs: [log]\n    prompt: >-\n      Write tonight's digest of this repository from the commit log in the data blocks:\n      what changed, grouped by area, then anything that looks risky or half done.\n      Five to ten short bullets in plain words, with no preamble. If the log is empty,\n      say that nothing changed today.\n    model: fast\n    computer: none\n\noutputs:\n  slack.message: { from: digest, channel: \"#eng\" }   # the channel to post in\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Every night, what changed in this repository today, posted to a Slack channel\n\non:\n  schedule: { at: \"22:00\", timezone: Europe/Amsterdam }   # your time zone\n\nbudget: $0.50\n\nsteps:\n  log:\n    run: git log --since=24.hours --no-merges --pretty=format:'%h %an %s'\n  digest:\n    needs: [log]\n    prompt: >-\n      Write tonight's digest of this repository from the commit log in the data blocks:\n      what changed, grouped by area, then anything that looks risky or half done.\n      Five to ten short bullets in plain words, with no preamble. If the log is empty,\n      say that nothing changed today.\n    model: fast\n    computer: none\n\noutputs:\n  slack.message: { from: digest, channel: \"#eng\" }   # the channel to post in\n"
       }
     ]
   },
@@ -137,7 +137,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/pr-review.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Review every pull request that changes code and keep one comment up to date\n\non:\n  github:\n    event: [pull_request.opened, pull_request.synchronize]\n    paths:                        # a docs-only pull request never starts a run, so it costs nothing\n      - \"!**/*.md\"\n      - \"!**/*.mdx\"\n      - \"!docs/**\"\n\nbudget: $0.75\n\nsteps:\n  review:\n    agent: pr-reviewer            # on a new push, reads only the commits since its last review\n    model: base\n\noutputs:\n  github.comment: review.summary  # one comment per pull request, edited on every push\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Review every pull request that changes code and keep one comment up to date\n\non:\n  github:\n    event: [pull_request.opened, pull_request.synchronize]\n    paths:                        # a docs-only pull request never starts a run, so it costs nothing\n      - \"!**/*.md\"\n      - \"!**/*.mdx\"\n      - \"!docs/**\"\n\nbudget: $0.75\n\nsteps:\n  review:\n    agent: pr-reviewer            # on a new push, reads only the commits since its last review\n    model: base\n\noutputs:\n  github.comment: review.summary  # one comment per pull request, edited on every push\n"
       },
       {
         "path": ".ferryman/agents/pr-reviewer.md",
@@ -154,7 +154,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/security-review.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: A security review on pull requests that touch sensitive code\n\non:\n  github:\n    event: [pull_request.opened, pull_request.synchronize]\n    paths:                        # where your sensitive code lives\n      - \"**/auth/**\"\n      - \"**/*crypto*\"\n      - \"**/*secret*\"\n      - \"**/migrations/**\"\n      - \".github/workflows/**\"\n      - \"**/Dockerfile\"\n\nbudget: $3\n\nsteps:\n  review:\n    agent: security-reviewer\n    model: frontier\n\noutputs:\n  github.comment: review.summary\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: A security review on pull requests that touch sensitive code\n\non:\n  github:\n    event: [pull_request.opened, pull_request.synchronize]\n    paths:                        # where your sensitive code lives\n      - \"**/auth/**\"\n      - \"**/*crypto*\"\n      - \"**/*secret*\"\n      - \"**/migrations/**\"\n      - \".github/workflows/**\"\n      - \"**/Dockerfile\"\n\nbudget: $3\n\nsteps:\n  review:\n    agent: security-reviewer\n    model: frontier\n\noutputs:\n  github.comment: review.summary\n"
       },
       {
         "path": ".ferryman/agents/security-reviewer.md",
@@ -171,7 +171,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/slack-triage.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Answer @ferryman in Slack from the repository, in the thread it was asked in\n\non:\n  slack: { mention: true }        # add channels: [\"#eng\"] to listen in some channels only\n\nbudget: $1\n\nsteps:\n  answer:\n    agent: slack-answerer\n    model: base\n    outcome:\n      rubric: >-\n        Answers the question that was asked, names the files it relied on by path,\n        and says plainly what it could not find instead of guessing.\n      max_iterations: 2\n\noutputs:\n  slack.message: answer.summary   # a reply in the thread\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\nhost: cloud\ndescription: Answer @ferryman in Slack from the repository, in the thread it was asked in\n\non:\n  slack: { mention: true }        # add channels: [\"#eng\"] to listen in some channels only\n\nbudget: $1\n\nsteps:\n  answer:\n    agent: slack-answerer\n    model: base\n    outcome:\n      rubric: >-\n        Answers the question that was asked, names the files it relied on by path,\n        and says plainly what it could not find instead of guessing.\n      max_iterations: 2\n\noutputs:\n  slack.message: answer.summary   # a reply in the thread\n"
       },
       {
         "path": ".ferryman/agents/slack-answerer.md",
@@ -188,7 +188,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/stale-prs.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Every Monday, list the pull requests that stalled and what would move each one\n\non:\n  schedule: { at: \"09:00\", timezone: Europe/Amsterdam, weekdays: [mon] }   # your time zone\n\nbudget: $1\n\nsteps:\n  sweep:\n    agent: pr-sweeper\n    model: fast\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Every Monday, list the pull requests that stalled and what would move each one\n\non:\n  schedule: { at: \"09:00\", timezone: Europe/Amsterdam, weekdays: [mon] }   # your time zone\n\nbudget: $1\n\nsteps:\n  sweep:\n    agent: pr-sweeper\n    model: fast\n"
       },
       {
         "path": ".ferryman/agents/pr-sweeper.md",
@@ -205,7 +205,7 @@ export const TEMPLATE_SOURCES = [
     "files": [
       {
         "path": ".ferryman/automations/weekly-changelog.yaml",
-        "text": "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json\nversion: 1\ndescription: Every Friday, draft the changelog for what merged this week as a pull request\n\non:\n  schedule: { at: \"16:00\", timezone: Europe/Amsterdam, weekdays: [fri] }   # your time zone\n\nbudget: $2\n\nsteps:\n  draft:\n    agent: changelog-writer\n    model: fast\n    computer: full\n\noutputs:\n  github.pull_request: { from: draft, draft: true }\n"
+        "text": "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json\nversion: 1\ndescription: Every Friday, draft the changelog for what merged this week as a pull request\n\non:\n  schedule: { at: \"16:00\", timezone: Europe/Amsterdam, weekdays: [fri] }   # your time zone\n\nbudget: $2\n\nsteps:\n  draft:\n    agent: changelog-writer\n    model: fast\n    computer: full\n\noutputs:\n  github.pull_request: { from: draft, draft: true }\n"
       },
       {
         "path": ".ferryman/agents/changelog-writer.md",
