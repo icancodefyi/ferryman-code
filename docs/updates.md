@@ -55,16 +55,16 @@ Caddy (`/etc/caddy/Caddyfile`, the `tryferryman.com` block):
 3. Build on the Mac:
    ```
    cd apps/desktop
-   FERRYMAN_APP_VERSION=<version> node scripts/package.mjs
+   FERRYMAN_APP_VERSION=<version> node scripts/package.mjs --public
    ```
-   This writes the DMG, the ZIP and `latest-mac.yml` (with the notes from `releases/<version>.md`) to `apps/desktop/release/`.
+   `--public` is the build for people without a Developer ID: the public feed and no test overrides (a build without it is a test build, which `release.mjs` refuses). With a Developer ID, use `--release` instead. This writes the DMG, the ZIP and `latest-mac.yml` (with the notes from `releases/<version>.md`) to `apps/desktop/release/`.
 4. Smoke test: `node scripts/smoke-test.mjs --app "release/mac-arm64/Ferryman Code.app/Contents/MacOS/Ferryman Code"`.
 5. Dry run, then publish:
    ```
    node scripts/release.mjs --version <version> --dry-run
    SSHPASS=... node scripts/release.mjs --version <version>
    ```
-   It checks the files, the SHA-512 and size in `latest-mac.yml`, refuses to overwrite an existing version on the VPS, uploads the feed file last, and reads it back from the public URL.
+   It checks the files, the SHA-512 and size in `latest-mac.yml`, refuses a test build, refuses to overwrite an existing version on the VPS, uploads the feed file last, and reads it back from the public URL.
 6. Publish the GitHub release with the same notes and files, and point the website's download button at the new DMG.
 
 ## Testing an update on this Mac (without touching your own install)

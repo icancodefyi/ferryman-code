@@ -43,7 +43,8 @@ const { version, channel, platform, dryRun } = options;
 const names = expectedFiles(platform, version);
 const isMac = platform === "mac";
 const remoteDir = `${VPS_ROOT}/${feedPath(channel, platform)}`;
-const releasesDir = `${VPS_ROOT}/releases`;
+// Downloads sit at the top of VPS_ROOT: Caddy serves that folder at https://tryferryman.com/releases/<file>.
+const releasesDir = VPS_ROOT;
 const publicYmlUrl = `${feedUrl(channel, platform)}/${names.yml}`;
 
 console.log(`${dryRun ? "dry run: " : ""}release ${version} (${channel}, ${platform}) from ${releaseDir}`);
@@ -66,6 +67,14 @@ console.log(`ok: ${names.yml} matches ${needed.filter((name) => name !== names.y
 // c. A Mac build needs no Developer ID: the app installs its own Mac updates (macUpdate.ts) and checks the
 // SHA-512 in latest-mac.yml first. It is noted here so the release is not mistaken for a signed one.
 if (isMac) console.log("note: this Mac build is not signed with a Developer ID; its updates are installed by the app itself (Update now).");
+// A test build (made without --public or --release) takes the test overrides and reports itself as "test": never one
+// to publish.
+{
+  const marker = isMac
+    ? join(releaseDir, "mac-arm64", "Ferryman Code.app", "Contents", "Resources", "test-build")
+    : join(releaseDir, "win-unpacked", "resources", "test-build");
+  if (existsSync(marker)) fail(`this is a test build (${marker} exists). Build it with: node scripts/package.mjs --public`);
+}
 
 // The uploads, the feed yml last so a half-done upload is never the one the feed names.
 const uploads = [

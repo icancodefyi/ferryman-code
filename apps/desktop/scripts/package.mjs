@@ -25,6 +25,7 @@
 //                                       opens on another Mac only once its quarantine is lifted (it says how)
 //   node scripts/package.mjs --dir      the app only
 //   node scripts/package.mjs --release  signed (and notarized), or it fails
+//   node scripts/package.mjs --public   for people, without a Developer ID: the public feed, no test overrides
 //   node scripts/package.mjs --local    the app only, with no update feed: a build from source for this
 //                                       computer (scripts/install-app.sh), which the updater would otherwise
 //                                       replace with the last published release
@@ -144,6 +145,10 @@ const AZURE = [
 const sign = win ? AZURE.every((name) => env[name]) : Boolean(env.CSC_LINK || env.CSC_NAME);
 const notary = Boolean((env.APPLE_API_KEY && env.APPLE_API_KEY_ID && env.APPLE_API_ISSUER) || env.APPLE_KEYCHAIN_PROFILE || (env.APPLE_ID && env.APPLE_APP_SPECIFIC_PASSWORD && env.APPLE_TEAM_ID));
 const release = process.argv.includes("--release");
+// --public: a build for people without a Developer ID (ad-hoc signed on a Mac, unsigned on Windows). It updates itself
+// from the public feed like a release, but is not a test build: no test-build marker, so none of the test overrides.
+const publicBuild = process.argv.includes("--public");
+if (publicBuild && release) throw new Error("--public is the unsigned release; with a signing identity use --release alone");
 if (release && win && !sign) {
   throw new Error(`--release needs Azure Artifact Signing; unset: ${AZURE.filter((name) => !env[name]).join(", ")}`);
 }
@@ -155,7 +160,7 @@ if (version !== undefined && !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version))
 // Absolute: codesign runs from wherever this script was started.
 const entitlements = join(desktopDir, "resources/entitlements.mac.plist");
 const local = process.argv.includes("--local");
-if (local && release) throw new Error("--local and --release do not go together");
+if (local && (release || publicBuild)) throw new Error("--local does not go with --release or --public");
 const dir = local || process.argv.includes("--dir");
 /** A Mac build with no Developer ID: it runs here, and on another Mac only once its quarantine is lifted. */
 const adHocMac = !win && !sign;
@@ -375,14 +380,21 @@ else if (release && process.env.FERRYMAN_CRASH_DSN) console.warn("Crash reports 
 // FERRYMAN_UPDATE_FEED_URL replaces the public feed in a non-release build, for testing against a feed of your own.
 const PUBLIC_FEED = win ? "https://tryferryman.com/updates/code/win" : "https://tryferryman.com/updates/code/mac";
 const feedOverride = env.FERRYMAN_UPDATE_FEED_URL?.trim() || undefined;
-if (feedOverride && release) throw new Error("FERRYMAN_UPDATE_FEED_URL is for test builds only: a --release build always uses the public feed");
+if (feedOverride && (release || publicBuild)) throw new Error("FERRYMAN_UPDATE_FEED_URL is for test builds only: a --release or --public build always uses the public feed");
 if (feedOverride && !/^https?:\/\/\S+$/.test(feedOverride)) throw new Error(`FERRYMAN_UPDATE_FEED_URL ${feedOverride} is not an http(s) URL`);
 if (feedOverride && local) console.warn("FERRYMAN_UPDATE_FEED_URL is ignored: a --local build has no update feed.");
-// The "What's new" notes for this version: FERRYMAN_RELEASE_NOTES_FILE, else releases/<version>.md when it exists.
+// The "What's new" notes for this version: FERRYMAN_RELEASE_NOTES_FILE, else releases/<version>.md when it exists, with
+// its front matter (version, date, title) taken off so the update dialog shows only the notes.
+const releaseNotesSource = join(desktopDir, "../../releases", `${version}.md`);
 const notesFile =
   env.FERRYMAN_RELEASE_NOTES_FILE ||
-  (version !== undefined && existsSync(join(desktopDir, "../../releases", `${version}.md`))
-    ? join(desktopDir, "../../releases", `${version}.md`)
+  (version !== undefined && existsSync(releaseNotesSource)
+    ? (() => {
+        const body = readFileSync(releaseNotesSource, "utf8").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
+        const file = join(mkdtempSync(join(tmpdir(), "ferryman-notes-")), `${version}.md`);
+        writeFileSync(file, `${body}\n`);
+        return file;
+      })()
     : undefined);
 const updateFeed = local ? undefined : (feedOverride ?? PUBLIC_FEED);
 
@@ -455,7 +467,7 @@ const artifacts = await build({
       // The runtime's start as V8 bytecode, made by the bundled Node (src/serverCompileCache.ts): macOS only.
       prepareCompileCache(arch, join(resources, "runtime"));
       // src/main.ts honours FERRYMAN_UPDATE_FEED_URL and FERRYMAN_TELEMETRY_URL only in builds that carry this.
-      if (!release) writeFileSync(join(resources, "test-build"), "Built without --release: takes the test overrides.\n");
+      if (!release && !publicBuild) writeFileSync(join(resources, "test-build"), "Built without --release or --public: takes the test overrides.\n");
       // A clean Windows has no Visual C++ runtime: fff_c.dll and onnxruntime need it (file search, chat search).
       const vcRuntime = win ? carryVcRuntime(join(resources, "runtime")) : [];
       // electron-builder signs the app's own .exe, .dll and .node files after this, but not the ones copied
