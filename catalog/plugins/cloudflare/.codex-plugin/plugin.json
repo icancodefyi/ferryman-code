@@ -4,7 +4,7 @@
   "description": "Reach the whole Cloudflare API: inspect Workers, DNS, R2 and other resources, and make changes you approve.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://tryferryman.com"
   },
   "homepage": "https://www.cloudflare.com/",
   "keywords": [

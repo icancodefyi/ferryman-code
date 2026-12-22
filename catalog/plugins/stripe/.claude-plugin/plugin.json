@@ -4,7 +4,7 @@
   "description": "Build Stripe integrations against current Stripe docs and inspect customers, payments and subscriptions in a sandbox or live account.",
   "author": {
     "name": "Ferryman",
-    "url": "https://caveman.so"
+    "url": "https://tryferryman.com"
   },
   "homepage": "https://stripe.com/",
   "keywords": [
