@@ -9,13 +9,13 @@ import { CREDITS_GATEWAY_URL } from "@ferryman/provider-ferryman/server";
 import { cloudOrigin } from "./identity.ts";
 
 /** Ferryman's hosted Cloud: the default, and the only Cloud whose credits and Auto go to Ferryman's own gateway. */
-export const HOSTED_CLOUD = "https://app.caveman.so";
+export const HOSTED_CLOUD = "https://tryferryman.com";
 
-/** caveman.so or a host under it. */
+/** tryferryman.com or a host under it. */
 export const onFerrymanHost = (raw: string): boolean => {
   try {
     const host = new URL(raw).hostname.toLowerCase();
-    return host === "caveman.so" || host.endsWith(".caveman.so");
+    return host === "tryferryman.com" || host.endsWith(".tryferryman.com");
   } catch {
     return false;
   }

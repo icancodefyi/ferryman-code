@@ -19,13 +19,13 @@ afterEach(async () => {
 
 test("proxyFor: HTTPS_PROXY for wss and https, HTTP_PROXY for ws, and NO_PROXY by host, suffix or port", () => {
   const env = { HTTPS_PROXY: "http://egress.ferryman.svc:3128", HTTP_PROXY: "http://plain:3128", NO_PROXY: "127.0.0.1,localhost,.internal.example,api.example.com:8443" };
-  expect(proxyFor(new URL("wss://app.caveman.so/relay/v1"), env)?.host).toBe("egress.ferryman.svc:3128");
-  expect(proxyFor(new URL("ws://app.caveman.so/relay/v1"), env)?.host).toBe("plain:3128");
+  expect(proxyFor(new URL("wss://tryferryman.com/relay/v1"), env)?.host).toBe("egress.ferryman.svc:3128");
+  expect(proxyFor(new URL("ws://tryferryman.com/relay/v1"), env)?.host).toBe("plain:3128");
   expect(proxyFor(new URL("ws://127.0.0.1:4000/relay/v1"), env)).toBeUndefined();
   expect(proxyFor(new URL("https://db.internal.example/x"), env)).toBeUndefined();
   expect(proxyFor(new URL("https://api.example.com:8443/x"), env)).toBeUndefined();
   expect(proxyFor(new URL("https://api.example.com/x"), env)?.host).toBe("egress.ferryman.svc:3128");
-  expect(proxyFor(new URL("wss://app.caveman.so/relay/v1"), {})).toBeUndefined();
+  expect(proxyFor(new URL("wss://tryferryman.com/relay/v1"), {})).toBeUndefined();
 });
 
 test("the relay connection goes through the egress proxy's CONNECT tunnel", async () => {

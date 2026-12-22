@@ -61,7 +61,7 @@ test("Auto is configured by this app's own Ferryman sign-in in its proxies' home
   expect(routingConfigured("claude-agent", env)).toBe(false);
   // The person's v4 sign-in and token count for nothing.
   const person = fs.mkdtempSync(path.join(os.tmpdir(), "person-ferryman-"));
-  fs.writeFileSync(path.join(person, "cloud.json"), JSON.stringify({ baseURL: "https://app.caveman.so", tokenStore: "keychain", modules: { routing: true } }));
+  fs.writeFileSync(path.join(person, "cloud.json"), JSON.stringify({ baseURL: "https://tryferryman.com", tokenStore: "keychain", modules: { routing: true } }));
   expect(routingConfigured("claude-agent", { ...env, FERRYMAN_HOME: person, CAVE_TOKEN: "set" })).toBe(false);
   // Before the runtime set the home, nothing is.
   proxyHome.dir = undefined;

@@ -911,7 +911,7 @@ describe("agent exec on a Ferryman sandbox (--sandbox-file, tier linux on the po
     // Windows keeps no folder write bits, so a read-only folder there does not stop a delete.
     fs.chmodSync(path.join(files, "locked"), 0o500);
     const root = process.getuid?.() === 0 || process.platform === "win32";
-    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Hi", "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://app.caveman.so" }) });
+    const dir = workspace({ ".ferryman/agents/builder.md": BUILDER, "task.md": "Hi", "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://tryferryman.com", relay_url: "https://tryferryman.com" }) });
     const base = ["--cwd", dir, "--agent", "builder", "--task-file", "task.md", "--events", "-", "--model", "gpt-test"];
     for (const [file, sandbox, why] of [
       ["missing.json", true, /FERRYMAN_SANDBOX_SECRETS_FILE .*missing\.json: ENOENT/],
@@ -961,7 +961,7 @@ describe("agent exec on a Ferryman sandbox (--sandbox-file, tier linux on the po
 
   it("refuses a sandbox file it cannot use, a general agent, and a stdio MCP server that would start beside the harness", async () => {
     const fake = await model(() => ({ text: "never" }));
-    const good = { session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://app.caveman.so" };
+    const good = { session_id: "ses_1", api_url: "https://tryferryman.com", relay_url: "https://tryferryman.com" };
     const dir = workspace({
       ".ferryman/agents/builder.md": BUILDER,
       ".ferryman/agents/billing.md": BILLING,
@@ -969,8 +969,8 @@ describe("agent exec on a Ferryman sandbox (--sandbox-file, tier linux on the po
       "task.md": "Hi",
       "good.json": JSON.stringify(good),
       "shaped.json": JSON.stringify({ ...good, size: "2cpu-4gb", network: "none" }),
-      "norelay.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so" }),
-      "plain.json": JSON.stringify({ ...good, api_url: "http://app.caveman.so" }),
+      "norelay.json": JSON.stringify({ session_id: "ses_1", api_url: "https://tryferryman.com" }),
+      "plain.json": JSON.stringify({ ...good, api_url: "http://tryferryman.com" }),
       "nosession.json": JSON.stringify({ api_url: good.api_url, relay_url: good.relay_url }),
       "badrepo.json": JSON.stringify({ ...good, repository: { owner: "acme", name: "shop", base_branch: "--upload-pack=x", git_url: "http://172.16.0.1:47483/git/v1/acme/shop.git" } }),
       "fileurl.json": JSON.stringify({ ...good, repository: { owner: "acme", name: "shop", git_url: "file:///srv/shop.git" } }),
@@ -1301,7 +1301,7 @@ describe("code tier, --output-schema, durable park (FERRYMAN_PARK_FILE), and --r
     const dir = workspace({
       ".ferryman/agents/analyst.md": agentFile("name: analyst\ncomputer: code", "You analyze issues via tools."),
       "task.md": "Check OPS issues",
-      "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://app.caveman.so", relay_url: "https://relay.caveman.so" }),
+      "sandbox.json": JSON.stringify({ session_id: "ses_1", api_url: "https://tryferryman.com", relay_url: "https://tryferryman.com" }),
     });
     const bad = await exec(["--cwd", dir, "--agent", "analyst", "--task-file", "task.md", "--events", "-", "--model", "gpt-test", "--sandbox-file", "sandbox.json"], { env: env(fake) });
     expect(bad.code).toBe(2);

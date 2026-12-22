@@ -326,7 +326,7 @@ describe("automation runner", () => {
     const branch = "ferryman/issue-to-pr/acme-api-812";
     expect(record.workspace.branch).toBe(branch);
     expect(sh(repo, "log", "--format=%s", `main..${branch}`)).toBe("issue-to-pr: implement");
-    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Ferryman <noreply@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%B", branch)).toContain("Co-Authored-By: Ferryman <ferryman@impiclabs.com>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
     expect(implement.attempts[2]!.sha).toBe(sh(repo, "rev-parse", branch));
     expect(record.workspace.head).toBe(sh(repo, "rev-parse", branch));
@@ -1279,12 +1279,12 @@ describe("a Cloud computer's git has no identity", () => {
         return { code: r.status ?? 1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
       });
     const fake = fakeEngine(() => ({ text: "Changed the answer.", write: { "answer.txt": "42\n" } }));
-    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Ferryman Code", email: "code@caveman.so" } });
+    const t = await startRunner({ db: path.join(tmp("automation-db-"), "state.sqlite"), repo, engine: fake.engine, git: bare, commitIdentity: { name: "Ferryman Code", email: "ferryman@impiclabs.com" } });
     const revision = inline("who", "steps:\n  fix:\n    prompt: Fix it.\n    computer: full\n");
     const done = await t.wait(idOf(await t.admit({ projectId: "p1", revision, trigger: github(401, "who"), apply: true })));
     expect(done.status).toBe("succeeded");
     const branch = done.workspace.branch;
-    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Ferryman Code <code@caveman.so>");
+    expect(sh(repo, "log", "-1", "--format=%an <%ae>", branch)).toBe("Ferryman Code <ferryman@impiclabs.com>");
     expect(sh(repo, "show", `${branch}:answer.txt`)).toBe("42");
   });
 });

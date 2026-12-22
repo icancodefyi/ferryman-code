@@ -110,7 +110,7 @@ export const CONNECTORS_REPOSITORY = "caveman:connectors";
 const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
 const CLIENT_METADATA = {
   client_name: "Ferryman Code",
-  client_uri: "https://caveman.so",
+  client_uri: "https://tryferryman.com",
   grant_types: ["authorization_code", "refresh_token"],
   response_types: ["code"],
   token_endpoint_auth_method: "none",

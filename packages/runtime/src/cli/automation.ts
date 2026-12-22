@@ -360,14 +360,14 @@ const runCommand = Command.make("run", {
 );
 
 /** Where `apply` sends with a key: the flag, else FERRYMAN_CLOUD_URL, else hosted Ferryman Cloud. */
-const HOSTED_CLOUD = "https://app.caveman.so";
+const HOSTED_CLOUD = "https://tryferryman.com";
 
 export const applyCommand = Command.make("apply", {
   key: Flag.String("key").pipe(
     Flag.withDescription("A code:run key (cave_live_...). Else FERRYMAN_API_KEY; else the person signed in to the running Ferryman Code."),
     Flag.optional,
   ),
-  cloudUrl: Flag.String("cloud-url").pipe(Flag.withDescription("The Ferryman server's URL, with a key. Else FERRYMAN_CLOUD_URL, else https://app.caveman.so."), Flag.optional),
+  cloudUrl: Flag.String("cloud-url").pipe(Flag.withDescription("The Ferryman server's URL, with a key. Else FERRYMAN_CLOUD_URL, else https://tryferryman.com."), Flag.optional),
   json: jsonFlag,
 }).pipe(
   Command.withDescription("Send this repository's Cloud automations (host: cloud) and the agents they name to Cloud, and print how each one changes what it may do."),

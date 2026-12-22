@@ -49,7 +49,7 @@ const makeRepository = (files: number) =>
   Effect.gen(function* () {
     const repo = yield* tmpDir("worktree-starts-repo-");
     sh(repo, "init", "-q", "-b", "main");
-    sh(repo, "config", "user.email", "test@caveman.so");
+    sh(repo, "config", "user.email", "ferryman@impiclabs.com");
     sh(repo, "config", "user.name", "Test");
     for (let i = 0; i < files; i++) {
       const dir = NodePath.join(repo, "src", `module-${Math.floor(i / 50)}`);

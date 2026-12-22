@@ -29,7 +29,7 @@ describe("harness engines", () => {
   });
 
   it("make a two-letter tag from a label", () => {
-    expect(defaultAccountTag("julius@caveman.so")).toBe("JU");
+    expect(defaultAccountTag("ferryman@impiclabs.com")).toBe("JU");
     expect(defaultAccountTag("OpenAI API key ...4f2a")).toBe("OA");
     expect(defaultAccountTag("x")).toBe("AC");
   });

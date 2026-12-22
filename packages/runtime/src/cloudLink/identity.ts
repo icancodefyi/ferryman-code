@@ -18,7 +18,7 @@ export const KEY_FILE = "runtime.key";
 export const LEFT_FILE = "runtime.left.json";
 
 export interface Identity {
-  /** Cloud's app origin, e.g. https://app.caveman.so: the API is under /api/v1, the relay under /relay/v1. */
+  /** Cloud's app origin, e.g. https://tryferryman.com: the API is under /api/v1, the relay under /relay/v1. */
   readonly cloudUrl: string;
   readonly runtimeId: string;
   readonly organizationId: string;

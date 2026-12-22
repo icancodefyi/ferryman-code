@@ -214,7 +214,7 @@ describe("web_search", () => {
     expect(asked).toEqual([{ query: "q", count: 2 }]);
     // Cloud learns which chat the search is for; the hosted Cloud's key searches at Ferryman's gateway.
     expect(sessions).toEqual(["t1"]);
-    expect(gateways).toEqual(["https://gateway.caveman.so"]);
+    expect(gateways).toEqual(["https://tryferryman.com"]);
     // A key a company's own Cloud minted searches at that Cloud's gateway.
     const ownGateway: Array<string> = [];
     const companyCredits = {

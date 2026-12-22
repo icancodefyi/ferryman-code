@@ -35,8 +35,8 @@ test("a Cloud's gateway is an http(s) origin, and a Ferryman host only for Ferry
     expect(serviceOrigin(OWN, bad)).toBeUndefined();
   }
   // A company install that left its gateway pointed at ours: not taken.
-  expect(serviceOrigin(OWN, "https://gateway.caveman.so")).toBeUndefined();
-  expect(serviceOrigin(OWN, "https://caveman.so")).toBeUndefined();
-  expect(serviceOrigin(HOSTED_CLOUD, "https://gateway.caveman.so")).toBe("https://gateway.caveman.so");
-  expect([onFerrymanHost("https://api.caveman.so/x"), onFerrymanHost("https://caveman.so"), onFerrymanHost("https://notcaveman.so"), onFerrymanHost("https://caveman.so.example")]).toEqual([true, true, false, false]);
+  expect(serviceOrigin(OWN, "https://tryferryman.com")).toBeUndefined();
+  expect(serviceOrigin(OWN, "https://tryferryman.com")).toBeUndefined();
+  expect(serviceOrigin(HOSTED_CLOUD, "https://tryferryman.com")).toBe("https://tryferryman.com");
+  expect([onFerrymanHost("https://tryferryman.com/x"), onFerrymanHost("https://tryferryman.com"), onFerrymanHost("https://nottryferryman.com"), onFerrymanHost("https://tryferryman.com.example")]).toEqual([true, true, false, false]);
 });

@@ -577,7 +577,7 @@ const signIn = (stateDir: string, organizationId: string) => {
   const dir = path.join(stateDir, "cloud-link");
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "runtime.key"), generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }), { mode: 0o600 });
-  const record = { cloud_url: "https://app.caveman.so", runtime_id: randomUUID(), organization_id: organizationId, computer_id: randomUUID(), user_id: "user-1" };
+  const record = { cloud_url: "https://tryferryman.com", runtime_id: randomUUID(), organization_id: organizationId, computer_id: randomUUID(), user_id: "user-1" };
   fs.writeFileSync(path.join(dir, "runtime.json"), JSON.stringify(record), { mode: 0o600 });
   return { record: path.join(dir, "runtime.json"), account: `${organizationId}.user-1` };
 };

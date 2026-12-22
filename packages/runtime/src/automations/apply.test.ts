@@ -28,13 +28,13 @@ describe("an apply's answer", () => {
 
   it("reads as each state means, with the webhook's URL; the secret only in a terminal's own print", () => {
     const applied = appliedFrom(answer);
-    const text = renderApplied({ repo: "acme/api", automations: applied, skipped: [], origin: "https://app.caveman.so/" });
-    expect(text).toContain("intake  active: it fires from now on (revision rev_1)\n  webhook  POST https://app.caveman.so/api/v1/code/hooks/hk_1\n  secret   given once with this answer, apart from this text");
+    const text = renderApplied({ repo: "acme/api", automations: applied, skipped: [], origin: "https://tryferryman.com/" });
+    expect(text).toContain("intake  active: it fires from now on (revision rev_1)\n  webhook  POST https://tryferryman.com/api/v1/code/hooks/hk_1\n  secret   given once with this answer, apart from this text");
     expect(text).toContain("old  removed: this apply no longer carries its file, so Cloud stopped it");
     expect(text).toContain("theirs  waiting for its owner's approval, because you are not its owner (revision rev_3)");
     expect(text).toContain("wider  waiting for the owner's approval, because it widens what it may do (revision rev_4)");
     expect(text).not.toContain("whsec_once");
-    const printed = renderApplied({ repo: "acme/api", automations: applied, skipped: [], origin: "https://app.caveman.so", secrets: true });
+    const printed = renderApplied({ repo: "acme/api", automations: applied, skipped: [], origin: "https://tryferryman.com", secrets: true });
     expect(printed).toContain("  secret   whsec_once\n  Sign each body with it: X-Ferryman-Signature: sha256=<hex HMAC-SHA256 of the body>.");
     expect(renderHookSecrets(applied)).toBe(
       "Webhook secrets:\n  intake  whsec_once\n  Sign each body with it: X-Ferryman-Signature: sha256=<hex HMAC-SHA256 of the body>. Ferryman shows it this once; keep it where the sender reads it.",

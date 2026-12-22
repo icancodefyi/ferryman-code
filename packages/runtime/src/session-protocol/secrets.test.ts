@@ -210,7 +210,7 @@ test("only this computer's clients and the runtime's own Cloud user may use secr
 test("the runtime's owner is the Cloud user its runtime.json names", () => {
   const dir = tempRoot("sp-identity-");
   fs.writeFileSync(path.join(dir, "runtime.key"), generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }));
-  const record = { cloud_url: "https://app.caveman.so", runtime_id: randomUUID(), organization_id: randomUUID(), computer_id: randomUUID() };
+  const record = { cloud_url: "https://tryferryman.com", runtime_id: randomUUID(), organization_id: randomUUID(), computer_id: randomUUID() };
   fs.writeFileSync(path.join(dir, "runtime.json"), JSON.stringify(record));
   expect(loadIdentity(dir).userId).toBeUndefined();
   fs.writeFileSync(path.join(dir, "runtime.json"), JSON.stringify({ ...record, user_id: "user-1" }));
@@ -225,7 +225,7 @@ test("secret.list names the values Cloud holds for a repository added to Cloud o
   const link = linkDirOf(cfg.stateDir);
   fs.mkdirSync(link, { recursive: true });
   fs.writeFileSync(path.join(link, "runtime.key"), generateKeyPairSync("ed25519").privateKey.export({ format: "pem", type: "pkcs8" }));
-  fs.writeFileSync(path.join(link, "runtime.json"), JSON.stringify({ cloud_url: "https://app.caveman.so", runtime_id: randomUUID(), organization_id: randomUUID(), computer_id: randomUUID(), user_id: "user-1" }));
+  fs.writeFileSync(path.join(link, "runtime.json"), JSON.stringify({ cloud_url: "https://tryferryman.com", runtime_id: randomUUID(), organization_id: randomUUID(), computer_id: randomUUID(), user_id: "user-1" }));
   const owner = ownerOf(loadIdentity(link));
   // secret.list reads the choices beside the state dir, so the handlers get the config too.
   const layer = Layer.mergeAll(ProjectSecretsLive.layer.pipe(Layer.provide(ServerSecretStore.layer)), GitVcsDriver.layer.pipe(Layer.provide(VcsProcess.layer))).pipe(

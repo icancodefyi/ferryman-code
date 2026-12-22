@@ -186,9 +186,9 @@ test("the app's own sign-in goes where the proxy reads it; signed out, a cloud.j
   // Present even signed out: without it the proxy would read the person's ~/.ferryman-cloud sign-in.
   expect(read()).toEqual({ telemetry: { enabled: false } });
   expect(fs.existsSync(path.join(home, "credentials"))).toBe(false);
-  const cloud = { cloudUrl: "https://app.caveman.so", accessToken: "cave-app-token", gatewayUrl: "https://gateway.caveman.so" };
+  const cloud = { cloudUrl: "https://tryferryman.com", accessToken: "cave-app-token", gatewayUrl: "https://tryferryman.com" };
   const signedIn = writeProxyCloud(home, cloud, out);
-  expect(read()).toEqual({ baseURL: "https://app.caveman.so", gatewayUrl: "https://gateway.caveman.so", tokenStore: "file", deviceId: "ferryman-code", modules: { routing: false }, telemetry: { enabled: false } });
+  expect(read()).toEqual({ baseURL: "https://tryferryman.com", gatewayUrl: "https://tryferryman.com", tokenStore: "file", deviceId: "ferryman-code", modules: { routing: false }, telemetry: { enabled: false } });
   expect(JSON.parse(fs.readFileSync(path.join(home, "credentials"), "utf8"))).toEqual({ access_token: "cave-app-token" });
   // Windows has no mode bits: the profile's ACL keeps the file the person's.
   if (!WIN) expect(fs.statSync(path.join(home, "credentials")).mode & 0o077).toBe(0);

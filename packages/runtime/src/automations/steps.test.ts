@@ -47,7 +47,7 @@ function scratchRepo(): string {
   const repo = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "steps-repo-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
-  sh("config", "user.email", "t@caveman.so");
+  sh("config", "user.email", "ferryman@impiclabs.com");
   sh("config", "user.name", "T");
   sh("config", "commit.gpgsign", "false");
   fs.writeFileSync(path.join(repo, "a.txt"), "a\n");

@@ -376,7 +376,7 @@ describe("the files service", () => {
       const r = repo();
       const agents = Array.from({ length: 2000 }, (_, i) => `M 100644 inline .ferryman/agents/a${i}.md\ndata <<END\n---\ndescription: Agent ${i}\n---\nDo ${i}.\nEND\n`);
       execFileSync("git", ["-C", r.root, "fast-import", "--quiet"], {
-        input: `commit refs/heads/main\ncommitter Test <test@caveman.so> 1767225600 +0000\ndata <<END\nMany agents\nEND\nfrom refs/heads/main^0\n${agents.join("")}\n`,
+        input: `commit refs/heads/main\ncommitter Test <ferryman@impiclabs.com> 1767225600 +0000\ndata <<END\nMany agents\nEND\nfrom refs/heads/main^0\n${agents.join("")}\n`,
       });
       const uncaught: unknown[] = [];
       const record = (error: unknown) => void uncaught.push(error);

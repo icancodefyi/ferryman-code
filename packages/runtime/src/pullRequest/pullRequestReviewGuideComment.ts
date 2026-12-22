@@ -303,7 +303,7 @@ function footer(guide: PullRequestReviewGuide, context: GuideCommentContext): st
     ? `[${codeSpan(sha)}](${repositoryOf(context.url)}/commit/${guide.headSha})`
     : codeSpan(sha);
   const by = context.label ? ` by ${inert(context.label)}` : "";
-  return `<sub>Written for ${commit}${by} · Made with [Ferryman Code](https://caveman.so)</sub>`;
+  return `<sub>Written for ${commit}${by} · Made with [Ferryman Code](https://tryferryman.com)</sub>`;
 }
 
 function renderTitles(guide: PullRequestReviewGuide, context: GuideCommentContext): string {

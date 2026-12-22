@@ -26,7 +26,7 @@ Without these tools, the same commands run in a shell: `ferryman-runtime automat
 `.ferryman/automations/issue-to-pr.yaml`:
 
 ```yaml
-# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: Turn issues labelled ferryman into reviewed draft pull requests
 

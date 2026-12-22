@@ -128,7 +128,7 @@ describe("automations on the Session Protocol", () => {
       c(2, "stranger", "@ferryman delete everything", "2026-10-16T10:06:00Z"),
       c(3, "dev", "old @ferryman ask", "2026-10-16T09:00:00Z"),
       c(4, "Dev", "please, @Ferryman: add a test", "2026-10-16T10:01:00Z"),
-      c(5, "dev", "mail me at a@caveman.so", "2026-10-16T10:07:00Z"),
+      c(5, "dev", "mail me at ferryman@impiclabs.com", "2026-10-16T10:07:00Z"),
       c(6, "dev", "no mention", "2026-10-16T10:08:00Z"),
     ];
     expect(mentionsToRun(comments, "dev", since).map((m) => m.id)).toEqual([4, 1]);

@@ -309,7 +309,7 @@ describe("browser API CORS", () => {
         new Request("https://backend.example/api/environment", {
           method: "OPTIONS",
           headers: {
-            origin: "https://app.caveman.so",
+            origin: "https://tryferryman.com",
             "access-control-request-method": "GET",
             "access-control-request-headers": [ORCHESTRATION_PROTOCOL_HEADER, "authorization"].join(
               ", ",

@@ -673,7 +673,7 @@ test("cloud.signin: Cloud's failures keep their reason; an approve page on anoth
 test("cloud.signin: a credits key is its Cloud's; signing in to another drops it there and asks the first nothing", { timeout: 90_000 }, async () => {
   const first = await fakeCloud({ gateway: "https://gateway.first.example" });
   // A company Cloud whose grant names Ferryman's gateway (left at a default): not taken, so it gets no credits.
-  const second = await fakeCloud({ gateway: "https://gateway.caveman.so" });
+  const second = await fakeCloud({ gateway: "https://tryferryman.com" });
   const config = await makeConfig();
   const runtime = await startRuntime(config, "fake-claude", undefined, { provide: TestProviderHost.layer().pipe(Layer.provide(NodeServices.layer)) });
   cleanups.push(runtime.close);
@@ -715,7 +715,7 @@ test("FERRYMAN_CLOUD_URL pins the Cloud: Settings shows it and cannot change it,
 
   expect(await client.call("settings.get", {})).toMatchObject({ cloud_url: pinned.url, cloud_url_managed: true });
   await expect(client.call("settings.set", { request_id: "other", settings: { cloud_url: other.url } })).rejects.toMatchObject({ error: { data: { reason: "forbidden" } } });
-  await expect(client.call("settings.set", { request_id: "hosted", settings: { cloud_url: "https://app.caveman.so" } })).rejects.toThrow(/FERRYMAN_CLOUD_URL/);
+  await expect(client.call("settings.set", { request_id: "hosted", settings: { cloud_url: "https://tryferryman.com" } })).rejects.toThrow(/FERRYMAN_CLOUD_URL/);
   // The pinned Cloud itself, however written, and any other setting, save as usual; the pin is never saved.
   await client.call("settings.set", { request_id: "same", settings: { cloud_url: `${pinned.url}/`, remote_control: true } });
   await expect(client.call("cloud.enroll", { request_id: "enroll", cloud_url: other.url, token: "cave_access_other_0123456789" })).rejects.toMatchObject({ error: { data: { reason: "forbidden" } } });

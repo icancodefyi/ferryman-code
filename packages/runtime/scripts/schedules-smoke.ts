@@ -98,7 +98,7 @@ fs.writeFileSync(path.join(repo, "README.md"), "shop\n");
 // A Me file with a repeat the form edits: every other Monday at 10:00 from a start, for six runs.
 fs.writeFileSync(
   path.join(repo, ".ferryman", "local", "automations", "release-notes.yaml"),
-  `# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+  `# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: Every other Monday, draft release notes from what merged
 

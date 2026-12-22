@@ -114,7 +114,7 @@ test("a Codex too old for this release reads Ready with the update it needs; a s
 
 test("a Claude Agent login carries a tag the person can change, like every other account", async () => {
   const { probePending: _pending, ...probed } = pending;
-  const current: ServerProvider = { ...probed, installed: true, status: "ready", auth: { status: "authenticated", email: "julius@caveman.so" } };
+  const current: ServerProvider = { ...probed, installed: true, status: "ready", auth: { status: "authenticated", email: "ferryman@impiclabs.com" } };
   const registry = Layer.succeed(ProviderRegistry.ProviderRegistry, {
     getProviders: Effect.sync(() => [current]),
     refreshInstance: () => Effect.sync(() => [current]),
@@ -123,7 +123,7 @@ test("a Claude Agent login carries a tag the person can change, like every other
   const client = connect(runtime.url, runtime.token);
   const account = async () => (await client.call("engine.list", {})).engines.find((e) => e.id === "claude-agent")!.auth.accounts[0];
   try {
-    expect(await account()).toMatchObject({ label: "julius@caveman.so", tag: "JU" });
+    expect(await account()).toMatchObject({ label: "ferryman@impiclabs.com", tag: "JU" });
     const id = (await account())!.id;
     await client.call("engine.account.tag", { request_id: "t1", engine: "claude-agent", account_id: id, tag: "ME" });
     expect((await account())!.tag).toBe("ME");

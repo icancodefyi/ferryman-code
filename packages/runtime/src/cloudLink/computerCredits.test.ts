@@ -239,7 +239,7 @@ describe("a Cloud computer's Ferryman credits key", () => {
 
   it("goes quiet for long where its Cloud names no gateway this computer may use: each ask there mints a key for nothing", async () => {
     const w = world("https://cloud.customer.example");
-    w.answers(async () => ({ id: "k", key: "cave_live_computer_x", expires_at: new Date(Date.parse("2026-11-07T11:00:00Z")).toISOString(), gateway_url: "https://gateway.caveman.so" }));
+    w.answers(async () => ({ id: "k", key: "cave_live_computer_x", expires_at: new Date(Date.parse("2026-11-07T11:00:00Z")).toISOString(), gateway_url: "https://tryferryman.com" }));
     w.credits.connect(w.cloud);
     expect(await w.credits.get()).toBeUndefined();
     expect(w.credits.available()).toBe(false);

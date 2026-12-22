@@ -26,7 +26,7 @@ export function testRepo(files: Readonly<Record<string, string>> = {}, options: 
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ferryman-automations-")));
   const git = (...args: string[]) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   git("init", "-q", "-b", "main");
-  git("config", "user.email", "test@caveman.so");
+  git("config", "user.email", "ferryman@impiclabs.com");
   git("config", "user.name", "Test");
   git("config", "commit.gpgsign", "false");
   const write = (rel: string, text: string) => {

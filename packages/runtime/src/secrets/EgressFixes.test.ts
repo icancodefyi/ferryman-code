@@ -126,13 +126,13 @@ describe("egress token and M4: the scrub layer", () => {
     NodeFS.writeFileSync(NodePath.join(home, "credentials"), JSON.stringify({ access_token: earlier, gateway_api_key: earlierRouting }));
     try {
       setAppProxyHome(home);
-      const written = writeProxyCloud(home, { cloudUrl: "https://caveman.so", accessToken: first });
+      const written = writeProxyCloud(home, { cloudUrl: "https://tryferryman.com", accessToken: first });
       const out = await Effect.runPromise(
         Effect.gen(function* () {
           const secrets = yield* ProjectSecrets;
           const before = (yield* secrets.scrubber).scrub(`cat credentials: ${earlier} ${first} ${earlierRouting}`);
           // The sign-in refreshes while engines run: the new token is scrubbed from then on.
-          writeProxyCloud(home, { cloudUrl: "https://caveman.so", accessToken: refreshed, routingKey: routing }, written);
+          writeProxyCloud(home, { cloudUrl: "https://tryferryman.com", accessToken: refreshed, routingKey: routing }, written);
           return { before, after: (yield* secrets.scrubber).scrub(JSON.stringify({ output: NodeFS.readFileSync(NodePath.join(home, "credentials"), "utf8") })) };
         }).pipe(Effect.scoped, Effect.provide(layerEgressScrub.pipe(Layer.provide(Layer.succeed(ProjectSecrets, fakeSecrets({})))))),
       );

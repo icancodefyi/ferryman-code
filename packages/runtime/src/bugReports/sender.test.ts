@@ -98,10 +98,10 @@ function setup(opts: { session?: AccountSession | null; clock?: { t: number } } 
 
 describe("secureCloudUrl", () => {
   it("allows HTTPS and this computer only", () => {
-    expect(secureCloudUrl("https://app.caveman.so")).toBe(true);
+    expect(secureCloudUrl("https://tryferryman.com")).toBe(true);
     expect(secureCloudUrl("http://127.0.0.1:8080")).toBe(true);
     expect(secureCloudUrl("http://localhost:3000")).toBe(true);
-    expect(secureCloudUrl("http://app.caveman.so")).toBe(false);
+    expect(secureCloudUrl("http://tryferryman.com")).toBe(false);
     expect(secureCloudUrl("http://10.0.0.5")).toBe(false);
     expect(secureCloudUrl("not a url")).toBe(false);
   });
