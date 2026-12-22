@@ -1,6 +1,6 @@
-# Makes a staged desktop release current on https://download.caveman.so/code/mac
+# Makes a staged desktop release current on https://tryferryman.com/code/mac
 # and /code/win: installed apps update to it and the Download buttons on
-# caveman.so serve it. A release staged without a Windows build (desktop-release.yml
+# tryferryman.com serve it. A release staged without a Windows build (desktop-release.yml
 # skips it while Windows signing is not set up) leaves code/win as it was.
 # Runs when a person publishes the draft desktop-release.yml made (which also
 # creates its desktop-v tag), or by hand with the version of an earlier staged
@@ -64,11 +64,11 @@ jobs:
           # Last: installed apps act on these.
           s3 cp "$bucket/$VERSION/latest-mac.yml" "$bucket/latest-mac.yml" \
             --metadata-directive REPLACE --content-type text/yaml --cache-control "no-cache"
-          echo "Ferryman Code $VERSION is current: https://download.caveman.so/code/mac/latest-mac.yml" >> "$GITHUB_STEP_SUMMARY"
+          echo "Ferryman Code $VERSION is current: https://tryferryman.com/code/mac/latest-mac.yml" >> "$GITHUB_STEP_SUMMARY"
           if [ "$windows" = true ]; then
             s3 cp "$winbucket/$VERSION/latest.yml" "$winbucket/latest.yml" \
               --metadata-directive REPLACE --content-type text/yaml --cache-control "no-cache"
-            echo "and https://download.caveman.so/code/win/latest.yml" >> "$GITHUB_STEP_SUMMARY"
+            echo "and https://tryferryman.com/code/win/latest.yml" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "$VERSION has no Windows build: code/win stays as it was" >> "$GITHUB_STEP_SUMMARY"
           fi

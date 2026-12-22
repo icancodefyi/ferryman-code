@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities privately to `security@caveman.so` rather
+Please report security vulnerabilities privately to `ferryman@impiclabs.com` rather
 than opening a public GitHub issue. Include the affected surface (Desktop, CLI,
 Web, Mobile, or runtime), version, reproduction steps, and impact.
 

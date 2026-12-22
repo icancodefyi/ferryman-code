@@ -1,5 +1,5 @@
 # Signed, notarized macOS builds and signed Windows builds for the updater's
-# public feeds, https://download.caveman.so/code/mac and /code/win (the R2
+# public feeds, https://tryferryman.com/code/mac and /code/win (the R2
 # bucket ferryman-downloads; apps/desktop/src/updates.ts reads them). By hand
 # only. It stages the builds in the bucket and stops at a DRAFT release here:
 # a person publishes the draft, and desktop-publish.yml then makes it the
@@ -222,7 +222,7 @@ jobs:
       # Each arch wrote its own latest-mac.yml; the updater needs one listing both.
       - name: Merge update manifests
         run: node apps/desktop/scripts/merge-update-manifests.mjs artifacts/desktop-arm64/latest-mac.yml artifacts/desktop-x64/latest-mac.yml > latest-mac.yml
-      - name: Stage on download.caveman.so and draft the release
+      - name: Stage on tryferryman.com and draft the release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}

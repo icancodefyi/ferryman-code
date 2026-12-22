@@ -23,7 +23,7 @@ Public Apache-2.0 repository for Ferryman Code: Desktop (Electron), CLI
 | `packages/source-control-*/` | GitHub, GitLab, Bitbucket, Azure DevOps, and Forgejo integrations |
 | `packages/ui/` | Component kit and style guide (`STYLE.md`, [README](packages/ui/README.md)) |
 | `catalog/` | Curated plugin marketplace ([README](catalog/README.md)) |
-| `docs/` | Public user documentation aggregated into `docs.caveman.so/code` |
+| `docs/` | Public user documentation aggregated into `tryferryman.com/code/code` |
 | `scripts/` | Verification (`verify-clean-room.mjs`), preview, and release scripts |
 
 ## Checks

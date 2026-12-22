@@ -38,7 +38,7 @@ Done when: a new agent continues a chat without re-reading the repo, and the ben
   4. The cloud code: cloudLink/ (232 files). Its `tools.ts` (MCP tools such as thread_read, 38 importers) and `identity.ts` (37 importers) are used by the core and must move into Ferryman's own code first; the rest (sync, accounts, plans, devices, credits, mail) goes.
   5. Plan, billing, offers and gifts screens and the installer links on Caveman's server; the plugin catalog entries that are Caveman's own.
   6. Stored names: the `caveman_*` SQL tables and the `caveman:` id prefix, migrated deliberately with a data backup.
-  Protected until their code is gone: `@caveman-ai/*` and `caveman.so`. The original authors' credits stay for good. The wallpapers stay.
+  Protected until their code is gone: `@caveman-ai/*` and `tryferryman.com`. The original authors' credits stay for good. The wallpapers stay.
 - [ ] 12. Privacy: confirm telemetry and cloud calls are off.
 
 Done when: a fresh install on a clean machine works with no manual steps.

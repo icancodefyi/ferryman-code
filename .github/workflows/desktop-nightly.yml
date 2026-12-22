@@ -1,5 +1,5 @@
 # Nightly desktop builds from main for the Nightly update channel,
-# https://download.caveman.so/code/nightly/mac and /code/nightly/win
+# https://tryferryman.com/code/nightly/mac and /code/nightly/win
 # (apps/desktop/src/updates/updateChannels.ts). Every day and by hand.
 #
 # It publishes only when the repository variable NIGHTLY_ENABLED is `true`:
@@ -300,10 +300,10 @@ jobs:
           fi
           # Last: installed apps on Nightly act on these.
           s3 cp latest-mac.yml "$bucket/latest-mac.yml" --content-type text/yaml --cache-control "no-cache"
-          echo "Published: https://download.caveman.so/code/nightly/mac/latest-mac.yml" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published: https://tryferryman.com/code/nightly/mac/latest-mac.yml" >> "$GITHUB_STEP_SUMMARY"
           if [ -d artifacts/nightly-win-x64 ]; then
             s3 cp artifacts/nightly-win-x64/latest.yml "$winbucket/latest.yml" --content-type text/yaml --cache-control "no-cache"
-            echo "and https://download.caveman.so/code/nightly/win/latest.yml" >> "$GITHUB_STEP_SUMMARY"
+            echo "and https://tryferryman.com/code/nightly/win/latest.yml" >> "$GITHUB_STEP_SUMMARY"
           fi
 
   # ADEMark's cold start, memory at rest and idle CPU (A1, A5, A6) on the nightly arm64 build, beside the build so it

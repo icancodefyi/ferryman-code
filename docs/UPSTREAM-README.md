@@ -4,7 +4,7 @@ Give Claude and Codex the same repo and let them try different fixes in separate
 
 Caveman Code is a Mac app with a terminal client. Use your existing subscriptions or API keys for local work; Caveman Code doesn't charge for that. Cloud computers are optional.
 
-[Download for Mac](https://caveman.so/download) · [Build from source](#build-from-source)
+[Download for Mac](https://tryferryman.com/download) · [Build from source](#build-from-source)
 
 ## Get started on a Mac
 
