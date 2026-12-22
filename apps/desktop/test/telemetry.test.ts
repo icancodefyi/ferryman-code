@@ -185,7 +185,7 @@ const onCloud = (cloud: string | undefined, fetchImpl: typeof fetch, env: Record
 
 describe("desktop telemetry follows the Cloud the app uses", () => {
   it("sends to Ferryman's receiver on the hosted Cloud, as before", async () => {
-    for (const cloud of [undefined, "https://app.caveman.so"]) {
+    for (const cloud of [undefined, "https://tryferryman.com"]) {
       const { fetchImpl, requests } = companyCloud(undefined);
       const t = onCloud(cloud, fetchImpl);
       const telemetry = t.make();
@@ -197,7 +197,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
     }
   });
 
-  it("sends to a company Cloud's own receiver, on the API host its runtime config names, and never to caveman.so", async () => {
+  it("sends to a company Cloud's own receiver, on the API host its runtime config names, and never to tryferryman.com", async () => {
     const cloud = companyCloud("https://api.customer.example");
     const t = onCloud("https://app.customer.example", cloud.fetchImpl);
     const telemetry = t.make();
@@ -215,7 +215,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
       { url: "https://app.customer.example/runtime-config.js", method: "GET" },
       { url: "https://api.customer.example/telemetry/cli", method: "POST", body: "[]" },
     ]);
-    expect(JSON.stringify([t.sent, cloud.requests])).not.toContain("caveman.so");
+    expect(JSON.stringify([t.sent, cloud.requests])).not.toContain("tryferryman.com");
     // The Cloud read is kept, for a send while the runtime cannot say.
     expect(JSON.parse(readFileSync(t.file, "utf8")).cloud).toBe("https://app.customer.example");
     const later = t.make(async () => Promise.reject(new Error("runtime down")));
@@ -229,7 +229,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
       ["https://app.customer.example", 404],
       ["https://api.customer.example", 405],
       [undefined, 202],
-      ["https://api.caveman.so", 202],
+      ["https://tryferryman.com", 202],
     ] as const) {
       const cloud = companyCloud(api, status);
       const t = onCloud("https://app.customer.example", cloud.fetchImpl);
@@ -240,7 +240,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
       expect(t.sent).toEqual([]);
       // Only the lookup went out, and nothing in it is an event.
       expect(cloud.requests.every((r) => r.url !== TELEMETRY_URL && (r.body === undefined || r.body === "[]"))).toBe(true);
-      expect(cloud.requests.some((r) => r.url.startsWith("https://api.caveman.so"))).toBe(false);
+      expect(cloud.requests.some((r) => r.url.startsWith("https://tryferryman.com"))).toBe(false);
     }
     // An unreachable Cloud, and a Cloud URL that is not one, take nothing either.
     const down = onCloud("https://app.customer.example", (async () => Promise.reject(new TypeError("fetch failed"))) as unknown as typeof fetch);
@@ -265,7 +265,7 @@ describe("desktop telemetry follows the Cloud the app uses", () => {
     await telemetry.idle();
     expect(t.sent.map((p) => p.url)).toEqual([TELEMETRY_URL, "https://api.customer.example/telemetry/cli"]);
 
-    const pinned = onCloud("https://app.caveman.so", cloud.fetchImpl, { FERRYMAN_CLOUD_URL: "https://app.customer.example" });
+    const pinned = onCloud("https://tryferryman.com", cloud.fetchImpl, { FERRYMAN_CLOUD_URL: "https://app.customer.example" });
     const managed = pinned.make();
     managed.step("welcome_shown");
     await managed.idle();

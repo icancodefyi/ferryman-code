@@ -56,14 +56,14 @@ describe("context menu", () => {
 
   it("copies web and email links, never another scheme", () => {
     const a = actions();
-    const link = contextMenuTemplate({ ...base, linkURL: "https://caveman.so/x" }, a);
+    const link = contextMenuTemplate({ ...base, linkURL: "https://tryferryman.com/x" }, a);
     expect(labels(link)).toEqual(["Copy Link"]);
     link[0]!.click!();
-    expect(a.copyText).toHaveBeenCalledWith("https://caveman.so/x");
-    const mail = contextMenuTemplate({ ...base, linkURL: "mailto:hi@caveman.so" }, a);
+    expect(a.copyText).toHaveBeenCalledWith("https://tryferryman.com/x");
+    const mail = contextMenuTemplate({ ...base, linkURL: "mailto:ferryman@impiclabs.com" }, a);
     expect(labels(mail)).toEqual(["Copy Email Address"]);
     mail[0]!.click!();
-    expect(a.copyText).toHaveBeenLastCalledWith("hi@caveman.so");
+    expect(a.copyText).toHaveBeenLastCalledWith("ferryman@impiclabs.com");
     expect(contextMenuTemplate({ ...base, linkURL: "javascript:alert(1)" }, a)).toEqual([]);
     expect(contextMenuTemplate({ ...base, linkURL: "file:///etc/passwd" }, a)).toEqual([]);
     expect(isOpenableLink("ferryman-code://app/")).toBe(false);

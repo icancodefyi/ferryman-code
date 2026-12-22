@@ -31,9 +31,9 @@ import { dirname } from "node:path";
 import { telemetryOffByEnv } from "../../../packages/bug-report/src/crash.ts";
 import { writeFileStaged } from "./stagedWrite.ts";
 
-export const TELEMETRY_URL = "https://api.caveman.so/telemetry/cli";
+export const TELEMETRY_URL = "https://tryferryman.com/telemetry/cli";
 /** Ferryman's hosted Cloud (the runtime's HOSTED_CLOUD): the only Cloud whose events go to TELEMETRY_URL. */
-export const HOSTED_CLOUD = "https://app.caveman.so";
+export const HOSTED_CLOUD = "https://tryferryman.com";
 /**
  * The onboarding funnel, in order. Each step is sent once per install. The web client names the same steps
  * (apps/web/src/state/desktop.ts): signed in, Your setup shown, the first project ready, the tour done, then the
@@ -151,10 +151,10 @@ export const cloudOrigin = (raw: string): string | undefined => {
   }
 };
 
-/** caveman.so or a host under it. */
+/** tryferryman.com or a host under it. */
 const onFerrymanHost = (origin: string): boolean => {
   const host = new URL(origin).hostname.toLowerCase();
-  return host === "caveman.so" || host.endsWith(".caveman.so");
+  return host === "tryferryman.com" || host.endsWith(".tryferryman.com");
 };
 
 /** The apiURL in a Cloud's /runtime-config.js (`globalThis.__CAVE_RUNTIME_CONFIG__=Object.freeze({...});`), as an origin. */

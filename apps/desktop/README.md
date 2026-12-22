@@ -175,7 +175,7 @@ Updates (`src/updates/`, electron-updater, ported from upstream `updates/`) have
 two channels, picked in Settings > General and kept in the app's
 `update-channel.json`:
 
-- **Stable** reads `https://download.caveman.so/code/mac`, or `/code/win` on
+- **Stable** reads `https://tryferryman.com/code/mac`, or `/code/win` on
   Windows (that bucket on its custom domain), as written into
   `<resources>/app-update.yml`.
 - **Nightly** reads the same path with `nightly/` before the platform,

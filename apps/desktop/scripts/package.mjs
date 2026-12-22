@@ -17,7 +17,7 @@
 // --release refuses to build without them and checks Windows accepts every signature.
 //
 // Secrets never live in this repo. FERRYMAN_APP_VERSION sets the version (the release tag's). Nothing is
-// published from here: the feed in app-update.yml (https://download.caveman.so/code/mac, /code/win) is filled
+// published from here: the feed in app-update.yml (https://tryferryman.com/code/mac, /code/win) is filled
 // by .github/workflows/desktop-release.yml and desktop-publish.yml.
 //   node scripts/package.mjs            the app + .dmg + .zip, or + the installer, in apps/desktop/release;
 //                                       ad-hoc signed on a Mac without an identity: no update feed, and it

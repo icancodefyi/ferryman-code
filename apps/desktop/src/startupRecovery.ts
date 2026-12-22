@@ -8,7 +8,7 @@
 //   build that knows them.
 // The page is plain HTML with JavaScript off; its buttons are links to ACTION_ORIGIN, which will-navigate cancels
 // and runs. Dropped from T3: the managed-policy offer and the GitHub releases page (our builds are on
-// download.caveman.so).
+// tryferryman.com).
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BrowserWindow, clipboard, nativeTheme, shell } from "electron";
@@ -33,7 +33,7 @@ export type RecoveryOffer =
   | { readonly kind: "downloading"; readonly version: string; readonly percent: number | null }
   /** The build that last started on this computer, to download again. */
   | { readonly kind: "reinstall"; readonly version: string }
-  /** The newest build on the channel, from download.caveman.so. */
+  /** The newest build on the channel, from tryferryman.com. */
   | { readonly kind: "download" };
 
 /** The problem report this window opens in the app's window (src/main.ts openReport, apps/web shell/ReportProblem.tsx). */
@@ -86,7 +86,7 @@ export const recoveryOffer = (
   return { kind: "download" };
 };
 
-/** A build's installer on download.caveman.so: the newest on the channel, or one version's. */
+/** A build's installer on tryferryman.com: the newest on the channel, or one version's. */
 export const downloadUrl = (
   channel: UpdateChannel,
   platform: NodeJS.Platform,
@@ -94,7 +94,7 @@ export const downloadUrl = (
   version?: string,
 ): string => {
   const at = version === undefined ? "" : `${version}-`;
-  const root = `https://download.caveman.so/code/${channel === "nightly" ? "nightly/" : ""}`;
+  const root = `https://tryferryman.com/code/${channel === "nightly" ? "nightly/" : ""}`;
   return platform === "win32"
     ? `${root}win/Ferryman-Code-Setup-${at}x64.exe`
     : `${root}mac/Ferryman-Code-${at}${arch === "x64" ? "x64" : "arm64"}.dmg`;

@@ -10,5 +10,5 @@ test("a ferryman-code:// link becomes the client's hash route", () => {
 });
 
 test("anything else is not a link to the app", () => {
-  for (const raw of ["https://caveman.so/w/1", "javascript:alert(1)", "ferryman://w/1", "not a url", ""]) expect(routeFromDeepLink(raw)).toBeNull();
+  for (const raw of ["https://tryferryman.com/w/1", "javascript:alert(1)", "ferryman://w/1", "not a url", ""]) expect(routeFromDeepLink(raw)).toBeNull();
 });

@@ -1,4 +1,4 @@
-// Auto-update from the public feeds (src/updates/updateChannels.ts): Stable at https://download.caveman.so/code/mac
+// Auto-update from the public feeds (src/updates/updateChannels.ts): Stable at https://tryferryman.com/code/mac
 // or /code/win (scripts/package.mjs writes it into <resources>/app-update.yml; .github/workflows/desktop-release.yml
 // stages a build there and desktop-publish.yml makes it the one installed apps fetch), Nightly at /code/nightly/mac
 // or /code/nightly/win (.github/workflows/desktop-nightly.yml). The feeds are public files, so a check carries no

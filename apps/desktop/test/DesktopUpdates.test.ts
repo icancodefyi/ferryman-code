@@ -44,8 +44,8 @@ const { redact, Updates, updateDisabledReason, CHANNEL_FILE, INSTALL_RECORD_FILE
   await import("../src/updates/DesktopUpdates.ts");
 const { app, squirrel, updater, feeds } = fake;
 
-const MAC = "https://download.caveman.so/code/mac";
-const WIN = "https://download.caveman.so/code/win";
+const MAC = "https://tryferryman.com/code/mac";
+const WIN = "https://tryferryman.com/code/win";
 
 describe("update errors", () => {
   it("keep the first line and drop anything token-shaped", () => {
@@ -155,7 +155,7 @@ describe("updates", () => {
     onPlatform("darwin");
     withFeed(MAC);
     feeds[MAC] = { version: "0.2.0" };
-    feeds[`https://download.caveman.so/code/nightly/mac`] = {
+    feeds[`https://tryferryman.com/code/nightly/mac`] = {
       version: "0.2.1-nightly.20261109.7",
       releaseNotes: "- fix(desktop): channels",
     };
@@ -168,7 +168,7 @@ describe("updates", () => {
     });
     expect(updater.setFeedURL).toHaveBeenLastCalledWith({
       provider: "generic",
-      url: "https://download.caveman.so/code/nightly/mac",
+      url: "https://tryferryman.com/code/nightly/mac",
     });
     expect(first.updates.current.notes).toEqual([
       {
@@ -189,7 +189,7 @@ describe("updates", () => {
     expect(second.updates.current.channel).toBe("nightly");
     expect(updater.setFeedURL).toHaveBeenLastCalledWith({
       provider: "generic",
-      url: "https://download.caveman.so/code/nightly/mac",
+      url: "https://tryferryman.com/code/nightly/mac",
     });
   });
 
@@ -221,7 +221,7 @@ describe("updates", () => {
   it("switched to Stable mid-download, cancels the nightly and installs nothing from it", async () => {
     onPlatform("darwin");
     withFeed(MAC);
-    const nightly = "https://download.caveman.so/code/nightly/mac";
+    const nightly = "https://tryferryman.com/code/nightly/mac";
     feeds[nightly] = { version: "0.2.1-nightly.20261109.7" };
     feeds[MAC] = { version: "0.1.0" };
     let token: { cancelled: boolean } | undefined;
@@ -246,7 +246,7 @@ describe("updates", () => {
   it("on Windows keeps an installer the channel picked would not offer from installing at quit", async () => {
     onPlatform("win32");
     withFeed(WIN);
-    const nightly = "https://download.caveman.so/code/nightly/win";
+    const nightly = "https://tryferryman.com/code/nightly/win";
     feeds[nightly] = { version: "0.2.1-nightly.20261109.7" };
     const { updates } = fresh();
     updates.start(false);
@@ -267,7 +267,7 @@ describe("updates", () => {
   it("on macOS says a nightly Squirrel.Mac already took installs at quit, after a switch to Stable", async () => {
     onPlatform("darwin");
     withFeed(MAC);
-    feeds["https://download.caveman.so/code/nightly/mac"] = { version: "0.2.1-nightly.20261109.7" };
+    feeds["https://tryferryman.com/code/nightly/mac"] = { version: "0.2.1-nightly.20261109.7" };
     const { updates } = fresh();
     updates.start(false);
     await updates.setChannel("nightly");
@@ -294,7 +294,7 @@ describe("updates", () => {
   it("checks the new channel again when it changed during a check", async () => {
     onPlatform("darwin");
     withFeed(MAC);
-    feeds["https://download.caveman.so/code/nightly/mac"] = { version: "0.2.0-nightly.20261109.1" };
+    feeds["https://tryferryman.com/code/nightly/mac"] = { version: "0.2.0-nightly.20261109.1" };
     const { updates } = fresh();
     updates.start(false);
     let release!: () => void;

@@ -24,7 +24,7 @@ describe("release notes from the feed", () => {
     ]);
     expect(
       noteItems(
-        "---\nversion: 0.4.3\ntitle: x\n---\n\nIntro line.\n\n## Card\n\n[Docs](https://caveman.so) here\n<!-- draft -->",
+        "---\nversion: 0.4.3\ntitle: x\n---\n\nIntro line.\n\n## Card\n\n[Docs](https://tryferryman.com) here\n<!-- draft -->",
       ),
     ).toEqual(["Intro line.", "Docs here"]);
     expect(noteItems(Array.from({ length: 20 }, (_, i) => `- item ${i}`).join("\n"))).toHaveLength(
