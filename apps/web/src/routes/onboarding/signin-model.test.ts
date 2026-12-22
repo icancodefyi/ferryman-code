@@ -5,8 +5,8 @@ import { registrationProblem, signedInAccount } from "./signin-model.ts";
 const account = { email: "ada@example.com", organization_name: "Analytical Engines" };
 const signin = {
   user_code: "ABCD-WXYZ",
-  verification_uri: "https://app.caveman.so/activate",
-  verification_uri_complete: "https://app.caveman.so/activate?user_code=ABCD-WXYZ",
+  verification_uri: "https://tryferryman.com/activate",
+  verification_uri_complete: "https://tryferryman.com/activate?user_code=ABCD-WXYZ",
   expires_at: "2026-11-21T10:10:00.000Z",
 };
 const status = (value: Partial<CloudStatus>) => ({ state: "off", ...value }) as CloudStatus;

@@ -16,7 +16,7 @@ import { afterEach, expect, test } from "vitest";
 import { RuntimeFixture, type RuntimeContextValue } from "../../state/runtime.tsx";
 import { ConnectorCloudBadge, type ConnectorCloud } from "./trust.tsx";
 
-const PAGE = "https://app.caveman.so/connect/linear?state=st_1";
+const PAGE = "https://tryferryman.com/connect/linear?state=st_1";
 // A sign-in this Mac made before it linked to Cloud, as mcp.list says it.
 const ON_THIS_MAC: ConnectorCloud = {
   status: "connected",

@@ -27,7 +27,7 @@ test("no Mac signed in: the download is the step, and none of the three is done"
     expect(macNext(here, true)?.action).toEqual({ kind: "download", label: "Download for Mac" });
     expect(macSteps(here).map((s) => s.done)).toEqual([false, false, false]);
   }
-  expect(DOWNLOAD_URL).toBe("https://caveman.so/download");
+  expect(DOWNLOAD_URL).toBe("https://tryferryman.com/download");
 });
 
 test("no Mac signed in, on a computer that is not a Mac: it says the app is Mac only today and the web works, and offers no download", () => {

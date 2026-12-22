@@ -36,9 +36,9 @@ const trial = (days: number): Credits => ({
   customer_linked: true,
 });
 const gifts: CodeGift[] = [
-  { code: "g1", url: "https://app.caveman.so/gift/g1", plan: "pro", plan_label: "Pro", months: 1, status: "redeemed", redeemed_by: "Sam Lee", redeemed_at: "2026-10-23T10:00:00Z" },
-  { code: "g2", url: "https://app.caveman.so/gift/g2", plan: "pro", plan_label: "Pro", months: 1, status: "sent", sent_to: "kim@hey.com", sent_at: "2026-10-24T10:00:00Z" },
-  { code: "g3", url: "https://app.caveman.so/gift/g3", plan: "pro", plan_label: "Pro", months: 1, status: "open" },
+  { code: "g1", url: "https://tryferryman.com/gift/g1", plan: "pro", plan_label: "Pro", months: 1, status: "redeemed", redeemed_by: "Sam Lee", redeemed_at: "2026-10-23T10:00:00Z" },
+  { code: "g2", url: "https://tryferryman.com/gift/g2", plan: "pro", plan_label: "Pro", months: 1, status: "sent", sent_to: "kim@hey.com", sent_at: "2026-10-24T10:00:00Z" },
+  { code: "g3", url: "https://tryferryman.com/gift/g3", plan: "pro", plan_label: "Pro", months: 1, status: "open" },
 ];
 
 const render = (credits: Credits, over: { offer?: CodeOffer | null; canManage?: boolean; gifts?: CodeGift[] | null; plan?: string; thanks?: boolean; organization?: string } = {}) =>

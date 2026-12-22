@@ -756,7 +756,7 @@ export function agentsUsed(e: AutomationExplanation): Array<{ name: string; from
 
 // ------------------------------------------------------------ files
 
-export const SCHEMA_LINE = "# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json";
+export const SCHEMA_LINE = "# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json";
 export const NAME = /^[a-z][a-z0-9-]{0,39}$/;
 export const agentPath = (name: string) => `.ferryman/agents/${name}.md`;
 export const automationPath = (scope: Scope, name: string) => `${scope === "me" ? ".ferryman/local/automations" : ".ferryman/automations"}/${name}.yaml`;

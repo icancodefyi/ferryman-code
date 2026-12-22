@@ -93,8 +93,8 @@ const CARDS: Record<string, NotchCard> = {
   answer: card("c3", "Add sign in with GitHub", status("answer", "Answer", { action: true }), {
     line: "Where should the sign-in callback live in production?",
     keys: [
-      { id: "ask\ta3\t0", label: "api.caveman.so", tone: "lit" },
-      { id: "ask\ta3\t1", label: "app.caveman.so", tone: "card" },
+      { id: "ask\ta3\t0", label: "tryferryman.com", tone: "lit" },
+      { id: "ask\ta3\t1", label: "tryferryman.com", tone: "card" },
     ],
   }),
   failed: card("c4", "Upgrade to Effect 4", status("failed", "Failed"), {

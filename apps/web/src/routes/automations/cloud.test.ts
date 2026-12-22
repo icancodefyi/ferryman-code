@@ -32,7 +32,7 @@ import {
 import { filterAutomations, filterTemplates, isLive, NO_FILTER, templateTabs, whereOf, type Automation, type RunSummary } from "./model.ts";
 
 const NOW = Date.parse("2026-10-21T12:00:00Z");
-const BASE = "https://app.caveman.so";
+const BASE = "https://tryferryman.com";
 
 const automation = (o: Partial<Automation> & { host?: string } = {}): Automation =>
   ({

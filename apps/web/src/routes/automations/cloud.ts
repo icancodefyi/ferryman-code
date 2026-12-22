@@ -386,7 +386,7 @@ export const CONSOLE = {
 /** A console page on the Cloud this runtime signs in to. */
 export const consoleUrl = (base: string, path: string): string => `${base.replace(/\/+$/, "")}${path}`;
 
-/** "app.caveman.so": where a console link goes, for its tooltip. */
+/** "tryferryman.com": where a console link goes, for its tooltip. */
 export function consoleHost(base: string): string {
   try {
     return new URL(base).host;

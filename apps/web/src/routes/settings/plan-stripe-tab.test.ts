@@ -51,7 +51,7 @@ const accountOn = (credits: Credits) =>
     credits,
     offer,
     credits_on: false,
-    cloud_url: "https://app.caveman.so",
+    cloud_url: "https://tryferryman.com",
   }) as unknown as AccountSummary;
 
 let page: Awaited<ReturnType<typeof mount>> | undefined;

@@ -133,7 +133,7 @@ export function chatPlaces(list: Runtimes | null, cloud: boolean | null): ChatPl
 // ------------------------------------------------------------------ the person's Mac, from this browser
 
 /** Where Ferryman for Mac is downloaded. */
-export const DOWNLOAD_URL = "https://caveman.so/download";
+export const DOWNLOAD_URL = "https://tryferryman.com/download";
 
 /** What a browser on a computer that cannot run the desktop app is told, plainly. */
 export const MAC_ONLY_LINE = "The desktop app is Mac only today. The web app works now.";
@@ -146,7 +146,7 @@ interface HostNavigator {
 }
 
 /**
- * Whether this browser is on a Mac, the one computer the desktop app (the DMG) runs on today (caveman.so/download:
+ * Whether this browser is on a Mac, the one computer the desktop app (the DMG) runs on today (tryferryman.com/download:
  * Windows is built, and not released yet). An iPhone and an iPad type with the Command key, so the shortcuts count them
  * as a Mac (lib/platform.ts osOf); neither runs a Mac app, and an iPad that calls itself MacIntel is told by its touch screen.
  */
@@ -164,7 +164,7 @@ export const canGetMacHere = (): boolean =>
 /** The free way: run Ferryman on the person's own computer, on their own subscriptions and keys (no plan, no Cloud). */
 export const FREE_WAY_TITLE = "Run it free on your computer";
 /**
- * Ferryman runs on the person's own subscriptions and keys with no plan (caveman.so/download says "Free on your own
+ * Ferryman runs on the person's own subscriptions and keys with no plan (tryferryman.com/download says "Free on your own
  * subscriptions and keys"; D1, 21 Nov). Where the download is for another OS the row says so and offers nothing to press.
  */
 export function freeWay(canMac: boolean = canGetMacHere()): {

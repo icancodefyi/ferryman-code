@@ -230,7 +230,7 @@ test("Try again sends the first call as it was, even when the engine signed in s
 
 test("a #start link's card shows what Start would run: the engine, its model, effort, speed and mode, the runs and the base branch", async () => {
   // Anyone can send this link: the most expensive model, at its fastest, four times over, from a branch of theirs.
-  const link = startLink("https://app.caveman.so/code/", {
+  const link = startLink("https://tryferryman.com/code/", {
     computer_id: "cmp_1",
     repo: "acme/billing",
     base_ref: "release/2.1",
@@ -290,7 +290,7 @@ test("a #start link's card shows what Start would run: the engine, its model, ef
 });
 
 test("a #start link's card for a pull request names neither runs nor a base branch: it starts one chat on the pull request's head", async () => {
-  const link = startLink("https://app.caveman.so/code/", {
+  const link = startLink("https://tryferryman.com/code/", {
     computer_id: "cmp_1",
     repo: "acme/billing",
     base_ref: "main",

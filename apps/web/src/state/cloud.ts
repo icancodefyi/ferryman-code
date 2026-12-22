@@ -15,7 +15,7 @@ import { CloudError } from "./sync/cloud-api.ts";
 import { placedWorkspaceId } from "./sync/message-id.ts";
 import type { CallState } from "./sync/wire.ts";
 
-export const HOSTED_CLOUD = "https://app.caveman.so";
+export const HOSTED_CLOUD = "https://tryferryman.com";
 
 /** Whether `cloudUrl` (Settings' cloud_url; absent: the default) is Ferryman's hosted Cloud. */
 export const isHostedCloud = (cloudUrl: string | undefined): boolean => {

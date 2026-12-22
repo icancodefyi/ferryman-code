@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BLANK_DRAFT, blankText, daysWord, draftText, endsWord, everyWord, githubWord, modelWord, nextAt, presetOf, presetSchedule, readForm, scheduleAs, scheduleKindOf, scheduleWord, setBudget, setDescription, setGitHub, setHost, setPrompt, setSchedule, setStepKey, setWebhook, whenWord, type Form, type NewDraft, type Schedule } from "./draft.ts";
 
-const DIGEST = `# yaml-language-server: $schema=https://caveman.so/schemas/automation-v1.json
+const DIGEST = `# yaml-language-server: $schema=https://tryferryman.com/schemas/automation-v1.json
 version: 1
 description: Weekday mornings, a short digest of what changed in this repo since the last working day
 

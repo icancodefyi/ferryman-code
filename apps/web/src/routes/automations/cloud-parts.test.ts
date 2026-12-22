@@ -36,10 +36,10 @@ describe("the Deploy panel", () => {
   });
 
   it("deployed: its revision and the way to its console page", () => {
-    const out = panel({ view: deployView({ id: "auto_1", name: "x", repo: "a/b", revision_id: "sha256:4be1c09d7a33", state: "active", applied_at: "2026-10-21T11:00:00Z", from_here: true }, NOW), consoleHref: "https://app.caveman.so/code-automations/auto_1" });
+    const out = panel({ view: deployView({ id: "auto_1", name: "x", repo: "a/b", revision_id: "sha256:4be1c09d7a33", state: "active", applied_at: "2026-10-21T11:00:00Z", from_here: true }, NOW), consoleHref: "https://tryferryman.com/code-automations/auto_1" });
     expect(out).toContain("On Cloud");
     expect(out).toContain("Revision 4be1c09, deployed from here 1h ago.");
-    expect(out).toContain('href="https://app.caveman.so/code-automations/auto_1"');
+    expect(out).toContain('href="https://tryferryman.com/code-automations/auto_1"');
     expect(out).toContain("Open in Platform");
   });
 
@@ -60,7 +60,7 @@ describe("the Deploy panel", () => {
       },
       NOW,
     );
-    const out = panel({ view, consoleHref: "https://app.caveman.so/code-automations/auto_1" });
+    const out = panel({ view, consoleHref: "https://tryferryman.com/code-automations/auto_1" });
     expect(out).toContain("Waiting for approval");
     expect(out).toContain("What changed in what it may do, against the version Cloud runs now");
     expect(out).toContain("Trigger: slack");
@@ -92,7 +92,7 @@ describe("the Deploy panel", () => {
 });
 
 describe("a new webhook's one-time URL and secret", () => {
-  const hook = { automation: "intake", url: "https://app.caveman.so/api/v1/code/hooks/hk_01jabcdefghijklmnopqrstuvw", secret: "one-time-secret" };
+  const hook = { automation: "intake", url: "https://tryferryman.com/api/v1/code/hooks/hk_01jabcdefghijklmnopqrstuvw", secret: "one-time-secret" };
 
   it("shows the URL and the secret in full, each with its own Copy, and how a sender signs", () => {
     const out = html(createElement(HookSecretsView, { hooks: [hook] }));
@@ -109,7 +109,7 @@ describe("a new webhook's one-time URL and secret", () => {
   });
 
   it("several at once: each under its automation's name", () => {
-    const two = [hook, { automation: "billing-hook", url: "https://app.caveman.so/api/v1/code/hooks/hk_2", secret: "second-secret" }];
+    const two = [hook, { automation: "billing-hook", url: "https://tryferryman.com/api/v1/code/hooks/hk_2", secret: "second-secret" }];
     const out = html(createElement(HookSecretsView, { hooks: two }));
     expect(out).toContain(">intake<");
     expect(out).toContain(">billing-hook<");
@@ -144,7 +144,7 @@ describe("Cloud's gates from Cloud's real run rows (status waiting, requires_act
     expect(out).toContain("GitHub issue labelled");
     expect(out).toContain(">Approve<");
     expect(out).toContain(">Reject<");
-    expect(out).toContain('href="https://app.caveman.so/code-sessions/ses_1"');
+    expect(out).toContain('href="https://tryferryman.com/code-sessions/ses_1"');
     expect(out.match(/>Approve</g)).toHaveLength(1);
     expect(html(createElement(CloudGates, { runs: [running], name: "issue-to-pr" }))).toBe("");
   });
@@ -186,7 +186,7 @@ describe("approval gates", () => {
           now: NOW,
           busy: null,
           runHref: where === "this_mac" ? "/automations/x/runs/r1" : null,
-          consoleHref: where === "cloud" ? "https://app.caveman.so/code-sessions/s1" : null,
+          consoleHref: where === "cloud" ? "https://tryferryman.com/code-sessions/s1" : null,
           onAnswer: noop,
         }),
       );
@@ -195,7 +195,7 @@ describe("approval gates", () => {
     expect(cloud).toContain("ship waits for the owner&#x27;s approval · #12 · Cut 4.2");
     expect(cloud).toContain("20m");
     expect(cloud).toContain('aria-label="Runs on Cloud"');
-    expect(cloud).toContain('href="https://app.caveman.so/code-sessions/s1"');
+    expect(cloud).toContain('href="https://tryferryman.com/code-sessions/s1"');
     const mac = row("this_mac");
     expect(mac).toContain(`aria-label="Runs on ${THIS_COMPUTER}"`);
     expect(mac).toContain('href="/automations/x/runs/r1"');
@@ -306,7 +306,7 @@ describe("a chat's offer to publish the agent it wrote", () => {
     expect(strip({ kind: "offer" })).toContain("is written. Publish it so Cloud can run it on its own.");
     expect(strip({ kind: "offer" })).toContain("Publish to Cloud");
     expect(strip({ kind: "busy" })).toContain("Publishing…");
-    const done = strip({ kind: "done", version: 1, href: "https://app.caveman.so/code-agents/agt_1" });
+    const done = strip({ kind: "done", version: 1, href: "https://tryferryman.com/code-agents/agt_1" });
     expect(done).toContain("as v1.");
     expect(done).toContain("Open in Platform");
     expect(strip({ kind: "failed", message: "Ferryman needs you to sign in again." })).toContain("Try again");

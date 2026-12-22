@@ -7,8 +7,8 @@ const note = (version: string, extra = "", body = "## Queue chats\n\nThe Chief s
 
 describe("parseRelease", () => {
   it("reads the fields, intro and one card per section", () => {
-    const r = parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://caveman.so/blog/code-0-2\nx: https://x.com/ferryman/status/1\n", "## One\n\nFirst.\n\n## Fixes\n\n- a\n- b"));
-    expect(r).toMatchObject({ version: "0.2.0", date: "2026-10-20", blog: "https://caveman.so/blog/code-0-2", x: "https://x.com/ferryman/status/1", draft: false, intro: "Intro line." });
+    const r = parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://tryferryman.com/blog/code-0-2\nx: https://x.com/ferryman/status/1\n", "## One\n\nFirst.\n\n## Fixes\n\n- a\n- b"));
+    expect(r).toMatchObject({ version: "0.2.0", date: "2026-10-20", blog: "https://tryferryman.com/blog/code-0-2", x: "https://x.com/ferryman/status/1", draft: false, intro: "Intro line." });
     expect(r.sections).toEqual([
       { heading: "One", body: "First." },
       { heading: "Fixes", body: "- a\n- b" },
@@ -29,7 +29,7 @@ describe("parseRelease", () => {
 
   it("refuses a file named for another version and non-https links", () => {
     expect(() => parseRelease("releases/0.3.0.md", note("0.2.0"))).toThrow(/0\.2\.0\.md/);
-    expect(() => parseRelease("releases/0.2.0.md", note("0.2.0", "blog: http://caveman.so/b\n"))).toThrow(/https/);
+    expect(() => parseRelease("releases/0.2.0.md", note("0.2.0", "blog: http://tryferryman.com/b\n"))).toThrow(/https/);
     expect(() => parseRelease("releases/0.2.0.md", note("0.2.0", "blog: javascript:alert(1)\n"))).toThrow(/https/);
   });
 
@@ -52,8 +52,8 @@ describe("parseRelease", () => {
   });
 
   it("renders the GitHub release body with the links", () => {
-    const md = releaseMarkdown(parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://caveman.so/b\n")));
-    expect(md).toBe("# The Chief runs your queue\n\nIntro line.\n\n## Queue chats\n\nThe Chief starts them when a slot frees.\n\n[Read the post](https://caveman.so/b)\n");
+    const md = releaseMarkdown(parseRelease("releases/0.2.0.md", note("0.2.0", "blog: https://tryferryman.com/b\n")));
+    expect(md).toBe("# The Chief runs your queue\n\nIntro line.\n\n## Queue chats\n\nThe Chief starts them when a slot frees.\n\n[Read the post](https://tryferryman.com/b)\n");
   });
 });
 

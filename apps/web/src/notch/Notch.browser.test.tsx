@@ -324,8 +324,8 @@ const QUESTION: NotchCard = {
   prev: "c1",
   next: null,
   keys: [
-    { id: "ask\tq1\t0", label: "api.caveman.so", tone: "lit" },
-    { id: "ask\tq1\t1", label: "app.caveman.so", tone: "card" },
+    { id: "ask\tq1\t0", label: "tryferryman.com", tone: "lit" },
+    { id: "ask\tq1\t1", label: "tryferryman.com", tone: "card" },
   ],
 };
 
@@ -397,7 +397,7 @@ test("a paged card's first ask, loading under a pointer on its placeholder key, 
   expect(notch.under(on)).toBe("Answer");
   // The question loads: a choice nobody has read now stands under the resting pointer.
   notch.say(word(QUESTION));
-  await expect.poll(() => notch.under(on)).toBe("api.caveman.so");
+  await expect.poll(() => notch.under(on)).toBe("tryferryman.com");
   await restingPresses(notch, 1);
 });
 
@@ -406,12 +406,12 @@ test("a paged card left for another chat and come back to with a new ask takes n
   await pagedFrom(notch, FIRST_OF_TWO);
   notch.say(word(QUESTION));
   later(ARM_MS);
-  const key = await middleOf(notch.host, "api.caveman.so");
+  const key = await middleOf(notch.host, "tryferryman.com");
   await pointTo(key);
   await expect.poll(notch.takes).toBe(true);
   // A chat that asks comes first for a moment; the person moves over its card and rests on that spot again.
   notch.say(word(ASKS, [], [{ id: "c3", title: QUESTION.title, status: QUESTION.status }]));
-  await expect.poll(() => notch.under(key)).not.toBe("api.caveman.so");
+  await expect.poll(() => notch.under(key)).not.toBe("tryferryman.com");
   later(ARM_MS);
   await pointTo({ x: key.x + 30, y: key.y });
   await pointTo(key);
@@ -433,7 +433,7 @@ test("arrows that go when the waits drop to one leave no click for the key that 
   later(ARM_MS);
   // The other wait was answered elsewhere: no arrows, the margins close, and a key reaches where the arrow stood.
   notch.say(word({ ...paged, index: 0, count: 1, prev: null }));
-  await expect.poll(() => notch.under(arrow)).toBe("app.caveman.so");
+  await expect.poll(() => notch.under(arrow)).toBe("tryferryman.com");
   await restingPresses(notch, 1);
 });
 
@@ -444,16 +444,16 @@ test("the same ask with its choices in another order takes no click, and a key a
   await pointTo({ x: 220, y: 16 });
   later(200);
   await expect.poll(notch.isOpen).toBe(true);
-  const key = await middleOf(notch.host, "api.caveman.so");
+  const key = await middleOf(notch.host, "tryferryman.com");
   await pointTo(key);
   await expect.poll(notch.takes).toBe(true);
   notch.say(word({ ...QUESTION, keys: [...QUESTION.keys].reverse() }));
-  await expect.poll(() => notch.under(key)).toBe("app.caveman.so");
+  await expect.poll(() => notch.under(key)).toBe("tryferryman.com");
   await restingPresses(notch, 0);
   // Moved and seen: the key under the pointer is the one pressed, carrying its own choice.
   later(ARM_MS);
   await pointTo({ x: key.x + 24, y: key.y });
-  await reachable({ x: key.x + 24, y: key.y }, "app.caveman.so");
+  await reachable({ x: key.x + 24, y: key.y }, "tryferryman.com");
   await commands.press();
   expect(notch.acts).toEqual([{ type: "press", id: "c3", key: QUESTION.keys[1]!.id }]);
 });
@@ -467,7 +467,7 @@ test("the keyboard, an assistive technology or a finger reach a key once the car
   await expect.poll(notch.isOpen).toBe(true);
   const key = () =>
     [...notch.host.querySelectorAll<HTMLButtonElement>(".notch-open button")].find(
-      (b) => b.textContent === "app.caveman.so",
+      (b) => b.textContent === "tryferryman.com",
     )!;
   // Pressed with no pointer (Enter, VoiceOver's press) the moment it appears: too soon to have been read.
   key().click();
@@ -516,7 +516,7 @@ test("the keyboard, an assistive technology or a finger reach a key once the car
   expect(notch.acts.at(-1)).toEqual({ type: "press", id: "c3", key: QUESTION_2.keys[0]!.id });
   // The card changes again, another ask under the pen: unseen, it takes no tap; seen, the pen presses what it shows.
   notch.say(word(QUESTION, ["c3:3"]));
-  await expect.poll(() => notch.under(at)).toBe("api.caveman.so");
+  await expect.poll(() => notch.under(at)).toBe("tryferryman.com");
   await expect.poll(() => body.hasAttribute("data-notch-held")).toBe(true);
   const presses = notch.acts.length;
   tap("pen");
@@ -530,7 +530,7 @@ test("the keyboard, an assistive technology or a finger reach a key once the car
   const held = contacts;
   touch("pointerdown", "pen", held);
   notch.say(word({ ...QUESTION, keys: [...QUESTION.keys].reverse() }, ["c3:4"]));
-  await expect.poll(() => notch.under(at)).toBe("app.caveman.so");
+  await expect.poll(() => notch.under(at)).toBe("tryferryman.com");
   later(ARM_MS);
   await expect.poll(notch.takes).toBe(true);
   touch("pointerup", "pen", held);
@@ -549,7 +549,7 @@ test("a press that did not go through brings the card back, saying so, with its 
   notch.say(word({ ...QUESTION, trouble }));
   await expect.poll(notch.isOpen).toBe(true);
   expect(notch.host.querySelector('[role="alert"]')?.textContent).toBe(trouble.text);
-  expect(notch.host.querySelector(".notch-open")?.textContent).toContain("api.caveman.so");
+  expect(notch.host.querySelector(".notch-open")?.textContent).toContain("tryferryman.com");
   // The person tries again: the press folds it, and it fails the same way. The card comes back again.
   const key = notch.host.querySelector<HTMLElement>(
     ".notch-open button + div button, .notch-open .mt-3 button",
@@ -562,7 +562,7 @@ test("a press that did not go through brings the card back, saying so, with its 
   await expect.poll(notch.takes).toBe(true);
   await expect
     .poll(() => document.elementFromPoint(at.x, at.y)?.closest("button")?.textContent)
-    .toBe("api.caveman.so");
+    .toBe("tryferryman.com");
   await commands.press();
   expect(notch.acts).toEqual([{ type: "press", id: "c3", key: "ask\tq1\t0" }]);
   await expect.poll(notch.isOpen).toBe(false);

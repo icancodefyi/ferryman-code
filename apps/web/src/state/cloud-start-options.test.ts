@@ -19,7 +19,7 @@ const adopt = (start: Record<string, unknown>) => {
   const session = new Map<string, string>();
   adoptPendingStart({
     location: {
-      hash: new URL(startLink("https://app.caveman.so/code/", start as never)).hash,
+      hash: new URL(startLink("https://tryferryman.com/code/", start as never)).hash,
       pathname: "/code/",
       search: "",
     },

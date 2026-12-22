@@ -87,8 +87,8 @@ test("sign-in opens on a new account: GitHub, Google, email behind its own butto
   expect(html).not.toContain('type="email"');
   expect(html).toContain("Already have an account?");
   expect(html).toContain("By creating an account, you agree to the");
-  expect(html).toContain('href="https://app.caveman.so/terms"');
-  expect(html).toContain('href="https://app.caveman.so/privacy"');
+  expect(html).toContain('href="https://tryferryman.com/terms"');
+  expect(html).toContain('href="https://tryferryman.com/privacy"');
 });
 
 test("the project step can be skipped, and says how the setup coming over is going", async () => {

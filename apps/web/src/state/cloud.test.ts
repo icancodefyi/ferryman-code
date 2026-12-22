@@ -39,7 +39,7 @@ import {
 } from "./cloud.ts";
 
 const id = "0190e7c0-0000-7000-8000-000000000001";
-const signin = { user_code: "ABCD-2345", verification_uri: "https://app.caveman.so/activate", verification_uri_complete: "https://app.caveman.so/activate?user_code=ABCD-2345&connection=code", expires_at: "2026-10-15T18:00:00Z" };
+const signin = { user_code: "ABCD-2345", verification_uri: "https://tryferryman.com/activate", verification_uri_complete: "https://tryferryman.com/activate?user_code=ABCD-2345&connection=code", expires_at: "2026-10-15T18:00:00Z" };
 
 it("maps the runtime's Cloud link to the switch and one plain line", () => {
   const view = (status: CloudStatus | null, wanted = true) => remoteView(status, wanted);
@@ -88,7 +88,7 @@ it("knows when Cloud serves it, and attaches through the relay on the same origi
   expect(cloudHosted({ protocol: "https:", pathname: "/code/" }, undefined)).toBe(true);
   expect(cloudHosted({ protocol: "http:", pathname: "/" }, undefined)).toBe(false); // the runtime serves it at /
   expect(cloudHosted({ protocol: "https:", pathname: "/code/" }, { runtime: null })).toBe(false); // the desktop shell
-  expect(relayUrl({ protocol: "https:", host: "app.caveman.so" }, id)).toBe(`wss://app.caveman.so/relay/v1/runtimes/${id}`);
+  expect(relayUrl({ protocol: "https:", host: "tryferryman.com" }, id)).toBe(`wss://tryferryman.com/relay/v1/runtimes/${id}`);
   expect(relayUrl({ protocol: "http:", host: "127.0.0.1:8090" }, id)).toBe(`ws://127.0.0.1:8090/relay/v1/runtimes/${id}`);
 });
 
@@ -205,8 +205,8 @@ it("finds the repository a Cloud computer clones", () => {
 
 it("carries a Cloud workspace's task to the Cloud-hosted client in the link's fragment", () => {
   const start = { computer_id: id, repo: "acme/api", engine: "ferryman", task: "Fix the login bug — ünïcode too" };
-  const link = startLink("https://app.caveman.so/code/", start);
-  expect(link.startsWith("https://app.caveman.so/code/#start=")).toBe(true);
+  const link = startLink("https://tryferryman.com/code/", start);
+  expect(link.startsWith("https://tryferryman.com/code/#start=")).toBe(true);
   const session = new Map<string, string>();
   const local = new Map<string, string>([["ferryman.cloud.runtime", JSON.stringify({ id: "r-other", computer_id: "another" })]]);
   const store = (m: Map<string, string>) => ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
@@ -247,7 +247,7 @@ it("a #start link cannot smuggle extra fields or skip the confirmation", () => {
   const session = new Map<string, string>();
   const store = (m: Map<string, string>) => ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
   const win = {
-    location: { hash: new URL(startLink("https://app.caveman.so/code/", forged as never)).hash, pathname: "/code/", search: "" },
+    location: { hash: new URL(startLink("https://tryferryman.com/code/", forged as never)).hash, pathname: "/code/", search: "" },
     history: { replaceState: () => undefined },
     sessionStorage: store(session),
     localStorage: store(new Map()),
@@ -263,7 +263,7 @@ it("a #start link keeps its runs on one Cloud computer (x2, x4) and nothing past
   const adopt = (runs: unknown) => {
     const session = new Map<string, string>();
     adoptPendingStart({
-      location: { hash: new URL(startLink("https://app.caveman.so/code/", { computer_id: id, repo: "acme/api", engine: "ferryman", task: "t", runs } as never)).hash, pathname: "/code/", search: "" },
+      location: { hash: new URL(startLink("https://tryferryman.com/code/", { computer_id: id, repo: "acme/api", engine: "ferryman", task: "t", runs } as never)).hash, pathname: "/code/", search: "" },
       history: { replaceState: () => undefined },
       sessionStorage: store(session),
       localStorage: store(new Map()),
@@ -285,7 +285,7 @@ it("Start on a #start link runs what the link asked for: x2 and x4 stay that man
     const session = new Map<string, string>();
     const local = new Map<string, string>([["ferryman.cloud.runtime", JSON.stringify({ id: "r-other", computer_id: "another" })]]);
     adoptPendingStart({
-      location: { hash: new URL(startLink("https://app.caveman.so/code/", start)).hash, pathname: "/code/", search: "" },
+      location: { hash: new URL(startLink("https://tryferryman.com/code/", start)).hash, pathname: "/code/", search: "" },
       history: { replaceState: () => undefined },
       sessionStorage: store(session),
       localStorage: store(local),
@@ -299,7 +299,7 @@ it("Start on a #start link runs what the link asked for: x2 and x4 stay that man
 
 it("a #follow link opens a chat that moved to a Cloud computer once that computer is up", () => {
   const follow = { computer_id: id, workspace_id: "ws_moved1" };
-  const link = followLink("https://app.caveman.so/code/", follow);
+  const link = followLink("https://tryferryman.com/code/", follow);
   const store = (m: Map<string, string>) => ({ getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) });
   const session = new Map<string, string>();
   const local = new Map<string, string>([["ferryman.cloud.runtime", JSON.stringify({ id: "r-mac", computer_id: "mac" })]]);
@@ -323,9 +323,9 @@ it("a #follow link opens a chat that moved to a Cloud computer once that compute
 });
 
 it("offers Ferryman credits on Ferryman's hosted Cloud, and on a company's own only once they are on", () => {
-  expect([isHostedCloud(undefined), isHostedCloud("https://app.caveman.so"), isHostedCloud("https://app.caveman.so/"), isHostedCloud("https://app.customer.example"), isHostedCloud("not a url")]).toEqual([true, true, true, false, false]);
+  expect([isHostedCloud(undefined), isHostedCloud("https://tryferryman.com"), isHostedCloud("https://tryferryman.com/"), isHostedCloud("https://app.customer.example"), isHostedCloud("not a url")]).toEqual([true, true, true, false, false]);
   expect(offersCredits(undefined, false)).toBe(true);
-  expect(offersCredits("https://app.caveman.so", false)).toBe(true);
+  expect(offersCredits("https://tryferryman.com", false)).toBe(true);
   expect(offersCredits("https://app.customer.example", false)).toBe(false);
   expect(offersCredits("https://app.customer.example", true)).toBe(true);
 });
@@ -411,13 +411,13 @@ it("a start carries the workspace Cloud placed for it to the chat it starts: the
   const store = new Map<string, string>();
   const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
   const win = (hash: string) => ({ location: { hash, pathname: "/code/", search: "" }, history: { replaceState: () => undefined }, sessionStorage: storage, localStorage: storage }) as never;
-  adopt(win(new URL(link("https://app.caveman.so/code/", start)).hash));
+  adopt(win(new URL(link("https://tryferryman.com/code/", start)).hash));
   expect(read(storage)).toMatchObject({ workspace_id: placed, from_link: true });
   confirm(storage);
   expect(params(read(storage)!, "r5", true)).toMatchObject({ placed_workspace_id: placed });
   // A link names an id or nothing: anything else is dropped, and the chat starts as one from before the field.
   for (const forged of ["../../workspaces", "", 7, { id: placed }]) {
-    adopt(win(new URL(link("https://app.caveman.so/code/", { ...start, workspace_id: forged } as never)).hash));
+    adopt(win(new URL(link("https://tryferryman.com/code/", { ...start, workspace_id: forged } as never)).hash));
     expect(read(storage)?.workspace_id, JSON.stringify(forged)).toBeUndefined();
   }
 });
