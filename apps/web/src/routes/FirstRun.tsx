@@ -16,6 +16,7 @@ import { funnelStep } from "../state/desktop.ts";
 import { useAppAuth } from "../state/app-auth.ts";
 import { Login } from "./login/Login.tsx";
 import { WhatsNew } from "../whats-new/WhatsNew.tsx";
+import { UpdateDialog } from "../updates/UpdateDialog.tsx";
 import { OpenSourceCredits } from "../components/OpenSourceCredits.tsx";
 import { RuntimeLinkNotice } from "../shell/RuntimeLinkNotice.tsx";
 import { UsageNotice } from "../shell/UsageNotice.tsx";
@@ -68,7 +69,17 @@ const DISMISSED_KEY = "ferryman.firstRunDone";
  * Cloud serves has neither: signed in, it is the app itself, with every chat the person has and New chat, and nothing
  * asks which computer (state/sync/web-window.ts).
  */
+/** The gate, with the update dialog above every screen: sign-in, first run and the shell alike. */
 export function FirstRunGate() {
+  return (
+    <>
+      <FirstRunScreens />
+      <UpdateDialog />
+    </>
+  );
+}
+
+function FirstRunScreens() {
   const status = useRuntimeSelector((v) => v.status);
   const chats = useRuntimeSelector((v) => v.workspaces.length);
   const web = useWebWindow();

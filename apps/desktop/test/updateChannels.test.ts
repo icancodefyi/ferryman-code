@@ -26,14 +26,14 @@ describe("update channels", () => {
   });
 
   it("put the nightly feed beside the stable one, for the public feeds and a test feed alike", () => {
-    expect(feedUrl("stable", "https://download.caveman.so/code/mac")).toBe(
-      "https://download.caveman.so/code/mac",
+    expect(feedUrl("stable", "https://tryferryman.com/updates/code/mac")).toBe(
+      "https://tryferryman.com/updates/code/mac",
     );
-    expect(feedUrl("nightly", "https://download.caveman.so/code/mac")).toBe(
-      "https://download.caveman.so/code/nightly/mac",
+    expect(feedUrl("nightly", "https://tryferryman.com/updates/code/mac")).toBe(
+      "https://tryferryman.com/updates/code/nightly/mac",
     );
-    expect(feedUrl("nightly", "https://download.caveman.so/code/win/")).toBe(
-      "https://download.caveman.so/code/nightly/win",
+    expect(feedUrl("nightly", "https://tryferryman.com/updates/code/win/")).toBe(
+      "https://tryferryman.com/updates/code/nightly/win",
     );
     expect(feedUrl("nightly", "http://127.0.0.1:3000/code/mac")).toBe(
       "http://127.0.0.1:3000/code/nightly/mac",
@@ -67,9 +67,9 @@ describe("update channels", () => {
   it("read the generic feed app-update.yml names", () => {
     expect(
       appUpdateFeed(
-        "provider: generic\nurl: https://download.caveman.so/code/mac\nupdaterCacheDirName: x\n",
+        "provider: generic\nurl: https://tryferryman.com/updates/code/mac\nupdaterCacheDirName: x\n",
       ),
-    ).toBe("https://download.caveman.so/code/mac");
+    ).toBe("https://tryferryman.com/updates/code/mac");
     expect(appUpdateFeed("provider: github\nowner: x\n")).toBeUndefined();
     expect(appUpdateFeed("provider: generic\nurl: file:///etc\n")).toBeUndefined();
   });

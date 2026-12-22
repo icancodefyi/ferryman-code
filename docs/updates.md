@@ -1,0 +1,111 @@
+# Updates: how Ferryman Code ships and updates itself
+
+How a new version of Ferryman Code reaches people who already have it: where the files live, how the app finds and installs an update, and the steps to publish one.
+
+## Summary
+
+- **Mac:** the app installs its own updates. No Apple Developer ID is needed. When a newer version is on the feed, a dialog shows the version and its release notes. **Update now** downloads the zip, checks its SHA-512 against the feed, installs it and relaunches. Nothing installs without that click.
+- **Windows:** electron-updater (the NSIS installer), unchanged. It downloads in the background and installs on quit or with **Restart to update**.
+- **Feed:** static files on the VPS, served by Caddy at `https://tryferryman.com/updates/code/<platform>/`.
+- **Publishing:** `apps/desktop/scripts/release.mjs` checks a build against its feed file and uploads it.
+- **0.1.0 cannot update itself.** It was built with no feed. Its users install the next version by hand once. Every later version updates from inside the app.
+
+## The Mac update, step by step
+
+Code: `apps/desktop/src/updates/DesktopUpdates.ts` (Mac path) and `apps/desktop/src/updates/macUpdate.ts` (helpers). Dialog: `apps/web/src/updates/UpdateDialog.tsx`.
+
+1. **Check:** 15 seconds after start, then every 6 hours, the app reads `latest-mac.yml` from its feed (the URL is in `<app>/Contents/Resources/app-update.yml`, written at build time). It never calls Squirrel.Mac or electron-updater's check on Mac.
+2. **Offer:** if the feed's version is newer than the running app and on the channel picked (Stable or Nightly), the status becomes `available`. The dialog opens on any screen, sign-in and first run included, with the release notes from the feed. **Later** hides it for that version.
+3. **Download (on click only):** the zip is downloaded with Node's own http/https client (not `fetch`: undici stalled large downloads, see "Known issues"). HTTPS only; plain HTTP is accepted only from `127.0.0.1` or `localhost`, for local tests. A wrong size, a cut-off transfer or a SHA-512 that does not match the feed deletes the download and installs nothing.
+4. **Unpack:** `ditto -x -k` into `<userData>/mac-update/`. The zip must contain `Ferryman Code.app`.
+5. **Install:** a small shell helper (`<userData>/install-update.sh`) starts, detached. The app quits. The helper waits for it to exit, then:
+   - moves the installed app to the Trash as `Ferryman Code <old version> <time>.app` (nothing is deleted),
+   - moves the new app into the same place,
+   - clears the download quarantine flag,
+   - opens the new app.
+   If any step fails, the old app stays where it was.
+6. **Never on quit:** quitting without clicking **Update now** installs nothing.
+
+What an update never touches: chats, settings, sign-in and history live in `~/.ferryman-code` and `~/Library/Application Support/Ferryman Code`, outside the app bundle. Only the bundle is replaced.
+
+Before installing, the app checks that it runs from an `.app`, that the Trash exists and that it can write to the app's folder. Otherwise it says why and changes nothing.
+
+## Where the files live on the VPS
+
+```
+/var/www/ferryman-releases/
+  Ferryman-Code-<version>-arm64.dmg       # downloads for people, at https://tryferryman.com/releases/<file>
+  updates/code/
+    mac/          latest-mac.yml, Ferryman-Code-<version>-arm64.zip (+ .blockmap)
+    win/          latest.yml, Ferryman-Code-Setup-<version>-x64.exe (+ .blockmap)
+    nightly/mac/  nightly/win/   (same layout, for the Nightly channel)
+```
+
+Caddy (`/etc/caddy/Caddyfile`, the `tryferryman.com` block):
+
+- `/releases/*`: downloads, `Content-Disposition: attachment`, cached for a year.
+- `/updates/*`: the feed. `.yml` files are `no-cache, must-revalidate` (so a new version is seen at once); other files cache for a day.
+
+`/root/ferryman-publish-feed.sh <stable|nightly> <mac|win> <dir>` copies a release into the feed, keeps the previous `latest*.yml` as `.prev`, and refuses to overwrite an existing version file.
+
+## Publishing a release
+
+1. Pick the version (semver, higher than the last). Write `releases/<version>.md` (its notes become the dialog's "What's new") and add it to `CHANGELOG.md`.
+2. Commit, tag `v<version>` and push.
+3. Build on the Mac:
+   ```
+   cd apps/desktop
+   FERRYMAN_APP_VERSION=<version> node scripts/package.mjs
+   ```
+   This writes the DMG, the ZIP and `latest-mac.yml` (with the notes from `releases/<version>.md`) to `apps/desktop/release/`.
+4. Smoke test: `node scripts/smoke-test.mjs --app "release/mac-arm64/Ferryman Code.app/Contents/MacOS/Ferryman Code"`.
+5. Dry run, then publish:
+   ```
+   node scripts/release.mjs --version <version> --dry-run
+   SSHPASS=... node scripts/release.mjs --version <version>
+   ```
+   It checks the files, the SHA-512 and size in `latest-mac.yml`, refuses to overwrite an existing version on the VPS, uploads the feed file last, and reads it back from the public URL.
+6. Publish the GitHub release with the same notes and files, and point the website's download button at the new DMG.
+
+## Testing an update on this Mac (without touching your own install)
+
+A test build reads a local feed and runs from a scratch folder with its own data:
+
+```
+cd apps/desktop
+FERRYMAN_APP_VERSION=0.1.0 FERRYMAN_UPDATE_FEED_URL=http://127.0.0.1:8099/code/mac node scripts/package.mjs
+```
+
+Serve a feed folder with a newer zip and its `latest-mac.yml` on port 8099, copy the built app to a scratch folder, and start it with:
+
+```
+HOME=<scratch>/home FERRYMAN_TEST_USER_DATA=<scratch>/data FERRYMAN_NO_MOVE=1 FERRYMAN_TEST_MOCK_KEYCHAIN=1 \
+  "<scratch>/install/Ferryman Code.app/Contents/MacOS/Ferryman Code"
+```
+
+These switches work only in test builds (not `--release`):
+
+| Switch | What it does |
+| --- | --- |
+| `FERRYMAN_UPDATE_FEED_URL` | Build time: the feed the app reads. |
+| `FERRYMAN_TEST_USER_DATA` | The app's data folder. Electron ignores `HOME` for it, so without this a test copy writes your real `~/Library/Application Support/Ferryman Code`. |
+| `FERRYMAN_NO_MOVE=1` | No "Move to Applications" question. Without it, a copy outside Applications can replace your installed app. |
+| `FERRYMAN_TEST_MOCK_KEYCHAIN=1` | Chromium's mock keychain, for a throwaway `HOME` with no login keychain. |
+
+The log (`updates:` lines) shows each step, including `install requested by the window` when **Update now** is clicked.
+
+## Known issues and limits
+
+- **Keychain prompt after an update (unsigned builds):** each ad-hoc signed build has a new code identity, so macOS may ask once after an update to let Ferryman use its "Ferryman Safe Storage" keychain item. A stable signing identity removes this: an Apple Developer ID, or a self-signed certificate kept for every release (under study).
+- **First open:** an unsigned app needs right-click → Open the first time it is installed by hand.
+- **undici and large downloads:** `fetch` stalled at 75% of a 225 MB zip with `assert(!this.paused)` when the server closed the connection. The download uses Node's http/https client for this reason; `macUpdate.test.ts` covers a large download over a closing connection.
+
+## Rollback
+
+- Stop a bad version being offered: put the previous `latest-mac.yml` back (the publish script keeps it as `latest-mac.yml.prev`).
+- People who already installed it stay on it until a newer version ships. Ship the fix as a higher version; the app never installs an older one.
+- Each person's previous app is in their Trash.
+
+## Windows
+
+Built on a Windows PC: `FERRYMAN_APP_VERSION=<version> node scripts/package.mjs` there makes `Ferryman-Code-Setup-<version>-x64.exe`, its `.blockmap` and `latest.yml`, which go to `updates/code/win/` (`release.mjs --platform win`). Unsigned builds update, with a SmartScreen warning on first install.

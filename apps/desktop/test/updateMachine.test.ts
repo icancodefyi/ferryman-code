@@ -4,6 +4,7 @@ import {
   notAppliedVersion,
   onChannelChange,
   onCheckFailure,
+  onAvailable,
   onCheckStart,
   onDownloaded,
   onDownloadFailure,
@@ -166,5 +167,34 @@ describe("the update state machine", () => {
     expect(notAppliedVersion({ from: "0.4.2", to: "0.4.3" }, "0.4.2")).toBe("0.4.3");
     expect(notAppliedVersion({ from: "0.4.2", to: "0.4.3" }, "0.4.3")).toBeNull();
     expect(notAppliedVersion({ from: "0.4.1", to: "0.4.2" }, "0.4.2")).toBeNull();
+  });
+});
+
+describe("macOS: available, then downloading, then ready", () => {
+  it("offers without downloading, and is ready only once the download is verified and staged", () => {
+    const offered = onAvailable(onCheckStart(idle, AT), "0.4.3", AT, [
+      { version: "0.4.3", items: ["Faster"], releasedAt: null },
+    ]);
+    expect(offered).toMatchObject({ status: "available", next: "0.4.3", percent: null });
+    expect(offered.notes).toHaveLength(1);
+    const downloading = onDownloadProgress(offered, 0);
+    expect(downloading).toMatchObject({ status: "downloading", next: "0.4.3", percent: 0 });
+    expect(onDownloadProgress(downloading, 61).percent).toBe(61);
+    expect(onDownloaded(downloading, "0.4.3")).toMatchObject({
+      status: "ready",
+      next: "0.4.3",
+      percent: 100,
+    });
+  });
+
+  it("a download that failed keeps the offer so Update now can try again", () => {
+    const offered = onAvailable(idle, "0.4.3", AT);
+    const failed = onDownloadFailure(onDownloadProgress(offered, 20), "does not match");
+    expect(failed).toMatchObject({ status: "error", failed: "download", next: "0.4.3" });
+  });
+
+  it("an offer is dropped when no newer build is on the channel", () => {
+    const offered = onAvailable(idle, "0.4.3", AT);
+    expect(onNoUpdate(offered, AT)).toMatchObject({ status: "current", next: null, notes: [] });
   });
 });

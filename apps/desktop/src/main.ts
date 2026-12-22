@@ -180,12 +180,17 @@ const WINDOWS = process.platform === "win32";
 // they, development and the smoke test take the test overrides below.
 const TEST_BUILD =
   !app.isPackaged || SMOKE || existsSync(join(process.resourcesPath, "test-build"));
+// FERRYMAN_TEST_USER_DATA (test builds only): the app's data folder, so a test copy never writes the real one. Electron
+// takes its userData from the account's home folder, not HOME, so a throwaway HOME does not move it.
+if (TEST_BUILD && process.env.FERRYMAN_TEST_USER_DATA) app.setPath("userData", process.env.FERRYMAN_TEST_USER_DATA);
 const REPO_ROOT = resolve(__dirname, "../../..");
 // A smoke run never touches a keychain. Its HOME is a temp dir with no login keychain, so the first safeStorage seal
 // (the device key Settings > General shows, the agents key) would wait on macOS's prompt to make one, which a headless
 // run never answers, with main's thread blocked and the app never quitting. Chromium's mock keychain instead: the keys
 // are still made, sealed and read back. Before `ready`, when safeStorage first reads its key.
 if (SMOKE && MAC) app.commandLine.appendSwitch("use-mock-keychain");
+// FERRYMAN_TEST_MOCK_KEYCHAIN=1 (test builds only): an update test runs under a throwaway HOME with no login keychain.
+if (TEST_BUILD && MAC && process.env.FERRYMAN_TEST_MOCK_KEYCHAIN === "1") app.commandLine.appendSwitch("use-mock-keychain");
 
 // Must run before `ready`.
 protocol.registerSchemesAsPrivileged([
@@ -314,7 +319,8 @@ let restartToUpdate: () => void = () => void updates.install();
 // it moved from.
 const moveFile = join(app.getPath("userData"), "move-to-applications.json");
 const moveRecord = MAC && app.isPackaged ? readMoveRecord(moveFile) : {};
-const offerMove = shouldOfferMove({
+// FERRYMAN_NO_MOVE=1 (test builds only): an update test runs a copy from a scratch folder, which must not move itself.
+const offerMove = !(TEST_BUILD && process.env.FERRYMAN_NO_MOVE === "1") && shouldOfferMove({
   platform: process.platform,
   packaged: app.isPackaged,
   smoke: SMOKE,
@@ -1624,6 +1630,7 @@ if (!app.requestSingleInstanceLock()) {
         });
     };
     ipcMain.on(UPDATES_INSTALL_CHANNEL, (event) => {
+      log(`updates: install requested by the window (${own(event) ? "own page" : "other page"})`);
       if (own(event)) restartToUpdate();
     });
     ipcMain.handle(CLI_STATUS_CHANNEL, (event) =>

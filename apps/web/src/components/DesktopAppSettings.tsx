@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@ferryman/ui/components/switch";
 import { useEffect, useId, useState } from "react";
 import { SettingRow, SettingsCard } from "../routes/settings/rows.tsx";
-import type { AttachedRuntime, CliStatus, PowerState, TelemetryChoice, UpdateChannel, UpdateState } from "../state/desktop.ts";
+import type { AttachedRuntime, CliStatus, PowerState, TelemetryChoice, UpdateChannel, UpdateStateView } from "../state/desktop.ts";
 import { showWhatsNew } from "../whats-new/WhatsNew.tsx";
 import { COMPUTER, thisComputer } from "../lib/platform.ts";
 import { hasNotch, setNotchOn, useNotchOn } from "../notch/enabled.ts";
@@ -13,7 +13,7 @@ const CHANNEL_NAME: Record<UpdateChannel, string> = { stable: "Stable", nightly:
 const because = (message: string | null | undefined) => (message ? `: ${message}${/[.!?]$/.test(message) ? "" : "."}` : ".");
 
 /** One sentence on where the updater is, from apps/desktop/src/updates/updateMachine.ts's state. */
-export const updateLine = (u: UpdateState): string => {
+export const updateLine = (u: UpdateStateView): string => {
   const next = u.next ?? "an update";
   switch (u.status) {
     case "disabled":
@@ -23,6 +23,9 @@ export const updateLine = (u: UpdateState): string => {
       return `Couldn't check for updates${because(u.message)}`;
     case "checking":
       return `Checking for ${CHANNEL_NAME[u.channel ?? "stable"]} updates…`;
+    case "available":
+      // The update dialog (updates/UpdateDialog.tsx) asks for it; this line says the same in Settings.
+      return u.next ? `Ferryman ${u.next} is available.` : "An update is available.";
     case "downloading":
       return `Downloading ${next}${typeof u.percent === "number" ? ` (${u.percent}%)` : ""}…`;
     case "ready":
@@ -41,7 +44,7 @@ export const updateLine = (u: UpdateState): string => {
 function Updates() {
   const updates = window.ferrymanDesktop?.updates;
   const channelId = useId();
-  const [state, setState] = useState<UpdateState | null>(null);
+  const [state, setState] = useState<UpdateStateView | null>(null);
   const [attached, setAttached] = useState<AttachedRuntime | null>(null);
   const [switching, setSwitching] = useState(false);
   useEffect(() => {
@@ -61,7 +64,7 @@ function Updates() {
   }, [updates]);
   if (!updates || !state) return null;
   const busy = state.status === "checking" || state.status === "downloading";
-  const notes = state.status === "downloading" || state.status === "ready" ? (state.notes ?? []).filter((note) => note.version === state.next) : [];
+  const notes = state.status === "available" || state.status === "downloading" || state.status === "ready" ? (state.notes ?? []).filter((note) => note.version === state.next) : [];
   const pick = (channel: UpdateChannel) => {
     if (channel === state.channel) return;
     setSwitching(true);

@@ -1,8 +1,10 @@
 // Ported from T3 Code (MIT), apps/desktop/src/updates/updateMachine.ts @ 67eebaca23.
 // The updater's state as pure transitions, one per thing electron-updater (or the person) does, so every path is
-// tested without Electron. Ours downloads in the background as soon as an update is found, so upstream "available"
-// folds into "downloading", and "ready" is T3's "downloaded": on macOS only once Squirrel.Mac took the download
-// (src/updates/DesktopUpdates.ts).
+// tested without Electron. On Windows ours downloads in the background as soon as an update is found, so upstream
+// "available" folds into "downloading", and "ready" is T3's "downloaded". On macOS (not signed with a Developer ID,
+// so Squirrel.Mac cannot install it) an update is "available" until the person asks to install it; then it
+// downloads, verifies, and is "ready" only once staged, right before the app quits to install it
+// (src/updates/macUpdate.ts, src/updates/DesktopUpdates.ts).
 import { channelOf, offerable, type UpdateChannel } from "./updateChannels.ts";
 
 export type UpdateStatus =
@@ -10,6 +12,7 @@ export type UpdateStatus =
   | "idle"
   | "checking"
   | "current"
+  | "available"
   | "downloading"
   | "ready"
   | "error";
@@ -30,7 +33,7 @@ export interface UpdateState {
   readonly channel: UpdateChannel;
   /** The channel this build came from: a nightly on Stable stays until a newer stable ships. */
   readonly buildChannel: UpdateChannel;
-  /** The newer version found, downloading or downloaded. */
+  /** The newer version found, available, downloading or downloaded. */
   readonly next: string | null;
   /** 0-100 while downloading. */
   readonly percent: number | null;
@@ -83,7 +86,22 @@ export const onCheckFailure = (state: UpdateState, message: string, at: string):
   checkedAt: at,
 });
 
-/** A newer build on the channel: the download starts at once. */
+/** A newer build on the channel, offered but not downloaded (macOS: the person asks to install it). */
+export const onAvailable = (
+  state: UpdateState,
+  version: string,
+  at: string,
+  notes: ReadonlyArray<ReleaseNote> = [],
+): UpdateState => ({
+  ...state,
+  ...settled,
+  status: "available",
+  next: version,
+  notes,
+  checkedAt: at,
+});
+
+/** A newer build on the channel: the download starts at once (Windows). */
 export const onUpdateAvailable = (
   state: UpdateState,
   version: string,

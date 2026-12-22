@@ -1,10 +1,9 @@
 // Ported from T3 Code (MIT), apps/desktop/src/updates/updateChannels.ts and the channel helpers of
 // packages/shared/src/cliRelease.ts @ 67eebaca23, cut to two channels on public feeds.
 //
-// Stable reads https://download.caveman.so/code/{mac,win}, the feed scripts/package.mjs writes into
-// <resources>/app-update.yml. Nightly reads https://download.caveman.so/code/nightly/{mac,win}, the same
-// path with nightly/ before the platform, built from main by .github/workflows/desktop-nightly.yml as
-// <next>-nightly.<YYYYMMDD>.<run>. Each feed has its own latest-mac.yml / latest.yml, so electron-updater's
+// Stable reads https://tryferryman.com/updates/code/{mac,win}, the feed scripts/package.mjs writes into
+// <resources>/app-update.yml. Nightly reads https://tryferryman.com/updates/code/nightly/{mac,win}, the same
+// path with nightly/ before the platform, built from main as <next>-nightly.<YYYYMMDD>.<run>. Each feed has its own latest-mac.yml / latest.yml, so electron-updater's
 // own `channel` is never set (setting it also turns its downgrades on).
 //
 // Never older: an update must be newer than the running build and belong to the channel picked. A nightly

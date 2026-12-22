@@ -16,9 +16,10 @@
 // Then electron-builder signs every .exe, .dll and .node with Authenticode, the runtime's included, and
 // --release refuses to build without them and checks Windows accepts every signature.
 //
-// Secrets never live in this repo. FERRYMAN_APP_VERSION sets the version (the release tag's). Nothing is
-// published from here: the feed in app-update.yml (https://download.caveman.so/code/mac, /code/win) is filled
-// by .github/workflows/desktop-release.yml and desktop-publish.yml.
+// Secrets never live in this repo. FERRYMAN_APP_VERSION sets the version (the release tag's). The update feed is
+// written here, into app-update.yml (https://tryferryman.com/updates/code/mac, /code/win; a Mac only when signed,
+// Windows always), but nothing is uploaded from here: scripts/release.mjs uploads the built files to the VPS.
+// FERRYMAN_UPDATE_FEED_URL points a non-release build at a test feed instead.
 //   node scripts/package.mjs            the app + .dmg + .zip, or + the installer, in apps/desktop/release;
 //                                       ad-hoc signed on a Mac without an identity: no update feed, and it
 //                                       opens on another Mac only once its quarantine is lifted (it says how)
@@ -368,6 +369,23 @@ function uploadSymbols() {
 if (symbols) uploadSymbols();
 else if (release && process.env.FERRYMAN_CRASH_DSN) console.warn("Crash reports are on in this build, but without SENTRY_AUTH_TOKEN their stacks stay minified in Sentry.");
 
+// The Stable feed in app-update.yml (src/updates/DesktopUpdates.ts reads it; Nightly is derived from it). Both platforms
+// have one. A Mac build, signed or not, updates through the app's own download-verify-install (macUpdate.ts): no
+// Apple Developer ID is needed, and Squirrel.Mac is not used. A --local build gets none.
+// FERRYMAN_UPDATE_FEED_URL replaces the public feed in a non-release build, for testing against a feed of your own.
+const PUBLIC_FEED = win ? "https://tryferryman.com/updates/code/win" : "https://tryferryman.com/updates/code/mac";
+const feedOverride = env.FERRYMAN_UPDATE_FEED_URL?.trim() || undefined;
+if (feedOverride && release) throw new Error("FERRYMAN_UPDATE_FEED_URL is for test builds only: a --release build always uses the public feed");
+if (feedOverride && !/^https?:\/\/\S+$/.test(feedOverride)) throw new Error(`FERRYMAN_UPDATE_FEED_URL ${feedOverride} is not an http(s) URL`);
+if (feedOverride && local) console.warn("FERRYMAN_UPDATE_FEED_URL is ignored: a --local build has no update feed.");
+// The "What's new" notes for this version: FERRYMAN_RELEASE_NOTES_FILE, else releases/<version>.md when it exists.
+const notesFile =
+  env.FERRYMAN_RELEASE_NOTES_FILE ||
+  (version !== undefined && existsSync(join(desktopDir, "../../releases", `${version}.md`))
+    ? join(desktopDir, "../../releases", `${version}.md`)
+    : undefined);
+const updateFeed = local ? undefined : (feedOverride ?? PUBLIC_FEED);
+
 const artifacts = await build({
   projectDir: desktopDir,
   targets: win ? Platform.WINDOWS.createTarget(dir ? ["dir"] : ["nsis"]) : Platform.MAC.createTarget(dir ? ["dir"] : ["dmg", "zip"]),
@@ -377,17 +395,16 @@ const artifacts = await build({
     // Windows installs into %LOCALAPPDATA%\Programs\<name>: a plain name, not the workspace's @ferryman/desktop.
     ...(version || win ? { extraMetadata: { ...(version ? { version } : {}), ...(win ? { name: "ferryman-code" } : {}) } } : {}),
     // Written into app-update.yml for src/updates/DesktopUpdates.ts: public files, read with no login, the Stable
-    // feed in every build (Nightly is derived from it). None in a --local build, so its updater stays off, nor in an
-    // ad-hoc signed Mac build: Squirrel.Mac installs only an update signed as the running app is, so one would
-    // download the release every 6 h and fail each time.
-    // Ferryman: no update feed yet (never Ferryman's download server).
-    publish: null,
+    // feed (Nightly is derived from it). None in a --local build, so its updater stays off, nor in an ad-hoc signed
+    // Mac build: Squirrel.Mac installs only an update signed as the running app is, so one would download the release
+    // every 6 h and fail each time. A generic provider only: `publish: "never"` above keeps electron-builder from uploading.
+    publish: updateFeed === undefined ? null : { provider: "generic", url: updateFeed },
     // Each channel has its own feed with its own latest-mac.yml / latest.yml (src/updates/updateChannels.ts): a
     // nightly such as 0.4.3-nightly.20261109.12 must not write nightly-mac.yml, which nothing reads.
     detectUpdateChannel: false,
     // The notes the feed carries for Settings > General (src/updates/releaseNotes.ts): a nightly's commit subjects,
     // from desktop-nightly.yml. In latest-mac.yml / latest.yml as `releaseNotes`.
-    ...(env.FERRYMAN_RELEASE_NOTES_FILE ? { releaseInfo: { releaseNotesFile: env.FERRYMAN_RELEASE_NOTES_FILE } } : {}),
+    ...(notesFile ? { releaseInfo: { releaseNotesFile: notesFile } } : {}),
     appId: "in.impiclabs.ferrymancode",
     productName: "Ferryman Code",
     // No spaces: latest-mac.yml must name the files exactly as the release stores them.
@@ -550,7 +567,7 @@ if (adHocDmgs.length > 0)
       `Ad-hoc signed: ${adHocDmgs.map((file) => basename(file)).join(", ")} is for this Mac. For anyone else, send the signed`,
       "release (.github/workflows/desktop-release.yml). If they must run this build, after dragging it to Applications:",
       `  xattr -dr com.apple.quarantine "/Applications/Ferryman Code.app"`,
-      "It never updates itself (no update feed), and on a Mac that has another Ferryman, macOS asks once to let it",
+      "Its updates come from inside the app (Update now), and on a Mac that has another Ferryman, macOS asks once to let it",
       "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
       "",
     ].join("\n"),

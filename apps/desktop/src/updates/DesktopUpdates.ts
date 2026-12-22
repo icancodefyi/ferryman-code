@@ -1,8 +1,7 @@
-// Auto-update from the public feeds (src/updates/updateChannels.ts): Stable at https://download.caveman.so/code/mac
-// or /code/win (scripts/package.mjs writes it into <resources>/app-update.yml; .github/workflows/desktop-release.yml
-// stages a build there and desktop-publish.yml makes it the one installed apps fetch), Nightly at /code/nightly/mac
-// or /code/nightly/win (.github/workflows/desktop-nightly.yml). The feeds are public files, so a check carries no
-// login and no token.
+// Auto-update from the public feeds (src/updates/updateChannels.ts): Stable at https://tryferryman.com/updates/code/mac
+// or /code/win (scripts/package.mjs writes it into <resources>/app-update.yml; scripts/release.mjs uploads the files
+// the feed serves), Nightly at /code/nightly/mac or /code/nightly/win. The feeds are public files, so a check carries
+// no login and no token.
 // Ported from T3 Code (MIT), apps/desktop/src/updates/DesktopUpdates.ts @ 67eebaca23, without its Effect services:
 // the state moves through updateMachine.ts, an update is offered only when it is on the channel picked and newer
 // than this build (never older, whichever channel), found updates download in the background, and they install on
@@ -10,8 +9,8 @@
 // electron-updater downloaded (and, in a signed build, checked against this app's publisher) silently, then
 // reopens the app. Dropped from T3: the managed policy (this app has no managed settings), Linux packages, the
 // backend pool's stop and restart around an install (main.ts stops the runtime), remote installs.
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { accessSync, constants, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { app, autoUpdater as squirrel } from "electron";
 import {
   autoUpdater,
@@ -19,6 +18,19 @@ import {
   type ProgressInfo,
   type UpdateInfo,
 } from "electron-updater";
+import {
+  appBundlePath,
+  downloadFile,
+  extractZip,
+  FEED_FILE,
+  parseMacFeed,
+  readFeedText,
+  startInstaller,
+  type FetchLike,
+  verifyDownload,
+  writeInstallerScript,
+  type MacFeed,
+} from "./macUpdate.ts";
 import { normalizeReleaseNotes } from "./releaseNotes.ts";
 import {
   appUpdateFeed,
@@ -32,6 +44,7 @@ import {
 import {
   initialUpdateState,
   notAppliedVersion,
+  onAvailable,
   onChannelChange,
   onCheckFailure,
   onCheckStart,
@@ -52,6 +65,8 @@ const FIRST_CHECK_MS = 15_000;
 const CHECK_EVERY_MS = 6 * 60 * 60_000;
 export const CHANNEL_FILE = "update-channel.json";
 export const INSTALL_RECORD_FILE = "update-install.json";
+/** macOS: where the zip is downloaded and unpacked (a fresh folder each try, cleared before the next). */
+const MAC_WORK_DIR = "mac-update";
 
 /** Error text safe for logs and Settings: first line only, anything token-shaped removed. */
 export const redact = (error: unknown): string =>
@@ -85,8 +100,18 @@ const readInstallRecord = (file: string): InstallRecord | undefined => {
   }
 };
 
-/** Ferryman: set to the fork's own feed once releases are published. Undefined: no update checks. */
-const RELAY_UPDATE_FEED: string | undefined = undefined;
+/** The macOS feed folder: the stable feed, which ends in /mac (appended when it does not). */
+const macFeedFolder = (stableFeed: string): string => {
+  const base = stableFeed.replace(/\/+$/, "");
+  return /\/mac$/.test(base) ? base : `${base}/mac`;
+};
+
+/**
+ * Ferryman's stable feed base (https://tryferryman.com/updates/code; the Mac and Windows feeds are /mac and /win under
+ * it). This is a gate, not the URL checks use: check() asks electron-updater, which reads the real per-platform feed
+ * from app-update.yml (written by scripts/package.mjs) or a test build's FERRYMAN_UPDATE_FEED_URL. Undefined: no checks.
+ */
+const RELAY_UPDATE_FEED: string | undefined = "https://tryferryman.com/updates/code";
 
 export class Updates {
   private state: UpdateState;
@@ -94,6 +119,7 @@ export class Updates {
   private readonly log: (line: string) => void;
   private readonly channelFile: string;
   private readonly installFile: string;
+  private readonly dataDir: string;
   private readonly listeners = new Set<(state: UpdateState) => void>();
   /** The stable feed (app-update.yml's, or a test build's); the nightly one is derived from it. */
   private stableFeed: string | undefined;
@@ -122,10 +148,19 @@ export class Updates {
    * quit (electron-updater would run whatever it last downloaded) until a channel offers it again.
    */
   private keptFromQuit: string | null = null;
+  /** macOS: the update the feed offered last (its zip, hash and folder), installed by install(). */
+  private macOffer: (MacFeed & { folder: string; channel: UpdateChannel }) | undefined;
 
   /** `dataDir`: where the channel picked and the last install's record live (the app's userData). */
+  /**
+   * macOS: the fetch the update download uses, for tests only. Unset, the download uses Node's own http client
+   * (macUpdate.ts downloadFile), never fetch.
+   */
+  downloadFetch: FetchLike | undefined = undefined;
+
   constructor(log: (line: string) => void, dataDir: string) {
     this.log = log;
+    this.dataDir = dataDir;
     this.channelFile = join(dataDir, CHANNEL_FILE);
     this.installFile = join(dataDir, INSTALL_RECORD_FILE);
     this.state = initialUpdateState(
@@ -196,6 +231,29 @@ export class Updates {
     });
     this.set(initialUpdateState(version, this.state.channel, disabled, notApplied));
     if (disabled !== null) return;
+    // macOS never uses electron-updater: it would ask Squirrel.Mac, which cannot install this build (macUpdate.ts).
+    if (process.platform !== "darwin") this.startElectronUpdater(version);
+    // electron-updater installs on quit from its own `quit` listener, added when a download finishes and so after this
+    // one, which reads autoInstallOnAppQuit then: `app.exit()` emits `quit` too, never before-quit or will-quit.
+    // macOS never reaches `ready` before the quit that starts its install (installMac), so this records nothing there.
+    app.on("quit", () => {
+      const blocked = this.installBlocked();
+      autoUpdater.autoInstallOnAppQuit = blocked === undefined && this.keptFromQuit === null;
+      if (this.state.status !== "ready") return;
+      if (blocked) this.log(`updates: not installing on quit (${blocked})`);
+      else this.recordInstall();
+    });
+    // Squirrel.Mac emits it, and electron-updater emits it on the same emitter for the NSIS installer.
+    squirrel.on("before-quit-for-update", () => {
+      this.log("updates: quitting to install");
+      this.onQuitForUpdate();
+    });
+    this.timer = setTimeout(() => void this.check(), FIRST_CHECK_MS);
+    setInterval(() => void this.check(), CHECK_EVERY_MS).unref();
+  }
+
+  /** Windows: electron-updater checks, downloads in the background and installs the NSIS installer on quit. */
+  private startElectronUpdater(version: string): void {
     autoUpdater.logger = null;
     // Found updates are judged first (offerable) and only then downloaded: autoDownload would fetch any newer
     // build the feed names, whatever its channel.
@@ -212,57 +270,21 @@ export class Updates {
       if (this.state.status === "downloading")
         this.set(onDownloadProgress(this.state, progress.percent));
     });
-    // On macOS electron-updater says "downloaded" before Squirrel.Mac has checked the new app's signature
-    // against this one's; only Squirrel's own event means a restart will install it. Elsewhere there is no
-    // such step: electron-updater's own event is the ready installer (T3's DesktopUpdates does the same).
-    if (process.platform === "darwin") {
-      autoUpdater.on("update-downloaded", () => {
-        if (this.state.status === "downloading") this.set(onDownloadProgress(this.state, 100));
-      });
-      // Squirrel.Mac took it and installs it at quit, whatever channel is picked by now: say so when that changed.
-      squirrel.on("update-downloaded", () => {
-        const staged = this.download?.version ?? this.state.next ?? version;
-        const ready = onDownloaded(this.state, staged);
-        this.set(
-          offerable(staged, version, this.state.channel)
-            ? ready
-            : { ...ready, message: stagedOffChannel(staged) },
-        );
-      });
-    } else {
-      autoUpdater.on("update-downloaded", (info: UpdateInfo) => {
-        if (!offerable(info.version, version, this.state.channel)) {
-          this.keptFromQuit = info.version;
-          this.log(
-            `updates: not installing ${info.version}: not a newer ${this.state.channel} build`,
-          );
-          return;
-        }
-        this.keptFromQuit = null;
-        this.set(onDownloaded(this.state, info.version));
-      });
-    }
-    // Squirrel.Mac emits it, and electron-updater emits it on the same emitter for the NSIS installer.
-    squirrel.on("before-quit-for-update", () => {
-      this.log("updates: quitting to install");
-      this.onQuitForUpdate();
+    // electron-updater's own event is the ready installer here (T3's DesktopUpdates does the same).
+    autoUpdater.on("update-downloaded", (info: UpdateInfo) => {
+      if (!offerable(info.version, version, this.state.channel)) {
+        this.keptFromQuit = info.version;
+        this.log(`updates: not installing ${info.version}: not a newer ${this.state.channel} build`);
+        return;
+      }
+      this.keptFromQuit = null;
+      this.set(onDownloaded(this.state, info.version));
     });
     autoUpdater.on("error", (error: unknown) => this.failed(redact(error)));
-    // electron-updater installs on quit from its own `quit` listener, added when a download finishes and so after this
-    // one, which reads autoInstallOnAppQuit then: `app.exit()` emits `quit` too, never before-quit or will-quit.
-    app.on("quit", () => {
-      const blocked = this.installBlocked();
-      autoUpdater.autoInstallOnAppQuit = blocked === undefined && this.keptFromQuit === null;
-      if (this.state.status !== "ready") return;
-      if (blocked) this.log(`updates: not installing on quit (${blocked})`);
-      else this.recordInstall();
-    });
-    this.timer = setTimeout(() => void this.check(), FIRST_CHECK_MS);
-    setInterval(() => void this.check(), CHECK_EVERY_MS).unref();
   }
 
   private useFeed(channel: UpdateChannel) {
-    if (this.stableFeed === undefined) return;
+    if (this.stableFeed === undefined || process.platform === "darwin") return;
     autoUpdater.setFeedURL({ provider: "generic", url: feedUrl(channel, this.stableFeed) });
   }
 
@@ -328,7 +350,8 @@ export class Updates {
     if (RELAY_UPDATE_FEED === undefined) return this.current;
     this.set(onCheckStart(this.state, this.now));
     try {
-      await autoUpdater.checkForUpdates();
+      if (process.platform === "darwin") await this.checkMac();
+      else await autoUpdater.checkForUpdates();
     } catch (error) {
       // electron-updater also emits "error"; set it here when it did not.
       if (this.state.status === "checking")
@@ -371,16 +394,106 @@ export class Updates {
   }
 
   /**
+   * macOS: the feed (latest-mac.yml) for the channel picked. A build newer than this one and on the channel is
+   * offered (status available); nothing downloads until install().
+   */
+  private async checkMac(): Promise<void> {
+    if (this.stableFeed === undefined) return;
+    const { channel, version } = this.state;
+    const folder = feedUrl(channel, macFeedFolder(this.stableFeed));
+    const feed = parseMacFeed(await readFeedText(`${folder}/${FEED_FILE}`));
+    // The channel changed during the check: the check runs again on the new one (recheck in check()).
+    if (this.state.channel !== channel) return void this.set(onNoUpdate(this.state, this.now));
+    if (!offerable(feed.version, version, channel)) {
+      this.macOffer = undefined;
+      this.log(`updates: not offering ${feed.version}: not a newer ${channel} build than ${version}`);
+      this.set(onNoUpdate(this.state, this.now));
+      return;
+    }
+    this.macOffer = { ...feed, folder, channel };
+    this.set(
+      onAvailable(
+        this.state,
+        feed.version,
+        this.now,
+        normalizeReleaseNotes(feed.releaseNotes, feed.version, channel),
+      ),
+    );
+  }
+
+  /**
+   * macOS, the one install call (Update now): downloads the offered zip, checks its SHA-512 against the feed, unpacks
+   * it, starts the helper (macUpdate.ts) and quits. Status is `ready` only once all that is done, right before the
+   * quit. A failure leaves the running app as it is: status error, failed "download". Never called on quit.
+   */
+  private async installMac(): Promise<boolean> {
+    const { status, failed, next, version, channel } = this.state;
+    const offer = this.macOffer;
+    const offered = status === "available" || (status === "error" && failed === "download");
+    if (
+      !offered ||
+      offer === undefined ||
+      offer.version !== next ||
+      offer.channel !== channel ||
+      !offerable(offer.version, version, channel)
+    )
+      return false;
+    const fail = (message: string): false => {
+      this.log(`updates: ${message}`);
+      this.set(onDownloadFailure(this.state, message));
+      return false;
+    };
+    const target = appBundlePath(process.execPath);
+    if (target === undefined)
+      return fail("This copy is not in an app bundle, so it cannot update itself.");
+    const trash = join(app.getPath("home"), ".Trash");
+    if (!existsSync(trash)) return fail(`The Trash folder is missing (${trash}); nothing was installed.`);
+    try {
+      accessSync(dirname(target), constants.W_OK);
+    } catch {
+      return fail(
+        `Ferryman Code cannot write to ${dirname(target)}; move it to a folder you own, or update it by hand.`,
+      );
+    }
+    const work = join(this.dataDir, MAC_WORK_DIR);
+    rmSync(work, { recursive: true, force: true });
+    mkdirSync(work, { recursive: true });
+    this.set(onDownloadProgress(this.state, 0));
+    try {
+      const zip = join(work, offer.zipName);
+      await downloadFile(`${offer.folder}/${encodeURIComponent(offer.zipName)}`, zip, {
+        ...(this.downloadFetch ? { fetchImpl: this.downloadFetch } : {}),
+        onPercent: (percent) => {
+          if (this.state.status === "downloading") this.set(onDownloadProgress(this.state, percent));
+        },
+      });
+      await verifyDownload(zip, offer.sha512);
+      const unpacked = join(work, "unpacked");
+      mkdirSync(unpacked);
+      const staged = await extractZip(zip, unpacked);
+      rmSync(zip, { force: true });
+      const script = writeInstallerScript(this.dataDir);
+      await startInstaller(script, { pid: process.pid, staged, target, trash });
+    } catch (error) {
+      rmSync(work, { recursive: true, force: true });
+      return fail(redact(error));
+    }
+    this.recordInstall();
+    this.set(onDownloaded(this.state, offer.version));
+    this.log("updates: quitting to install");
+    this.onQuitForUpdate();
+    app.quit();
+    return true;
+  }
+
+  /**
    * Quits, installs the downloaded update and reopens the app. Resolves false when it will not quit: no update ready,
    * installBlocked, or (Windows) electron-updater found no installer to run; the app then carries on.
    */
   async install(): Promise<boolean> {
+    if (process.platform === "darwin") return this.installMac();
     if (this.state.status !== "ready" || this.installBlocked() !== undefined) return false;
     this.recordInstall();
-    if (process.platform === "darwin") {
-      autoUpdater.quitAndInstall();
-      return true;
-    }
     // Windows: the installer runs silently, then reopens the app. electron-updater emits before-quit-for-update and
     // quits on the next turn once it started the installer, and does neither when it could not (it emits "error").
     let quitting = false;

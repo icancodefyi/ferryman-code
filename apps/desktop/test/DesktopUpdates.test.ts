@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,12 +23,20 @@ const fake = vi.hoisted(() => {
     disableDifferentialDownload: false,
     logger: {} as unknown,
   });
+  const home = (require("node:fs") as typeof import("node:fs")).mkdtempSync(
+    (require("node:path") as typeof import("node:path")).join(
+      (require("node:os") as typeof import("node:os")).tmpdir(),
+      "ferryman-home-",
+    ),
+  );
   const app = Object.assign(new EventEmitter(), {
     getVersion: (): string => "0.1.0",
+    getPath: (name: string): string => (name === "home" ? home : tmpdir()),
+    quit: vi.fn(),
     isPackaged: true,
     runningUnderARM64Translation: false,
   });
-  return { app, squirrel: new EventEmitter(), updater, feeds, feedNow: () => feed };
+  return { app, home, squirrel: new EventEmitter(), updater, feeds, feedNow: () => feed };
 });
 vi.mock("electron", () => ({ app: fake.app, autoUpdater: fake.squirrel }));
 vi.mock("electron-updater", () => ({
@@ -42,10 +50,10 @@ vi.mock("electron-updater", () => ({
 }));
 const { redact, Updates, updateDisabledReason, CHANNEL_FILE, INSTALL_RECORD_FILE } =
   await import("../src/updates/DesktopUpdates.ts");
-const { app, squirrel, updater, feeds } = fake;
+const { app, home, squirrel, updater, feeds } = fake;
 
-const MAC = "https://download.caveman.so/code/mac";
-const WIN = "https://download.caveman.so/code/win";
+const MAC = "https://tryferryman.com/updates/code/mac";
+const WIN = "https://tryferryman.com/updates/code/win";
 
 describe("update errors", () => {
   it("keep the first line and drop anything token-shaped", () => {
@@ -92,6 +100,7 @@ describe("updates", () => {
   };
   beforeEach(() => {
     version = "0.1.0";
+    app.getVersion = () => version;
     for (const key of Object.keys(feeds)) delete feeds[key];
     updater.removeAllListeners();
     squirrel.removeAllListeners();
@@ -107,146 +116,10 @@ describe("updates", () => {
     onPlatform(platform);
   });
 
-  it("reads the stable feed in app-update.yml with no login, downloads only after judging, offers a restart only once Squirrel.Mac accepts it, and never checks twice", async () => {
-    vi.useFakeTimers();
-    onPlatform("darwin");
-    withFeed(MAC);
-    feeds[MAC] = { version: "0.2.0", releaseNotes: "- The Chief queues chats\n- Faster start" };
-    const { updates } = fresh();
-    updates.start(false);
-    expect(updates.current).toMatchObject({
-      status: "idle",
-      channel: "stable",
-      buildChannel: "stable",
-    });
-    expect(updater.autoDownload).toBe(false);
-    expect(updater.allowDowngrade).toBe(false);
-    expect(updater.setFeedURL).toHaveBeenLastCalledWith({ provider: "generic", url: MAC });
-
-    expect(await updates.check()).toMatchObject({
-      status: "downloading",
-      next: "0.2.0",
-      percent: 0,
-    });
-    expect(updates.current.notes).toEqual([
-      { version: "0.2.0", items: ["The Chief queues chats", "Faster start"], releasedAt: null },
-    ]);
-    expect(updater.downloadUpdate).toHaveBeenCalledTimes(1);
-    expect((await updates.check()).status).toBe("downloading");
-    expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
-    updater.emit("download-progress", { percent: 42.7 });
-    expect(updates.current.percent).toBe(42);
-
-    // electron-updater says downloaded before Squirrel.Mac has checked the signature.
-    updater.emit("update-downloaded", { version: "0.2.0" });
-    expect(updates.current.status).toBe("downloading");
-    expect(await updates.install()).toBe(false);
-    expect(updater.quitAndInstall).not.toHaveBeenCalled();
-    squirrel.emit("update-downloaded");
-    expect(updates.current).toMatchObject({ status: "ready", next: "0.2.0", percent: 100 });
-    expect((await updates.check()).status).toBe("ready");
-    expect(updater.checkForUpdates).toHaveBeenCalledTimes(1);
-    expect(await updates.install()).toBe(true);
-    expect(updater.quitAndInstall).toHaveBeenCalledTimes(1);
-    vi.useRealTimers();
-  });
-
-  it("follows the Nightly feed beside the stable one, and keeps the channel picked across starts", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    feeds[MAC] = { version: "0.2.0" };
-    feeds[`https://download.caveman.so/code/nightly/mac`] = {
-      version: "0.2.1-nightly.20261109.7",
-      releaseNotes: "- fix(desktop): channels",
-    };
-    const first = fresh();
-    first.updates.start(false);
-    expect(await first.updates.setChannel("nightly")).toMatchObject({
-      status: "downloading",
-      channel: "nightly",
-      next: "0.2.1-nightly.20261109.7",
-    });
-    expect(updater.setFeedURL).toHaveBeenLastCalledWith({
-      provider: "generic",
-      url: "https://download.caveman.so/code/nightly/mac",
-    });
-    expect(first.updates.current.notes).toEqual([
-      {
-        version: "0.2.1-nightly.20261109.7",
-        items: ["fix(desktop): channels"],
-        releasedAt: "2026-11-09",
-      },
-    ]);
-    expect(JSON.parse(readFileSync(join(first.data, CHANNEL_FILE), "utf8"))).toEqual({
-      channel: "nightly",
-    });
-    expect(first.lines).toContain("updates: downloading on nightly 0.2.1-nightly.20261109.7 0%");
-
-    // The next start reads it before anything checks.
-    updater.removeAllListeners();
-    const second = fresh(first.data);
-    second.updates.start(false);
-    expect(second.updates.current.channel).toBe("nightly");
-    expect(updater.setFeedURL).toHaveBeenLastCalledWith({
-      provider: "generic",
-      url: "https://download.caveman.so/code/nightly/mac",
-    });
-  });
-
-  it("switched back to Stable, a nightly build stays until a newer stable ships: never an older build", async () => {
-    onPlatform("darwin");
-    version = "0.2.1-nightly.20261109.7";
-    withFeed(MAC);
-    feeds[MAC] = { version: "0.2.0" };
-    const { updates, lines } = fresh();
-    updates.start(false);
-    // A nightly build follows Nightly until someone picks Stable.
-    expect(updates.current).toMatchObject({ channel: "nightly", buildChannel: "nightly" });
-    expect(await updates.setChannel("stable")).toMatchObject({
-      status: "current",
-      channel: "stable",
-      buildChannel: "nightly",
-      next: null,
-    });
-    expect(updater.downloadUpdate).not.toHaveBeenCalled();
-    expect(lines).toContain(
-      "updates: not offering 0.2.0: not a newer stable build than 0.2.1-nightly.20261109.7",
-    );
-    // 0.2.1 itself is newer than its nightlies: that one installs.
-    feeds[MAC] = { version: "0.2.1" };
-    expect(await updates.check()).toMatchObject({ status: "downloading", next: "0.2.1" });
-    expect(updater.downloadUpdate).toHaveBeenCalledTimes(1);
-  });
-
-  it("switched to Stable mid-download, cancels the nightly and installs nothing from it", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    const nightly = "https://download.caveman.so/code/nightly/mac";
-    feeds[nightly] = { version: "0.2.1-nightly.20261109.7" };
-    feeds[MAC] = { version: "0.1.0" };
-    let token: { cancelled: boolean } | undefined;
-    updater.downloadUpdate.mockImplementationOnce(async (given?: { cancelled: boolean }) => {
-      token = given;
-      await new Promise((resolve) => setImmediate(resolve));
-      if (given?.cancelled) throw new Error("cancelled");
-      return [];
-    });
-    const { updates } = fresh();
-    updates.start(false);
-    expect(await updates.setChannel("nightly")).toMatchObject({ status: "downloading" });
-    expect(await updates.setChannel("stable")).toMatchObject({
-      status: "current",
-      channel: "stable",
-      next: null,
-      failed: null,
-    });
-    expect(token?.cancelled).toBe(true);
-  });
-
   it("on Windows keeps an installer the channel picked would not offer from installing at quit", async () => {
     onPlatform("win32");
     withFeed(WIN);
-    const nightly = "https://download.caveman.so/code/nightly/win";
+    const nightly = "https://tryferryman.com/updates/code/nightly/win";
     feeds[nightly] = { version: "0.2.1-nightly.20261109.7" };
     const { updates } = fresh();
     updates.start(false);
@@ -262,84 +135,6 @@ describe("updates", () => {
     await updates.setChannel("nightly");
     app.emit("quit");
     expect(updater.autoInstallOnAppQuit).toBe(true);
-  });
-
-  it("on macOS says a nightly Squirrel.Mac already took installs at quit, after a switch to Stable", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    feeds["https://download.caveman.so/code/nightly/mac"] = { version: "0.2.1-nightly.20261109.7" };
-    const { updates } = fresh();
-    updates.start(false);
-    await updates.setChannel("nightly");
-    squirrel.emit("update-downloaded");
-    expect(updates.current).toMatchObject({ status: "ready", message: null });
-    expect(await updates.setChannel("stable")).toMatchObject({
-      status: "ready",
-      channel: "stable",
-      next: "0.2.1-nightly.20261109.7",
-      message: "0.2.1-nightly.20261109.7 was already downloaded and installs when you quit.",
-    });
-  });
-
-  it("never downloads a build from the other channel, even when the feed names one", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    feeds[MAC] = { version: "0.3.0-nightly.20261110.1" };
-    const { updates } = fresh();
-    updates.start(false);
-    expect(await updates.check()).toMatchObject({ status: "current", next: null });
-    expect(updater.downloadUpdate).not.toHaveBeenCalled();
-  });
-
-  it("checks the new channel again when it changed during a check", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    feeds["https://download.caveman.so/code/nightly/mac"] = { version: "0.2.0-nightly.20261109.1" };
-    const { updates } = fresh();
-    updates.start(false);
-    let release!: () => void;
-    updater.checkForUpdates.mockImplementationOnce(async () => {
-      await new Promise<void>((done) => (release = done));
-      updater.emit("update-not-available", {});
-    });
-    const checking = updates.check();
-    expect(updates.current.status).toBe("checking");
-    expect((await updates.setChannel("nightly")).status).toBe("checking");
-    release();
-    expect(await checking).toMatchObject({
-      status: "downloading",
-      channel: "nightly",
-      next: "0.2.0-nightly.20261109.1",
-    });
-    expect(updater.checkForUpdates).toHaveBeenCalledTimes(2);
-  });
-
-  it("says what failed: the check, then the download, and checks again after", async () => {
-    onPlatform("darwin");
-    withFeed(MAC);
-    const { updates } = fresh();
-    updates.start(false);
-    updater.checkForUpdates.mockImplementationOnce(async () => {
-      throw new Error("net::ERR_INTERNET_DISCONNECTED\nstack");
-    });
-    expect(await updates.check()).toMatchObject({
-      status: "error",
-      failed: "check",
-      message: "net::ERR_INTERNET_DISCONNECTED",
-    });
-    feeds[MAC] = { version: "0.2.0" };
-    updater.downloadUpdate.mockImplementationOnce(async () => {
-      throw new Error("sha512 checksum mismatch");
-    });
-    await updates.check();
-    await new Promise((r) => setImmediate(r));
-    expect(updates.current).toMatchObject({
-      status: "error",
-      failed: "download",
-      next: "0.2.0",
-      message: "sha512 checksum mismatch",
-    });
-    expect((await updates.check()).status).toBe("downloading");
   });
 
   it("on Windows offers a restart once electron-updater has the installer (NSIS has no Squirrel step), which runs silently and reopens the app", async () => {
@@ -463,5 +258,207 @@ describe("updates", () => {
     // The channel is still kept for when it is on.
     expect((await updates.setChannel("nightly")).channel).toBe("nightly");
     expect(updater.checkForUpdates).not.toHaveBeenCalled();
+  });
+});
+
+describe("macOS updates: offered, then installed by the helper", () => {
+  let version = "0.1.0";
+  const fresh = (data = mkdtempSync(join(tmpdir(), "ferryman-updates-data-"))) => {
+    const lines: string[] = [];
+    const updates = new Updates((line) => lines.push(line), data);
+    // The download goes through the stubbed fetch here; the app itself uses Node's http client.
+    updates.downloadFetch = (url, init) => fetch(url, init);
+    return { updates, data, lines };
+  };
+  const NIGHTLY_MAC = "https://tryferryman.com/updates/code/nightly/mac";
+  const UNSIGNED = "A".repeat(86) + "==";
+  const apps = mkdtempSync(join(tmpdir(), "ferryman-apps-"));
+  mkdirSync(join(apps, "Applications"));
+  mkdirSync(join(home, ".Trash"), { recursive: true });
+  const execPath = join(apps, "Applications", "Ferryman Code.app", "Contents", "MacOS", "Ferryman Code");
+  const originalExecPath = process.execPath;
+  const resourcesPath = process.resourcesPath;
+  // The stable feed in app-update.yml, as scripts/package.mjs writes it.
+  const withFeed = () => {
+    const resources = mkdtempSync(join(tmpdir(), "ferryman-updates-"));
+    writeFileSync(join(resources, "app-update.yml"), `provider: generic\nurl: ${MAC}\n`);
+    Object.defineProperty(process, "resourcesPath", { value: resources, configurable: true });
+  };
+  const yaml = (entry: { version: string; releaseNotes?: string }) =>
+    `version: ${entry.version}\npath: Ferryman-Code-${entry.version}-arm64.zip\nsha512: ${UNSIGNED}\nreleaseDate: '2026-11-09T10:00:00.000Z'\n` +
+    (entry.releaseNotes
+      ? `releaseNotes: |-\n${entry.releaseNotes
+          .split("\n")
+          .map((line) => `  ${line}`)
+          .join("\n")}\n`
+      : "");
+  // The feed folder's latest-mac.yml, and a zip whose bytes never match the feed's hash.
+  const serve = (url: string): Response => {
+    if (url.endsWith("/latest-mac.yml")) {
+      const latest = feeds[url.slice(0, -"/latest-mac.yml".length)];
+      return latest ? new Response(yaml(latest), { status: 200 }) : new Response("", { status: 404 });
+    }
+    if (url.endsWith(".zip")) return new Response(Buffer.from("not a zip"), { status: 200 });
+    return new Response("", { status: 404 });
+  };
+  const fetchMock = vi.fn(async (url: string) => serve(url));
+  const withMac = () => {
+    onPlatform("darwin");
+  };
+  const onPlatform = (value: NodeJS.Platform) =>
+    Object.defineProperty(process, "platform", { value, configurable: true });
+  const platform = process.platform;
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockClear();
+    version = "0.1.0";
+    app.getVersion = () => version;
+    for (const key of Object.keys(feeds)) delete feeds[key];
+    updater.removeAllListeners();
+    squirrel.removeAllListeners();
+    app.removeAllListeners();
+    updater.checkForUpdates.mockClear();
+    updater.downloadUpdate.mockClear();
+    updater.quitAndInstall.mockClear();
+    updater.setFeedURL.mockClear();
+    app.quit.mockClear();
+    Object.defineProperty(process, "execPath", { value: execPath, configurable: true });
+    withFeed();
+    withMac();
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    Object.defineProperty(process, "execPath", { value: originalExecPath, configurable: true });
+    Object.defineProperty(process, "resourcesPath", { value: resourcesPath, configurable: true });
+    onPlatform(platform);
+  });
+
+  it("offers a newer build from latest-mac.yml without downloading it or asking electron-updater", async () => {
+    feeds[MAC] = { version: "0.2.0", releaseNotes: "- The Chief queues chats\n- Faster start" };
+    const { updates } = fresh();
+    updates.start(false);
+    expect(updates.current).toMatchObject({ status: "idle", channel: "stable" });
+    expect(await updates.check()).toMatchObject({
+      status: "available",
+      next: "0.2.0",
+      percent: null,
+    });
+    expect(updates.current.notes).toEqual([
+      { version: "0.2.0", items: ["The Chief queues chats", "Faster start"], releasedAt: null },
+    ]);
+    expect(fetchMock).toHaveBeenCalledWith(`${MAC}/latest-mac.yml`, expect.anything());
+    expect(updater.checkForUpdates).not.toHaveBeenCalled();
+    expect(updater.downloadUpdate).not.toHaveBeenCalled();
+    expect(updater.setFeedURL).not.toHaveBeenCalled();
+  });
+
+  it("never installs on quit: an offer stays available until Update now", async () => {
+    feeds[MAC] = { version: "0.2.0" };
+    const { updates, data } = fresh();
+    updates.start(false);
+    await updates.check();
+    app.emit("quit");
+    expect(updates.current.status).toBe("available");
+    expect(existsSync(join(data, INSTALL_RECORD_FILE))).toBe(false);
+    expect(app.quit).not.toHaveBeenCalled();
+    expect(updater.quitAndInstall).not.toHaveBeenCalled();
+  });
+
+  it("follows the Nightly feed beside the stable one, and keeps the channel picked across starts", async () => {
+    feeds[MAC] = { version: "0.2.0" };
+    feeds[NIGHTLY_MAC] = { version: "0.2.1-nightly.20261109.7", releaseNotes: "- fix(desktop): channels" };
+    const first = fresh();
+    first.updates.start(false);
+    expect(await first.updates.setChannel("nightly")).toMatchObject({
+      status: "available",
+      channel: "nightly",
+      next: "0.2.1-nightly.20261109.7",
+    });
+    expect(fetchMock).toHaveBeenCalledWith(`${NIGHTLY_MAC}/latest-mac.yml`, expect.anything());
+    expect(first.updates.current.notes).toEqual([
+      { version: "0.2.1-nightly.20261109.7", items: ["fix(desktop): channels"], releasedAt: "2026-11-09" },
+    ]);
+    expect(JSON.parse(readFileSync(join(first.data, CHANNEL_FILE), "utf8"))).toEqual({
+      channel: "nightly",
+    });
+    const second = fresh(first.data);
+    second.updates.start(false);
+    expect(second.updates.current.channel).toBe("nightly");
+  });
+
+  it("switched back to Stable, a nightly build stays until a newer stable ships: never an older build", async () => {
+    version = "0.2.1-nightly.20261109.7";
+    feeds[MAC] = { version: "0.2.0" };
+    const { updates, lines } = fresh();
+    updates.start(false);
+    expect(updates.current).toMatchObject({ channel: "nightly", buildChannel: "nightly" });
+    expect(await updates.setChannel("stable")).toMatchObject({
+      status: "current",
+      channel: "stable",
+      buildChannel: "nightly",
+      next: null,
+    });
+    expect(lines).toContain(
+      "updates: not offering 0.2.0: not a newer stable build than 0.2.1-nightly.20261109.7",
+    );
+    feeds[MAC] = { version: "0.2.1" };
+    expect(await updates.check()).toMatchObject({ status: "available", next: "0.2.1" });
+  });
+
+  it("never offers a build from the other channel, even when the feed names one", async () => {
+    feeds[MAC] = { version: "0.3.0-nightly.20261110.1" };
+    const { updates } = fresh();
+    updates.start(false);
+    expect(await updates.check()).toMatchObject({ status: "current", next: null });
+    expect(updater.downloadUpdate).not.toHaveBeenCalled();
+  });
+
+  it("checks the new channel again when it changed during a check", async () => {
+    feeds[MAC] = { version: "0.2.0" };
+    feeds[NIGHTLY_MAC] = { version: "0.2.0-nightly.20261109.1" };
+    const { updates } = fresh();
+    updates.start(false);
+    let release!: () => void;
+    fetchMock.mockImplementationOnce(async (url: string) => {
+      await new Promise<void>((done) => (release = done));
+      return serve(url);
+    });
+    const checking = updates.check();
+    expect(updates.current.status).toBe("checking");
+    expect((await updates.setChannel("nightly")).status).toBe("checking");
+    release();
+    expect(await checking).toMatchObject({
+      status: "available",
+      channel: "nightly",
+      next: "0.2.0-nightly.20261109.1",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("says what failed: the check, then the install's download (the hash does not match, so nothing installs), and checks again after", async () => {
+    const { updates, lines } = fresh();
+    updates.start(false);
+    fetchMock.mockImplementationOnce(async () => {
+      throw new Error("net::ERR_INTERNET_DISCONNECTED\nstack");
+    });
+    expect(await updates.check()).toMatchObject({
+      status: "error",
+      failed: "check",
+      message: "net::ERR_INTERNET_DISCONNECTED",
+    });
+    feeds[MAC] = { version: "0.2.0" };
+    expect(await updates.check()).toMatchObject({ status: "available", next: "0.2.0" });
+    expect(await updates.install()).toBe(false);
+    expect(updates.current).toMatchObject({
+      status: "error",
+      failed: "download",
+      next: "0.2.0",
+    });
+    expect(updates.current.message).toMatch(/does not match/);
+    expect(app.quit).not.toHaveBeenCalled();
+    expect(existsSync(join(home, ".Trash"))).toBe(true);
+    expect(lines.some((line) => line.includes("does not match"))).toBe(true);
+    // The running app is untouched: checking again offers the update once more.
+    expect((await updates.check()).status).toBe("available");
   });
 });

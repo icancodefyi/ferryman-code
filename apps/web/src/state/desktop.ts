@@ -4,6 +4,7 @@
 // package's own (apps/desktop/src/bridge.ts), re-exported here for the web files that name them.
 
 import { useEffect, useState } from "react";
+import type { UpdateState } from "@ferryman/desktop/bridge";
 
 export type {
   AttachedRuntime,
@@ -20,6 +21,16 @@ export type {
   UpdateReleaseNote,
   UpdateState,
 } from "@ferryman/desktop/bridge";
+
+/**
+ * The desktop's update statuses plus `available`: a newer version is on the feed and waits for the person to click
+ * Update now (updates/UpdateDialog.tsx). The bridge type (apps/desktop/src/bridge.ts) does not list it yet, so the web
+ * widens the bridge's status here; once the bridge lists it, this is the same union.
+ */
+export type UpdateStatus = UpdateState["status"] | "available";
+
+/** The bridge's UpdateState with the widened status. Every bridge UpdateState is assignable to it. */
+export type UpdateStateView = Omit<UpdateState, "status"> & { readonly status: UpdateStatus };
 
 /** The onboarding funnel's steps, as the desktop's allow-list names them (apps/desktop src/telemetry.ts ONBOARDING_STEPS). */
 export type FunnelStep =

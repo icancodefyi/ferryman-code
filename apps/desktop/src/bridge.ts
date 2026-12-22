@@ -21,7 +21,7 @@ export interface UpdateReleaseNote {
 
 /** The desktop updater's state (src/updates/updateMachine.ts). Fields past `message` are absent before channels. */
 export interface UpdateState {
-  readonly status: "disabled" | "idle" | "checking" | "current" | "downloading" | "ready" | "error";
+  readonly status: "disabled" | "idle" | "checking" | "current" | "available" | "downloading" | "ready" | "error";
   /** This app's version. */
   readonly version: string;
   /** The newer version found, downloading or downloaded. */
