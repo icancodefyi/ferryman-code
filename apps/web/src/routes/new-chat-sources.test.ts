@@ -171,6 +171,8 @@ async function newChat(project: Project) {
 
 test("a chat in a project with several sources works in all of them, and says so to workspace.create", async () => {
   localStorage.clear();
+  // Separate copy: several sources need a copy of each (the default is the project's own folder).
+  localStorage.setItem("relay.newchat.inFolder.v2", "0");
   const chat = await newChat(several);
   expect(chat.bar().sources!.all.map((s) => s.name)).toEqual(["app", "web", "notes"]);
   expect(chat.bar().sources!.ticked.map((s) => s.name)).toEqual(["app", "web", "notes"]);

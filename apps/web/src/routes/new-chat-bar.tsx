@@ -82,6 +82,8 @@ export function NewChatBar({
   cloud,
   sources,
   runs,
+  inFolder = true,
+  onInFolder,
 }: {
   /** The project picked in the question; null where a chat starts on no project (a browser window, a chat in Cloud). */
   project: Project | null;
@@ -100,6 +102,9 @@ export function NewChatBar({
   cloud: CloudChoice;
   /** The task as several chats. Absent: one. */
   runs?: { readonly value: number; readonly onChange: (runs: number) => void } | undefined;
+  /** Where the chat works on the project: true = the project's own folder (the default), false = a separate copy. */
+  inFolder?: boolean;
+  onInFolder?: ((inFolder: boolean) => void) | undefined;
 }) {
   return (
     <div
@@ -120,7 +125,10 @@ export function NewChatBar({
             </FootChip>
           </SourcesMenu>
         ) : null}
-        {where && onWhere ? (
+        {/* Works in: on the project's folder or a separate copy of it, after its branch. */}
+        {project && !project.no_git && onInFolder ? <WorksInMenu inFolder={inFolder} onChange={onInFolder} /> : null}
+        {/* The place menu (This Mac, Cloud, other Macs) is for a browser window, which has no computer of its own. */}
+        {computerName === null && where && onWhere ? (
           <RunOnMenu
             where={where}
             onChange={onWhere}
@@ -416,6 +424,39 @@ export function SourcesMenu({
             </DropdownMenuCheckboxItem>
           );
         })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Works in: the project's own folder, or a separate copy of it on its own branch. The folder is the default.
+ */
+export function WorksInMenu({ inFolder, onChange }: { inFolder: boolean; onChange: (inFolder: boolean) => void }) {
+  const label = inFolder ? "My folder" : "Separate copy";
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <FootChip icon={Layers01Icon} aria-label={`Works in ${label}`}>
+          <span className="truncate">Works in {label}</span>
+        </FootChip>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="w-[320px]">
+        <DropdownMenuRadioGroup value={inFolder ? "folder" : "copy"} onValueChange={(v) => onChange(v === "folder")}>
+          {/* Stacked: the name on its own line, the explanation under it in full (no truncation). */}
+          <DropdownMenuRadioItem value="folder" className="items-start py-2">
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="whitespace-nowrap text-[13px] text-foreground">My folder</span>
+              <span className="text-[12px] leading-[1.35] text-muted-foreground">Edits your project folder directly, on its current branch</span>
+            </span>
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="copy" className="items-start py-2">
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="whitespace-nowrap text-[13px] text-foreground">Separate copy</span>
+              <span className="text-[12px] leading-[1.35] text-muted-foreground">A copy on its own branch, so chats run side by side</span>
+            </span>
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

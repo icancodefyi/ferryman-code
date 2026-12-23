@@ -225,9 +225,10 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
   // Ferryman: where the chat works, asked on every new chat: a separate copy on its own branch, or the project's folder.
   const [inFolder, setInFolder] = useState(() => {
     try {
-      return localStorage.getItem(IN_FOLDER_KEY) === "1";
+      // No saved choice: the project's own folder.
+      return localStorage.getItem(IN_FOLDER_KEY) !== "0";
     } catch {
-      return false;
+      return true;
     }
   });
   const pickInFolder = (next: boolean) => {
@@ -584,6 +585,8 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
           foot={
             <NewChatBar
               project={project ?? null}
+              inFolder={inFolder}
+              onInFolder={!mac ? pickInFolder : undefined}
               base={base}
               onBase={(branch) => {
                 setPicked(branch && project ? { project: project.id, branch } : null);
@@ -623,7 +626,6 @@ export function NewChat({ pane, autoFocus = true, actions, children }: NewChatPr
             the pick needs, with its button. Docked, the chat's box has none. */}
         {sent ? null : (
           <div data-wallpaper-reads className="flex min-h-[30px] flex-wrap items-center gap-x-3 gap-y-1 pl-4 pr-3 pt-1 text-[12.5px] leading-5 text-muted-foreground">
-            {project && !mac ? <WorkInPicker inFolder={inFolder} onChange={pickInFolder} /> : null}
             {notice ? (
               <span role="status" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                 {/* One click opens the sign-in in the browser; the person stays here, with their words and their pick. */}
@@ -725,35 +727,6 @@ function macRepo(project: Project, theirs: ReadonlyArray<Project> | null): Param
   return project.repository ? { url: project.repository.clone_url } : null;
 }
 
-const IN_FOLDER_KEY = "relay.newchat.inFolder";
+// v2: the project's own folder is the default now, so a choice saved under v1 (where "Separate copy" was the default) is not read.
+const IN_FOLDER_KEY = "relay.newchat.inFolder.v2";
 
-/**
- * Ferryman: where a new chat works. "Separate copy": a worktree on a branch of its own, so chats run side by side and
- * the folder stays as it is until the work is merged. "My folder": the agent edits the project's folder directly.
- */
-function WorkInPicker({ inFolder, onChange }: { inFolder: boolean; onChange: (inFolder: boolean) => void }) {
-  const option = (on: boolean, label: string, title: string) => (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={inFolder === on}
-      title={title}
-      onClick={() => onChange(on)}
-      className={cn(
-        "h-6 rounded-[5px] px-2 text-[12px] outline-none transition-colors duration-75 focus-visible:ring-2 focus-visible:ring-ring",
-        inFolder === on ? "bg-foreground/[0.09] text-foreground" : "text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <span role="radiogroup" aria-label="Where this chat works" className="flex items-center gap-1.5">
-      <span>Works in</span>
-      <span className="flex items-center rounded-md border border-border p-0.5">
-        {option(false, "Separate copy", "A copy of the project on its own branch: chats run side by side, and your folder changes only when you merge")}
-        {option(true, "My folder", "Edits your project folder directly, on its current branch: quickest, but run one chat at a time")}
-      </span>
-    </span>
-  );
-}
