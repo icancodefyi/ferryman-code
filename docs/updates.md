@@ -98,7 +98,9 @@ The log (`updates:` lines) shows each step, including `install requested by the 
 
 A `--public` Mac build can be signed with a self-signed code-signing certificate instead of a Developer ID.
 
-**What it fixes:** macOS ties the "Ferryman Safe Storage" keychain item to the app's code identity. An ad-hoc build's identity changes with every build, so people are asked for the keychain item after each update. A self-signed build keeps the same certificate in every release, so the identity stays the same and that prompt stops. It does not make a download open without a prompt: the build is not notarized, so Gatekeeper still needs right-click → Open (or the `xattr` line below) on a downloaded copy, as with an ad-hoc build.
+**What it fixes:** an ad-hoc build's code identity changes with every build, so macOS forgets permissions it granted to Ferryman (Files and Folders, Accessibility, Screen Recording) after each update. A self-signed build keeps the same certificate in every release, so its identity stays the same and those permissions survive updates.
+
+**What it does not fix:** the keychain prompt. macOS keys a keychain item's access by Team ID, and only an Apple Developer ID has one, so the "Ferryman Safe Storage" item still asks once after each update (Always Allow), self-signed or ad-hoc. Tested on a real login keychain on 2026-12-23: the prompt appeared again after an update signed with the same certificate. A Developer ID is the fix. It does not make a download open without a prompt: the build is not notarized, so Gatekeeper still needs right-click → Open (or the `xattr` line below) on a downloaded copy, as with an ad-hoc build.
 
 **One-time setup** (on the Mac that builds releases):
 
@@ -119,11 +121,11 @@ FERRYMAN_MAC_SIGN_IDENTITY="Ferryman Code Self-Signed" FERRYMAN_APP_VERSION=<ver
 
 **Backup:** in Keychain Access, select the certificate (with its private key), then File → Export Items… as a `.p12` with a strong password. Keep the file and the password somewhere off this Mac (a password manager, not the repo). To use it on another Mac, double-click the `.p12`, then set the trust again.
 
-**If it is lost:** a new certificate with the same name has a different hash, so the next release has a new identity. Users see one keychain prompt on that update (Always Allow), and nothing else breaks. The first update from an ad-hoc build to a self-signed one also prompts once; after that, updates do not.
+**If it is lost:** a new certificate with the same name has a different hash, so the next release has a new identity. macOS treats the next release as a new app for permissions granted by identity, so people may need to grant those again once. Nothing else breaks.
 
 ## Known issues and limits
 
-- **Keychain prompt after an update (unsigned builds):** each ad-hoc signed build has a new code identity, so macOS may ask once after an update to let Ferryman use its "Ferryman Safe Storage" keychain item. A stable identity removes this: an Apple Developer ID, or the self-signed certificate above, kept for every release.
+- **Keychain prompt after an update:** without an Apple Developer ID, macOS asks once after each update to let Ferryman use its "Ferryman Safe Storage" keychain item (Always Allow). The self-signed certificate does not stop this (tested); only a Developer ID's Team ID does. Accepted for now; buy the Developer ID to remove it.
 - **First open:** an unsigned app needs right-click → Open the first time it is installed by hand.
 - **undici and large downloads:** `fetch` stalled at 75% of a 225 MB zip with `assert(!this.paused)` when the server closed the connection. The download uses Node's http/https client for this reason; `macUpdate.test.ts` covers a large download over a closing connection.
 

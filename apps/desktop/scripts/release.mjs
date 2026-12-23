@@ -68,8 +68,9 @@ console.log(`ok: ${names.yml} matches ${needed.filter((name) => name !== names.y
 
 // c. A Mac build needs no Developer ID: the app installs its own Mac updates (macUpdate.ts) and checks the
 // SHA-512 in latest-mac.yml first. It is noted here so the release is not mistaken for a signed one.
-// The signature, from codesign: a self-signed build keeps one code identity across releases (no keychain prompt after an
-// update); an ad-hoc one changes identity every build, so users get the prompt. Both are published; only noted here.
+// The signature, from codesign: a self-signed build keeps one code identity across releases (macOS keeps permissions it
+// granted by identity); an ad-hoc one changes identity every build. Either way, without a Developer ID the keychain asks
+// once after each update. Both are published; only noted here.
 if (isMac) {
   const app = ["mac-arm64", "mac"].map((dir) => join(releaseDir, dir, "Ferryman Code.app")).find((path) => existsSync(path));
   console.log(app === undefined ? "signing: no Ferryman Code.app in release/ to read the signature of" : `signing: ${describeMacSignature(readMacSignature(app))}`);

@@ -63,11 +63,11 @@ export function readMacSignature(appPath) {
 export function describeMacSignature(signature) {
   switch (signature.kind) {
     case "self-signed":
-      return `self-signed: ${signature.authority} (stable identity: updates keep the same code identity, so no keychain prompt after an update)`;
+      return `self-signed: ${signature.authority} (stable identity: macOS keeps permissions granted by identity across updates; the keychain still asks once per update without a Developer ID)`;
     case "developer-id":
       return `Developer ID: ${signature.authority}`;
     case "adhoc":
-      return "ad-hoc: WARNING: every update has a new code identity, so users get a keychain prompt (\"Ferryman Safe Storage\") after each update. Use FERRYMAN_MAC_SIGN_IDENTITY for a stable identity.";
+      return "ad-hoc: WARNING: every update has a new code identity, so macOS forgets permissions it granted (Files and Folders, Accessibility). Use FERRYMAN_MAC_SIGN_IDENTITY for a stable identity.";
     default:
       return `${signature.kind}${signature.authority ? `: ${signature.authority}` : ""}`;
   }

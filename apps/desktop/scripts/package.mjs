@@ -28,7 +28,8 @@
 //   node scripts/package.mjs --public   for people, without a Developer ID: the public feed, no test overrides.
 //                                       FERRYMAN_MAC_SIGN_IDENTITY="Ferryman Code Self-Signed" signs the Mac app with
 //                                       that self-signed certificate instead (one code identity for every release,
-//                                       so no keychain prompt after an update; docs/updates.md), or it fails
+//                                       so macOS keeps permissions granted to it across updates; the keychain still
+//                                       asks once per update, see docs/updates.md), or it fails
 //   node scripts/package.mjs --local    the app only, with no update feed: a build from source for this
 //                                       computer (scripts/install-app.sh), which the updater would otherwise
 //                                       replace with the last published release
@@ -155,8 +156,10 @@ const publicBuild = process.argv.includes("--public");
 if (publicBuild && release) throw new Error("--public is the unsigned release; with a signing identity use --release alone");
 // FERRYMAN_MAC_SIGN_IDENTITY: a --public Mac build signed with a self-signed code-signing certificate (Keychain Access:
 // "Self Signed Root", "Code Signing", trusted for Code Signing). Every release carries the same certificate, so the
-// app's code identity (its designated requirement, `certificate leaf`) stays the same across updates, and macOS stops
-// asking for the "Ferryman Safe Storage" keychain item after each one. It is never notarized (there is no Apple
+// app's code identity (its designated requirement, `certificate leaf`) stays the same across updates, so permissions
+// macOS grants by identity (Files and Folders, Accessibility, Screen Recording) survive an update. The keychain is not
+// one of them: macOS keys an item's access by Team ID, which only a Developer ID has, so the "Ferryman Safe Storage"
+// item still asks once after each update (tested on a real login keychain, 2026-12-23). It is never notarized (there is no Apple
 // account behind it), and it is not a Developer ID: Gatekeeper still blocks a downloaded copy until its quarantine
 // is lifted. A missing or untrusted certificate fails the build (forceCodeSigning), instead of a silent ad-hoc build.
 const selfSignIdentity = win ? undefined : env.FERRYMAN_MAC_SIGN_IDENTITY?.trim() || undefined;
@@ -610,7 +613,7 @@ if (adHocDmgs.length > 0)
       "If they must run this build, after dragging it to Applications, Gatekeeper still blocks a downloaded copy until:",
       `  xattr -dr com.apple.quarantine "/Applications/Ferryman Code.app"`,
       ...(selfSigned
-        ? ["Its updates come from inside the app (Update now). Later updates keep the same identity, so no keychain prompt."]
+        ? ["Its updates come from inside the app (Update now). After each update macOS asks once to let it use the \"Ferryman Safe Storage\" keychain item (Always Allow)."]
         : [
             "Its updates come from inside the app (Update now), and on a Mac that has another Ferryman, macOS asks once to let it",
             "use the \"Ferryman Safe Storage\" keychain item (Always Allow).",
@@ -631,7 +634,7 @@ if (!win) {
   run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appPath]);
   if (selfSigned) {
     // The identity must be the stable one: the designated requirement names the certificate and the identifier, never
-    // the build's cdhash (which would change with every release and bring the keychain prompt back).
+    // the build's cdhash (which would change with every release and drop the permissions macOS granted by identity).
     const signature = readMacSignature(appPath);
     const problems = selfSignedProblems(signature);
     if (problems.length > 0)

@@ -116,7 +116,9 @@ describe("describeMacSignature", () => {
     expect(describeMacSignature(parseMacSignature(SELF_DV + SELF_DR))).toContain("stable identity");
     const adhoc = describeMacSignature(parseMacSignature(ADHOC_DV + ADHOC_DR));
     expect(adhoc).toMatch(/^ad-hoc: WARNING/);
-    expect(adhoc).toContain("keychain prompt");
+    expect(adhoc).toContain("forgets permissions");
+    // Neither identity stops the keychain prompt: only a Developer ID does (tested on a real keychain).
+    expect(describeMacSignature(parseMacSignature(SELF_DV + SELF_DR))).toContain("keychain still asks");
     expect(describeMacSignature(parseMacSignature(DEVID_DV + DEVID_DR))).toMatch(/^Developer ID: Developer ID Application/);
   });
 });
