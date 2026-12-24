@@ -499,7 +499,8 @@ const solidBackground = () => (nativeTheme.shouldUseDarkColors ? "#09090a" : "#f
 function createWindow(): BrowserWindow {
   const stateFile = join(app.getPath("userData"), "window-state.json");
   const saved = SMOKE ? null : readWindowState(stateFile);
-  const devIcon = join(__dirname, "../resources/icon.png");
+  // The Windows --portable build (scripts/package.mjs) keeps Electron's executable, icon included, and carries ours here.
+  const windowIcon = app.isPackaged ? join(process.resourcesPath, "icon.ico") : join(__dirname, "../resources/icon.png");
   const win = new BrowserWindow({
     ...initialBounds(
       saved,
@@ -527,8 +528,8 @@ function createWindow(): BrowserWindow {
           backgroundColor: solidBackground(),
           // The menu bar stays out of the way; Alt shows it.
           autoHideMenuBar: true,
-          // A packaged app's window takes the executable's icon; development has only the PNG.
-          ...(!app.isPackaged && existsSync(devIcon) ? { icon: devIcon } : {}),
+          // An installed app's window takes the executable's icon; development and the portable build have only the file.
+          ...(existsSync(windowIcon) ? { icon: windowIcon } : {}),
         }),
     webPreferences: {
       preload: join(__dirname, "preload.cjs"),

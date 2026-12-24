@@ -47,7 +47,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, sep } from "node:path";
@@ -153,6 +153,11 @@ const release = process.argv.includes("--release");
 // --public: a build for people without a Developer ID (ad-hoc signed on a Mac, unsigned on Windows). It updates itself
 // from the public feed like a release, but is not a test build: no test-build marker, so none of the test overrides.
 const publicBuild = process.argv.includes("--public");
+// --portable (Windows, with --public): a zip of the app folder for the website's PowerShell install, no installer. Electron's
+// own files stay exactly as Electron ships them (no icon, version or fuse edits, checked below), so Windows judges the
+// program people already run, not a new unknown one. It has no update feed: running the install command again updates it.
+const portable = process.argv.includes("--portable");
+if (portable && !(win && publicBuild)) throw new Error("--portable is for Windows and goes with --public");
 if (publicBuild && release) throw new Error("--public is the unsigned release; with a signing identity use --release alone");
 // FERRYMAN_MAC_SIGN_IDENTITY: a --public Mac build signed with a self-signed code-signing certificate (Keychain Access:
 // "Self Signed Root", "Code Signing", trusted for Code Signing). Every release carries the same certificate, so the
@@ -187,7 +192,7 @@ if (version !== undefined && !/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version))
 const entitlements = join(desktopDir, "resources/entitlements.mac.plist");
 const local = process.argv.includes("--local");
 if (local && (release || publicBuild)) throw new Error("--local does not go with --release or --public");
-const dir = local || process.argv.includes("--dir");
+const dir = local || portable || process.argv.includes("--dir");
 
 /** Every file under `root` electron-builder would Authenticode-sign: executables and the signExts. */
 const signable = (root) =>
@@ -420,7 +425,7 @@ const notesFile =
         return file;
       })()
     : undefined);
-const updateFeed = local ? undefined : (feedOverride ?? PUBLIC_FEED);
+const updateFeed = local || portable ? undefined : (feedOverride ?? PUBLIC_FEED);
 
 const artifacts = await build({
   projectDir: desktopDir,
@@ -455,6 +460,8 @@ const artifacts = await build({
       { from: "../../NOTICE", to: "NOTICE" },
       // The sign-in server's address (src/authConfig.ts): empty asks for no sign-in.
       { from: "auth.json", to: "auth.json" },
+      // The executable keeps Electron's icon, so the window and the Start menu shortcut take ours from here.
+      ...(portable ? [{ from: "resources/icon.ico", to: "icon.ico" }] : []),
       { from: "../../THIRD_PARTY_NOTICES.md", to: "THIRD_PARTY_NOTICES.md" },
       { from: "node_modules/electron/dist/LICENSE", to: "LICENSE.electron.txt" },
       { from: "node_modules/electron/dist/LICENSES.chromium.html", to: "LICENSES.chromium.html" },
@@ -502,7 +509,8 @@ const artifacts = await build({
     asar: true,
     npmRebuild: false,
     protocols: [{ name: "Ferryman Code", schemes: ["ferryman-code"] }],
-    electronFuses: {
+    // Setting fuses rewrites the executable, which --portable must not.
+    electronFuses: portable ? undefined : {
       // The runtime runs on <resources>/runtime/node, so Electron never acts as Node.
       runAsNode: false,
       enableNodeOptionsEnvironmentVariable: false,
@@ -568,6 +576,7 @@ const artifacts = await build({
       icon: "resources/icon.ico",
  // Smart App Control checks every native library on its own, not only the app's .exe (upstream reason).
       signExts: [".node", ".dll"],
+      ...(portable ? { signAndEditExecutable: false } : {}),
       // A signed build signs everything, or fails.
       forceCodeSigning: win && sign,
       ...(win && sign
@@ -626,9 +635,23 @@ if (adHocDmgs.length > 0)
 // electron-builder writes x64 builds to release/mac (release/win-unpacked), arm64 ones to release/mac-arm64.
 const appDir = join(desktopDir, "release", win ? (process.arch === "x64" ? "win-unpacked" : `win-${process.arch}-unpacked`) : process.arch === "x64" ? "mac" : `mac-${process.arch}`);
 const appPath = join(appDir, win ? "Ferryman Code.exe" : "Ferryman Code.app");
-const fuses = spawnSync(process.execPath, [join(desktopDir, "node_modules/@electron/fuses/dist/bin.js"), "read", "--app", appPath], { encoding: "utf8" });
-console.log(fuses.stdout.trim());
-if (!/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse is not off: ${fuses.stderr}`);
+if (portable) {
+  // Put Electron's own executable back (electron-builder may still write its asar hash into it), then check that every
+  // .exe and .dll beside it is the file Electron ships.
+  const electronDist = join(desktopDir, "node_modules/electron/dist");
+  copyFileSync(join(electronDist, "electron.exe"), appPath);
+  const digest = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+  const programs = readdirSync(appDir).filter((name) => /\.(exe|dll)$/i.test(name));
+  const changed = programs.filter((name) => {
+    const original = join(electronDist, join(appDir, name) === appPath ? "electron.exe" : name);
+    return !existsSync(original) || digest(original) !== digest(join(appDir, name));
+  });
+  if (changed.length > 0) throw new Error(`--portable changed Electron's own files: ${changed.join(", ")}`);
+  console.log(`portable: ${programs.length} Electron programs unchanged`);
+}
+const fuses = portable ? undefined : spawnSync(process.execPath, [join(desktopDir, "node_modules/@electron/fuses/dist/bin.js"), "read", "--app", appPath], { encoding: "utf8" });
+if (fuses) console.log(fuses.stdout.trim());
+if (fuses && !/RunAsNode is Disabled/.test(fuses.stdout)) throw new Error(`runAsNode fuse is not off: ${fuses.stderr}`);
 const runtimeDir = win ? join(appDir, "resources/runtime") : join(appPath, "Contents/Resources/runtime");
 if (!win) {
   run("codesign", ["--verify", "--deep", "--strict", "--verbose=2", appPath]);

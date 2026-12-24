@@ -1,0 +1,87 @@
+# The Windows app people get from the website's PowerShell command: built, zipped, then installed with that command from a
+# local copy of the feed and started. Publishes nothing; the zip and its portable.json are the run's artifact.
+#   gh workflow run windows-app.yml -f version=0.1.0
+# Actions are pinned by commit. The one secret, AUTH_JSON, is the app's sign-in settings (docs/login.md).
+name: Windows app
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, for example 0.1.0
+        type: string
+        default: "0.1.0"
+  push:
+    branches: [windows-portable]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      FERRYMAN_APP_VERSION: ${{ inputs.version || '0.1.0' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Sign-in settings
+        shell: pwsh
+        env:
+          AUTH_JSON: ${{ secrets.AUTH_JSON }}
+        run: |
+          if (-not $env:AUTH_JSON) { throw 'the AUTH_JSON secret is not set' }
+          [IO.File]::WriteAllText("$PWD/apps/desktop/auth.json", $env:AUTH_JSON)
+      - name: Package
+        run: node apps/desktop/scripts/package.mjs --public --portable
+      - name: Zip and describe
+        shell: pwsh
+        run: |
+          $version = $env:FERRYMAN_APP_VERSION
+          $file = "Ferryman-Code-$version-win-x64.zip"
+          New-Item -ItemType Directory feed | Out-Null
+          7z a -tzip -mx=7 "feed/$file" ./apps/desktop/release/win-unpacked/* | Select-Object -Last 3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip = Get-Item "feed/$file"
+          [ordered]@{ version = $version; file = $file; size = $zip.Length; sha512 = (Get-FileHash $zip -Algorithm SHA512).Hash.ToLowerInvariant() } | ConvertTo-Json | Set-Content feed/portable.json -Encoding ascii
+          Get-Content feed/portable.json
+      # As a person does it: Windows PowerShell 5.1, piped into iex, then run again over the first install.
+      - name: Install with the website's command
+        shell: powershell
+        run: |
+          $server = Start-Process python -ArgumentList '-m','http.server','8931','--bind','127.0.0.1','--directory','feed' -PassThru -WindowStyle Hidden
+          Start-Sleep 2
+          $env:FERRYMAN_FEED = 'http://127.0.0.1:8931'; $env:FERRYMAN_NO_OPEN = '1'
+          foreach ($time in 'fresh', 'again') { Write-Host "== $time"; Get-Content -Raw .github/scripts/install-windows.ps1 | Invoke-Expression }
+          Stop-Process $server.Id
+          $app = "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe"
+          if (-not (Test-Path -LiteralPath $app)) { throw 'not installed' }
+          if (Get-Item -LiteralPath $app -Stream Zone.Identifier -ErrorAction SilentlyContinue) { throw 'marked as downloaded from the web' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Programs'))\Ferryman Code.lnk")) { throw 'no Start menu shortcut' }
+          "signature: $((Get-AuthenticodeSignature -LiteralPath $app).Status)"
+          Get-ChildItem "$env:LOCALAPPDATA\Programs" | Select-Object -ExpandProperty Name
+      - name: Start the installed app
+        shell: pwsh
+        run: |
+          node apps/desktop/scripts/smoke-test.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows-app
+          retention-days: 7
+          compression-level: 0
+          path: |
+            feed/
+            apps/desktop/dist-electron/smoke-packaged.png

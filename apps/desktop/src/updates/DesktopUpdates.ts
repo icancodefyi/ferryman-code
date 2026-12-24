@@ -84,6 +84,9 @@ export const updateDisabledReason = (build: {
 }): string | null => {
   if (!build.packaged) return "Updates are off in development builds.";
   if (build.smoke) return "Updates are off in the smoke test.";
+  // The Windows app from the website's command (scripts/package.mjs --portable) has no feed either.
+  if (build.feed === undefined && process.platform === "win32")
+    return "To update, quit Ferryman Code and run the install command from tryferryman.com/download again.";
   if (build.feed === undefined)
     return "This build was made on this computer and has no update feed.";
   return null;
