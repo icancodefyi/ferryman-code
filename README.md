@@ -34,8 +34,15 @@ Status: macOS first. Windows and Linux are planned.
 
 ## Install
 
-Builds will be listed on the Ferryman website, which is coming soon. Until the app is signed, macOS asks you to confirm opening the app the
-first time: right-click the app and choose **Open**.
+Paste this in Terminal, on an Apple silicon Mac with macOS 13.5 or later:
+
+```sh
+curl -fsSL https://tryferryman.com/install.sh | bash
+```
+
+It downloads the app, checks it against its checksum, puts it in Applications and opens it. There is also a disk image on
+the [download page](https://tryferryman.com/download). The app isn't signed by Apple yet, so macOS blocks that copy until you
+choose **Open Anyway** in System Settings > Privacy & Security.
 
 You need at least one coding agent installed and signed in on your Mac, for example Claude Code or Codex.
 
