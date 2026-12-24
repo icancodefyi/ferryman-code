@@ -1,0 +1,50 @@
+# Installs the published Windows app from its public address with the PowerShell command, then starts it.
+#   gh workflow run windows-live.yml
+name: Windows live install
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: Address of the install script
+        type: string
+        default: https://tryferryman.com/install.ps1
+  push:
+    branches: [windows-live-check]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Install and open, as a person does
+        shell: powershell
+        env:
+          SCRIPT: ${{ inputs.script || 'https://tryferryman.com/updates/code/win/install.txt' }}
+        run: |
+          irm $env:SCRIPT | iex
+          $app = "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe"
+          $log = "$env:APPDATA\Ferryman Code\logs\desktop.log"
+          foreach ($i in 1..40) { Start-Sleep 1; if ((Test-Path $log) -and (Select-String -Quiet 'Listening on' $log)) { break } }
+          $running = @(Get-Process | Where-Object { $_.Path -eq $app })
+          "processes: $($running.Count); window: $(($running | Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle)"
+          Get-ChildItem $env:APPDATA -Directory | Select-Object -ExpandProperty Name
+          if (Test-Path $log) { Select-String 'Listening on|error' $log | Select-Object -First 8 -ExpandProperty Line }
+          if ($running.Count -eq 0) { throw 'the app is not running' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+          try { Start-Sleep 6; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\screen.png") } catch { "no screenshot: $_" }
+          $running | Stop-Process -Force
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        continue-on-error: true
+        with:
+          name: screen-${{ matrix.os }}
+          retention-days: 7
+          path: screen.png
