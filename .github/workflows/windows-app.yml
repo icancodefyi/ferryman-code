@@ -37,6 +37,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Electron downloads itself on first use. package.mjs needs its files: the licences, and the originals to compare with.
+      - name: Electron
+        working-directory: apps/desktop
+        run: node node_modules/electron/install.js && node -e "require('node:fs').accessSync('node_modules/electron/dist/electron.exe')"
       - name: Sign-in settings
         shell: pwsh
         env:
