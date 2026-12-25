@@ -17,7 +17,7 @@ async function asset(id = "one") {
   const hash = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
   return {
     blob,
-    image: `https://download.caveman.so/code/wallpapers/v1/${id}.webp`,
+    image: `https://tryferryman.com/code/wallpapers/v1/${id}.webp`,
     bytes: blob.size,
     sha256: [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join(""),
   };
@@ -78,7 +78,7 @@ test("large downloads respect the byte budget before reaching the file-count lim
   );
   for (let i = 0; i < 7; i++)
     await loadWallpaperBlob(
-      { image: `https://download.caveman.so/large-${i}.webp`, bytes: blob.size, sha256 },
+      { image: `https://tryferryman.com/large-${i}.webp`, bytes: blob.size, sha256 },
       signal(),
     );
   expect(records.size).toBe(5);

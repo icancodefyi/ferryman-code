@@ -114,7 +114,7 @@ test("gallery browsing downloads no originals; selecting an unavailable picture 
   const originals: string[] = [];
   const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
-    if (url.startsWith("https://download.caveman.so/code/wallpapers/v1/")) {
+    if (url.startsWith("https://tryferryman.com/code/wallpapers/v1/")) {
       originals.push(url);
       throw new Error("offline");
     }
