@@ -152,6 +152,10 @@ jobs:
             $env:PATH = "$pwd\slow;$env:PATH"
           }
           node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --part ${{ matrix.part }} --expect-agent OpenCode --send --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
+      - name: One Start menu entry after a notification
+        if: matrix.part == 'settings'
+        shell: pwsh
+        run: node apps/desktop/scripts/windows-shortcut-check.mjs "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
       # Opened from the Start menu, as a person does: the taskbar must wear our icon, not Electron's.
       - name: The logo on the taskbar
         if: always()
