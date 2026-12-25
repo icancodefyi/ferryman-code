@@ -11,7 +11,6 @@ import {
   type ChatStatusId,
   type WorkspaceView,
 } from "../state/model.ts";
-import type { MascotSheet } from "@ferryman/ui/mascot/sprites";
 import type { SessionView, TranscriptItem } from "../state/transcript-model.ts";
 import type { LimitRow } from "../state/limits-model.ts";
 
@@ -66,14 +65,6 @@ export interface NotchState {
    * appears that was not here before, never because another went.
    */
   readonly unseen: ReadonlyArray<string>;
-  /**
-   * The companion the person made, when that is their pick: its drawing, which only the main window can read (the
-   * runtime's companions folder). The notch's page knows the pick itself; without this it would draw nobody.
-   */
-  readonly made?: {
-    readonly id: string;
-    readonly body: Readonly<Record<string, MascotSheet>>;
-  } | null;
   /** What the notch shows when the pointer rests on it and no chat waits: the chats at work and the agents' limits. */
   readonly glance?: NotchGlance;
 }

@@ -7,7 +7,6 @@ import { RouterProvider } from "react-router/dom";
 import { AppShell } from "./shell/AppShell.tsx";
 import { FirstRunGate } from "./routes/FirstRun.tsx";
 import { AppearanceSync, applyAppearance, cachedAppearance } from "./state/appearance.ts";
-import { CompanionsSync } from "./state/companions.ts";
 import { KeybindingsSync } from "./state/keybindings.ts";
 import { reportPageErrors } from "./state/desktop.ts";
 import { reportCaughtError, startCrashReports } from "./state/crashReports.ts";
@@ -140,7 +139,6 @@ createRoot(document.getElementById("root")!, {
       <RuntimeProvider>
         <AppearanceSync />
         <KeybindingsSync />
-        <CompanionsSync />
         {/* One tooltip provider for the app (the pick labels and every other Radix tooltip); panels may still nest their own delays. */}
         <TooltipProvider delayDuration={300}>
           <RouterProvider router={router} />

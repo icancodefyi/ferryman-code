@@ -23,7 +23,6 @@
     "./icons/*": "./src/icons/*.tsx",
     "./mascot/poses": "./src/mascot/poses.ts",
     "./mascot/cast": "./src/mascot/cast.ts",
-    "./mascot/sprites": "./src/mascot/sprites.ts",
     "./mascot/*": "./src/mascot/*.tsx",
     "./ai/fence": "./src/ai/fence.ts",
     "./ai/highlight": "./src/ai/highlight.ts",

@@ -6,7 +6,7 @@ import { Switch } from "@ferryman/ui/components/switch";
 import { Tag } from "@ferryman/ui/components/tag";
 import { cn } from "@ferryman/ui/lib/cn";
 import { Mascot } from "@ferryman/ui/mascot/Mascot";
-import type { CastCharacter, MascotPose } from "@ferryman/ui/mascot/poses";
+import type { MascotCharacter, MascotPose } from "@ferryman/ui/mascot/poses";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useRemoteControl } from "../../components/RemoteControl.tsx";
@@ -570,16 +570,16 @@ function GiftRow({ gift, canSend, onSend }: { gift: CodeGift; canSend: boolean; 
   );
 }
 
-type Member = { who: CastCharacter; pose: MascotPose };
+type Member = { who: MascotCharacter; pose: MascotPose };
 /**
  * Who stands on a paid plan's card, cheapest plan first: the app's own cast (Settings > Appearance), more of them as
  * the plan grows, and the line they say. Free brings nobody. The lines are jokes, never figures.
  */
 const TRIBES: ReadonlyArray<{ tribe: ReadonlyArray<Member>; says: string }> = [
   { tribe: [{ who: "ferryman", pose: "working" }], says: "Small plan. Good start." },
-  { tribe: [{ who: "ferryman", pose: "working" }, { who: "cavewoman", pose: "working" }], says: "Bigger plan. More code." },
-  { tribe: [{ who: "cavewoman", pose: "working" }, { who: "ferryman", pose: "done" }, { who: "elder", pose: "working" }], says: "Ferryman pick this one." },
-  { tribe: [{ who: "elder", pose: "thinking" }, { who: "ferryman", pose: "working" }, { who: "cavewoman", pose: "working" }, { who: "kid", pose: "working" }], says: "Whole tribe code all day." },
+  { tribe: [{ who: "ferryman", pose: "working" }, { who: "otter", pose: "working" }], says: "Bigger plan. More code." },
+  { tribe: [{ who: "otter", pose: "working" }, { who: "ferryman", pose: "done" }, { who: "heron", pose: "working" }], says: "The crew picks this one." },
+  { tribe: [{ who: "heron", pose: "thinking" }, { who: "ferryman", pose: "working" }, { who: "otter", pose: "working" }, { who: "frog", pose: "working" }], says: "The whole crew, all day." },
 ];
 
 /** What the tribe says: pixel type on a notched block, its tail over whoever stands first (plan.css). */

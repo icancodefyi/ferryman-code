@@ -12,7 +12,6 @@ import { Button } from "@ferryman/ui/components/button";
 import { EngineLogo } from "@ferryman/ui/components/runner-badge";
 import { ArrowLeft01Icon, ArrowRight01Icon, Icon } from "@ferryman/ui/icons/huge";
 import { cn } from "@ferryman/ui/lib/cn";
-import { setMadeCompanions } from "@ferryman/ui/mascot/cast";
 import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import type { MascotPose } from "@ferryman/ui/mascot/poses";
 import {
@@ -149,9 +148,8 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
   /** The unseen waits as last told, null before the first word; and those it is open for now. */
   const told = useRef<ReadonlySet<string> | null>(null);
   const openFor = useRef<ReadonlyArray<string>>([]);
-  /** The card and the made companion as last told, as text: a word that changes neither changes nothing under the pointer. */
+  /** The card as last told, as text: a word that changes neither changes nothing under the pointer. */
   const toldCard = useRef<string | null>(null);
-  const toldMade = useRef<string | null>(null);
   /** The card's failure count as last told: a new failure, even the same one again, opens the notch to show it. */
   const toldTrouble = useRef<number | null>(null);
   /**
@@ -203,15 +201,6 @@ export function Notch({ bridge, forceOpen = false }: { bridge: NotchBridge; forc
    * drawn: a press that lands between this and the next frame is already judged against it.
    */
   const hear = useEffectEvent((next: NotchFeedState) => {
-    // A companion the person made comes drawn with the state (model.ts `made`), and the cast takes it when it
-    // changed. With none, the cast is told so: the ferryman stands in, never an empty ear.
-    const made = next.state.made ?? null;
-    const madeText = JSON.stringify(made);
-    if (madeText !== toldMade.current) {
-      toldMade.current = madeText;
-      setMadeCompanions(made ? [{ id: made.id, name: "", line: "", body: made.body }] : []);
-    }
-
     // A chat came to need the person: open, hold, then fold back unless the pointer is on it. Only a wait that was
     // not here before opens it: one that is left when a newer one goes was announced already. Never on first sight
     // (the app just opened): what waited before is marked in the ear.

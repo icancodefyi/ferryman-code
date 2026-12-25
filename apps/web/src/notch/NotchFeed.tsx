@@ -3,7 +3,6 @@
 // (Notch.tsx): it holds no runtime endpoint. Mounted once in the shell; it renders nothing.
 
 import type { Client } from "@ferryman/session-protocol/client";
-import { useBody, useCompanion } from "@ferryman/ui/mascot/cast";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router";
 import { rowLine } from "../routes/inbox-model.ts";
@@ -47,8 +46,6 @@ import {
   type NotchState,
 } from "./model.ts";
 
-/** How the cast names a companion the person made (packages/ui mascot/cast.ts). */
-const MADE = "custom:";
 
 // ---------------------------------------------------------------------- feed
 
@@ -165,13 +162,6 @@ function Feed() {
     clientOf(top?.workspace.sessionId ?? null),
   );
   const ask = view?.pendingAsk ?? null;
-  // A companion the person made is drawn from the runtime's folder, which the notch's page cannot read: it goes along.
-  const pick = useCompanion().character;
-  const body = useBody(pick);
-  const made = useMemo(
-    () => (pick.startsWith(MADE) && body ? { id: pick.slice(MADE.length), body } : null),
-    [pick, body],
-  );
   // A press that did not go through, said on its chat's card while that chat still waits as it did (waitKey).
   const [trouble, setTrouble] = useState<{
     readonly wait: string;
@@ -217,10 +207,9 @@ function Feed() {
       })),
       card,
       unseen,
-      made,
       glance: { working, limits: glanceLimits(limits, new Set(working.map((w) => w.engine.id))) },
     };
-  }, [shownChats, place, top, view, ask, image, unseen, made, trouble, limits]);
+  }, [shownChats, place, top, view, ask, image, unseen, trouble, limits]);
 
   const sent = useRef<NotchState | null>(null);
   useEffect(() => {

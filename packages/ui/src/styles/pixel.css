@@ -27,7 +27,7 @@
   --font-pixel: "Geist Pixel";
 
   /* Identity palette, sampled from the launch video's sprites
-   * (packages/ui/scripts/ferryman-avatar.py, assets/rock.svg). HSL triplets like
+   * (packages/ui/scripts/crew.py, assets/rock.svg). HSL triplets like
    * every deck token. Identity only: the mascot, engine tiles, pixel art. Never
    * a state colour (done/failed/working use --success/--destructive/--warning),
    * never a fill for chrome. */
@@ -51,24 +51,36 @@
   --id-wood: 14 49% 37%;        /* #8b4530 the club */
   --id-wood-hi: 21 58% 56%;     /* #d07c4f its lit side */
   --id-glint: 30 97% 86%;       /* #fedbb7 stars, sparks, teeth */
-  --id-bone: 43 44% 86%;        /* #ebe2cc bone, tusks, white hair */
-  --id-ginger: 14 60% 34%;      /* #8a3b22 the cavewoman's hair */
-  --id-ginger-hi: 19 63% 46%;   /* #c0592b its highlight */
-  --id-fur: 22 45% 38%;         /* #8d5636 the mammoth */
-  --id-fur-hi: 27 43% 50%;      /* #b67a48 its lit fur */
   --id-dino: 255 48% 59%;       /* #7f66c9 the dino */
   --id-dino-shade: 255 38% 42%; /* #574394 its spots and shade */
-  --id-dino-light: 255 66% 74%; /* #a690e8 its lit side */
-  --id-teal: 171 40% 41%;       /* #3f9286 the triceratops, the pet rock's moss */
-  --id-teal-shade: 172 40% 28%; /* #2b645c its shade */
-  --id-teal-light: 168 42% 62%; /* #75c7b7 its lit side */
-  --id-slate: 225 14% 47%;      /* #676f89 the bat, the wolf */
-  --id-slate-shade: 226 17% 33%; /* #464d62 its shade */
-  --id-slate-light: 224 22% 67%; /* #98a2bd its lit fur */
-  --id-sand: 39 45% 64%;        /* #cdb07a the sloth, the owl, muzzles */
-  --id-sand-shade: 37 32% 46%;  /* #9b7e50 its shade */
-  --id-pink: 0 52% 70%;         /* #da8b8b snouts, noses, inner ears */
 
+  /* The ferry crew (packages/ui/scripts/crew.py --css). */
+  --id-navy: 226 57% 34%;
+  --id-navy-shade: 227 58% 22%;
+  --id-navy-light: 226 70% 55%;
+  --id-river: 223 86% 63%;
+  --id-river-deep: 223 62% 48%;
+  --id-river-light: 217 100% 83%;
+  --id-paper: 220 60% 97%;
+  --id-paper-shade: 219 50% 84%;
+  --id-paper-deep: 221 34% 68%;
+  --id-lamp: 41 100% 62%;
+  --id-lamp-shade: 30 90% 50%;
+  --id-lamp-light: 48 100% 84%;
+  --id-otter: 21 40% 42%;
+  --id-otter-shade: 18 42% 30%;
+  --id-cream: 36 62% 82%;
+  --id-cream-shade: 30 40% 66%;
+  --id-frog: 104 46% 52%;
+  --id-frog-shade: 116 42% 36%;
+  --id-frog-light: 86 62% 70%;
+  --id-shell: 172 45% 38%;
+  --id-shell-shade: 176 48% 25%;
+  --id-shell-light: 165 42% 56%;
+  --id-heron: 218 24% 58%;
+  --id-heron-shade: 221 26% 42%;
+  --id-heron-light: 214 34% 78%;
+  --id-blush: 2 72% 72%;
   /* Engine tile tints: vendor-adjacent, never a vendor logo or brand colour. */
   --id-engine-claude: 15 52% 58%; /* warm clay */
   --id-engine-codex: 220 6% 86%;  /* paper white */
@@ -498,13 +510,13 @@
   50% { transform: translateY(-1px); }
 }
 
-/* The bonk word over the mascot: rises in held steps like an old score popup,
+/* The boop word over the mascot: rises in held steps like an old score popup,
  * holds, then blinks out. --dx and --rise are whole pixels set inline. */
-.mascot-bonk {
+.mascot-boop {
   translate: calc(-50% + var(--dx, 0px)) 0;
-  animation: mascot-bonk 720ms steps(1, jump-end) forwards;
+  animation: mascot-boop 720ms steps(1, jump-end) forwards;
 }
-@keyframes mascot-bonk {
+@keyframes mascot-boop {
   0% { transform: translateY(0); }
   12% { transform: translateY(calc(var(--rise) * 0.5)); }
   24% { transform: translateY(var(--rise)); }

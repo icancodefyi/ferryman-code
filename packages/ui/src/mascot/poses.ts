@@ -1,58 +1,28 @@
 /**
- * The mascot contract (STYLE.md "Mascot"). Lane ui-mascot implements
- * <Mascot {...MascotProps} /> and draws every pose; other lanes only render it.
+ * The mascot contract (STYLE.md "Mascot"): <Mascot {...MascotProps} />.
  *
- * Two cuts of one character:
- * - bust: 16x16, head and shoulders. The app's face and the Ferryman engine
- *   tile. Packages/provider-ferryman embeds it as SVG paths: regenerate them in
- *   the same commit when the bust changes (LANE-RULES contract update).
- * - body: 24x24, the whole squat ferryman with his club. Empty and first-run
- *   states, the working indicator, the subagent mark at 1x.
+ * Two cuts:
+ * - bust: 16x16, the app's own mark (RelayMark).
+ * - body: 24x24, one of the ferry crew, whole. The message box, empty and first-run states and the working indicator.
  *
- * Frames sit side by side in one strip (pixel.css `.px-strip`), frame 0 is the
- * still every pose shows under reduced motion.
+ * Frames sit side by side in one strip (pixel.css `.px-strip`), frame 0 is the still every pose shows under reduced
+ * motion. The crew is drawn by packages/ui/scripts/crew.py.
  */
 
 export type MascotPose =
-  | "idle" // breathing, an occasional blink; the herd fidgets once a loop (an ear, a tail, a look round)
-  | "working" // club taps the rock
-  | "thinking" // hand at the beard, eyes up
-  | "done" // club raised once, then holds
-  | "sleeping" // slumped, a pixel "z" rises (launch video, last panel)
-  | "error" // a "!" over the head (launch video, cave panel)
+  | "idle" // breathing, an occasional blink and look round
+  | "working" // busy: punting, cracking a shell, fishing, paddling, catching a fly, rowing
+  | "thinking" // eyes up
+  | "done" // both arms up, then holds
+  | "sleeping" // eyes shut, a "z" rises
+  | "error" // dazed, a "!" beside it
   | "wave" // first run, hello
   | "look"; // eyes on the pointer: a still per direction, picked with --px-frame (GazeMascot)
 
 export type MascotCut = "bust" | "body";
 
-/** The cast drawn in scripts/cast/*.py. */
-export type CastCharacter =
-  | "ferryman"
-  | "cavewoman"
-  | "elder"
-  | "kid"
-  | "mammoth"
-  | "sabertooth"
-  | "wolf"
-  | "bear"
-  | "rhino"
-  | "sloth"
-  | "glyptodon"
-  | "bison"
-  | "elk"
-  | "boar"
-  | "beaver"
-  | "owl"
-  | "bat"
-  | "dino"
-  | "trike"
-  | "ptero"
-  | "petrock";
-/**
- * Who plays the body (src/mascot/cast.ts): one of the cast, or a companion someone made
- * ("custom:<id>", a file of the runtime's companions folder). The bust is always the ferryman: it is the app's face.
- */
-export type MascotCharacter = CastCharacter | `custom:${string}`;
+/** The ferry crew, drawn in packages/ui/scripts/crew.py. */
+export type MascotCharacter = "ferryman" | "otter" | "heron" | "turtle" | "frog" | "boat";
 
 /** A skin ramp (pixel.css `.px-skin-*`); "medium-light" is the one in :root. */
 export type SkinTone = "light" | "medium-light" | "medium" | "medium-dark" | "dark";
@@ -68,7 +38,7 @@ export const MASCOT_GRID: Record<MascotCut, { w: number; h: number }> = {
  * never played; the caller picks one with `--px-frame` (the idle blink stays).
  */
 export const MASCOT_POSES: Record<MascotPose, { frames: number; fps: number; loop: boolean; still?: boolean }> = {
-  // Two seconds: room for a breath and one fidget. A two-frame breath is held to fill it (ferryman-avatar.py `breath`).
+  // Two seconds: room for a breath and one fidget. A two-frame breath is held to fill it.
   idle: { frames: 8, fps: 4, loop: true },
   working: { frames: 4, fps: 8, loop: true },
   thinking: { frames: 2, fps: 3, loop: true },
@@ -76,7 +46,7 @@ export const MASCOT_POSES: Record<MascotPose, { frames: number; fps: number; loo
   sleeping: { frames: 2, fps: 2, loop: true },
   error: { frames: 2, fps: 4, loop: true },
   wave: { frames: 4, fps: 8, loop: false },
-  // Centre, then N, NE, E, SE, S, SW, W, NW. Derived from idle by the generator.
+  // Centre, then N, NE, E, SE, S, SW, W, NW. Drawn by crew.py.
   look: { frames: 9, fps: 8, loop: false, still: true },
 };
 

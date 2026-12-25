@@ -4,32 +4,22 @@ import { Mascot } from "@ferryman/ui/mascot/Mascot";
 import type { MascotCharacter, MascotPose, SkinTone } from "@ferryman/ui/mascot/poses";
 import { arriveMotion } from "@ferryman/ui/motion";
 import { useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
-import { RelayMark } from "@ferryman/ui/mascot/RelayMark";
 
-/** Ferryman: Ferryman's pixel mascot is replaced by Ferryman's mark. */
-const RELAY_MARK = true;
-
-const BONKS = ["BONK!", "OOF!", "UGH!", "OOGA!", "BOOGA!"];
+const BOOPS = ["BOOP!", "SPLASH!", "AHOY!", "PLOP!", "HEY!"];
 const POP_MS = 720;
 
 /**
  * The mascot standing on a dithered floor (STYLE.md sections 6 and 10). The body sprite is 24 px wide.
- * Click him and he gets bonked: a whole-pixel squash and a retro word that pops up and blinks out.
+ * Click it for a boop: a whole-pixel squash and a retro word that pops up and blinks out.
  */
-export function MascotOnFloor(props: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
-  // Ferryman: no ferryman to bonk or watch; the mark stands in at the same size. Hooks live in MascotOnFloorSprite.
-  if (RELAY_MARK) return <div className="flex flex-col items-center"><RelayMark size={24 * props.scale} /></div>;
-  return <MascotOnFloorSprite {...props} />;
-}
-
-function MascotOnFloorSprite({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
+export function MascotOnFloor({ pose, scale, character, tone, floor = true }: { pose: MascotPose; scale: 2 | 3 | 4; character?: MascotCharacter; tone?: SkinTone; floor?: boolean }) {
   const body = useRef<HTMLSpanElement>(null);
   const next = useRef(0);
   const [pops, setPops] = useState<{ id: number; word: string; dx: number }[]>([]);
 
-  const bonk = () => {
+  const boop = () => {
     const id = next.current++;
-    const word = BONKS[Math.floor(Math.random() * BONKS.length)]!;
+    const word = BOOPS[Math.floor(Math.random() * BOOPS.length)]!;
     // Whole-pixel drift so stacked pops don't sit on top of each other.
     const dx = (Math.floor(Math.random() * 5) - 2) * 2 * scale;
     setPops((p) => [...p, { id, word, dx }]);
@@ -47,8 +37,8 @@ function MascotOnFloorSprite({ pose, scale, character, tone, floor = true }: { p
     <div className="flex flex-col items-center">
       <button
         type="button"
-        aria-label="Bonk the ferryman"
-        onClick={bonk}
+        aria-label="Boop your companion"
+        onClick={boop}
         className="relative cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span ref={body} className="flex">
@@ -58,7 +48,7 @@ function MascotOnFloorSprite({ pose, scale, character, tone, floor = true }: { p
           <span
             key={p.id}
             aria-hidden
-            className="mascot-bonk pointer-events-none absolute bottom-full left-1/2 text-[hsl(var(--id-tunic))]"
+            className="mascot-boop pointer-events-none absolute bottom-full left-1/2 text-[hsl(var(--id-river))]"
             style={{ "--dx": `${p.dx}px`, "--rise": `${-6 * scale}px` } as CSSProperties}
           >
             <PixelText text={p.word} scale={Math.max(2, scale - 1)} shadow />

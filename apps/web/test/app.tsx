@@ -10,7 +10,6 @@ import { expect, onTestFinished } from "vitest";
 import { AppShell } from "../src/shell/AppShell.tsx";
 import { FirstRunGate } from "../src/routes/FirstRun.tsx";
 import { AppearanceSync, applyAppearance, cachedAppearance } from "../src/state/appearance.ts";
-import { CompanionsSync } from "../src/state/companions.ts";
 import { KeybindingsSync } from "../src/state/keybindings.ts";
 import { flushDrafts } from "../src/state/composer-drafts.ts";
 import { RuntimeProvider, useSyncHub } from "../src/state/runtime.tsx";
@@ -119,7 +118,6 @@ export async function mountApp(
         <CaptureHub keep={keepHub} />
         <AppearanceSync />
         <KeybindingsSync />
-        <CompanionsSync />
         <TooltipProvider delayDuration={300}>
           <RouterProvider router={router} />
         </TooltipProvider>
