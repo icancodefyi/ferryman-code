@@ -178,17 +178,44 @@ export interface Renderer {
   dispose(context?: boolean): void;
 }
 
+type Made = Renderer | { readonly error: string };
+
 /** A renderer for one painting's GLSL on a canvas, or what went wrong: no WebGL2 here, or GLSL that does not compile. */
-export function createRenderer(
+export function createRenderer(canvas: HTMLCanvasElement | OffscreenCanvas, glsl: string): Made {
+  return startRenderer(canvas, glsl).finish();
+}
+
+/**
+ * The same, handed to `done` once the driver has compiled it, so the page never waits. Windows turns the GLSL into
+ * Direct3D's first, which can take seconds for one painting. Returns a way to stop waiting.
+ */
+export function createRendererSoon(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   glsl: string,
-): Renderer | { readonly error: string } {
+  done: (made: Made) => void,
+): () => void {
+  const started = startRenderer(canvas, glsl);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const look = () => {
+    if (started.compiled()) done(started.finish());
+    else timer = setTimeout(look, 16);
+  };
+  look();
+  return () => clearTimeout(timer);
+}
+
+function startRenderer(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  glsl: string,
+): { readonly compiled: () => boolean; readonly finish: () => Made } {
   const gl = canvas.getContext("webgl2", {
     antialias: false,
     alpha: false,
     powerPreference: "low-power",
   }) as WebGL2RenderingContext | null;
-  if (!gl) return { error: "WebGL2 is not available." };
+  if (!gl) return { compiled: () => true, finish: () => ({ error: "WebGL2 is not available." }) };
+  // Asking anything else of a program that is still compiling waits for it.
+  const parallel = gl.getExtension("KHR_parallel_shader_compile") as { readonly COMPLETION_STATUS_KHR: number } | null;
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
@@ -201,6 +228,20 @@ export function createRenderer(
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
+  return {
+    compiled: () =>
+      !parallel || gl.isContextLost() || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) === true,
+    finish: () => finishRenderer(canvas, gl, program, vertex, fragment),
+  };
+}
+
+function finishRenderer(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  gl: WebGL2RenderingContext,
+  program: WebGLProgram,
+  vertex: WebGLShader,
+  fragment: WebGLShader,
+): Made {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const error =
       gl.getShaderInfoLog(fragment) || gl.getProgramInfoLog(program) || "The shader did not link.";
