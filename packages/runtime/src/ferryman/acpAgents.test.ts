@@ -37,6 +37,12 @@ let dir: string;
 const script = (name: string, body: string) => {
   const file = join(dir, name);
   writeFileSync(file, body);
+  if (process.platform === "win32") {
+    // As npm installs a command: the script for other systems under the bare name, and a .cmd that runs it with Node.
+    writeFileSync(`${file}.cjs`, body.replace(/^#!.*\n/, ""));
+    writeFileSync(`${file}.cmd`, `@"${process.execPath}" "%~dp0${name}.cjs" %*\r\n`);
+    return `${file}.cmd`;
+  }
   chmodSync(file, 0o755);
   return file;
 };
