@@ -9,6 +9,7 @@ import { spawn } from "node:child_process";
 import { dirname } from "node:path";
 
 import { agentEnvironment } from "./acpAgents.ts";
+import { hostSpawn, stopChild } from "./hostSpawn.ts";
 
 export interface AcpReplayMessage {
   readonly role: "user" | "assistant";
@@ -40,19 +41,20 @@ export function foldReplay(notifications: ReadonlyArray<unknown>): ReadonlyArray
  * Loads one saved session from an ACP agent: `command args` is the agent's ACP mode (for Cline, `cline --acp`), run in the
  * session's own folder. Resolves with the replayed messages; rejects with a message the page can show.
  */
-export function loadAcpSession(
+export async function loadAcpSession(
   command: string,
   args: ReadonlyArray<string>,
   cwd: string,
   sessionId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<ReadonlyArray<AcpReplayMessage>> {
+  // The host's variables as a CLI run by hand sees them, never the runtime's own (its tokens); a script an npm install made
+  // needs the `node` that sits in its own folder.
+  const clean = agentEnvironment(env);
+  if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(":");
+  const run = await hostSpawn(command, args, clean);
   return new Promise((resolve, reject) => {
-    // The host's variables as a CLI run by hand sees them, never the runtime's own (its tokens); a script an npm install made
-    // needs the `node` that sits in its own folder.
-    const clean = agentEnvironment(env);
-    if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(":");
-    const child = spawn(command, [...args], { cwd, env: clean, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(run.command, run.args, { cwd, env: clean, shell: run.shell, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
     const pending = new Map<number, (msg: Record<string, unknown>) => void>();
     const notes: unknown[] = [];
     let nextId = 1;
@@ -64,7 +66,7 @@ export function loadAcpSession(
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      child.kill();
+      stopChild(child);
       fn();
     };
     const timer = setTimeout(() => finish(() => reject(new Error("The agent did not answer in time."))), TIMEOUT_MS);

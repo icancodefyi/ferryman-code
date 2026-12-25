@@ -58,7 +58,7 @@ export const usualFolders = (env: NodeJS.ProcessEnv = process.env): string[] => 
 export function findAgy(env: NodeJS.ProcessEnv = process.env, usual: ReadonlyArray<string> = usualFolders(env)): string | undefined {
   const folders = (env.PATH ?? "").split(delimiter).filter((folder) => folder.length > 0);
   for (const folder of [...folders, ...usual]) {
-    const candidate = join(folder, "agy");
+    const candidate = join(folder, process.platform === "win32" ? "agy.exe" : "agy");
     if (existsSync(candidate)) return candidate;
   }
   return undefined;

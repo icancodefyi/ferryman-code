@@ -5,6 +5,7 @@ import { execFile, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, openSync, closeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { hostSpawn, sameFolder, stopChild } from "./hostSpawn.ts";
 
 export interface OpenCodeSessionSummary {
   readonly id: string;
@@ -27,9 +28,11 @@ export interface OpenCodeSessionListing {
 
 const iso = (ms: unknown) => (typeof ms === "number" && Number.isFinite(ms) ? new Date(ms).toISOString() : new Date(0).toISOString());
 
-export function listOpenCodeSessions(root: string, env: NodeJS.ProcessEnv = process.env): Promise<OpenCodeSessionListing> {
+export async function listOpenCodeSessions(root: string, env: NodeJS.ProcessEnv = process.env): Promise<OpenCodeSessionListing> {
+  const run = await hostSpawn("opencode", ["session", "list", "--format", "json", "-n", "100"], env).catch(() => undefined);
+  if (run === undefined) return { sessions: [], problem: "OpenCode isn't installed here." };
   return new Promise((done) => {
-    execFile("opencode", ["session", "list", "--format", "json", "-n", "100"], { cwd: root, env, timeout: 30_000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
+    execFile(run.command, run.args, { cwd: root, env, shell: run.shell, windowsHide: true, encoding: "utf8", timeout: 30_000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout) => {
       if (error) {
         const problem =
           (error as NodeJS.ErrnoException).code === "ENOENT"
@@ -39,12 +42,14 @@ export function listOpenCodeSessions(root: string, env: NodeJS.ProcessEnv = proc
               : "OpenCode could not list its sessions.";
         return done({ sessions: [], problem });
       }
+      // With no sessions at all it prints nothing.
+      if (stdout.trim() === "") return done({ sessions: [] });
       try {
         const rows = JSON.parse(stdout) as Array<{ id?: unknown; title?: unknown; created?: unknown; updated?: unknown; directory?: unknown }>;
         const here = resolve(root);
         done({
           sessions: rows
-            .filter((r) => typeof r.id === "string" && typeof r.directory === "string" && resolve(r.directory) === here)
+            .filter((r) => typeof r.id === "string" && typeof r.directory === "string" && sameFolder(resolve(r.directory), here))
             .map((r) => ({ id: r.id as string, title: typeof r.title === "string" && r.title.trim() ? r.title : "OpenCode chat", createdAt: iso(r.created), updatedAt: iso(r.updated) })),
         });
       } catch {
@@ -75,14 +80,15 @@ export function parseOpenCodeExport(json: unknown, limit = 200): ReadonlyArray<O
 }
 
 /** Exports one session to a temp file (large exports are cut short when piped) and reads it. */
-export function exportOpenCodeSession(id: string, root: string, env: NodeJS.ProcessEnv = process.env): Promise<ReadonlyArray<OpenCodeSessionMessage>> {
+export async function exportOpenCodeSession(id: string, root: string, env: NodeJS.ProcessEnv = process.env): Promise<ReadonlyArray<OpenCodeSessionMessage>> {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("Not an OpenCode session id");
+  const run = await hostSpawn("opencode", ["session", "export", id], env);
   return new Promise((done, fail) => {
-    if (!/^[A-Za-z0-9_-]+$/.test(id)) return fail(new Error("Not an OpenCode session id"));
     const dir = mkdtempSync(join(tmpdir(), "relay-opencode-export-"));
     const file = join(dir, "session.json");
     const fd = openSync(file, "w");
-    const child = spawn("opencode", ["session", "export", id], { cwd: root, env, stdio: ["ignore", fd, "ignore"] });
-    const timer = setTimeout(() => child.kill(), 120_000);
+    const child = spawn(run.command, run.args, { cwd: root, env, shell: run.shell, windowsHide: true, stdio: ["ignore", fd, "ignore"] });
+    const timer = setTimeout(() => stopChild(child), 120_000);
     const finish = (error?: Error) => {
       clearTimeout(timer);
       closeSync(fd);

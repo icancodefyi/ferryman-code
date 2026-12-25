@@ -223,6 +223,13 @@ export class AgentSessionScanner extends Context.Service<
 
 type AgentSessionSource = AgentSessionProjectCandidate["sources"][number];
 
+/**
+ * Claude Code keeps a chat under the folder it belongs to, named after that folder's path. A chat that began elsewhere
+ * (the desktop app starts some in a scratch folder) names that place first, so the folder's own path wins when it comes up.
+ */
+const isClaudeHomeCwd = (filePath: string, cwd: string): boolean =>
+  cwd.replace(/[^a-zA-Z0-9]/g, "-") === (filePath.split(/[\\/]/).at(-2) ?? "");
+
 /** A single directory's worth of evidence from one source. */
 interface RawCandidate {
   readonly cwd: string;
@@ -941,13 +948,17 @@ export const make = Effect.gen(function* () {
             let remaining = "";
             let bytesRead = 0;
             let recordsRead = 0;
+            // The first cwd, kept while a later one may be the chat's own folder.
+            let first: string | null = null;
+            const settles = (cwd: string | false) =>
+              cwd === false || source !== "claudeAgent" || isClaudeHomeCwd(transcript.filePath, cwd);
             const maxBytes = Math.min(MAX_TRANSCRIPT_SCAN_BYTES, transcript.size);
             const reserveRecord = () => {
               if (
                 recordsRead === MAX_METADATA_RECORDS_PER_TRANSCRIPT ||
                 budget.recordsRemaining === 0
               ) {
-                budget.truncated = true;
+                if (first === null) budget.truncated = true;
                 return false;
               }
               recordsRead += 1;
@@ -956,15 +967,14 @@ export const make = Effect.gen(function* () {
             };
             const readLastRecord = () => {
               const record = remaining + decoder.decode();
-              return record.length === 0 || !reserveRecord()
-                ? null
-                : extractCwd(record.trim(), source);
+              const cwd = record.length === 0 || !reserveRecord() ? null : extractCwd(record.trim(), source);
+              return cwd !== null && settles(cwd) ? cwd : (first ?? cwd);
             };
 
             while (bytesRead < maxBytes) {
               if (budget.bytesRemaining === 0 || budget.operationsRemaining === 0) {
-                budget.truncated = true;
-                return null;
+                if (first === null) budget.truncated = true;
+                return first;
               }
               const readSize = Math.min(
                 METADATA_READ_BYTES,
@@ -984,15 +994,17 @@ export const make = Effect.gen(function* () {
               remaining = lines.pop() ?? "";
 
               for (const line of lines) {
-                if (!reserveRecord()) return null;
+                if (!reserveRecord()) return first;
                 const cwd = extractCwd(line.trim(), source);
-                if (cwd !== null) return cwd;
+                if (cwd === null) continue;
+                if (settles(cwd)) return cwd;
+                if (first === null && cwd !== false) first = cwd;
               }
             }
 
             if (bytesRead < transcript.size) {
-              budget.truncated = true;
-              return null;
+              if (first === null) budget.truncated = true;
+              return first;
             }
             return readLastRecord();
           }),
@@ -1046,7 +1058,8 @@ export const make = Effect.gen(function* () {
               if (recordCount > recordLimit) return false;
               const decoded = decodeTranscriptValue(reader.finish());
               if (Option.isSome(decoded)) {
-                if (Option.isNone(cwd)) cwd = Option.fromNullOr(extractDecodedCwd(decoded.value));
+                const at = extractDecodedCwd(decoded.value);
+                if (at !== null && (Option.isNone(cwd) || (source === "claudeAgent" && !isClaudeHomeCwd(filePath, cwd.value) && isClaudeHomeCwd(filePath, at)))) cwd = Option.some(at);
                 if (source === "claudeAgent") {
                   claudeFields = foldClaudeFields(claudeFields, decoded.value);
                 }
@@ -1575,10 +1588,16 @@ export const make = Effect.gen(function* () {
       const expanded = expandHomePath(candidate.cwd.trim(), homeDir);
       if (!path.isAbsolute(expanded)) continue;
       const resolved = path.resolve(expanded);
-      if ((yield* directoryIdentity(resolved)) !== rootIdentity) continue;
+      const inRoot = (yield* directoryIdentity(resolved)) === rootIdentity;
 
       for (const transcript of candidate.transcripts) {
+        // A Claude chat kept under this folder may name it too late for the quick read above. Reading the whole chat
+        // below settles it: one that never names this folder is skipped.
+        const keptHere =
+          candidate.source === "claudeAgent" &&
+          (isClaudeHomeCwd(transcript.filePath, root) || isClaudeHomeCwd(transcript.filePath, realRoot));
         if (
+          (!inRoot && !keptHere) ||
           transcript.mtimeMs === null ||
           transcript.mtimeMs < cutoffMs ||
           transcript.mtimeMs > nowMs
