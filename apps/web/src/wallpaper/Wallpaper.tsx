@@ -28,6 +28,8 @@ const AWAY_MS = 120_000;
 const LATE_MS = 200;
 const LATE_FRAMES = 4;
 let keepsUp = true;
+/** The most canvas pixels a CSS px where the processor draws: a painting at the screen's own density takes it seconds. */
+const SOFTWARE_SCALE = 0.4;
 /** Where every painting's clock stands: a new chat opened later carries on from the last one's moment. */
 let clock = 40;
 /** A canvas with a picture's shader compiled on it (and a person's image uploaded to it). */
@@ -153,7 +155,7 @@ export function Wallpaper({
       // unsmoothed: a fraction of the work, and the same picture. Everything else is drawn at the screen's own
       // density, up to twice.
       const pixel = Math.max(look.effect === 1 ? look.grain : 0, painting?.pixel ?? 0);
-      const scale = pixel > 0 ? 1 / pixel : Math.min(devicePixelRatio, 2);
+      const scale = pixel > 0 ? 1 / pixel : Math.min(devicePixelRatio, renderer.software ? SOFTWARE_SCALE : 2);
       const [w, h] = [
         Math.max(1, Math.ceil(box.clientWidth * scale)),
         Math.max(1, Math.ceil(box.clientHeight * scale)),
@@ -214,6 +216,7 @@ export function Wallpaper({
         return setFailed(glsl);
       }
       easel = made;
+      if (made.renderer.software) keepsUp = false;
       if (swarm) made.renderer.setGlyphs(glyphAtlas());
       into.append(made.canvas);
       paint();

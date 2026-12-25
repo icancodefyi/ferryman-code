@@ -166,6 +166,8 @@ export interface Frame {
 }
 
 export interface Renderer {
+  /** Drawn by the processor: this computer offers no graphics card (a virtual machine, a missing driver). */
+  readonly software: boolean;
   /** The person's image; null for a painting. */
   setImage(image: TexImageSource | null, width?: number, height?: number): void;
   /** A living painting's tiles as they stand now (swarm.ts), for its GLSL to draw (tiles.ts). */
@@ -275,6 +277,9 @@ function finishRenderer(
       "uGround",
     ].map((name) => [name, at(name)]),
   );
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const software =
+    info !== null && /swiftshader|basic render|llvmpipe|software/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
   const array = gl.createVertexArray();
   const texture = gl.createTexture();
   let imageSize: readonly [number, number] = [0, 0];
@@ -287,6 +292,7 @@ function finishRenderer(
   let ground: Rgb = [0, 0, 0];
 
   return {
+    software,
     setImage(image, width = 0, height = 0) {
       imageSize = image ? [width, height] : [0, 0];
       if (!image) return;
