@@ -140,7 +140,17 @@ jobs:
           Stop-Process $server.Id
       - name: Walk through ${{ matrix.part }}
         shell: pwsh
-        run: node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --part ${{ matrix.part }} --expect-agent OpenCode --send --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
+        run: |
+          if ('${{ matrix.part }}' -eq 'settings') {
+            # A slow laptop: OpenCode takes seconds to answer, long after the first run has heard from the others.
+            $real = "$env:APPDATA\npm\node_modules\opencode-ai\bin\opencode.exe"
+            if (-not (Test-Path $real)) { $real = "$(npm prefix -g)\node_modules\opencode-ai\bin\opencode.exe" }
+            if (-not (Test-Path $real)) { throw 'no opencode.exe' }
+            New-Item -ItemType Directory slow | Out-Null
+            Set-Content slow/opencode.cmd "@ping -n 8 127.0.0.1 >nul`r`n@`"$real`" %*"
+            $env:PATH = "$pwd\slow;$env:PATH"
+          }
+          node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --part ${{ matrix.part }} --expect-agent OpenCode --send --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
       # Opened from the Start menu, as a person does: the taskbar must wear our icon, not Electron's.
       - name: The logo on the taskbar
         if: always()
