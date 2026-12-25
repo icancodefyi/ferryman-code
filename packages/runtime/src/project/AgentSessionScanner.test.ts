@@ -341,6 +341,36 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
       }),
     );
 
+    it.effect("files a Claude chat that began in a scratch folder under the folder Claude keeps it in", () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const claudeHomePath = yield* makeTempDir("t3code-claude-home-");
+        const codexHomePath = yield* makeTempDir("t3code-codex-home-");
+        const scratch = yield* makeTempDir("t3code-scratch-");
+        const workspace = yield* makeTempDir("t3code-workspace-");
+        const line = (cwd: string, type: string, text: string) =>
+          JSON.stringify({ type, cwd, sessionId: "moved", timestamp: "2026-01-01T00:00:00.000Z", message: { role: type, content: text } });
+        yield* writeTranscript({
+          filePath: path.join(claudeHomePath, "projects", workspace.replace(/[^a-zA-Z0-9]/g, "-"), "moved.jsonl"),
+          contents: `${line(scratch, "user", "Hello")}\n${line(workspace, "assistant", "Hi")}\n${line(workspace, "user", "Go on")}\n`,
+          mtimeMs: Date.parse("2026-01-01T00:00:00.000Z"),
+        });
+
+        yield* TestClock.setTime(Date.parse("2026-01-02T00:00:00.000Z"));
+        // This one moves past where the quick read stops, so only reading all of it says where it belongs.
+        yield* writeTranscript({
+          filePath: path.join(claudeHomePath, "projects", workspace.replace(/[^a-zA-Z0-9]/g, "-"), "late.jsonl"),
+          contents: `${`${line(scratch, "user", "x".repeat(1000)).replaceAll("moved", "late")}\n`.repeat(1200)}${line(workspace, "user", "Go on").replaceAll("moved", "late")}\n`,
+          mtimeMs: Date.parse("2026-01-01T12:00:00.000Z"),
+        });
+
+        const input = { claudeHomePath, codexHomePath };
+        expect((yield* runScan(input)).candidates.map((c) => c.path)).toContain(workspace);
+        expect((yield* runRecentThreads({ ...input, workspaceRoot: workspace })).map((t) => t.providerSessionId)).toEqual(["late", "moved"]);
+        expect(yield* runRecentThreads({ ...input, workspaceRoot: scratch })).toEqual([]);
+      }),
+    );
+
     it.effect("scans an API-key Codex account's managed home, never the user's own", () =>
       Effect.gen(function* () {
         const path = yield* Path.Path;
