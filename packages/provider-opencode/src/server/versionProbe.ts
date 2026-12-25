@@ -17,8 +17,9 @@ export interface ProbedOpenCode {
   readonly version: string;
 }
 
-// Meant to stop a hung `--version`; wrapped installs can take several seconds to start cold.
-const OPENCODE_VERSION_PROBE_TIMEOUT = "10 seconds";
+// Meant to stop a hung `--version`; wrapped installs can take several seconds to start cold, and a Windows laptop that is
+// reading its 200 MB executable for the first time, virus scan and all, took over ten.
+const OPENCODE_VERSION_PROBE_TIMEOUT = "45 seconds";
 const OPENCODE_SERVER_PROBE_TIMEOUT = "5 seconds";
 // 2.x's own CLI decodes `{version, pid}` from `/api/info`; requiring both keeps unrelated JSON out.
 const decodeApiInfo = Schema.decodeUnknownOption(
