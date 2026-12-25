@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { foldReplay, loadAcpSession } from "./acpSessions.ts";
@@ -128,9 +128,15 @@ process.stdin.on("data", (d) => {
 `;
 describe("loadAcpSession with an agent that replays", () => {
   const dir = mkdtempSync(join(tmpdir(), "acp-replay-"));
-  const agent = join(dir, "replayer");
-  writeFileSync(agent, REPLAYING_AGENT);
-  chmodSync(agent, 0o755);
+  let agent = join(dir, "replayer");
+  if (process.platform === "win32") {
+    writeFileSync(`${agent}.cjs`, REPLAYING_AGENT.replace(/^#!.*\n/, ""));
+    writeFileSync(`${agent}.cmd`, `@"${process.execPath}" "%~dp0${basename(agent)}.cjs" %*\r\n`);
+    agent = `${agent}.cmd`;
+  } else {
+    writeFileSync(agent, REPLAYING_AGENT);
+    chmodSync(agent, 0o755);
+  }
 
   it("folds the replay into the chat, runs the agent in the session's folder, and hides the runtime's own variables from it", async () => {
     const env = { ...process.env, FERRYMAN_CODE_AUTH_TOKEN: "runtime-secret" };

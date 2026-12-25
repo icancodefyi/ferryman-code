@@ -72,17 +72,24 @@ const isExecutableFile = (file: string): boolean => {
   }
 };
 
+/**
+ * What a command's file may be called. Windows runs a file by its extension; npm puts a script for other systems beside
+ * its `.cmd` under the bare name, and that one is never it.
+ */
+const fileNames = (command: string): ReadonlyArray<string> =>
+  process.platform !== "win32" || /\.(?:exe|cmd|bat)$/i.test(command) ? [command] : [`${command}.exe`, `${command}.cmd`, `${command}.bat`];
+
 /** The full path of `command` in PATH or the usual folders, or undefined. A path with a slash is checked as it stands. */
 export function findExecutable(
   command: string,
   env: NodeJS.ProcessEnv = process.env,
   usual: ReadonlyArray<string> = usualAgentFolders(env),
 ): string | undefined {
-  if (command.includes("/")) return isExecutableFile(command) ? command : undefined;
+  if (command.includes("/") || (process.platform === "win32" && command.includes("\\"))) return fileNames(command).find(isExecutableFile);
   const folders = [...(env.PATH ?? "").split(delimiter).filter(Boolean), ...usual];
   for (const folder of folders) {
-    const candidate = join(folder, command);
-    if (isExecutableFile(candidate)) return candidate;
+    const candidate = fileNames(join(folder, command)).find(isExecutableFile);
+    if (candidate !== undefined) return candidate;
   }
   return undefined;
 }

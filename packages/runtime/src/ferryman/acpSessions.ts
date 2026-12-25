@@ -52,7 +52,9 @@ export async function loadAcpSession(
   // needs the `node` that sits in its own folder.
   const clean = agentEnvironment(env);
   if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(":");
-  const run = await hostSpawn(command, args, clean);
+  const run = await hostSpawn(command, args, clean).catch(() => {
+    throw new Error(`The agent could not start: spawn ${command} ENOENT`);
+  });
   return new Promise((resolve, reject) => {
     const child = spawn(run.command, run.args, { cwd, env: clean, shell: run.shell, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
     const pending = new Map<number, (msg: Record<string, unknown>) => void>();
