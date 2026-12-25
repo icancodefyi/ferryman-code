@@ -19,6 +19,7 @@ import { CREDITS_INFO, ferrymanModels, connectedSources, FEATURED_PROVIDERS, LOC
 import { resolveFerrymanModel } from "@ferryman/provider-ferryman/catalog";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
+import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
@@ -983,14 +984,14 @@ export const makeEngineAccounts = Effect.gen(function* () {
     });
 
   /** Waits for the registry to pick a just-enabled instance up, then probes it (a probe can take long: outside the lock). */
-  const harnessProbe = (instanceId: ProviderInstanceId) =>
+  const harnessProbe = (instanceId: ProviderInstanceId, wait: Duration.Input = "30 seconds") =>
     Effect.gen(function* () {
       yield* known.pipe(
         Effect.flatMap((list) => (list.some((x) => x.instanceId === instanceId && x.enabled) ? Effect.void : Effect.fail("pending"))),
         Effect.retry({ schedule: Schedule.spaced("100 millis"), times: 100 }),
         Effect.ignore,
       );
-      yield* refresh(instanceId).pipe(Effect.timeout("30 seconds"), Effect.ignore);
+      yield* refresh(instanceId).pipe(Effect.timeout(wait), Effect.ignore);
     });
 
   /**
@@ -1048,8 +1049,15 @@ export const makeEngineAccounts = Effect.gen(function* () {
         return "not_found" as const;
       }
       const created = yield* lock.withPermits(1)(harnessCreate({ request_id: "engine.scan", engine } as Params<"engine.account.add">));
-      yield* harnessProbe(created.instanceId);
-      const probed = (yield* known).find((p) => p.instanceId === created.instanceId);
+      const probe = harnessProbe(created.instanceId, "90 seconds").pipe(
+        Effect.andThen(known),
+        Effect.map((list) => list.find((p) => p.instanceId === created.instanceId)),
+      );
+      // Here, but its check failed or ran out of time (a slow computer just after starting): that is no answer, and
+      // turning it off on it hid OpenCode from the first run. The second look finds it warm.
+      const first = yield* probe;
+      const unsure = first?.probePending === true || (first?.installed === true && first.status === "error" && first.auth.status === "unknown");
+      const probed = unsure ? yield* probe : first;
       if (probed?.installed && signedIn(probed)) return "ready" as const;
       const instanceId = created.instanceId;
       yield* lock.withPermits(1)(
