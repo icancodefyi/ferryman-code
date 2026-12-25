@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { accessSync, constants, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, join } from "node:path";
+import { hostSpawn, stopChild } from "./hostSpawn.ts";
 
 export interface KnownAcpAgent {
   /** The agent's id here: its settings key and its engine id (`acp:<id>`). Lower case letters, digits and dashes. */
@@ -115,19 +116,21 @@ export function agentEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.P
  * Starts `command args` and asks ACP's `initialize`. Resolves with what it answered, or why it did not: it never
  * rejects and always stops the process. The agent starts in the person's home folder, with no session and no prompt.
  */
-export function probeAcp(command: string, args: ReadonlyArray<string>, env: NodeJS.ProcessEnv = process.env): Promise<AcpProbe> {
+export async function probeAcp(command: string, args: ReadonlyArray<string>, env: NodeJS.ProcessEnv = process.env): Promise<AcpProbe> {
+  const clean = agentEnvironment(env);
+  if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(delimiter);
+  const run = await hostSpawn(command, args, clean).catch(() => undefined);
+  if (run === undefined) return { ok: false, reason: `It could not start: spawn ${command} ENOENT` };
   return new Promise((resolve) => {
     let settled = false;
     let buffer = "";
     let stderr = "";
-    const clean = agentEnvironment(env);
-    if (command.startsWith("/")) clean.PATH = [dirname(command), clean.PATH].filter(Boolean).join(delimiter);
-    const child = spawn(command, [...args], { cwd: homedir(), env: clean, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(run.command, run.args, { cwd: homedir(), env: clean, shell: run.shell, windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
     const finish = (result: AcpProbe) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      child.kill();
+      stopChild(child);
       resolve(result);
     };
     const timer = setTimeout(() => finish({ ok: false, reason: "It did not answer in time." }), PROBE_TIMEOUT_MS);
