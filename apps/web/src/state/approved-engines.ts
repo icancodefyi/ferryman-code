@@ -33,6 +33,18 @@ export function beginApproval(): void {
   if (readApproved() === null) write([]);
 }
 
+/** Nothing was found to choose from: no choice was made after all, so an agent that turns up later is not hidden. */
+export function noChoiceMade(): void {
+  if (readApproved()?.length !== 0) return;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    return;
+  }
+  cachedRaw = undefined;
+  window.dispatchEvent(new Event(EVENT));
+}
+
 export function setApproved(engine: string, on: boolean): void {
   const now = readApproved();
   if (now === null) return; // No choice made yet: every agent is already added.

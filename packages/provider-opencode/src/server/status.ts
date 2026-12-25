@@ -435,19 +435,24 @@ export const makePendingOpenCodeProvider = (
       });
     }
 
-    return buildServerProvider({
-      presentation: OPENCODE_PRESENTATION,
-      enabled: true,
-      checkedAt,
-      models,
-      probe: {
-        installed: false,
-        version: null,
-        status: "warning",
-        auth: { status: "unknown" },
-        message: "OpenCode provider status has not been checked in this session yet.",
-      },
-    });
+    return {
+      ...buildServerProvider({
+        presentation: OPENCODE_PRESENTATION,
+        enabled: true,
+        checkedAt,
+        models,
+        probe: {
+          installed: false,
+          version: null,
+          status: "warning",
+          auth: { status: "unknown" },
+          message: "OpenCode provider status has not been checked in this session yet.",
+        },
+      }),
+      // Ferryman Code: a placeholder, not a probe result (engine.list reads "checking"). Without it the first run says
+      // OpenCode is not here until its server has answered, over ten seconds on a slow Windows laptop.
+      probePending: true,
+    };
   });
 
 export interface OpenCode2Model extends OpenCodeRelease {

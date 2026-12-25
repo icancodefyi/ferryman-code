@@ -16,7 +16,7 @@ import { credentialsOutside, engineReady, enginesChecking, onboardingDefault } f
 import { useEngineScan, type EngineScan } from "../../state/engine-scan.ts";
 import { funnelStep } from "../../state/desktop.ts";
 import { thisComputer } from "../../lib/platform.ts";
-import { beginApproval, filterApproved, isApproved, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
+import { beginApproval, filterApproved, isApproved, noChoiceMade, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { EnginePanel, WaysIn } from "../engines/WaysIn.tsx";
 import { ImportDialog } from "../plugins/Import.tsx";
@@ -147,7 +147,7 @@ export function SetupStep({
               </span>
             ) : nothing ? (
               // Never a dead end: chats wait for an engine, set up any time in Settings > Models & keys.
-              <button type="button" className="text-muted-foreground outline-none transition-colors duration-75 hover:text-foreground focus-visible:underline" onClick={onNext}>
+              <button type="button" className="text-muted-foreground outline-none transition-colors duration-75 hover:text-foreground focus-visible:underline" onClick={() => (noChoiceMade(), onNext())}>
                 Set up later
               </button>
             ) : undefined

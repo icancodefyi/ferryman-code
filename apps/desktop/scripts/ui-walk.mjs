@@ -88,6 +88,7 @@ try {
   const next = page.getByRole("button", { name: /^(continue|set up later)/i }).first();
   await step("First run looks around", () => page.waitForFunction(() => !/Looking around/.test(document.body.innerText) && /already have|Nothing to run on/.test(document.body.innerText), undefined, { timeout: 60_000 }));
   await picture("first run");
+  if (agent && /Nothing to run on/.test(await page.evaluate(() => document.body.innerText))) problem(`the first run says there is nothing here, before ${agent} has answered`);
   if (agent) {
     const on = page.getByRole("switch", { name: new RegExp(agent, "i") }).first();
     await step(`${agent} is found and switches on`, async () => { await on.click({ timeout: 15_000 }); if ((await on.getAttribute("aria-checked")) !== "true") throw new Error("the switch stayed off"); });

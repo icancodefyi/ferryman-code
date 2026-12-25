@@ -562,9 +562,10 @@ export const layer = Layer.effect(
     );
     // Instances showing the last run's answer from the cache: this run's placeholder (probePending) does not
     // replace it, so engine.list never reads "checking" for an engine it knew; the first probe, or a rebuild
-    // (settings changed what is probed), ends that.
+    // (settings changed what is probed), ends that. An agent the last run did not find may be here by now, so that
+    // answer gives way to "checking".
     const cacheShownUntilProbed = new Set(
-      cachedProviders.filter((provider) => provider.probePending !== true).map(snapshotInstanceKey),
+      cachedProviders.filter((provider) => provider.probePending !== true && provider.installed).map(snapshotInstanceKey),
     );
     const workspaceRefreshesRef = yield* Ref.make<
       ReadonlyMap<ProviderInstance, ReadonlyMap<string, Deferred.Deferred<void>>>
