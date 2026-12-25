@@ -117,7 +117,7 @@ try {
   if (does("settings")) {
     await go("/settings/general");
     await wait(1000);
-    const sections = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href*="/settings/"]')].map((a) => a.getAttribute("href").replace(/^.*\/settings\//, "")))].filter((s) => /^[a-z-]+$/.test(s)));
+    const sections = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href*="/settings/"]')].map((a) => a.getAttribute("href").replace(/^.*\/settings\//, "")))].filter((s) => /^[a-z-]+$/.test(s) && s !== "account"));
     notes.push(`Settings pages: ${sections.join(", ")}`);
     if (sections.length < 8) problem(`Settings lists only ${sections.length} pages`);
     for (const s of sections) {

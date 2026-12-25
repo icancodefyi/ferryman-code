@@ -2,6 +2,7 @@
 // what it may use). One file each under paintings/, found here by name, so adding one is adding its file. The
 // living ones are packs of creatures instead (packs/, one file each): swarm.ts moves them and tiles.ts draws them.
 
+import { IS_WINDOWS } from "../lib/platform.ts";
 import type { Pack } from "./swarm.ts";
 import { TILES } from "./tiles.ts";
 
@@ -29,6 +30,8 @@ export interface Painting {
   readonly glsl: string;
   /** A living painting: the creatures on it, which answer the pointer. Its `glsl` draws their tiles. */
   readonly life?: Pack;
+  /** Shown as this picture and never drawn: what Windows gets (asPictures). */
+  readonly picture?: string;
 }
 
 const files = import.meta.glob<{ default: Painting }>("./paintings/*.ts", { eager: true });
@@ -55,10 +58,25 @@ const ORDER = [
 ];
 const place = (id: string) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 
-export const PAINTINGS: ReadonlyArray<Painting> = [
+const DRAWN: ReadonlyArray<Painting> = [
   ...Object.values(files).map((file) => file.default),
   ...Object.values(packs).map((file) => living(file.default)),
 ].sort((a, b) => place(a.id) - place(b.id) || a.name.localeCompare(b.name));
+
+// Every painting at a window's size (stills.browser.test.ts makes them).
+const PICTURES = import.meta.glob<string>("../assets/paintings/full/*.webp", { eager: true, query: "?url", import: "default" });
+
+/** The paintings as pictures that hold still, each put through the effects as a person's own image is. */
+export const asPictures = (paintings: ReadonlyArray<Painting>): ReadonlyArray<Painting> =>
+  paintings.map((painting) => {
+    const picture = PICTURES[`../assets/paintings/full/${painting.id}.webp`];
+    if (picture === undefined) return painting;
+    const { life: _life, pixel: _pixel, fps: _fps, ...rest } = painting;
+    return { ...rest, moves: false, picture };
+  });
+
+/** Windows compiles a painting's GLSL through Direct3D, which froze the whole window for up to twenty seconds. */
+export const PAINTINGS: ReadonlyArray<Painting> = IS_WINDOWS ? asPictures(DRAWN) : DRAWN;
 
 export const findPainting = (id: string): Painting | undefined =>
   PAINTINGS.find((p) => p.id === id);

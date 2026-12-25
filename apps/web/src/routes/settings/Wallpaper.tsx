@@ -178,10 +178,15 @@ export function WallpaperSettingsCard() {
             </Tile>
           ) : null}
         </div>
-        <p className="px-0.5 pb-2 pt-4 text-[11.5px] leading-5 text-muted-foreground">
-          Living. They roam, and scatter from a click.
-        </p>
-        <div className={TILES}>{LIVING.map(paintingTile)}</div>
+        {/* None where the paintings are shown as pictures (Windows): they are all among the still ones. */}
+        {LIVING.length > 0 ? (
+          <>
+            <p className="px-0.5 pb-2 pt-4 text-[11.5px] leading-5 text-muted-foreground">
+              Living. They roam, and scatter from a click.
+            </p>
+            <div className={TILES}>{LIVING.map(paintingTile)}</div>
+          </>
+        ) : null}
       </div>
       <SettingRow
         label="Your picture"
