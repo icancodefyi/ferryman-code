@@ -37,6 +37,9 @@ export const isNativeEngine = (engine: string): engine is NativeEngine => engine
 export const NATIVE_DRIVER: Record<NativeEngine, string> = { "claude-agent": "claudeAgent", codex: "codex" };
 export const ENGINE_LABEL: Record<string, string> = { ferryman: "Ferryman", "claude-agent": "Claude Agent", codex: "Codex" };
 
+/** Every engine's name, for text people read. Apart from ENGINE_LABEL, whose keys also say which engines can move. */
+export const ENGINE_NAME: Record<string, string> = { ...ENGINE_LABEL, opencode: "OpenCode", antigravity: "Antigravity", cursor: "Cursor", grok: "Grok", pi: "Pi", muse: "Muse Code" };
+
 /**
  * Why This Mac cannot take a Claude Agent or Codex chat moved onto it, from the provider snapshot of the engine's
  * account a chat runs on here (the active one, else the engine's own instance): the CLI is not installed, or not

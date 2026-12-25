@@ -93,7 +93,7 @@ export function LimitHint({ engine, engines, onSwitch }: { engine: EngineDescrip
         }}
         className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md bg-primary px-2.5 text-[12.5px] font-medium text-primary-foreground outline-none transition-colors duration-75 hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <EngineLogo engine={hint.other.engineId} size={14} />
+        <EngineLogo engine={hint.other.engineId} size={14} className="text-primary-foreground" />
         Continue on {hint.other.label}
       </button>
     </div>

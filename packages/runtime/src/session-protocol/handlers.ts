@@ -267,7 +267,7 @@ import { mergeWipBundles, parseBundle } from "../cloudLink/wipPack.ts";
 import { claudeConfigDir, claudeResumePoint, codexHome, localNativeIo, nativeAsKnown, nativeOfChat, readNativeCopy, toolsNativeIo, writeNativeCopy, type NativeCopy, type NativeIo, type NativeKnown } from "../cloudLink/nativeSessions.ts";
 import { MAC_MOVE_REFUSALS } from "../cloudLink/macMoveRefusals.ts";
 import { TRUST_UNREAD } from "../cloudLink/deviceLog.ts";
-import { ENGINE_LABEL, NATIVE_DRIVER, NATIVE_KIND, elsewhereContext, engineLoginRefusal, handoffThreadEvents, heldBackPaths, heldWords, hooksDirInTree, isNativeEngine, openTurn, rerunAfterHandover, rerunNote, restartNote, transcriptMessages, turnToCarry, withElsewhereContext, type NativeEngine } from "../cloudLink/moveEngines.ts";
+import { ENGINE_LABEL, ENGINE_NAME, NATIVE_DRIVER, NATIVE_KIND, elsewhereContext, engineLoginRefusal, handoffThreadEvents, heldBackPaths, heldWords, hooksDirInTree, isNativeEngine, openTurn, rerunAfterHandover, rerunNote, restartNote, transcriptMessages, turnToCarry, withElsewhereContext, type NativeEngine } from "../cloudLink/moveEngines.ts";
 import { intentsAfter, intentsFor, intentsKept, intentsParagraph, intentTitle, readIntents, toolGateOn, unresolvedIntents, type OpenIntent } from "../cloudLink/toolIntents.ts";
 import { openPullRequest as openPullRequestViaCloud, pullRequestInfo, updatePullRequestHead } from "../cloudLink/pullRequests.ts";
 import { holdsVaultKey } from "../cloudLink/engineKeys.ts";
@@ -4232,7 +4232,7 @@ export const makeHandlers = Effect.gen(function* () {
       const engine = p.modelSelection ? engineIdForInstance(p.modelSelection.instanceId) : p.options?.engine ?? (current ? engineIdForInstance(current.instanceId) : record.workspace.engine);
       const switchingEngine = current !== undefined && engineIdForInstance(current.instanceId) !== engine;
       // The chat's history marks each change of agent: a handoff document starts from the last mark.
-      if (switchingEngine) yield* note(record, "info", `Switched to ${ENGINE_LABEL[engine as keyof typeof ENGINE_LABEL] ?? engine}`);
+      if (switchingEngine) yield* note(record, "info", `Switched to ${ENGINE_NAME[engine] ?? engine}`);
       if (p.options?.engine !== undefined) yield* requireEngine(engine);
       // The workspace's account was removed: its turns move to the engine's active account (a context handoff).
       const moved =
