@@ -97,14 +97,14 @@ export function Wallpaper({
   const own = useWallpaperImage();
   const painting = findPainting(pick.source);
   const artwork = findWallpaper(pick.source);
-  const source = artwork?.image ?? (pick.source === "image" ? own : null);
+  const source = artwork?.image ?? painting?.picture ?? (pick.source === "image" ? own : null);
   const image = useImage(source);
   const imageState = useSyncExternalStore(watchImages, () =>
     source ? imageStatus(source) : "idle",
   );
   // No WebGL2 here, or a painting that does not compile: the plain panel.
   const [failed, setFailed] = useState<string | null>(null);
-  const wanted = painting ? painting.glsl : image ? NO_PAINTING : null;
+  const wanted = painting && !painting.picture ? painting.glsl : image ? NO_PAINTING : null;
   const glsl = wanted === failed ? null : wanted;
   const ink = inkFor(
     pick,
