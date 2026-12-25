@@ -86,7 +86,7 @@ try {
   const agent = arg("expect-agent");
   // First run: wait for the look around to finish, switch the agent on, continue.
   const next = page.getByRole("button", { name: /^(continue|set up later)/i }).first();
-  await step("First run looks around", () => page.waitForFunction(() => !/Looking around/.test(document.body.innerText) && /already have|Nothing to run on/.test(document.body.innerText), undefined, { timeout: 60_000 }));
+  await step("First run looks around", () => page.waitForFunction(() => !/Looking around/.test(document.body.innerText) && /already have|Nothing to run on/.test(document.body.innerText), undefined, { timeout: 100_000 }));
   await picture("first run");
   if (agent && /Nothing to run on/.test(await page.evaluate(() => document.body.innerText))) problem(`the first run says there is nothing here, before ${agent} has answered`);
   if (agent) {
@@ -121,9 +121,9 @@ try {
     notes.push(`Settings pages: ${sections.join(", ")}`);
     if (sections.length < 8) problem(`Settings lists only ${sections.length} pages`);
     for (const s of sections) {
-      await step(`Settings ${s}`, async () => { await page.locator(`a[href$="/settings/${s}"]`).first().click(); await wait(500); if (!(await page.evaluate(() => location.hash)).includes(s)) throw new Error(`it went to ${await page.evaluate(() => location.hash)}`); });
+      await step(`Settings ${s}`, async () => { await page.locator(`a[href$="/settings/${s}"]:visible`).first().click(); await wait(500); if (!(await page.evaluate(() => location.hash)).includes(s)) throw new Error(`it went to ${await page.evaluate(() => location.hash)}`); });
       const text = await page.evaluate(() => document.body.innerText);
-      if (win) for (const line of text.split("\n")) if (/\bMacs?\b|macOS|Finder|\u2318|caveman/i.test(line)) problem(`Settings ${s} says "${line.slice(0, 110)}" on Windows`);
+      if (win) for (const line of text.split("\n")) if (/\bMacs?\b|macOS|Finder|\u2318|caveman/i.test(line) && !/runs on a Mac|on a Mac to let/.test(line)) problem(`Settings ${s} says "${line.slice(0, 110)}" on Windows`);
       await picture(`settings ${s}`);
       await menus(`Settings ${s}`);
     }

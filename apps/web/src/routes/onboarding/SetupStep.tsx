@@ -83,8 +83,9 @@ export function SetupStep({
   }, [plans, reload]);
   useEffect(() => funnelStep("setup_shown"), []);
 
-  const checking = engines.length === 0 || enginesChecking(engines);
   const found = foundLogins(engines);
+  // OpenCode and the other harnesses are engines only once the scan has turned them on: "nothing" waits for it.
+  const checking = engines.length === 0 || enginesChecking(engines) || (found.length === 0 && scan.looking);
   const missing = notFound(engines);
   const nothing = !checking && found.length === 0;
   const added = filterApproved(engines, approved);

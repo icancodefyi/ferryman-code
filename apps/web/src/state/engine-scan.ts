@@ -10,6 +10,8 @@ import { requestId, useRuntimeClient, useRuntimeSelector } from "./runtime.tsx";
 export type EngineScan = {
   /** By engine id; null until a scan has answered (or when it cannot: a runtime from before it). */
   readonly found: ReadonlyMap<string, ScanFound> | null;
+  /** The first look around has not answered yet: what is on this computer may still turn up. */
+  readonly looking: boolean;
   /** Looks again (Check again after an install); resolves with what it found. */
   readonly rescan: () => Promise<ReadonlyMap<string, ScanFound> | null>;
 };
@@ -28,6 +30,7 @@ export function useEngineScan(enabled = true): EngineScan {
   const { client } = useRuntimeClient();
   const refresh = useRuntimeSelector((v) => v.refresh);
   const [found, setFound] = useState<ReadonlyMap<string, ScanFound> | null>(null);
+  const [settled, setSettled] = useState(false);
   const started = useRef(false);
   const rescan = useCallback(async () => {
     if (!client) return null;
@@ -43,7 +46,7 @@ export function useEngineScan(enabled = true): EngineScan {
   useEffect(() => {
     if (!enabled || !client || started.current) return;
     started.current = true;
-    void rescan();
+    void rescan().finally(() => setSettled(true));
   }, [enabled, client, rescan]);
-  return { found, rescan };
+  return { found, looking: enabled && client != null && !settled, rescan };
 }
