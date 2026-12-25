@@ -99,8 +99,19 @@ try {
   await picture("add a project");
   if (does("chat")) {
     await step("Add a project by its path", async () => { await path.fill(join(temp, "project")); await wait(1200); await page.keyboard.press("Enter"); await path.waitFor({ state: "hidden", timeout: 15_000 }); });
-  } else await page.keyboard.press("Escape");
-  await wait(1000);
+    await step("Into the app", () => page.getByRole("button", { name: /show me around/i }).click({ timeout: 30_000 }));
+  } else await step("Into the app", () => page.getByRole("button", { name: /skip for now/i }).click());
+  await wait(2000);
+  await picture("the app");
+  // The tour, when it shows.
+  for (let i = 0; i < 6; i++) {
+    const tour = page.getByRole("button", { name: /^(skip|skip tour|got it|done|not now|close)$/i }).first();
+    if (!(await tour.isVisible().catch(() => false))) break;
+    await tour.click({ timeout: 2000 }).catch(() => {});
+    await wait(400);
+  }
+  await page.keyboard.press("Escape");
+  await wait(600);
   await picture("after first run");
 
   if (does("settings")) {
