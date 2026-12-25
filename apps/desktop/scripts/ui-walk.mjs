@@ -170,6 +170,19 @@ try {
       await picture("answered");
     }
   }
+  if (win) {
+    // The first notification makes Electron add an "Electron" entry to the Start menu; the app takes it out again.
+    const menu = join(process.env.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
+    const said = () => existsSync(join(data, "logs", "desktop.log")) && readFileSync(join(data, "logs", "desktop.log"), "utf8").includes("took Electron's own entry");
+    await step("One Start menu entry after a notification", async () => {
+      await page.evaluate(() => { new Notification("Ferryman", { body: "Your agent is done.", silent: true }); });
+      for (let i = 0; i < 40 && !said(); i++) await wait(500);
+      if (!said()) throw new Error("Electron's entry never came and went, so this proved nothing");
+      await wait(3000);
+      if (existsSync(join(menu, "Electron.lnk"))) throw new Error("the Start menu still has an Electron entry");
+      if (!existsSync(join(menu, "Ferryman Code.lnk"))) throw new Error("Ferryman's own entry is gone");
+    }, { slow: 25_000 });
+  }
   await browser.close().catch(() => {});
 } catch (e) {
   problem(e.message.split("\n")[0]);

@@ -9,7 +9,7 @@
 import { migrateUserData } from "./userDataMigration.ts";
 import { execFile, spawn } from "node:child_process";
 import { createPublicKey, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, watch, writeFileSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { once } from "node:events";
@@ -168,6 +168,7 @@ import {
   writeWindowState,
   type WindowState,
 } from "./windowState.ts";
+import { claimShortcut, ELECTRONS, removeElectronShortcut, type ShortcutTools, TOAST_ACTIVATOR, WINDOWS_APP_ID } from "./windowsShortcut.ts";
 
 // Before anything spawns: Windows looks for a bare command name (`git`, `node` in development) in the current directory
 // before PATH. Off for this process and the shells it starts (packages/shared/src/exeSearch.ts, which tests it).
@@ -218,8 +219,10 @@ if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
 if (!app.isPackaged) app.setName("Ferryman Code");
 // Windows groups the taskbar button and attributes notifications by this id; the installer's shortcut carries the
 // same one (electron-builder's appId, scripts/package.mjs). Ported from T3's DesktopAppIdentity.
-const WINDOWS_APP_ID = "in.impiclabs.ferrymancode";
-if (WINDOWS) app.setAppUserModelId(WINDOWS_APP_ID);
+if (WINDOWS) {
+  app.setAppUserModelId(WINDOWS_APP_ID);
+  app.setToastActivatorCLSID(TOAST_ACTIVATOR);
+}
 
 const logDir = join(app.getPath("userData"), "logs");
 mkdirSync(logDir, { recursive: true });
@@ -497,6 +500,30 @@ const captionButtons = () => ({
 /** Off macOS, the window's own colour before the page paints: the shell's (packages/ui --sidebar), no material behind it. */
 const solidBackground = () => (nativeTheme.shouldUseDarkColors ? "#09090a" : "#f5f5f5");
 
+let watchingShortcuts = false;
+/** Electron writes its own Start menu entry at the first notification, whenever that is: now if it is there, then on sight. */
+function keepOneShortcut(menu: string, tools: ShortcutTools): void {
+  const sweep = () => {
+    try {
+      removeElectronShortcut(menu, process.execPath, tools);
+    } catch (error) {
+      log(`shortcut: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+  sweep();
+  if (watchingShortcuts) return;
+  watchingShortcuts = true;
+  let soon: NodeJS.Timeout | undefined;
+  const watcher = watch(menu, (_event, name) => {
+    if (name !== null && name !== ELECTRONS) return;
+    clearTimeout(soon);
+    // Electron is still writing it.
+    soon = setTimeout(sweep, 1_500);
+  });
+  watcher.on("error", (error) => log(`shortcut: ${error.message}`));
+  watcher.unref();
+}
+
 /**
  * The Windows --portable build's executable wears Electron's icon, so the taskbar, a pin made from it and notifications
  * are told ours: the window carries it, and the Start menu shortcut the install command made gets the app's id, which
@@ -511,13 +538,16 @@ function wearOurIcon(win: BrowserWindow, icon: string): void {
       relaunchCommand: `"${process.execPath}"`,
       relaunchDisplayName: "Ferryman Code",
     });
-    const shortcut = join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "Ferryman Code.lnk");
-    if (!existsSync(shortcut)) return;
-    const link = shell.readShortcutLink(shortcut);
-    // Another copy's shortcut stays that copy's.
-    if (link.target.toLowerCase() !== process.execPath.toLowerCase() || link.appUserModelId === WINDOWS_APP_ID) return;
-    const done = shell.writeShortcutLink(shortcut, "update", { ...link, icon, iconIndex: 0, appUserModelId: WINDOWS_APP_ID });
-    log(`shortcut: ${done ? "given the app's id" : "could not be updated"}`);
+    const menu = join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs");
+    const tools: ShortcutTools = {
+      exists: existsSync,
+      read: (path) => shell.readShortcutLink(path),
+      update: (path, details) => shell.writeShortcutLink(path, "update", details),
+      remove: (path) => rmSync(path, { force: true }),
+      log,
+    };
+    claimShortcut(menu, process.execPath, icon, tools);
+    keepOneShortcut(menu, tools);
   } catch (error) {
     log(`shortcut: ${error instanceof Error ? error.message : String(error)}`);
   }
