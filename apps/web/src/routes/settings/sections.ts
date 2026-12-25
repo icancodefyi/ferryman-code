@@ -1,5 +1,6 @@
 // The Settings sections, as words only: Settings.tsx draws them (each id has
 // its page there) and ⌘K finds them without loading any settings code.
+import { thisComputer } from "../../lib/platform.ts";
 import type { PixelIconName } from "@ferryman/ui/icons/names";
 import { matches } from "../../lib/search.ts";
 
@@ -132,7 +133,7 @@ export const SETTINGS_SECTIONS = [
         id: "ferryman-mcp",
         label: "Ferryman MCP",
         icon: "tool-mcp",
-        description: "Let other agents on this Mac run Ferryman",
+        description: `Let other agents on ${thisComputer} run Ferryman`,
         keywords:
           "outside agents mcp server install connect grok build claude code codex cursor vs code vscode opencode goose operate api external bot disconnect",
       },

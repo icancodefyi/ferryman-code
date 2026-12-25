@@ -1,3 +1,4 @@
+import { thisComputer } from "../../lib/platform.ts";
 import type { McpClientId, OutsideAgent, OutsideAgentLevel, OutsideAgentList } from "@ferryman/session-protocol";
 import { Button } from "@ferryman/ui/components/button";
 import { EngineLogo } from "@ferryman/ui/components/runner-badge";
@@ -104,7 +105,7 @@ export function FerrymanMcpSettings() {
   return (
     <>
       {rows.length > 0 ? (
-        <SettingsCard title="Install" description="Lets other agents on this Mac start chats here, follow them and answer their questions.">
+        <SettingsCard title="Install" description={`Lets other agents on ${thisComputer} start chats here, follow them and answer their questions.`}>
           {rows.map((row) => (
             <InstallClientRow
               key={row.id}
