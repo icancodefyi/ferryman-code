@@ -27,6 +27,7 @@ import {
   checkOpenCodeProviderStatus,
   loadOpenCode2Workspace,
   makeOpenCode2ModelLoader,
+  makePendingOpenCodeProvider,
   type OpenCode2Model,
   type OpenCode2Workspace,
   openCode2CommandsToServerProviderSlashCommands,
@@ -1507,3 +1508,12 @@ it("lists an OpenCode 2 directory's skills by id and its commands after /compact
     ["compact", "init", "review", "hello"],
   );
 });
+
+it.effect("is still being checked, not missing, until its first probe answers", () =>
+  Effect.gen(function* () {
+    const pending = yield* makePendingOpenCodeProvider(makeOpenCodeSettings({ enabled: true }));
+    NodeAssert.equal(pending.probePending, true);
+    const off = yield* makePendingOpenCodeProvider(makeOpenCodeSettings({ enabled: false }));
+    NodeAssert.notEqual(off.probePending, true);
+  }),
+);

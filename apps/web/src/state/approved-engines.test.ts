@@ -1,11 +1,11 @@
 import { beforeEach, expect, test } from "vitest";
-import { beginApproval, filterApproved, isApproved, readApproved, setApproved } from "./approved-engines.ts";
+import { beginApproval, filterApproved, isApproved, noChoiceMade, readApproved, setApproved } from "./approved-engines.ts";
 
 const store = new Map<string, string>();
 beforeEach(() => {
   store.clear();
   Object.assign(globalThis, {
-    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) },
+    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) },
     window: { dispatchEvent: () => true },
   });
 });
@@ -30,4 +30,14 @@ test("onboarding starts with none added; each is added or removed only when swit
   expect(isApproved(approved, "claude-agent")).toBe(false);
   beginApproval();
   expect(readApproved()).toEqual(["antigravity"]);
+});
+
+test("set up later with nothing found hides no agent that turns up afterwards, and never undoes a choice", () => {
+  beginApproval();
+  noChoiceMade();
+  expect(readApproved()).toBeNull();
+  beginApproval();
+  setApproved("codex", true);
+  noChoiceMade();
+  expect(readApproved()).toEqual(["codex"]);
 });
