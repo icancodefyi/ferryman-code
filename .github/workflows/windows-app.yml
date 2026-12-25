@@ -147,7 +147,8 @@ jobs:
             if (-not (Test-Path $real)) { $real = "$(npm prefix -g)\node_modules\opencode-ai\bin\opencode.exe" }
             if (-not (Test-Path $real)) { throw 'no opencode.exe' }
             New-Item -ItemType Directory slow | Out-Null
-            Set-Content slow/opencode.cmd "@ping -n 8 127.0.0.1 >nul`r`n@`"$real`" %*"
+            # Its first answer takes 14 seconds, as on a real laptop just after the install; the rest take 3.
+            Set-Content slow/opencode.cmd "@echo off`r`nif exist `"%~dp0warm`" (ping -n 4 127.0.0.1 >nul) else (echo 1 >`"%~dp0warm`" & ping -n 15 127.0.0.1 >nul)`r`n`"$real`" %*"
             $env:PATH = "$pwd\slow;$env:PATH"
           }
           node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --part ${{ matrix.part }} --expect-agent OpenCode --send --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
