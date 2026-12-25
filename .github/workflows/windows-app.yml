@@ -98,21 +98,6 @@ jobs:
         run: |
           node apps/desktop/scripts/smoke-test.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      # Everything a person clicks, on the installed app, with the real OpenCode on PATH.
-      - name: Walk through the app
-        id: walk
-        continue-on-error: true
-        timeout-minutes: 14
-        shell: pwsh
-        run: |
-          npm install --prefix "$env:RUNNER_TEMP/pw" playwright-core@1.57.0 --no-audit --no-fund | Out-Null
-          node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --expect-agent OpenCode --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        if: always()
-        with:
-          name: walk
-          retention-days: 7
-          path: walk/
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: windows-app
@@ -121,3 +106,58 @@ jobs:
           path: |
             feed/
             apps/desktop/dist-electron/smoke-packaged.png
+
+  # Everything a person clicks, on the installed app, with the real OpenCode on PATH: three PCs side by side.
+  walk:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [settings, appearance, chat]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: windows-app
+          path: app
+      - name: Install
+        shell: powershell
+        run: |
+          npm install -g opencode-ai --no-audit --no-fund
+          npm install --prefix "$env:RUNNER_TEMP/pw" playwright-core@1.57.0 --no-audit --no-fund
+          $server = Start-Process python -ArgumentList '-m','http.server','8931','--bind','127.0.0.1','--directory','app/feed' -PassThru -WindowStyle Hidden
+          Start-Sleep 2
+          $env:FERRYMAN_FEED = 'http://127.0.0.1:8931'; $env:FERRYMAN_NO_OPEN = '1'
+          Get-Content -Raw .github/scripts/install-windows.ps1 | Invoke-Expression
+          Stop-Process $server.Id
+      - name: Walk through ${{ matrix.part }}
+        shell: pwsh
+        run: node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --part ${{ matrix.part }} --expect-agent OpenCode --send --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
+      # Opened from the Start menu, as a person does: the taskbar must wear our icon, not Electron's.
+      - name: The logo on the taskbar
+        if: always()
+        shell: powershell
+        run: |
+          $menu = [Environment]::GetFolderPath('Programs')
+          Start-Process (Join-Path $menu 'Ferryman Code.lnk'); Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          New-Item -ItemType Directory -Force walk | Out-Null; $bmp.Save("$pwd\walk\taskbar.png")
+          $id = (New-Object -ComObject Shell.Application).NameSpace($menu).ParseName('Ferryman Code.lnk').ExtendedProperty('System.AppUserModel.ID')
+          "shortcut id: $id"; if ($id -ne 'in.impiclabs.ferrymancode') { throw 'the shortcut does not carry the app id' }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: walk-${{ matrix.part }}
+          retention-days: 7
+          path: walk/

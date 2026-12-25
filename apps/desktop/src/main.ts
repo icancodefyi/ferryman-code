@@ -218,7 +218,8 @@ if (!app.isPackaged && !app.commandLine.hasSwitch("user-data-dir")) {
 if (!app.isPackaged) app.setName("Ferryman Code");
 // Windows groups the taskbar button and attributes notifications by this id; the installer's shortcut carries the
 // same one (electron-builder's appId, scripts/package.mjs). Ported from T3's DesktopAppIdentity.
-if (WINDOWS) app.setAppUserModelId("in.impiclabs.ferrymancode");
+const WINDOWS_APP_ID = "in.impiclabs.ferrymancode";
+if (WINDOWS) app.setAppUserModelId(WINDOWS_APP_ID);
 
 const logDir = join(app.getPath("userData"), "logs");
 mkdirSync(logDir, { recursive: true });
@@ -496,6 +497,32 @@ const captionButtons = () => ({
 /** Off macOS, the window's own colour before the page paints: the shell's (packages/ui --sidebar), no material behind it. */
 const solidBackground = () => (nativeTheme.shouldUseDarkColors ? "#09090a" : "#f5f5f5");
 
+/**
+ * The Windows --portable build's executable wears Electron's icon, so the taskbar, a pin made from it and notifications
+ * are told ours: the window carries it, and the Start menu shortcut the install command made gets the app's id, which
+ * is how Windows finds an app's name and icon.
+ */
+function wearOurIcon(win: BrowserWindow, icon: string): void {
+  try {
+    win.setAppDetails({
+      appId: WINDOWS_APP_ID,
+      appIconPath: icon,
+      appIconIndex: 0,
+      relaunchCommand: `"${process.execPath}"`,
+      relaunchDisplayName: "Ferryman Code",
+    });
+    const shortcut = join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "Ferryman Code.lnk");
+    if (!existsSync(shortcut)) return;
+    const link = shell.readShortcutLink(shortcut);
+    // Another copy's shortcut stays that copy's.
+    if (link.target.toLowerCase() !== process.execPath.toLowerCase() || link.appUserModelId === WINDOWS_APP_ID) return;
+    const done = shell.writeShortcutLink(shortcut, "update", { ...link, icon, iconIndex: 0, appUserModelId: WINDOWS_APP_ID });
+    log(`shortcut: ${done ? "given the app's id" : "could not be updated"}`);
+  } catch (error) {
+    log(`shortcut: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 function createWindow(): BrowserWindow {
   const stateFile = join(app.getPath("userData"), "window-state.json");
   const saved = SMOKE ? null : readWindowState(stateFile);
@@ -555,6 +582,7 @@ function createWindow(): BrowserWindow {
     webPreferences.webSecurity = true;
     webPreferences.disableHtmlFullscreenWindowResize = true;
   });
+  if (WINDOWS && app.isPackaged && existsSync(windowIcon)) wearOurIcon(win, windowIcon);
   if (!SMOKE) trackWindowState(win, stateFile, saved);
   // The caption buttons and the window's colour follow the theme the page picks (Settings > Appearance).
   if (!MAC) {
