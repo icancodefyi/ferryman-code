@@ -48,6 +48,23 @@ jobs:
         run: |
           if (-not $env:AUTH_JSON) { throw 'the AUTH_JSON secret is not set' }
           [IO.File]::WriteAllText("$PWD/apps/desktop/auth.json", $env:AUTH_JSON)
+      # As people have them: the real OpenCode from npm, a .cmd launcher on PATH.
+      - name: Finds agents installed through npm
+        shell: pwsh
+        run: |
+          npm install -g opencode-ai
+          Get-Command opencode -All | Select-Object -ExpandProperty Source
+          Set-Content check.mjs @'
+          import { listOpenCodeSessions } from "./packages/runtime/src/ferryman/openCodeSessions.ts";
+          const found = await listOpenCodeSessions(process.cwd());
+          console.log("OpenCode from npm:", JSON.stringify(found));
+          if (found.problem) process.exit(1);
+          '@
+          node check.mjs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Remove-Item check.mjs
+          pnpm --filter @ferryman/runtime exec vitest run src/ferryman/openCodeSessions.test.ts src/ferryman/acpAgents.test.ts src/ferryman/acpSessions.test.ts
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Package
         run: node apps/desktop/scripts/package.mjs --public --portable
       - name: Zip and describe
