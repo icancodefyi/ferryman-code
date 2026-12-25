@@ -98,6 +98,21 @@ jobs:
         run: |
           node apps/desktop/scripts/smoke-test.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # Everything a person clicks, on the installed app, with the real OpenCode on PATH.
+      - name: Walk through the app
+        id: walk
+        continue-on-error: true
+        timeout-minutes: 14
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/pw" playwright-core@1.57.0 --no-audit --no-fund | Out-Null
+          node apps/desktop/scripts/ui-walk.mjs --app "$env:LOCALAPPDATA\Programs\Ferryman Code\Ferryman Code.exe" --out walk --expect-agent OpenCode --playwright "$env:RUNNER_TEMP/pw/node_modules/playwright-core"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: walk
+          retention-days: 7
+          path: walk/
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: windows-app
