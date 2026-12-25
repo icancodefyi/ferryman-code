@@ -38,7 +38,7 @@ export interface WallpaperArtwork {
 }
 
 export const WALLPAPER_IMAGE_ORIGIN =
-  import.meta.env.VITE_WALLPAPER_IMAGE_ORIGIN ?? "https://download.caveman.so/code/wallpapers/v1/";
+  import.meta.env.VITE_WALLPAPER_IMAGE_ORIGIN ?? "https://tryferryman.com/code/wallpapers/v1/";
 
 // Only small thumbnails enter the app build. Full artwork is an immutable, on-demand asset pack.
 export const WALLPAPERS: ReadonlyArray<WallpaperArtwork> = library.map((art) => ({
