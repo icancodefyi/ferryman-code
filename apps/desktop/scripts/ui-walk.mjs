@@ -1,6 +1,8 @@
 // Walks the installed app's own window as a person would and says what is slow, broken or missing: every Settings page,
 // every menu and picker on it, themes and wallpapers, a new chat and its model picker. It writes a picture of each step.
-//   node scripts/ui-walk.mjs --app <executable> --out <folder> [--expect-agent OpenCode] --playwright <folder of playwright-core>
+//   node scripts/ui-walk.mjs --app <executable> --out <folder> [--part settings|appearance|chat] [--expect-agent OpenCode]
+//     [--send] --playwright <folder of playwright-core>
+// The parts can run side by side. --send has the agent answer one short message for real, on its free model.
 // The app runs on a throwaway profile, with sign-in off (FERRYMAN_AUTH_FILE names an empty one).
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -18,8 +20,10 @@ const data = join(temp, "data");
 writeFileSync(join(temp, "auth.json"), "{}");
 mkdirSync(join(temp, "project"));
 spawnSync("git", ["init", "-q", join(temp, "project")]);
-const env = { ...process.env, FERRYMAN_AUTH_FILE: join(temp, "auth.json"), HOME: temp, ...(win ? { USERPROFILE: temp } : {}) };
-const port = 9388;
+const env = { ...process.env, FERRYMAN_AUTH_FILE: join(temp, "auth.json"), FERRYMAN_NO_MOVE: "1", HOME: temp, ...(win ? { USERPROFILE: temp } : {}) };
+const part = arg("part");
+const does = (name) => part === undefined || part === name;
+const port = { settings: 9388, appearance: 9389, chat: 9390 }[part] ?? 9391;
 const child = spawn(resolve(arg("app")), [`--remote-debugging-port=${port}`, `--user-data-dir=${data}`, "--use-mock-keychain"], { env, stdio: "ignore" });
 
 const problems = [];
@@ -76,58 +80,84 @@ try {
   page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => problem(`script error: ${e.message.slice(0, 200)}`));
   page.on("console", (m) => { if (m.type() === "error") notes.push(`console: ${m.text().slice(0, 220)}`); });
-  page.on("requestfailed", (r) => { if (!/127\.0\.0\.1|localhost/.test(r.url())) problem(`could not load ${r.url().slice(0, 140)}: ${r.failure()?.errorText}`); });
+  page.on("requestfailed", (r) => { if (!/127\.0\.0\.1|localhost/.test(r.url()) && r.failure()?.errorText !== "net::ERR_ABORTED") problem(`could not load ${r.url().slice(0, 140)}: ${r.failure()?.errorText}`); });
   page.on("request", (r) => { if (/caveman\.so/.test(r.url())) problem(`asked the old server: ${r.url().slice(0, 140)}`); });
 
-  await wait(15_000);
+  const agent = arg("expect-agent");
+  // First run: wait for the look around to finish, switch the agent on, continue.
+  const next = page.getByRole("button", { name: /^(continue|set up later)/i }).first();
+  await step("First run looks around", () => page.waitForFunction(() => !/Looking around/.test(document.body.innerText) && /already have|Nothing to run on/.test(document.body.innerText), undefined, { timeout: 60_000 }));
   await picture("first run");
-  for (let i = 0; i < 5; i++) {
-    const later = page.getByRole("button", { name: /set up later|skip|not now|continue|start|done|got it/i }).first();
-    if (!(await later.isVisible().catch(() => false)) || !(await later.isEnabled().catch(() => false))) break;
-    await later.click().catch(() => {});
-    await wait(1200);
+  if (agent) {
+    const on = page.getByRole("switch", { name: new RegExp(agent, "i") }).first();
+    await step(`${agent} is found and switches on`, async () => { await on.click({ timeout: 15_000 }); if ((await on.getAttribute("aria-checked")) !== "true") throw new Error("the switch stayed off"); });
   }
+  await step("Continue", () => next.click());
+  await wait(1500);
+  const path = page.getByPlaceholder(/paste a path/i).first();
+  await picture("add a project");
+  if (does("chat")) {
+    await step("Add a project by its path", async () => { await path.fill(join(temp, "project")); await wait(1200); await page.keyboard.press("Enter"); await path.waitFor({ state: "hidden", timeout: 15_000 }); });
+  } else await page.keyboard.press("Escape");
+  await wait(1000);
   await picture("after first run");
 
-  const sections = ["general", "appearance", "keyboard", "computer", "problem-reports", "usage", "connections", "secret-providers", "subagents", "memory", "import", "projects", "import-chats", "review", "archived"];
-  for (const s of sections) {
-    await step(`Settings ${s}`, async () => { await go(`/settings/${s}`); await wait(700); });
-    notes.push(`  now at ${await page.evaluate(() => location.hash)}: ${(await page.locator("h1").first().innerText().catch(() => "no title")).slice(0, 40)}`);
-    await picture(`settings ${s}`);
-    await menus(`Settings ${s}`);
+  if (does("settings")) {
+    await go("/settings/general");
+    await wait(1000);
+    const sections = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href*="/settings/"]')].map((a) => a.getAttribute("href").replace(/^.*\/settings\//, "")))].filter((s) => /^[a-z-]+$/.test(s)));
+    notes.push(`Settings pages: ${sections.join(", ")}`);
+    if (sections.length < 8) problem(`Settings lists only ${sections.length} pages`);
+    for (const s of sections) {
+      await step(`Settings ${s}`, async () => { await page.locator(`a[href$="/settings/${s}"]`).first().click(); await wait(500); if (!(await page.evaluate(() => location.hash)).includes(s)) throw new Error(`it went to ${await page.evaluate(() => location.hash)}`); });
+      const text = await page.evaluate(() => document.body.innerText);
+      if (win) for (const line of text.split("\n")) if (/\bMacs?\b|macOS|Finder|\u2318|caveman/i.test(line)) problem(`Settings ${s} says "${line.slice(0, 110)}" on Windows`);
+      await picture(`settings ${s}`);
+      await menus(`Settings ${s}`);
+    }
   }
 
-  await go("/settings/appearance");
-  await wait(1200);
-  const radios = page.locator('[role="radio"]:visible');
-  const total = await radios.count();
-  notes.push(`Appearance has ${total} choices`);
-  for (let i = 0; i < Math.min(total, 40); i++) {
-    const r = radios.nth(i);
-    const label = ((await r.getAttribute("aria-label")) ?? (await r.innerText().catch(() => "")) ?? "").trim().split("\n")[0].slice(0, 40);
-    await step(`Appearance: pick ${label || i}`, async () => { await r.scrollIntoViewIfNeeded(); await r.click({ timeout: 4000 }); await wait(350); if ((await r.getAttribute("aria-checked")) !== "true") throw new Error("it did not become the pick"); });
-    if (i % 6 === 0) await picture(`appearance ${label || i}`);
-  }
-  for (const name of [/browse|gallery|more wallpapers|all themes/i]) {
-    const b = page.getByRole("button", { name }).first();
-    if (await b.isVisible().catch(() => false)) { await step("Appearance: the gallery", async () => { await b.click(); await wait(2500); }); await picture("gallery"); await page.keyboard.press("Escape"); }
+  if (does("appearance")) {
+    await go("/settings/appearance");
+    await wait(1200);
+    const radios = page.locator('[role="radio"]:visible');
+    const total = await radios.count();
+    notes.push(`Appearance has ${total} choices`);
+    if (total < 20) problem(`Appearance shows only ${total} choices`);
+    for (let i = 0; i < Math.min(total, 40); i++) {
+      const r = radios.nth(i);
+      const label = ((await r.getAttribute("aria-label")) ?? (await r.innerText().catch(() => "")) ?? "").trim().split("\n")[0].slice(0, 40);
+      await step(`Appearance: pick ${label || i}`, async () => { await r.scrollIntoViewIfNeeded(); await r.click({ timeout: 4000 }); await wait(250); if ((await r.getAttribute("aria-checked")) !== "true") throw new Error("it did not become the pick"); });
+      if (i % 6 === 0) await picture(`appearance ${label || i}`);
+    }
+    const all = page.getByRole("button", { name: /view all/i }).first();
+    await step("Appearance: View all", async () => { await all.scrollIntoViewIfNeeded(); await all.click(); await wait(2000); });
+    await picture("view all");
+    await page.keyboard.press("Escape");
+    await step("New chat on a wallpaper", async () => { await go("/new"); await wait(1500); });
+    await picture("new chat on a wallpaper");
   }
 
-  await step("New chat", async () => { await go("/new"); await wait(1500); });
-  await picture("new chat");
-  const box = page.locator('[contenteditable="true"], textarea').first();
-  await step("Typing in the box", async () => { await box.click(); await page.keyboard.type("Say hello", { delay: 25 }); });
-  const picker = page.getByRole("button", { name: /choose a model|free|medium|high|opus|sonnet|gpt|model/i }).last();
-  await step("The model picker", async () => { await picker.click(); await wait(1500); });
-  await picture("model picker");
-  const agent = arg("expect-agent");
-  if (agent) {
-    const text = await page.evaluate(() => document.body.innerText);
-    const listed = (await page.getByLabel(new RegExp(agent, "i")).count()) > 0 || new RegExp(agent, "i").test(text);
-    if (!listed) problem(`${agent} is installed but the model picker does not offer it`);
-    else notes.push(`${agent} is offered`);
+  if (does("chat")) {
+    await step("New chat", async () => { await go("/new"); await wait(1500); });
+    const box = page.locator('[contenteditable="true"], textarea').first();
+    const picker = page.getByRole("button", { name: /choose a model|model/i }).last();
+    await step("The model picker", async () => { await picker.click(); await wait(2500); });
+    await picture("model picker");
+    if (agent) {
+      const offered = await page.evaluate((a) => [...document.querySelectorAll('[role="dialog"], [role="listbox"], [role="menu"]')].some((n) => n.innerText.includes(a) || n.querySelector(`[aria-label*="${a}"]`)), agent);
+      if (!offered) problem(`${agent} is installed but the model picker does not offer it`);
+      else notes.push(`${agent} is offered`);
+    }
+    if (process.argv.includes("--send")) {
+      await step("Pick a free model", async () => { await page.keyboard.type("big pickle", { delay: 20 }); await wait(1000); await page.locator('[role="option"], [role="menuitemradio"], [role="menuitem"]').filter({ hasText: /big pickle/i }).first().click({ timeout: 8000 }); });
+      await page.keyboard.press("Escape");
+      await wait(500);
+      await step("Send a message", async () => { await box.click(); await page.keyboard.type("Reply with exactly the word FERRYDONE in lower case and nothing else.", { delay: 8 }); await picture("ready to send"); await page.keyboard.press("Enter"); });
+      await step("The agent answers", () => page.waitForFunction(() => /ferrydone/.test(document.body.innerText), undefined, { timeout: 100_000 }), { slow: 3000 });
+      await picture("answered");
+    }
   }
-  await page.keyboard.press("Escape");
   await browser.close().catch(() => {});
 } catch (e) {
   problem(e.message.split("\n")[0]);

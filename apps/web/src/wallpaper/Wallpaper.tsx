@@ -14,7 +14,7 @@ import {
 } from "react";
 import { effectUniforms, inkFor, readingLimit, type Rgb, type WallpaperPick } from "./look.ts";
 import { findPainting, type Painting } from "./paintings.ts";
-import { NO_PAINTING, createRenderer, type Frame, type Renderer } from "./shader.ts";
+import { NO_PAINTING, createRenderer, createRendererSoon, type Frame, type Renderer } from "./shader.ts";
 import { useWallpaperImage } from "./store.ts";
 import { createSwarm } from "./swarm.ts";
 import { glyphAtlas } from "./tiles.ts";
@@ -24,6 +24,10 @@ import { onTheWall } from "./wall.ts";
 const FPS = 15;
 /** A painting holds still once nobody has touched the app for this long: an open window is not a reason to draw. */
 const AWAY_MS = 120_000;
+/** This many frames in a row this late, and the graphics here cannot keep up: paintings hold still until the app restarts. */
+const LATE_MS = 200;
+const LATE_FRAMES = 4;
+let keepsUp = true;
 /** Where every painting's clock stands: a new chat opened later carries on from the last one's moment. */
 let clock = 40;
 /** A canvas with a picture's shader compiled on it (and a person's image uploaded to it). */
@@ -48,16 +52,19 @@ function park(easel: Easel): void {
   parked.push(easel);
   while (parked.length > KEEP) parked.shift()!.renderer.dispose(true);
 }
+/** Hands `done` an easel once its shader has compiled. Returns a way to call it off. */
 function makeEasel(
   glsl: string,
   image: HTMLImageElement | null,
-): Easel | { readonly error: string } {
+  done: (made: Easel | { readonly error: string }) => void,
+): () => void {
   const canvas = document.createElement("canvas");
   canvas.className = "absolute left-0 top-0";
-  const renderer = createRenderer(canvas, glsl);
-  if ("error" in renderer) return renderer;
-  renderer.setImage(image, image?.naturalWidth, image?.naturalHeight);
-  return { glsl, image, canvas, renderer };
+  return createRendererSoon(canvas, glsl, (renderer) => {
+    if ("error" in renderer) return done(renderer);
+    renderer.setImage(image, image?.naturalWidth, image?.naturalHeight);
+    done({ glsl, image, canvas, renderer });
+  });
 }
 
 /**
@@ -121,12 +128,16 @@ export function Wallpaper({
     let easel: Easel | undefined;
     let raf = 0;
     let last = 0;
+    let asked = 0;
+    let late = 0;
+    let callOff = () => undefined as void;
     let touched = performance.now();
     let t = clock;
     // A living painting's creatures: a new page of them each time, as a pond is never the same twice.
     const swarm = painting?.life ? createSwarm(painting.life, Math.random() * 2 ** 32) : null;
 
     const moving = () =>
+      keepsUp &&
       Boolean(painting?.moves) &&
       live.current.pick.motion &&
       !less.matches &&
@@ -173,6 +184,10 @@ export function Wallpaper({
     const frame = (ms: number) => {
       raf = 0;
       if (moving()) {
+        // Only between frames asked for one after another: a pause is not a slow computer.
+        late = asked > 0 && ms - asked > LATE_MS ? late + 1 : 0;
+        asked = ms;
+        if (late >= LATE_FRAMES) keepsUp = false;
         raf = requestAnimationFrame(frame);
         if (ms - last < every - 2) return;
         // A frame after a pause picks up where it stopped, not where the wall clock is.
@@ -180,7 +195,7 @@ export function Wallpaper({
         t = (t + passed) % 3600;
         clock = t;
         swarm?.step(passed);
-      }
+      } else asked = 0;
       last = ms;
       paint();
     };
@@ -208,7 +223,7 @@ export function Wallpaper({
     // One kept from before goes up now. A new one is compiled after this frame, so the box itself never waits on it.
     const kept = takeParked(glsl, image);
     if (kept) show(kept);
-    else raf = requestAnimationFrame(() => ((raf = 0), show(makeEasel(glsl, image))));
+    else raf = requestAnimationFrame(() => ((raf = 0), (callOff = makeEasel(glsl, image, show))));
 
     const sized = new ResizeObserver(ask);
     sized.observe(box);
@@ -239,6 +254,7 @@ export function Wallpaper({
       box.removeEventListener("pointerleave", gone);
       box.removeEventListener("pointerdown", click);
       cancelAnimationFrame(raf);
+      callOff();
       redraw.current = () => undefined;
       sized.disconnect();
       for (const name of woke)
@@ -291,12 +307,17 @@ export function Wallpaper({
   );
 }
 
-const thumbs = new Map<string, string>();
+// Every painting's still ships as a picture (stills.browser.test.ts makes them): drawing twenty here, each with a shader
+// to compile, froze Settings on Windows. One without a picture yet is drawn on the spot.
+const STILLS = import.meta.glob<string>("../assets/paintings/*.webp", { eager: true, query: "?url", import: "default" });
+const thumbs = new Map<string, string>(
+  Object.entries(STILLS).map(([file, url]) => [file.replace(/^.*\/|\.webp$/g, ""), url]),
+);
 let easel: HTMLCanvasElement | null = null;
 /** Canvas pixels a CSS px in a living painting's still. */
 const LIVING_THUMB = 0.4;
 /** A painting as a small still, drawn once on one shared canvas: a tile is a picture, never a shader of its own. */
-function thumbOf(painting: Painting): string {
+export function thumbOf(painting: Painting): string {
   const kept = thumbs.get(painting.id);
   if (kept !== undefined) return kept;
   easel ??= Object.assign(document.createElement("canvas"), { width: 296, height: 148 });

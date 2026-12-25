@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { credentialsOutside, engineReady, enginesChecking, onboardingDefault } from "../../state/engines.ts";
 import { useEngineScan, type EngineScan } from "../../state/engine-scan.ts";
 import { funnelStep } from "../../state/desktop.ts";
+import { thisComputer } from "../../lib/platform.ts";
 import { beginApproval, filterApproved, isApproved, setApproved, useApprovedEngines } from "../../state/approved-engines.ts";
 import { requestId, useRuntimeClient, useRuntimeSelector } from "../../state/runtime.tsx";
 import { EnginePanel, WaysIn } from "../engines/WaysIn.tsx";
@@ -128,7 +129,7 @@ export function SetupStep({
               ? "Checking this computer for subscriptions, agents and the setup you've built up."
               : nothing
                 ? "Connect one way in to start. You can add more any time in Settings."
-                : "Found on this Mac. Switch on the ones Ferryman may use; each runs on your own login."
+                : `Found on ${thisComputer}. Switch on the ones Ferryman may use; each runs on your own login.`
           }
         />
       }
