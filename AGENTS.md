@@ -45,7 +45,9 @@ node scripts/verify-clean-room.mjs
 
 ## Workflow
 
-- Work in a clean branch or worktree off `origin/main`; never commit or push directly to `main`.
+- Documentation and wording only (README, `docs/`, comments): the maintainer's own changes may go straight to `main`.
+- Everything else (code, dependencies, build, workflows, the install scripts): work in a clean branch or worktree off
+  `origin/main`, and never push it directly to `main`.
 - Stage explicit paths (`git commit --only -- <paths>`), never `git add -A`.
 - Run `node scripts/verify-clean-room.mjs` and the checks above before pushing.
-- Open a pull request against `main` and squash-merge once CI (`Check`) is green.
+- For those changes, open a pull request against `main` and squash-merge once CI (`Check`) is green.
