@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" /></a>
-  <img alt="Platform: macOS" src="https://img.shields.io/badge/platform-macOS-lightgrey.svg" />
+  <img alt="Platforms: macOS and Windows" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey.svg" />
 </p>
 
 ---
@@ -23,18 +23,30 @@ resells tokens.
 
 - **One chat, many agents.** Claude Code, Codex CLI, OpenCode, Antigravity and Cline run in the same chat. Switch the
   agent behind a chat at any time. The new agent gets the conversation so far, so you don't start over.
-- **Projects and chats.** Each project is a folder on your Mac. Chats run in it.
+- **Projects and chats.** Each project is a folder on your computer. Chats run in it.
 - **Pull requests from the chat.** Work happens on its own branch. Review the changes as the agent works, and open the
   pull request from the same window.
 - **Memory, plugins and MCP servers.** Notes carry across chats, and plugins and MCP servers extend what agents can do.
-- **Your data stays on your Mac.** Chats, projects and sign-ins are stored on your computer. Ferryman has no account
-  server.
+- **Your code and chats stay on your computer.** They go only to the agents you use, under your own logins. Ferryman
+  doesn't upload them.
 
-Status: macOS first. Windows and Linux are planned.
+It runs on Apple silicon Macs and on 64-bit Windows PCs. Linux and Intel Macs are not supported yet.
+
+## Signing in, and what we save
+
+You need to sign in with Google or GitHub to use the app. When you do, Ferryman's server saves:
+
+- your name, email address, profile picture and account ID, and your username if you use GitHub
+- the app version, and your system (Mac or Windows) and chip type
+- when you first and last signed in, and how many times
+- a one-way hash of your IP address, used to stop abuse; the address itself is not stored
+
+We use this to know who uses Ferryman Code. The sign-in token is checked with Google or GitHub and is not stored on our
+server. The [privacy page](https://tryferryman.com/privacy#signing-in) has the details, and how to have your record deleted.
 
 ## Install
 
-Paste this in Terminal, on an Apple silicon Mac with macOS 13.5 or later:
+**On a Mac** (Apple silicon, macOS 13.5 or later), paste this in Terminal:
 
 ```sh
 curl -fsSL https://tryferryman.com/install.sh | bash
@@ -44,7 +56,16 @@ It downloads the app, checks it against its checksum, puts it in Applications an
 the [download page](https://tryferryman.com/download). The app isn't signed by Apple yet, so macOS blocks that copy until you
 choose **Open Anyway** in System Settings > Privacy & Security.
 
-You need at least one coding agent installed and signed in on your Mac, for example Claude Code or Codex.
+**On Windows** (64-bit Windows 10 version 1809 or later), paste this in PowerShell:
+
+```powershell
+irm https://tryferryman.com/install.ps1 | iex
+```
+
+It downloads the app, checks it, puts it in your user folder, adds it to the Start menu and opens it. To update, quit the
+app and run the command again. The app isn't signed by Microsoft yet, so Smart App Control may block it.
+
+You also need at least one coding agent installed on your computer, for example Claude Code or Codex.
 
 ## Run it from source
 
@@ -56,7 +77,7 @@ pnpm --filter @ferryman/desktop dev
 ```
 
 The desktop app starts a local runtime alongside it. Development data lives in `~/Library/Application Support/Ferryman Code (Dev)`,
-separate from an installed copy.
+separate from an installed copy. That path is for a Mac.
 
 ## Repository layout
 
